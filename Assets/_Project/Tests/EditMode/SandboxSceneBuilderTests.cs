@@ -66,7 +66,7 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Player_IsPlacedInsideRoomWithMovement()
         {
-            var player = Object.FindFirstObjectByType<PlayerMovement>();
+            var player = Object.FindAnyObjectByType<PlayerMovement>();
             Assert.IsNotNull(player);
             Assert.IsNotNull(player.GetComponent<PlayerInputReader>());
             Assert.IsNotNull(player.GetComponent<Collider2D>());
@@ -96,15 +96,15 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(SandboxSceneBuilder.PixelsPerUnit, pixelPerfect.assetsPPU);
             Assert.IsNotNull(camera.GetComponent<CinemachineBrain>());
 
-            var follow = Object.FindFirstObjectByType<CinemachineCamera>();
-            var player = Object.FindFirstObjectByType<PlayerMovement>();
+            var follow = Object.FindAnyObjectByType<CinemachineCamera>();
+            var player = Object.FindAnyObjectByType<PlayerMovement>();
             Assert.AreEqual(player.transform, follow.Follow);
         }
 
         [Test]
         public void Player_HasCombatSetup()
         {
-            var player = Object.FindFirstObjectByType<PlayerMovement>().gameObject;
+            var player = Object.FindAnyObjectByType<PlayerMovement>().gameObject;
             var health = player.GetComponent<Health>();
 
             Assert.AreEqual("Player", player.tag);
@@ -119,7 +119,7 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Enemies_ArePlacedOnFloorWithDefinitions()
         {
-            var enemies = Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+            var enemies = Object.FindObjectsByType<EnemyController>();
             Assert.AreEqual(SandboxSceneBuilder.EnemySpawns.Length, enemies.Length);
 
             var walls = FindTilemap("Walls");
@@ -146,8 +146,8 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Enemies_StartOutsideAggroRange()
         {
-            var player = Object.FindFirstObjectByType<PlayerMovement>().transform.position;
-            foreach (var enemy in Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None))
+            var player = Object.FindAnyObjectByType<PlayerMovement>().transform.position;
+            foreach (var enemy in Object.FindObjectsByType<EnemyController>())
             {
                 var distance = Vector2.Distance(player, enemy.transform.position);
                 Assert.Greater(distance, enemy.Definition.aggroRange, $"{enemy.name} oyuncuya çok yakın doğuyor");
@@ -157,8 +157,8 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Ui_ShowsHealthAndHidesGameOver()
         {
-            var hud = Object.FindFirstObjectByType<PlayerHud>();
-            var gameOver = Object.FindFirstObjectByType<GameOverScreen>();
+            var hud = Object.FindAnyObjectByType<PlayerHud>();
+            var gameOver = Object.FindAnyObjectByType<GameOverScreen>();
 
             Assert.IsNotNull(hud);
             Assert.AreEqual(PlayerHud.FormatHealth(SandboxSceneBuilder.PlayerMaxHealth, SandboxSceneBuilder.PlayerMaxHealth), hud.HealthText);
@@ -169,7 +169,7 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Scene_HasGlobalLight()
         {
-            var light = Object.FindFirstObjectByType<Light2D>();
+            var light = Object.FindAnyObjectByType<Light2D>();
             Assert.IsNotNull(light);
             Assert.AreEqual(Light2D.LightType.Global, light.lightType);
         }
