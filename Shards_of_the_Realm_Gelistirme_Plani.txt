@@ -273,15 +273,15 @@ FAZ 6 - Düşman / sandık yerleşimi (3 gün)    [Taslak sıra: 8]
   Ek düzeltmeler: fareye/sağ çubuğa nişan, kılıç savurma yayı,
   Kalkan Darbesi görseli.
 
-FAZ 7 - Sandık ve yükseltme seçimi (4-5 gün) [Taslak sıra: 9]
-  [ ] UpgradeDefinition SO + StatModifier sistemi.
-  [ ] 5-8 genel yükseltme (can, hız, hasar, kritik, iyileşme...)
-      + 3-4 Warrior yükseltmesi (güçlü blok, karşı saldırı, ağır
-      saldırı, öldürme sonrası kalkan).
-  [ ] LootManager: lootRng ile 3 benzersiz seçenek, oyun duraklatılır,
-      seçim uygulanır.
-  [ ] Sandıktan parşömen ve altın düşmesi (parşömen ekonomisi).
-  Kabul: Seçilen yükseltme anında hissediliyor; HUD'da görünüyor.
+FAZ 7 - Sandık ve yükseltme seçimi (4-5 gün) [Taslak sıra: 9]  [TAMAM]
+  [x] 7.1 PlayerStats/StatModifier, UpgradeDefinition SO, PlayerUpgrades,
+      kritik vuruş; 7 genel + Warrior yükseltmeleri.
+  [x] 7.2 UpgradeRoller: sandıktan 3 benzersiz teklif, oyun duraklatılır.
+  [x] 7.3 Yükseltme seçim ekranı (UpgradeChoiceScreen) + ortak UiFactory.
+  [x] 7.4 Davranış yükseltmeleri: Karşı Saldırı, Kana Kana (+ StatusTint).
+  [x] Sandıktan parşömen düşmesi (6.x LootRoller).
+  [ ] Altın: harcanacak yer (dükkan) olmadığı için ertelendi.
+  Ek düzeltme: UI Canvas'a GraphicRaycaster (butonlar tıklanmıyordu).
 
 FAZ 8 - Run döngüsü + boss (1 hafta)         [Taslak sıra: 10, 12]
   [ ] RunManager durum makinesi, 6-8 bölüm, ilerleme göstergesi.

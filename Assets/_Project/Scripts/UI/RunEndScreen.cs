@@ -1,0 +1,185 @@
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.World;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ShardsOfTheRealm.UI
+{
+    /// <summary>
+    /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed ve "Tekrar Oyna" butonu (R / gamepad Start).
+    /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
+    /// </summary>
+    public class RunEndScreen : MonoBehaviour
+    {
+        public const int SortingOrder = 100;
+
+        [SerializeField] private DungeonRun run;
+        [SerializeField] private Health playerHealth;
+        [SerializeField] private PlayerCombat playerCombat;
+        [SerializeField] private Font font;
+        [SerializeField] private GameObject panel;
+        [SerializeField] private Text title;
+        [SerializeField] private Text body;
+        [SerializeField] private Button restartButton;
+
+        private InputAction restartAction;
+
+        public bool IsShown => panel != null && panel.activeSelf;
+        public int Kills { get; private set; }
+        public RunSummary LastSummary { get; private set; }
+        public string TitleText => title != null ? title.text : string.Empty;
+        public string BodyText => body != null ? body.text : string.Empty;
+
+        public void Bind(DungeonRun dungeonRun, Health health, PlayerCombat combat, Font labelFont = null)
+        {
+            if (isActiveAndEnabled)
+                Unsubscribe();
+
+            run = dungeonRun;
+            playerHealth = health;
+            playerCombat = combat;
+            if (labelFont != null)
+                font = labelFont;
+
+            EnsureBuilt();
+            Hide();
+
+            if (isActiveAndEnabled)
+                Subscribe();
+        }
+
+        /// <summary>O anki run bilgisinden özeti oluşturur.</summary>
+        public RunSummary BuildSummary(bool victory)
+        {
+            var summary = new RunSummary { Victory = victory, Kills = Kills };
+            if (run != null)
+            {
+                summary.Seed = run.RunSeed;
+                summary.TotalRooms = run.RoomCount;
+                summary.RoomNumber = run.Progress != null ? run.Progress.DisplayRoomNumber : 1;
+                if (run.PlayerUpgrades != null)
+                {
+                    foreach (var upgrade in run.PlayerUpgrades.Owned)
+                        summary.Upgrades.Add(upgrade.displayName);
+                }
+            }
+            return summary;
+        }
+
+        public void Show(bool victory)
+        {
+            if (IsShown)
+                return;
+
+            EnsureBuilt();
+            LastSummary = BuildSummary(victory);
+            title.text = LastSummary.Title;
+            title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
+            body.text = LastSummary.Body();
+            panel.SetActive(true);
+            Time.timeScale = 0f;
+        }
+
+        public void Hide()
+        {
+            if (panel != null)
+                panel.SetActive(false);
+        }
+
+        /// <summary>Aynı sahneyi baştan yükler; DungeonRun yeni bir seed ile başlar.</summary>
+        public void Restart()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        private void Awake()
+        {
+            restartAction = GameOverScreen.CreateRestartAction();
+            EnsureBuilt();
+            restartButton.onClick.RemoveAllListeners();
+            restartButton.onClick.AddListener(Restart);
+            Hide();
+        }
+
+        private void OnEnable()
+        {
+            restartAction.Enable();
+            Subscribe();
+        }
+
+        private void OnDisable()
+        {
+            restartAction.Disable();
+            Unsubscribe();
+        }
+
+        private void OnDestroy() => restartAction?.Dispose();
+
+        private void Update()
+        {
+            if (IsShown && restartAction.WasPressedThisFrame())
+                Restart();
+        }
+
+        private void Subscribe()
+        {
+            if (run != null)
+                run.RunCompleted += ShowVictory;
+            if (playerHealth != null)
+                playerHealth.Died += ShowDefeat;
+            if (playerCombat != null)
+                playerCombat.Killed += CountKill;
+        }
+
+        private void Unsubscribe()
+        {
+            if (run != null)
+                run.RunCompleted -= ShowVictory;
+            if (playerHealth != null)
+                playerHealth.Died -= ShowDefeat;
+            if (playerCombat != null)
+                playerCombat.Killed -= CountKill;
+        }
+
+        private void ShowVictory() => Show(true);
+
+        private void ShowDefeat() => Show(false);
+
+        // Gizli duvar da Health taşır; yalnızca gerçek düşmanlar sayılır.
+        private void CountKill(Health victim)
+        {
+            if (victim != null && victim.GetComponent<EnemyController>() != null)
+                Kills++;
+        }
+
+        private void EnsureBuilt()
+        {
+            if (panel != null)
+                return;
+
+            if (font == null)
+                font = UiFactory.DefaultFont();
+
+            // Kararma (ScreenFade) aynı Canvas'ta en üstte; bu ekran ondan da üstte olmalı.
+            var canvas = GetComponent<Canvas>();
+            if (canvas == null)
+                canvas = gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = SortingOrder;
+            // Alt Canvas'ın tıklamaları kendi GraphicRaycaster'ı ile algılanır.
+            if (GetComponent<GraphicRaycaster>() == null)
+                gameObject.AddComponent<GraphicRaycaster>();
+
+            panel = UiFactory.CreatePanel(transform, new Color(0.03f, 0.02f, 0.04f, 0.94f), 14f, new RectOffset(16, 16, 16, 16));
+            title = UiFactory.CreateText(panel.transform, "Title", RunSummary.DefeatTitle, font, 34, 560f, 44f);
+            body = UiFactory.CreateText(panel.transform, "Summary", string.Empty, font, 14, 560f, 80f);
+            restartButton = UiFactory.CreateButton(panel.transform, "Restart", font, 16, 200f, 40f);
+            UiFactory.SetLabel(restartButton, "Tekrar Oyna  (R)");
+        }
+    }
+}

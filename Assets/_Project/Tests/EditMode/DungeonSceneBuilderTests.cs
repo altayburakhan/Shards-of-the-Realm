@@ -76,7 +76,7 @@ namespace ShardsOfTheRealm.Tests
         public void Ui_IsPresent()
         {
             Assert.IsNotNull(Object.FindAnyObjectByType<PlayerHud>());
-            Assert.IsNotNull(Object.FindAnyObjectByType<GameOverScreen>());
+            Assert.IsNull(Object.FindAnyObjectByType<GameOverScreen>(), "Dungeon'da ölüm ekranı RunEndScreen'in işi");
             Assert.AreEqual(RunHud.FormatRoom(0, DungeonRun.DefaultRoomCount), Object.FindAnyObjectByType<RunHud>().Text);
 
             var fader = Object.FindAnyObjectByType<ScreenFader>();
@@ -93,6 +93,30 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreSame(level, run.Level);
             Assert.AreEqual(DungeonRun.DefaultRoomCount, run.RoomCount);
             Assert.IsNotNull(run.PlaytestRequest, "Map Preview'dan oynayabilmek için istek bağlı olmalı");
+        }
+
+        [Test]
+        public void RunEndScreen_IsHiddenOnTopAndShowsSummary()
+        {
+            var screen = Object.FindAnyObjectByType<RunEndScreen>(FindObjectsInactive.Include);
+            Assert.IsNotNull(screen);
+            Assert.IsFalse(screen.IsShown);
+            var canvas = screen.GetComponent<Canvas>();
+            Assert.IsTrue(canvas.overrideSorting && canvas.sortingOrder > 0, "Kararmanın üstünde çizilmeli");
+            Assert.IsNotNull(screen.GetComponent<UnityEngine.UI.GraphicRaycaster>(), "Buton tıklanabilmeli");
+
+            try
+            {
+                screen.Show(true);
+                Assert.IsTrue(screen.IsShown);
+                Assert.AreEqual(RunSummary.VictoryTitle, screen.TitleText);
+                StringAssert.Contains($"Seed: {Object.FindAnyObjectByType<DungeonRun>().RunSeed}", screen.BodyText);
+            }
+            finally
+            {
+                screen.Hide();
+                Time.timeScale = 1f;
+            }
         }
 
         [Test]

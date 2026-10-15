@@ -88,7 +88,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             var followCamera = SandboxSceneBuilder.BuildCamera(player.transform);
             SandboxSceneBuilder.BuildGlobalLight();
-            var canvas = SandboxSceneBuilder.BuildUi(player.GetComponent<Health>());
+            var canvas = SandboxSceneBuilder.BuildUi(player.GetComponent<Health>(), withGameOver: false);
 
             var levelGo = new GameObject("DungeonLevel");
             var level = levelGo.AddComponent<DungeonLevel>();
@@ -114,7 +114,7 @@ namespace ShardsOfTheRealm.EditorTools
             flowField.Configure(level, player.transform);
             director.Navigation = flowField;
 
-            BuildRunUi(canvas, run);
+            BuildRunUi(canvas, run, player);
             BuildLootToast(canvas, run);
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
@@ -123,7 +123,7 @@ namespace ShardsOfTheRealm.EditorTools
             return scene;
         }
 
-        private static void BuildRunUi(GameObject canvas, DungeonRun run)
+        private static void BuildRunUi(GameObject canvas, DungeonRun run, GameObject player)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -155,6 +155,12 @@ namespace ShardsOfTheRealm.EditorTools
             fade.GetComponent<Image>().raycastTarget = false;
             SandboxSceneBuilder.Stretch(fade.GetComponent<RectTransform>());
             fade.AddComponent<ScreenFader>().Bind(run);
+
+            // Zafer / ölüm ekranı: kendi alt Canvas'ı ile kararmanın da üstünde çizilir.
+            var endGo = new GameObject("RunEndScreen", typeof(RectTransform));
+            endGo.transform.SetParent(canvas.transform, false);
+            SandboxSceneBuilder.Stretch((RectTransform)endGo.transform);
+            endGo.AddComponent<RunEndScreen>().Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font);
         }
 
         /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar).</summary>

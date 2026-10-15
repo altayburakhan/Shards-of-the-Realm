@@ -318,7 +318,8 @@ namespace ShardsOfTheRealm.EditorTools
             light.intensity = 1f;
         }
 
-        internal static GameObject BuildUi(Health playerHealth)
+        /// <param name="withGameOver">Dungeon sahnesi kendi run sonu ekranını kurar; orada false.</param>
+        internal static GameObject BuildUi(Health playerHealth, bool withGameOver = true)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -334,6 +335,9 @@ namespace ShardsOfTheRealm.EditorTools
             hpRect.anchoredPosition = new Vector2(8f, -6f);
             hpRect.sizeDelta = new Vector2(200f, 28f);
             canvasGo.AddComponent<PlayerHud>().Bind(playerHealth, hpLabel);
+
+            if (!withGameOver)
+                return canvasGo;
 
             var panel = new GameObject("GameOverPanel", typeof(RectTransform), typeof(Image));
             panel.transform.SetParent(canvasGo.transform, false);
