@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Player
+{
+    /// <summary>
+    /// Top-down 8 yönlü hareket. Girişi kimin verdiğini bilmez;
+    /// SetMoveInput ile klavye, gamepad veya testler besleyebilir.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D))]
+    public class PlayerMovement : MonoBehaviour
+    {
+        [SerializeField] private float moveSpeed = 5f;
+        [SerializeField] private SpriteRenderer spriteRenderer;
+
+        private Rigidbody2D body;
+        private Vector2 moveInput;
+
+        public Vector2 Facing { get; private set; } = Vector2.down;
+
+        public float MoveSpeed
+        {
+            get => moveSpeed;
+            set => moveSpeed = Mathf.Max(0f, value);
+        }
+
+        public void SetMoveInput(Vector2 input)
+        {
+            moveInput = input;
+            Facing = MovementMath.UpdateFacing(Facing, input);
+
+            if (spriteRenderer != null && Mathf.Abs(input.x) > MovementMath.DefaultDeadZone)
+                spriteRenderer.flipX = input.x < 0f;
+        }
+
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+
+            if (spriteRenderer == null)
+                spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        private void FixedUpdate()
+        {
+            body.linearVelocity = MovementMath.ComputeVelocity(moveInput, moveSpeed);
+        }
+    }
+}

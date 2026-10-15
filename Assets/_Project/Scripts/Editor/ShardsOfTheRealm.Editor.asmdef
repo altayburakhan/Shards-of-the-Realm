@@ -6,7 +6,10 @@
         "ShardsOfTheRealm.Generation",
         "ShardsOfTheRealm.Gameplay",
         "ShardsOfTheRealm.World",
-        "ShardsOfTheRealm.UI"
+        "ShardsOfTheRealm.UI",
+        "Unity.Cinemachine",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
     ],
     "includePlatforms": [
         "Editor"
