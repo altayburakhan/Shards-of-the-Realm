@@ -51,6 +51,26 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void ActiveSynergy_IsListedFirst()
+        {
+            var synergy = ScrollSynergy.Create("riches", "Saklı Zenginlik", new[] { "exploration", "treasure" });
+            synergy.description = "Daha fazla ganimet.";
+
+            var lines = ScrollPreview.Describe(baseSettings, new[] { exploration, treasure }, new[] { synergy }).Split('\n');
+
+            Assert.AreEqual("Sinerji: Saklı Zenginlik - Daha fazla ganimet.", lines[0]);
+            Object.DestroyImmediate(synergy);
+        }
+
+        [Test]
+        public void InactiveSynergy_IsNotListed()
+        {
+            var synergy = ScrollSynergy.Create("riches", "Saklı Zenginlik", new[] { "exploration", "treasure" });
+            StringAssert.DoesNotContain("Sinerji", ScrollPreview.Describe(baseSettings, new[] { exploration }, new[] { synergy }));
+            Object.DestroyImmediate(synergy);
+        }
+
+        [Test]
         public void NoSelection_NoChanges()
         {
             Assert.AreEqual(string.Empty, ScrollPreview.Describe(baseSettings, new ScrollDefinition[0]));

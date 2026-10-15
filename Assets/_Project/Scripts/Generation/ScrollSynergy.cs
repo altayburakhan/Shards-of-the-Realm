@@ -1,0 +1,78 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Generation
+{
+    /// <summary>
+    /// Sinerjinin harita ayarı dışında yapacağı iş. Yerleşim (Faz 6) bunları okur.
+    /// </summary>
+    public enum SynergyFeature
+    {
+        None,
+        /// <summary>Sandıkların yanına koruyucu düşmanlar konur.</summary>
+        GuardedChests,
+        /// <summary>Bazı düşmanlar güçlendirilmiş (elit) olur.</summary>
+        EliteEnemies,
+    }
+
+    /// <summary>
+    /// Belirli parşömenler birlikte birleştirilince devreye giren ek etki (ör. Hazine + Savaş = Korunan Hazine).
+    /// Gerekli parşömenler seçimde varsa (fazlası olabilir) etkin olur.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Shards/Scroll Synergy", fileName = "Synergy")]
+    public class ScrollSynergy : ScriptableObject
+    {
+        public string id = "synergy";
+        public string displayName = "Sinerji";
+        [TextArea] public string description;
+
+        [Tooltip("Gereken parşömen id'leri; aynı id iki kez yazılırsa iki tane gerekir.")]
+        public List<string> requiredScrollIds = new List<string>();
+
+        public List<GenerationModifier> modifiers = new List<GenerationModifier>();
+        public SynergyFeature feature = SynergyFeature.None;
+
+        public static ScrollSynergy Create(string id, string displayName, string[] required,
+            SynergyFeature feature = SynergyFeature.None, params GenerationModifier[] modifiers)
+        {
+            var synergy = CreateInstance<ScrollSynergy>();
+            synergy.id = id;
+            synergy.name = id;
+            synergy.displayName = displayName;
+            synergy.requiredScrollIds.AddRange(required);
+            synergy.feature = feature;
+            synergy.modifiers.AddRange(modifiers);
+            return synergy;
+        }
+
+        /// <summary>Seçim gerekli parşömenlerin hepsini (tekrarlar dahil) içeriyor mu?</summary>
+        public bool Matches(IReadOnlyList<ScrollDefinition> selection)
+        {
+            if (selection == null || requiredScrollIds.Count == 0)
+                return false;
+
+            var available = new Dictionary<string, int>();
+            foreach (var scroll in selection)
+            {
+                if (scroll == null)
+                    continue;
+                available.TryGetValue(scroll.id, out var n);
+                available[scroll.id] = n + 1;
+            }
+
+            var needed = new Dictionary<string, int>();
+            foreach (var id in requiredScrollIds)
+            {
+                needed.TryGetValue(id, out var n);
+                needed[id] = n + 1;
+            }
+
+            foreach (var pair in needed)
+            {
+                if (!available.TryGetValue(pair.Key, out var have) || have < pair.Value)
+                    return false;
+            }
+            return true;
+        }
+    }
+}

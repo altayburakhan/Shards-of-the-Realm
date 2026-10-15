@@ -121,6 +121,59 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(6f, result.enemyDensity, 0.0001f);
         }
 
+        private ScrollSynergy GuardedTreasure() =>
+            ScrollSynergy.Create("guarded", "Korunan Hazine", new[] { "treasure", "war" }, SynergyFeature.GuardedChests,
+                GenerationModifier.Add(GenerationParameter.RoomCount, 1f));
+
+        [Test]
+        public void Synergy_AppliesOnlyWhenMatched()
+        {
+            var synergy = GuardedTreasure();
+            var catalog = new[] { synergy };
+
+            var matched = ScrollCombiner.Combine(Base(), new[] { treasure, war }, catalog);
+            var unmatched = ScrollCombiner.Combine(Base(), new[] { treasure, treasure }, catalog);
+
+            Assert.AreEqual(Base().roomCount + 1, matched.roomCount);
+            Assert.AreEqual(Base().roomCount, unmatched.roomCount);
+            Object.DestroyImmediate(synergy);
+        }
+
+        [Test]
+        public void Synergy_StacksWithScrollsInSameFormula()
+        {
+            var synergy = GuardedTreasure();
+            // Keşif oda +2 ekler, sinerji +1: (4 + 2 + 1) = 7 — sıra ne olursa olsun
+            var a = ScrollCombiner.Combine(Base(), new[] { treasure, war, exploration }, new[] { synergy });
+            var b = ScrollCombiner.Combine(Base(), new[] { exploration, war, treasure }, new[] { synergy });
+
+            Assert.AreEqual(7, a.roomCount);
+            Assert.AreEqual(a.roomCount, b.roomCount);
+            Assert.AreEqual(a.width, b.width);
+            Object.DestroyImmediate(synergy);
+        }
+
+        [Test]
+        public void ActiveSynergies_ListsMatchesOnly()
+        {
+            var guarded = GuardedTreasure();
+            var other = ScrollSynergy.Create("other", "Diğer", new[] { "mystery", "war" });
+
+            var active = ScrollCombiner.ActiveSynergies(new[] { war, treasure }, new[] { guarded, other });
+
+            CollectionAssert.AreEqual(new[] { guarded }, active);
+            CollectionAssert.IsEmpty(ScrollCombiner.ActiveSynergies(new[] { war, treasure }, null));
+            Object.DestroyImmediate(guarded);
+            Object.DestroyImmediate(other);
+        }
+
+        [Test]
+        public void Synergy_DoesNotChangeRecipeId()
+        {
+            // Tarif kimliği sadece parşömenlerden gelir; sinerji onlardan otomatik çıktığı için ayrıca sayılmaz.
+            Assert.AreEqual(ScrollCombiner.RecipeId(new[] { treasure, war }), ScrollCombiner.RecipeId(new[] { war, treasure }));
+        }
+
         [Test]
         public void RecipeId_IsOrderIndependent()
         {

@@ -27,11 +27,12 @@ namespace ShardsOfTheRealm.Generation
         }
 
         /// <summary>Seçim uygulanınca değişen ayarlar (değişmeyenler listelenmez).</summary>
-        public static List<Change> Changes(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> selection)
+        public static List<Change> Changes(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> selection,
+            IReadOnlyList<ScrollSynergy> synergyCatalog = null)
         {
             var before = baseSettings?.Clone() ?? new GenerationSettings();
             before.Validate();
-            var after = ScrollCombiner.Combine(before, selection);
+            var after = ScrollCombiner.Combine(before, selection, synergyCatalog);
 
             var changes = new List<Change>();
             foreach (GenerationParameter parameter in Enum.GetValues(typeof(GenerationParameter)))
@@ -44,14 +45,25 @@ namespace ShardsOfTheRealm.Generation
             return changes;
         }
 
-        /// <summary>Her değişiklik bir satır. Değişiklik yoksa boş metin.</summary>
-        public static string Describe(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> selection)
+        /// <summary>
+        /// Önce etkin sinerjiler ("Sinerji: Korunan Hazine - ..."), sonra her ayar değişikliği bir satır.
+        /// Hiçbiri yoksa boş metin.
+        /// </summary>
+        public static string Describe(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> selection,
+            IReadOnlyList<ScrollSynergy> synergyCatalog = null)
         {
             var lines = new List<string>();
-            foreach (var change in Changes(baseSettings, selection))
+            foreach (var synergy in ScrollCombiner.ActiveSynergies(selection, synergyCatalog))
+                lines.Add(SynergyLine(synergy));
+            foreach (var change in Changes(baseSettings, selection, synergyCatalog))
                 lines.Add(change.ToString());
             return string.Join("\n", lines);
         }
+
+        public static string SynergyLine(ScrollSynergy synergy) =>
+            string.IsNullOrEmpty(synergy.description)
+                ? $"Sinerji: {synergy.displayName}"
+                : $"Sinerji: {synergy.displayName} - {synergy.description}";
 
         public static string Label(GenerationParameter parameter)
         {

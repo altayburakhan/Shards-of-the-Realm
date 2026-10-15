@@ -108,6 +108,28 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
+        public IEnumerator Synergy_IsActiveInNextRoomAndAffectsSettings()
+        {
+            var guarded = world.Track(ScrollSynergy.Create("guarded", "Korunan Hazine", new[] { "treasure", "war" },
+                SynergyFeature.GuardedChests, GenerationModifier.Add(GenerationParameter.RoomCount, 2f)));
+            run.SetSynergies(new[] { guarded });
+            run.StartRun(RunSeed);
+            var baseRooms = run.BaseSettings.roomCount;
+
+            yield return TestWorld.WalkIntoExit(level, player);
+            run.SubmitScrolls(new[] { treasure, war });
+            yield return WaitTransition();
+
+            CollectionAssert.AreEqual(new[] { guarded }, run.CurrentSynergies);
+            Assert.AreEqual(baseRooms + 2, level.Settings.roomCount);
+
+            // Sonraki sade bölümde sinerji kalmamalı.
+            yield return TestWorld.WalkIntoExit(level, player);
+            yield return WaitTransition();
+            CollectionAssert.IsEmpty(run.CurrentSynergies);
+        }
+
+        [UnityTest]
         public IEnumerator InvalidSelection_IsRejectedAndStillWaiting()
         {
             run.StartRun(RunSeed);

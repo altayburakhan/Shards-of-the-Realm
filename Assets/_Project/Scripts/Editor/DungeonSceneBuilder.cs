@@ -26,6 +26,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string ExitSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0045.png";
         public const ulong DefaultSeed = 12345;
         public const string ScrollFolder = "Assets/_Project/Data/Scrolls";
+        public const string SynergyFolder = "Assets/_Project/Data/Synergies";
         public static readonly string[] StartingScrollIds = { "war", "treasure", "mystery", "exploration" };
 
         public static string ScenePath(string root) => root + "/Scenes/Dungeon.unity";
@@ -86,6 +87,7 @@ namespace ShardsOfTheRealm.EditorTools
             run.Configure(level, DungeonRun.DefaultRoomCount, 0.6f, true, player.GetComponent<PlayerInputReader>());
             run.PlaytestRequest = MapPreviewPlaytest.GetOrCreateRequest();
             run.SetStartingScrolls(LoadStartingScrolls());
+            run.SetSynergies(LoadSynergies());
 
             BuildRunUi(canvas, run);
 
@@ -135,6 +137,16 @@ namespace ShardsOfTheRealm.EditorTools
                     scrolls.Add(scroll);
             }
             return scrolls;
+        }
+
+        /// <summary>Data/Synergies altındaki tüm sinerjiler, id sırasıyla.</summary>
+        public static List<ScrollSynergy> LoadSynergies()
+        {
+            var synergies = new List<ScrollSynergy>();
+            foreach (var guid in AssetDatabase.FindAssets("t:ScrollSynergy", new[] { SynergyFolder }))
+                synergies.Add(AssetDatabase.LoadAssetAtPath<ScrollSynergy>(AssetDatabase.GUIDToAssetPath(guid)));
+            synergies.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            return synergies;
         }
 
         private static GameObject CreateExitPrefab(string path)

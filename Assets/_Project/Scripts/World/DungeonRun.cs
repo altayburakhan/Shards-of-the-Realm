@@ -16,6 +16,7 @@ namespace ShardsOfTheRealm.World
         public const int DefaultRoomCount = 8;
 
         private static readonly IReadOnlyList<ScrollDefinition> NoScrolls = new ScrollDefinition[0];
+        private static readonly IReadOnlyList<ScrollSynergy> NoSynergies = new ScrollSynergy[0];
 
         [SerializeField] private DungeonLevel level;
         [SerializeField] private long runSeed = 12345;
@@ -31,6 +32,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private PlaytestRequest playtestRequest;
         [Tooltip("Oyuncunun run'a başladığı parşömenler.")]
         [SerializeField] private List<ScrollDefinition> startingScrolls = new List<ScrollDefinition>();
+        [Tooltip("Bilinen sinerjiler (belirli parşömenler birlikte seçilince ek etki).")]
+        [SerializeField] private List<ScrollSynergy> synergies = new List<ScrollSynergy>();
 
         private GenerationSettings baseSettings;
 
@@ -49,6 +52,9 @@ namespace ShardsOfTheRealm.World
         public bool IsAwaitingScrollChoice { get; private set; }
         /// <summary>Şu anki bölümü oluşturan parşömenler (sade bölümde boş).</summary>
         public IReadOnlyList<ScrollDefinition> CurrentScrolls { get; private set; } = NoScrolls;
+        /// <summary>Şu anki bölümde etkin sinerjiler; yerleşim (Faz 6) özelliklerini buradan okur.</summary>
+        public IReadOnlyList<ScrollSynergy> CurrentSynergies { get; private set; } = NoSynergies;
+        public IReadOnlyList<ScrollSynergy> Synergies => synergies;
         /// <summary>Parşömensiz bölümlerin ayarları; parşömenler bunun üzerine uygulanır.</summary>
         public GenerationSettings BaseSettings => baseSettings;
         public DungeonLevel Level => level;
@@ -88,6 +94,11 @@ namespace ShardsOfTheRealm.World
             startingScrolls = new List<ScrollDefinition>(scrolls);
         }
 
+        public void SetSynergies(IEnumerable<ScrollSynergy> catalog)
+        {
+            synergies = new List<ScrollSynergy>(catalog);
+        }
+
         /// <summary>
         /// Run'ı verilen seed ile baştan başlatır: envanteri başlangıç parşömenleriyle doldurur ve ilk bölümü kurar.
         /// firstMapSeed verilirse ilk bölüm o harita seed'iyle kurulur (Map Preview'dan oynarken).
@@ -103,6 +114,7 @@ namespace ShardsOfTheRealm.World
             Progress = new RunProgress(seed, roomCount);
             baseSettings = level.Settings.Clone();
             CurrentScrolls = NoScrolls;
+            CurrentSynergies = NoSynergies;
 
             Inventory.Clear();
             foreach (var scroll in startingScrolls)
@@ -204,7 +216,8 @@ namespace ShardsOfTheRealm.World
             if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
             {
                 CurrentScrolls = scrolls;
-                level.ApplySettings(ScrollCombiner.Combine(baseSettings, scrolls));
+                CurrentSynergies = ScrollCombiner.ActiveSynergies(scrolls, synergies);
+                level.ApplySettings(ScrollCombiner.Combine(baseSettings, scrolls, synergies));
                 level.Build(Progress.CurrentMapSeed);
                 RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }

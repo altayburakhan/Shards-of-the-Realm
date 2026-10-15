@@ -250,10 +250,13 @@ FAZ 5 - Parşömenler -> üretim parametreleri (4-5 gün) [Taslak: 7]
       (Hazine + Hazine geçerli, etkiler üst üste biner).
   [x] 5.1 ScrollDefinition SO (4 tür), GenerationModifier, ScrollCombiner,
       RecipeId (sıradan bağımsız), yeni ayarlar (düşman/sandık/tuzak/gizli).
-  [ ] 5.2 Parşömen envanteri (ScrollInventory) + başlangıç parşömenleri.
-  [ ] 5.3 Run entegrasyonu: çıkışta seçim isteği, seçime göre sonraki bölüm.
-  [ ] 5.4 Birleştirme ekranı (2-3 yuva, sonuç önizlemesi: "oda 4 -> 7").
-  [ ] 5.5 Sinerji kuralları + "etki gerçekten var mı" istatistik testleri.
+  [x] 5.2 Parşömen envanteri (ScrollInventory) + başlangıç parşömenleri.
+  [x] 5.3 Run entegrasyonu: çıkışta seçim isteği, seçime göre sonraki bölüm.
+  [x] 5.4 Birleştirme ekranı (2-3 yuva, sonuç önizlemesi: "oda 4 -> 7").
+  [x] 5.5 Sinerji kuralları (ScrollSynergy, Data/Synergies) + istatistik testleri.
+      Faz 6'ya devreden: SynergyFeature.GuardedChests (sandık yanında düşman),
+      SynergyFeature.EliteEnemies (güçlü düşman); enemyDensity / chestChance /
+      trapChance / secretChance ayarları yerleşimde kullanılacak.
   Kabul: Her kombinasyon görünür biçimde farklı harita üretiyor.
 
 FAZ 6 - Düşman / sandık yerleşimi (3 gün)    [Taslak sıra: 8]

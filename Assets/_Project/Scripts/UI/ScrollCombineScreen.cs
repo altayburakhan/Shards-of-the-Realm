@@ -184,7 +184,7 @@ namespace ShardsOfTheRealm.UI
             }
             else
             {
-                var description = ScrollPreview.Describe(run.BaseSettings, selection.Items);
+                var description = ScrollPreview.Describe(run.BaseSettings, selection.Items, run.Synergies);
                 if (string.IsNullOrEmpty(description))
                     description = "(ayarlarda değişiklik yok)";
                 previewText.text = selection.CanSubmit ? description : description + "\n\n" + HintOneMore;

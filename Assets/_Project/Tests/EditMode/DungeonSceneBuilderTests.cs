@@ -105,6 +105,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Run_KnowsAllProjectSynergies()
+        {
+            var run = level.GetComponent<DungeonRun>();
+            Assert.AreEqual(DungeonSceneBuilder.LoadSynergies().Count, run.Synergies.Count);
+            Assert.GreaterOrEqual(run.Synergies.Count, 4);
+        }
+
+        [Test]
         public void Run_StartsWithOneScrollOfEachType()
         {
             var run = level.GetComponent<DungeonRun>();

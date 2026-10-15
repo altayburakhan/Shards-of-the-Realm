@@ -12,8 +12,16 @@ namespace ShardsOfTheRealm.Generation
     {
         public const int MaxScrolls = 3;
 
-        /// <summary>Temel ayarları değiştirmeden, parşömenler uygulanmış yeni ayarlar döner.</summary>
-        public static GenerationSettings Combine(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> scrolls)
+        /// <summary>Temel ayarları değiştirmeden, parşömenler uygulanmış yeni ayarlar döner (sinerjisiz).</summary>
+        public static GenerationSettings Combine(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> scrolls) =>
+            Combine(baseSettings, scrolls, null);
+
+        /// <summary>
+        /// Parşömenleri ve seçimle eşleşen sinerjileri uygular. Sinerji etkileri de aynı
+        /// (temel + eklemeler) × çarpanlar formülüne katılır; sıra yine önemsizdir.
+        /// </summary>
+        public static GenerationSettings Combine(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> scrolls,
+            IReadOnlyList<ScrollSynergy> synergyCatalog)
         {
             var result = baseSettings?.Clone() ?? new GenerationSettings();
             if (scrolls == null || scrolls.Count == 0)
@@ -30,18 +38,12 @@ namespace ShardsOfTheRealm.Generation
 
             foreach (var scroll in scrolls)
             {
-                if (scroll == null)
-                    continue;
-
-                foreach (var modifier in scroll.modifiers)
-                {
-                    var index = (int)modifier.parameter;
-                    if (modifier.operation == ModifierOperation.Add)
-                        additions[index] += modifier.value;
-                    else
-                        multipliers[index] *= modifier.value;
-                }
+                if (scroll != null)
+                    Accumulate(scroll.modifiers, additions, multipliers);
             }
+
+            foreach (var synergy in ActiveSynergies(scrolls, synergyCatalog))
+                Accumulate(synergy.modifiers, additions, multipliers);
 
             for (var i = 0; i < parameterCount; i++)
             {
@@ -55,6 +57,33 @@ namespace ShardsOfTheRealm.Generation
 
             result.Validate();
             return result;
+        }
+
+        /// <summary>Katalogdaki sinerjilerden bu seçimle etkin olanlar (katalog sırasıyla).</summary>
+        public static List<ScrollSynergy> ActiveSynergies(IReadOnlyList<ScrollDefinition> scrolls, IReadOnlyList<ScrollSynergy> synergyCatalog)
+        {
+            var active = new List<ScrollSynergy>();
+            if (scrolls == null || synergyCatalog == null)
+                return active;
+
+            foreach (var synergy in synergyCatalog)
+            {
+                if (synergy != null && synergy.Matches(scrolls))
+                    active.Add(synergy);
+            }
+            return active;
+        }
+
+        private static void Accumulate(List<GenerationModifier> modifiers, float[] additions, float[] multipliers)
+        {
+            foreach (var modifier in modifiers)
+            {
+                var index = (int)modifier.parameter;
+                if (modifier.operation == ModifierOperation.Add)
+                    additions[index] += modifier.value;
+                else
+                    multipliers[index] *= modifier.value;
+            }
         }
 
         /// <summary>
