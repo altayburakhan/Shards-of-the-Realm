@@ -140,6 +140,11 @@ namespace ShardsOfTheRealm.EditorTools
             SandboxSceneBuilder.Stretch((RectTransform)screenGo.transform);
             screenGo.AddComponent<ScrollCombineScreen>().Bind(run, font);
 
+            var upgradeGo = new GameObject("UpgradeChoiceScreen", typeof(RectTransform));
+            upgradeGo.transform.SetParent(canvas.transform, false);
+            SandboxSceneBuilder.Stretch((RectTransform)upgradeGo.transform);
+            upgradeGo.AddComponent<UpgradeChoiceScreen>().Bind(run, font);
+
             // Fare ile butonlara tıklanabilmesi için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 

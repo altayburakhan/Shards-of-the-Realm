@@ -42,21 +42,7 @@ namespace ShardsOfTheRealm.UI
         public bool CanCombine => combineButton != null && combineButton.interactable;
 
         /// <summary>Panel içeriğinin istediği toplam yükseklik (dolgu ve boşluklar dahil).</summary>
-        public float PreferredContentHeight
-        {
-            get
-            {
-                var layout = panel.GetComponent<VerticalLayoutGroup>();
-                var total = (float)layout.padding.vertical;
-                var children = 0;
-                foreach (Transform child in panel.transform)
-                {
-                    total += child.GetComponent<LayoutElement>().preferredHeight;
-                    children++;
-                }
-                return total + layout.spacing * Mathf.Max(0, children - 1);
-            }
-        }
+        public float PreferredContentHeight => UiFactory.PreferredHeight(panel);
 
         /// <summary>Görünür envanter butonları (tür başına bir tane).</summary>
         public int InventoryButtonCount
@@ -174,7 +160,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < slotButtons.Length; i++)
             {
                 var filled = i < selection.Count;
-                SetLabel(slotButtons[i], filled ? selection.Items[i].displayName : EmptySlotLabel);
+                UiFactory.SetLabel(slotButtons[i], filled ? selection.Items[i].displayName : EmptySlotLabel);
                 slotButtons[i].interactable = filled;
             }
 
@@ -204,12 +190,12 @@ namespace ShardsOfTheRealm.UI
                 inventoryScrolls.Add(scroll);
 
                 if (i >= inventoryButtons.Count)
-                    inventoryButtons.Add(CreateButton(inventoryRow, "Scroll", 120f, 34f));
+                    inventoryButtons.Add(UiFactory.CreateButton(inventoryRow, "Scroll", font, 12, 120f, 34f));
 
                 var button = inventoryButtons[i];
                 button.gameObject.SetActive(true);
                 button.name = "Scroll_" + scroll.id;
-                SetLabel(button, $"{scroll.displayName}\n×{selection.RemainingOf(scroll)}");
+                UiFactory.SetLabel(button, $"{scroll.displayName}\n×{selection.RemainingOf(scroll)}");
                 button.interactable = selection.CanAdd(scroll);
 
                 var id = scroll.id;
@@ -240,7 +226,7 @@ namespace ShardsOfTheRealm.UI
             button.onClick.AddListener(action);
         }
 
-        // ---- Arayüz kurulumu ----
+        // ---- Arayüz kurulumu (UiFactory ile; ölçüler 360 piksele sığacak şekilde) ----
 
         private void EnsureBuilt()
         {
@@ -248,105 +234,28 @@ namespace ShardsOfTheRealm.UI
                 return;
 
             if (font == null)
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                font = UiFactory.DefaultFont();
 
-            panel = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
-            panel.transform.SetParent(transform, false);
-            Stretch((RectTransform)panel.transform);
             // Proje lineer renk uzayında: %90 siyah gözle çok açık görünür, bu yüzden %96.
-            panel.GetComponent<Image>().color = new Color(0.05f, 0.04f, 0.06f, 0.96f);
-            var layout = panel.GetComponent<VerticalLayoutGroup>();
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            // Toplam yükseklik, 360 piksellik referans ekrana sığacak şekilde ayarlandı.
-            layout.spacing = 6f;
-            layout.padding = new RectOffset(16, 16, 8, 8);
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            panel = UiFactory.CreatePanel(transform, new Color(0.05f, 0.04f, 0.06f, 0.96f), 6f, new RectOffset(16, 16, 8, 8));
 
-            CreateText(panel.transform, "Title", "Parşömenleri Birleştir", 20, 26f);
-            CreateText(panel.transform, "InventoryLabel", "Envanter", 12, 16f);
-            inventoryRow = CreateRow(panel.transform, "Inventory", 36f);
+            UiFactory.CreateText(panel.transform, "Title", "Parşömenleri Birleştir", font, 20, 560f, 26f);
+            UiFactory.CreateText(panel.transform, "InventoryLabel", "Envanter", font, 12, 560f, 16f);
+            inventoryRow = UiFactory.CreateRow(panel.transform, "Inventory", 560f, 36f);
 
-            CreateText(panel.transform, "SlotsLabel", "Seçilenler (tıkla: geri çıkar)", 12, 16f);
-            var slotRow = CreateRow(panel.transform, "Slots", 36f);
+            UiFactory.CreateText(panel.transform, "SlotsLabel", "Seçilenler (tıkla: geri çıkar)", font, 12, 560f, 16f);
+            var slotRow = UiFactory.CreateRow(panel.transform, "Slots", 560f, 36f);
             slotButtons = new Button[ScrollInventory.MaxCombine];
             for (var i = 0; i < slotButtons.Length; i++)
-                slotButtons[i] = CreateButton(slotRow, "Slot" + i, 120f, 34f);
+                slotButtons[i] = UiFactory.CreateButton(slotRow, "Slot" + i, font, 12, 120f, 34f);
 
-            previewText = CreateText(panel.transform, "Preview", HintNoSelection, 12, 132f);
+            previewText = UiFactory.CreateText(panel.transform, "Preview", HintNoSelection, font, 12, 560f, 132f);
 
-            var buttonRow = CreateRow(panel.transform, "Buttons", 32f);
-            combineButton = CreateButton(buttonRow, "Combine", 200f, 30f);
-            SetLabel(combineButton, CombineLabel);
-            skipButton = CreateButton(buttonRow, "Skip", 200f, 30f);
-            SetLabel(skipButton, SkipLabel);
-        }
-
-        private Text CreateText(Transform parent, string name, string content, int size, float height)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(LayoutElement));
-            go.transform.SetParent(parent, false);
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = size;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = Color.white;
-            text.text = content;
-            text.raycastTarget = false;
-            // Sığmasa bile yazı kaybolmasın (Unity sığmayan satırı hiç çizmez).
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            var element = go.GetComponent<LayoutElement>();
-            element.preferredHeight = height;
-            element.preferredWidth = 560f;
-            return text;
-        }
-
-        private static RectTransform CreateRow(Transform parent, string name, float height)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-            go.transform.SetParent(parent, false);
-            var row = go.GetComponent<HorizontalLayoutGroup>();
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = 10f;
-            row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            var element = go.GetComponent<LayoutElement>();
-            element.preferredHeight = height;
-            element.preferredWidth = 560f;
-            return (RectTransform)go.transform;
-        }
-
-        private Button CreateButton(Transform parent, string name, float width, float height)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<Image>().color = new Color(0.35f, 0.28f, 0.2f, 1f);
-            var element = go.GetComponent<LayoutElement>();
-            element.preferredWidth = width;
-            element.preferredHeight = height;
-
-            var label = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            label.transform.SetParent(go.transform, false);
-            Stretch((RectTransform)label.transform);
-            var text = label.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = 12;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-
-            return go.GetComponent<Button>();
-        }
-
-        private static void SetLabel(Button button, string label) =>
-            button.GetComponentInChildren<Text>(true).text = label;
-
-        private static void Stretch(RectTransform rect)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var buttonRow = UiFactory.CreateRow(panel.transform, "Buttons", 560f, 32f);
+            combineButton = UiFactory.CreateButton(buttonRow, "Combine", font, 12, 200f, 30f);
+            UiFactory.SetLabel(combineButton, CombineLabel);
+            skipButton = UiFactory.CreateButton(buttonRow, "Skip", font, 12, 200f, 30f);
+            UiFactory.SetLabel(skipButton, SkipLabel);
         }
     }
 }

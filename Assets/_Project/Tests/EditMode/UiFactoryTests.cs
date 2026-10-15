@@ -1,0 +1,51 @@
+using NUnit.Framework;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using ShardsOfTheRealm.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class UiFactoryTests
+    {
+        private GameObject root;
+
+        [SetUp]
+        public void SetUp() => root = new GameObject("Root", typeof(RectTransform));
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(root);
+
+        [Test]
+        public void Panel_ReportsPreferredHeightWithPaddingAndSpacing()
+        {
+            var panel = UiFactory.CreatePanel(root.transform, Color.black, 10f, new RectOffset(0, 0, 5, 5));
+            UiFactory.CreateText(panel.transform, "A", "a", UiFactory.DefaultFont(), 12, 100f, 20f);
+            UiFactory.CreateRow(panel.transform, "B", 100f, 30f);
+
+            Assert.AreEqual(5 + 5 + 20 + 30 + 10, UiFactory.PreferredHeight(panel), 0.001f);
+        }
+
+        [Test]
+        public void Button_HasLabelThatNeverDisappears()
+        {
+            var button = UiFactory.CreateButton(root.transform, "B", UiFactory.DefaultFont(), 12, 100f, 30f);
+            UiFactory.SetLabel(button, "Merhaba");
+
+            var label = button.GetComponentInChildren<Text>();
+            Assert.AreEqual("Merhaba", label.text);
+            Assert.AreEqual(VerticalWrapMode.Overflow, label.verticalOverflow);
+        }
+
+        [Test]
+        public void UpgradeCard_ShowsNameDescriptionAndStacks()
+        {
+            var upgrade = UpgradeDefinition.Create("strength", "Güç");
+            upgrade.description = "Kılıç hasarı +%20.";
+            upgrade.maxStacks = 5;
+
+            Assert.AreEqual("Güç\n\nKılıç hasarı +%20.\n\nSahip: 1/5", UpgradeChoiceScreen.CardText(upgrade, 1));
+            Object.DestroyImmediate(upgrade);
+        }
+    }
+}
