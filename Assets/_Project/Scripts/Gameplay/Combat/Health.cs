@@ -45,6 +45,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             Changed?.Invoke(Current, Max);
         }
 
+        /// <summary>Azami canı değiştirir (yükseltmeler); artışta fark kadar iyileşir.</summary>
+        public void SetMaxHealth(int max)
+        {
+            maxHealth = Mathf.Max(1, max);
+            Pool.SetMax(maxHealth);
+            Changed?.Invoke(Current, Max);
+        }
+
         /// <summary>Gerçekte düşülen hasarı döner. Ölü veya dokunulmazsa 0.</summary>
         public int TakeDamage(DamageInfo hit)
         {

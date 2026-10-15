@@ -28,6 +28,22 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             return dealt;
         }
 
+        /// <summary>
+        /// Azami canı değiştirir. Artışta aradaki fark kadar iyileştirir (yükseltme hissedilsin);
+        /// azalışta mevcut can yeni sınıra iner. Ölü kalır.
+        /// </summary>
+        public void SetMax(int newMax)
+        {
+            newMax = Mathf.Max(1, newMax);
+            var increase = newMax - Max;
+            Max = newMax;
+            if (IsDead)
+                return;
+            if (increase > 0)
+                Current += increase;
+            Current = Mathf.Min(Current, Max);
+        }
+
         /// <summary>Gerçekte iyileşen miktarı döner (maksimumu aşmaz, ölüyü diriltmez).</summary>
         public int Heal(int amount)
         {

@@ -4,6 +4,7 @@ using System.Linq;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -250,6 +251,7 @@ namespace ShardsOfTheRealm.EditorTools
             combat.SetVisuals(sword, shield);
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
+            player.AddComponent<PlayerUpgrades>();
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement);
 
             return SavePrefab(player, path);

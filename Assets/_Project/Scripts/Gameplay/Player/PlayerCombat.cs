@@ -49,6 +49,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Vector2 aim;
         private bool hasAim;
 
+        // Yükseltmelerle değişen değerler (temel değerler yukarıdaki serileştirilmiş alanlarda kalır).
+        private float effectiveDamage = -1f;
+        private float effectiveBlockReduction = -1f;
+        private float critChance;
+
+        /// <summary>Kritik vuruşta hasar çarpanı.</summary>
+        public const float CritMultiplier = 2f;
+
         public bool IsBlocking { get; private set; }
 
         /// <summary>Saldırı, Kalkan Darbesi ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
@@ -58,6 +66,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public bool IsShowingBash => Time.time < bashVisualUntil;
         public float SwingVisualSeconds => swingVisualSeconds;
         public float SwingArc => attackArc;
+
+        public int BaseAttackDamage => attackDamage;
+        public float BaseBlockReduction => blockReduction;
+        public float BaseBashCooldown => bashCooldown;
+        public float AttackDamage => effectiveDamage >= 0f ? effectiveDamage : attackDamage;
+        public float BlockReduction => effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction;
+        public float CritChance => critChance;
+        public float AttackCooldownSeconds => AttackTimer.Duration;
+        public float BashCooldownSeconds => BashTimer.Duration;
+        public bool LastHitWasCritical { get; private set; }
+
+        /// <summary>Yükseltmelerden gelen değerleri uygular (PlayerUpgrades çağırır).</summary>
+        public void ApplyStats(float damage, float attackSpeed, float crit, float block, float bashCooldownSeconds)
+        {
+            effectiveDamage = Mathf.Max(0f, damage);
+            effectiveBlockReduction = Mathf.Clamp01(block);
+            critChance = Mathf.Clamp01(crit);
+            attackTimer = new Cooldown(attackCooldown / Mathf.Max(0.1f, attackSpeed));
+            bashTimer = new Cooldown(bashCooldownSeconds);
+        }
         public int LastHitCount { get; private set; }
         public float BashCooldownRemaining => BashTimer.Remaining(Time.time);
 
@@ -88,7 +116,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return false;
 
             ShowSwing();
-            LastHitCount = Strike(attackDamage, attackRange, attackArc, attackKnockback, 0f);
+            LastHitWasCritical = critChance > 0f && Random.value < critChance;
+            var damage = Mathf.RoundToInt(AttackDamage * (LastHitWasCritical ? CritMultiplier : 1f));
+            LastHitCount = Strike(damage, attackRange, attackArc, attackKnockback, 0f);
             return true;
         }
 
@@ -110,7 +140,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public DamageInfo Filter(DamageInfo hit)
         {
-            return IsBlocking ? MeleeMath.ApplyBlock(hit, Aim, blockReduction, blockArc) : hit;
+            return IsBlocking ? MeleeMath.ApplyBlock(hit, Aim, BlockReduction, blockArc) : hit;
         }
 
         private void Awake()

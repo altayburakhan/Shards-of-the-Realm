@@ -201,6 +201,7 @@ GameObject:
   - component: {fileID: 2590470706393013842}
   - component: {fileID: 7233531949616582331}
   - component: {fileID: 6673384753680276409}
+  - component: {fileID: 1223819806493195088}
   - component: {fileID: 3912670883586457381}
   m_Layer: 0
   m_Name: Player
@@ -390,6 +391,19 @@ MonoBehaviour:
   target: {fileID: 0}
   flashColor: {r: 1, g: 0.3, b: 0.3, a: 1}
   duration: 0.1
+--- !u!114 &1223819806493195088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fa4ec9756e1c8344abce35854ac0ff8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.PlayerUpgrades
+  classId: warrior
 --- !u!114 &3912670883586457381
 MonoBehaviour:
   m_ObjectHideFlags: 0

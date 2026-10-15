@@ -59,6 +59,28 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SetMax_IncreaseHealsTheDifference_DecreaseCaps()
+        {
+            var pool = new HealthPool(100);
+            pool.TakeDamage(30);
+
+            pool.SetMax(120);
+            Assert.AreEqual(90, pool.Current, "70 + 20 artış");
+
+            pool.SetMax(50);
+            Assert.AreEqual(50, pool.Current);
+        }
+
+        [Test]
+        public void SetMax_DoesNotReviveTheDead()
+        {
+            var pool = new HealthPool(10);
+            pool.TakeDamage(10);
+            pool.SetMax(50);
+            Assert.IsTrue(pool.IsDead);
+        }
+
+        [Test]
         public void MaxBelowOne_IsClampedToOne()
         {
             Assert.AreEqual(1, new HealthPool(0).Max);
