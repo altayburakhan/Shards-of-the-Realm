@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(6, map.Height);
             Assert.AreEqual(60, map.Count(CellType.Wall));
             Assert.AreEqual(0, map.CountWalkable());
+            Assert.IsEmpty(map.Rooms);
+            Assert.IsEmpty(map.DeadEnds);
         }
 
         [TestCase(2, 10)]

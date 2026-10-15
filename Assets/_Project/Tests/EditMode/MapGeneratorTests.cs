@@ -11,7 +11,59 @@ namespace ShardsOfTheRealm.Tests
         /// Seed 12345 + varsayılan ayarların parmak izi. Bu test kırılırsa algoritma değişmiş demektir:
         /// bilerek yapıldıysa MapGenerator.GeneratorVersion artırılıp bu değer güncellenmeli.
         /// </summary>
-        private const ulong GoldenHash12345 = 9027912953772767734UL;
+        private const ulong GoldenHash12345 = 6828182902901206227UL;
+
+        [Test]
+        public void GeneratorVersion_MatchesGoldenHash()
+        {
+            // Sabit değer güncellendiyse sürüm de artırılmış olmalı (v2: odalar ve yan dallar).
+            Assert.AreEqual(2UL, MapGenerator.GeneratorVersion);
+        }
+
+        [Test]
+        public void EveryWalkableCellIsReachable_200Seeds()
+        {
+            for (ulong seed = 0; seed < 200; seed++)
+            {
+                var map = MapGenerator.Generate(seed, new GenerationSettings());
+                Assert.AreEqual(map.CountWalkable(), MapConnectivity.CountReachable(map, map.Start), $"seed {seed}: kopuk alan var\n{map.ToAscii()}");
+            }
+        }
+
+        [Test]
+        public void ExtremeSettings_StillFullyConnected()
+        {
+            var settings = new GenerationSettings
+            {
+                width = 20, height = 14, mainPathWidth = 3, mainPathWander = 0.8f,
+                roomCount = 12, roomMaxSize = 20, branchCount = 12, branchMaxLength = 40, branchRoomChance = 1f,
+            };
+            for (ulong seed = 0; seed < 100; seed++)
+            {
+                var map = MapGenerator.Generate(seed, settings);
+                Assert.AreEqual(map.CountWalkable(), MapConnectivity.CountReachable(map, map.Start), $"seed {seed}\n{map.ToAscii()}");
+            }
+        }
+
+        [Test]
+        public void RoomsAndDeadEnds_AreRecorded()
+        {
+            var settings = new GenerationSettings { roomCount = 3, branchCount = 2, branchRoomChance = 1f };
+            var map = MapGenerator.Generate(5UL, settings);
+
+            Assert.AreEqual(3 + 2, map.Rooms.Count, "ana yol odaları + dal sonu odaları");
+            Assert.AreEqual(2, map.DeadEnds.Count);
+        }
+
+        [Test]
+        public void ChangingRoomOrBranchSettings_KeepsMainPath()
+        {
+            var original = MapGenerator.Generate(9UL, new GenerationSettings());
+            var moreRooms = MapGenerator.Generate(9UL, new GenerationSettings { roomCount = 8, branchCount = 0 });
+
+            Assert.AreEqual(original.Start, moreRooms.Start);
+            Assert.AreEqual(original.Exit, moreRooms.Exit);
+        }
 
         [Test]
         public void GoldenSeed_ProducesKnownMap()

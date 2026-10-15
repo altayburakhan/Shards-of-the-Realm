@@ -45,6 +45,12 @@ namespace ShardsOfTheRealm.Generation
         public int Width { get; }
         public int Height { get; }
 
+        /// <summary>Üreticinin açtığı odalar (ana yol odaları + dal sonu odaları).</summary>
+        public List<RectInt> Rooms { get; } = new List<RectInt>();
+
+        /// <summary>Çıkmaz koridor uçları; sandık/ganimet için iyi yerler.</summary>
+        public List<Vector2Int> DeadEnds { get; } = new List<Vector2Int>();
+
         public Vector2Int Start
         {
             get => start;

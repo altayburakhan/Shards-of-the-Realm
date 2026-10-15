@@ -49,26 +49,11 @@ namespace ShardsOfTheRealm.Generation
             }
 
             foreach (var cell in path)
-                Carve(map, cell, settings.mainPathWidth, CellType.Corridor);
+                MapCarving.Carve(map, cell, settings.mainPathWidth, CellType.Corridor);
 
             map.Start = start;
             map.Exit = exit;
             return path;
-        }
-
-        /// <summary>Merkez hücrenin etrafına width x width kare oyar; kenar hücrelerine dokunmaz.</summary>
-        public static void Carve(MapData map, Vector2Int center, int width, CellType type)
-        {
-            var offset = (width - 1) / 2;
-            for (var y = 0; y < width; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    var cell = new Vector2Int(center.x - offset + x, center.y - offset + y);
-                    if (map.IsInterior(cell))
-                        map.Set(cell, type);
-                }
-            }
         }
     }
 }

@@ -51,6 +51,47 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Validate_ClampsRoomAndBranchCounts()
+        {
+            var settings = new GenerationSettings { roomCount = 99, branchCount = -4 };
+            settings.Validate();
+
+            Assert.AreEqual(GenerationSettings.MaxRooms, settings.roomCount);
+            Assert.AreEqual(0, settings.branchCount);
+        }
+
+        [Test]
+        public void Validate_RoomMaxIsNeverBelowMin()
+        {
+            var settings = new GenerationSettings { roomMinSize = 6, roomMaxSize = 2 };
+            settings.Validate();
+
+            Assert.AreEqual(6, settings.roomMinSize);
+            Assert.AreEqual(6, settings.roomMaxSize);
+        }
+
+        [Test]
+        public void Validate_RoomsCannotBeBiggerThanAThirdOfTheMap()
+        {
+            var settings = new GenerationSettings { width = 30, height = 18, roomMinSize = 50, roomMaxSize = 80 };
+            settings.Validate();
+
+            Assert.AreEqual(6, settings.roomMaxSize);
+            Assert.AreEqual(6, settings.roomMinSize);
+        }
+
+        [Test]
+        public void Validate_BranchLengthsAndChance()
+        {
+            var settings = new GenerationSettings { branchMinLength = 0, branchMaxLength = -5, branchRoomChance = 2f };
+            settings.Validate();
+
+            Assert.AreEqual(2, settings.branchMinLength);
+            Assert.AreEqual(2, settings.branchMaxLength);
+            Assert.AreEqual(1f, settings.branchRoomChance);
+        }
+
+        [Test]
         public void Clone_IsIndependentCopy()
         {
             var original = new GenerationSettings { width = 40 };

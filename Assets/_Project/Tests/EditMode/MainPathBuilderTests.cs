@@ -83,17 +83,5 @@ namespace ShardsOfTheRealm.Tests
             var wide = Build(5, new GenerationSettings { mainPathWidth = 3 }).map.CountWalkable();
             Assert.Greater(wide, thin);
         }
-
-        [Test]
-        public void Carve_NeverTouchesBorder()
-        {
-            var map = new MapData(5, 5);
-            MainPathBuilder.Carve(map, new Vector2Int(0, 0), 3, CellType.Floor);
-
-            Assert.AreEqual(CellType.Floor, map.Get(1, 1));
-            Assert.AreEqual(CellType.Wall, map.Get(0, 0));
-            Assert.AreEqual(CellType.Wall, map.Get(0, 1));
-            Assert.AreEqual(1, map.CountWalkable());
-        }
     }
 }

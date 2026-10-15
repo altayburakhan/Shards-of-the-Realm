@@ -27,6 +27,25 @@ namespace ShardsOfTheRealm.Generation
         [Range(0f, MaxWander)]
         public float mainPathWander = 0.35f;
 
+        [Header("Odalar")]
+        [Tooltip("Ana yol boyunca açılan oda sayısı")]
+        public int roomCount = 4;
+        public int roomMinSize = 4;
+        public int roomMaxSize = 8;
+
+        [Header("Yan dallar")]
+        [Tooltip("Ana yoldan ayrılan çıkmaz koridor sayısı")]
+        public int branchCount = 3;
+        public int branchMinLength = 4;
+        public int branchMaxLength = 10;
+        [Tooltip("Dalın ucunda küçük bir oda olma olasılığı")]
+        [Range(0f, 1f)]
+        public float branchRoomChance = 0.5f;
+
+        public const int MaxRooms = 12;
+        public const int MaxBranches = 12;
+        public const int MinRoomSize = 3;
+
         /// <summary>Yolun kenara ne kadar yaklaşabileceği; kenar her zaman duvar kalır.</summary>
         public int EdgeMargin => 1 + mainPathWidth;
 
@@ -36,8 +55,21 @@ namespace ShardsOfTheRealm.Generation
             mainPathWidth = Mathf.Clamp(mainPathWidth, 1, MaxPathWidth);
             width = Mathf.Max(width, Mathf.Max(MinWidth, 4 * EdgeMargin));
             height = Mathf.Max(height, Mathf.Max(MinHeight, 4 * EdgeMargin));
-            mainPathWander = float.IsNaN(mainPathWander) ? 0f : Mathf.Clamp(mainPathWander, 0f, MaxWander);
+            mainPathWander = Clamp(mainPathWander, 0f, MaxWander);
+
+            roomCount = Mathf.Clamp(roomCount, 0, MaxRooms);
+            var largestRoom = Mathf.Max(MinRoomSize, Mathf.Min(width, height) / 3);
+            roomMinSize = Mathf.Clamp(roomMinSize, MinRoomSize, largestRoom);
+            roomMaxSize = Mathf.Clamp(roomMaxSize, roomMinSize, largestRoom);
+
+            branchCount = Mathf.Clamp(branchCount, 0, MaxBranches);
+            branchMinLength = Mathf.Max(2, branchMinLength);
+            branchMaxLength = Mathf.Max(branchMinLength, branchMaxLength);
+            branchRoomChance = Clamp(branchRoomChance, 0f, 1f);
         }
+
+        private static float Clamp(float value, float min, float max) =>
+            float.IsNaN(value) ? min : Mathf.Clamp(value, min, max);
 
         public GenerationSettings Clone() => (GenerationSettings)MemberwiseClone();
     }
