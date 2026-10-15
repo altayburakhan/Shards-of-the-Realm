@@ -172,6 +172,25 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SpawnedEnemies_GetNavigation()
+        {
+            var navigation = level.gameObject.AddComponent<PlayerFlowField>();
+            navigation.Configure(level, player.transform);
+            director.Navigation = navigation;
+
+            var plan = Spawn(7UL);
+            var enemies = 0;
+            for (var i = 0; i < plan.Points.Count; i++)
+            {
+                if (plan.Points[i].Kind != SpawnKind.Enemy)
+                    continue;
+                Assert.AreSame(navigation, director.Spawned[i].GetComponent<EnemyController>().Navigation);
+                enemies++;
+            }
+            Assert.Greater(enemies, 0);
+        }
+
+        [Test]
         public void NormalEnemies_AreNotElite()
         {
             Spawn(3UL, new GenerationSettings { enemyDensity = 15f });

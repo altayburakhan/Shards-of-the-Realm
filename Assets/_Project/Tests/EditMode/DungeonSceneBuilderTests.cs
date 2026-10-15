@@ -127,6 +127,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void FlowField_IsWiredToSpawnDirector()
+        {
+            var flowField = level.GetComponent<PlayerFlowField>();
+            Assert.IsNotNull(flowField);
+            Assert.AreSame(flowField, level.GetComponent<DungeonRun>().SpawnDirector.Navigation);
+        }
+
+        [Test]
         public void Run_StartsWithOneScrollOfEachType()
         {
             var run = level.GetComponent<DungeonRun>();

@@ -103,35 +103,7 @@ namespace ShardsOfTheRealm.Generation
         }
 
         /// <summary>Başlangıçtan her hücreye yürüme mesafesi (adım). Ulaşılamayan / duvar: -1.</summary>
-        public static int[] WalkDistances(MapData map, Vector2Int from)
-        {
-            var distance = new int[map.Width * map.Height];
-            for (var i = 0; i < distance.Length; i++)
-                distance[i] = -1;
-            if (!map.IsWalkable(from))
-                return distance;
-
-            var queue = new Queue<Vector2Int>();
-            var neighbors = new List<Vector2Int>(4);
-            distance[from.y * map.Width + from.x] = 0;
-            queue.Enqueue(from);
-
-            while (queue.Count > 0)
-            {
-                var cell = queue.Dequeue();
-                var next = distance[cell.y * map.Width + cell.x] + 1;
-                map.GetNeighbors4(cell, neighbors);
-                foreach (var n in neighbors)
-                {
-                    var index = n.y * map.Width + n.x;
-                    if (distance[index] >= 0 || !map.IsWalkable(n))
-                        continue;
-                    distance[index] = next;
-                    queue.Enqueue(n);
-                }
-            }
-            return distance;
-        }
+        public static int[] WalkDistances(MapData map, Vector2Int from) => MapConnectivity.WalkDistances(map, from);
 
         private static void PlaceChests(MapData map, GenerationSettings settings, SeededRandom random,
             SpawnPlan plan, HashSet<Vector2Int> occupied)

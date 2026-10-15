@@ -102,6 +102,10 @@ namespace ShardsOfTheRealm.EditorTools
             director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
             run.SpawnDirector = director;
 
+            var flowField = levelGo.AddComponent<PlayerFlowField>();
+            flowField.Configure(level, player.transform);
+            director.Navigation = flowField;
+
             BuildRunUi(canvas, run);
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.

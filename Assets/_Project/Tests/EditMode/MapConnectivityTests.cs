@@ -59,6 +59,18 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void WalkDistances_CountSteps()
+        {
+            var map = TwoRooms();
+            map.Set(3, 1, CellType.Door);
+            var distance = MapConnectivity.WalkDistances(map, new Vector2Int(1, 1));
+
+            Assert.AreEqual(0, distance[1 * map.Width + 1]);
+            Assert.AreEqual(4, distance[1 * map.Width + 5]);
+            Assert.AreEqual(-1, distance[0], "Duvar");
+        }
+
+        [Test]
         public void TargetOutsideMap_IsNotReachable()
         {
             Assert.IsFalse(MapConnectivity.IsReachable(TwoRooms(), new Vector2Int(1, 1), new Vector2Int(99, 1)));

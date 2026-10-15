@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject chestPrefab;
         [SerializeField] private GameObject trapPrefab;
         [SerializeField] private MapTilePainter painter;
+        [Tooltip("Düşmanlara oyuncuya giden yolu gösterir (boşsa dümdüz yürürler).")]
+        [SerializeField] private PlayerFlowField navigation;
 
         [Header("Elit düşman")]
         [SerializeField] private float eliteHealthMultiplier = 2f;
@@ -33,6 +35,12 @@ namespace ShardsOfTheRealm.World
         public Color EliteTint => eliteTint;
         public int EnemyPrefabCount => enemyPrefabs.Length;
         public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
+
+        public PlayerFlowField Navigation
+        {
+            get => navigation;
+            set => navigation = value;
+        }
 
         public void Configure(MapTilePainter mapPainter, GameObject[] enemies, GameObject chest, GameObject trap)
         {
@@ -51,7 +59,12 @@ namespace ShardsOfTheRealm.World
             foreach (var point in LastPlan.Points)
             {
                 var instance = Create(PrefabFor(point), point.Cell);
-                if (instance != null && point.Kind == SpawnKind.Enemy && point.Elite)
+                if (instance == null || point.Kind != SpawnKind.Enemy)
+                    continue;
+
+                if (navigation != null && instance.TryGetComponent(out EnemyController controller))
+                    controller.Navigation = navigation;
+                if (point.Elite)
                     MakeElite(instance);
             }
 

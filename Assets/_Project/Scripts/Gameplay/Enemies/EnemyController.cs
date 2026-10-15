@@ -14,6 +14,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private const float WindupScale = 1.2f;
         private const float AttackReachBonus = 0.25f;
         private const float AttackArc = 100f;
+        /// <summary>Oyuncuya bu kadar yakınken yol bulucu yerine dümdüz yaklaşır.</summary>
+        public const float DirectApproachDistance = 1.2f;
 
         [SerializeField] private EnemyDefinition definition;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -29,6 +31,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public EnemyDefinition Definition => definition;
         public EnemyState State => brain?.State ?? EnemyState.Idle;
         public Transform Target { get; set; }
+
+        /// <summary>Varsa duvarları dolanarak oyuncuya gider; yoksa dümdüz yürür (ör. Sandbox).</summary>
+        public INavigationProvider Navigation { get; set; }
 
         public void SetDefinition(EnemyDefinition newDefinition)
         {
@@ -103,7 +108,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 attackDirection = toTarget.normalized;
 
             body.linearVelocity = brain.WantsToMove && toTarget.sqrMagnitude > 0f
-                ? toTarget.normalized * definition.moveSpeed
+                ? ChaseDirection(toTarget) * definition.moveSpeed
                 : Vector2.zero;
 
             if (attackLands)
@@ -112,6 +117,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             SetWindupVisual(brain.State == EnemyState.Windup);
             if (spriteRenderer != null && Mathf.Abs(toTarget.x) > 0.05f)
                 spriteRenderer.flipX = toTarget.x < 0f;
+        }
+
+        private Vector2 ChaseDirection(Vector2 toTarget)
+        {
+            if (Navigation != null && toTarget.magnitude > DirectApproachDistance &&
+                Navigation.TryGetDirection(body.position, out var direction))
+                return direction;
+
+            return toTarget.normalized;
         }
 
         private void PerformAttack()
