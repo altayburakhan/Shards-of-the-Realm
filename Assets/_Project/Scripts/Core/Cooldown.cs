@@ -1,0 +1,35 @@
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Core
+{
+    /// <summary>
+    /// Bekleme süresi sayacı. Zamanı dışarıdan alır, böylece testlerde saat ileri sarılabilir.
+    /// </summary>
+    public class Cooldown
+    {
+        private float readyAt = float.NegativeInfinity;
+
+        public Cooldown(float duration)
+        {
+            Duration = Mathf.Max(0f, duration);
+        }
+
+        public float Duration { get; }
+
+        public bool IsReady(float now) => now >= readyAt;
+
+        public float Remaining(float now) => Mathf.Max(0f, readyAt - now);
+
+        /// <summary>Hazırsa kullanır ve true döner; değilse hiçbir şey yapmaz.</summary>
+        public bool TryUse(float now)
+        {
+            if (!IsReady(now))
+                return false;
+
+            readyAt = now + Duration;
+            return true;
+        }
+
+        public void Reset() => readyAt = float.NegativeInfinity;
+    }
+}

@@ -1,6 +1,9 @@
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.UI;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEngine;
@@ -96,6 +99,71 @@ namespace ShardsOfTheRealm.Tests
             var follow = Object.FindFirstObjectByType<CinemachineCamera>();
             var player = Object.FindFirstObjectByType<PlayerMovement>();
             Assert.AreEqual(player.transform, follow.Follow);
+        }
+
+        [Test]
+        public void Player_HasCombatSetup()
+        {
+            var player = Object.FindFirstObjectByType<PlayerMovement>().gameObject;
+            var health = player.GetComponent<Health>();
+
+            Assert.AreEqual("Player", player.tag);
+            Assert.AreEqual(Faction.Player, health.Faction);
+            Assert.AreEqual(SandboxSceneBuilder.PlayerMaxHealth, health.Max);
+            Assert.IsNotNull(player.GetComponent<PlayerCombat>());
+            Assert.IsNotNull(player.GetComponent<Stagger>());
+            Assert.IsNotNull(player.GetComponent<HitFlash>());
+            Assert.IsNotNull(player.GetComponent<DeathHandler>());
+        }
+
+        [Test]
+        public void Enemies_ArePlacedOnFloorWithDefinitions()
+        {
+            var enemies = Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
+            Assert.AreEqual(SandboxSceneBuilder.EnemySpawns.Length, enemies.Length);
+
+            var walls = FindTilemap("Walls");
+            foreach (var enemy in enemies)
+            {
+                Assert.IsNotNull(enemy.Definition, $"{enemy.name} tanımsız");
+                Assert.AreEqual(Faction.Enemy, enemy.GetComponent<Health>().Faction);
+                Assert.IsFalse(walls.HasTile(walls.WorldToCell(enemy.transform.position)), $"{enemy.name} duvarın içinde");
+            }
+        }
+
+        [Test]
+        public void EnemyDefinitions_AreSavedAsAssets()
+        {
+            foreach (var id in new[] { SandboxSceneBuilder.SkeletonId, SandboxSceneBuilder.GoblinId })
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(SandboxSceneBuilder.EnemyDefinitionPath(TestRoot, id));
+                Assert.IsNotNull(definition, id);
+                Assert.IsNotNull(definition.sprite, id);
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.EnemyPrefabPath(TestRoot, id)), id);
+            }
+        }
+
+        [Test]
+        public void Enemies_StartOutsideAggroRange()
+        {
+            var player = Object.FindFirstObjectByType<PlayerMovement>().transform.position;
+            foreach (var enemy in Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None))
+            {
+                var distance = Vector2.Distance(player, enemy.transform.position);
+                Assert.Greater(distance, enemy.Definition.aggroRange, $"{enemy.name} oyuncuya çok yakın doğuyor");
+            }
+        }
+
+        [Test]
+        public void Ui_ShowsHealthAndHidesGameOver()
+        {
+            var hud = Object.FindFirstObjectByType<PlayerHud>();
+            var gameOver = Object.FindFirstObjectByType<GameOverScreen>();
+
+            Assert.IsNotNull(hud);
+            Assert.AreEqual(PlayerHud.FormatHealth(SandboxSceneBuilder.PlayerMaxHealth, SandboxSceneBuilder.PlayerMaxHealth), hud.HealthText);
+            Assert.IsNotNull(gameOver);
+            Assert.IsFalse(gameOver.IsShown);
         }
 
         [Test]

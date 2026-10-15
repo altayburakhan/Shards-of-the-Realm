@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Combat
+{
+    public static class StaggerMath
+    {
+        /// <summary>Savrulma hızı, süre boyunca doğrusal olarak sıfıra iner.</summary>
+        public static Vector2 VelocityAt(Vector2 push, float elapsed, float pushDuration)
+        {
+            if (pushDuration <= 0f || elapsed < 0f || elapsed >= pushDuration)
+                return Vector2.zero;
+
+            return push * (1f - elapsed / pushDuration);
+        }
+    }
+
+    /// <summary>
+    /// Geri savrulma ve sersemleme. Aktifken hareket bileşenleri hızı kendileri belirlemez.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D))]
+    public class Stagger : MonoBehaviour
+    {
+        private Rigidbody2D body;
+        private Vector2 push;
+        private float startTime;
+        private float pushDuration;
+        private float endTime = float.NegativeInfinity;
+
+        public bool IsStaggered => Time.time < endTime;
+
+        public void Apply(Vector2 pushVelocity, float pushSeconds, float stunSeconds = 0f)
+        {
+            push = pushVelocity;
+            startTime = Time.time;
+            pushDuration = Mathf.Max(0f, pushSeconds);
+            endTime = Mathf.Max(endTime, startTime + pushDuration + Mathf.Max(0f, stunSeconds));
+        }
+
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody2D>();
+        }
+
+        private void FixedUpdate()
+        {
+            if (IsStaggered)
+                body.linearVelocity = StaggerMath.VelocityAt(push, Time.time - startTime, pushDuration);
+        }
+    }
+}

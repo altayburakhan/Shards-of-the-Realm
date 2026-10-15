@@ -1,0 +1,80 @@
+using System;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Combat
+{
+    /// <summary>
+    /// Gelen hasarı Health'e ulaşmadan değiştirebilen bileşenler (ör. kalkan bloğu).
+    /// </summary>
+    public interface IIncomingDamageFilter
+    {
+        DamageInfo Filter(DamageInfo hit);
+    }
+
+    /// <summary>
+    /// Oyuncu ve düşmanların ortak can bileşeni: hasar, kısa dokunulmazlık, savrulma ve ölüm.
+    /// </summary>
+    public class Health : MonoBehaviour
+    {
+        [SerializeField] private int maxHealth = 100;
+        [SerializeField] private Faction faction = Faction.Enemy;
+        [SerializeField] private float invulnerabilityAfterHit = 0.2f;
+        [SerializeField] private float knockbackDuration = 0.15f;
+
+        private HealthPool pool;
+        private float invulnerableUntil = float.NegativeInfinity;
+
+        public event Action<DamageInfo, int> Damaged;
+        public event Action<int, int> Changed;
+        public event Action Died;
+
+        private HealthPool Pool => pool ??= new HealthPool(maxHealth);
+
+        public int Current => Pool.Current;
+        public int Max => Pool.Max;
+        public bool IsDead => Pool.IsDead;
+        public Faction Faction => faction;
+        public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        public void Configure(int max, Faction newFaction, float invulnerabilitySeconds)
+        {
+            maxHealth = Mathf.Max(1, max);
+            faction = newFaction;
+            invulnerabilityAfterHit = Mathf.Max(0f, invulnerabilitySeconds);
+            pool = new HealthPool(maxHealth);
+            Changed?.Invoke(Current, Max);
+        }
+
+        /// <summary>Gerçekte düşülen hasarı döner. Ölü veya dokunulmazsa 0.</summary>
+        public int TakeDamage(DamageInfo hit)
+        {
+            if (IsDead || IsInvulnerable)
+                return 0;
+
+            foreach (var filter in GetComponents<IIncomingDamageFilter>())
+                hit = filter.Filter(hit);
+
+            var dealt = Pool.TakeDamage(hit.Amount);
+            invulnerableUntil = Time.time + invulnerabilityAfterHit;
+
+            if (!IsDead && hit.Knockback > 0f && TryGetComponent(out Stagger stagger))
+                stagger.Apply(hit.Direction * hit.Knockback, knockbackDuration);
+
+            Damaged?.Invoke(hit, dealt);
+            Changed?.Invoke(Current, Max);
+
+            if (IsDead)
+                Died?.Invoke();
+
+            return dealt;
+        }
+
+        public int Heal(int amount)
+        {
+            var healed = Pool.Heal(amount);
+            if (healed > 0)
+                Changed?.Invoke(Current, Max);
+            return healed;
+        }
+    }
+}

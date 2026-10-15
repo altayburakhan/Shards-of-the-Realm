@@ -1,0 +1,45 @@
+using NUnit.Framework;
+using ShardsOfTheRealm.UI;
+using UnityEngine.InputSystem;
+
+namespace ShardsOfTheRealm.Tests
+{
+    /// <summary>
+    /// PlayerHud ve GameOverScreen'in Unity'den bağımsız parçaları.
+    /// (Sahnede çalışma testleri PlayMode/UiTests.cs içinde.)
+    /// </summary>
+    public class UiInputTests : InputTestFixture
+    {
+        [Test]
+        public void HealthText_Format()
+        {
+            Assert.AreEqual("HP 40/100", PlayerHud.FormatHealth(40, 100));
+        }
+
+        [Test]
+        public void RestartAction_RespondsToRKey()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var restart = GameOverScreen.CreateRestartAction();
+            restart.Enable();
+
+            Press(keyboard.rKey);
+            Assert.IsTrue(restart.IsPressed());
+
+            restart.Dispose();
+        }
+
+        [Test]
+        public void RestartAction_RespondsToGamepadStart()
+        {
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            var restart = GameOverScreen.CreateRestartAction();
+            restart.Enable();
+
+            Press(gamepad.startButton);
+            Assert.IsTrue(restart.IsPressed());
+
+            restart.Dispose();
+        }
+    }
+}

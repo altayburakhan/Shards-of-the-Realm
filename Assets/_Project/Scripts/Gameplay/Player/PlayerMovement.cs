@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Player
@@ -13,7 +14,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private SpriteRenderer spriteRenderer;
 
         private Rigidbody2D body;
+        private Stagger stagger;
         private Vector2 moveInput;
+        private float speedMultiplier = 1f;
 
         public Vector2 Facing { get; private set; } = Vector2.down;
 
@@ -21,6 +24,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             get => moveSpeed;
             set => moveSpeed = Mathf.Max(0f, value);
+        }
+
+        /// <summary>Örn. bloklarken yavaşlamak için (1 = normal hız).</summary>
+        public float SpeedMultiplier
+        {
+            get => speedMultiplier;
+            set => speedMultiplier = Mathf.Max(0f, value);
         }
 
         public void SetMoveInput(Vector2 input)
@@ -37,14 +47,25 @@ namespace ShardsOfTheRealm.Gameplay.Player
             body = GetComponent<Rigidbody2D>();
             body.gravityScale = 0f;
             body.freezeRotation = true;
+            stagger = GetComponent<Stagger>();
 
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
+        private void OnDisable()
+        {
+            moveInput = Vector2.zero;
+            if (body != null)
+                body.linearVelocity = Vector2.zero;
+        }
+
         private void FixedUpdate()
         {
-            body.linearVelocity = MovementMath.ComputeVelocity(moveInput, moveSpeed);
+            if (stagger != null && stagger.IsStaggered)
+                return;
+
+            body.linearVelocity = MovementMath.ComputeVelocity(moveInput, moveSpeed * speedMultiplier);
         }
     }
 }

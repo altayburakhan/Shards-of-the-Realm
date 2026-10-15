@@ -1,6 +1,10 @@
+using System;
 using System.IO;
 using System.Linq;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.UI;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -8,12 +12,14 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Tools > Shards > Create Sandbox Scene: elle çizilmiş küçük bir oda,
-    /// oyuncu prefab'ı ve pixel-perfect takip kamerası içeren test sahnesini kurar.
+    /// Tools > Shards > Create Sandbox Scene: elle çizilmiş küçük bir oda, oyuncu, düşmanlar,
+    /// pixel-perfect takip kamerası ve basit arayüz içeren test sahnesini kurar.
     /// </summary>
     public static class SandboxSceneBuilder
     {
@@ -23,12 +29,20 @@ namespace ShardsOfTheRealm.EditorTools
         public const string FloorSpritePath = KenneyTiles + "tile_0048.png";
         public const string WallSpritePath = KenneyTiles + "tile_0040.png";
         public const string PlayerSpritePath = KenneyTiles + "tile_0096.png";
+        public const string SwordSpritePath = KenneyTiles + "tile_0104.png";
+        public const string ShieldSpritePath = KenneyTiles + "tile_0102.png";
+        public const string SkeletonSpritePath = KenneyTiles + "tile_0121.png";
+        public const string GoblinSpritePath = KenneyTiles + "tile_0108.png";
+
+        public const string SkeletonId = "Skeleton";
+        public const string GoblinId = "Goblin";
 
         public const int RoomWidth = 24;
         public const int RoomHeight = 14;
         public const int PixelsPerUnit = 16;
         public const int ReferenceWidth = 320;
         public const int ReferenceHeight = 180;
+        public const int PlayerMaxHealth = 100;
 
         public static readonly Vector3Int[] Pillars =
         {
@@ -36,8 +50,16 @@ namespace ShardsOfTheRealm.EditorTools
             new Vector3Int(17, 4, 0), new Vector3Int(17, 9, 0),
         };
 
+        public static readonly (string id, Vector3Int cell)[] EnemySpawns =
+        {
+            (SkeletonId, new Vector3Int(3, 3, 0)), (SkeletonId, new Vector3Int(20, 10, 0)),
+            (GoblinId, new Vector3Int(20, 3, 0)), (GoblinId, new Vector3Int(3, 10, 0)),
+        };
+
         public static string TilesFolder(string root) => root + "/Art/Tiles";
         public static string PrefabPath(string root) => root + "/Prefabs/Player.prefab";
+        public static string EnemyPrefabPath(string root, string id) => $"{root}/Prefabs/Enemies/{id}.prefab";
+        public static string EnemyDefinitionPath(string root, string id) => $"{root}/Data/Enemies/{id}.asset";
         public static string ScenePath(string root) => root + "/Scenes/Sandbox.unity";
 
         [MenuItem("Tools/Shards/Create Sandbox Scene")]
@@ -66,28 +88,65 @@ namespace ShardsOfTheRealm.EditorTools
             // önceden yüklenen tile/sprite referansları geçersiz kalır.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var floorSprite = LoadSprite(FloorSpritePath);
-            var wallSprite = LoadSprite(WallSpritePath);
-            var playerSprite = LoadSprite(PlayerSpritePath);
-
             EnsureFolder(TilesFolder(root));
-            EnsureFolder(Path.GetDirectoryName(PrefabPath(root)).Replace('\\', '/'));
-            EnsureFolder(Path.GetDirectoryName(ScenePath(root)).Replace('\\', '/'));
+            EnsureFolder(root + "/Prefabs/Enemies");
+            EnsureFolder(root + "/Data/Enemies");
+            EnsureFolder(root + "/Scenes");
 
-            var floorTile = GetOrCreateTile(TilesFolder(root) + "/Floor.asset", floorSprite, Tile.ColliderType.None);
-            var wallTile = GetOrCreateTile(TilesFolder(root) + "/Wall.asset", wallSprite, Tile.ColliderType.Grid);
-            var playerPrefab = CreatePlayerPrefab(PrefabPath(root), playerSprite);
+            var floorTile = GetOrCreateTile(TilesFolder(root) + "/Floor.asset", LoadSprite(FloorSpritePath), Tile.ColliderType.None);
+            var wallTile = GetOrCreateTile(TilesFolder(root) + "/Wall.asset", LoadSprite(WallSpritePath), Tile.ColliderType.Grid);
+            var playerPrefab = CreatePlayerPrefab(PrefabPath(root));
+
+            var skeleton = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, SkeletonId), SkeletonId, d =>
+            {
+                d.displayName = "İskelet";
+                d.sprite = LoadSprite(SkeletonSpritePath);
+                d.maxHealth = 30;
+                d.moveSpeed = 1.8f;
+                d.attackDamage = 12;
+                d.attackWindup = 0.5f;
+                d.attackRecovery = 0.5f;
+                d.attackCooldown = 1.2f;
+            });
+            var goblin = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, GoblinId), GoblinId, d =>
+            {
+                d.displayName = "Goblin Yağmacı";
+                d.sprite = LoadSprite(GoblinSpritePath);
+                d.maxHealth = 15;
+                d.moveSpeed = 3.2f;
+                d.attackDamage = 6;
+                d.attackWindup = 0.3f;
+                d.attackRecovery = 0.3f;
+                d.attackCooldown = 0.8f;
+                d.attackKnockback = 3f;
+            });
+
+            var enemyPrefabs = new[]
+            {
+                (SkeletonId, CreateEnemyPrefab(EnemyPrefabPath(root, SkeletonId), skeleton)),
+                (GoblinId, CreateEnemyPrefab(EnemyPrefabPath(root, GoblinId), goblin)),
+            };
 
             BuildRoom(floorTile, wallTile);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
-            player.transform.position = new Vector3(RoomWidth / 2f, RoomHeight / 2f, 0f);
+            player.transform.position = CellCenter(new Vector3Int(RoomWidth / 2, RoomHeight / 2, 0));
+
+            foreach (var (id, cell) in EnemySpawns)
+            {
+                var prefab = enemyPrefabs.First(e => e.Item1 == id).Item2;
+                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                enemy.transform.position = CellCenter(cell);
+            }
 
             BuildCamera(player.transform);
             BuildGlobalLight();
+            BuildUi(player.GetComponent<Health>());
 
             return scene;
         }
+
+        public static Vector3 CellCenter(Vector3Int cell) => new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);
 
         private static void BuildRoom(TileBase floorTile, TileBase wallTile)
         {
@@ -127,31 +186,75 @@ namespace ShardsOfTheRealm.EditorTools
             return go.GetComponent<Tilemap>();
         }
 
-        private static GameObject CreatePlayerPrefab(string path, Sprite sprite)
+        private static GameObject CreateCharacterRoot(string name, float colliderRadius)
         {
-            var player = new GameObject("Player");
+            var root = new GameObject(name);
 
-            var body = player.AddComponent<Rigidbody2D>();
+            var body = root.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
             body.freezeRotation = true;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
-            var collider = player.AddComponent<CircleCollider2D>();
-            collider.radius = 0.3f;
+            var collider = root.AddComponent<CircleCollider2D>();
+            collider.radius = colliderRadius;
             collider.offset = new Vector2(0f, -0.15f);
 
-            var visual = new GameObject("Sprite");
-            visual.transform.SetParent(player.transform, false);
-            var renderer = visual.AddComponent<SpriteRenderer>();
+            root.AddComponent<Stagger>();
+            return root;
+        }
+
+        private static SpriteRenderer AddSpriteChild(GameObject parent, string name, Sprite sprite, int sortingOrder)
+        {
+            var child = new GameObject(name);
+            child.transform.SetParent(parent.transform, false);
+            var renderer = child.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            renderer.sortingOrder = 5;
+            renderer.sortingOrder = sortingOrder;
+            return renderer;
+        }
 
-            player.AddComponent<PlayerMovement>();
-            player.AddComponent<PlayerInputReader>();
+        private static GameObject CreatePlayerPrefab(string path)
+        {
+            var player = CreateCharacterRoot("Player", 0.3f);
+            player.tag = "Player";
 
-            var prefab = PrefabUtility.SaveAsPrefabAsset(player, path);
-            Object.DestroyImmediate(player);
+            // Sıra önemli: HitFlash ve DeathHandler ilk SpriteRenderer'ı (karakter) kullanır.
+            AddSpriteChild(player, "Sprite", LoadSprite(PlayerSpritePath), 5);
+            var sword = AddSpriteChild(player, "Sword", LoadSprite(SwordSpritePath), 6);
+            sword.enabled = false;
+            var shield = AddSpriteChild(player, "Shield", LoadSprite(ShieldSpritePath), 7);
+            shield.enabled = false;
+
+            player.AddComponent<Health>().Configure(PlayerMaxHealth, Faction.Player, 0.6f);
+            var movement = player.AddComponent<PlayerMovement>();
+            var combat = player.AddComponent<PlayerCombat>();
+            combat.SetVisuals(sword, shield);
+            var input = player.AddComponent<PlayerInputReader>();
+            player.AddComponent<HitFlash>();
+            player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement);
+
+            return SavePrefab(player, path);
+        }
+
+        private static GameObject CreateEnemyPrefab(string path, EnemyDefinition definition)
+        {
+            var enemy = CreateCharacterRoot(definition.id, definition.colliderRadius);
+            AddSpriteChild(enemy, "Sprite", definition.sprite, 4);
+
+            enemy.AddComponent<Health>().Configure(definition.maxHealth, Faction.Enemy, 0.15f);
+            var controller = enemy.AddComponent<EnemyController>();
+            controller.SetDefinition(definition);
+            enemy.AddComponent<HitFlash>();
+            enemy.AddComponent<DeathHandler>().Configure(0.4f, controller);
+
+            return SavePrefab(enemy, path);
+        }
+
+        private static GameObject SavePrefab(GameObject instance, string path)
+        {
+            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, path);
+            Object.DestroyImmediate(instance);
             return prefab;
         }
 
@@ -194,6 +297,55 @@ namespace ShardsOfTheRealm.EditorTools
             light.intensity = 1f;
         }
 
+        private static void BuildUi(Health playerHealth)
+        {
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var canvasGo = new GameObject("UI", typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(ReferenceWidth * 2, ReferenceHeight * 2);
+
+            var hpLabel = CreateText(canvasGo.transform, "HealthLabel", font, 18, TextAnchor.UpperLeft);
+            var hpRect = hpLabel.rectTransform;
+            hpRect.anchorMin = hpRect.anchorMax = hpRect.pivot = new Vector2(0f, 1f);
+            hpRect.anchoredPosition = new Vector2(8f, -6f);
+            hpRect.sizeDelta = new Vector2(200f, 28f);
+            canvasGo.AddComponent<PlayerHud>().Bind(playerHealth, hpLabel);
+
+            var panel = new GameObject("GameOverPanel", typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(canvasGo.transform, false);
+            panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
+            Stretch(panel.GetComponent<RectTransform>());
+
+            var message = CreateText(panel.transform, "Message", font, 28, TextAnchor.MiddleCenter);
+            message.text = "Öldün\n<size=16>R ile yeniden başla</size>";
+            Stretch(message.rectTransform);
+
+            canvasGo.AddComponent<GameOverScreen>().Bind(playerHealth, panel);
+        }
+
+        private static Text CreateText(Transform parent, string name, Font font, int size, TextAnchor anchor)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var text = go.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = size;
+            text.alignment = anchor;
+            text.color = Color.white;
+            text.supportRichText = true;
+            return text;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
         private static Sprite LoadSprite(string path)
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -216,6 +368,24 @@ namespace ShardsOfTheRealm.EditorTools
             EditorUtility.SetDirty(tile);
             AssetDatabase.SaveAssetIfDirty(tile);
             return tile;
+        }
+
+        /// <summary>
+        /// Varsa mevcut tanımı kullanır (Inspector'da yapılan ayarlar korunur), yoksa varsayılanlarla oluşturur.
+        /// </summary>
+        private static EnemyDefinition GetOrCreateEnemyDefinition(string path, string id, Action<EnemyDefinition> setDefaults)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
+            if (definition != null)
+                return definition;
+
+            definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.id = id;
+            setDefaults(definition);
+            definition.Validate();
+            AssetDatabase.CreateAsset(definition, path);
+            AssetDatabase.SaveAssetIfDirty(definition);
+            return definition;
         }
 
         private static void EnsureFolder(string folder)
