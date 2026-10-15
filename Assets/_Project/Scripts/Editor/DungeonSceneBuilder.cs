@@ -101,6 +101,7 @@ namespace ShardsOfTheRealm.EditorTools
             run.SetSynergies(LoadSynergies());
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
+            run.HasBossRoom = true;
 
             var spawnedRoot = new GameObject("Spawned");
             spawnedRoot.transform.SetParent(levelGo.transform, false);

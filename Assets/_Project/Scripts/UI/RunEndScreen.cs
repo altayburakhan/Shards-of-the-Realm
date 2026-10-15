@@ -68,6 +68,7 @@ namespace ShardsOfTheRealm.UI
                 summary.Seed = run.RunSeed;
                 summary.TotalRooms = run.RoomCount;
                 summary.RoomNumber = run.Progress != null ? run.Progress.DisplayRoomNumber : 1;
+                summary.BossReached = run.IsInBossRoom;
                 if (run.PlayerUpgrades != null)
                 {
                     foreach (var upgrade in run.PlayerUpgrades.Owned)

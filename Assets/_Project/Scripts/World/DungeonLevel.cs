@@ -63,8 +63,17 @@ namespace ShardsOfTheRealm.World
             if (painter == null)
                 throw new InvalidOperationException("DungeonLevel: MapTilePainter atanmamış.");
 
+            return Build(MapGenerator.Generate(mapSeed, settings), mapSeed);
+        }
+
+        /// <summary>Hazır bir haritayı kurar (ör. boss arenası).</summary>
+        public MapData Build(MapData map, ulong mapSeed)
+        {
+            if (painter == null)
+                throw new InvalidOperationException("DungeonLevel: MapTilePainter atanmamış.");
+
             Seed = mapSeed;
-            CurrentMap = MapGenerator.Generate(mapSeed, settings);
+            CurrentMap = map;
             painter.Paint(CurrentMap);
 
             if (player != null)

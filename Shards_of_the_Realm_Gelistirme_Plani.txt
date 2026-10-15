@@ -286,7 +286,7 @@ FAZ 7 - Sandık ve yükseltme seçimi (4-5 gün) [Taslak sıra: 9]  [TAMAM]
 FAZ 8 - Run döngüsü + boss (1 hafta)         [Taslak sıra: 10, 12]
   [x] 8.1 Run sonu ekranı (zafer/ölüm, özet, seed, Tekrar Oyna); 8 bölüm + HUD.
   [x] 8.2 Ana menü -> sınıf seçimi (şimdilik sadece Warrior aktif).
-  [ ] Boss arenası: ayrı kural ile üretilen büyük oda (prefab değil).
+  [x] 8.3 Boss arenası: ayrı kural ile üretilen büyük oda (prefab değil).
   [ ] Lanetli Şövalye: yakın saldırı, alan saldırısı, hücum (charge)
       döngüsü; telegraph'lı saldırılar.
   [x] Zafer / ölüm ekranı (seed'i göster -> hata tekrarı için).

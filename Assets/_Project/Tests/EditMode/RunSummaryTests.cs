@@ -23,6 +23,9 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains("12 düşman", summary.Body());
             StringAssert.Contains("Yükseltmeler: Güç", summary.Body());
             StringAssert.Contains("Seed: 987654321", summary.Body());
+
+            summary.BossReached = true;
+            StringAssert.Contains("Boss odası", summary.Body());
         }
     }
 }

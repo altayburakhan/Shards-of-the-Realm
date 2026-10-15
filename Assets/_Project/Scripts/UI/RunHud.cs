@@ -5,11 +5,12 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Sağ üstte "Bölüm 2/8"; run bitince "Zindan tamamlandı!" yazar.
+    /// Sağ üstte "Bölüm 2/8", boss odasında "Boss"; run bitince "Zindan tamamlandı!" yazar.
     /// </summary>
     public class RunHud : MonoBehaviour
     {
         public const string CompletedText = "Zindan tamamlandı!";
+        public const string BossText = "Boss";
 
         [SerializeField] private DungeonRun run;
         [SerializeField] private Text label;
@@ -41,7 +42,10 @@ namespace ShardsOfTheRealm.UI
 
             run.RoomStarted += ShowRoom;
             run.RunCompleted += ShowCompleted;
-            if (run.Progress != null)
+            run.BossRoomStarted += ShowBoss;
+            if (run.IsInBossRoom)
+                ShowBoss();
+            else if (run.Progress != null)
                 ShowRoom(run.Progress.RoomIndex, run.Progress.TotalRooms);
         }
 
@@ -52,12 +56,19 @@ namespace ShardsOfTheRealm.UI
 
             run.RoomStarted -= ShowRoom;
             run.RunCompleted -= ShowCompleted;
+            run.BossRoomStarted -= ShowBoss;
         }
 
         private void ShowRoom(int roomIndex, int totalRooms)
         {
             if (label != null)
                 label.text = FormatRoom(roomIndex, totalRooms);
+        }
+
+        private void ShowBoss()
+        {
+            if (label != null)
+                label.text = BossText;
         }
 
         private void ShowCompleted()

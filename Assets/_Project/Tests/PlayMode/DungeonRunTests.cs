@@ -57,6 +57,29 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
+        public IEnumerator BossRoom_FollowsFinalRoom_AndItsExitCompletesRun()
+        {
+            run.HasBossRoom = true;
+            var completed = 0;
+            var bossStarted = 0;
+            run.RunCompleted += () => completed++;
+            run.BossRoomStarted += () => bossStarted++;
+            run.StartRun(500UL);
+
+            for (var i = 0; i < 3; i++)
+                yield return ReachExitAndWait();
+
+            Assert.IsTrue(run.IsInBossRoom);
+            Assert.AreEqual(1, bossStarted);
+            Assert.AreEqual(0, completed, "Boss odasına girince run bitmemeli");
+            Assert.AreEqual(BossArenaBuilder.Build(BossArenaBuilder.ArenaSeed(500UL)).ComputeHash(), level.CurrentMap.ComputeHash());
+
+            yield return ReachExitAndWait();
+            Assert.AreEqual(1, completed);
+            Assert.IsTrue(run.IsRunOver);
+        }
+
+        [UnityTest]
         public IEnumerator ReachingExit_BuildsNextRoom()
         {
             run.StartRun(500UL);

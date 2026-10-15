@@ -16,6 +16,7 @@ namespace ShardsOfTheRealm.UI
         public int RoomNumber;
         public int TotalRooms;
         public int Kills;
+        public bool BossReached;
         public ulong Seed;
         public readonly List<string> Upgrades = new List<string>();
 
@@ -54,8 +55,10 @@ namespace ShardsOfTheRealm.UI
             return text.ToString();
         }
 
+        public string Progress => BossReached ? "Boss odası" : $"Bölüm {RoomNumber}/{TotalRooms}";
+
         public string Body() =>
-            $"Bölüm {RoomNumber}/{TotalRooms}   ·   {Kills} düşman\n" +
+            $"{Progress}   ·   {Kills} düşman\n" +
             $"Yükseltmeler: {FormatUpgrades(Upgrades)}\n" +
             $"Seed: {Seed}";
     }

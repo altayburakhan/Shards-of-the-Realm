@@ -10,7 +10,8 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Run'ı yönetir: ilk bölümü kurar, çıkışa ulaşılınca (envanterde 2+ parşömen varsa) oyuncudan
-    /// parşömen seçimi bekler, seçilen tarifle sonraki bölümü kurar; son bölümden sonra RunCompleted yayar.
+    /// parşömen seçimi bekler, seçilen tarifle sonraki bölümü kurar. Son bölümden sonra (açıksa) boss arenasına
+    /// geçer; boss odasının çıkışı (ya da boss odası yoksa son bölümün çıkışı) RunCompleted yayar.
     /// Arayüz (kararma, sayaç, birleştirme ekranı) olaylara abone olur.
     /// </summary>
     public class DungeonRun : MonoBehaviour
@@ -42,6 +43,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private List<UpgradeDefinition> upgradePool = new List<UpgradeDefinition>();
         [Tooltip("Yükseltmelerin uygulanacağı oyuncu.")]
         [SerializeField] private PlayerUpgrades playerUpgrades;
+        [Tooltip("Açıksa son bölümden sonra boss arenasına geçilir.")]
+        [SerializeField] private bool bossRoom;
 
         private GenerationSettings baseSettings;
 
@@ -51,6 +54,8 @@ namespace ShardsOfTheRealm.World
         public event Action<float> TransitionStarted;
         public event Action TransitionFinished;
         public event Action RunCompleted;
+        /// <summary>Boss arenası kuruldu.</summary>
+        public event Action BossRoomStarted;
         /// <summary>Çıkışa ulaşıldı ve envanterde 2+ parşömen var: arayüz seçim ekranını açmalı.</summary>
         public event Action ScrollChoiceRequested;
         /// <summary>Sandıktan parşömen alındı ve envantere eklendi.</summary>
@@ -64,6 +69,14 @@ namespace ShardsOfTheRealm.World
         public RunProgress Progress { get; private set; }
         public ScrollInventory Inventory { get; } = new ScrollInventory();
         public bool IsTransitioning { get; private set; }
+        public bool IsInBossRoom { get; private set; }
+        public bool IsRunOver { get; private set; }
+
+        public bool HasBossRoom
+        {
+            get => bossRoom;
+            set => bossRoom = value;
+        }
         public bool IsAwaitingScrollChoice { get; private set; }
         /// <summary>Şu anki bölümü oluşturan parşömenler (sade bölümde boş).</summary>
         public IReadOnlyList<ScrollDefinition> CurrentScrolls { get; private set; } = NoScrolls;
@@ -185,6 +198,8 @@ namespace ShardsOfTheRealm.World
             SetPaused(false);
             IsTransitioning = false;
             IsAwaitingScrollChoice = false;
+            IsInBossRoom = false;
+            IsRunOver = false;
             EndUpgradeOffer();
             ChestsOpened = 0;
 
@@ -299,7 +314,7 @@ namespace ShardsOfTheRealm.World
 
         private void OnExitReached()
         {
-            if (IsTransitioning || IsAwaitingScrollChoice || Progress == null || Progress.IsComplete)
+            if (IsTransitioning || IsAwaitingScrollChoice || Progress == null || IsRunOver)
                 return;
 
             // Son bölümün çıkışı run'ı bitirir; parşömen sorulmaz.
@@ -334,8 +349,13 @@ namespace ShardsOfTheRealm.World
                 SpawnContents();
                 RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
+            else if (bossRoom && !IsInBossRoom)
+            {
+                EnterBossRoom();
+            }
             else
             {
+                IsRunOver = true;
                 RunCompleted?.Invoke();
             }
 
@@ -345,6 +365,20 @@ namespace ShardsOfTheRealm.World
             TransitionFinished?.Invoke();
             SetPaused(false);
             IsTransitioning = false;
+        }
+
+        /// <summary>Son bölümden sonra: düşmansız, sandıksız boss arenası.</summary>
+        private void EnterBossRoom()
+        {
+            IsInBossRoom = true;
+            CurrentScrolls = NoScrolls;
+            CurrentSynergies = NoSynergies;
+            if (spawnDirector != null)
+                spawnDirector.Clear();
+
+            var seed = BossArenaBuilder.ArenaSeed(RunSeed);
+            level.Build(BossArenaBuilder.Build(seed), seed);
+            BossRoomStarted?.Invoke();
         }
 
         private void SpawnContents()
