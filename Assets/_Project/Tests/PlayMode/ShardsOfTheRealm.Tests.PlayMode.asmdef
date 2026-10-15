@@ -10,7 +10,8 @@
         "UnityEngine.TestRunner",
         "Unity.InputSystem",
         "UnityEngine.UI",
-        "Unity.InputSystem.TestFramework"
+        "Unity.InputSystem.TestFramework",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -171,6 +171,12 @@ namespace ShardsOfTheRealm.EditorTools
             foreach (var pillar in Pillars)
                 walls.SetTile(pillar, wallTile);
 
+            AddWallCollider(walls);
+        }
+
+        /// <summary>Duvar katmanına tek parça (birleştirilmiş) çarpışma ekler.</summary>
+        internal static void AddWallCollider(Tilemap walls)
+        {
             var wallBody = walls.gameObject.AddComponent<Rigidbody2D>();
             wallBody.bodyType = RigidbodyType2D.Static;
             var tilemapCollider = walls.gameObject.AddComponent<TilemapCollider2D>();
@@ -178,7 +184,7 @@ namespace ShardsOfTheRealm.EditorTools
             walls.gameObject.AddComponent<CompositeCollider2D>();
         }
 
-        private static Tilemap CreateTilemap(Transform parent, string name, int sortingOrder)
+        internal static Tilemap CreateTilemap(Transform parent, string name, int sortingOrder)
         {
             var go = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer));
             go.transform.SetParent(parent, false);
@@ -214,7 +220,7 @@ namespace ShardsOfTheRealm.EditorTools
             return renderer;
         }
 
-        private static GameObject CreatePlayerPrefab(string path)
+        internal static GameObject CreatePlayerPrefab(string path)
         {
             var player = CreateCharacterRoot("Player", 0.3f);
             player.tag = "Player";
@@ -251,14 +257,14 @@ namespace ShardsOfTheRealm.EditorTools
             return SavePrefab(enemy, path);
         }
 
-        private static GameObject SavePrefab(GameObject instance, string path)
+        internal static GameObject SavePrefab(GameObject instance, string path)
         {
             var prefab = PrefabUtility.SaveAsPrefabAsset(instance, path);
             Object.DestroyImmediate(instance);
             return prefab;
         }
 
-        private static void BuildCamera(Transform target)
+        internal static CinemachineCamera BuildCamera(Transform target)
         {
             var cameraGo = new GameObject("Main Camera") { tag = "MainCamera" };
             cameraGo.transform.position = new Vector3(target.position.x, target.position.y, -10f);
@@ -287,9 +293,10 @@ namespace ShardsOfTheRealm.EditorTools
             composer.Damping = new Vector3(0.3f, 0.3f, 0f);
 
             followGo.AddComponent<CinemachinePixelPerfect>();
+            return follow;
         }
 
-        private static void BuildGlobalLight()
+        internal static void BuildGlobalLight()
         {
             var lightGo = new GameObject("Global Light 2D");
             var light = lightGo.AddComponent<Light2D>();
@@ -297,7 +304,7 @@ namespace ShardsOfTheRealm.EditorTools
             light.intensity = 1f;
         }
 
-        private static void BuildUi(Health playerHealth)
+        internal static void BuildUi(Health playerHealth)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -346,7 +353,7 @@ namespace ShardsOfTheRealm.EditorTools
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
-        private static Sprite LoadSprite(string path)
+        internal static Sprite LoadSprite(string path)
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite == null)
@@ -388,7 +395,7 @@ namespace ShardsOfTheRealm.EditorTools
             return definition;
         }
 
-        private static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder))
                 return;
@@ -398,7 +405,7 @@ namespace ShardsOfTheRealm.EditorTools
             AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
-        private static void AddToBuildSettings(string scenePath)
+        internal static void AddToBuildSettings(string scenePath)
         {
             var scenes = EditorBuildSettings.scenes.ToList();
             if (scenes.Any(s => s.path == scenePath))
