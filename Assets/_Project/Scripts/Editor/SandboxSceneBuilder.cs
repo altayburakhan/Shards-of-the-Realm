@@ -304,7 +304,7 @@ namespace ShardsOfTheRealm.EditorTools
             light.intensity = 1f;
         }
 
-        internal static void BuildUi(Health playerHealth)
+        internal static GameObject BuildUi(Health playerHealth)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -331,9 +331,10 @@ namespace ShardsOfTheRealm.EditorTools
             Stretch(message.rectTransform);
 
             canvasGo.AddComponent<GameOverScreen>().Bind(playerHealth, panel);
+            return canvasGo;
         }
 
-        private static Text CreateText(Transform parent, string name, Font font, int size, TextAnchor anchor)
+        internal static Text CreateText(Transform parent, string name, Font font, int size, TextAnchor anchor)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent, false);
@@ -346,7 +347,7 @@ namespace ShardsOfTheRealm.EditorTools
             return text;
         }
 
-        private static void Stretch(RectTransform rect)
+        internal static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;

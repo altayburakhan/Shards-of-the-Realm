@@ -1,10 +1,14 @@
 using System.IO;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.UI;
 using ShardsOfTheRealm.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace ShardsOfTheRealm.EditorTools
 {
@@ -67,13 +71,42 @@ namespace ShardsOfTheRealm.EditorTools
 
             var followCamera = SandboxSceneBuilder.BuildCamera(player.transform);
             SandboxSceneBuilder.BuildGlobalLight();
-            SandboxSceneBuilder.BuildUi(player.GetComponent<Health>());
+            var canvas = SandboxSceneBuilder.BuildUi(player.GetComponent<Health>());
 
-            var level = new GameObject("DungeonLevel").AddComponent<DungeonLevel>();
-            level.Configure(painter, player.transform, exit.GetComponent<ExitPortal>(), followCamera);
-            level.Build(seed);
+            var levelGo = new GameObject("DungeonLevel");
+            var level = levelGo.AddComponent<DungeonLevel>();
+            level.Configure(painter, player.transform, exit.GetComponent<ExitPortal>(), followCamera, buildAtStart: false);
+
+            var run = levelGo.AddComponent<DungeonRun>();
+            run.Configure(level, DungeonRun.DefaultRoomCount, 0.6f, true, player.GetComponent<PlayerInputReader>());
+
+            BuildRunUi(canvas, run);
+
+            // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
+            level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
 
             return scene;
+        }
+
+        private static void BuildRunUi(GameObject canvas, DungeonRun run)
+        {
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var roomLabel = SandboxSceneBuilder.CreateText(canvas.transform, "RoomLabel", font, 18, TextAnchor.UpperRight);
+            var rect = roomLabel.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-8f, -6f);
+            rect.sizeDelta = new Vector2(240f, 28f);
+            roomLabel.text = RunHud.FormatRoom(0, run.RoomCount);
+            canvas.AddComponent<RunHud>().Bind(run, roomLabel);
+
+            // Kararma en üstte çizilsin diye en son eklenir.
+            var fade = new GameObject("ScreenFade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            fade.transform.SetParent(canvas.transform, false);
+            fade.GetComponent<Image>().color = Color.black;
+            fade.GetComponent<Image>().raycastTarget = false;
+            SandboxSceneBuilder.Stretch(fade.GetComponent<RectTransform>());
+            fade.AddComponent<ScreenFader>().Bind(run);
         }
 
         private static GameObject CreateExitPrefab(string path)

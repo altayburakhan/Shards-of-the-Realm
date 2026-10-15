@@ -5,7 +5,9 @@
         "ShardsOfTheRealm.Core",
         "ShardsOfTheRealm.Gameplay",
         "Unity.InputSystem",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "ShardsOfTheRealm.World",
+        "ShardsOfTheRealm.Generation"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

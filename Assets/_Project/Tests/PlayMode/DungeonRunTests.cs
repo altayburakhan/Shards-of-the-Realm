@@ -1,0 +1,156 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.World;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class DungeonRunTests
+    {
+        private const float Transition = 0.3f;
+
+        private TestWorld world;
+        private DungeonLevel level;
+        private DungeonRun run;
+        private GameObject player;
+        private Behaviour pausedBehaviour;
+        private readonly List<int> startedRooms = new List<int>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            world = new TestWorld();
+            level = world.CreateLevel(out player, out _);
+
+            // Geçişte kapanması gereken herhangi bir bileşen (oyunda oyuncu girişi).
+            pausedBehaviour = player.AddComponent<HitFlash>();
+
+            run = level.gameObject.AddComponent<DungeonRun>();
+            run.Configure(level, 3, Transition, false, pausedBehaviour);
+            // Unity, [UnityTest] gövdesinden önce bir kare ilerletir; run'ı testler kendisi başlatsın.
+            run.StartOnPlay = false;
+            startedRooms.Clear();
+            run.RoomStarted += (index, total) => startedRooms.Add(index);
+        }
+
+        [TearDown]
+        public void TearDown() => world.Cleanup();
+
+        private IEnumerator ReachExitAndWait()
+        {
+            yield return TestWorld.WalkIntoExit(level, player);
+            yield return new WaitForSeconds(Transition + 0.1f);
+        }
+
+        [Test]
+        public void StartRun_BuildsFirstRoomFromRunSeed()
+        {
+            run.StartRun(500UL);
+
+            Assert.AreEqual(0, run.Progress.RoomIndex);
+            Assert.AreEqual(new RunProgress(500UL, 3).CurrentMapSeed, level.Seed);
+            CollectionAssert.AreEqual(new[] { 0 }, startedRooms);
+        }
+
+        [UnityTest]
+        public IEnumerator ReachingExit_BuildsNextRoom()
+        {
+            run.StartRun(500UL);
+            var firstMap = level.CurrentMap.ComputeHash();
+
+            yield return ReachExitAndWait();
+
+            Assert.AreEqual(1, run.Progress.RoomIndex);
+            Assert.AreEqual(MapGenerator.ComputeMapSeed(500UL, 1, 0UL), level.Seed);
+            Assert.AreNotEqual(firstMap, level.CurrentMap.ComputeHash());
+            CollectionAssert.AreEqual(new[] { 0, 1 }, startedRooms);
+        }
+
+        [UnityTest]
+        public IEnumerator Transition_PausesThenResumesBehaviours()
+        {
+            run.StartRun(500UL);
+            var finished = false;
+            run.TransitionFinished += () => finished = true;
+
+            yield return TestWorld.WalkIntoExit(level, player);
+            Assert.IsTrue(run.IsTransitioning);
+            Assert.IsFalse(pausedBehaviour.enabled, "Geçiş sırasında kontroller kilitli olmalı");
+
+            yield return new WaitForSeconds(Transition + 0.1f);
+            Assert.IsTrue(finished);
+            Assert.IsFalse(run.IsTransitioning);
+            Assert.IsTrue(pausedBehaviour.enabled);
+        }
+
+        [UnityTest]
+        public IEnumerator ExitDuringTransition_DoesNotSkipRooms()
+        {
+            run.StartRun(500UL);
+
+            yield return TestWorld.WalkIntoExit(level, player);
+            // Geçiş bitmeden yeni haritanın çıkışına da girmeye çalış.
+            yield return TestWorld.WalkIntoExit(level, player);
+            yield return new WaitForSeconds(Transition + 0.1f);
+
+            Assert.AreEqual(1, run.Progress.RoomIndex);
+        }
+
+        [UnityTest]
+        public IEnumerator FinalRoomExit_CompletesRun()
+        {
+            var completed = 0;
+            run.RunCompleted += () => completed++;
+            run.StartRun(500UL);
+
+            for (var i = 0; i < 3; i++)
+                yield return ReachExitAndWait();
+
+            Assert.IsTrue(run.Progress.IsComplete);
+            Assert.AreEqual(1, completed);
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, startedRooms, "3 bölümlük run'da 4. bölüm kurulmamalı");
+        }
+
+        [UnityTest]
+        public IEnumerator UnityStart_DoesNotRestartAnAlreadyStartedRun()
+        {
+            // Bu kare içinde eklenen bileşenin Start'ı bir sonraki karede çağrılır.
+            var fresh = world.Track(new GameObject("FreshRun")).AddComponent<DungeonRun>();
+            fresh.Configure(level, 3, Transition, false);
+            var started = 0;
+            fresh.RoomStarted += (index, total) => started++;
+
+            fresh.StartRun(500UL);
+            yield return null;
+
+            Assert.AreEqual(500UL, fresh.RunSeed);
+            Assert.AreEqual(1, started, "Start, önceden başlatılmış run'ı yeniden başlatmamalı");
+        }
+
+        [UnityTest]
+        public IEnumerator StartOnPlay_StartsRunAutomatically()
+        {
+            var fresh = world.Track(new GameObject("AutoRun")).AddComponent<DungeonRun>();
+            fresh.Configure(level, 3, Transition, false);
+            yield return null;
+
+            Assert.IsNotNull(fresh.Progress);
+            Assert.AreEqual(0, fresh.Progress.RoomIndex);
+        }
+
+        [Test]
+        public void StartRun_AgainResetsProgress()
+        {
+            run.StartRun(1UL);
+            run.Progress.Advance();
+            run.StartRun(2UL);
+
+            Assert.AreEqual(0, run.Progress.RoomIndex);
+            Assert.AreEqual(2UL, run.RunSeed);
+        }
+    }
+}

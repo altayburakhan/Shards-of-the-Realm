@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.World;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace ShardsOfTheRealm.Tests
 {
@@ -90,6 +92,50 @@ namespace ShardsOfTheRealm.Tests
             enemy.SetDefinition(definition);
             enemy.Target = target;
             return enemy;
+        }
+
+        /// <summary>
+        /// Çizici, "Player" etiketli oyuncu ve uzakta başlayan çıkış kapısıyla bir bölüm kurar (henüz Build edilmemiş).
+        /// </summary>
+        public DungeonLevel CreateLevel(out GameObject player, out ExitPortal exit)
+        {
+            var set = Track(ScriptableObject.CreateInstance<MapTileSet>());
+            set.floor = Track(ScriptableObject.CreateInstance<Tile>());
+            set.wall = Track(ScriptableObject.CreateInstance<Tile>());
+
+            var grid = Track(new GameObject("Grid", typeof(Grid)));
+            var painter = grid.AddComponent<MapTilePainter>();
+            painter.Configure(CreateTilemap(grid, "Floor"), CreateTilemap(grid, "Walls"), set);
+
+            player = CreateBody("Player", Vector2.zero);
+            player.tag = "Player";
+
+            // Kapı oyuncudan uzakta başlamalı; üst üste başlarlarsa test başlamadan tetiklenir.
+            var exitGo = Track(new GameObject("Exit"));
+            exitGo.transform.position = new Vector3(-100f, -100f, 0f);
+            exitGo.AddComponent<BoxCollider2D>().size = new Vector2(0.8f, 0.8f);
+            exit = exitGo.AddComponent<ExitPortal>();
+
+            var level = Track(new GameObject("Level")).AddComponent<DungeonLevel>();
+            level.Configure(painter, player.transform, exit, null, buildAtStart: false);
+            return level;
+        }
+
+        private static Tilemap CreateTilemap(GameObject grid, string name)
+        {
+            var go = new GameObject(name, typeof(Tilemap));
+            go.transform.SetParent(grid.transform, false);
+            return go.GetComponent<Tilemap>();
+        }
+
+        /// <summary>Oyuncuyu bölümün çıkışına ışınlar ve fiziğin bunu fark etmesini bekler.</summary>
+        public static IEnumerator WalkIntoExit(DungeonLevel level, GameObject player)
+        {
+            yield return new WaitForFixedUpdate();
+            var exit = level.CurrentMap.Exit;
+            player.GetComponent<Rigidbody2D>().position = new Vector2(exit.x + 0.5f, exit.y + 0.5f);
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
         }
 
         public static IEnumerator WaitPhysics(float seconds)

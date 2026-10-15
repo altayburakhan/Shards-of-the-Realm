@@ -40,9 +40,11 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Level_IsPreviewedWithRequestedSeed()
         {
-            var expected = MapGenerator.Generate(7UL, new GenerationSettings());
+            // Önizleme, run seed'i 7 olan run'ın ilk bölümüdür.
+            var firstRoomSeed = new RunProgress(7UL, DungeonRun.DefaultRoomCount).CurrentMapSeed;
+            var expected = MapGenerator.Generate(firstRoomSeed, new GenerationSettings());
 
-            Assert.AreEqual(7UL, level.Seed);
+            Assert.AreEqual(firstRoomSeed, level.Seed);
             Assert.AreEqual(expected.ComputeHash(), level.CurrentMap.ComputeHash());
             Assert.Greater(level.Painter.FloorTilemap.GetUsedTilesCount(), 0);
         }
@@ -75,6 +77,21 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.IsNotNull(Object.FindAnyObjectByType<PlayerHud>());
             Assert.IsNotNull(Object.FindAnyObjectByType<GameOverScreen>());
+            Assert.AreEqual(RunHud.FormatRoom(0, DungeonRun.DefaultRoomCount), Object.FindAnyObjectByType<RunHud>().Text);
+
+            var fader = Object.FindAnyObjectByType<ScreenFader>();
+            Assert.IsNotNull(fader);
+            Assert.AreEqual(0f, fader.Alpha, "Kararma başta görünmez olmalı");
+        }
+
+        [Test]
+        public void Run_DrivesTheLevel()
+        {
+            var run = level.GetComponent<DungeonRun>();
+
+            Assert.IsNotNull(run);
+            Assert.AreSame(level, run.Level);
+            Assert.AreEqual(DungeonRun.DefaultRoomCount, run.RoomCount);
         }
     }
 }
