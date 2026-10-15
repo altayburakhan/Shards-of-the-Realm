@@ -89,7 +89,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void EveryCellIsPaintedExactlyOnce()
+        public void FloorEdgeWallsAndDeepRock_ArePaintedCorrectly()
         {
             var map = MapGenerator.Generate(4UL, null);
             painter.Paint(map);
@@ -98,10 +98,53 @@ namespace ShardsOfTheRealm.Tests
             {
                 for (var x = 0; x < map.Width; x++)
                 {
+                    var pos = new Vector2Int(x, y);
                     var onFloor = floorMap.HasTile(Cell(x, y));
                     var onWall = wallMap.HasTile(Cell(x, y));
-                    Assert.AreNotEqual(onFloor, onWall, $"({x},{y}) tam olarak bir katmanda olmalı");
-                    Assert.AreEqual(map.IsWalkable(new Vector2Int(x, y)), onFloor, $"({x},{y})");
+
+                    Assert.AreEqual(map.IsWalkable(pos), onFloor, $"({x},{y}) zemin");
+                    Assert.AreEqual(map.IsEdgeWall(pos), onWall, $"({x},{y}) duvar");
+                    Assert.IsFalse(onFloor && onWall, $"({x},{y}) iki katmanda birden");
+                }
+            }
+        }
+
+        [Test]
+        public void DeepRock_IsLeftEmpty()
+        {
+            var map = new MapData(9, 9);
+            map.Set(4, 4, CellType.Floor);
+            painter.Paint(map);
+
+            Assert.AreEqual(8, CountTiles(wallMap), "Sadece tek zemin karesinin 8 komşusu");
+            Assert.IsFalse(wallMap.HasTile(Cell(1, 1)));
+        }
+
+        [Test]
+        public void NoHoles_EveryFloorNeighborIsFloorOrWall_200Seeds()
+        {
+            for (ulong seed = 0; seed < 200; seed++)
+            {
+                var map = MapGenerator.Generate(seed, null);
+                painter.Paint(map);
+
+                for (var y = 0; y < map.Height; y++)
+                {
+                    for (var x = 0; x < map.Width; x++)
+                    {
+                        if (!map.IsWalkable(new Vector2Int(x, y)))
+                            continue;
+
+                        for (var dy = -1; dy <= 1; dy++)
+                        {
+                            for (var dx = -1; dx <= 1; dx++)
+                            {
+                                var neighbor = Cell(x + dx, y + dy);
+                                Assert.IsTrue(floorMap.HasTile(neighbor) || wallMap.HasTile(neighbor),
+                                    $"seed {seed}: ({x},{y}) yanında boşluk var: {neighbor}");
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -109,11 +152,22 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Repaint_RemovesPreviousMap()
         {
-            painter.Paint(new MapData(40, 30));
+            painter.Paint(MapGenerator.Generate(1UL, null));
             painter.Paint(Sample());
 
-            Assert.IsFalse(wallMap.HasTile(Cell(30, 20)), "Eski büyük haritanın duvarları silinmeli");
-            Assert.AreEqual(new Vector3Int(6, 4, 1), wallMap.cellBounds.size);
+            Assert.AreEqual(new Vector3Int(6, 4, 1), wallMap.cellBounds.size, "Eski büyük haritanın duvarları silinmeli");
+            Assert.AreEqual(new Vector3Int(4, 2, 1), floorMap.cellBounds.size);
+        }
+
+        private static int CountTiles(Tilemap tilemap)
+        {
+            var count = 0;
+            foreach (var pos in tilemap.cellBounds.allPositionsWithin)
+            {
+                if (tilemap.HasTile(pos))
+                    count++;
+            }
+            return count;
         }
 
         [Test]

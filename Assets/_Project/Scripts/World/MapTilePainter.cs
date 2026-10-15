@@ -7,7 +7,8 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Üretilen MapData'yı Tilemap'lere çizer: yürünebilir hücreler zemin katmanına,
-    /// duvarlar duvar katmanına (çarpışma bu katmandadır). Harita hücresi (x,y) = Tilemap hücresi (x,y).
+    /// yürünebilir alana komşu duvarlar duvar katmanına (çarpışma bu katmandadır).
+    /// Derindeki kaya çizilmez. Harita hücresi (x,y) = Tilemap hücresi (x,y).
     /// </summary>
     public class MapTilePainter : MonoBehaviour
     {
@@ -53,7 +54,7 @@ namespace ShardsOfTheRealm.World
 
                     if (MapData.IsWalkableType(type))
                         floorTiles[i] = tileSet.FloorFor(type);
-                    else
+                    else if (map.IsEdgeWall(new Vector2Int(x, y)))
                         wallTiles[i] = tileSet.wall;
                 }
             }

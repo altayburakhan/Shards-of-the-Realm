@@ -67,6 +67,28 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void EdgeWall_IncludesStraightAndDiagonalNeighbors()
+        {
+            var map = new MapData(7, 7);
+            map.Set(3, 3, CellType.Floor);
+
+            Assert.IsTrue(map.IsEdgeWall(new Vector2Int(3, 4)), "üst");
+            Assert.IsTrue(map.IsEdgeWall(new Vector2Int(2, 3)), "sol");
+            Assert.IsTrue(map.IsEdgeWall(new Vector2Int(4, 4)), "çapraz köşe");
+        }
+
+        [Test]
+        public void EdgeWall_ExcludesDeepRockFloorAndOutside()
+        {
+            var map = new MapData(7, 7);
+            map.Set(3, 3, CellType.Floor);
+
+            Assert.IsFalse(map.IsEdgeWall(new Vector2Int(1, 1)), "uzaktaki kaya");
+            Assert.IsFalse(map.IsEdgeWall(new Vector2Int(3, 3)), "zeminin kendisi");
+            Assert.IsFalse(map.IsEdgeWall(new Vector2Int(-1, 3)), "harita dışı");
+        }
+
+        [Test]
         public void Interior_ExcludesBorder()
         {
             var map = new MapData(5, 5);

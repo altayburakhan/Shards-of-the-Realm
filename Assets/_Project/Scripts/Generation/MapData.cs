@@ -81,6 +81,26 @@ namespace ShardsOfTheRealm.Generation
 
         public bool IsWalkable(Vector2Int pos) => IsWalkableType(Get(pos));
 
+        /// <summary>
+        /// Yürünebilir bir hücreye (çaprazlar dahil) komşu olan duvar. Sadece bunlar çizilir;
+        /// derindeki kaya boş bırakılır. Çaprazlar sayılır ki oda köşelerinde boşluk kalmasın.
+        /// </summary>
+        public bool IsEdgeWall(Vector2Int pos)
+        {
+            if (!InBounds(pos) || IsWalkable(pos))
+                return false;
+
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx != 0 || dy != 0) && IsWalkable(new Vector2Int(pos.x + dx, pos.y + dy)))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Dikdörtgeni doldurur; harita dışına taşan kısım yok sayılır.</summary>
         public void Fill(RectInt rect, CellType type)
         {
