@@ -239,11 +239,21 @@ FAZ 4 - Tilemap'e çizim + doğrulama (3-4 gün)[Taslak sıra: 5-6]
   Kabul: Oyuncu üretilen haritada başlayıp çıkışa yürüyebiliyor.
 
 FAZ 5 - Parşömenler -> üretim parametreleri (4-5 gün) [Taslak: 7]
-  [ ] ScrollDefinition SO (Savaş, Hazine, Gizem, Keşif).
-  [ ] ScrollCombiner -> GenParams (+ sinerji kuralları).
-  [ ] Parametrelerin üretimi GERÇEKTEN değiştirdiği testler
-      (örn. Keşif+Keşif ortalama zemin alanı > tek Savaş).
-  [ ] Parşömen birleştirme UI'ı (2-3 slot, tahmini sonuç ipuçları).
+  Oynanış kararları (2026-10-15):
+    - Parşömenler envanterde sınırsız birikebilir.
+    - Çıkışta oyuncu envanterinden 2 veya 3 parşömen seçip birleştirir;
+      kullanılanlar envanterden düşer. Sonraki bölüm bu tarifle üretilir
+      (MapSeed = Hash(RunSeed, bölüm no, RecipeId, sürüm)).
+    - Envanterde 2'den az parşömen varsa ekran açılmaz, sonraki bölüm
+      sade (tarifsiz) harita olur.
+    - 4 tür kalır (Savaş, Hazine, Gizem, Keşif); aynı tür birleştirilebilir
+      (Hazine + Hazine geçerli, etkiler üst üste biner).
+  [x] 5.1 ScrollDefinition SO (4 tür), GenerationModifier, ScrollCombiner,
+      RecipeId (sıradan bağımsız), yeni ayarlar (düşman/sandık/tuzak/gizli).
+  [ ] 5.2 Parşömen envanteri (ScrollInventory) + başlangıç parşömenleri.
+  [ ] 5.3 Run entegrasyonu: çıkışta seçim isteği, seçime göre sonraki bölüm.
+  [ ] 5.4 Birleştirme ekranı (2-3 yuva, sonuç önizlemesi: "oda 4 -> 7").
+  [ ] 5.5 Sinerji kuralları + "etki gerçekten var mı" istatistik testleri.
   Kabul: Her kombinasyon görünür biçimde farklı harita üretiyor.
 
 FAZ 6 - Düşman / sandık yerleşimi (3 gün)    [Taslak sıra: 8]

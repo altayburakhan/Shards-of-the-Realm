@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4e1c3676b6965442889127205f28f89, type: 3}
+  m_Name: mystery
+  m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
+  id: mystery
+  displayName: "Gizem Par\u015F\xF6meni"
+  description: "Gizli ge\xE7it, tuzak ve nadir \xF6d\xFCl olas\u0131l\u0131\u011F\u0131n\u0131 art\u0131r\u0131r."
+  icon: {fileID: 0}
+  modifiers:
+  - parameter: 4
+    operation: 0
+    value: 1
+  - parameter: 7
+    operation: 0
+    value: 1
+  - parameter: 13
+    operation: 1
+    value: 1.4
+  - parameter: 14
+    operation: 0
+    value: 0.15

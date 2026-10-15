@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4e1c3676b6965442889127205f28f89, type: 3}
+  m_Name: war
+  m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
+  id: war
+  displayName: "Sava\u015F Par\u015F\xF6meni"
+  description: "D\xFC\u015Fman yo\u011Funlu\u011Funu art\u0131r\u0131r; daha zor kar\u015F\u0131la\u015Fmalar."
+  icon: {fileID: 0}
+  modifiers:
+  - parameter: 11
+    operation: 1
+    value: 1.5
+  - parameter: 12
+    operation: 1
+    value: 0.9

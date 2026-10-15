@@ -42,6 +42,20 @@ namespace ShardsOfTheRealm.Generation
         [Range(0f, 1f)]
         public float branchRoomChance = 0.5f;
 
+        [Header("Yerleşim (Faz 6'da kullanılacak)")]
+        [Tooltip("Her 100 yürünebilir hücre başına düşman sayısı")]
+        public float enemyDensity = 3f;
+        [Tooltip("Her oda / çıkmaz uç için sandık olasılığı")]
+        [Range(0f, 1f)]
+        public float chestChance = 0.35f;
+        [Tooltip("Koridor hücresi başına tuzak olasılığı")]
+        [Range(0f, 1f)]
+        public float trapChance = 0.05f;
+        [Tooltip("Çıkmaz uçta gizli geçit olasılığı")]
+        [Range(0f, 1f)]
+        public float secretChance = 0f;
+
+        public const float MaxEnemyDensity = 20f;
         public const int MaxRooms = 12;
         public const int MaxBranches = 12;
         public const int MinRoomSize = 3;
@@ -66,6 +80,11 @@ namespace ShardsOfTheRealm.Generation
             branchMinLength = Mathf.Max(2, branchMinLength);
             branchMaxLength = Mathf.Max(branchMinLength, branchMaxLength);
             branchRoomChance = Clamp(branchRoomChance, 0f, 1f);
+
+            enemyDensity = Clamp(enemyDensity, 0f, MaxEnemyDensity);
+            chestChance = Clamp(chestChance, 0f, 1f);
+            trapChance = Clamp(trapChance, 0f, 1f);
+            secretChance = Clamp(secretChance, 0f, 1f);
         }
 
         private static float Clamp(float value, float min, float max) =>
