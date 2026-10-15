@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
@@ -45,6 +46,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private PlayerUpgrades playerUpgrades;
         [Tooltip("Açıksa son bölümden sonra boss arenasına geçilir.")]
         [SerializeField] private bool bossRoom;
+        [Tooltip("Boss odasında doğan boss (boşsa oda boş kalır).")]
+        [SerializeField] private GameObject bossPrefab;
 
         private GenerationSettings baseSettings;
 
@@ -56,6 +59,7 @@ namespace ShardsOfTheRealm.World
         public event Action RunCompleted;
         /// <summary>Boss arenası kuruldu.</summary>
         public event Action BossRoomStarted;
+        public event Action<BossController> BossSpawned;
         /// <summary>Çıkışa ulaşıldı ve envanterde 2+ parşömen var: arayüz seçim ekranını açmalı.</summary>
         public event Action ScrollChoiceRequested;
         /// <summary>Sandıktan parşömen alındı ve envantere eklendi.</summary>
@@ -71,6 +75,14 @@ namespace ShardsOfTheRealm.World
         public bool IsTransitioning { get; private set; }
         public bool IsInBossRoom { get; private set; }
         public bool IsRunOver { get; private set; }
+
+        public BossController Boss { get; private set; }
+
+        public GameObject BossPrefab
+        {
+            get => bossPrefab;
+            set => bossPrefab = value;
+        }
 
         public bool HasBossRoom
         {
@@ -200,6 +212,7 @@ namespace ShardsOfTheRealm.World
             IsAwaitingScrollChoice = false;
             IsInBossRoom = false;
             IsRunOver = false;
+            DespawnBoss();
             EndUpgradeOffer();
             ChestsOpened = 0;
 
@@ -378,7 +391,29 @@ namespace ShardsOfTheRealm.World
 
             var seed = BossArenaBuilder.ArenaSeed(RunSeed);
             level.Build(BossArenaBuilder.Build(seed), seed);
+            SpawnBoss();
             BossRoomStarted?.Invoke();
+        }
+
+        private void SpawnBoss()
+        {
+            DespawnBoss();
+            if (bossPrefab == null)
+                return;
+
+            var position = level.Painter.CellCenter(BossArenaBuilder.BossSpawn);
+            Boss = Instantiate(bossPrefab, position, Quaternion.identity).GetComponent<BossController>();
+            if (Boss == null)
+                return;
+            Boss.Target = level.Player;
+            BossSpawned?.Invoke(Boss);
+        }
+
+        private void DespawnBoss()
+        {
+            if (Boss != null)
+                Destroy(Boss.gameObject);
+            Boss = null;
         }
 
         private void SpawnContents()

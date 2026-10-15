@@ -38,6 +38,20 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void BossRoom_HasBossPrefabAndHiddenHealthBar()
+        {
+            var run = Object.FindAnyObjectByType<DungeonRun>();
+            Assert.IsTrue(run.HasBossRoom);
+            Assert.IsNotNull(run.BossPrefab);
+            Assert.IsNotNull(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>());
+            Assert.IsNotNull(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Combat.DeathHandler>());
+
+            var bar = Object.FindAnyObjectByType<BossHealthBar>(FindObjectsInactive.Include);
+            Assert.IsNotNull(bar);
+            Assert.IsFalse(bar.IsShown);
+        }
+
+        [Test]
         public void Level_IsPreviewedWithRequestedSeed()
         {
             // Önizleme, run seed'i 7 olan run'ın ilk bölümüdür.

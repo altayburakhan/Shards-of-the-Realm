@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
@@ -35,6 +36,9 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
+        public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/CursedKnight.prefab";
+        public const string BossSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0097.png";
+        public static readonly Color BossTint = new Color(0.68f, 0.5f, 0.9f);
         public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
         public const string ChestOpenSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0091.png";
         public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0062.png";
@@ -75,6 +79,7 @@ namespace ShardsOfTheRealm.EditorTools
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
+            var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
@@ -102,6 +107,7 @@ namespace ShardsOfTheRealm.EditorTools
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
             run.HasBossRoom = true;
+            run.BossPrefab = bossPrefab;
 
             var spawnedRoot = new GameObject("Spawned");
             spawnedRoot.transform.SetParent(levelGo.transform, false);
@@ -145,6 +151,11 @@ namespace ShardsOfTheRealm.EditorTools
             upgradeGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)upgradeGo.transform);
             upgradeGo.AddComponent<UpgradeChoiceScreen>().Bind(run, font);
+
+            var bossBarGo = new GameObject("BossHealthBar", typeof(RectTransform));
+            bossBarGo.transform.SetParent(canvas.transform, false);
+            SandboxSceneBuilder.Stretch((RectTransform)bossBarGo.transform);
+            bossBarGo.AddComponent<BossHealthBar>().Bind(run, font);
 
             // Fare ile butonlara tıklanabilmesi için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
@@ -198,6 +209,35 @@ namespace ShardsOfTheRealm.EditorTools
                 synergies.Add(AssetDatabase.LoadAssetAtPath<ScrollSynergy>(AssetDatabase.GUIDToAssetPath(guid)));
             synergies.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
             return synergies;
+        }
+
+        /// <summary>Lanetli Şövalye: iki kat büyük, mor tonlu, ağır (oyuncu itemez), geri tepmeden etkilenmez.</summary>
+        private static GameObject CreateBossPrefab(string path)
+        {
+            var boss = new GameObject("CursedKnight");
+            var body = boss.AddComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            body.mass = 50f;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            var collider = boss.AddComponent<CircleCollider2D>();
+            collider.radius = 0.6f;
+            collider.offset = new Vector2(0f, -0.25f);
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(boss.transform, false);
+            visual.transform.localScale = Vector3.one * 2f;
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(BossSpritePath);
+            renderer.color = BossTint;
+            renderer.sortingOrder = 4;
+
+            boss.AddComponent<Health>().Configure(300, Faction.Enemy, 0.1f);
+            var controller = boss.AddComponent<BossController>();
+            boss.AddComponent<HitFlash>();
+            boss.AddComponent<DeathHandler>().Configure(1f, controller);
+            return SandboxSceneBuilder.SavePrefab(boss, path);
         }
 
         private static GameObject CreateChestPrefab(string path)
