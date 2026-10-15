@@ -6,17 +6,19 @@ Tarih: 2026-10-15
 
 0. BAŞLANGIÇ NOTLARI
 ------------------------------------------------------------
-- Agent.md dosyası şu an BOŞ (0 bayt). Bu plan, tasarım taslağına ve
-  genel Unity iyi uygulamalarına göre hazırlandı. Agent.md'ye kural /
-  kodlama standardı eklendiğinde plan buna göre güncellenmeli.
+- Agent.md kuralları (bu plan bunlara uyar):
+  1) Yazılan HER script için bir unit test yazılır.
+  2) Her şey en kolay yoldan yapılır; gerekiyorsa hazır kütüphane /
+     Unity Asset Store paketi indirilir veya önerilir.
 - Mevcut proje durumu:
-  * Unity 2022.3.62f2 (LTS)
-  * URP 14 + 2D Renderer (Renderer2D.asset hazır)
+  * Unity 6000.6.3f1 (Unity 6)
+  * URP 17.6 + 2D Renderer (Renderer2D.asset hazır)
   * com.unity.feature.2d paketi kurulu (Tilemap, Sprite, Pixel Perfect,
     2D Animation vb.)
-  * Input: eski Input Manager aktif (activeInputHandler: 0)
-  * Test Framework 1.1.33 kurulu
-  * Sadece SampleScene var, henüz kod yok, git'te commit yok.
+  * Input System paketi henüz manifest'te yok (Faz 0'da eklenecek)
+  * Test Framework 1.8.0 kurulu
+  * Sadece SampleScene var, henüz kod yok.
+  * GitHub: github.com/altayburakhan/Shards-of-the-Realm (private)
 
 1. HEDEF VE KAPSAM
 ------------------------------------------------------------
@@ -82,6 +84,21 @@ kayıt sistemi, ek biyomlar, ses/müzik cilası.
   - Assembly Definition'lar: Core, Generation, Gameplay, UI, Editor,
     Tests.EditMode, Tests.PlayMode. (Generation, Gameplay'e bağımlı
     olmaz.)
+  - Agent.md kuralı: her script'in karşılığında bir test dosyası
+    (<Script>Tests.cs). Saf C# mantık EditMode'da, MonoBehaviour
+    davranışı PlayMode'da test edilir. Mantığı MonoBehaviour'dan ayırmak
+    test yazmayı kolaylaştırır.
+
+2.7 Hazır paketler (en kolay yol - Agent.md kuralı 2)
+  - Input System (Unity, ücretsiz): giriş yönetimi.
+  - Cinemachine (Unity, ücretsiz): kamera takibi, sarsıntı, sınırlar.
+  - 2D Tilemap Extras (feature.2d içinde): Rule Tile ile otomatik
+    duvar kenarları.
+  - DOTween (Asset Store, ücretsiz): hasar flash, UI animasyonları.
+  - Placeholder sanat: Kenney "Tiny Dungeon" / 0x72 "Dungeon Tileset II"
+    (ücretsiz, 16x16) - gerçek sanat gelene kadar.
+  - Harita üretimi, seed ve parşömen sistemi oyunun özü olduğu için
+    kendimiz yazıyoruz (hazır paket determinizm kontrolünü zorlaştırır).
 
 3. KLASÖR YAPISI
 ------------------------------------------------------------
@@ -316,9 +333,8 @@ MVP SONRASI (Taslak sıra: 11-13)
 
 9. HEMEN SONRAKİ ADIMLAR
 ------------------------------------------------------------
-1) Agent.md'yi doldur (kodlama standartları, commit kuralları,
-   dil tercihleri vb.) - plan buna göre revize edilir.
-2) Faz 0: Input System + klasör yapısı + asmdef + ilk git commit.
-3) Faz 1 ve Faz 3'e paralel başlanabilir (hareket ve saf C# harita
+1) Faz 0: Input System + Cinemachine + klasör yapısı + asmdef +
+   test asmdef'leri.
+2) Faz 1 ve Faz 3'e paralel başlanabilir (hareket ve saf C# harita
    üreticisi birbirinden bağımsız).
 ============================================================
