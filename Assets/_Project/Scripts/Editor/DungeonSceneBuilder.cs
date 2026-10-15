@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -22,6 +23,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string TileSetPath = "Assets/_Project/Data/Tiles/DungeonTileSet.asset";
         public const string ExitSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0045.png";
         public const ulong DefaultSeed = 12345;
+        public const string ScrollFolder = "Assets/_Project/Data/Scrolls";
+        public static readonly string[] StartingScrollIds = { "war", "treasure", "mystery", "exploration" };
 
         public static string ScenePath(string root) => root + "/Scenes/Dungeon.unity";
         public static string ExitPrefabPath(string root) => root + "/Prefabs/ExitPortal.prefab";
@@ -80,6 +83,7 @@ namespace ShardsOfTheRealm.EditorTools
             var run = levelGo.AddComponent<DungeonRun>();
             run.Configure(level, DungeonRun.DefaultRoomCount, 0.6f, true, player.GetComponent<PlayerInputReader>());
             run.PlaytestRequest = MapPreviewPlaytest.GetOrCreateRequest();
+            run.SetStartingScrolls(LoadStartingScrolls());
 
             BuildRunUi(canvas, run);
 
@@ -108,6 +112,19 @@ namespace ShardsOfTheRealm.EditorTools
             fade.GetComponent<Image>().raycastTarget = false;
             SandboxSceneBuilder.Stretch(fade.GetComponent<RectTransform>());
             fade.AddComponent<ScreenFader>().Bind(run);
+        }
+
+        /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar).</summary>
+        public static List<ScrollDefinition> LoadStartingScrolls()
+        {
+            var scrolls = new List<ScrollDefinition>();
+            foreach (var id in StartingScrollIds)
+            {
+                var scroll = AssetDatabase.LoadAssetAtPath<ScrollDefinition>($"{ScrollFolder}/{id}.asset");
+                if (scroll != null)
+                    scrolls.Add(scroll);
+            }
+            return scrolls;
         }
 
         private static GameObject CreateExitPrefab(string path)

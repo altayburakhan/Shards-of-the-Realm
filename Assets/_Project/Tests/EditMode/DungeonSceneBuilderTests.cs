@@ -94,5 +94,16 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(DungeonRun.DefaultRoomCount, run.RoomCount);
             Assert.IsNotNull(run.PlaytestRequest, "Map Preview'dan oynayabilmek için istek bağlı olmalı");
         }
+
+        [Test]
+        public void Run_StartsWithOneScrollOfEachType()
+        {
+            var run = level.GetComponent<DungeonRun>();
+            var ids = new System.Collections.Generic.List<string>();
+            foreach (var scroll in run.StartingScrolls)
+                ids.Add(scroll.id);
+
+            CollectionAssert.AreEquivalent(DungeonSceneBuilder.StartingScrollIds, ids);
+        }
     }
 }

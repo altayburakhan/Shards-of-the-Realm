@@ -1,17 +1,21 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Run'ı yönetir: ilk bölümü kurar, çıkışa ulaşılınca ekran kararırken sonraki bölümü kurar,
-    /// son bölümden sonra RunCompleted yayar. Arayüz (kararma, sayaç) olaylara abone olur.
+    /// Run'ı yönetir: ilk bölümü kurar, çıkışa ulaşılınca (envanterde 2+ parşömen varsa) oyuncudan
+    /// parşömen seçimi bekler, seçilen tarifle sonraki bölümü kurar; son bölümden sonra RunCompleted yayar.
+    /// Arayüz (kararma, sayaç, birleştirme ekranı) olaylara abone olur.
     /// </summary>
     public class DungeonRun : MonoBehaviour
     {
         public const int DefaultRoomCount = 8;
+
+        private static readonly IReadOnlyList<ScrollDefinition> NoScrolls = new ScrollDefinition[0];
 
         [SerializeField] private DungeonLevel level;
         [SerializeField] private long runSeed = 12345;
@@ -19,12 +23,16 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private bool randomizeSeed = true;
         [SerializeField] private int roomCount = DefaultRoomCount;
         [SerializeField] private float transitionSeconds = 0.6f;
-        [Tooltip("Geçiş sırasında kapatılacak bileşenler (ör. oyuncu girişi).")]
+        [Tooltip("Geçiş ve parşömen seçimi sırasında kapatılacak bileşenler (ör. oyuncu girişi).")]
         [SerializeField] private Behaviour[] disableDuringTransition = new Behaviour[0];
         [Tooltip("Kapalıysa run'ı başka bir kod StartRun ile başlatmalıdır (testler, kayıttan devam).")]
         [SerializeField] private bool startOnPlay = true;
         [Tooltip("Map Preview'ın 'Sahnede Oyna' isteği (yalnızca editörde doldurulur).")]
         [SerializeField] private PlaytestRequest playtestRequest;
+        [Tooltip("Oyuncunun run'a başladığı parşömenler.")]
+        [SerializeField] private List<ScrollDefinition> startingScrolls = new List<ScrollDefinition>();
+
+        private GenerationSettings baseSettings;
 
         /// <summary>(bölüm indeksi, toplam bölüm)</summary>
         public event Action<int, int> RoomStarted;
@@ -32,12 +40,21 @@ namespace ShardsOfTheRealm.World
         public event Action<float> TransitionStarted;
         public event Action TransitionFinished;
         public event Action RunCompleted;
+        /// <summary>Çıkışa ulaşıldı ve envanterde 2+ parşömen var: arayüz seçim ekranını açmalı.</summary>
+        public event Action ScrollChoiceRequested;
 
         public RunProgress Progress { get; private set; }
+        public ScrollInventory Inventory { get; } = new ScrollInventory();
         public bool IsTransitioning { get; private set; }
+        public bool IsAwaitingScrollChoice { get; private set; }
+        /// <summary>Şu anki bölümü oluşturan parşömenler (sade bölümde boş).</summary>
+        public IReadOnlyList<ScrollDefinition> CurrentScrolls { get; private set; } = NoScrolls;
+        /// <summary>Parşömensiz bölümlerin ayarları; parşömenler bunun üzerine uygulanır.</summary>
+        public GenerationSettings BaseSettings => baseSettings;
         public DungeonLevel Level => level;
         public int RoomCount => roomCount;
         public ulong RunSeed => unchecked((ulong)runSeed);
+        public IReadOnlyList<ScrollDefinition> StartingScrolls => startingScrolls;
 
         public bool StartOnPlay
         {
@@ -66,8 +83,13 @@ namespace ShardsOfTheRealm.World
                 level.ExitReached += OnExitReached;
         }
 
+        public void SetStartingScrolls(IEnumerable<ScrollDefinition> scrolls)
+        {
+            startingScrolls = new List<ScrollDefinition>(scrolls);
+        }
+
         /// <summary>
-        /// Run'ı verilen seed ile baştan başlatır ve ilk bölümü kurar.
+        /// Run'ı verilen seed ile baştan başlatır: envanteri başlangıç parşömenleriyle doldurur ve ilk bölümü kurar.
         /// firstMapSeed verilirse ilk bölüm o harita seed'iyle kurulur (Map Preview'dan oynarken).
         /// </summary>
         public void StartRun(ulong seed, ulong? firstMapSeed = null)
@@ -75,11 +97,47 @@ namespace ShardsOfTheRealm.World
             StopAllCoroutines();
             SetPaused(false);
             IsTransitioning = false;
+            IsAwaitingScrollChoice = false;
 
             runSeed = unchecked((long)seed);
             Progress = new RunProgress(seed, roomCount);
+            baseSettings = level.Settings.Clone();
+            CurrentScrolls = NoScrolls;
+
+            Inventory.Clear();
+            foreach (var scroll in startingScrolls)
+            {
+                if (scroll != null)
+                    Inventory.Add(scroll);
+            }
+
             level.Build(firstMapSeed ?? Progress.CurrentMapSeed);
             RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
+        }
+
+        /// <summary>
+        /// Seçim ekranından gelen 2-3 parşömen. Geçerliyse harcanır ve sonraki bölüm bu tarifle kurulur.
+        /// Geçersizse (sayı yanlış, envanterde yok, seçim beklenmiyor) hiçbir şey olmaz ve false döner.
+        /// </summary>
+        public bool SubmitScrolls(IReadOnlyList<ScrollDefinition> selection)
+        {
+            if (!IsAwaitingScrollChoice || !Inventory.TryConsume(selection))
+                return false;
+
+            IsAwaitingScrollChoice = false;
+            StartCoroutine(Transition(new List<ScrollDefinition>(selection)));
+            return true;
+        }
+
+        /// <summary>Oyuncu parşömen kullanmadan devam etmeyi seçti: sonraki bölüm sade olur.</summary>
+        public bool SkipScrolls()
+        {
+            if (!IsAwaitingScrollChoice)
+                return false;
+
+            IsAwaitingScrollChoice = false;
+            StartCoroutine(Transition(NoScrolls));
+            return true;
         }
 
         private void OnEnable()
@@ -117,13 +175,23 @@ namespace ShardsOfTheRealm.World
 
         private void OnExitReached()
         {
-            if (IsTransitioning || Progress == null || Progress.IsComplete)
+            if (IsTransitioning || IsAwaitingScrollChoice || Progress == null || Progress.IsComplete)
                 return;
 
-            StartCoroutine(Transition());
+            // Son bölümün çıkışı run'ı bitirir; parşömen sorulmaz.
+            // Seçim ekranı yoksa (dinleyen kimse yoksa) beklemek oyunu kilitler; sade bölüme geçilir.
+            if (!Progress.IsFinalRoom && Inventory.CanCombine && ScrollChoiceRequested != null)
+            {
+                IsAwaitingScrollChoice = true;
+                SetPaused(true);
+                ScrollChoiceRequested?.Invoke();
+                return;
+            }
+
+            StartCoroutine(Transition(NoScrolls));
         }
 
-        private IEnumerator Transition()
+        private IEnumerator Transition(IReadOnlyList<ScrollDefinition> scrolls)
         {
             IsTransitioning = true;
             SetPaused(true);
@@ -133,8 +201,10 @@ namespace ShardsOfTheRealm.World
             if (half > 0f)
                 yield return new WaitForSeconds(half);
 
-            if (Progress.Advance())
+            if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
             {
+                CurrentScrolls = scrolls;
+                level.ApplySettings(ScrollCombiner.Combine(baseSettings, scrolls));
                 level.Build(Progress.CurrentMapSeed);
                 RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
