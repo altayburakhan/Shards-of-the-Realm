@@ -79,6 +79,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             var run = levelGo.AddComponent<DungeonRun>();
             run.Configure(level, DungeonRun.DefaultRoomCount, 0.6f, true, player.GetComponent<PlayerInputReader>());
+            run.PlaytestRequest = MapPreviewPlaytest.GetOrCreateRequest();
 
             BuildRunUi(canvas, run);
 

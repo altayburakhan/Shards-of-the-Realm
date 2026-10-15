@@ -92,6 +92,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(run);
             Assert.AreSame(level, run.Level);
             Assert.AreEqual(DungeonRun.DefaultRoomCount, run.RoomCount);
+            Assert.IsNotNull(run.PlaytestRequest, "Map Preview'dan oynayabilmek için istek bağlı olmalı");
         }
     }
 }

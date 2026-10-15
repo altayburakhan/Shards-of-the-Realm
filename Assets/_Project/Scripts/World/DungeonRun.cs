@@ -23,6 +23,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private Behaviour[] disableDuringTransition = new Behaviour[0];
         [Tooltip("Kapalıysa run'ı başka bir kod StartRun ile başlatmalıdır (testler, kayıttan devam).")]
         [SerializeField] private bool startOnPlay = true;
+        [Tooltip("Map Preview'ın 'Sahnede Oyna' isteği (yalnızca editörde doldurulur).")]
+        [SerializeField] private PlaytestRequest playtestRequest;
 
         /// <summary>(bölüm indeksi, toplam bölüm)</summary>
         public event Action<int, int> RoomStarted;
@@ -43,6 +45,12 @@ namespace ShardsOfTheRealm.World
             set => startOnPlay = value;
         }
 
+        public PlaytestRequest PlaytestRequest
+        {
+            get => playtestRequest;
+            set => playtestRequest = value;
+        }
+
         public void Configure(DungeonLevel dungeonLevel, int rooms, float transition, bool randomize, params Behaviour[] behavioursToPause)
         {
             if (isActiveAndEnabled && level != null)
@@ -58,8 +66,11 @@ namespace ShardsOfTheRealm.World
                 level.ExitReached += OnExitReached;
         }
 
-        /// <summary>Run'ı verilen seed ile baştan başlatır ve ilk bölümü kurar.</summary>
-        public void StartRun(ulong seed)
+        /// <summary>
+        /// Run'ı verilen seed ile baştan başlatır ve ilk bölümü kurar.
+        /// firstMapSeed verilirse ilk bölüm o harita seed'iyle kurulur (Map Preview'dan oynarken).
+        /// </summary>
+        public void StartRun(ulong seed, ulong? firstMapSeed = null)
         {
             StopAllCoroutines();
             SetPaused(false);
@@ -67,7 +78,7 @@ namespace ShardsOfTheRealm.World
 
             runSeed = unchecked((long)seed);
             Progress = new RunProgress(seed, roomCount);
-            level.Build(Progress.CurrentMapSeed);
+            level.Build(firstMapSeed ?? Progress.CurrentMapSeed);
             RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
         }
 
@@ -88,6 +99,14 @@ namespace ShardsOfTheRealm.World
             // Başka bir kod run'ı zaten başlattıysa (ör. kayıttan devam) üzerine yazma.
             if (!startOnPlay || Progress != null)
                 return;
+
+            if (playtestRequest != null && playtestRequest.TryConsume(out var mapSeed, out var settings))
+            {
+                Debug.Log($"Map Preview'dan oynanıyor: harita seed'i {mapSeed}");
+                level.ApplySettings(settings);
+                StartRun(mapSeed, mapSeed);
+                return;
+            }
 
             var seed = randomizeSeed ? NewRandomSeed() : RunSeed;
             Debug.Log($"Run seed: {seed}");

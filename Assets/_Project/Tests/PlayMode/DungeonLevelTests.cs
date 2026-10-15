@@ -85,6 +85,26 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void ApplySettings_ChangesNextBuild()
+        {
+            level.ApplySettings(new GenerationSettings { width = 30, height = 20 });
+            var map = level.Build(1UL);
+
+            Assert.AreEqual(30, map.Width);
+            Assert.AreEqual(20, map.Height);
+        }
+
+        [Test]
+        public void ApplySettings_StoresACopy()
+        {
+            var settings = new GenerationSettings { width = 30 };
+            level.ApplySettings(settings);
+            settings.width = 99;
+
+            Assert.AreEqual(30, level.Settings.width);
+        }
+
+        [Test]
         public void Build_WithoutPainter_Throws()
         {
             level.Configure(null, player.transform, exit, null, buildAtStart: false);

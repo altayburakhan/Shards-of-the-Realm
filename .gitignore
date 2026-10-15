@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Map Preview "Sahnede Oyna" istegi (kisisel, her kullanimda degisir)
+/[Aa]ssets/_Project/Data/Debug/
+/[Aa]ssets/_Project/Data/Debug.meta

@@ -103,8 +103,23 @@ namespace ShardsOfTheRealm.EditorTools
             if (randomSeed)
                 seed = Random.Range(int.MinValue, int.MaxValue);
 
-            if (changed || seedButtonDelta != 0 || randomSeed || GUILayout.Button("Üret"))
+            var regenerate = changed || seedButtonDelta != 0 || randomSeed;
+            var play = false;
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                regenerate |= GUILayout.Button("Üret");
+                play = GUILayout.Button("Sahnede Oyna ▶");
+            }
+
+            if (regenerate)
                 Regenerate();
+            if (play)
+            {
+                // Pencere GUI'si çizilirken sahne değiştirmek hata verir; bir sonraki editör karesine bırak.
+                var playSeed = Seed;
+                var playSettings = settings.Clone();
+                EditorApplication.delayCall += () => MapPreviewPlaytest.PlayInDungeon(playSeed, playSettings);
+            }
 
             EditorGUILayout.HelpBox(info, isValid ? MessageType.Info : MessageType.Error);
             DrawLegend();

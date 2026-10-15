@@ -142,6 +142,37 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0, fresh.Progress.RoomIndex);
         }
 
+        [UnityTest]
+        public IEnumerator PlaytestRequest_FirstRoomUsesRequestedMapAndSettings()
+        {
+            var request = world.Track(ScriptableObject.CreateInstance<PlaytestRequest>());
+            request.Request(4242UL, new GenerationSettings { width = 30, height = 20 });
+
+            var fresh = world.Track(new GameObject("PlaytestRun")).AddComponent<DungeonRun>();
+            fresh.Configure(level, 3, Transition, true);
+            fresh.PlaytestRequest = request;
+            yield return null; // Start
+
+            var expected = MapGenerator.Generate(4242UL, new GenerationSettings { width = 30, height = 20 });
+            Assert.AreEqual(4242UL, level.Seed);
+            Assert.AreEqual(expected.ComputeHash(), level.CurrentMap.ComputeHash());
+            Assert.AreEqual(30, level.Settings.width, "Sonraki bölümler de aynı ayarları kullanmalı");
+            Assert.IsFalse(request.IsPending, "İstek bir kez kullanılmalı");
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyPlaytestRequest_StartsNormalRun()
+        {
+            var request = world.Track(ScriptableObject.CreateInstance<PlaytestRequest>());
+
+            var fresh = world.Track(new GameObject("NormalRun")).AddComponent<DungeonRun>();
+            fresh.Configure(level, 3, Transition, false);
+            fresh.PlaytestRequest = request;
+            yield return null;
+
+            Assert.AreEqual(new RunProgress(fresh.RunSeed, 3).CurrentMapSeed, level.Seed);
+        }
+
         [Test]
         public void StartRun_AgainResetsProgress()
         {

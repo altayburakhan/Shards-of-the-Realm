@@ -51,6 +51,12 @@ namespace ShardsOfTheRealm.World
                 exitPortal.Reached += OnExitReached;
         }
 
+        /// <summary>Sonraki Build'lerde kullanılacak üretim ayarları (kopyası saklanır).</summary>
+        public void ApplySettings(GenerationSettings generationSettings)
+        {
+            settings = generationSettings?.Clone() ?? new GenerationSettings();
+        }
+
         /// <summary>Verilen seed ile bölümü baştan kurar.</summary>
         public MapData Build(ulong mapSeed)
         {
