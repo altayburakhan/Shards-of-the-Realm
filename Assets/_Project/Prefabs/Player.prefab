@@ -360,7 +360,9 @@ MonoBehaviour:
   bashStun: 1
   swingVisual: {fileID: 4525336013819389221}
   shieldVisual: {fileID: 9099004656285613822}
-  swingVisualSeconds: 0.12
+  swingVisualSeconds: 0.15
+  swingRadius: 0.6
+  bashVisualSeconds: 0.2
 --- !u!114 &7233531949616582331
 MonoBehaviour:
   m_ObjectHideFlags: 0

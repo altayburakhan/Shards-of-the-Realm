@@ -17,6 +17,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Stagger stagger;
         private Vector2 moveInput;
         private float speedMultiplier = 1f;
+        private bool hasLook;
 
         public Vector2 Facing { get; private set; } = Vector2.down;
 
@@ -38,8 +39,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
             moveInput = input;
             Facing = MovementMath.UpdateFacing(Facing, input);
 
-            if (spriteRenderer != null && Mathf.Abs(input.x) > MovementMath.DefaultDeadZone)
+            // Nişan (fare) verildiyse karakter oraya bakar; yürüme yönü sprite'ı çevirmez.
+            if (!hasLook && spriteRenderer != null && Mathf.Abs(input.x) > MovementMath.DefaultDeadZone)
                 spriteRenderer.flipX = input.x < 0f;
+        }
+
+        /// <summary>Karakterin baktığı yön (fare/nişan). Sprite bu yöne çevrilir.</summary>
+        public void SetLook(Vector2 direction)
+        {
+            hasLook = true;
+            if (spriteRenderer != null && Mathf.Abs(direction.x) > MovementMath.DefaultDeadZone)
+                spriteRenderer.flipX = direction.x < 0f;
         }
 
         private void Awake()

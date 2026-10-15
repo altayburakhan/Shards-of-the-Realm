@@ -35,15 +35,29 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [Header("Görseller (isteğe bağlı)")]
         [SerializeField] private SpriteRenderer swingVisual;
         [SerializeField] private SpriteRenderer shieldVisual;
-        [SerializeField] private float swingVisualSeconds = 0.12f;
+        [SerializeField] private float swingVisualSeconds = 0.15f;
+        [SerializeField] private float swingRadius = 0.6f;
+        [SerializeField] private float bashVisualSeconds = 0.2f;
 
         private readonly List<Health> hits = new List<Health>();
         private PlayerMovement movement;
         private Cooldown attackTimer;
         private Cooldown bashTimer;
-        private float hideSwingAt = float.NegativeInfinity;
+        private float swingStartedAt = float.NegativeInfinity;
+        private float swingAimAngle;
+        private float bashVisualUntil = float.NegativeInfinity;
+        private Vector2 aim;
+        private bool hasAim;
 
         public bool IsBlocking { get; private set; }
+
+        /// <summary>Saldırı, Kalkan Darbesi ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
+        public Vector2 Aim => hasAim ? aim : movement.Facing;
+
+        public bool IsSwinging => Time.time < swingStartedAt + swingVisualSeconds;
+        public bool IsShowingBash => Time.time < bashVisualUntil;
+        public float SwingVisualSeconds => swingVisualSeconds;
+        public float SwingArc => attackArc;
         public int LastHitCount { get; private set; }
         public float BashCooldownRemaining => BashTimer.Remaining(Time.time);
 
@@ -54,6 +68,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             swingVisual = swing;
             shieldVisual = shield;
+        }
+
+        /// <summary>Nişan yönünü ayarlar (sıfır yön yok sayılır). Karakter de bu yöne bakar.</summary>
+        public void SetAim(Vector2 direction)
+        {
+            if (direction.sqrMagnitude < 0.0001f)
+                return;
+
+            aim = direction.normalized;
+            hasAim = true;
+            movement.SetLook(aim);
         }
 
         /// <summary>Saldırı yapıldıysa true (bekleme süresindeyse veya bloklarken false).</summary>
@@ -72,6 +97,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (!BashTimer.TryUse(Time.time))
                 return false;
 
+            bashVisualUntil = Time.time + bashVisualSeconds;
             LastHitCount = Strike(bashDamage, bashRange, bashArc, bashKnockback, bashStun);
             return true;
         }
@@ -84,7 +110,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public DamageInfo Filter(DamageInfo hit)
         {
-            return IsBlocking ? MeleeMath.ApplyBlock(hit, movement.Facing, blockReduction, blockArc) : hit;
+            return IsBlocking ? MeleeMath.ApplyBlock(hit, Aim, blockReduction, blockArc) : hit;
         }
 
         private void Awake()
@@ -106,20 +132,40 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void Update()
         {
-            if (swingVisual != null && swingVisual.enabled && Time.time >= hideSwingAt)
-                swingVisual.enabled = false;
+            UpdateSwingVisual();
 
             if (shieldVisual != null)
             {
-                shieldVisual.enabled = IsBlocking;
-                shieldVisual.transform.localPosition = movement.Facing * 0.35f;
+                // Blokta kalkan önde durur; Kalkan Darbesi'nde ileri itilir.
+                var bashing = IsShowingBash;
+                shieldVisual.enabled = IsBlocking || bashing;
+                shieldVisual.transform.localPosition = Aim * (bashing ? 0.7f : 0.35f);
             }
+        }
+
+        private void UpdateSwingVisual()
+        {
+            if (swingVisual == null)
+                return;
+
+            if (!IsSwinging)
+            {
+                swingVisual.enabled = false;
+                return;
+            }
+
+            var t = (Time.time - swingStartedAt) / swingVisualSeconds;
+            var angle = AimMath.SwingAngle(swingAimAngle, attackArc, t);
+            swingVisual.transform.localPosition = AimMath.FromAngle(angle) * swingRadius;
+            // Kılıç sprite'ı yukarıyı gösterir; dışa bakması için açıdan 90 derece çıkarılır.
+            swingVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle - 90f);
+            swingVisual.enabled = true;
         }
 
         private int Strike(int damage, float range, float arc, float knockback, float stunSeconds)
         {
             var origin = (Vector2)transform.position;
-            MeleeHitScanner.FindTargets(origin, movement.Facing, range, arc, Faction.Enemy, hits);
+            MeleeHitScanner.FindTargets(origin, Aim, range, arc, Faction.Enemy, hits);
 
             foreach (var target in hits)
             {
@@ -135,14 +181,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void ShowSwing()
         {
-            if (swingVisual == null)
-                return;
-
-            var facing = movement.Facing;
-            swingVisual.transform.localPosition = facing * 0.6f;
-            swingVisual.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg - 90f);
-            swingVisual.enabled = true;
-            hideSwingAt = Time.time + swingVisualSeconds;
+            swingStartedAt = Time.time;
+            swingAimAngle = AimMath.Angle(Aim);
+            UpdateSwingVisual();
         }
 
         private void OnDrawGizmosSelected()

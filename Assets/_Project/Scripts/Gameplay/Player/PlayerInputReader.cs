@@ -15,6 +15,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction attackAction;
         private InputAction blockAction;
         private InputAction abilityAction;
+        private InputAction aimStickAction;
+        private Camera cachedCamera;
+
+        /// <summary>Sağ çubuk bu kadar itilmeden nişan değişmez.</summary>
+        public const float AimStickDeadZone = 0.3f;
 
         public static InputAction CreateMoveAction()
         {
@@ -46,6 +51,29 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreateAbilityAction() =>
             CreateButton("Ability", "<Keyboard>/e", "<Keyboard>/l", "<Gamepad>/buttonNorth");
 
+        public static InputAction CreateAimStickAction()
+        {
+            var action = new InputAction("AimStick", InputActionType.Value, expectedControlType: "Vector2");
+            action.AddBinding("<Gamepad>/rightStick");
+            return action;
+        }
+
+        /// <summary>
+        /// Nişan yönü: gamepad sağ çubuğu itiliyorsa o; değilse fare imlecine doğru. İkisi de yoksa null.
+        /// </summary>
+        public static Vector2? ResolveAim(Vector2 playerPosition, Vector2 stick, Vector2? mouseWorld)
+        {
+            if (stick.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone)
+                return stick.normalized;
+            if (mouseWorld.HasValue)
+            {
+                var delta = mouseWorld.Value - playerPosition;
+                if (delta.sqrMagnitude > 0.0001f)
+                    return delta.normalized;
+            }
+            return null;
+        }
+
         private static InputAction CreateButton(string name, params string[] bindings)
         {
             var action = new InputAction(name, InputActionType.Button);
@@ -62,6 +90,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             attackAction = CreateAttackAction();
             blockAction = CreateBlockAction();
             abilityAction = CreateAbilityAction();
+            aimStickAction = CreateAimStickAction();
         }
 
         private void OnEnable()
@@ -70,6 +99,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             attackAction.Enable();
             blockAction.Enable();
             abilityAction.Enable();
+            aimStickAction.Enable();
         }
 
         private void OnDisable()
@@ -78,6 +108,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             attackAction.Disable();
             blockAction.Disable();
             abilityAction.Disable();
+            aimStickAction.Disable();
         }
 
         private void OnDestroy()
@@ -86,6 +117,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             attackAction.Dispose();
             blockAction.Dispose();
             abilityAction.Dispose();
+            aimStickAction.Dispose();
         }
 
         private void Update()
@@ -95,11 +127,29 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (combat == null || !combat.enabled)
                 return;
 
+            // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
+            var aim = ResolveAim(transform.position, aimStickAction.ReadValue<Vector2>(), MouseWorldPosition());
+            if (aim.HasValue)
+                combat.SetAim(aim.Value);
+
             combat.SetBlocking(blockAction.IsPressed());
             if (attackAction.WasPressedThisFrame())
                 combat.TryAttack();
             if (abilityAction.WasPressedThisFrame())
                 combat.TryShieldBash();
+        }
+
+        private Vector2? MouseWorldPosition()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null)
+                return null;
+            if (cachedCamera == null)
+                cachedCamera = Camera.main;
+            if (cachedCamera == null)
+                return null;
+
+            return cachedCamera.ScreenToWorldPoint(mouse.position.ReadValue());
         }
     }
 }

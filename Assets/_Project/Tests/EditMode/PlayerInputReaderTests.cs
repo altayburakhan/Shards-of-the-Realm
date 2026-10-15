@@ -110,6 +110,39 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Aim_MouseIsUsedWhenStickIsIdle()
+        {
+            var aim = PlayerInputReader.ResolveAim(Vector2.zero, Vector2.zero, new Vector2(-3f, 0f));
+            Assert.AreEqual(Vector2.left, aim);
+        }
+
+        [Test]
+        public void Aim_PushedStickWinsOverMouse()
+        {
+            var aim = PlayerInputReader.ResolveAim(Vector2.zero, new Vector2(0f, 0.8f), new Vector2(-3f, 0f));
+            Assert.AreEqual(Vector2.up, aim);
+        }
+
+        [Test]
+        public void Aim_SlightStickIsIgnored_NoMouseGivesNull()
+        {
+            Assert.IsNull(PlayerInputReader.ResolveAim(Vector2.zero, new Vector2(0.1f, 0f), null));
+            Assert.IsNull(PlayerInputReader.ResolveAim(Vector2.one, Vector2.zero, Vector2.one), "İmleç tam oyuncunun üstünde");
+        }
+
+        [Test]
+        public void AimStick_ReadsGamepadRightStick()
+        {
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            var aim = PlayerInputReader.CreateAimStickAction();
+            aim.Enable();
+
+            Set(gamepad.rightStick, new Vector2(0f, 1f));
+            Assert.Greater(aim.ReadValue<Vector2>().y, 0.9f);
+            aim.Dispose();
+        }
+
+        [Test]
         public void GamepadButtons_AttackBlockAbility()
         {
             var gamepad = InputSystem.AddDevice<Gamepad>();

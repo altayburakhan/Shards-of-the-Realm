@@ -88,6 +88,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Look_FlipsSpriteAndOverridesWalkingDirection()
+        {
+            var sprite = new GameObject("Sprite").AddComponent<SpriteRenderer>();
+            sprite.transform.SetParent(player.transform, false);
+            var movement = player.GetComponent<PlayerMovement>();
+            var field = typeof(PlayerMovement).GetField("spriteRenderer",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            field.SetValue(movement, sprite);
+
+            movement.SetLook(Vector2.left);
+            Assert.IsTrue(sprite.flipX, "Fare solda: sola bakmalı");
+
+            movement.SetMoveInput(Vector2.right);
+            Assert.IsTrue(sprite.flipX, "Sağa yürürken bile fareye bakmalı");
+        }
+
+        [Test]
         public void MoveSpeed_CannotBeNegative()
         {
             var movement = player.GetComponent<PlayerMovement>();

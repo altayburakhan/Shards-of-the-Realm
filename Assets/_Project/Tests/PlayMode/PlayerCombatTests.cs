@@ -80,6 +80,88 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
+        public IEnumerator Attack_GoesTowardAim_NotWalkingDirection()
+        {
+            var player = world.CreatePlayer(Vector2.zero); // sağa yürüdü
+            var left = world.CreateTarget(new Vector2(-0.8f, 0f), Faction.Enemy, kinematic: true);
+            var right = world.CreateTarget(new Vector2(0.8f, 0f), Faction.Enemy, kinematic: true);
+            yield return new WaitForFixedUpdate();
+
+            player.SetAim(Vector2.left); // fare solda
+            player.TryAttack();
+
+            Assert.AreEqual(40, left.Current, "Nişan alınan taraf vurulmalı");
+            Assert.AreEqual(50, right.Current, "Yürüme yönü artık önemli değil");
+        }
+
+        [Test]
+        public void Aim_DefaultsToWalkingDirection_UntilSet()
+        {
+            var player = world.CreatePlayer(Vector2.zero);
+            Assert.AreEqual(Vector2.right, player.Aim);
+
+            player.SetAim(new Vector2(0f, 3f));
+            Assert.AreEqual(Vector2.up, player.Aim);
+
+            player.SetAim(Vector2.zero);
+            Assert.AreEqual(Vector2.up, player.Aim, "Sıfır nişan yok sayılır");
+        }
+
+        [Test]
+        public void Blocking_UsesAimDirection()
+        {
+            var player = world.CreatePlayer(Vector2.zero);
+            var health = player.GetComponent<Health>();
+            player.SetAim(Vector2.up);
+            player.SetBlocking(true);
+
+            // Yukarıdan gelen vuruş (aşağı doğru) bloklanır; sağdan gelen artık arkadan sayılır.
+            Assert.AreEqual(5, health.TakeDamage(new DamageInfo(20, Vector2.down)));
+            Assert.AreEqual(20, health.TakeDamage(new DamageInfo(20, Vector2.left)));
+        }
+
+        [UnityTest]
+        public IEnumerator Swing_SweepsAnArcThenHides()
+        {
+            var player = world.CreatePlayer(Vector2.zero);
+            var sword = new GameObject("Sword").AddComponent<SpriteRenderer>();
+            sword.transform.SetParent(player.transform, false);
+            player.SetVisuals(sword, null);
+            player.SetAim(Vector2.right);
+
+            player.TryAttack();
+            Assert.IsTrue(sword.enabled);
+            var startAngle = sword.transform.localEulerAngles.z;
+            Assert.Greater(sword.transform.localPosition.y, 0.1f, "Savurma nişanın bir yanından başlar");
+
+            yield return new WaitForSeconds(player.SwingVisualSeconds * 0.7f);
+            Assert.AreNotEqual(startAngle, sword.transform.localEulerAngles.z, "Kılıç dönmeli (saplama değil savurma)");
+            Assert.Less(sword.transform.localPosition.y, 0.1f, "Öbür yana geçmeli");
+
+            yield return new WaitForSeconds(player.SwingVisualSeconds);
+            Assert.IsFalse(sword.enabled);
+        }
+
+        [UnityTest]
+        public IEnumerator ShieldBash_ShowsShieldPushedForward()
+        {
+            var player = world.CreatePlayer(Vector2.zero);
+            var shield = new GameObject("Shield").AddComponent<SpriteRenderer>();
+            shield.transform.SetParent(player.transform, false);
+            player.SetVisuals(null, shield);
+            player.SetAim(Vector2.left);
+
+            player.TryShieldBash();
+            yield return null;
+
+            Assert.IsTrue(shield.enabled, "Kalkan Darbesi görünür olmalı");
+            Assert.Less(shield.transform.localPosition.x, -0.5f, "Kalkan nişan yönüne itilmeli");
+
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsFalse(shield.enabled);
+        }
+
+        [UnityTest]
         public IEnumerator ShieldBash_StunsEnemyAndHasCooldown()
         {
             var player = world.CreatePlayer(Vector2.zero);
