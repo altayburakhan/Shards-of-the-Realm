@@ -1,0 +1,324 @@
+============================================================
+SHARDS OF THE REALM - UNITY GELİŞTİRME PLANI (MVP)
+Kaynak: Shards_of_the_Realm_Oyun_Tasarim_Taslagi.txt
+Tarih: 2026-10-15
+============================================================
+
+0. BAŞLANGIÇ NOTLARI
+------------------------------------------------------------
+- Agent.md dosyası şu an BOŞ (0 bayt). Bu plan, tasarım taslağına ve
+  genel Unity iyi uygulamalarına göre hazırlandı. Agent.md'ye kural /
+  kodlama standardı eklendiğinde plan buna göre güncellenmeli.
+- Mevcut proje durumu:
+  * Unity 2022.3.62f2 (LTS)
+  * URP 14 + 2D Renderer (Renderer2D.asset hazır)
+  * com.unity.feature.2d paketi kurulu (Tilemap, Sprite, Pixel Perfect,
+    2D Animation vb.)
+  * Input: eski Input Manager aktif (activeInputHandler: 0)
+  * Test Framework 1.1.33 kurulu
+  * Sadece SampleScene var, henüz kod yok, git'te commit yok.
+
+1. HEDEF VE KAPSAM
+------------------------------------------------------------
+MVP hedefi: Tek biyom (Terk Edilmiş Kraliyet Zindanı), tek stage,
+Warrior sınıfı ile baştan sona oynanabilen bir run:
+
+  Sınıf seç -> RunSeed -> harita bölümü -> savaş / sandık / yükseltme
+  -> parşömen birleştir -> yeni bölüm üret -> ... (6-8 bölüm)
+  -> boss -> zafer / ölüm -> run sonu ekranı
+
+MVP DIŞINDA (sonraya): Mage, Ranger, nadirlik efektleri, meta ilerleme,
+kayıt sistemi, ek biyomlar, ses/müzik cilası.
+
+2. TEKNİK KARARLAR
+------------------------------------------------------------
+2.1 Input
+  - Yeni Input System paketi (com.unity.inputsystem) eklenecek,
+    "Both" modunda başlanabilir. Klavye+fare ve gamepad desteği
+    baştan hazır olur.
+
+2.2 Pixel-art ayarları
+  - Pixels Per Unit: 16 (tüm sprite ve tile'larda aynı).
+  - Filter Mode: Point, Compression: None.
+  - Kamerada Pixel Perfect Camera (URP) bileşeni.
+  - Başlangıçta placeholder (düz renk / ücretsiz) tile ve sprite'lar;
+    gerçek pixel-art sonra değiştirilecek. Kod, sanata bağımlı
+    olmamalı.
+
+2.3 Determinizm (seed sistemi) - KRİTİK
+  - UnityEngine.Random ve System.Random harita üretiminde
+    KULLANILMAYACAK.
+  - Kendi RNG sınıfımız: SeededRandom (PCG32 veya xorshift128+),
+    tamamen ulong/uint aritmetiği, float yerine mümkünse int aralık.
+  - Seed birleştirme: SplitMix64 / FNV-1a tabanlı deterministik hash.
+      MapSeed = Hash(RunSeed, RoomIndex, RecipeID, GeneratorVersion)
+  - Ayrı akışlar (stream): her sistem kendi alt-seed'ini türetir:
+      topologyRng = new SeededRandom(Hash(MapSeed, "topology"))
+      spawnRng    = new SeededRandom(Hash(MapSeed, "spawn"))
+      lootRng     = new SeededRandom(Hash(MapSeed, "loot"))
+  - RecipeID: seçilen parşömen ID'leri SIRALANIP hash'lenir
+    (Savaş+Hazine == Hazine+Savaş).
+  - GeneratorVersion sabiti: algoritma değişince artırılır.
+  - Dictionary / HashSet iterasyon sırasına güvenilmeyecek; üretimde
+    liste ve dizi kullanılacak.
+
+2.4 Harita üretimi Unity'den bağımsız
+  - MapGenerator saf C# (MonoBehaviour değil, UnityEngine bağımlılığı
+    yok veya minimum). Böylece EditMode testleriyle hızlıca test edilir.
+  - Çıktı: MapData (int genişlik/yükseklik, CellType[] grid, start,
+    exit, spawn noktaları listesi).
+  - Unity tarafı yalnızca MapData'yı Tilemap'e çizer ve nesneleri
+    oluşturur.
+
+2.5 Veri
+  - ScriptableObject: ClassDefinition, WeaponDefinition,
+    UpgradeDefinition, ScrollDefinition, EnemyDefinition,
+    GenerationProfile (biyom bazlı temel parametreler).
+  - Her SO'da sabit string "Id" alanı (asset adı değil); seed ve
+    kayıt bu Id'lerle çalışır.
+
+2.6 Kod düzeni
+  - Namespace: ShardsOfTheRealm.<Modül>
+  - Assembly Definition'lar: Core, Generation, Gameplay, UI, Editor,
+    Tests.EditMode, Tests.PlayMode. (Generation, Gameplay'e bağımlı
+    olmaz.)
+
+3. KLASÖR YAPISI
+------------------------------------------------------------
+Assets/
+  _Project/
+    Art/          Sprites, Tiles, Animations, Palettes
+    Audio/
+    Data/         Classes, Weapons, Upgrades, Scrolls, Enemies,
+                  GenerationProfiles (ScriptableObject asset'leri)
+    Prefabs/      Player, Enemies, Projectiles, Chest, Exit, UI
+    Scenes/       Boot, MainMenu, Run, Sandbox_Generation,
+                  Sandbox_Combat
+    Scripts/
+      Core/        RunManager, SeededRandom, SeedHash, Events,
+                   ServiceLocator (basit)
+      Generation/  MapData, GenParams, ScrollCombiner, MapGenerator,
+                   TopologyBuilders/, MapValidator, SpawnPlanner
+      Gameplay/    Player/, Combat/, Enemies/, Loot/, Upgrades/,
+                   Abilities/, Boss/
+      World/       MapTilePainter, SpawnDirector, ExitTrigger
+      UI/          ClassSelect, UpgradeChoice, ScrollCombine, HUD,
+                   RunEnd
+      Editor/      Generation debug penceresi, SO inspector'ları
+    Tests/
+      EditMode/
+      PlayMode/
+
+4. MİMARİ ÖZET
+------------------------------------------------------------
+4.1 Run akışı
+  RunManager (tek kalıcı nesne / DontDestroyOnLoad)
+    - RunState: ClassId, RunSeed, RoomIndex, oyuncu statları, alınan
+      yükseltmeler, ekipman, envanterdeki parşömenler, altın.
+    - Durum makinesi: ClassSelect -> Playing -> ChestChoice ->
+      ScrollSelect -> Generating -> Playing ... -> Boss -> RunEnd.
+
+4.2 Harita üretim hattı (pipeline)
+  [ScrollDefinition x 2-3]
+        |  ScrollCombiner
+        v
+  GenParams  (genişlik, yükseklik, oda sayısı, koridor uzunluğu,
+              dallanma, açık alan oranı, düşman yoğunluğu, sandık
+              şansı, tuzak şansı, gizli geçit şansı)
+        |  MapGenerator(MapSeed, GenParams)
+        v
+  1) Topoloji   : ana yol (start->exit) + yan dallar (graph)
+  2) Oyma       : random walk / oda dikdörtgenleri ile grid'e zemin
+  3) Hücreleme  : Wall / Floor / Corridor / Door / Void
+  4) Doğrulama  : flood-fill / BFS ile start->exit erişimi;
+                  başarısızsa bağlantı onar veya alt-seed+1 ile tekrar
+                  (maks. N deneme, deterministik)
+  5) Yerleşim   : SpawnPlanner -> düşman, sandık, tuzak noktaları
+                  (sadece erişilebilir zemin; start'a min. mesafe)
+        v
+  MapData
+        |  MapTilePainter (Rule Tile ile duvar kenarları)
+        |  SpawnDirector  (prefab örnekleme)
+        v
+  Oynanabilir sahne
+
+4.3 Parşömen -> parametre eşlemesi (ilk taslak)
+  Her parşömen GenParams'a "modifier" uygular (toplama/çarpma).
+  Ayrıca belirli kombinasyonlar için opsiyonel "sinerji kuralı".
+
+  Parşömen   | Boyut | Oda | Dallanma | Düşman | Sandık | Tuzak/Gizli
+  -----------+-------+-----+----------+--------+--------+------------
+  Savaş      |  0    |  0  |   0      | +%50   | -%10   |  0
+  Hazine     |  0    |  0  |   0      | -%25   | +%60   |  0
+  Gizem      |  0    | +1  |  +1      |  0     |  0     | +%40
+  Keşif      | +%30  | +2  |  +2      |  0     | +%10   |  0
+
+  Sinerji örnekleri (tasarım dokümanındaki tablo):
+    Hazine+Savaş  -> "korunan hazine": sandık odalarına garanti düşman
+    Savaş+Gizem   -> elit / özel düşman şansı
+    Savaş+Keşif+Gizem -> büyük, çok dallı, tehlikeli harita
+  Not: Değerler Data/Scrolls altındaki SO'larda tutulur; kodda sabit
+  olmaz, oyun testine göre ayarlanır.
+
+4.4 Savaş altyapısı (tüm sınıflar ortak)
+  - Health (IDamageable), DamageInfo (miktar, kritik, kaynak,
+    knockback), Hitbox/Hurtbox (Physics2D trigger), StatBlock
+    (temel değer + modifier listesi).
+  - Silah davranışı: WeaponDefinition + IWeaponBehaviour
+    (MeleeSwing, Projectile, ...). Warrior için MeleeSwing + Shield.
+  - Yetenek: AbilityDefinition + cooldown (Kalkan Darbesi).
+  - Yükseltmeler: UpgradeDefinition -> StatModifier listesi ve/veya
+    "efekt" bileşeni (örn. blok sonrası karşı saldırı).
+
+4.5 Düşman AI
+  - Basit durum makinesi: Idle -> Chase -> Attack -> Hurt -> Dead.
+  - Yol bulma: MapData grid'i üzerinde BFS akış alanı (flow field)
+    oyuncuya doğru; NavMesh gerekmez.
+
+5. GELİŞTİRME FAZLARI (MILESTONE)
+------------------------------------------------------------
+Her faz sonunda: oynanabilir/test edilebilir çıktı + git commit/tag.
+Süreler tek geliştirici, yarı zamanlı için kaba tahmindir.
+
+FAZ 0 - Proje kurulumu (1-2 gün)
+  [ ] Input System paketi, klasör yapısı, asmdef'ler.
+  [ ] Pixel Perfect Camera, PPU=16 import preset'i.
+  [ ] .gitignore kontrolü (Library/Temp/Logs/UserSettings hariç),
+      Git LFS (png/wav için) kararı, ilk commit.
+  [ ] Boot / Run / Sandbox sahneleri.
+  Kabul: Boş sahne Play'de hatasız açılıyor, pixel'ler net.
+
+FAZ 1 - Oyuncu hareketi (2-3 gün)            [Taslak sıra: 1]
+  [ ] Top-down hareket (Rigidbody2D, 8 yön), dash opsiyonel.
+  [ ] Placeholder Warrior sprite + idle/walk animasyonu.
+  [ ] Kamera takibi.
+  Kabul: Elle çizilmiş test tilemap'inde duvarlara çarparak geziliyor.
+
+FAZ 2 - Savaş ve düşman AI (1 hafta)         [Taslak sıra: 2]
+  [ ] Health, DamageInfo, hitbox/hurtbox, knockback, i-frame.
+  [ ] Warrior kılıç saldırısı + kalkan bloklama.
+  [ ] Kalkan Darbesi aktif yeteneği (itme + kısa sersemletme).
+  [ ] İskelet (yakın dövüş) ve Goblin Yağmacı (hızlı, düşük can).
+  [ ] Oyuncu ölümü -> basit "Run Bitti" ekranı.
+  Kabul: Sandbox_Combat sahnesinde 5 düşmanla savaş keyifli/okunaklı.
+
+FAZ 3 - Grid harita verisi + seed (4-5 gün)  [Taslak sıra: 3-4]
+  [ ] SeededRandom, SeedHash, MapData, CellType.
+  [ ] İlk algoritma: ana yol random walk + birkaç yan dal + oda oyma.
+  [ ] EditMode testleri:
+      - Aynı (RunSeed, RoomIndex, RecipeID) -> birebir aynı grid.
+      - Farklı seed -> farklı grid.
+      - 1000 seed'de start->exit erişilebilir.
+  Kabul: Testler yeşil; üretim < 50 ms (orta boy harita).
+
+FAZ 4 - Tilemap'e çizim + doğrulama (3-4 gün)[Taslak sıra: 5-6]
+  [ ] MapTilePainter: Floor / Wall Tilemap katmanları, Rule Tile ile
+      duvar kenarları, TilemapCollider2D + CompositeCollider2D.
+  [ ] MapValidator: BFS erişim, onarım veya deterministik yeniden
+      deneme.
+  [ ] Exit nesnesi, bir sonraki bölüme geçiş.
+  [ ] Editor debug penceresi: seed gir, parşömen seç, "Generate",
+      Gizmo ile start/exit/spawn noktalarını göster.
+  Kabul: Oyuncu üretilen haritada başlayıp çıkışa yürüyebiliyor.
+
+FAZ 5 - Parşömenler -> üretim parametreleri (4-5 gün) [Taslak: 7]
+  [ ] ScrollDefinition SO (Savaş, Hazine, Gizem, Keşif).
+  [ ] ScrollCombiner -> GenParams (+ sinerji kuralları).
+  [ ] Parametrelerin üretimi GERÇEKTEN değiştirdiği testler
+      (örn. Keşif+Keşif ortalama zemin alanı > tek Savaş).
+  [ ] Parşömen birleştirme UI'ı (2-3 slot, tahmini sonuç ipuçları).
+  Kabul: Her kombinasyon görünür biçimde farklı harita üretiyor.
+
+FAZ 6 - Düşman / sandık yerleşimi (3 gün)    [Taslak sıra: 8]
+  [ ] SpawnPlanner (saf C#): yoğunluk, start'a min. mesafe, duvar
+      içine yerleştirmeme, sandıkları yan dalların uçlarına öncelikli.
+  [ ] SpawnDirector: prefab örnekleme, oda temizlendiğinde çıkışı
+      açma (opsiyonel kural).
+  [ ] Tuzak (basit diken tile'ı) ve gizli geçit (kırılabilir duvar)
+      - Gizem parşömeni için.
+  Kabul: Aynı seed'de düşman ve sandıklar aynı yerde çıkıyor.
+
+FAZ 7 - Sandık ve yükseltme seçimi (4-5 gün) [Taslak sıra: 9]
+  [ ] UpgradeDefinition SO + StatModifier sistemi.
+  [ ] 5-8 genel yükseltme (can, hız, hasar, kritik, iyileşme...)
+      + 3-4 Warrior yükseltmesi (güçlü blok, karşı saldırı, ağır
+      saldırı, öldürme sonrası kalkan).
+  [ ] LootManager: lootRng ile 3 benzersiz seçenek, oyun duraklatılır,
+      seçim uygulanır.
+  [ ] Sandıktan parşömen ve altın düşmesi (parşömen ekonomisi).
+  Kabul: Seçilen yükseltme anında hissediliyor; HUD'da görünüyor.
+
+FAZ 8 - Run döngüsü + boss (1 hafta)         [Taslak sıra: 10, 12]
+  [ ] RunManager durum makinesi, 6-8 bölüm, ilerleme göstergesi.
+  [ ] Ana menü -> sınıf seçimi (şimdilik sadece Warrior aktif).
+  [ ] Boss arenası: ayrı kural ile üretilen büyük oda (prefab değil).
+  [ ] Lanetli Şövalye: yakın saldırı, alan saldırısı, hücum (charge)
+      döngüsü; telegraph'lı saldırılar.
+  [ ] Zafer / ölüm ekranı (seed'i göster -> hata tekrarı için).
+  Kabul: Baştan sona 15-25 dk'lık bir run oynanabiliyor.
+  >>> MVP TAMAM <<<
+
+FAZ 9 - Oyun testi ve denge (sürekli)
+  [ ] 5+ kişiye oynatma, notlar; parşömen değerlerini SO'lardan ayar.
+  [ ] Soru: Parşömen seçimi anlamlı mı? Kombinasyonlar hissediliyor mu?
+
+MVP SONRASI (Taslak sıra: 11-13)
+  - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).
+  - Silah çeşitleri, nadirlik (Common..Legendary) ve davranış
+    değiştiren özellikler.
+  - Zırhlı muhafız, büyücü düşman.
+  - Cellular automata (mağara) / BSP topoloji seçenekleri parşömenlere
+    bağlanabilir.
+  - Meta ilerleme (içerik açma, kalıcı stat değil) + JSON kayıt.
+  - Ses, efekt, ekran sarsıntısı, hit-stop gibi "juice".
+
+6. TEST VE DEBUG STRATEJİSİ
+------------------------------------------------------------
+- EditMode: SeededRandom, SeedHash, ScrollCombiner, MapGenerator,
+  MapValidator, SpawnPlanner, StatModifier hesapları.
+- Toplu üretim testi: 1000+ seed x tüm parşömen kombinasyonları;
+  hiç erişilemeyen harita olmamalı, sonsuz döngü olmamalı.
+- "Golden" test: birkaç sabit seed'in grid hash'i kaydedilir;
+  algoritma istemeden değişirse test kırılır (GeneratorVersion'ı
+  artırmayı hatırlatır).
+- PlayMode: oyuncu hasar alma/ölme, sandık -> 3 seçenek akışı.
+- Oyunda debug: F1 overlay (seed, RoomIndex, RecipeID, GenParams),
+  seed ile yeniden başlatma.
+
+7. SANAT / İÇERİK İŞ LİSTESİ (MVP)
+------------------------------------------------------------
+- Zindan tile seti: zemin (2-3 varyasyon), duvar (Rule Tile için
+  kenar/köşe), kapı, kırık duvar, diken tuzağı.
+- Karakter: Warrior (idle, walk, attack, block, hurt, death).
+- Düşman: İskelet, Goblin (idle, walk, attack, death).
+- Boss: Lanetli Şövalye (+ saldırı telegraph efektleri).
+- Nesneler: sandık (kapalı/açık), çıkış portalı/merdiven, parşömen
+  ikonları (4), yükseltme ikonları.
+- UI: HUD (can, yetenek cooldown, altın), seçim kartları.
+- İlk aşamada ücretsiz/placeholder paketler; stil rehberi (renk
+  paleti, PPU, outline kuralı) erken belirlenmeli.
+
+8. RİSKLER VE ÖNLEMLER
+------------------------------------------------------------
+- Prosedürel haritalar sıkıcı/tekdüze olabilir
+  -> Erken sandbox + debug penceresi ile çok sayıda seed gözle
+     incelenir; oda şekli ve dekor çeşitliliği eklenir.
+- Parşömen kombinasyonları hissedilmeyebilir
+  -> Değerler abartılı başlatılır, sonra kısılır; birleştirme
+     ekranında sonuç önizleme ipuçları.
+- Determinizm kırılması (float, Dictionary sırası, Unity Random)
+  -> Saf C# üretim + golden testler.
+- Kapsam büyümesi
+  -> MVP checklist'i dışında iş, Faz 9'dan önce yapılmaz.
+- Savaş hissi zayıf
+  -> Faz 2'de hit-stop, knockback, flash gibi temel geri bildirimler
+     baştan eklenir.
+
+9. HEMEN SONRAKİ ADIMLAR
+------------------------------------------------------------
+1) Agent.md'yi doldur (kodlama standartları, commit kuralları,
+   dil tercihleri vb.) - plan buna göre revize edilir.
+2) Faz 0: Input System + klasör yapısı + asmdef + ilk git commit.
+3) Faz 1 ve Faz 3'e paralel başlanabilir (hareket ve saf C# harita
+   üreticisi birbirinden bağımsız).
+============================================================
