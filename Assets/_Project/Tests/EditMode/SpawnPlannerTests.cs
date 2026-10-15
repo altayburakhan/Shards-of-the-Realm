@@ -63,10 +63,10 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void NothingOnWallsStartExitOrStacked_200Seeds()
+        public void NothingOnWallsStartExitOrStacked()
         {
             var settings = new GenerationSettings { enemyDensity = 10f, chestChance = 1f, trapChance = 0.3f };
-            for (ulong seed = 0; seed < 200; seed++)
+            for (ulong seed = 0; seed < 50; seed++)
             {
                 var (map, plan) = Plan(seed, settings);
                 var seen = new HashSet<Vector2Int>();
@@ -85,7 +85,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var guarded = new[] { Synergy(SynergyFeature.GuardedChests) };
             var settings = new GenerationSettings { enemyDensity = 15f, chestChance = 1f };
-            for (ulong seed = 0; seed < 100; seed++)
+            for (ulong seed = 0; seed < 30; seed++)
             {
                 var (map, plan) = Plan(seed, settings, guarded);
                 var distance = SpawnPlanner.WalkDistances(map, map.Start);

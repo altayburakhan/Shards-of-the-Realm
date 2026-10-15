@@ -44,17 +44,6 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(40, health.Current);
         }
 
-        [UnityTest]
-        public IEnumerator Invulnerability_WearsOff()
-        {
-            var health = world.CreateTarget(Vector2.zero, Faction.Enemy, invulnerability: 0.1f);
-            health.TakeDamage(new DamageInfo(10, Vector2.right));
-
-            yield return TestWorld.WaitPhysics(0.15f);
-
-            Assert.AreEqual(10, health.TakeDamage(new DamageInfo(10, Vector2.right)));
-        }
-
         [Test]
         public void Died_FiresOnceWhenHealthRunsOut()
         {

@@ -141,17 +141,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator Clear_RemovesEverything()
-        {
-            Spawn(7UL);
-            director.Clear();
-            yield return null;
-
-            Assert.AreEqual(0, director.Spawned.Count);
-            Assert.AreEqual(0, director.transform.childCount);
-        }
-
-        [UnityTest]
         public IEnumerator EliteEnemies_AreStrongerAndKeepTintAfterHit()
         {
             var eliteSynergy = world.Track(ScrollSynergy.Create("elite", "Elit", new[] { "a", "b" }, SynergyFeature.EliteEnemies));

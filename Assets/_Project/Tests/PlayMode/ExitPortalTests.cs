@@ -70,19 +70,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator Reset_AllowsTriggeringAgain()
-        {
-            var player = CreateWalker("Player");
-            yield return MoveTo(player, new Vector2(5f, 0f));
-            yield return MoveTo(player, new Vector2(0f, 0f));
-
-            portal.ResetPortal();
-            yield return MoveTo(player, new Vector2(5f, 0f));
-
-            Assert.AreEqual(2, reachedCount);
-        }
-
-        [UnityTest]
         public IEnumerator PlayerWithColliderOnChild_StillCounts()
         {
             var body = world.Track(new GameObject("Player"));

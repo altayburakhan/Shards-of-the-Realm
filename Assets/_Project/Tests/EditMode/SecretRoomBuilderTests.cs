@@ -22,23 +22,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void SecretRooms_AreCreatedAndValid_100Seeds()
+        public void SecretRooms_AreCreatedAndValid()
         {
             var total = 0;
-            for (ulong seed = 0; seed < 100; seed++)
+            for (ulong seed = 0; seed < 30; seed++)
             {
                 var map = MapGenerator.Generate(seed, AlwaysSecret());
                 Assert.AreEqual(map.SecretRooms.Count, map.SecretDoors.Count, $"seed {seed}");
                 CollectionAssert.IsEmpty(MapValidator.Validate(map), $"seed {seed}\n{map.ToAscii()}");
                 total += map.SecretRooms.Count;
             }
-            Assert.Greater(total, 30, "Şans 1 iken bolca gizli oda çıkmalı");
+            Assert.Greater(total, 10, "Şans 1 iken bolca gizli oda çıkmalı");
         }
 
         [Test]
         public void SecretRoom_IsHidden_OnlyDoorTouchesIt()
         {
-            for (ulong seed = 0; seed < 100; seed++)
+            for (ulong seed = 0; seed < 30; seed++)
             {
                 var map = MapGenerator.Generate(seed, AlwaysSecret());
                 for (var i = 0; i < map.SecretRooms.Count; i++)

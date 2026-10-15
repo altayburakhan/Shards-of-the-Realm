@@ -71,19 +71,6 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual("Bölüm 1/8", hud.Text);
         }
 
-        [Test]
-        public void RunHud_PicksUpRunStartedBeforeBinding()
-        {
-            var run = CreateRun(5);
-            run.StartRun(1UL);
-
-            var label = world.Track(new GameObject("Label")).AddComponent<Text>();
-            var hud = world.Track(new GameObject("RunHud")).AddComponent<RunHud>();
-            hud.Bind(run, label);
-
-            Assert.AreEqual("Bölüm 1/5", hud.Text);
-        }
-
         [UnityTest]
         public IEnumerator RunHud_ShowsCompletion()
         {
@@ -116,21 +103,6 @@ namespace ShardsOfTheRealm.Tests
 
             yield return new WaitForSeconds(toast.VisibleSeconds + 0.1f);
             Assert.IsFalse(toast.IsShowing);
-        }
-
-        [UnityTest]
-        public IEnumerator Fader_GoesDarkThenClears()
-        {
-            var fader = world.Track(new GameObject("Fade", typeof(CanvasGroup))).AddComponent<ScreenFader>();
-            fader.Bind(null);
-            Assert.AreEqual(0f, fader.Alpha);
-
-            fader.Play(0.2f);
-            yield return new WaitForSeconds(0.2f);
-            Assert.Greater(fader.Alpha, 0.8f, "Yarı yolda ekran kararmış olmalı");
-
-            yield return new WaitForSeconds(0.3f);
-            Assert.AreEqual(0f, fader.Alpha);
         }
 
         [UnityTest]

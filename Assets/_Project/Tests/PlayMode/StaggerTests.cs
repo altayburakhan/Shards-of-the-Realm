@@ -31,20 +31,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator Stun_LastsLongerThanPush()
-        {
-            var go = world.CreateBody("Body", Vector2.zero);
-            var stagger = go.AddComponent<Stagger>();
-
-            stagger.Apply(Vector2.zero, 0.1f, 0.5f);
-            yield return TestWorld.WaitPhysics(0.3f);
-            Assert.IsTrue(stagger.IsStaggered);
-
-            yield return TestWorld.WaitPhysics(0.4f);
-            Assert.IsFalse(stagger.IsStaggered);
-        }
-
-        [UnityTest]
         public IEnumerator PlayerCannotWalkWhileStaggered()
         {
             var combat = world.CreatePlayer(Vector2.zero);

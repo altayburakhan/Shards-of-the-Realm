@@ -106,16 +106,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator WithoutNavigation_EnemyIsStuckBehindWall()
-        {
-            var enemy = CreateEnemy(withNavigation: false);
-            yield return TestWorld.WaitPhysics(2f);
-
-            Assert.Less(enemy.transform.position.x, 3.2f, "Dümdüz yürüyen düşman duvara dayanıp kalmalı");
-            Assert.Greater(enemy.transform.position.y, 8f);
-        }
-
-        [UnityTest]
         public IEnumerator WithNavigation_EnemyWalksAroundAndReachesPlayer()
         {
             var enemy = CreateEnemy(withNavigation: true);

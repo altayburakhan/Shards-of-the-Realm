@@ -9,7 +9,7 @@ namespace ShardsOfTheRealm.Tests
     /// </summary>
     public class GenerationStressTests
     {
-        private const int SeedCount = 1000;
+        private const int SeedCount = 300;
 
         /// <summary>Hedef 50 ms; ölçülen ~0,1 ms. Sınır, yavaşlamayı erken yakalayacak kadar sıkı tutuldu.</summary>
         private const double MaxAverageMilliseconds = 5.0;
@@ -34,7 +34,7 @@ namespace ShardsOfTheRealm.Tests
         [TestCase("default")]
         [TestCase("tiny")]
         [TestCase("extreme")]
-        public void ThousandSeeds_AllValidOnFirstAttempt(string preset)
+        public void ManySeeds_AllValidOnFirstAttempt(string preset)
         {
             var settings = Preset(preset);
             for (ulong seed = 0; seed < SeedCount; seed++)

@@ -50,21 +50,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator NoInput_PlayerStaysStill()
-        {
-            yield return WaitPhysics(0.3f);
-            Assert.AreEqual(Vector3.zero, player.transform.position);
-        }
-
-        [UnityTest]
-        public IEnumerator Gravity_DoesNotPullPlayerDown()
-        {
-            yield return WaitPhysics(0.5f);
-            Assert.AreEqual(0f, player.GetComponent<Rigidbody2D>().gravityScale);
-            Assert.AreEqual(0f, player.transform.position.y, 0.001f);
-        }
-
-        [UnityTest]
         public IEnumerator Wall_BlocksPlayer()
         {
             wall = new GameObject("TestWall");

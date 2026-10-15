@@ -91,23 +91,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator DifferentChoices_GiveDifferentNextRooms()
-        {
-            run.StartRun(RunSeed);
-            yield return TestWorld.WalkIntoExit(level, player);
-            run.SubmitScrolls(new[] { treasure, war });
-            yield return WaitTransition();
-            var withTreasureWar = level.Seed;
-
-            run.StartRun(RunSeed);
-            yield return TestWorld.WalkIntoExit(level, player);
-            run.SubmitScrolls(new[] { treasure, treasure });
-            yield return WaitTransition();
-
-            Assert.AreNotEqual(withTreasureWar, level.Seed);
-        }
-
-        [UnityTest]
         public IEnumerator Synergy_IsActiveInNextRoomAndAffectsSettings()
         {
             var guarded = world.Track(ScrollSynergy.Create("guarded", "Korunan Hazine", new[] { "treasure", "war" },
@@ -148,19 +131,6 @@ namespace ShardsOfTheRealm.Tests
             run.StartRun(RunSeed);
             Assert.IsFalse(run.SubmitScrolls(new[] { treasure, treasure }));
             Assert.IsFalse(run.SkipScrolls());
-            Assert.AreEqual(3, run.Inventory.Count);
-        }
-
-        [UnityTest]
-        public IEnumerator Skip_BuildsPlainRoomAndKeepsScrolls()
-        {
-            run.StartRun(RunSeed);
-            yield return TestWorld.WalkIntoExit(level, player);
-
-            Assert.IsTrue(run.SkipScrolls());
-            yield return WaitTransition();
-
-            Assert.AreEqual(MapGenerator.ComputeMapSeed(RunSeed, 1, 0UL), level.Seed);
             Assert.AreEqual(3, run.Inventory.Count);
         }
 

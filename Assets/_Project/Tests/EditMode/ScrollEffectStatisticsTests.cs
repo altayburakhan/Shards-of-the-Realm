@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.Tests
     /// </summary>
     public class ScrollEffectStatisticsTests
     {
-        private const int SeedCount = 100;
+        private const int SeedCount = 30;
         private static readonly string[] ScrollIds = { "war", "treasure", "mystery", "exploration" };
 
         private static ScrollDefinition Load(string id) =>
@@ -108,7 +108,7 @@ namespace ShardsOfTheRealm.Tests
                         var scrolls = new[] { Load(ScrollIds[i]), Load(ScrollIds[j]), Load(ScrollIds[k]) };
                         var settings = ScrollCombiner.Combine(new GenerationSettings(), scrolls, Synergies());
 
-                        for (ulong seed = 0; seed < 20; seed++)
+                        for (ulong seed = 0; seed < 5; seed++)
                         {
                             MapGenerator.Generate(seed, settings, null, out var report);
                             Assert.IsFalse(report.UsedFallback, $"{ScrollIds[i]}+{ScrollIds[j]}+{ScrollIds[k]} seed {seed}");

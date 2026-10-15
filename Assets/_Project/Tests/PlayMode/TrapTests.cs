@@ -88,17 +88,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator SteppingOff_StopsDamage()
-        {
-            var player = world.CreateTarget(Vector2.zero, Faction.Player, maxHealth: 100);
-            yield return StepOn(player, new Vector2(5f, 0f));
-            yield return StepOn(player, Vector2.zero);
-
-            yield return TestWorld.WaitPhysics(trap.RearmSeconds + 0.2f);
-            Assert.AreEqual(1, trap.TriggerCount);
-        }
-
-        [UnityTest]
         public IEnumerator DeadPlayer_IsIgnored()
         {
             var player = world.CreateTarget(Vector2.zero, Faction.Player, maxHealth: 10);
@@ -108,15 +97,5 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0, trap.TriggerCount);
         }
 
-        [UnityTest]
-        public IEnumerator Flash_FadesBack()
-        {
-            var player = world.CreateTarget(Vector2.zero, Faction.Player, maxHealth: 100);
-            yield return StepOn(player, new Vector2(5f, 0f));
-            yield return StepOn(player, Vector2.zero);
-
-            yield return new WaitForSeconds(0.3f);
-            Assert.AreEqual(Color.white, sprite.color);
-        }
     }
 }

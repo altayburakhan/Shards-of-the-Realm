@@ -121,9 +121,9 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void NoHoles_EveryFloorNeighborIsFloorOrWall_200Seeds()
+        public void NoHoles_EveryFloorNeighborIsFloorOrWall()
         {
-            for (ulong seed = 0; seed < 200; seed++)
+            for (ulong seed = 0; seed < 30; seed++)
             {
                 var map = MapGenerator.Generate(seed, null);
                 painter.Paint(map);

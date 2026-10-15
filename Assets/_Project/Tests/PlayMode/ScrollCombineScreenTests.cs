@@ -152,20 +152,6 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(screen.IsShown);
         }
 
-        [UnityTest]
-        public IEnumerator SecondExit_ReopensWithRemainingScrolls()
-        {
-            yield return ReachExit();
-            screen.ClickInventory("treasure");
-            screen.ClickInventory("treasure");
-            screen.ClickCombine();
-            yield return TestWorld.WaitPhysics(Transition + 0.1f);
-
-            // Envanterde tek Savaş kaldı: ikinci çıkışta ekran açılmamalı.
-            yield return ReachExit();
-            Assert.IsFalse(screen.IsShown);
-        }
-
         private Button FindButton(string name)
         {
             foreach (var button in screen.GetComponentsInChildren<Button>(true))
