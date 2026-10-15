@@ -322,7 +322,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-            var canvasGo = new GameObject("UI", typeof(Canvas), typeof(CanvasScaler));
+            var canvasGo = new GameObject("UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

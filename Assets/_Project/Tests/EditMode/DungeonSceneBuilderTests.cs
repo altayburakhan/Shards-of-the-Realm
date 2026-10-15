@@ -102,6 +102,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(screen);
             Assert.IsFalse(screen.IsShown);
             Assert.IsNotNull(Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>(), "Fare tıklamaları için EventSystem gerekli");
+            var canvas = screen.GetComponentInParent<Canvas>(true);
+            Assert.IsNotNull(canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>(), "Butonlara tıklanabilmesi için Canvas'ta GraphicRaycaster gerekli");
         }
 
         [Test]
