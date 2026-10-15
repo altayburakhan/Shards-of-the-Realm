@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Generation
+{
+    public enum SpawnKind
+    {
+        Enemy,
+        Chest,
+        Trap,
+    }
+
+    /// <summary>Haritada bir hücreye konacak bir nesne.</summary>
+    public struct SpawnPoint
+    {
+        public SpawnKind Kind;
+        public Vector2Int Cell;
+        /// <summary>Düşman türü sırası (0 = ilk tür). Sahne tarafı kendi listesine göre yorumlar.</summary>
+        public int Variant;
+        /// <summary>Güçlendirilmiş düşman (Tehlikeli Gizem).</summary>
+        public bool Elite;
+        /// <summary>Bir sandığı koruyan düşman (Korunan Hazine).</summary>
+        public bool Guard;
+    }
+
+    public class SpawnPlan
+    {
+        public List<SpawnPoint> Points { get; } = new List<SpawnPoint>();
+
+        public int Count(SpawnKind kind)
+        {
+            var count = 0;
+            foreach (var point in Points)
+            {
+                if (point.Kind == kind)
+                    count++;
+            }
+            return count;
+        }
+
+        public IEnumerable<SpawnPoint> OfKind(SpawnKind kind)
+        {
+            foreach (var point in Points)
+            {
+                if (point.Kind == kind)
+                    yield return point;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Haritaya düşman, sandık ve tuzak yerleşimini planlar (sahneye bir şey koymaz).
+    /// Kurallar: başlangıca yürüme mesafesiyle SafeDistance'tan yakın düşman yok; hiçbir şey duvara,
+    /// başlangıca, çıkışa veya başka bir nesnenin üstüne konmaz; sandıklar önce çıkmaz uçlara.
+    /// </summary>
+    public static class SpawnPlanner
+    {
+        /// <summary>Başlangıçtan yürüyerek bu kadar adımdan yakın düşman konmaz.</summary>
+        public const int SafeDistance = 6;
+        /// <summary>Tuzaklar başlangıca bundan yakın olmaz.</summary>
+        public const int TrapSafeDistance = 3;
+        /// <summary>Odalarda sandık olasılığı, çıkmaz uçtakinin bu katıdır.</summary>
+        public const float RoomChestFactor = 0.5f;
+        /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
+        public const float EliteChance = 0.3f;
+        public const int DefaultEnemyVariants = 2;
+
+        public static readonly ulong SpawnStream = SeedHash.FromString("spawn");
+
+        private static readonly Vector2Int[] Neighbors8 =
+        {
+            new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0),
+            new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, -1), new Vector2Int(-1, 1),
+        };
+
+        /// <summary>Harita seed'inden türetilen kendi rastgele akışıyla planlar.</summary>
+        public static SpawnPlan Plan(MapData map, ulong mapSeed, GenerationSettings settings,
+            IReadOnlyList<ScrollSynergy> activeSynergies = null, int enemyVariants = DefaultEnemyVariants) =>
+            Plan(map, settings, activeSynergies, new SeededRandom(SeedHash.Combine(mapSeed, SpawnStream)), enemyVariants);
+
+        public static SpawnPlan Plan(MapData map, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies,
+            SeededRandom random, int enemyVariants = DefaultEnemyVariants)
+        {
+            settings = settings?.Clone() ?? new GenerationSettings();
+            settings.Validate();
+            enemyVariants = Mathf.Max(1, enemyVariants);
+
+            var plan = new SpawnPlan();
+            var distance = WalkDistances(map, map.Start);
+            var occupied = new HashSet<Vector2Int> { map.Start, map.Exit };
+
+            var guarded = HasFeature(activeSynergies, SynergyFeature.GuardedChests);
+            var elite = HasFeature(activeSynergies, SynergyFeature.EliteEnemies);
+
+            PlaceChests(map, settings, random, plan, occupied);
+            PlaceEnemies(map, settings, random, plan, occupied, distance, enemyVariants, elite);
+            if (guarded)
+                PlaceGuards(map, random, plan, occupied, distance, enemyVariants, elite);
+            PlaceTraps(map, settings, random, plan, occupied, distance);
+
+            return plan;
+        }
+
+        /// <summary>Başlangıçtan her hücreye yürüme mesafesi (adım). Ulaşılamayan / duvar: -1.</summary>
+        public static int[] WalkDistances(MapData map, Vector2Int from)
+        {
+            var distance = new int[map.Width * map.Height];
+            for (var i = 0; i < distance.Length; i++)
+                distance[i] = -1;
+            if (!map.IsWalkable(from))
+                return distance;
+
+            var queue = new Queue<Vector2Int>();
+            var neighbors = new List<Vector2Int>(4);
+            distance[from.y * map.Width + from.x] = 0;
+            queue.Enqueue(from);
+
+            while (queue.Count > 0)
+            {
+                var cell = queue.Dequeue();
+                var next = distance[cell.y * map.Width + cell.x] + 1;
+                map.GetNeighbors4(cell, neighbors);
+                foreach (var n in neighbors)
+                {
+                    var index = n.y * map.Width + n.x;
+                    if (distance[index] >= 0 || !map.IsWalkable(n))
+                        continue;
+                    distance[index] = next;
+                    queue.Enqueue(n);
+                }
+            }
+            return distance;
+        }
+
+        private static void PlaceChests(MapData map, GenerationSettings settings, SeededRandom random,
+            SpawnPlan plan, HashSet<Vector2Int> occupied)
+        {
+            foreach (var deadEnd in map.DeadEnds)
+            {
+                if (random.Chance(settings.chestChance))
+                    TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Chest, Cell = deadEnd });
+            }
+
+            foreach (var room in map.Rooms)
+            {
+                if (random.Chance(settings.chestChance * RoomChestFactor))
+                    TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Chest, Cell = MapCarving.Center(room) });
+            }
+        }
+
+        private static void PlaceEnemies(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,
+            HashSet<Vector2Int> occupied, int[] distance, int variants, bool elite)
+        {
+            var target = Mathf.RoundToInt(map.CountWalkable() * settings.enemyDensity / 100f);
+            if (target <= 0)
+                return;
+
+            var candidates = new List<Vector2Int>();
+            for (var y = 0; y < map.Height; y++)
+            {
+                for (var x = 0; x < map.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (distance[y * map.Width + x] >= SafeDistance && !occupied.Contains(cell))
+                        candidates.Add(cell);
+                }
+            }
+
+            random.Shuffle(candidates);
+            for (var i = 0; i < candidates.Count && i < target; i++)
+                TryAdd(map, plan, occupied, Enemy(candidates[i], random, variants, elite, false));
+        }
+
+        private static void PlaceGuards(MapData map, SeededRandom random, SpawnPlan plan,
+            HashSet<Vector2Int> occupied, int[] distance, int variants, bool elite)
+        {
+            var chests = new List<SpawnPoint>(plan.OfKind(SpawnKind.Chest));
+            foreach (var chest in chests)
+            {
+                foreach (var offset in Neighbors8)
+                {
+                    var cell = chest.Cell + offset;
+                    if (!map.InBounds(cell) || distance[cell.y * map.Width + cell.x] < SafeDistance)
+                        continue;
+                    if (TryAdd(map, plan, occupied, Enemy(cell, random, variants, elite, true)))
+                        break;
+                }
+            }
+        }
+
+        private static void PlaceTraps(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,
+            HashSet<Vector2Int> occupied, int[] distance)
+        {
+            if (settings.trapChance <= 0f)
+                return;
+
+            var deadEnds = new HashSet<Vector2Int>(map.DeadEnds);
+            for (var y = 0; y < map.Height; y++)
+            {
+                for (var x = 0; x < map.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (map.Get(cell) != CellType.Corridor || deadEnds.Contains(cell))
+                        continue;
+                    if (distance[y * map.Width + x] < TrapSafeDistance)
+                        continue;
+                    if (random.Chance(settings.trapChance))
+                        TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Trap, Cell = cell });
+                }
+            }
+        }
+
+        private static SpawnPoint Enemy(Vector2Int cell, SeededRandom random, int variants, bool elite, bool guard) =>
+            new SpawnPoint
+            {
+                Kind = SpawnKind.Enemy,
+                Cell = cell,
+                Variant = random.Range(0, variants),
+                Elite = elite && random.Chance(EliteChance),
+                Guard = guard,
+            };
+
+        private static bool TryAdd(MapData map, SpawnPlan plan, HashSet<Vector2Int> occupied, SpawnPoint point)
+        {
+            if (!map.IsWalkable(point.Cell) || occupied.Contains(point.Cell))
+                return false;
+
+            occupied.Add(point.Cell);
+            plan.Points.Add(point);
+            return true;
+        }
+
+        private static bool HasFeature(IReadOnlyList<ScrollSynergy> synergies, SynergyFeature feature)
+        {
+            if (synergies == null)
+                return false;
+            foreach (var synergy in synergies)
+            {
+                if (synergy != null && synergy.feature == feature)
+                    return true;
+            }
+            return false;
+        }
+    }
+}

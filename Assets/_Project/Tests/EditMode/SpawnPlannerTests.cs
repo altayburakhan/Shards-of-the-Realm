@@ -1,0 +1,254 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using ShardsOfTheRealm.Generation;
+using UnityEditor;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class SpawnPlannerTests
+    {
+        private readonly List<Object> created = new List<Object>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var obj in created)
+                Object.DestroyImmediate(obj);
+            created.Clear();
+        }
+
+        private static (MapData map, SpawnPlan plan) Plan(ulong seed, GenerationSettings settings = null,
+            IReadOnlyList<ScrollSynergy> synergies = null)
+        {
+            settings ??= new GenerationSettings();
+            var map = MapGenerator.Generate(seed, settings);
+            return (map, SpawnPlanner.Plan(map, seed, settings, synergies));
+        }
+
+        private ScrollSynergy Synergy(SynergyFeature feature)
+        {
+            var synergy = ScrollSynergy.Create(feature.ToString(), feature.ToString(), new[] { "a", "b" }, feature);
+            created.Add(synergy);
+            return synergy;
+        }
+
+        [Test]
+        public void SameInputs_SamePlan()
+        {
+            var a = Plan(7UL).plan.Points;
+            var b = Plan(7UL).plan.Points;
+
+            Assert.AreEqual(a.Count, b.Count);
+            for (var i = 0; i < a.Count; i++)
+            {
+                Assert.AreEqual(a[i].Kind, b[i].Kind);
+                Assert.AreEqual(a[i].Cell, b[i].Cell);
+                Assert.AreEqual(a[i].Variant, b[i].Variant);
+            }
+        }
+
+        [Test]
+        public void DifferentSeeds_DifferentPlans()
+        {
+            var signatures = new HashSet<string>();
+            for (ulong seed = 0; seed < 10; seed++)
+            {
+                var cells = new List<string>();
+                foreach (var point in Plan(seed).plan.Points)
+                    cells.Add($"{point.Kind}{point.Cell}");
+                signatures.Add(string.Join(";", cells));
+            }
+            Assert.AreEqual(10, signatures.Count);
+        }
+
+        [Test]
+        public void NothingOnWallsStartExitOrStacked_200Seeds()
+        {
+            var settings = new GenerationSettings { enemyDensity = 10f, chestChance = 1f, trapChance = 0.3f };
+            for (ulong seed = 0; seed < 200; seed++)
+            {
+                var (map, plan) = Plan(seed, settings);
+                var seen = new HashSet<Vector2Int>();
+                foreach (var point in plan.Points)
+                {
+                    Assert.IsTrue(map.IsWalkable(point.Cell), $"seed {seed}: {point.Kind} duvarda {point.Cell}");
+                    Assert.AreNotEqual(map.Start, point.Cell, $"seed {seed}: başlangıçta {point.Kind}");
+                    Assert.AreNotEqual(map.Exit, point.Cell, $"seed {seed}: çıkışta {point.Kind}");
+                    Assert.IsTrue(seen.Add(point.Cell), $"seed {seed}: aynı hücrede iki nesne {point.Cell}");
+                }
+            }
+        }
+
+        [Test]
+        public void Enemies_RespectSafeDistance_IncludingGuards()
+        {
+            var guarded = new[] { Synergy(SynergyFeature.GuardedChests) };
+            var settings = new GenerationSettings { enemyDensity = 15f, chestChance = 1f };
+            for (ulong seed = 0; seed < 100; seed++)
+            {
+                var (map, plan) = Plan(seed, settings, guarded);
+                var distance = SpawnPlanner.WalkDistances(map, map.Start);
+                foreach (var enemy in plan.OfKind(SpawnKind.Enemy))
+                    Assert.GreaterOrEqual(distance[enemy.Cell.y * map.Width + enemy.Cell.x], SpawnPlanner.SafeDistance,
+                        $"seed {seed}: başlangıca çok yakın düşman {enemy.Cell}");
+            }
+        }
+
+        [Test]
+        public void WalkDistance_GoesAroundWalls()
+        {
+            // S.#E  — S ile E arasında duvar var; aşağıdan dolanmak gerekir.
+            // ....
+            var map = new MapData(6, 4);
+            map.Fill(new RectInt(1, 1, 4, 2), CellType.Floor);
+            map.Set(3, 2, CellType.Wall);
+            map.Start = new Vector2Int(1, 2);
+            map.Exit = new Vector2Int(4, 2);
+
+            var distance = SpawnPlanner.WalkDistances(map, map.Start);
+
+            Assert.AreEqual(5, distance[2 * map.Width + 4], "Düz çizgi 3, yürüyerek 5 adım");
+            Assert.AreEqual(-1, distance[2 * map.Width + 3], "Duvar");
+        }
+
+        [Test]
+        public void EnemyCount_FollowsDensity()
+        {
+            var (map, plan) = Plan(3UL, new GenerationSettings { enemyDensity = 4f });
+            var expected = Mathf.RoundToInt(map.CountWalkable() * 4f / 100f);
+            Assert.AreEqual(expected, plan.Count(SpawnKind.Enemy));
+        }
+
+        [Test]
+        public void ZeroDensityAndChances_EmptyPlan()
+        {
+            var (_, plan) = Plan(3UL, new GenerationSettings { enemyDensity = 0f, chestChance = 0f, trapChance = 0f });
+            Assert.AreEqual(0, plan.Points.Count);
+        }
+
+        [Test]
+        public void ChestChanceOne_EveryDeadEndHasChest()
+        {
+            var (map, plan) = Plan(5UL, new GenerationSettings { chestChance = 1f, enemyDensity = 0f });
+            var chestCells = new HashSet<Vector2Int>();
+            foreach (var chest in plan.OfKind(SpawnKind.Chest))
+                chestCells.Add(chest.Cell);
+
+            foreach (var deadEnd in map.DeadEnds)
+            {
+                if (deadEnd != map.Start && deadEnd != map.Exit)
+                    Assert.IsTrue(chestCells.Contains(deadEnd), $"Çıkmaz uç sandıksız: {deadEnd}");
+            }
+        }
+
+        [Test]
+        public void Traps_OnlyOnCorridors()
+        {
+            var (map, plan) = Plan(5UL, new GenerationSettings { trapChance = 0.5f, enemyDensity = 0f });
+            Assert.Greater(plan.Count(SpawnKind.Trap), 0);
+            foreach (var trap in plan.OfKind(SpawnKind.Trap))
+                Assert.AreEqual(CellType.Corridor, map.Get(trap.Cell));
+        }
+
+        [Test]
+        public void Variants_StayInRangeAndBothAppear()
+        {
+            var seen = new HashSet<int>();
+            for (ulong seed = 0; seed < 20; seed++)
+            {
+                foreach (var enemy in Plan(seed).plan.OfKind(SpawnKind.Enemy))
+                {
+                    Assert.That(enemy.Variant, Is.InRange(0, SpawnPlanner.DefaultEnemyVariants - 1));
+                    seen.Add(enemy.Variant);
+                }
+            }
+            Assert.AreEqual(SpawnPlanner.DefaultEnemyVariants, seen.Count, "İki düşman türü de çıkmalı");
+        }
+
+        [Test]
+        public void GuardedChests_AddGuardNextToChests()
+        {
+            var settings = new GenerationSettings { chestChance = 1f, enemyDensity = 0f };
+            var (map, plan) = Plan(8UL, settings, new[] { Synergy(SynergyFeature.GuardedChests) });
+
+            var guards = new List<SpawnPoint>();
+            foreach (var enemy in plan.OfKind(SpawnKind.Enemy))
+            {
+                Assert.IsTrue(enemy.Guard, "Yoğunluk 0: sadece koruyucular olmalı");
+                guards.Add(enemy);
+            }
+            Assert.Greater(guards.Count, 0);
+
+            foreach (var guard in guards)
+            {
+                var nextToChest = false;
+                foreach (var chest in plan.OfKind(SpawnKind.Chest))
+                    nextToChest |= Mathf.Abs(chest.Cell.x - guard.Cell.x) <= 1 && Mathf.Abs(chest.Cell.y - guard.Cell.y) <= 1;
+                Assert.IsTrue(nextToChest, $"Koruyucu sandığın yanında değil: {guard.Cell}");
+            }
+        }
+
+        [Test]
+        public void WithoutGuardSynergy_NoGuards()
+        {
+            foreach (var enemy in Plan(8UL, new GenerationSettings { chestChance = 1f }).plan.OfKind(SpawnKind.Enemy))
+                Assert.IsFalse(enemy.Guard);
+        }
+
+        [Test]
+        public void EliteEnemies_OnlyWithSynergy()
+        {
+            var settings = new GenerationSettings { enemyDensity = 10f };
+            var withoutElite = 0;
+            var withElite = 0;
+            for (ulong seed = 0; seed < 20; seed++)
+            {
+                foreach (var e in Plan(seed, settings).plan.OfKind(SpawnKind.Enemy))
+                    withoutElite += e.Elite ? 1 : 0;
+                foreach (var e in Plan(seed, settings, new[] { Synergy(SynergyFeature.EliteEnemies) }).plan.OfKind(SpawnKind.Enemy))
+                    withElite += e.Elite ? 1 : 0;
+            }
+
+            Assert.AreEqual(0, withoutElite);
+            Assert.Greater(withElite, 0);
+        }
+
+        [Test]
+        public void SpawnPlanning_DoesNotChangeTheMap()
+        {
+            var map = MapGenerator.Generate(4UL, null);
+            var before = map.ComputeHash();
+            SpawnPlanner.Plan(map, 4UL, new GenerationSettings { enemyDensity = 10f, chestChance = 1f, trapChance = 1f });
+            Assert.AreEqual(before, map.ComputeHash());
+        }
+
+        [Test]
+        public void RealWarScroll_BringsMoreEnemiesThanTreasure()
+        {
+            var war = AssetDatabase.LoadAssetAtPath<ScrollDefinition>("Assets/_Project/Data/Scrolls/war.asset");
+            var treasure = AssetDatabase.LoadAssetAtPath<ScrollDefinition>("Assets/_Project/Data/Scrolls/treasure.asset");
+
+            int Enemies(ScrollDefinition scroll)
+            {
+                var settings = ScrollCombiner.Combine(new GenerationSettings(), new[] { scroll, scroll });
+                var total = 0;
+                for (ulong seed = 0; seed < 100; seed++)
+                    total += Plan(seed, settings).plan.Count(SpawnKind.Enemy);
+                return total;
+            }
+
+            int Chests(ScrollDefinition scroll)
+            {
+                var settings = ScrollCombiner.Combine(new GenerationSettings(), new[] { scroll, scroll });
+                var total = 0;
+                for (ulong seed = 0; seed < 100; seed++)
+                    total += Plan(seed, settings).plan.Count(SpawnKind.Chest);
+                return total;
+            }
+
+            Assert.Greater(Enemies(war), Enemies(treasure) * 2, "Savaş+Savaş, Hazine+Hazine'den çok daha kalabalık olmalı");
+            Assert.Greater(Chests(treasure), Chests(war), "Hazine daha çok sandık getirmeli");
+        }
+    }
+}
