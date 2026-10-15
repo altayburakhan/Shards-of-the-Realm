@@ -10,6 +10,16 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         Class,
     }
 
+    /// <summary>Sayı değiştirmek yerine oynanışı değiştiren özel etki.</summary>
+    public enum UpgradeEffect
+    {
+        None,
+        /// <summary>Başarılı bloktan sonraki ilk kılıç vuruşu 2× hasar.</summary>
+        CounterAttack,
+        /// <summary>Düşman öldürünce kısa süre gelen hasar azalır.</summary>
+        KillShield,
+    }
+
     /// <summary>
     /// Bir yükseltme: değer değişiklikleri ve/veya anında iyileşme. Sandıktan çıkan 3 seçenekten biri.
     /// </summary>
@@ -29,6 +39,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         [Tooltip("Alındığı anda azami canın bu oranı kadar iyileştirir (0-1).")]
         [Range(0f, 1f)] public float healPercent;
+
+        [Tooltip("Oynanışı değiştiren özel etki (yoksa None).")]
+        public UpgradeEffect effect = UpgradeEffect.None;
 
         [Tooltip("Bir run'da en fazla kaç kez alınabilir.")]
         public int maxStacks = 3;

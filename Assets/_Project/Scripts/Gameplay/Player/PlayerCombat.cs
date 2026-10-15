@@ -59,6 +59,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool IsBlocking { get; private set; }
 
+        /// <summary>Önden gelen bir vuruş bloklandı (Karşı Saldırı dinler).</summary>
+        public event System.Action Blocked;
+        /// <summary>Oyuncunun vuruşu bir düşmanı öldürdü (Kana Kana dinler).</summary>
+        public event System.Action<Health> Killed;
+
+        /// <summary>Sonraki kılıç vuruşunun hasar çarpanı; vuruşta tüketilir (1 = normal).</summary>
+        public float PendingAttackMultiplier { get; set; } = 1f;
+
         /// <summary>Saldırı, Kalkan Darbesi ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
         public Vector2 Aim => hasAim ? aim : movement.Facing;
 
@@ -117,7 +125,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             ShowSwing();
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
-            var damage = Mathf.RoundToInt(AttackDamage * (LastHitWasCritical ? CritMultiplier : 1f));
+            var damage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
+            PendingAttackMultiplier = 1f;
             LastHitCount = Strike(damage, attackRange, attackArc, attackKnockback, 0f);
             return true;
         }
@@ -140,7 +149,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public DamageInfo Filter(DamageInfo hit)
         {
-            return IsBlocking ? MeleeMath.ApplyBlock(hit, Aim, BlockReduction, blockArc) : hit;
+            if (!IsBlocking || !MeleeMath.IsFrontal(Aim, hit.Direction, blockArc))
+                return hit;
+
+            Blocked?.Invoke();
+            return MeleeMath.ApplyBlock(hit, Aim, BlockReduction, blockArc);
         }
 
         private void Awake()
@@ -200,7 +213,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             foreach (var target in hits)
             {
                 var direction = (Vector2)target.transform.position - origin;
+                var wasAlive = !target.IsDead;
                 target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject));
+                if (wasAlive && target.IsDead)
+                    Killed?.Invoke(target);
 
                 if (stunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
                     stagger.Apply(direction.normalized * knockback, 0.15f, stunSeconds);

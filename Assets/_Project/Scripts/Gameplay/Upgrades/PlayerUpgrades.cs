@@ -56,8 +56,26 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             if (upgrade.healPercent > 0f)
                 health.Heal(Mathf.RoundToInt(health.Max * upgrade.healPercent));
 
+            AddEffect(upgrade.effect);
+
             UpgradeApplied?.Invoke(upgrade);
             return true;
+        }
+
+        /// <summary>Özel etkinin bileşenini oyuncuya ekler (zaten varsa dokunmaz).</summary>
+        private void AddEffect(UpgradeEffect effect)
+        {
+            switch (effect)
+            {
+                case UpgradeEffect.CounterAttack:
+                    if (GetComponent<CounterAttack>() == null)
+                        gameObject.AddComponent<CounterAttack>();
+                    break;
+                case UpgradeEffect.KillShield:
+                    if (GetComponent<KillShield>() == null)
+                        gameObject.AddComponent<KillShield>();
+                    break;
+            }
         }
 
         private void Awake()
