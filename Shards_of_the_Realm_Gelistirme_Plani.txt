@@ -289,7 +289,11 @@ FAZ 8 - Run döngüsü + boss (1 hafta)         [Taslak sıra: 10, 12]
   [x] 8.3 Boss arenası: ayrı kural ile üretilen büyük oda (prefab değil).
   [x] 8.4 Lanetli Şövalye: yakın saldırı, alan saldırısı, hücum (charge)
       döngüsü; telegraph'lı saldırılar; boss can çubuğu, %50'de öfke.
-  [ ] 8.5 Boss ölmeden çıkış kapalı; boss ölümü = zafer; run süresi ayarı.
+  [x] 8.5 Boss ölmeden çıkış kapalı (görünmez); boss ölünce açılır -> zafer.
+      F9 (editör/dev build): doğrudan boss odası.
+      Süre tahmini (sade bölüm): ~49 kare yol, ~7 düşman, ~2 sandık
+      -> bölüm başı ~1.5-2 dk; 8 bölüm + boss ~14-19 dk. Parşömenler uzatır.
+  [ ] Kabul testi: baştan sona gerçek bir run oynanıp süre ölçülecek.
   [x] Zafer / ölüm ekranı (seed'i göster -> hata tekrarı için).
   Kabul: Baştan sona 15-25 dk'lık bir run oynanabiliyor.
   >>> MVP TAMAM <<<

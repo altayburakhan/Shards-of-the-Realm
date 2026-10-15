@@ -60,6 +60,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>Boss arenası kuruldu.</summary>
         public event Action BossRoomStarted;
         public event Action<BossController> BossSpawned;
+        /// <summary>Boss öldü; boss odasının çıkışı açıldı.</summary>
+        public event Action BossDefeated;
         /// <summary>Çıkışa ulaşıldı ve envanterde 2+ parşömen var: arayüz seçim ekranını açmalı.</summary>
         public event Action ScrollChoiceRequested;
         /// <summary>Sandıktan parşömen alındı ve envantere eklendi.</summary>
@@ -77,6 +79,7 @@ namespace ShardsOfTheRealm.World
         public bool IsRunOver { get; private set; }
 
         public BossController Boss { get; private set; }
+        public bool IsBossDefeated { get; private set; }
 
         public GameObject BossPrefab
         {
@@ -212,6 +215,7 @@ namespace ShardsOfTheRealm.World
             IsAwaitingScrollChoice = false;
             IsInBossRoom = false;
             IsRunOver = false;
+            jumpToBoss = false;
             DespawnBoss();
             EndUpgradeOffer();
             ChestsOpened = 0;
@@ -353,7 +357,12 @@ namespace ShardsOfTheRealm.World
             if (half > 0f)
                 yield return new WaitForSeconds(half);
 
-            if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
+            if (jumpToBoss)
+            {
+                jumpToBoss = false;
+                EnterBossRoom();
+            }
+            else if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
             {
                 CurrentScrolls = scrolls;
                 CurrentSynergies = ScrollCombiner.ActiveSynergies(scrolls, synergies);
@@ -378,6 +387,20 @@ namespace ShardsOfTheRealm.World
             TransitionFinished?.Invoke();
             SetPaused(false);
             IsTransitioning = false;
+        }
+
+        private bool jumpToBoss;
+
+        /// <summary>Hata ayıklama: bulunduğu bölümü atlayıp doğrudan boss odasına geçer.</summary>
+        public bool SkipToBossRoom()
+        {
+            if (!bossRoom || IsInBossRoom || IsRunOver || IsTransitioning || IsAwaitingScrollChoice ||
+                IsAwaitingUpgradeChoice || Progress == null)
+                return false;
+
+            jumpToBoss = true;
+            StartCoroutine(Transition(NoScrolls));
+            return true;
         }
 
         /// <summary>Son bölümden sonra: düşmansız, sandıksız boss arenası.</summary>
@@ -406,13 +429,31 @@ namespace ShardsOfTheRealm.World
             if (Boss == null)
                 return;
             Boss.Target = level.Player;
+            // Boss ölene kadar çıkış görünmez ve kapalı.
+            if (level.Exit != null)
+                level.Exit.SetLocked(true);
+            Boss.GetComponent<Gameplay.Combat.Health>().Died += OnBossDied;
             BossSpawned?.Invoke(Boss);
+        }
+
+        private void OnBossDied()
+        {
+            if (IsBossDefeated)
+                return;
+            IsBossDefeated = true;
+            if (level.Exit != null)
+                level.Exit.SetLocked(false);
+            BossDefeated?.Invoke();
         }
 
         private void DespawnBoss()
         {
+            IsBossDefeated = false;
             if (Boss != null)
+            {
+                Boss.GetComponent<Gameplay.Combat.Health>().Died -= OnBossDied;
                 Destroy(Boss.gameObject);
+            }
             Boss = null;
         }
 

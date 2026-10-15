@@ -5,7 +5,8 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Bölüm çıkışı. "Player" etiketli karakter içine girince Reached olayını bir kez yayar.
-    /// Yeni bölüm kurulurken ResetPortal ile tekrar kullanılabilir hale gelir.
+    /// Yeni bölüm kurulurken ResetPortal ile tekrar kullanılabilir (ve kilitsiz) hale gelir.
+    /// Kilitliyken görünmez ve oyuncuyu algılamaz (ör. boss ölene kadar).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class ExitPortal : MonoBehaviour
@@ -15,8 +16,20 @@ namespace ShardsOfTheRealm.World
         public event Action Reached;
 
         public bool IsActivated { get; private set; }
+        public bool IsLocked { get; private set; }
 
-        public void ResetPortal() => IsActivated = false;
+        public void ResetPortal()
+        {
+            IsActivated = false;
+            SetLocked(false);
+        }
+
+        public void SetLocked(bool locked)
+        {
+            IsLocked = locked;
+            foreach (var renderer in GetComponentsInChildren<Renderer>(true))
+                renderer.enabled = !locked;
+        }
 
         /// <summary>Çarpışan nesne oyuncu mu? (Collider bir alt nesnede olsa bile gövdeye bakılır.)</summary>
         public static bool IsPlayer(Collider2D other)
@@ -29,9 +42,14 @@ namespace ShardsOfTheRealm.World
 
         private void Awake() => GetComponent<Collider2D>().isTrigger = true;
 
-        private void OnTriggerEnter2D(Collider2D other)
+        private void OnTriggerEnter2D(Collider2D other) => TryActivate(other);
+
+        // Kilit, oyuncu zaten kapının üstündeyken açılırsa Enter bir daha gelmez.
+        private void OnTriggerStay2D(Collider2D other) => TryActivate(other);
+
+        private void TryActivate(Collider2D other)
         {
-            if (IsActivated || !IsPlayer(other))
+            if (IsActivated || IsLocked || !IsPlayer(other))
                 return;
 
             IsActivated = true;

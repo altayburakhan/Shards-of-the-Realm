@@ -156,6 +156,7 @@ namespace ShardsOfTheRealm.EditorTools
             bossBarGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)bossBarGo.transform);
             bossBarGo.AddComponent<BossHealthBar>().Bind(run, font);
+            canvas.AddComponent<RunDebugKeys>().Bind(run);
 
             // Fare ile butonlara tıklanabilmesi için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));

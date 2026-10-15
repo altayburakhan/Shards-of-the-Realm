@@ -80,6 +80,36 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
+        public IEnumerator BossRoom_ExitLockedUntilBossDies()
+        {
+            // Boss şablonu: sahnede kapalı durur, run kopyasını doğurur.
+            var template = world.Track(new GameObject("BossTemplate"));
+            template.SetActive(false);
+            template.AddComponent<Rigidbody2D>();
+            template.AddComponent<CircleCollider2D>();
+            template.AddComponent<Health>();
+            template.AddComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+
+            run.HasBossRoom = true;
+            run.BossPrefab = template;
+            var defeated = 0;
+            run.BossDefeated += () => defeated++;
+            run.StartRun(500UL);
+
+            Assert.IsTrue(run.SkipToBossRoom());
+            yield return new WaitForSeconds(Transition + 0.1f);
+            Assert.IsTrue(run.IsInBossRoom);
+            Assert.IsNotNull(run.Boss);
+            run.Boss.gameObject.SetActive(true);
+            world.Track(run.Boss.gameObject);
+            Assert.IsTrue(level.Exit.IsLocked);
+
+            run.Boss.Health.TakeDamage(new DamageInfo(run.Boss.Health.Max, Vector2.up));
+            Assert.AreEqual(1, defeated);
+            Assert.IsFalse(level.Exit.IsLocked);
+        }
+
+        [UnityTest]
         public IEnumerator ReachingExit_BuildsNextRoom()
         {
             run.StartRun(500UL);

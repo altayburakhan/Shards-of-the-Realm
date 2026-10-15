@@ -49,6 +49,7 @@ namespace ShardsOfTheRealm.Tests
             var bar = Object.FindAnyObjectByType<BossHealthBar>(FindObjectsInactive.Include);
             Assert.IsNotNull(bar);
             Assert.IsFalse(bar.IsShown);
+            Assert.IsNotNull(Object.FindAnyObjectByType<RunDebugKeys>(), "F9 kısayolu sahnede olmalı");
         }
 
         [Test]
