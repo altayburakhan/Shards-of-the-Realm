@@ -1,0 +1,18 @@
+{
+    "name": "ShardsOfTheRealm.World",
+    "rootNamespace": "ShardsOfTheRealm.World",
+    "references": [
+        "ShardsOfTheRealm.Core",
+        "ShardsOfTheRealm.Generation",
+        "ShardsOfTheRealm.Gameplay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,22 @@
+{
+    "name": "ShardsOfTheRealm.Editor",
+    "rootNamespace": "ShardsOfTheRealm.Editor",
+    "references": [
+        "ShardsOfTheRealm.Core",
+        "ShardsOfTheRealm.Generation",
+        "ShardsOfTheRealm.Gameplay",
+        "ShardsOfTheRealm.World",
+        "ShardsOfTheRealm.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

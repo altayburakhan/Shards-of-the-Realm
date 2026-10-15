@@ -1,0 +1,19 @@
+{
+    "name": "ShardsOfTheRealm.UI",
+    "rootNamespace": "ShardsOfTheRealm.UI",
+    "references": [
+        "ShardsOfTheRealm.Core",
+        "ShardsOfTheRealm.Gameplay",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

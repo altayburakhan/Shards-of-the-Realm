@@ -1,0 +1,26 @@
+{
+    "name": "ShardsOfTheRealm.Tests.PlayMode",
+    "rootNamespace": "ShardsOfTheRealm.Tests",
+    "references": [
+        "ShardsOfTheRealm.Core",
+        "ShardsOfTheRealm.Generation",
+        "ShardsOfTheRealm.Gameplay",
+        "ShardsOfTheRealm.World",
+        "ShardsOfTheRealm.UI",
+        "UnityEngine.TestRunner",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
