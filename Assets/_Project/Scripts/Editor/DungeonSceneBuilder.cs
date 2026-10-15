@@ -33,6 +33,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ExitPrefabPath(string root) => root + "/Prefabs/ExitPortal.prefab";
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
+        public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
         public const string ChestOpenSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0091.png";
         public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0062.png";
@@ -72,6 +73,7 @@ namespace ShardsOfTheRealm.EditorTools
             var enemyPrefabs = SandboxSceneBuilder.CreateEnemyPrefabs(root);
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
+            var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
@@ -102,6 +104,7 @@ namespace ShardsOfTheRealm.EditorTools
             var director = spawnedRoot.AddComponent<SpawnDirector>();
             director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
             director.SetLootTable(LoadStartingScrolls());
+            director.SetSecretWallPrefab(secretWallPrefab);
             run.SpawnDirector = director;
 
             var flowField = levelGo.AddComponent<PlayerFlowField>();
@@ -184,6 +187,24 @@ namespace ShardsOfTheRealm.EditorTools
 
             chest.AddComponent<Chest>().Configure(renderer, SandboxSceneBuilder.LoadSprite(ChestOpenSpritePath));
             return SandboxSceneBuilder.SavePrefab(chest, path);
+        }
+
+        /// <summary>Normal duvar gibi görünen, tek kılıç vuruşuyla kırılan duvar (gizli oda kapısı).</summary>
+        private static GameObject CreateSecretWallPrefab(string path)
+        {
+            var wall = new GameObject("SecretWall");
+            wall.AddComponent<BoxCollider2D>().size = Vector2.one;
+            wall.AddComponent<Health>().Configure(1, Faction.Enemy, 0f);
+            wall.AddComponent<SecretWall>();
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(wall.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.WallSpritePath);
+            // Odayı saklayan karartmanın (20) üstünde görünsün.
+            renderer.sortingOrder = 21;
+
+            return SandboxSceneBuilder.SavePrefab(wall, path);
         }
 
         private static GameObject CreateTrapPrefab(string path)

@@ -96,6 +96,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SecretDoorThatIsNotADoor()
+        {
+            var map = ValidCorridor();
+            map.SecretDoors.Add(new Vector2Int(3, 1));
+            map.SecretRooms.Add(new RectInt(1, 1, 1, 1));
+            CollectionAssert.Contains(MapValidator.Validate(map), MapProblem.SecretRoomInvalid);
+        }
+
+        [Test]
+        public void SecretRoomWithoutDoor()
+        {
+            var map = ValidCorridor();
+            map.SecretRooms.Add(new RectInt(1, 1, 1, 1));
+            CollectionAssert.Contains(MapValidator.Validate(map), MapProblem.SecretRoomInvalid);
+        }
+
+        [Test]
         public void DeadEndInsideWall()
         {
             var map = ValidCorridor();

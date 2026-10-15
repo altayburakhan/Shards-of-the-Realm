@@ -32,6 +32,7 @@ namespace ShardsOfTheRealm.Generation
         public static readonly ulong RoomsStream = SeedHash.FromString("rooms");
         public static readonly ulong BranchesStream = SeedHash.FromString("branches");
         public static readonly ulong RetryStream = SeedHash.FromString("retry");
+        public static readonly ulong SecretsStream = SeedHash.FromString("secrets");
 
         /// <summary>Run seed'i, oda sırası ve parşömen tarifinden haritanın seed'ini üretir.</summary>
         public static ulong ComputeMapSeed(ulong runSeed, int roomIndex, ulong recipeId) =>
@@ -77,6 +78,10 @@ namespace ShardsOfTheRealm.Generation
                 if (branch.Room.HasValue)
                     map.Rooms.Add(branch.Room.Value);
             }
+
+            // Gizli geçit şansı 0 iken hiç çalışmaz: normal bölümlerin haritası değişmez.
+            if (settings.secretChance > 0f)
+                SecretRoomBuilder.Build(map, settings, Stream(seed, SecretsStream));
 
             return map;
         }

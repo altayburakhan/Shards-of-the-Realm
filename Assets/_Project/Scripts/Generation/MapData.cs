@@ -51,6 +51,12 @@ namespace ShardsOfTheRealm.Generation
         /// <summary>Çıkmaz koridor uçları; sandık/ganimet için iyi yerler.</summary>
         public List<Vector2Int> DeadEnds { get; } = new List<Vector2Int>();
 
+        /// <summary>Gizli odalar (Gizem); SecretDoors ile aynı sırada.</summary>
+        public List<RectInt> SecretRooms { get; } = new List<RectInt>();
+
+        /// <summary>Gizli odaların kapı hücreleri (Door). Sahnede kırılabilir duvarla kapatılır.</summary>
+        public List<Vector2Int> SecretDoors { get; } = new List<Vector2Int>();
+
         public Vector2Int Start
         {
             get => start;

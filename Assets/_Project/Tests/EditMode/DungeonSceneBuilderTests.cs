@@ -155,6 +155,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SecretWallPrefab_IsBreakableAndWired()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.SecretWallPrefabPath(TestRoot));
+            Assert.IsNotNull(prefab.GetComponent<SecretWall>());
+            Assert.IsFalse(prefab.GetComponent<Collider2D>().isTrigger, "İçinden geçilmemeli");
+            Assert.IsTrue(level.GetComponent<DungeonRun>().SpawnDirector.HasSecretWallPrefab);
+        }
+
+        [Test]
         public void LootToast_IsPresentAndHidden()
         {
             var toast = Object.FindAnyObjectByType<LootToast>();

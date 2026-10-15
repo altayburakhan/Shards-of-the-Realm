@@ -260,13 +260,18 @@ FAZ 5 - Parşömenler -> üretim parametreleri (4-5 gün) [Taslak: 7]
   Kabul: Her kombinasyon görünür biçimde farklı harita üretiyor.
 
 FAZ 6 - Düşman / sandık yerleşimi (3 gün)    [Taslak sıra: 8]
-  [ ] SpawnPlanner (saf C#): yoğunluk, start'a min. mesafe, duvar
-      içine yerleştirmeme, sandıkları yan dalların uçlarına öncelikli.
-  [ ] SpawnDirector: prefab örnekleme, oda temizlendiğinde çıkışı
-      açma (opsiyonel kural).
-  [ ] Tuzak (basit diken tile'ı) ve gizli geçit (kırılabilir duvar)
-      - Gizem parşömeni için.
-  Kabul: Aynı seed'de düşman ve sandıklar aynı yerde çıkıyor.
+  [x] 6.1 SpawnPlanner (saf C#): yoğunluk, başlangıca yürüme mesafesiyle
+      güvenli bölge, duvara/üst üste yerleştirmeme, sandıklar önce çıkmaz
+      uçlara; Korunan Hazine koruyucuları, Tehlikeli Gizem elit düşmanları.
+  [x] 6.2 SpawnDirector: prefab örnekleme, bölüm değişince temizleme,
+      elit düşman güçlendirmesi.
+  [x] 6.3 Yol bulma: FlowField + PlayerFlowField (duvarı dolanma).
+  [x] 6.4 Sandık: değince açılır, LootRoller ile parşömen, LootToast.
+  [x] 6.5 Tuzak: oyuncuya hasar, üstünde kalınca tekrar vurur.
+  [x] 6.6 Gizli oda (Gizem): çıkmaz uç arkasına 3x3 oda, kılıçla kırılan
+      gizli duvar, kırılana kadar karartma, içinde garanti sandık.
+  Ek düzeltmeler: fareye/sağ çubuğa nişan, kılıç savurma yayı,
+  Kalkan Darbesi görseli.
 
 FAZ 7 - Sandık ve yükseltme seçimi (4-5 gün) [Taslak sıra: 9]
   [ ] UpgradeDefinition SO + StatModifier sistemi.

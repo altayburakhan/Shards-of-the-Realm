@@ -89,10 +89,14 @@ namespace ShardsOfTheRealm.Generation
             var plan = new SpawnPlan();
             var distance = WalkDistances(map, map.Start);
             var occupied = new HashSet<Vector2Int> { map.Start, map.Exit };
+            // Gizli odalara ve kapılarına düşman/tuzak konmaz (sandık hariç; o aşağıda garanti konur).
+            var secret = SecretCells(map);
 
             var guarded = HasFeature(activeSynergies, SynergyFeature.GuardedChests);
             var elite = HasFeature(activeSynergies, SynergyFeature.EliteEnemies);
 
+            PlaceSecretChests(map, plan, occupied);
+            occupied.UnionWith(secret);
             PlaceChests(map, settings, random, plan, occupied);
             PlaceEnemies(map, settings, random, plan, occupied, distance, enemyVariants, elite);
             if (guarded)
@@ -104,6 +108,24 @@ namespace ShardsOfTheRealm.Generation
 
         /// <summary>Başlangıçtan her hücreye yürüme mesafesi (adım). Ulaşılamayan / duvar: -1.</summary>
         public static int[] WalkDistances(MapData map, Vector2Int from) => MapConnectivity.WalkDistances(map, from);
+
+        /// <summary>Her gizli odanın ortasına garanti sandık.</summary>
+        private static void PlaceSecretChests(MapData map, SpawnPlan plan, HashSet<Vector2Int> occupied)
+        {
+            foreach (var room in map.SecretRooms)
+                TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Chest, Cell = MapCarving.Center(room) });
+        }
+
+        private static HashSet<Vector2Int> SecretCells(MapData map)
+        {
+            var cells = new HashSet<Vector2Int>(map.SecretDoors);
+            foreach (var room in map.SecretRooms)
+            {
+                foreach (var cell in room.allPositionsWithin)
+                    cells.Add(cell);
+            }
+            return cells;
+        }
 
         private static void PlaceChests(MapData map, GenerationSettings settings, SeededRandom random,
             SpawnPlan plan, HashSet<Vector2Int> occupied)

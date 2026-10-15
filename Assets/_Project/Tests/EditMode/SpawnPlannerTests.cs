@@ -215,6 +215,33 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SecretRooms_HaveGuaranteedChestAndNoEnemiesOrTraps()
+        {
+            var settings = new GenerationSettings { secretChance = 1f, branchCount = 6, chestChance = 0f, enemyDensity = 15f, trapChance = 0.5f };
+            var checkedRooms = 0;
+            for (ulong seed = 0; seed < 50; seed++)
+            {
+                var (map, plan) = Plan(seed, settings);
+                for (var i = 0; i < map.SecretRooms.Count; i++)
+                {
+                    var room = map.SecretRooms[i];
+                    var hasChest = false;
+                    foreach (var point in plan.Points)
+                    {
+                        var inside = room.Contains(point.Cell) || point.Cell == map.SecretDoors[i];
+                        if (!inside)
+                            continue;
+                        Assert.AreEqual(SpawnKind.Chest, point.Kind, $"seed {seed}: gizli odada {point.Kind}");
+                        hasChest |= point.Cell == MapCarving.Center(room);
+                    }
+                    Assert.IsTrue(hasChest, $"seed {seed}: gizli odada sandık yok");
+                    checkedRooms++;
+                }
+            }
+            Assert.Greater(checkedRooms, 10);
+        }
+
+        [Test]
         public void SpawnPlanning_DoesNotChangeTheMap()
         {
             var map = MapGenerator.Generate(4UL, null);

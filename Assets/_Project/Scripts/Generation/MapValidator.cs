@@ -13,6 +13,7 @@ namespace ShardsOfTheRealm.Generation
         IsolatedArea,
         RoomOutsideInterior,
         DeadEndNotWalkable,
+        SecretRoomInvalid,
     }
 
     /// <summary>
@@ -55,6 +56,22 @@ namespace ShardsOfTheRealm.Generation
                 {
                     problems.Add(MapProblem.DeadEndNotWalkable);
                     break;
+                }
+            }
+
+            if (map.SecretRooms.Count != map.SecretDoors.Count)
+            {
+                problems.Add(MapProblem.SecretRoomInvalid);
+            }
+            else
+            {
+                foreach (var door in map.SecretDoors)
+                {
+                    if (map.Get(door) != CellType.Door)
+                    {
+                        problems.Add(MapProblem.SecretRoomInvalid);
+                        break;
+                    }
                 }
             }
 
