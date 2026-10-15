@@ -102,6 +102,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6268425837935271292}
   - component: {fileID: 384197586800037285}
+  - component: {fileID: 7606772597089728018}
   m_Layer: 0
   m_Name: Trap
   m_TagString: Untagged
@@ -169,5 +170,22 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.8, y: 0.8}
+  m_Size: {x: 0.7, y: 0.7}
   m_EdgeRadius: 0
+--- !u!114 &7606772597089728018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7151079122935830242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d4e66453df7f5641ab69dfe0dba1746, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.Trap
+  damage: 8
+  rearmSeconds: 1
+  spriteRenderer: {fileID: 0}
+  firedColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+  flashSeconds: 0.2

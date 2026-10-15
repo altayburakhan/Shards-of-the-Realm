@@ -71,7 +71,7 @@ namespace ShardsOfTheRealm.EditorTools
             var exitPrefab = CreateExitPrefab(ExitPrefabPath(root));
             var enemyPrefabs = SandboxSceneBuilder.CreateEnemyPrefabs(root);
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
-            var trapPrefab = CreatePropPrefab(TrapPrefabPath(root), "Trap", TrapSpritePath, 1, true);
+            var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
@@ -186,6 +186,23 @@ namespace ShardsOfTheRealm.EditorTools
             return SandboxSceneBuilder.SavePrefab(chest, path);
         }
 
+        private static GameObject CreateTrapPrefab(string path)
+        {
+            var trap = new GameObject("Trap");
+            var collider = trap.AddComponent<BoxCollider2D>();
+            collider.isTrigger = true;
+            collider.size = new Vector2(0.7f, 0.7f);
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(trap.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(TrapSpritePath);
+            renderer.sortingOrder = 1;
+
+            trap.AddComponent<Trap>();
+            return SandboxSceneBuilder.SavePrefab(trap, path);
+        }
+
         private static void BuildLootToast(GameObject canvas, DungeonRun run)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -196,23 +213,6 @@ namespace ShardsOfTheRealm.EditorTools
             rect.sizeDelta = new Vector2(400f, 28f);
             label.color = new Color(1f, 0.9f, 0.5f);
             canvas.AddComponent<LootToast>().Bind(run, label);
-        }
-
-        /// <summary>Sprite'lı, tetikleyici çarpışmalı basit nesne (tuzak). Davranışı sonraki adımlarda eklenir.</summary>
-        private static GameObject CreatePropPrefab(string path, string name, string spritePath, int sortingOrder, bool trigger)
-        {
-            var prop = new GameObject(name);
-            var collider = prop.AddComponent<BoxCollider2D>();
-            collider.isTrigger = trigger;
-            collider.size = new Vector2(0.8f, 0.8f);
-
-            var visual = new GameObject("Sprite");
-            visual.transform.SetParent(prop.transform, false);
-            var renderer = visual.AddComponent<SpriteRenderer>();
-            renderer.sprite = SandboxSceneBuilder.LoadSprite(spritePath);
-            renderer.sortingOrder = sortingOrder;
-
-            return SandboxSceneBuilder.SavePrefab(prop, path);
         }
 
         private static GameObject CreateExitPrefab(string path)

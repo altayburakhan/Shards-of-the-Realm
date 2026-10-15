@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Combat;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.World
+{
+    /// <summary>
+    /// Zemindeki tuzak: oyuncu üstüne basınca hasar verir, üstünde kaldıkça rearmSeconds'ta bir tekrar vurur.
+    /// Düşmanlara zarar vermez. Tetiklenince kısa süre kırmızı yanar.
+    /// </summary>
+    [RequireComponent(typeof(Collider2D))]
+    public class Trap : MonoBehaviour
+    {
+        [SerializeField] private int damage = 8;
+        [SerializeField] private float rearmSeconds = 1f;
+        [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private Color firedColor = new Color(1f, 0.4f, 0.4f);
+        [SerializeField] private float flashSeconds = 0.2f;
+
+        private readonly List<Collider2D> inside = new List<Collider2D>();
+        private Cooldown rearm;
+        private Color baseColor = Color.white;
+        private float flashUntil = float.NegativeInfinity;
+
+        public event Action<Trap> Fired;
+
+        public int Damage => damage;
+        public float RearmSeconds => rearmSeconds;
+        public int TriggerCount { get; private set; }
+
+        private Cooldown Rearm => rearm ??= new Cooldown(rearmSeconds);
+
+        /// <summary>Çarpışan nesne canlı oyuncuysa ve tuzak kurulduysa vurur.</summary>
+        public bool TryHit(Collider2D other)
+        {
+            var health = other.GetComponentInParent<Health>();
+            if (health == null || health.IsDead || health.Faction != Faction.Player)
+                return false;
+            if (!Rearm.TryUse(Time.time))
+                return false;
+
+            health.TakeDamage(new DamageInfo(damage, Vector2.zero, 0f, gameObject));
+            TriggerCount++;
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = firedColor;
+                flashUntil = Time.time + flashSeconds;
+            }
+
+            Fired?.Invoke(this);
+            return true;
+        }
+
+        private void Reset() => GetComponent<Collider2D>().isTrigger = true;
+
+        private void Awake()
+        {
+            GetComponent<Collider2D>().isTrigger = true;
+            if (spriteRenderer == null)
+                spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (spriteRenderer != null)
+                baseColor = spriteRenderer.color;
+        }
+
+        // Unity, hareketsiz gövdeleri uyutunca OnTriggerStay göndermeyi keser; bu yüzden içeridekiler
+        // giriş/çıkışla takip edilir ve her fizik adımında denenir (bekleme süresi tekrar vurmayı sınırlar).
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (!inside.Contains(other))
+                inside.Add(other);
+            TryHit(other);
+        }
+
+        private void OnTriggerExit2D(Collider2D other) => inside.Remove(other);
+
+        private void FixedUpdate()
+        {
+            for (var i = inside.Count - 1; i >= 0; i--)
+            {
+                if (inside[i] == null || !inside[i].enabled)
+                    inside.RemoveAt(i);
+                else
+                    TryHit(inside[i]);
+            }
+        }
+
+        private void Update()
+        {
+            if (spriteRenderer != null && Time.time >= flashUntil && spriteRenderer.color == firedColor)
+                spriteRenderer.color = baseColor;
+        }
+    }
+}

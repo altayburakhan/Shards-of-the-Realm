@@ -147,6 +147,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void TrapPrefab_HasTrapBehaviour()
+        {
+            var trapPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(TestRoot));
+            Assert.IsNotNull(trapPrefab.GetComponent<Trap>());
+            Assert.IsTrue(trapPrefab.GetComponent<Collider2D>().isTrigger);
+        }
+
+        [Test]
         public void LootToast_IsPresentAndHidden()
         {
             var toast = Object.FindAnyObjectByType<LootToast>();
