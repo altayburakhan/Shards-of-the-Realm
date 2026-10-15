@@ -102,6 +102,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5978124208116625485}
   - component: {fileID: 6135514559186386138}
+  - component: {fileID: 7333669360964127616}
   m_Layer: 0
   m_Name: Chest
   m_TagString: Untagged
@@ -171,3 +172,17 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.8, y: 0.8}
   m_EdgeRadius: 0
+--- !u!114 &7333669360964127616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8382003972966200198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bd2c5fb0cc762e4491c3d4496809527, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.Chest
+  spriteRenderer: {fileID: 1124580230235730029}
+  openSprite: {fileID: 8724667134466148687, guid: 9328a508ca23c7642a6fa1bb6bccbbe2, type: 3}

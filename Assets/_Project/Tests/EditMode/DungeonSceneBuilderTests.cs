@@ -135,6 +135,26 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Chests_HaveOpenSpriteAndLootTable()
+        {
+            var chestPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ChestPrefabPath(TestRoot));
+            var chest = chestPrefab.GetComponent<Chest>();
+            Assert.IsNotNull(chest);
+            Assert.IsNotNull(chest.OpenSprite);
+
+            var director = level.GetComponent<DungeonRun>().SpawnDirector;
+            Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, director.LootTable.Count);
+        }
+
+        [Test]
+        public void LootToast_IsPresentAndHidden()
+        {
+            var toast = Object.FindAnyObjectByType<LootToast>();
+            Assert.IsNotNull(toast);
+            Assert.IsFalse(toast.IsShowing);
+        }
+
+        [Test]
         public void Run_StartsWithOneScrollOfEachType()
         {
             var run = level.GetComponent<DungeonRun>();

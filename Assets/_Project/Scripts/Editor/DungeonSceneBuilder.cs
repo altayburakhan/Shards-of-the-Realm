@@ -34,6 +34,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
+        public const string ChestOpenSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0091.png";
         public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0062.png";
 
         [MenuItem("Tools/Shards/Create Dungeon Scene")]
@@ -69,7 +70,7 @@ namespace ShardsOfTheRealm.EditorTools
             var playerPrefab = SandboxSceneBuilder.CreatePlayerPrefab(SandboxSceneBuilder.PrefabPath(root));
             var exitPrefab = CreateExitPrefab(ExitPrefabPath(root));
             var enemyPrefabs = SandboxSceneBuilder.CreateEnemyPrefabs(root);
-            var chestPrefab = CreatePropPrefab(ChestPrefabPath(root), "Chest", ChestSpritePath, 3, true);
+            var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
             var trapPrefab = CreatePropPrefab(TrapPrefabPath(root), "Trap", TrapSpritePath, 1, true);
 
             var grid = new GameObject("Grid", typeof(Grid));
@@ -100,6 +101,7 @@ namespace ShardsOfTheRealm.EditorTools
             spawnedRoot.transform.SetParent(levelGo.transform, false);
             var director = spawnedRoot.AddComponent<SpawnDirector>();
             director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
+            director.SetLootTable(LoadStartingScrolls());
             run.SpawnDirector = director;
 
             var flowField = levelGo.AddComponent<PlayerFlowField>();
@@ -107,6 +109,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.Navigation = flowField;
 
             BuildRunUi(canvas, run);
+            BuildLootToast(canvas, run);
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
@@ -166,7 +169,36 @@ namespace ShardsOfTheRealm.EditorTools
             return synergies;
         }
 
-        /// <summary>Sprite'lı, tetikleyici çarpışmalı basit nesne (sandık, tuzak). Davranışları sonraki adımlarda eklenir.</summary>
+        private static GameObject CreateChestPrefab(string path)
+        {
+            var chest = new GameObject("Chest");
+            var collider = chest.AddComponent<BoxCollider2D>();
+            collider.isTrigger = true;
+            collider.size = new Vector2(0.8f, 0.8f);
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(chest.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(ChestSpritePath);
+            renderer.sortingOrder = 3;
+
+            chest.AddComponent<Chest>().Configure(renderer, SandboxSceneBuilder.LoadSprite(ChestOpenSpritePath));
+            return SandboxSceneBuilder.SavePrefab(chest, path);
+        }
+
+        private static void BuildLootToast(GameObject canvas, DungeonRun run)
+        {
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var label = SandboxSceneBuilder.CreateText(canvas.transform, "LootToast", font, 18, TextAnchor.UpperCenter);
+            var rect = label.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -36f);
+            rect.sizeDelta = new Vector2(400f, 28f);
+            label.color = new Color(1f, 0.9f, 0.5f);
+            canvas.AddComponent<LootToast>().Bind(run, label);
+        }
+
+        /// <summary>Sprite'lı, tetikleyici çarpışmalı basit nesne (tuzak). Davranışı sonraki adımlarda eklenir.</summary>
         private static GameObject CreatePropPrefab(string path, string name, string spritePath, int sortingOrder, bool trigger)
         {
             var prop = new GameObject(name);

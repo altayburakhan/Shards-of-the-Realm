@@ -27,7 +27,7 @@ namespace ShardsOfTheRealm.Tests
             definition = world.CreateDefinition();
             var enemyTemplate = CreateEnemyTemplate("SkeletonTemplate");
             var goblinTemplate = CreateEnemyTemplate("GoblinTemplate");
-            var chestTemplate = CreatePropTemplate("ChestTemplate");
+            var chestTemplate = CreateChestTemplate("ChestTemplate");
             var trapTemplate = CreatePropTemplate("TrapTemplate");
 
             director = world.Track(new GameObject("Director")).AddComponent<SpawnDirector>();
@@ -48,6 +48,16 @@ namespace ShardsOfTheRealm.Tests
             enemy.gameObject.AddComponent<HitFlash>();
             enemy.gameObject.SetActive(false);
             return enemy.gameObject;
+        }
+
+        private GameObject CreateChestTemplate(string name)
+        {
+            var chest = world.Track(new GameObject(name));
+            chest.AddComponent<BoxCollider2D>();
+            chest.AddComponent<SpriteRenderer>();
+            chest.AddComponent<Chest>();
+            chest.SetActive(false);
+            return chest;
         }
 
         private GameObject CreatePropTemplate(string name)
@@ -188,6 +198,61 @@ namespace ShardsOfTheRealm.Tests
                 enemies++;
             }
             Assert.Greater(enemies, 0);
+        }
+
+        private ScrollDefinition[] LootPool() => new[]
+        {
+            world.Track(ScrollDefinition.Create("war", "Savaş")),
+            world.Track(ScrollDefinition.Create("treasure", "Hazine")),
+        };
+
+        private System.Collections.Generic.List<Chest> SpawnedChests()
+        {
+            var chests = new System.Collections.Generic.List<Chest>();
+            foreach (var go in director.Spawned)
+            {
+                if (go != null && go.TryGetComponent(out Chest chest))
+                    chests.Add(chest);
+            }
+            return chests;
+        }
+
+        [Test]
+        public void Chests_GetDeterministicLootFromPool()
+        {
+            var pool = LootPool();
+            director.SetLootTable(pool);
+            Spawn(7UL, new GenerationSettings { chestChance = 1f });
+
+            var chests = SpawnedChests();
+            Assert.Greater(chests.Count, 0);
+            var expected = LootRoller.RollScrolls(chests.Count, pool, 7UL);
+            for (var i = 0; i < chests.Count; i++)
+                Assert.AreSame(expected[i], chests[i].Loot);
+        }
+
+        [Test]
+        public void OpeningChest_AddsLootToRunInventory()
+        {
+            director.SetLootTable(LootPool());
+            var run = level.gameObject.AddComponent<DungeonRun>();
+            run.Configure(level, 3, 0.2f, false);
+            run.StartOnPlay = false;
+            run.SpawnDirector = director;
+            ScrollDefinition gained = null;
+            run.LootGained += s => gained = s;
+
+            var settings = new GenerationSettings { chestChance = 1f };
+            level.ApplySettings(settings);
+            run.StartRun(7UL);
+
+            var chest = SpawnedChests()[0];
+            var before = run.Inventory.Count;
+            chest.Open();
+            chest.Open();
+
+            Assert.AreEqual(before + 1, run.Inventory.Count, "Sandık bir kez ganimet vermeli");
+            Assert.AreSame(chest.Loot, gained);
         }
 
         [Test]

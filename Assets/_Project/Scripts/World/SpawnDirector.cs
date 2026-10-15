@@ -19,6 +19,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private MapTilePainter painter;
         [Tooltip("Düşmanlara oyuncuya giden yolu gösterir (boşsa dümdüz yürürler).")]
         [SerializeField] private PlayerFlowField navigation;
+        [Tooltip("Sandıklardan çıkabilecek parşömenler.")]
+        [SerializeField] private List<ScrollDefinition> lootTable = new List<ScrollDefinition>();
 
         [Header("Elit düşman")]
         [SerializeField] private float eliteHealthMultiplier = 2f;
@@ -29,7 +31,16 @@ namespace ShardsOfTheRealm.World
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<Object> runtimeAssets = new List<Object>();
 
+        /// <summary>Bu bölümde bir sandık açıldı (oyuncu değdi).</summary>
+        public event System.Action<Chest> ChestOpened;
+
         public SpawnPlan LastPlan { get; private set; }
+        public IReadOnlyList<ScrollDefinition> LootTable => lootTable;
+
+        public void SetLootTable(IEnumerable<ScrollDefinition> scrolls)
+        {
+            lootTable = new List<ScrollDefinition>(scrolls);
+        }
         public IReadOnlyList<GameObject> Spawned => spawned;
         public float EliteHealthMultiplier => eliteHealthMultiplier;
         public Color EliteTint => eliteTint;
@@ -55,10 +66,20 @@ namespace ShardsOfTheRealm.World
         {
             Clear();
             LastPlan = SpawnPlanner.Plan(map, mapSeed, settings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length));
+            var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Chest), lootTable, mapSeed);
+            var chestIndex = 0;
 
             foreach (var point in LastPlan.Points)
             {
                 var instance = Create(PrefabFor(point), point.Cell);
+                if (instance != null && point.Kind == SpawnKind.Chest && instance.TryGetComponent(out Chest chest))
+                {
+                    chest.Loot = loot[chestIndex];
+                    chest.Opened += OnChestOpened;
+                }
+                if (point.Kind == SpawnKind.Chest)
+                    chestIndex++;
+
                 if (instance == null || point.Kind != SpawnKind.Enemy)
                     continue;
 
@@ -87,6 +108,8 @@ namespace ShardsOfTheRealm.World
             }
             runtimeAssets.Clear();
         }
+
+        private void OnChestOpened(Chest chest) => ChestOpened?.Invoke(chest);
 
         private GameObject PrefabFor(SpawnPoint point)
         {

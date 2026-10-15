@@ -47,6 +47,8 @@ namespace ShardsOfTheRealm.World
         public event Action RunCompleted;
         /// <summary>Çıkışa ulaşıldı ve envanterde 2+ parşömen var: arayüz seçim ekranını açmalı.</summary>
         public event Action ScrollChoiceRequested;
+        /// <summary>Sandıktan parşömen alındı ve envantere eklendi.</summary>
+        public event Action<ScrollDefinition> LootGained;
 
         public RunProgress Progress { get; private set; }
         public ScrollInventory Inventory { get; } = new ScrollInventory();
@@ -73,7 +75,14 @@ namespace ShardsOfTheRealm.World
         public SpawnDirector SpawnDirector
         {
             get => spawnDirector;
-            set => spawnDirector = value;
+            set
+            {
+                if (isActiveAndEnabled && spawnDirector != null)
+                    spawnDirector.ChestOpened -= OnChestOpened;
+                spawnDirector = value;
+                if (isActiveAndEnabled && spawnDirector != null)
+                    spawnDirector.ChestOpened += OnChestOpened;
+            }
         }
 
         public PlaytestRequest PlaytestRequest
@@ -165,12 +174,25 @@ namespace ShardsOfTheRealm.World
         {
             if (level != null)
                 level.ExitReached += OnExitReached;
+            if (spawnDirector != null)
+                spawnDirector.ChestOpened += OnChestOpened;
         }
 
         private void OnDisable()
         {
             if (level != null)
                 level.ExitReached -= OnExitReached;
+            if (spawnDirector != null)
+                spawnDirector.ChestOpened -= OnChestOpened;
+        }
+
+        private void OnChestOpened(Chest chest)
+        {
+            if (chest.Loot == null)
+                return;
+
+            Inventory.Add(chest.Loot);
+            LootGained?.Invoke(chest.Loot);
         }
 
         private void Start()

@@ -101,6 +101,24 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
+        public IEnumerator LootToast_ShowsThenHides()
+        {
+            var run = CreateRun(3);
+            var label = world.Track(new GameObject("Label")).AddComponent<Text>();
+            var toast = world.Track(new GameObject("Toast")).AddComponent<LootToast>();
+            toast.Bind(run, label);
+            Assert.IsFalse(toast.IsShowing);
+
+            var scroll = world.Track(ShardsOfTheRealm.Generation.ScrollDefinition.Create("treasure", "Hazine Parşömeni"));
+            toast.Show(scroll);
+            Assert.IsTrue(toast.IsShowing);
+            Assert.AreEqual("+ Hazine Parşömeni", toast.Text);
+
+            yield return new WaitForSeconds(toast.VisibleSeconds + 0.1f);
+            Assert.IsFalse(toast.IsShowing);
+        }
+
+        [UnityTest]
         public IEnumerator Fader_GoesDarkThenClears()
         {
             var fader = world.Track(new GameObject("Fade", typeof(CanvasGroup))).AddComponent<ScreenFader>();
