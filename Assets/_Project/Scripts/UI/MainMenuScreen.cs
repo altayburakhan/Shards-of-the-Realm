@@ -1,0 +1,130 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ShardsOfTheRealm.UI
+{
+    /// <summary>
+    /// Ana menü: "Başla" / "Çıkış". Başla sınıf seçimini açar; açık bir sınıfa tıklayınca oyun sahnesi yüklenir.
+    /// Arayüzünü kendisi kurar; buton tıklamaları Awake'te bağlanır.
+    /// </summary>
+    public class MainMenuScreen : MonoBehaviour
+    {
+        public const string GameTitle = "Shards of the Realm";
+
+        [SerializeField] private string gameScenePath;
+        [SerializeField] private Font font;
+        [SerializeField] private GameObject mainPanel;
+        [SerializeField] private GameObject classPanel;
+        [SerializeField] private Button startButton;
+        [SerializeField] private Button quitButton;
+        [SerializeField] private Button backButton;
+        [SerializeField] private Button[] classCards = new Button[0];
+
+        public string GameScenePath => gameScenePath;
+        public bool IsMainShown => mainPanel != null && mainPanel.activeSelf;
+        public bool IsClassSelectShown => classPanel != null && classPanel.activeSelf;
+        public int ClassCardCount => classCards.Length;
+
+        public bool IsCardClickable(int index) => classCards[index].interactable;
+
+        public string CardLabel(int index) => classCards[index].GetComponentInChildren<Text>(true).text;
+
+        public void Bind(string scenePath, Font labelFont = null)
+        {
+            gameScenePath = scenePath;
+            if (labelFont != null)
+                font = labelFont;
+            EnsureBuilt();
+            ShowMain();
+        }
+
+        public void ShowMain()
+        {
+            mainPanel.SetActive(true);
+            classPanel.SetActive(false);
+        }
+
+        public void ShowClassSelect()
+        {
+            mainPanel.SetActive(false);
+            classPanel.SetActive(true);
+        }
+
+        /// <summary>Sınıfı seçer ve oyunu başlatır. Kilitli sınıfta hiçbir şey olmaz.</summary>
+        public bool ChooseClass(int index)
+        {
+            if (index < 0 || index >= ClassCatalog.All.Length || !ClassCatalog.Select(ClassCatalog.All[index].Id))
+                return false;
+
+            if (Application.isPlaying)
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(gameScenePath);
+            }
+            return true;
+        }
+
+        public static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void Awake()
+        {
+            EnsureBuilt();
+            startButton.onClick.RemoveAllListeners();
+            startButton.onClick.AddListener(ShowClassSelect);
+            quitButton.onClick.RemoveAllListeners();
+            quitButton.onClick.AddListener(Quit);
+            backButton.onClick.RemoveAllListeners();
+            backButton.onClick.AddListener(ShowMain);
+            for (var i = 0; i < classCards.Length; i++)
+            {
+                var index = i;
+                classCards[i].onClick.RemoveAllListeners();
+                classCards[i].onClick.AddListener(() => ChooseClass(index));
+            }
+            ShowMain();
+        }
+
+        private void EnsureBuilt()
+        {
+            if (mainPanel != null)
+                return;
+
+            if (font == null)
+                font = UiFactory.DefaultFont();
+
+            var background = new Color(0.05f, 0.04f, 0.06f, 1f);
+
+            mainPanel = UiFactory.CreatePanel(transform, background, 14f, new RectOffset(16, 16, 16, 16));
+            mainPanel.name = "MainPanel";
+            UiFactory.CreateText(mainPanel.transform, "Title", GameTitle, font, 36, 560f, 48f).color = new Color(1f, 0.85f, 0.4f);
+            UiFactory.CreateText(mainPanel.transform, "Subtitle", "Parşömenleri birleştir, zindanı aş.", font, 14, 560f, 22f);
+            startButton = UiFactory.CreateButton(mainPanel.transform, "Start", font, 18, 200f, 40f);
+            UiFactory.SetLabel(startButton, "Başla");
+            quitButton = UiFactory.CreateButton(mainPanel.transform, "Quit", font, 18, 200f, 40f);
+            UiFactory.SetLabel(quitButton, "Çıkış");
+
+            classPanel = UiFactory.CreatePanel(transform, background, 14f, new RectOffset(16, 16, 16, 16));
+            classPanel.name = "ClassPanel";
+            UiFactory.CreateText(classPanel.transform, "Title", "Sınıf seç", font, 24, 560f, 32f);
+            var row = UiFactory.CreateRow(classPanel.transform, "Classes", 600f, 150f, 14f);
+            classCards = new Button[ClassCatalog.All.Length];
+            for (var i = 0; i < classCards.Length; i++)
+            {
+                var option = ClassCatalog.All[i];
+                classCards[i] = UiFactory.CreateButton(row, "Class_" + option.Id, font, 15, 170f, 150f);
+                UiFactory.SetLabel(classCards[i], $"{option.Name}\n\n{option.Description}");
+                classCards[i].interactable = option.Unlocked;
+            }
+            backButton = UiFactory.CreateButton(classPanel.transform, "Back", font, 15, 140f, 34f);
+            UiFactory.SetLabel(backButton, "Geri");
+        }
+    }
+}

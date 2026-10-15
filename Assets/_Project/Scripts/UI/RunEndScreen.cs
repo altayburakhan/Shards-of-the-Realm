@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed ve "Tekrar Oyna" butonu (R / gamepad Start).
+    /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed, "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
     /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
     /// </summary>
     public class RunEndScreen : MonoBehaviour
@@ -25,6 +25,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Text title;
         [SerializeField] private Text body;
         [SerializeField] private Button restartButton;
+        [SerializeField] private Button menuButton;
+        [SerializeField] private string menuScenePath;
 
         private InputAction restartAction;
 
@@ -33,8 +35,12 @@ namespace ShardsOfTheRealm.UI
         public RunSummary LastSummary { get; private set; }
         public string TitleText => title != null ? title.text : string.Empty;
         public string BodyText => body != null ? body.text : string.Empty;
+        public string MenuScenePath => menuScenePath;
 
-        public void Bind(DungeonRun dungeonRun, Health health, PlayerCombat combat, Font labelFont = null)
+        /// <summary>Menü sahnesi build ayarlarında varsa "Ana Menü" butonu gösterilir.</summary>
+        public bool HasMenu => !string.IsNullOrEmpty(menuScenePath) && SceneUtility.GetBuildIndexByScenePath(menuScenePath) >= 0;
+
+        public void Bind(DungeonRun dungeonRun, Health health, PlayerCombat combat, Font labelFont = null, string menuScene = null)
         {
             if (isActiveAndEnabled)
                 Unsubscribe();
@@ -44,6 +50,7 @@ namespace ShardsOfTheRealm.UI
             playerCombat = combat;
             if (labelFont != null)
                 font = labelFont;
+            menuScenePath = menuScene;
 
             EnsureBuilt();
             Hide();
@@ -80,6 +87,7 @@ namespace ShardsOfTheRealm.UI
             title.text = LastSummary.Title;
             title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
             body.text = LastSummary.Body();
+            menuButton.gameObject.SetActive(HasMenu);
             panel.SetActive(true);
             Time.timeScale = 0f;
         }
@@ -97,12 +105,22 @@ namespace ShardsOfTheRealm.UI
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        public void GoToMenu()
+        {
+            if (!HasMenu)
+                return;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(menuScenePath);
+        }
+
         private void Awake()
         {
             restartAction = GameOverScreen.CreateRestartAction();
             EnsureBuilt();
             restartButton.onClick.RemoveAllListeners();
             restartButton.onClick.AddListener(Restart);
+            menuButton.onClick.RemoveAllListeners();
+            menuButton.onClick.AddListener(GoToMenu);
             Hide();
         }
 
@@ -178,8 +196,11 @@ namespace ShardsOfTheRealm.UI
             panel = UiFactory.CreatePanel(transform, new Color(0.03f, 0.02f, 0.04f, 0.94f), 14f, new RectOffset(16, 16, 16, 16));
             title = UiFactory.CreateText(panel.transform, "Title", RunSummary.DefeatTitle, font, 34, 560f, 44f);
             body = UiFactory.CreateText(panel.transform, "Summary", string.Empty, font, 14, 560f, 80f);
-            restartButton = UiFactory.CreateButton(panel.transform, "Restart", font, 16, 200f, 40f);
+            var buttons = UiFactory.CreateRow(panel.transform, "Buttons", 560f, 40f, 14f);
+            restartButton = UiFactory.CreateButton(buttons, "Restart", font, 16, 200f, 40f);
             UiFactory.SetLabel(restartButton, "Tekrar Oyna  (R)");
+            menuButton = UiFactory.CreateButton(buttons, "Menu", font, 16, 200f, 40f);
+            UiFactory.SetLabel(menuButton, "Ana Menü");
         }
     }
 }

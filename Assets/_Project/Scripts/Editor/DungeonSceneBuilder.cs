@@ -160,7 +160,8 @@ namespace ShardsOfTheRealm.EditorTools
             var endGo = new GameObject("RunEndScreen", typeof(RectTransform));
             endGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)endGo.transform);
-            endGo.AddComponent<RunEndScreen>().Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font);
+            endGo.AddComponent<RunEndScreen>().Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font,
+                MainMenuSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
         }
 
         /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar).</summary>
