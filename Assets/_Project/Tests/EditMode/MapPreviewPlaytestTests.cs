@@ -3,6 +3,7 @@ using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.World;
 using UnityEditor;
+using UnityEngine;
 
 namespace ShardsOfTheRealm.Tests
 {
@@ -32,6 +33,34 @@ namespace ShardsOfTheRealm.Tests
             var first = MapPreviewPlaytest.GetOrCreateRequest(TestPath);
             var second = MapPreviewPlaytest.GetOrCreateRequest(TestPath);
             Assert.AreSame(first, second);
+        }
+
+        [Test]
+        public void ClearRequest_IsSavedToDisk()
+        {
+            MapPreviewPlaytest.Prepare(9UL, null, TestPath);
+            MapPreviewPlaytest.ClearRequest(TestPath);
+
+            // Diskten yeniden yükle: bellekteki nesne değil, kaydedilen dosya kontrol edilmeli.
+            Resources.UnloadAsset(AssetDatabase.LoadAssetAtPath<PlaytestRequest>(TestPath));
+            AssetDatabase.ImportAsset(TestPath, ImportAssetOptions.ForceUpdate);
+            var reloaded = AssetDatabase.LoadAssetAtPath<PlaytestRequest>(TestPath);
+
+            Assert.IsFalse(reloaded.IsPending);
+            StringAssert.Contains("pending: 0", System.IO.File.ReadAllText(TestPath));
+        }
+
+        [Test]
+        public void ClearRequest_MissingFile_DoesNothing()
+        {
+            Assert.DoesNotThrow(() => MapPreviewPlaytest.ClearRequest(TestFolder + "/Missing.asset"));
+        }
+
+        [Test]
+        public void Prepare_IsSavedToDiskAsPending()
+        {
+            MapPreviewPlaytest.Prepare(9UL, null, TestPath);
+            StringAssert.Contains("pending: 1", System.IO.File.ReadAllText(TestPath));
         }
 
         [Test]

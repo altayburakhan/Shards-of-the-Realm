@@ -23,6 +23,9 @@ namespace ShardsOfTheRealm.World
             settings = generationSettings?.Clone() ?? new GenerationSettings();
         }
 
+        /// <summary>Bekleyen isteği iptal eder.</summary>
+        public void Cancel() => pending = false;
+
         /// <summary>Bekleyen istek varsa değerlerini verir ve isteği temizler.</summary>
         public bool TryConsume(out ulong seed, out GenerationSettings generationSettings)
         {

@@ -8,6 +8,8 @@ using ShardsOfTheRealm.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -104,6 +106,14 @@ namespace ShardsOfTheRealm.EditorTools
             rect.sizeDelta = new Vector2(240f, 28f);
             roomLabel.text = RunHud.FormatRoom(0, run.RoomCount);
             canvas.AddComponent<RunHud>().Bind(run, roomLabel);
+
+            var screenGo = new GameObject("ScrollCombineScreen", typeof(RectTransform));
+            screenGo.transform.SetParent(canvas.transform, false);
+            SandboxSceneBuilder.Stretch((RectTransform)screenGo.transform);
+            screenGo.AddComponent<ScrollCombineScreen>().Bind(run, font);
+
+            // Fare ile butonlara tıklanabilmesi için (yeni Input System uyumlu).
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             // Kararma en üstte çizilsin diye en son eklenir.
             var fade = new GameObject("ScreenFade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));

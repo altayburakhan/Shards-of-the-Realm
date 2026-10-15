@@ -96,6 +96,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void CombineScreen_IsPresentHiddenAndClickable()
+        {
+            var screen = Object.FindAnyObjectByType<ScrollCombineScreen>(FindObjectsInactive.Include);
+            Assert.IsNotNull(screen);
+            Assert.IsFalse(screen.IsShown);
+            Assert.IsNotNull(Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>(), "Fare tıklamaları için EventSystem gerekli");
+        }
+
+        [Test]
         public void Run_StartsWithOneScrollOfEachType()
         {
             var run = level.GetComponent<DungeonRun>();

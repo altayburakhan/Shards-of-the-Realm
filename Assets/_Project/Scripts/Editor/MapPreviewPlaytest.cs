@@ -12,9 +12,36 @@ namespace ShardsOfTheRealm.EditorTools
     /// Map Preview'daki "Sahnede Oyna": seed ve ayarları PlaytestRequest'e yazar, Dungeon sahnesini açar ve Play'e basar.
     /// İstek dosyası kişiseldir (.gitignore'da); sahnenin kendisi değişmez.
     /// </summary>
+    [InitializeOnLoad]
     public static class MapPreviewPlaytest
     {
         public const string RequestPath = "Assets/_Project/Data/Debug/PlaytestRequest.asset";
+
+        static MapPreviewPlaytest()
+        {
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        // Play sırasında yapılan "kullanıldı" işareti sadece bellekte kalır; diske yazılmazsa istek
+        // bir sonraki yüklemede yeniden "bekliyor" olur ve her Play eski haritayla açılır.
+        // Bu yüzden Play'den her çıkışta istek temizlenip kaydedilir.
+        private static void OnPlayModeChanged(PlayModeStateChange change)
+        {
+            if (change == PlayModeStateChange.EnteredEditMode)
+                ClearRequest();
+        }
+
+        /// <summary>Bekleyen isteği iptal eder ve diske kaydeder. İstek dosyası yoksa bir şey yapmaz.</summary>
+        public static void ClearRequest(string path = RequestPath)
+        {
+            var request = AssetDatabase.LoadAssetAtPath<PlaytestRequest>(path);
+            if (request == null)
+                return;
+
+            request.Cancel();
+            EditorUtility.SetDirty(request);
+            AssetDatabase.SaveAssetIfDirty(request);
+        }
 
         public static PlaytestRequest GetOrCreateRequest(string path = RequestPath)
         {
