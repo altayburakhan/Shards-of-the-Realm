@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
 
@@ -36,6 +38,10 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private List<ScrollSynergy> synergies = new List<ScrollSynergy>();
         [Tooltip("Her bölümde düşman, sandık ve tuzakları yerleştirir (boşsa yerleşim yapılmaz).")]
         [SerializeField] private SpawnDirector spawnDirector;
+        [Tooltip("Sandıklardan çıkabilecek yükseltmeler.")]
+        [SerializeField] private List<UpgradeDefinition> upgradePool = new List<UpgradeDefinition>();
+        [Tooltip("Yükseltmelerin uygulanacağı oyuncu.")]
+        [SerializeField] private PlayerUpgrades playerUpgrades;
 
         private GenerationSettings baseSettings;
 
@@ -49,6 +55,11 @@ namespace ShardsOfTheRealm.World
         public event Action ScrollChoiceRequested;
         /// <summary>Sandıktan parşömen alındı ve envantere eklendi.</summary>
         public event Action<ScrollDefinition> LootGained;
+        /// <summary>Sandıktan 3 yükseltme teklifi çıktı; oyun duraklatıldı, arayüz seçim ekranını açmalı.</summary>
+        public event Action<IReadOnlyList<UpgradeDefinition>> UpgradeOfferRequested;
+        public event Action<UpgradeDefinition> UpgradeChosen;
+
+        public static readonly ulong UpgradeStream = SeedHash.FromString("upgrades");
 
         public RunProgress Progress { get; private set; }
         public ScrollInventory Inventory { get; } = new ScrollInventory();
@@ -65,6 +76,54 @@ namespace ShardsOfTheRealm.World
         public int RoomCount => roomCount;
         public ulong RunSeed => unchecked((ulong)runSeed);
         public IReadOnlyList<ScrollDefinition> StartingScrolls => startingScrolls;
+        public IReadOnlyList<UpgradeDefinition> UpgradePool => upgradePool;
+        /// <summary>Seçim bekleyen yükseltme teklifi (yoksa boş).</summary>
+        public IReadOnlyList<UpgradeDefinition> PendingUpgradeOffer { get; private set; } = new UpgradeDefinition[0];
+        public bool IsAwaitingUpgradeChoice => PendingUpgradeOffer.Count > 0;
+        public int ChestsOpened { get; private set; }
+
+        public PlayerUpgrades PlayerUpgrades
+        {
+            get => playerUpgrades;
+            set => playerUpgrades = value;
+        }
+
+        public void SetUpgradePool(IEnumerable<UpgradeDefinition> upgrades)
+        {
+            upgradePool = new List<UpgradeDefinition>(upgrades);
+        }
+
+        /// <summary>Teklifteki yükseltmelerden birini uygular ve oyunu sürdürür.</summary>
+        public bool ChooseUpgrade(int index)
+        {
+            if (!IsAwaitingUpgradeChoice || index < 0 || index >= PendingUpgradeOffer.Count)
+                return false;
+
+            var chosen = PendingUpgradeOffer[index];
+            EndUpgradeOffer();
+            if (playerUpgrades != null)
+                playerUpgrades.Apply(chosen);
+            UpgradeChosen?.Invoke(chosen);
+            return true;
+        }
+
+        private float timeScaleBeforeOffer = 1f;
+
+        private void BeginUpgradeOffer(List<UpgradeDefinition> offer)
+        {
+            PendingUpgradeOffer = offer;
+            timeScaleBeforeOffer = Time.timeScale;
+            Time.timeScale = 0f;
+            UpgradeOfferRequested?.Invoke(offer);
+        }
+
+        private void EndUpgradeOffer()
+        {
+            if (!IsAwaitingUpgradeChoice)
+                return;
+            PendingUpgradeOffer = new UpgradeDefinition[0];
+            Time.timeScale = timeScaleBeforeOffer;
+        }
 
         public bool StartOnPlay
         {
@@ -126,6 +185,8 @@ namespace ShardsOfTheRealm.World
             SetPaused(false);
             IsTransitioning = false;
             IsAwaitingScrollChoice = false;
+            EndUpgradeOffer();
+            ChestsOpened = 0;
 
             runSeed = unchecked((long)seed);
             Progress = new RunProgress(seed, roomCount);
@@ -184,15 +245,35 @@ namespace ShardsOfTheRealm.World
                 level.ExitReached -= OnExitReached;
             if (spawnDirector != null)
                 spawnDirector.ChestOpened -= OnChestOpened;
+            // Oyun duraklatılmış halde kalmasın.
+            EndUpgradeOffer();
         }
 
         private void OnChestOpened(Chest chest)
         {
-            if (chest.Loot == null)
+            ChestsOpened++;
+            if (chest.Loot != null)
+            {
+                Inventory.Add(chest.Loot);
+                LootGained?.Invoke(chest.Loot);
+            }
+
+            OfferUpgrades();
+        }
+
+        /// <summary>
+        /// Run seed'i ve kaçıncı sandık olduğuna göre 3 yükseltme seçer. Seçim ekranı yoksa (dinleyen yoksa)
+        /// beklemek oyunu kilitler; o durumda teklif atlanır.
+        /// </summary>
+        private void OfferUpgrades()
+        {
+            if (playerUpgrades == null || UpgradeOfferRequested == null || IsAwaitingUpgradeChoice)
                 return;
 
-            Inventory.Add(chest.Loot);
-            LootGained?.Invoke(chest.Loot);
+            var seed = SeedHash.Combine(RunSeed, UpgradeStream, (ulong)ChestsOpened);
+            var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, UpgradeRoller.DefaultOfferSize, seed);
+            if (offer.Count > 0)
+                BeginUpgradeOffer(offer);
         }
 
         private void Start()

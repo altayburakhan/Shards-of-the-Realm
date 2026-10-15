@@ -245,6 +245,55 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void OpeningChest_PausesWithUpgradeOffer_ChoosingAppliesAndResumes()
+        {
+            director.SetLootTable(LootPool());
+            var upgrades = player.AddComponent<ShardsOfTheRealm.Gameplay.Upgrades.PlayerUpgrades>();
+            var vitality = world.Track(ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition.Create("vitality", "Dayanıklılık",
+                ShardsOfTheRealm.Gameplay.Upgrades.StatModifier.Add(ShardsOfTheRealm.Gameplay.Upgrades.PlayerStat.MaxHealth, 20f)));
+
+            var run = level.gameObject.AddComponent<DungeonRun>();
+            run.Configure(level, 3, 0.2f, false);
+            run.StartOnPlay = false;
+            run.SpawnDirector = director;
+            run.PlayerUpgrades = upgrades;
+            run.SetUpgradePool(new[] { vitality });
+            System.Collections.Generic.IReadOnlyList<ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition> offered = null;
+            run.UpgradeOfferRequested += offer => offered = offer;
+
+            level.ApplySettings(new GenerationSettings { chestChance = 1f });
+            run.StartRun(7UL);
+            SpawnedChests()[0].Open();
+
+            Assert.IsTrue(run.IsAwaitingUpgradeChoice);
+            Assert.AreEqual(0f, Time.timeScale, "Seçim sırasında oyun durmalı");
+            Assert.AreEqual(1, offered.Count);
+
+            Assert.IsTrue(run.ChooseUpgrade(0));
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1, upgrades.Owned.Count);
+        }
+
+        [Test]
+        public void WithoutChoiceScreen_NoOfferAndNoPause()
+        {
+            var upgrades = player.AddComponent<ShardsOfTheRealm.Gameplay.Upgrades.PlayerUpgrades>();
+            var run = level.gameObject.AddComponent<DungeonRun>();
+            run.Configure(level, 3, 0.2f, false);
+            run.StartOnPlay = false;
+            run.SpawnDirector = director;
+            run.PlayerUpgrades = upgrades;
+            run.SetUpgradePool(new[] { world.Track(ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition.Create("x", "X")) });
+
+            level.ApplySettings(new GenerationSettings { chestChance = 1f });
+            run.StartRun(7UL);
+            SpawnedChests()[0].Open();
+
+            Assert.IsFalse(run.IsAwaitingUpgradeChoice);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [Test]
         public void NormalEnemies_AreNotElite()
         {
             Spawn(3UL, new GenerationSettings { enemyDensity = 15f });

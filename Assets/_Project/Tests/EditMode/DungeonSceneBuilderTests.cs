@@ -164,6 +164,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Run_HasUpgradePoolAndPlayerUpgrades()
+        {
+            var run = level.GetComponent<DungeonRun>();
+            Assert.AreEqual(DungeonSceneBuilder.LoadUpgrades().Count, run.UpgradePool.Count);
+            Assert.GreaterOrEqual(run.UpgradePool.Count, 8);
+            Assert.AreSame(level.Player.GetComponent<ShardsOfTheRealm.Gameplay.Upgrades.PlayerUpgrades>(), run.PlayerUpgrades);
+        }
+
+        [Test]
         public void LootToast_IsPresentAndHidden()
         {
             var toast = Object.FindAnyObjectByType<LootToast>();

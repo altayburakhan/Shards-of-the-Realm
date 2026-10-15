@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.UI;
 using ShardsOfTheRealm.World;
@@ -98,6 +99,8 @@ namespace ShardsOfTheRealm.EditorTools
             run.PlaytestRequest = MapPreviewPlaytest.GetOrCreateRequest();
             run.SetStartingScrolls(LoadStartingScrolls());
             run.SetSynergies(LoadSynergies());
+            run.SetUpgradePool(LoadUpgrades());
+            run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
 
             var spawnedRoot = new GameObject("Spawned");
             spawnedRoot.transform.SetParent(levelGo.transform, false);
@@ -160,6 +163,18 @@ namespace ShardsOfTheRealm.EditorTools
                     scrolls.Add(scroll);
             }
             return scrolls;
+        }
+
+        public const string UpgradeFolder = "Assets/_Project/Data/Upgrades";
+
+        /// <summary>Data/Upgrades altındaki tüm yükseltmeler, id sırasıyla.</summary>
+        public static List<UpgradeDefinition> LoadUpgrades()
+        {
+            var upgrades = new List<UpgradeDefinition>();
+            foreach (var guid in AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { UpgradeFolder }))
+                upgrades.Add(AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
+            upgrades.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            return upgrades;
         }
 
         /// <summary>Data/Synergies altındaki tüm sinerjiler, id sırasıyla.</summary>
