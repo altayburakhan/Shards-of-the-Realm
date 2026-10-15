@@ -31,6 +31,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static string ScenePath(string root) => root + "/Scenes/Dungeon.unity";
         public static string ExitPrefabPath(string root) => root + "/Prefabs/ExitPortal.prefab";
+        public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
+        public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
+        public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
+        public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0062.png";
 
         [MenuItem("Tools/Shards/Create Dungeon Scene")]
         private static void CreateFromMenu()
@@ -64,6 +68,9 @@ namespace ShardsOfTheRealm.EditorTools
             SandboxSceneBuilder.EnsureFolder(root + "/Scenes");
             var playerPrefab = SandboxSceneBuilder.CreatePlayerPrefab(SandboxSceneBuilder.PrefabPath(root));
             var exitPrefab = CreateExitPrefab(ExitPrefabPath(root));
+            var enemyPrefabs = SandboxSceneBuilder.CreateEnemyPrefabs(root);
+            var chestPrefab = CreatePropPrefab(ChestPrefabPath(root), "Chest", ChestSpritePath, 3, true);
+            var trapPrefab = CreatePropPrefab(TrapPrefabPath(root), "Trap", TrapSpritePath, 1, true);
 
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
@@ -88,6 +95,12 @@ namespace ShardsOfTheRealm.EditorTools
             run.PlaytestRequest = MapPreviewPlaytest.GetOrCreateRequest();
             run.SetStartingScrolls(LoadStartingScrolls());
             run.SetSynergies(LoadSynergies());
+
+            var spawnedRoot = new GameObject("Spawned");
+            spawnedRoot.transform.SetParent(levelGo.transform, false);
+            var director = spawnedRoot.AddComponent<SpawnDirector>();
+            director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
+            run.SpawnDirector = director;
 
             BuildRunUi(canvas, run);
 
@@ -147,6 +160,23 @@ namespace ShardsOfTheRealm.EditorTools
                 synergies.Add(AssetDatabase.LoadAssetAtPath<ScrollSynergy>(AssetDatabase.GUIDToAssetPath(guid)));
             synergies.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
             return synergies;
+        }
+
+        /// <summary>Sprite'lı, tetikleyici çarpışmalı basit nesne (sandık, tuzak). Davranışları sonraki adımlarda eklenir.</summary>
+        private static GameObject CreatePropPrefab(string path, string name, string spritePath, int sortingOrder, bool trigger)
+        {
+            var prop = new GameObject(name);
+            var collider = prop.AddComponent<BoxCollider2D>();
+            collider.isTrigger = trigger;
+            collider.size = new Vector2(0.8f, 0.8f);
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(prop.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(spritePath);
+            renderer.sortingOrder = sortingOrder;
+
+            return SandboxSceneBuilder.SavePrefab(prop, path);
         }
 
         private static GameObject CreateExitPrefab(string path)

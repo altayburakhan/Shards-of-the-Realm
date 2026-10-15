@@ -40,6 +40,24 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(Color.white, sprite.color);
         }
 
+        [UnityTest]
+        public IEnumerator HitFlash_ReturnsToCustomBaseColor()
+        {
+            var health = world.CreateTarget(Vector2.zero, Faction.Enemy);
+            var sprite = AddSprite(health);
+            var flash = health.gameObject.AddComponent<HitFlash>();
+            var tint = new Color(1f, 0.5f, 0.5f);
+
+            flash.SetBaseColor(tint);
+            Assert.AreEqual(tint, sprite.color);
+
+            health.TakeDamage(new DamageInfo(5, Vector2.right));
+            yield return TestWorld.WaitPhysics(0.2f);
+            yield return null;
+
+            Assert.AreEqual(tint, sprite.color);
+        }
+
         [Test]
         public void HitFlash_IgnoresZeroDamage()
         {

@@ -1,0 +1,202 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.World;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class SpawnDirectorTests
+    {
+        private TestWorld world;
+        private DungeonLevel level;
+        private GameObject player;
+        private SpawnDirector director;
+        private EnemyDefinition definition;
+
+        [SetUp]
+        public void SetUp()
+        {
+            world = new TestWorld();
+            level = world.CreateLevel(out player, out _);
+
+            definition = world.CreateDefinition();
+            var enemyTemplate = CreateEnemyTemplate("SkeletonTemplate");
+            var goblinTemplate = CreateEnemyTemplate("GoblinTemplate");
+            var chestTemplate = CreatePropTemplate("ChestTemplate");
+            var trapTemplate = CreatePropTemplate("TrapTemplate");
+
+            director = world.Track(new GameObject("Director")).AddComponent<SpawnDirector>();
+            director.Configure(level.Painter, new[] { enemyTemplate, goblinTemplate }, chestTemplate, trapTemplate);
+        }
+
+        [TearDown]
+        public void TearDown() => world.Cleanup();
+
+        /// <summary>Prefab yerine sahnede pasif bir şablon (Instantiate aynı şekilde kopyalar).</summary>
+        private GameObject CreateEnemyTemplate(string name)
+        {
+            var enemy = world.CreateEnemy(new Vector2(-50f, -50f), definition, null);
+            enemy.name = name;
+            var sprite = new GameObject("Sprite");
+            sprite.transform.SetParent(enemy.transform, false);
+            sprite.AddComponent<SpriteRenderer>();
+            enemy.gameObject.AddComponent<HitFlash>();
+            enemy.gameObject.SetActive(false);
+            return enemy.gameObject;
+        }
+
+        private GameObject CreatePropTemplate(string name)
+        {
+            var prop = world.Track(new GameObject(name));
+            prop.AddComponent<SpriteRenderer>();
+            prop.SetActive(false);
+            return prop;
+        }
+
+        private SpawnPlan Spawn(ulong seed, GenerationSettings settings = null, IReadOnlyList<ScrollSynergy> synergies = null)
+        {
+            settings ??= new GenerationSettings();
+            level.ApplySettings(settings);
+            level.Build(seed);
+            return director.Spawn(level.CurrentMap, seed, level.Settings, synergies);
+        }
+
+        private int CountSpawned(string templatePrefix)
+        {
+            var count = 0;
+            foreach (var go in director.Spawned)
+            {
+                if (go != null && go.name.StartsWith(templatePrefix))
+                    count++;
+            }
+            return count;
+        }
+
+        [Test]
+        public void Spawn_CreatesOneObjectPerPlanPoint()
+        {
+            var plan = Spawn(7UL, new GenerationSettings { chestChance = 1f, trapChance = 0.2f });
+
+            Assert.AreEqual(plan.Points.Count, director.Spawned.Count);
+            Assert.AreEqual(plan.Count(SpawnKind.Chest), CountSpawned("ChestTemplate"));
+            Assert.AreEqual(plan.Count(SpawnKind.Trap), CountSpawned("TrapTemplate"));
+            Assert.AreEqual(plan.Count(SpawnKind.Enemy), CountSpawned("SkeletonTemplate") + CountSpawned("GoblinTemplate"));
+        }
+
+        [Test]
+        public void SpawnedObjects_AreActiveAtCellCentersUnderDirector()
+        {
+            var plan = Spawn(7UL);
+
+            for (var i = 0; i < plan.Points.Count; i++)
+            {
+                var go = director.Spawned[i];
+                var cell = plan.Points[i].Cell;
+                Assert.IsTrue(go.activeSelf);
+                Assert.AreEqual(new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f), go.transform.position);
+                Assert.AreSame(director.transform, go.transform.parent);
+            }
+        }
+
+        [Test]
+        public void Variant_PicksEnemyPrefab()
+        {
+            var plan = Spawn(7UL, new GenerationSettings { enemyDensity = 10f });
+            for (var i = 0; i < plan.Points.Count; i++)
+            {
+                if (plan.Points[i].Kind != SpawnKind.Enemy)
+                    continue;
+                var expected = plan.Points[i].Variant == 0 ? "SkeletonTemplate" : "GoblinTemplate";
+                StringAssert.StartsWith(expected, director.Spawned[i].name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Respawn_RemovesPreviousRoomObjects()
+        {
+            Spawn(7UL);
+            var old = new List<GameObject>(director.Spawned);
+
+            var plan = Spawn(8UL);
+            yield return null;
+
+            foreach (var go in old)
+                Assert.IsTrue(go == null, "Önceki bölümün nesnesi silinmeli");
+            Assert.AreEqual(plan.Points.Count, director.transform.childCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Clear_RemovesEverything()
+        {
+            Spawn(7UL);
+            director.Clear();
+            yield return null;
+
+            Assert.AreEqual(0, director.Spawned.Count);
+            Assert.AreEqual(0, director.transform.childCount);
+        }
+
+        [UnityTest]
+        public IEnumerator EliteEnemies_AreStrongerAndKeepTintAfterHit()
+        {
+            var eliteSynergy = world.Track(ScrollSynergy.Create("elite", "Elit", new[] { "a", "b" }, SynergyFeature.EliteEnemies));
+            Spawn(3UL, new GenerationSettings { enemyDensity = 15f }, new[] { eliteSynergy });
+
+            GameObject elite = null;
+            foreach (var go in director.Spawned)
+            {
+                if (go.name.Contains("(Elit)"))
+                {
+                    elite = go;
+                    break;
+                }
+            }
+            Assert.IsNotNull(elite, "Yüksek yoğunlukta en az bir elit düşman çıkmalı");
+
+            var health = elite.GetComponent<Health>();
+            Assert.AreEqual(Mathf.RoundToInt(definition.maxHealth * director.EliteHealthMultiplier), health.Max);
+            Assert.AreEqual(30, definition.maxHealth, "Ortak tanım değişmemeli");
+
+            var sprite = elite.GetComponentInChildren<SpriteRenderer>();
+            Assert.AreEqual(director.EliteTint, sprite.color);
+
+            health.TakeDamage(new DamageInfo(1, Vector2.right));
+            yield return TestWorld.WaitPhysics(0.2f);
+            yield return null;
+            Assert.AreEqual(director.EliteTint, sprite.color, "Vurulduktan sonra elit rengi geri gelmeli");
+        }
+
+        [Test]
+        public void NormalEnemies_AreNotElite()
+        {
+            Spawn(3UL, new GenerationSettings { enemyDensity = 15f });
+            foreach (var go in director.Spawned)
+                StringAssert.DoesNotContain("(Elit)", go.name);
+        }
+
+        [UnityTest]
+        public IEnumerator Run_SpawnsOnStartAndOnEveryNewRoom()
+        {
+            var run = level.gameObject.AddComponent<DungeonRun>();
+            run.Configure(level, 3, 0.2f, false);
+            run.StartOnPlay = false;
+            run.SpawnDirector = director;
+
+            run.StartRun(77UL);
+            var firstPlan = director.LastPlan;
+            Assert.IsNotNull(firstPlan);
+            Assert.Greater(director.Spawned.Count, 0);
+
+            yield return TestWorld.WalkIntoExit(level, player);
+            yield return TestWorld.WaitPhysics(0.3f);
+
+            Assert.AreEqual(1, run.Progress.RoomIndex);
+            Assert.AreNotSame(firstPlan, director.LastPlan, "Yeni bölümde yeniden yerleşim yapılmalı");
+        }
+    }
+}

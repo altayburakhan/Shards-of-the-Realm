@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Generation;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.World
+{
+    /// <summary>
+    /// SpawnPlanner'ın planını sahnede gerçek nesnelere çevirir: düşmanlar, sandıklar, tuzaklar.
+    /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar güçlendirilir.
+    /// </summary>
+    public class SpawnDirector : MonoBehaviour
+    {
+        [Tooltip("Düşman türleri; plandaki Variant bu listenin sırasıdır (0 = İskelet, 1 = Goblin).")]
+        [SerializeField] private GameObject[] enemyPrefabs = new GameObject[0];
+        [SerializeField] private GameObject chestPrefab;
+        [SerializeField] private GameObject trapPrefab;
+        [SerializeField] private MapTilePainter painter;
+
+        [Header("Elit düşman")]
+        [SerializeField] private float eliteHealthMultiplier = 2f;
+        [SerializeField] private float eliteDamageMultiplier = 1.5f;
+        [SerializeField] private float eliteScale = 1.2f;
+        [SerializeField] private Color eliteTint = new Color(1f, 0.55f, 0.55f);
+
+        private readonly List<GameObject> spawned = new List<GameObject>();
+        private readonly List<Object> runtimeAssets = new List<Object>();
+
+        public SpawnPlan LastPlan { get; private set; }
+        public IReadOnlyList<GameObject> Spawned => spawned;
+        public float EliteHealthMultiplier => eliteHealthMultiplier;
+        public Color EliteTint => eliteTint;
+        public int EnemyPrefabCount => enemyPrefabs.Length;
+        public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
+
+        public void Configure(MapTilePainter mapPainter, GameObject[] enemies, GameObject chest, GameObject trap)
+        {
+            painter = mapPainter;
+            enemyPrefabs = enemies ?? new GameObject[0];
+            chestPrefab = chest;
+            trapPrefab = trap;
+        }
+
+        /// <summary>Eski nesneleri temizler, planı çıkarır ve nesneleri yerleştirir.</summary>
+        public SpawnPlan Spawn(MapData map, ulong mapSeed, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies)
+        {
+            Clear();
+            LastPlan = SpawnPlanner.Plan(map, mapSeed, settings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length));
+
+            foreach (var point in LastPlan.Points)
+            {
+                var instance = Create(PrefabFor(point), point.Cell);
+                if (instance != null && point.Kind == SpawnKind.Enemy && point.Elite)
+                    MakeElite(instance);
+            }
+
+            return LastPlan;
+        }
+
+        public void Clear()
+        {
+            foreach (var go in spawned)
+            {
+                if (go != null)
+                    DestroySpawned(go);
+            }
+            spawned.Clear();
+
+            foreach (var asset in runtimeAssets)
+            {
+                if (asset != null)
+                    DestroySpawned(asset);
+            }
+            runtimeAssets.Clear();
+        }
+
+        private GameObject PrefabFor(SpawnPoint point)
+        {
+            switch (point.Kind)
+            {
+                case SpawnKind.Enemy:
+                    return enemyPrefabs.Length > 0 ? enemyPrefabs[point.Variant % enemyPrefabs.Length] : null;
+                case SpawnKind.Chest:
+                    return chestPrefab;
+                case SpawnKind.Trap:
+                    return trapPrefab;
+                default:
+                    return null;
+            }
+        }
+
+        private GameObject Create(GameObject prefab, Vector2Int cell)
+        {
+            if (prefab == null)
+                return null;
+
+            var instance = Instantiate(prefab, painter.CellCenter(cell), Quaternion.identity, transform);
+            instance.SetActive(true);
+            spawned.Add(instance);
+            return instance;
+        }
+
+        private void MakeElite(GameObject enemy)
+        {
+            enemy.name += " (Elit)";
+            enemy.transform.localScale *= eliteScale;
+
+            if (enemy.TryGetComponent(out EnemyController controller) && controller.Definition != null)
+            {
+                // Ortak tanımı bozmamak için bu düşmana özel bir kopya.
+                var elite = Instantiate(controller.Definition);
+                elite.maxHealth = Mathf.RoundToInt(elite.maxHealth * eliteHealthMultiplier);
+                elite.attackDamage = Mathf.RoundToInt(elite.attackDamage * eliteDamageMultiplier);
+                runtimeAssets.Add(elite);
+                controller.SetDefinition(elite);
+            }
+
+            if (enemy.TryGetComponent(out HitFlash flash))
+                flash.SetBaseColor(eliteTint);
+            else
+            {
+                var sprite = enemy.GetComponentInChildren<SpriteRenderer>();
+                if (sprite != null)
+                    sprite.color = eliteTint;
+            }
+        }
+
+        private static void DestroySpawned(Object obj)
+        {
+            if (Application.isPlaying)
+                Destroy(obj);
+            else
+                DestroyImmediate(obj);
+        }
+
+        private void OnDestroy() => Clear();
+    }
+}

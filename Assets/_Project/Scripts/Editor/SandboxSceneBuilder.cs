@@ -97,6 +97,36 @@ namespace ShardsOfTheRealm.EditorTools
             var wallTile = GetOrCreateTile(TilesFolder(root) + "/Wall.asset", LoadSprite(WallSpritePath), Tile.ColliderType.Grid);
             var playerPrefab = CreatePlayerPrefab(PrefabPath(root));
 
+            var created = CreateEnemyPrefabs(root);
+            var enemyPrefabs = new[] { (SkeletonId, created[0]), (GoblinId, created[1]) };
+
+            BuildRoom(floorTile, wallTile);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
+            player.transform.position = CellCenter(new Vector3Int(RoomWidth / 2, RoomHeight / 2, 0));
+
+            foreach (var (id, cell) in EnemySpawns)
+            {
+                var prefab = enemyPrefabs.First(e => e.Item1 == id).Item2;
+                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                enemy.transform.position = CellCenter(cell);
+            }
+
+            BuildCamera(player.transform);
+            BuildGlobalLight();
+            BuildUi(player.GetComponent<Health>());
+
+            return scene;
+        }
+
+        /// <summary>
+        /// İskelet ve Goblin tanımlarını (yoksa) ve prefab'larını oluşturur. Sıra = SpawnPlan'daki Variant.
+        /// </summary>
+        internal static GameObject[] CreateEnemyPrefabs(string root)
+        {
+            EnsureFolder(root + "/Prefabs/Enemies");
+            EnsureFolder(root + "/Data/Enemies");
+
             var skeleton = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, SkeletonId), SkeletonId, d =>
             {
                 d.displayName = "İskelet";
@@ -121,29 +151,11 @@ namespace ShardsOfTheRealm.EditorTools
                 d.attackKnockback = 3f;
             });
 
-            var enemyPrefabs = new[]
+            return new[]
             {
-                (SkeletonId, CreateEnemyPrefab(EnemyPrefabPath(root, SkeletonId), skeleton)),
-                (GoblinId, CreateEnemyPrefab(EnemyPrefabPath(root, GoblinId), goblin)),
+                CreateEnemyPrefab(EnemyPrefabPath(root, SkeletonId), skeleton),
+                CreateEnemyPrefab(EnemyPrefabPath(root, GoblinId), goblin),
             };
-
-            BuildRoom(floorTile, wallTile);
-
-            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
-            player.transform.position = CellCenter(new Vector3Int(RoomWidth / 2, RoomHeight / 2, 0));
-
-            foreach (var (id, cell) in EnemySpawns)
-            {
-                var prefab = enemyPrefabs.First(e => e.Item1 == id).Item2;
-                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                enemy.transform.position = CellCenter(cell);
-            }
-
-            BuildCamera(player.transform);
-            BuildGlobalLight();
-            BuildUi(player.GetComponent<Health>());
-
-            return scene;
         }
 
         public static Vector3 CellCenter(Vector3Int cell) => new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);

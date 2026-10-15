@@ -113,6 +113,20 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SpawnDirector_IsWiredWithAllPrefabs()
+        {
+            var run = level.GetComponent<DungeonRun>();
+            var director = run.SpawnDirector;
+
+            Assert.IsNotNull(director);
+            Assert.AreEqual(2, director.EnemyPrefabCount, "İskelet ve Goblin");
+            Assert.IsTrue(director.HasChestAndTrapPrefabs);
+            Assert.AreEqual(0, director.transform.childCount, "Editörde yerleşim yapılmamalı; oyunda yapılır");
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ChestPrefabPath(TestRoot)));
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(TestRoot)));
+        }
+
+        [Test]
         public void Run_StartsWithOneScrollOfEachType()
         {
             var run = level.GetComponent<DungeonRun>();

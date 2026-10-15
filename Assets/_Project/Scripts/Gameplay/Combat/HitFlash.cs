@@ -18,6 +18,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
         public bool IsFlashing => Time.time < flashUntil;
 
+        /// <summary>Yanıp sönmeden sonra dönülecek renk (ör. elit düşmanın kırmızımsı rengi).</summary>
+        public void SetBaseColor(Color color)
+        {
+            baseColor = color;
+            if (target != null && !IsFlashing)
+                target.color = color;
+        }
+
         private void Awake()
         {
             health = GetComponent<Health>();

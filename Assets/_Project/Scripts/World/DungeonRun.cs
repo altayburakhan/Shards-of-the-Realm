@@ -34,6 +34,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private List<ScrollDefinition> startingScrolls = new List<ScrollDefinition>();
         [Tooltip("Bilinen sinerjiler (belirli parşömenler birlikte seçilince ek etki).")]
         [SerializeField] private List<ScrollSynergy> synergies = new List<ScrollSynergy>();
+        [Tooltip("Her bölümde düşman, sandık ve tuzakları yerleştirir (boşsa yerleşim yapılmaz).")]
+        [SerializeField] private SpawnDirector spawnDirector;
 
         private GenerationSettings baseSettings;
 
@@ -66,6 +68,12 @@ namespace ShardsOfTheRealm.World
         {
             get => startOnPlay;
             set => startOnPlay = value;
+        }
+
+        public SpawnDirector SpawnDirector
+        {
+            get => spawnDirector;
+            set => spawnDirector = value;
         }
 
         public PlaytestRequest PlaytestRequest
@@ -124,6 +132,7 @@ namespace ShardsOfTheRealm.World
             }
 
             level.Build(firstMapSeed ?? Progress.CurrentMapSeed);
+            SpawnContents();
             RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
         }
 
@@ -219,6 +228,7 @@ namespace ShardsOfTheRealm.World
                 CurrentSynergies = ScrollCombiner.ActiveSynergies(scrolls, synergies);
                 level.ApplySettings(ScrollCombiner.Combine(baseSettings, scrolls, synergies));
                 level.Build(Progress.CurrentMapSeed);
+                SpawnContents();
                 RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
             else
@@ -232,6 +242,12 @@ namespace ShardsOfTheRealm.World
             TransitionFinished?.Invoke();
             SetPaused(false);
             IsTransitioning = false;
+        }
+
+        private void SpawnContents()
+        {
+            if (spawnDirector != null)
+                spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
         }
 
         private void SetPaused(bool paused)
