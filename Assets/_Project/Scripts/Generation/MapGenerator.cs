@@ -1,11 +1,22 @@
+using System;
 using ShardsOfTheRealm.Core;
 
 namespace ShardsOfTheRealm.Generation
 {
+    /// <summary>Üretimin nasıl geçtiğine dair bilgi (hata ayıklama ve testler için).</summary>
+    public struct GenerationReport
+    {
+        /// <summary>Kaçıncı denemede geçerli harita bulundu (1 = ilk denemede).</summary>
+        public int Attempts;
+        /// <summary>Hiçbir deneme geçerli olmadıysa garantili düz koridor haritası kullanıldı.</summary>
+        public bool UsedFallback;
+    }
+
     /// <summary>
     /// Harita üretiminin giriş noktası: seed + ayarlar → harita.
     /// Her alt sistem kendi rastgele akışını kullanır; birinde yapılan değişiklik diğerini bozmaz
     /// (ör. oda sayısını değiştirmek ana yolun şeklini değiştirmez).
+    /// Her harita MapValidator'dan geçer; geçemezse deterministik alt-seed'lerle yeniden denenir.
     /// </summary>
     public static class MapGenerator
     {
@@ -15,26 +26,52 @@ namespace ShardsOfTheRealm.Generation
         /// </summary>
         public const ulong GeneratorVersion = 2;
 
+        public const int MaxAttempts = 8;
+
         public static readonly ulong TopologyStream = SeedHash.FromString("topology");
         public static readonly ulong RoomsStream = SeedHash.FromString("rooms");
         public static readonly ulong BranchesStream = SeedHash.FromString("branches");
+        public static readonly ulong RetryStream = SeedHash.FromString("retry");
 
         /// <summary>Run seed'i, oda sırası ve parşömen tarifinden haritanın seed'ini üretir.</summary>
         public static ulong ComputeMapSeed(ulong runSeed, int roomIndex, ulong recipeId) =>
             SeedHash.Combine(runSeed, (ulong)roomIndex, recipeId, GeneratorVersion);
 
-        public static MapData Generate(ulong mapSeed, GenerationSettings settings)
+        public static MapData Generate(ulong mapSeed, GenerationSettings settings) =>
+            Generate(mapSeed, settings, null, out _);
+
+        /// <param name="extraCheck">İsteğe bağlı ek kabul koşulu (testlerde yeniden denemeyi zorlamak için).</param>
+        public static MapData Generate(ulong mapSeed, GenerationSettings settings, Predicate<MapData> extraCheck, out GenerationReport report)
         {
             settings = settings?.Clone() ?? new GenerationSettings();
             settings.Validate();
 
+            for (var attempt = 0; attempt < MaxAttempts; attempt++)
+            {
+                // İlk deneme orijinal seed'i kullanır; böylece geçerli haritalar hiç değişmez.
+                var attemptSeed = attempt == 0 ? mapSeed : SeedHash.Combine(mapSeed, RetryStream, (ulong)attempt);
+                var map = Build(attemptSeed, settings);
+
+                if (MapValidator.IsValid(map) && (extraCheck == null || extraCheck(map)))
+                {
+                    report = new GenerationReport { Attempts = attempt + 1 };
+                    return map;
+                }
+            }
+
+            report = new GenerationReport { Attempts = MaxAttempts, UsedFallback = true };
+            return BuildFallback(mapSeed, settings);
+        }
+
+        private static MapData Build(ulong seed, GenerationSettings settings)
+        {
             var map = new MapData(settings.width, settings.height);
 
-            var mainPath = MainPathBuilder.Build(map, settings, Stream(mapSeed, TopologyStream));
+            var mainPath = MainPathBuilder.Build(map, settings, Stream(seed, TopologyStream));
 
-            map.Rooms.AddRange(RoomPlacer.Place(map, mainPath, settings, Stream(mapSeed, RoomsStream)));
+            map.Rooms.AddRange(RoomPlacer.Place(map, mainPath, settings, Stream(seed, RoomsStream)));
 
-            foreach (var branch in BranchBuilder.Build(map, mainPath, settings, Stream(mapSeed, BranchesStream)))
+            foreach (var branch in BranchBuilder.Build(map, mainPath, settings, Stream(seed, BranchesStream)))
             {
                 map.DeadEnds.Add(branch.End);
                 if (branch.Room.HasValue)
@@ -44,6 +81,16 @@ namespace ShardsOfTheRealm.Generation
             return map;
         }
 
-        private static SeededRandom Stream(ulong mapSeed, ulong stream) => new SeededRandom(SeedHash.Combine(mapSeed, stream));
+        /// <summary>Sapmasız, odasız tek koridor: her zaman geçerlidir.</summary>
+        private static MapData BuildFallback(ulong seed, GenerationSettings settings)
+        {
+            var simple = settings.Clone();
+            simple.mainPathWander = 0f;
+            simple.roomCount = 0;
+            simple.branchCount = 0;
+            return Build(seed, simple);
+        }
+
+        private static SeededRandom Stream(ulong seed, ulong stream) => new SeededRandom(SeedHash.Combine(seed, stream));
     }
 }

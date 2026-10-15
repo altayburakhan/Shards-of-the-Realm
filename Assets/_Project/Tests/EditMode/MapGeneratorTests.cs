@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using ShardsOfTheRealm.Generation;
@@ -69,6 +70,41 @@ namespace ShardsOfTheRealm.Tests
         public void GoldenSeed_ProducesKnownMap()
         {
             Assert.AreEqual(GoldenHash12345, MapGenerator.Generate(12345UL, new GenerationSettings()).ComputeHash());
+        }
+
+        [Test]
+        public void ValidMap_IsAcceptedOnFirstAttempt()
+        {
+            MapGenerator.Generate(1UL, null, null, out var report);
+            Assert.AreEqual(1, report.Attempts);
+            Assert.IsFalse(report.UsedFallback);
+        }
+
+        [Test]
+        public void RejectedMap_IsRetriedDeterministically()
+        {
+            var firstAttempt = MapGenerator.Generate(1UL, null).ComputeHash();
+            Predicate<MapData> rejectFirst = map => map.ComputeHash() != firstAttempt;
+
+            var a = MapGenerator.Generate(1UL, null, rejectFirst, out var report);
+            var b = MapGenerator.Generate(1UL, null, rejectFirst, out _);
+
+            Assert.AreEqual(2, report.Attempts);
+            Assert.AreNotEqual(firstAttempt, a.ComputeHash(), "İkinci deneme farklı harita olmalı");
+            Assert.AreEqual(a.ComputeHash(), b.ComputeHash(), "Yeniden deneme de deterministik olmalı");
+            Assert.IsTrue(MapValidator.IsValid(a));
+        }
+
+        [Test]
+        public void AllAttemptsRejected_UsesValidFallback()
+        {
+            var map = MapGenerator.Generate(1UL, null, _ => false, out var report);
+
+            Assert.IsTrue(report.UsedFallback);
+            Assert.AreEqual(MapGenerator.MaxAttempts, report.Attempts);
+            Assert.IsTrue(MapValidator.IsValid(map));
+            Assert.IsEmpty(map.Rooms, "Yedek harita sade bir koridor olmalı");
+            Assert.AreEqual(map.ComputeHash(), MapGenerator.Generate(1UL, null, _ => false, out _).ComputeHash());
         }
 
         [Test]
