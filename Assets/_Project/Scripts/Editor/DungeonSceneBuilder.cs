@@ -73,9 +73,11 @@ namespace ShardsOfTheRealm.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var tileSet = AssetDatabase.LoadAssetAtPath<MapTileSet>(TileSetPath);
-            if (tileSet == null || !tileSet.IsComplete)
-                throw new FileNotFoundException($"Tile seti bulunamadı veya eksik: {TileSetPath}");
-            DungeonTilesBuilder.Apply(tileSet, root);
+            if (tileSet == null)
+                throw new FileNotFoundException($"Tile seti bulunamadı: {TileSetPath}");
+            DungeonTilesBuilder.Apply(tileSet);
+            if (!tileSet.IsComplete)
+                throw new FileNotFoundException($"Tile seti eksik: {TileSetPath}");
 
             SandboxSceneBuilder.EnsureFolder(root + "/Prefabs");
             SandboxSceneBuilder.EnsureFolder(root + "/Scenes");
@@ -95,6 +97,8 @@ namespace ShardsOfTheRealm.EditorTools
             var painter = grid.AddComponent<MapTilePainter>();
             painter.Configure(floor, walls, tileSet);
             painter.SetPitTilemap(BuildPits(grid.transform, tileSet));
+            // Süsler duvarın üstüne biraz taşar (fıçının kapağı), o yüzden duvardan sonra çizilir.
+            painter.SetDecorTilemap(SandboxSceneBuilder.CreateTilemap(grid.transform, "Decor", 2));
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             var exit = (GameObject)PrefabUtility.InstantiatePrefab(exitPrefab, scene);

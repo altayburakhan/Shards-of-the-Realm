@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     public class MapTileSet : ScriptableObject
     {
         public const int WallTopCount = 16;
-        private const int DetailSalt = 1, DetailPickSalt = 2, FaceSalt = 3;
+        private const int DetailSalt = 1, DetailPickSalt = 2, FaceSalt = 3, DecorSalt = 4, PropPickSalt = 5;
 
         [Tooltip("Oda zemini (zorunlu)")]
         public TileBase floor;
@@ -47,6 +47,22 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Duvar üstü, 16 çeşit; sıra = çizgili kenarlar (1 Kuzey, 2 Doğu, 4 Güney, 8 Batı)")]
         public TileBase[] wallTops;
 
+        [Header("Süsler (isteğe bağlı)")]
+        [Tooltip("Süslü tuğla yüz, üst sıra (sancak, pencere...); faceDecorLower ile aynı sırada eşleşir")]
+        public TileBase[] faceDecorUpper;
+
+        [Tooltip("Süslü tuğla yüz, alt sıra")]
+        public TileBase[] faceDecorLower;
+
+        [Tooltip("Üst duvarın dibine konan eşyalar (fıçı, küp...)")]
+        public TileBase[] wallProps;
+
+        [Tooltip("Oda ortasına arada bir konan eşyalar (moloz, kurukafa)")]
+        public TileBase[] openProps;
+
+        private bool HasFaceDecor =>
+            faceDecorUpper != null && faceDecorLower != null && faceDecorLower.Length > 0 && faceDecorUpper.Length == faceDecorLower.Length;
+
         public bool IsComplete => floor != null && wall != null;
 
         /// <summary>Hücrenin zemin tile'ı (çukurun altı da zemin). Duvar için null.</summary>
@@ -77,8 +93,11 @@ namespace ShardsOfTheRealm.World
             return DungeonTiling.Pick(floorDetails, cell, DetailPickSalt) ?? tile;
         }
 
-        /// <summary>Duvar parçasının tile'ı. Ayrıntılı parça yoksa kenar duvarlara düz wall, kayaya hiçbir şey.</summary>
-        public TileBase WallFor(WallPiece piece, int topMask, Vector2Int cell, bool isEdgeWall)
+        /// <summary>
+        /// Duvar parçasının tile'ı. Ayrıntılı parça yoksa kenar duvarlara düz wall, kayaya hiçbir şey.
+        /// faceDecorated: bu yüz süslü mü (bkz. DungeonTiling.IsFaceDecorated); üst ve alt sıra aynı süsü seçer.
+        /// </summary>
+        public TileBase WallFor(WallPiece piece, int topMask, Vector2Int cell, bool isEdgeWall, bool faceDecorated = false)
         {
             TileBase tile = null;
             switch (piece)
@@ -88,10 +107,15 @@ namespace ShardsOfTheRealm.World
                         tile = wallTops[topMask & (WallTopCount - 1)];
                     break;
                 case WallPiece.FaceLower:
-                    tile = DungeonTiling.Pick(wallFaceLower, cell, FaceSalt);
+                    tile = faceDecorated && HasFaceDecor
+                        ? faceDecorLower[DungeonTiling.PickIndex(faceDecorLower.Length, cell, DecorSalt)]
+                        : DungeonTiling.Pick(wallFaceLower, cell, FaceSalt);
                     break;
                 case WallPiece.FaceUpper:
-                    tile = DungeonTiling.Pick(wallFaceUpper, cell, FaceSalt);
+                    // Süs seçimi alt sıranın hücresine göre yapılır ki iki parça birbirini tutsun.
+                    tile = faceDecorated && HasFaceDecor
+                        ? faceDecorUpper[DungeonTiling.PickIndex(faceDecorUpper.Length, cell + Vector2Int.down, DecorSalt)]
+                        : DungeonTiling.Pick(wallFaceUpper, cell, FaceSalt);
                     break;
                 case WallPiece.FaceSingle:
                     tile = wallFaceSingle;
@@ -102,6 +126,20 @@ namespace ShardsOfTheRealm.World
             if (tile != null)
                 return tile;
             return isEdgeWall ? wall : null;
+        }
+
+        /// <summary>Zemindeki süs eşyası; yer yoksa ya da liste boşsa null.</summary>
+        public TileBase PropFor(PropSpot spot, Vector2Int cell)
+        {
+            switch (spot)
+            {
+                case PropSpot.AgainstWall:
+                    return DungeonTiling.Pick(wallProps, cell, PropPickSalt);
+                case PropSpot.Open:
+                    return DungeonTiling.Pick(openProps, cell, PropPickSalt);
+                default:
+                    return null;
+            }
         }
     }
 }

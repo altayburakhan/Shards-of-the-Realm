@@ -107,14 +107,114 @@ namespace ShardsOfTheRealm.Tests
         }
     }
 
+    public class DungeonDecorTests
+    {
+        [Test]
+        public void FaceDecor_OnlyOnTwoRowFaces_NeverSideBySide_AndSomeExist()
+        {
+            var map = new MapData(200, 8);
+            map.Fill(new RectInt(1, 1, 198, 4), CellType.Floor);
+            var decorated = 0;
+            for (var x = 0; x < map.Width; x++)
+            {
+                var cell = new Vector2Int(x, 5);
+                if (!DungeonTiling.IsFaceDecorated(map, cell))
+                    continue;
+                decorated++;
+                Assert.AreEqual(WallPiece.FaceLower, DungeonTiling.PieceAt(map, cell));
+                Assert.IsFalse(DungeonTiling.IsFaceDecorated(map, cell + Vector2Int.left), $"x={x} yan yana süs");
+            }
+            Assert.That(decorated, Is.InRange(15, 60), "Yüzlerin ~%20'si süslü olmalı");
+            Assert.IsFalse(DungeonTiling.IsFaceDecorated(map, new Vector2Int(5, 1)), "zemin süslenmez");
+        }
+
+        [Test]
+        public void ThinWallFace_IsNeverDecorated()
+        {
+            var map = new MapData(200, 5);
+            map.Fill(new RectInt(1, 1, 198, 1), CellType.Floor);
+            map.Fill(new RectInt(1, 3, 198, 1), CellType.Corridor);
+            for (var x = 0; x < map.Width; x++)
+                Assert.IsFalse(DungeonTiling.IsFaceDecorated(map, new Vector2Int(x, 2)));
+        }
+
+        [Test]
+        public void Props_KeepDoorwaysPitsStartExitAndDeadEndsClear()
+        {
+            for (ulong seed = 0; seed < 40; seed++)
+            {
+                var map = MapGenerator.Generate(seed, null);
+                for (var y = 0; y < map.Height; y++)
+                {
+                    for (var x = 0; x < map.Width; x++)
+                    {
+                        var cell = new Vector2Int(x, y);
+                        var spot = DungeonTiling.PropSpotAt(map, cell);
+                        if (spot == PropSpot.None)
+                            continue;
+
+                        Assert.AreEqual(CellType.Floor, map.Get(cell), $"seed {seed} {cell}");
+                        Assert.IsFalse(map.DeadEnds.Contains(cell), $"seed {seed} {cell}: sandık yeri");
+                        Assert.GreaterOrEqual(Mathf.Max(Mathf.Abs(x - map.Start.x), Mathf.Abs(y - map.Start.y)), 2);
+                        Assert.GreaterOrEqual(Mathf.Max(Mathf.Abs(x - map.Exit.x), Mathf.Abs(y - map.Exit.y)), 2);
+                        for (var dy = -1; dy <= 1; dy++)
+                        {
+                            for (var dx = -1; dx <= 1; dx++)
+                            {
+                                var type = map.Get(new Vector2Int(x + dx, y + dy));
+                                Assert.AreNotEqual(CellType.Corridor, type, $"seed {seed} {cell}: kapı ağzı");
+                                Assert.AreNotEqual(CellType.Door, type, $"seed {seed} {cell}: kapı ağzı");
+                                Assert.AreNotEqual(CellType.Pit, type, $"seed {seed} {cell}: çukur kenarı");
+                            }
+                        }
+                        Assert.AreEqual(PropSpot.None, DungeonTiling.PropSpotAt(map, cell + Vector2Int.left), $"seed {seed} {cell}: yan yana");
+                        if (spot == PropSpot.AgainstWall)
+                            Assert.AreEqual(CellType.Wall, map.Get(cell + Vector2Int.up), $"seed {seed} {cell}: duvar dibi değil");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Props_AppearInGeneratedMaps_BothKinds()
+        {
+            int wall = 0, open = 0;
+            for (ulong seed = 0; seed < 20; seed++)
+            {
+                var map = MapGenerator.Generate(seed, null);
+                for (var y = 0; y < map.Height; y++)
+                {
+                    for (var x = 0; x < map.Width; x++)
+                    {
+                        var spot = DungeonTiling.PropSpotAt(map, new Vector2Int(x, y));
+                        if (spot == PropSpot.AgainstWall) wall++;
+                        else if (spot == PropSpot.Open) open++;
+                    }
+                }
+            }
+            Assert.Greater(wall, 20);
+            Assert.Greater(open, 5);
+            Assert.Greater(wall, open, "Eşyaların çoğu duvar dibinde");
+        }
+
+        [Test]
+        public void WallTorches_SkipDecoratedFaces()
+        {
+            var map = new MapData(200, 8);
+            map.Fill(new RectInt(1, 1, 198, 4), CellType.Floor);
+            foreach (var cell in WallTorches.PickCells(map, 3UL, 2))
+                Assert.IsFalse(DungeonTiling.IsFaceDecorated(map, cell), $"{cell}: sancağın üstüne meşale");
+        }
+    }
+
     public class DungeonTileSetPaintTests
     {
         private GameObject root;
         private MapTilePainter painter;
         private MapTileSet set;
-        private Tilemap floorMap, wallMap;
-        private Tile floor, detail, wall, lower, upper, single;
-        private TileBase[] tops;
+        private Tilemap floorMap, wallMap, decorMap;
+        private Tile floor, detail, wall, lower, upper, single, prop;
+        private TileBase[] tops, decorUpper, decorLower;
 
         [SetUp]
         public void SetUp()
@@ -135,9 +235,23 @@ namespace ShardsOfTheRealm.Tests
             for (var i = 0; i < tops.Length; i++)
                 tops[i] = ScriptableObject.CreateInstance<Tile>();
             set.wallTops = tops;
+            decorUpper = new TileBase[3];
+            decorLower = new TileBase[3];
+            for (var i = 0; i < 3; i++)
+            {
+                decorUpper[i] = ScriptableObject.CreateInstance<Tile>();
+                decorLower[i] = ScriptableObject.CreateInstance<Tile>();
+            }
+            set.faceDecorUpper = decorUpper;
+            set.faceDecorLower = decorLower;
+            prop = ScriptableObject.CreateInstance<Tile>();
+            set.wallProps = new TileBase[] { prop };
+            set.openProps = new TileBase[] { prop };
+            decorMap = CreateTilemap("Decor");
 
             painter = root.AddComponent<MapTilePainter>();
             painter.Configure(floorMap, wallMap, set);
+            painter.SetDecorTilemap(decorMap);
         }
 
         [TearDown]
@@ -146,7 +260,12 @@ namespace ShardsOfTheRealm.Tests
             Object.DestroyImmediate(root);
             foreach (var t in tops)
                 Object.DestroyImmediate(t);
-            foreach (var obj in new Object[] { floor, detail, wall, lower, upper, single, set })
+            for (var i = 0; i < decorUpper.Length; i++)
+            {
+                Object.DestroyImmediate(decorUpper[i]);
+                Object.DestroyImmediate(decorLower[i]);
+            }
+            foreach (var obj in new Object[] { floor, detail, wall, lower, upper, single, prop, set })
                 Object.DestroyImmediate(obj);
         }
 
@@ -164,6 +283,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var map = new MapData(7, 7);
             map.Fill(new RectInt(2, 2, 3, 2), CellType.Floor);
+            set.faceDecorUpper = set.faceDecorLower = null;
             painter.Paint(map);
 
             Assert.AreSame(lower, wallMap.GetTile(Cell(3, 4)));
@@ -178,6 +298,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var map = new MapData(5, 4);
             map.Fill(new RectInt(1, 1, 3, 2), CellType.Floor);
+            set.faceDecorUpper = set.faceDecorLower = null;
             painter.Paint(map);
 
             Assert.AreSame(lower, wallMap.GetTile(Cell(2, 3)));
@@ -202,6 +323,43 @@ namespace ShardsOfTheRealm.Tests
             var first = floorMap.GetTile(Cell(map.Start.x, map.Start.y));
             painter.Paint(map);
             Assert.AreSame(first, floorMap.GetTile(Cell(map.Start.x, map.Start.y)), "Aynı harita aynı zemin");
+        }
+
+        [Test]
+        public void DecoratedFace_UpperAndLowerRowsMatch_PropsGoToDecorLayer()
+        {
+            var map = new MapData(200, 8);
+            map.Fill(new RectInt(1, 1, 198, 4), CellType.Floor);
+            map.Start = new Vector2Int(1, 1);
+            map.Exit = new Vector2Int(198, 1);
+            painter.Paint(map);
+
+            var decorated = 0;
+            for (var x = 0; x < map.Width; x++)
+            {
+                var lowerTile = wallMap.GetTile(Cell(x, 5));
+                var index = System.Array.IndexOf(decorLower, lowerTile);
+                Assert.AreEqual(DungeonTiling.IsFaceDecorated(map, new Vector2Int(x, 5)), index >= 0, $"x={x}");
+                if (index < 0)
+                    continue;
+                decorated++;
+                Assert.AreSame(decorUpper[index], wallMap.GetTile(Cell(x, 6)), $"x={x}: üst ve alt sıra aynı süs olmalı");
+            }
+            Assert.Greater(decorated, 0);
+
+            var props = 0;
+            foreach (var pos in decorMap.cellBounds.allPositionsWithin)
+            {
+                if (!decorMap.HasTile(pos))
+                    continue;
+                props++;
+                Assert.AreNotEqual(PropSpot.None, DungeonTiling.PropSpotAt(map, new Vector2Int(pos.x, pos.y)));
+                Assert.IsFalse(wallMap.HasTile(pos), "Süs duvara konmaz");
+            }
+            Assert.Greater(props, 0);
+
+            painter.Clear();
+            Assert.AreEqual(0, decorMap.GetUsedTilesCount());
         }
 
         [Test]

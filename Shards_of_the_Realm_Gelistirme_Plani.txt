@@ -333,6 +333,10 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       (16 çeşit, Art/Generated/WallTop), oda köşelerinde çentik yok. Zemin düz taş + %12 çatlaklı kare
       (hücreye bağlı, hep aynı). Kural: DungeonTiling; setin bağlanması: DungeonTilesBuilder.
       Sette olmayanlar (sandık, düşmanlar vb.) eski setten kalır.
+  [x] 9.14 Süsler: 2 sıralık duvar yüzlerinin ~%20'si sancak/pencere (yan yana olmaz, meşale konmaz);
+      üst duvar diplerine fıçı/küp/testi (%25), oda ortalarına arada moloz/kurukafa (%3). Süsler çarpışmasız,
+      ayrı "Decor" katmanında; kapı/koridor ağzı, çukur kenarı, başlangıç/çıkış yanı ve sandık yerleri boş kalır.
+      Düzeltme: tile seti testlerin geçici klasörüne bağlanıp kopuyordu, artık hep ana klasör kullanılır.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

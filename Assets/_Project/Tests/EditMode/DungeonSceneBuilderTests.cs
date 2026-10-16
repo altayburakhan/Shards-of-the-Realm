@@ -38,6 +38,34 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SharedTileSet_NeverPointsIntoTheTemporaryTestFolder()
+        {
+            // Test klasörü silinince setteki bağlantılar kopmasın (bir kez oldu: zemin boş kaldı).
+            var set = AssetDatabase.LoadAssetAtPath<MapTileSet>(DungeonSceneBuilder.TileSetPath);
+            var tiles = new System.Collections.Generic.List<Object> { set.floor, set.wall, set.wallFaceSingle, set.pit };
+            tiles.AddRange(set.floorDetails);
+            tiles.AddRange(set.wallFaceLower);
+            tiles.AddRange(set.wallFaceUpper);
+            tiles.AddRange(set.wallTops);
+            tiles.AddRange(set.faceDecorUpper);
+            tiles.AddRange(set.faceDecorLower);
+            tiles.AddRange(set.wallProps);
+            tiles.AddRange(set.openProps);
+            foreach (var tile in tiles)
+            {
+                Assert.IsNotNull(tile);
+                StringAssert.DoesNotStartWith(TestRoot, AssetDatabase.GetAssetPath(tile));
+            }
+        }
+
+        [Test]
+        public void DecorLayer_IsWiredAndHasProps()
+        {
+            Assert.IsNotNull(level.Painter.DecorTilemap);
+            Assert.Greater(level.Painter.DecorTilemap.GetUsedTilesCount(), 0);
+        }
+
+        [Test]
         public void BossRoom_HasBossPrefabAndHiddenHealthBar()
         {
             var run = Object.FindAnyObjectByType<DungeonRun>();

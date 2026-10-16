@@ -18,6 +18,16 @@ namespace ShardsOfTheRealm.World
         FaceSingle,
     }
 
+    /// <summary>Zemine konan süs eşyasının yeri.</summary>
+    public enum PropSpot
+    {
+        None,
+        /// <summary>Üst duvarın dibi (fıçı, küp...).</summary>
+        AgainstWall,
+        /// <summary>Odanın ortası, etrafı tamamen zemin (moloz, kurukafa).</summary>
+        Open,
+    }
+
     /// <summary>
     /// Haritadan duvar/zemin görünümünü hesaplayan saf kurallar (Tilemap'e dokunmaz, test edilebilir).
     /// Çukurlar açık sayılır: altlarında zemin vardır.
@@ -25,6 +35,11 @@ namespace ShardsOfTheRealm.World
     public static class DungeonTiling
     {
         public const int North = 1, East = 2, South = 4, West = 8;
+
+        public const float FaceDecorChance = 0.2f;
+        public const float WallPropChance = 0.25f;
+        public const float OpenPropChance = 0.03f;
+        private const int FaceDecorSalt = 10, PropSalt = 20;
 
         public static bool IsOpen(MapData map, Vector2Int cell) => map.Get(cell) != CellType.Wall;
 
@@ -64,6 +79,52 @@ namespace ShardsOfTheRealm.World
             return mask;
         }
 
+        /// <summary>
+        /// Bu alt tuğla yüzün (ve üstündeki sıranın) süslü olup olmadığı: sancak, pencere, çatlak.
+        /// Yalnızca 2 sıralık yüzlerde; soldaki hücre zar atışını kazandıysa bu hücre süslenmez (yan yana süs olmaz).
+        /// </summary>
+        public static bool IsFaceDecorated(MapData map, Vector2Int lowerCell)
+        {
+            if (PieceAt(map, lowerCell) != WallPiece.FaceLower || PieceAt(map, lowerCell + Vector2Int.up) != WallPiece.FaceUpper)
+                return false;
+            return Noise(lowerCell, FaceDecorSalt) < FaceDecorChance
+                && Noise(lowerCell + Vector2Int.left, FaceDecorSalt) >= FaceDecorChance;
+        }
+
+        /// <summary>
+        /// Zemine süs konabilir mi, konacaksa nereye. Yalnızca oda zemini; başlangıç/çıkış yanı, çıkmaz uçlar (sandık yeri),
+        /// kapı/koridor ağızları ve çukur kenarları boş kalır. Yan yana iki süs olmaz.
+        /// </summary>
+        public static PropSpot PropSpotAt(MapData map, Vector2Int cell)
+        {
+            if (map.Get(cell) != CellType.Floor)
+                return PropSpot.None;
+            if (Chebyshev(cell, map.Start) < 2 || Chebyshev(cell, map.Exit) < 2 || map.DeadEnds.Contains(cell))
+                return PropSpot.None;
+
+            var allFloor = true;
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    var type = map.Get(new Vector2Int(cell.x + dx, cell.y + dy));
+                    if (type == CellType.Corridor || type == CellType.Door || type == CellType.Pit)
+                        return PropSpot.None;
+                    if (type != CellType.Floor)
+                        allFloor = false;
+                }
+            }
+
+            if (map.Get(cell + Vector2Int.up) == CellType.Wall)
+                return Wins(cell, WallPropChance) ? PropSpot.AgainstWall : PropSpot.None;
+            return allFloor && Wins(cell, OpenPropChance) ? PropSpot.Open : PropSpot.None;
+        }
+
+        private static bool Wins(Vector2Int cell, float chance) =>
+            Noise(cell, PropSalt) < chance && Noise(cell + Vector2Int.left, PropSalt) >= chance;
+
+        private static int Chebyshev(Vector2Int a, Vector2Int b) => Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
+
         /// <summary>Hücreye bağlı sabit sayı [0,1): aynı harita her zaman aynı süslerle çizilir.</summary>
         public static float Noise(Vector2Int cell, int salt)
         {
@@ -81,8 +142,10 @@ namespace ShardsOfTheRealm.World
         {
             if (options == null || options.Length == 0)
                 return null;
-            var index = Mathf.Min((int)(Noise(cell, salt) * options.Length), options.Length - 1);
-            return options[index];
+            return options[PickIndex(options.Length, cell, salt)];
         }
+
+        public static int PickIndex(int count, Vector2Int cell, int salt) =>
+            Mathf.Min((int)(Noise(cell, salt) * count), count - 1);
     }
 }

@@ -12,42 +12,62 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90ba30012858f6742b93971efadf193d, type: 3}
   m_Name: DungeonTileSet
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.MapTileSet
-  floor: {fileID: 11400000, guid: 29a1c5310d232c34d9375015067495f4, type: 2}
+  floor: {fileID: 11400000, guid: 8c450d349eceef044b7bc367629ef3d4, type: 2}
   corridor: {fileID: 0}
   door: {fileID: 0}
   wall: {fileID: 11400000, guid: 64ecb2a7894595147afa111070264274, type: 2}
   pit: {fileID: 11400000, guid: 9cfba7a7a27ebc0438f84162892ec6ef, type: 2}
   floorDetails:
-  - {fileID: 11400000, guid: 5084f166e819cbc4bbadc0dcba9c2515, type: 2}
-  - {fileID: 11400000, guid: 113d091a74e5da64f8d13b74555c5876, type: 2}
-  - {fileID: 11400000, guid: 0c3c05789821984499a999e992c34080, type: 2}
-  - {fileID: 11400000, guid: 9f5cb0b0fb122d34ea3544eae81e45f8, type: 2}
-  - {fileID: 11400000, guid: 0d9dbef5f72fff64c9b206bfb9b54588, type: 2}
-  - {fileID: 11400000, guid: 243113ce4652b1248977ef2b49ae1423, type: 2}
-  - {fileID: 11400000, guid: dc96bfe3ba9d24a4cb4bd6a52a24676a, type: 2}
-  - {fileID: 11400000, guid: edf60047af72e5348bab18fdd60ce861, type: 2}
+  - {fileID: 11400000, guid: 293a4b5f26633f549b0b51d7352322cb, type: 2}
+  - {fileID: 11400000, guid: 25c369c7edf22be4abed00cdb4022491, type: 2}
+  - {fileID: 11400000, guid: f2727fbd9a085ad458b1786875fe4153, type: 2}
+  - {fileID: 11400000, guid: 1305dfc3343fafd4fa2ab82c8887ec76, type: 2}
+  - {fileID: 11400000, guid: 891299058cfb57346840760607a97595, type: 2}
+  - {fileID: 11400000, guid: 8521811dc71d0aa4089d0acd6c14535d, type: 2}
+  - {fileID: 11400000, guid: 9f102056f81ed8649aea74057b2549c4, type: 2}
+  - {fileID: 11400000, guid: a4c453e77ce56df47970926f79ca3ef1, type: 2}
   floorDetailChance: 0.12
   wallFaceLower:
-  - {fileID: 11400000, guid: 870270a563c7921439e0e5c15cdcd9ef, type: 2}
-  - {fileID: 11400000, guid: 1bbda10fc79431d43873fbe6b942258d, type: 2}
+  - {fileID: 11400000, guid: 5ea2d2735bb7c1e4881de49caef4b63f, type: 2}
+  - {fileID: 11400000, guid: 9f11c79a60fade040b8d8f8fdce509e1, type: 2}
   wallFaceUpper:
-  - {fileID: 11400000, guid: cac37003b9af266458651a430f628dfc, type: 2}
-  - {fileID: 11400000, guid: e3c0d7f1ce945744a97d2a7372d8b566, type: 2}
-  wallFaceSingle: {fileID: 11400000, guid: cac37003b9af266458651a430f628dfc, type: 2}
+  - {fileID: 11400000, guid: 5d92ac2f22eb2524095c8fed4ff397b4, type: 2}
+  - {fileID: 11400000, guid: e45ba70387cb2344bba62524648510e4, type: 2}
+  wallFaceSingle: {fileID: 11400000, guid: 5d92ac2f22eb2524095c8fed4ff397b4, type: 2}
   wallTops:
-  - {fileID: 11400000, guid: 7422395db28b1644d9c02d5de3deb65e, type: 2}
-  - {fileID: 11400000, guid: 79cb5c5d12ac92e44a3f99cee8834b29, type: 2}
-  - {fileID: 11400000, guid: 3033a1beab3fcd444a084445b501e38f, type: 2}
-  - {fileID: 11400000, guid: 106c7ff7423c86446ae704c59b3796e5, type: 2}
-  - {fileID: 11400000, guid: da724717e93c08146a7fd41d1a1cff03, type: 2}
-  - {fileID: 11400000, guid: 2a43d17f5eb41cc4c9bfe7bf3f9d4c3c, type: 2}
-  - {fileID: 11400000, guid: 33cd55d12a6d83b4691ce70762f614ca, type: 2}
-  - {fileID: 11400000, guid: eddb0c5496210f74980b3abfe36e3c7a, type: 2}
-  - {fileID: 11400000, guid: 79013a9708b806a4e99a9da28a11da60, type: 2}
-  - {fileID: 11400000, guid: de7900fc4624fb8479bc5a09963756fa, type: 2}
-  - {fileID: 11400000, guid: 2fb0f0398e43afb46a87853c98279fb2, type: 2}
-  - {fileID: 11400000, guid: 895c9372ef8070143884e9c17caf0682, type: 2}
-  - {fileID: 11400000, guid: d62403ec7dd605648bda0e7cd394551d, type: 2}
-  - {fileID: 11400000, guid: 6be0dc84751c9e8439b586a82bd0d2e6, type: 2}
-  - {fileID: 11400000, guid: 215d7e3695c0c914fa76cc5f796e1058, type: 2}
-  - {fileID: 11400000, guid: d9677b85f03dd2745bfbc89078efa6f8, type: 2}
+  - {fileID: 11400000, guid: 663c65bc1bc0bed46bd3e9565d021c11, type: 2}
+  - {fileID: 11400000, guid: 0b30bce2d5322b94091361af05852695, type: 2}
+  - {fileID: 11400000, guid: 6f4691be1a617034aaf4d5973eb3dc2d, type: 2}
+  - {fileID: 11400000, guid: 383511e7715d0b741b4f95e218d9d33c, type: 2}
+  - {fileID: 11400000, guid: c4b88a2c3f434eb41a963c3a9a0a1d2c, type: 2}
+  - {fileID: 11400000, guid: 51729685e7f6fab4b9044a08e098849d, type: 2}
+  - {fileID: 11400000, guid: 567bd60f03de47e40a9433d5d6fee5d6, type: 2}
+  - {fileID: 11400000, guid: 2da13de837c345d488b927daa3d1a998, type: 2}
+  - {fileID: 11400000, guid: 1aeb5ba74d82f104c8e5c2792b514fed, type: 2}
+  - {fileID: 11400000, guid: fd2e585a92fe9024a8c9844a20fcf4d8, type: 2}
+  - {fileID: 11400000, guid: 5bcb9e58b672aea458c43b2fb1c73692, type: 2}
+  - {fileID: 11400000, guid: c24a1250380530a4ab163836b909e409, type: 2}
+  - {fileID: 11400000, guid: d86d5a6734379bb43a09f36884b7c8b8, type: 2}
+  - {fileID: 11400000, guid: a54fd5a927f15e34a8609a7587aa86bc, type: 2}
+  - {fileID: 11400000, guid: 6ef6a344ae1caaf46b65d0906dd25364, type: 2}
+  - {fileID: 11400000, guid: 7eda357a7ec617d41aa61499a3af7bff, type: 2}
+  faceDecorUpper:
+  - {fileID: 11400000, guid: a0415a4e16feeb84283290f1823b699f, type: 2}
+  - {fileID: 11400000, guid: 9d4308e5a1fed3444a957fb7ba0a66cf, type: 2}
+  - {fileID: 11400000, guid: f00a18629a92cba43a976e3d1b8db57c, type: 2}
+  - {fileID: 11400000, guid: 70562a13066ed984eb0facc75f32bf18, type: 2}
+  - {fileID: 11400000, guid: d657625008cfa2d45a7c8cc1bdf811a4, type: 2}
+  faceDecorLower:
+  - {fileID: 11400000, guid: 1d20a5611e9c28947a6dfd47c7c6607e, type: 2}
+  - {fileID: 11400000, guid: 5cef64051e712f242acfbec83d06a09a, type: 2}
+  - {fileID: 11400000, guid: d4502649b2123b3459ea71aec4c1a69f, type: 2}
+  - {fileID: 11400000, guid: ab89f56cea7f78240b1384bce765779f, type: 2}
+  - {fileID: 11400000, guid: 94804195f20240049b899053523d9946, type: 2}
+  wallProps:
+  - {fileID: 11400000, guid: 3c20ef202cbb18944ae2dc45edac0476, type: 2}
+  - {fileID: 11400000, guid: 963667ea882f589428d3339a323581e2, type: 2}
+  - {fileID: 11400000, guid: c42c3d05fcd34fb4aa81d67a3689fe16, type: 2}
+  - {fileID: 11400000, guid: 8b1f585a3f5ae894691e9dfa913c4063, type: 2}
+  openProps:
+  - {fileID: 11400000, guid: 46703bff46ede2540ad6a7401f1963a6, type: 2}
+  - {fileID: 11400000, guid: 98723e14698e08c47894ccf64736c487, type: 2}

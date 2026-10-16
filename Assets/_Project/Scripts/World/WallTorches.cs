@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Her bölüm kurulunca odaların üst duvarlarına (altı oda zemini olan duvarlara) meşale asar.
-    /// Meşaleler birbirinden en az Spacing hücre uzakta durur; gizli odalara konmaz (ipucu vermesin).
+    /// Meşaleler birbirinden en az Spacing hücre uzakta durur; gizli odalara ve süslü duvar yüzlerine (sancak...) konmaz.
     /// Yerleşim harita tohumuna bağlıdır: aynı harita = aynı meşaleler.
     /// </summary>
     public class WallTorches : MonoBehaviour
@@ -39,7 +39,8 @@ namespace ShardsOfTheRealm.World
                 {
                     var cell = new Vector2Int(x, y);
                     var below = new Vector2Int(x, y - 1);
-                    if (map.Get(cell) == CellType.Wall && map.Get(below) == CellType.Floor && !InSecretRoom(map, below))
+                    if (map.Get(cell) == CellType.Wall && map.Get(below) == CellType.Floor && !InSecretRoom(map, below)
+                        && !DungeonTiling.IsFaceDecorated(map, cell))
                         candidates.Add(cell);
                 }
             }

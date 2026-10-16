@@ -17,10 +17,12 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private Tilemap wallTilemap;
         [SerializeField] private MapTileSet tileSet;
         [SerializeField] private Tilemap pitTilemap;
+        [SerializeField] private Tilemap decorTilemap;
 
         public Tilemap FloorTilemap => floorTilemap;
         public Tilemap PitTilemap => pitTilemap;
         public Tilemap WallTilemap => wallTilemap;
+        public Tilemap DecorTilemap => decorTilemap;
         public MapTileSet TileSet => tileSet;
 
         public void Configure(Tilemap floor, Tilemap walls, MapTileSet set)
@@ -31,6 +33,9 @@ namespace ShardsOfTheRealm.World
         }
 
         public void SetPitTilemap(Tilemap pits) => pitTilemap = pits;
+
+        /// <summary>Süs eşyaları katmanı (çarpışmasız; fıçı, kurukafa...). Boşsa süs çizilmez.</summary>
+        public void SetDecorTilemap(Tilemap decor) => decorTilemap = decor;
 
         /// <summary>Önceki haritayı siler ve yenisini çizer.</summary>
         public void Paint(MapData map)
@@ -51,6 +56,7 @@ namespace ShardsOfTheRealm.World
             var floorTiles = new TileBase[count];
             var wallTiles = new TileBase[count];
             var pitTiles = new TileBase[count];
+            var decorTiles = new TileBase[count];
 
             for (var y = 0; y < rows; y++)
             {
@@ -64,12 +70,15 @@ namespace ShardsOfTheRealm.World
                     if (type != CellType.Wall)
                     {
                         floorTiles[i] = tileSet.FloorAt(type, cell);
+                        decorTiles[i] = tileSet.PropFor(DungeonTiling.PropSpotAt(map, cell), cell);
                     }
                     else
                     {
                         var piece = DungeonTiling.PieceAt(map, cell);
                         var mask = piece == WallPiece.Top ? DungeonTiling.TopMask(map, cell) : 0;
-                        wallTiles[i] = tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell));
+                        var decorated = piece == WallPiece.FaceLower ? DungeonTiling.IsFaceDecorated(map, cell)
+                            : piece == WallPiece.FaceUpper && DungeonTiling.IsFaceDecorated(map, cell + Vector2Int.down);
+                        wallTiles[i] = tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell), decorated);
                     }
                     if (type == CellType.Pit)
                         pitTiles[i] = tileSet.pit;
@@ -86,6 +95,11 @@ namespace ShardsOfTheRealm.World
                 pitTilemap.SetTiles(positions, pitTiles);
                 pitTilemap.CompressBounds();
             }
+            if (decorTilemap != null)
+            {
+                decorTilemap.SetTiles(positions, decorTiles);
+                decorTilemap.CompressBounds();
+            }
         }
 
         public void Clear()
@@ -96,6 +110,8 @@ namespace ShardsOfTheRealm.World
                 wallTilemap.ClearAllTiles();
             if (pitTilemap != null)
                 pitTilemap.ClearAllTiles();
+            if (decorTilemap != null)
+                decorTilemap.ClearAllTiles();
         }
 
         /// <summary>Harita hücresinin dünya koordinatındaki merkezi (oyuncu/düşman yerleştirmek için).</summary>
