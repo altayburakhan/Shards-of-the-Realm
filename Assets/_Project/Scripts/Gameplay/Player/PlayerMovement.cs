@@ -17,9 +17,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Stagger stagger;
         private Vector2 moveInput;
         private float speedMultiplier = 1f;
-        private bool hasLook;
         private Vector2 dashVelocity;
         private float dashUntil = float.NegativeInfinity;
+        private float faceOverrideUntil = float.NegativeInfinity;
+        private bool faceOverrideLeft;
 
         public Vector2 Facing { get; private set; } = Vector2.down;
         public bool IsDashing => Time.time < dashUntil;
@@ -50,18 +51,23 @@ namespace ShardsOfTheRealm.Gameplay.Player
             moveInput = input;
             Facing = MovementMath.UpdateFacing(Facing, input);
 
-            // Nişan (fare) verildiyse karakter oraya bakar; yürüme yönü sprite'ı çevirmez.
-            if (!hasLook && spriteRenderer != null && Mathf.Abs(input.x) > MovementMath.DefaultDeadZone)
-                spriteRenderer.flipX = input.x < 0f;
+            // Karakter yürüdüğü yöne (WASD) bakar; yalnızca saldırı sırasında kısa süre fareye döner.
+            if (spriteRenderer != null)
+                spriteRenderer.flipX = Time.time < faceOverrideUntil ? faceOverrideLeft : FacesLeft(spriteRenderer.flipX, input);
         }
 
-        /// <summary>Karakterin baktığı yön (fare/nişan). Sprite bu yöne çevrilir.</summary>
-        public void SetLook(Vector2 direction)
+        /// <summary>seconds boyunca yürüme yönünden bağımsız olarak sola/sağa bakar (ör. fareye doğru saldırı).</summary>
+        public void FaceTemporarily(bool left, float seconds)
         {
-            hasLook = true;
-            if (spriteRenderer != null && Mathf.Abs(direction.x) > MovementMath.DefaultDeadZone)
-                spriteRenderer.flipX = direction.x < 0f;
+            faceOverrideLeft = left;
+            faceOverrideUntil = Time.time + Mathf.Max(0f, seconds);
+            if (spriteRenderer != null)
+                spriteRenderer.flipX = left;
         }
+
+        /// <summary>Yatay giriş varsa o yöne döner; yoksa (dururken, dikey yürürken) son yönü korur.</summary>
+        public static bool FacesLeft(bool currentlyLeft, Vector2 input) =>
+            Mathf.Abs(input.x) > MovementMath.DefaultDeadZone ? input.x < 0f : currentlyLeft;
 
         private void Awake()
         {

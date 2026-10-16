@@ -321,6 +321,11 @@ FAZ 9 - Oyun testi ve denge (sürekli)
   [x] 9.10 Kalkan Darbesi = kalkan tutarken sol tık (E kalktı). Dikenli tuzak görseli (tetiklenince
       dikenler çıkar). Odalarda çukurlar (oda başına %35 olasılıkla 1-2; yolu asla kapatmaz):
       düşen oyuncu ölür, düşen düşman ölür, yuvarlanırken üstünden geçilebilir. Harita sürümü 3.
+  [x] 9.11 Karakter: Tiny Swords (Pixel Frog) mavi Savaşçı, 64 px = 1 birim. Bekleme 8, koşu 6 kare
+      (hıza göre hızlanır); kılıç savurunca Attack1/Attack2 sırayla, kalkan tutarken Guard döngüsü.
+      (SpriteFrameAnimator + PlayerAnimationDriver; düşmanlarda da kullanılabilir.)
+      Karakter WASD yönüne bakar; saldırıda kısa süre fareye döner. Kılıç izi (Aseprite'taki Effect
+      katmanları) ayrı katmanda fareye doğru döner, ışıktan etkilenmez. Art arda saldırılar kombo (1-2-1-2).
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

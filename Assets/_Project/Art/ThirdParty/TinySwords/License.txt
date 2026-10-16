@@ -1,0 +1,5 @@
+Tiny Swords (Free Pack) - Pixel Frog - https://pixelfrog-assets.itch.io/tiny-swords
+Lisans (mağaza sayfasından): Kişisel ve ticari projelerde kullanılabilir, değiştirilebilir.
+Atıf zorunlu değil (yine de burada belirtilir). Çizimler TEKRAR DAĞITILAMAZ / satılamaz / yeniden
+paketlenemez (değiştirilmiş olsa bile). Bu yüzden depo gizli (private) tutulmalıdır.
+Bu klasörde yalnızca kullanılan kareler bulunur (sprite sheet'lerden tek tek kesilmiş).

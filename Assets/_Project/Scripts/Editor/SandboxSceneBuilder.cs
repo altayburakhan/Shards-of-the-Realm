@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -29,7 +30,50 @@ namespace ShardsOfTheRealm.EditorTools
         private const string KenneyTiles = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/";
         public const string FloorSpritePath = KenneyTiles + "tile_0048.png";
         public const string WallSpritePath = KenneyTiles + "tile_0040.png";
-        public const string PlayerSpritePath = KenneyTiles + "tile_0096.png";
+        public const string WarriorFramesFolder = "Assets/_Project/Art/ThirdParty/TinySwords/Warrior/";
+        /// <summary>Tiny Swords savaşçısı 192x192 karede (64 px = 1 birim); ayakları kare ortasından 41 piksel aşağıda.
+        /// 12 piksel yukarı alınınca ayaklar çarpışma dairesinin altına oturur.</summary>
+        public const float WarriorSpriteOffsetY = 12f / 64f;
+
+        public static string WarriorFrame(string anim, int index) => $"{WarriorFramesFolder}warrior_{anim}_{index}.png";
+
+        /// <summary>
+        /// Karelerdeki çizimin kare ortasına göre hangi yöne yaslandığı (derece, 0 = sağ): görünen piksellerin
+        /// ağırlık merkezinden. Kılıç izini fareye çevirirken çizimin kendi eğimi buradan düzeltilir.
+        /// </summary>
+        public static float ArtDirection(Sprite[] frames)
+        {
+            var sum = Vector2.zero;
+            foreach (var frame in frames)
+            {
+                var path = AssetDatabase.GetAssetPath(frame);
+                var texture = new Texture2D(2, 2);
+                texture.LoadImage(File.ReadAllBytes(path));
+                var center = new Vector2(texture.width, texture.height) * 0.5f;
+                var pixels = texture.GetPixels32();
+                for (var i = 0; i < pixels.Length; i++)
+                {
+                    if (pixels[i].a > 0)
+                        sum += new Vector2(i % texture.width + 0.5f, i / texture.width + 0.5f) - center;
+                }
+                Object.DestroyImmediate(texture);
+            }
+            return sum.sqrMagnitude < 0.0001f ? 0f : Mathf.Atan2(sum.y, sum.x) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>Bir animasyonun tüm kareleri (warrior_anim_0, _1 ... dosya bitene kadar).</summary>
+        public static Sprite[] WarriorFrames(string anim)
+        {
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (var i = 0; ; i++)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(WarriorFrame(anim, i));
+                if (sprite == null)
+                    break;
+                frames.Add(sprite);
+            }
+            return frames.ToArray();
+        }
         public const string SwordSpritePath = KenneyTiles + "tile_0104.png";
         public const string ShieldSpritePath = KenneyTiles + "tile_0102.png";
         public const string SkeletonSpritePath = KenneyTiles + "tile_0121.png";
@@ -242,21 +286,28 @@ namespace ShardsOfTheRealm.EditorTools
             player.tag = "Player";
 
             // Sıra önemli: HitFlash ve DeathHandler ilk SpriteRenderer'ı (karakter) kullanır.
-            AddSpriteChild(player, "Sprite", LoadSprite(PlayerSpritePath), 5);
-            var sword = AddSpriteChild(player, "Sword", LoadSprite(SwordSpritePath), 6);
-            sword.enabled = false;
-            var shield = AddSpriteChild(player, "Shield", LoadSprite(ShieldSpritePath), 7);
-            shield.enabled = false;
+            // Kılıç ve kalkan savaşçının kendi çiziminde; ayrı kılıç/kalkan görseli yok.
+            var body = AddSpriteChild(player, "Sprite", WarriorFrames("idle")[0], 5);
+            body.transform.localPosition = new Vector3(0f, WarriorSpriteOffsetY, 0f);
+            // Kılıç izi ayrı katmanda: fareye doğru döndürülür. Işıktan etkilenmez (parlak "ışık" izi, bloom'la parlar).
+            var slash = AddSpriteChild(player, "Slash", null, 6);
+            slash.transform.localPosition = body.transform.localPosition;
+            slash.sharedMaterial = LightingBuilder.UnlitMaterial();
 
             player.AddComponent<Health>().Configure(PlayerMaxHealth, Faction.Player, 0.6f);
             var movement = player.AddComponent<PlayerMovement>();
             var combat = player.AddComponent<PlayerCombat>();
-            combat.SetVisuals(sword, shield);
             var dodge = player.AddComponent<PlayerDodge>();
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
+            var animator = player.AddComponent<SpriteFrameAnimator>();
+            animator.Configure(body, WarriorFrames("idle"), WarriorFrames("run"));
+            animator.SetOverlay(slash);
+            player.AddComponent<PlayerAnimationDriver>().Configure(WarriorFrames("attack1"), WarriorFrames("attack2"),
+                WarriorFrames("guard"), WarriorFrames("slash1"), WarriorFrames("slash2"),
+                ArtDirection(WarriorFrames("slash1")), ArtDirection(WarriorFrames("slash2")));
 
             return SavePrefab(player, path);
         }

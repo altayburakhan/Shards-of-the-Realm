@@ -119,7 +119,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             shieldVisual = shield;
         }
 
-        /// <summary>Nişan yönünü ayarlar (sıfır yön yok sayılır). Karakter de bu yöne bakar.</summary>
+        /// <summary>Nişan (saldırı) yönünü ayarlar (sıfır yön yok sayılır). Karakterin baktığı yönü değiştirmez.</summary>
         public void SetAim(Vector2 direction)
         {
             if (direction.sqrMagnitude < 0.0001f)
@@ -127,7 +127,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             aim = direction.normalized;
             hasAim = true;
-            movement.SetLook(aim);
         }
 
         /// <summary>Saldırı yapıldıysa true (bekleme süresindeyse veya bloklarken false).</summary>

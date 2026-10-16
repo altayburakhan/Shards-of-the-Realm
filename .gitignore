@@ -116,3 +116,7 @@ InitTestScene*.unity*
 # Map Preview "Sahnede Oyna" istegi (kisisel, her kullanimda degisir)
 /[Aa]ssets/_Project/Data/Debug/
 /[Aa]ssets/_Project/Data/Debug.meta
+
+# Indirilen ham asset paketleri (kullanilan kareler Art/ThirdParty altina kopyalanir)
+/[Aa]ssets/prid/
+/[Aa]ssets/prid.meta

@@ -12,6 +12,14 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string ArtRoot = "Assets/_Project/Art/";
         public const float PixelsPerUnit = 16f;
+        /// <summary>Tiny Swords çizimleri 64 piksellik karoya göre çizilmiş: 64 piksel = 1 birim (karo).</summary>
+        public const string TinySwordsRoot = ArtRoot + "ThirdParty/TinySwords/";
+        public const float TinySwordsPixelsPerUnit = 64f;
+
+        public static float PixelsPerUnitFor(string assetPath) =>
+            assetPath.Replace('\\', '/').StartsWith(TinySwordsRoot, System.StringComparison.OrdinalIgnoreCase)
+                ? TinySwordsPixelsPerUnit
+                : PixelsPerUnit;
 
         public static bool AppliesTo(string assetPath)
         {
@@ -22,7 +30,9 @@ namespace ShardsOfTheRealm.EditorTools
         public static void Apply(TextureImporter importer)
         {
             importer.textureType = TextureImporterType.Sprite;
-            importer.spritePixelsPerUnit = PixelsPerUnit;
+            // Her dosya tek bir kare: Unity'nin otomatik bölmesi (Multiple) karakteri parçalara ayırıyordu.
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = PixelsPerUnitFor(importer.assetPath);
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
