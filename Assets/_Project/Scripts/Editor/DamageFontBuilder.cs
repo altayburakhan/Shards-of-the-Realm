@@ -16,13 +16,15 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static string FontAssetPath(string root) => root + "/Fonts/DamageFont SDF.asset";
 
-        /// <summary>Varsa olanı döner, yoksa oluşturup kaydeder.</summary>
+        /// <summary>Sağlam bir font varlığı varsa onu döner; yoksa (veya eski/bozuksa) oluşturup kaydeder.</summary>
         public static TMP_FontAsset GetOrCreate(string root)
         {
             var path = FontAssetPath(root);
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
-            if (existing != null)
+            if (IsUsable(existing))
                 return existing;
+            if (existing != null)
+                AssetDatabase.DeleteAsset(path);
 
             var source = AssetDatabase.LoadAssetAtPath<Font>(SourceFontPath);
             if (source == null)
@@ -33,9 +35,13 @@ namespace ShardsOfTheRealm.EditorTools
 
             SandboxSceneBuilder.EnsureFolder(root + "/Fonts");
             // Piksel font 8 piksellik ızgaraya çizilmiş; 64 örnekleme keskin kenar verir.
-            var fontAsset = TMP_FontAsset.CreateFontAsset(source, 64, 8, GlyphRenderMode.SDFAA, 256, 256, AtlasPopulationMode.Dynamic);
+            // Tek sayfalık atlas, karakterler bir kez eklenir ve Static yapılır: oyunda atlas hiç değişmez
+            // (dinamik/çok sayfalı atlasın bellekte açtığı ikinci sayfa kaydedilemiyor ve hata veriyordu).
+            var fontAsset = TMP_FontAsset.CreateFontAsset(source, 64, 8, GlyphRenderMode.SDFAA, 512, 512,
+                AtlasPopulationMode.Dynamic, false);
             fontAsset.name = "DamageFont SDF";
             fontAsset.TryAddCharacters(Characters);
+            fontAsset.atlasPopulationMode = AtlasPopulationMode.Static;
 
             AssetDatabase.CreateAsset(fontAsset, path);
             fontAsset.atlasTexture.name = "DamageFont Atlas";
@@ -47,6 +53,20 @@ namespace ShardsOfTheRealm.EditorTools
             EditorUtility.SetDirty(fontAsset);
             AssetDatabase.SaveAssets();
             return fontAsset;
+        }
+
+        public static bool IsUsable(TMP_FontAsset fontAsset)
+        {
+            if (fontAsset == null || fontAsset.atlasPopulationMode != AtlasPopulationMode.Static)
+                return false;
+            if (fontAsset.atlasTextures == null || fontAsset.atlasTextures.Length != 1 || fontAsset.atlasTextures[0] == null)
+                return false;
+            foreach (var c in Characters)
+            {
+                if (!fontAsset.HasCharacter(c))
+                    return false;
+            }
+            return true;
         }
 
         private static void StyleMaterial(Material material)
