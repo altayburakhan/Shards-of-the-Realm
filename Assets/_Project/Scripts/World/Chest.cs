@@ -1,12 +1,11 @@
 using System;
-using ShardsOfTheRealm.Generation;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Oyuncu değince bir kez açılan sandık. Görseli açık sandığa döner ve Opened olayını yayar;
-    /// içindeki parşömeni envantere eklemek run'ın işidir.
+    /// run buna yükseltme seçimiyle karşılık verir (sandıktan parşömen çıkmaz).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class Chest : MonoBehaviour
@@ -16,8 +15,6 @@ namespace ShardsOfTheRealm.World
 
         public event Action<Chest> Opened;
 
-        /// <summary>İçindeki parşömen (yoksa boş sandık).</summary>
-        public ScrollDefinition Loot { get; set; }
         public bool IsOpened { get; private set; }
         public Sprite OpenSprite => openSprite;
 

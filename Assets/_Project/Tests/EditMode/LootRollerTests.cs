@@ -24,6 +24,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Drops_AreRareForNormalCommonForElite_AndDeterministic()
+        {
+            var pool = new[] { war, treasure };
+            int normal = 0, elite = 0;
+            for (var i = 0; i < 1000; i++)
+            {
+                if (LootRoller.RollDrop(pool, 5UL, i, false) != null) normal++;
+                if (LootRoller.RollDrop(pool, 5UL, i, true) != null) elite++;
+            }
+
+            Assert.That(normal, Is.InRange(50, 110), "~%8");
+            Assert.That(elite, Is.InRange(440, 560), "~%50");
+            Assert.AreSame(LootRoller.RollDrop(pool, 5UL, 3, true), LootRoller.RollDrop(pool, 5UL, 3, true));
+            Assert.IsNull(LootRoller.RollDrop(new ScrollDefinition[0], 5UL, 3, true), "Havuz boşsa düşmez");
+        }
+
+        [Test]
         public void SameSeed_SameLoot()
         {
             var pool = new[] { war, treasure };

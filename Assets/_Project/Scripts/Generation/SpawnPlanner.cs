@@ -9,6 +9,8 @@ namespace ShardsOfTheRealm.Generation
         Enemy,
         Chest,
         Trap,
+        /// <summary>Yerde duran, üstünden geçince alınan parşömen.</summary>
+        Scroll,
     }
 
     /// <summary>Haritada bir hücreye konacak bir nesne.</summary>
@@ -64,6 +66,8 @@ namespace ShardsOfTheRealm.Generation
         public const float RoomChestFactor = 0.5f;
         /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
         public const float EliteChance = 0.3f;
+        public const int MinGroundScrolls = 1;
+        public const int MaxGroundScrolls = 2;
         public const int DefaultEnemyVariants = 2;
 
         public static readonly ulong SpawnStream = SeedHash.FromString("spawn");
@@ -102,6 +106,8 @@ namespace ShardsOfTheRealm.Generation
             if (guarded)
                 PlaceGuards(map, random, plan, occupied, distance, enemyVariants, elite);
             PlaceTraps(map, settings, random, plan, occupied, distance);
+            // En sonda: önceki yerleşimlerin rastgele akışı değişmesin.
+            PlaceScrolls(map, random, plan, occupied, distance);
 
             return plan;
         }
@@ -203,6 +209,27 @@ namespace ShardsOfTheRealm.Generation
                         TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Trap, Cell = cell });
                 }
             }
+        }
+
+        /// <summary>Başlangıçtan uzak, boş yürünebilir hücrelere 1-2 parşömen.</summary>
+        private static void PlaceScrolls(MapData map, SeededRandom random, SpawnPlan plan,
+            HashSet<Vector2Int> occupied, int[] distance)
+        {
+            var candidates = new List<Vector2Int>();
+            for (var y = 0; y < map.Height; y++)
+            {
+                for (var x = 0; x < map.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (distance[y * map.Width + x] >= SafeDistance && !occupied.Contains(cell))
+                        candidates.Add(cell);
+                }
+            }
+
+            random.Shuffle(candidates);
+            var count = random.Range(MinGroundScrolls, MaxGroundScrolls + 1);
+            for (var i = 0; i < candidates.Count && i < count; i++)
+                TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Scroll, Cell = candidates[i] });
         }
 
         private static SpawnPoint Enemy(Vector2Int cell, SeededRandom random, int variants, bool elite, bool guard) =>

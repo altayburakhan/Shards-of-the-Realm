@@ -32,6 +32,27 @@ namespace ShardsOfTheRealm.Tests
 
             director = world.Track(new GameObject("Director")).AddComponent<SpawnDirector>();
             director.Configure(level.Painter, new[] { enemyTemplate, goblinTemplate }, chestTemplate, trapTemplate);
+            director.SetScrollPickupPrefab(CreateScrollTemplate("ScrollTemplate"));
+        }
+
+        private GameObject CreateScrollTemplate(string name)
+        {
+            var scroll = world.Track(new GameObject(name));
+            scroll.AddComponent<CircleCollider2D>();
+            scroll.AddComponent<ScrollPickup>();
+            scroll.SetActive(false);
+            return scroll;
+        }
+
+        private List<ScrollPickup> SpawnedScrolls()
+        {
+            var scrolls = new List<ScrollPickup>();
+            foreach (var go in director.Spawned)
+            {
+                if (go != null && go.TryGetComponent(out ScrollPickup pickup))
+                    scrolls.Add(pickup);
+            }
+            return scrolls;
         }
 
         [TearDown]
@@ -207,21 +228,21 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Chests_GetDeterministicLootFromPool()
+        public void GroundScrolls_GetDeterministicLootFromPool()
         {
             var pool = LootPool();
             director.SetLootTable(pool);
-            Spawn(7UL, new GenerationSettings { chestChance = 1f });
+            Spawn(7UL);
 
-            var chests = SpawnedChests();
-            Assert.Greater(chests.Count, 0);
-            var expected = LootRoller.RollScrolls(chests.Count, pool, 7UL);
-            for (var i = 0; i < chests.Count; i++)
-                Assert.AreSame(expected[i], chests[i].Loot);
+            var scrolls = SpawnedScrolls();
+            Assert.That(scrolls.Count, Is.InRange(SpawnPlanner.MinGroundScrolls, SpawnPlanner.MaxGroundScrolls));
+            var expected = LootRoller.RollScrolls(scrolls.Count, pool, 7UL);
+            for (var i = 0; i < scrolls.Count; i++)
+                Assert.AreSame(expected[i], scrolls[i].Scroll);
         }
 
         [Test]
-        public void OpeningChest_AddsLootToRunInventory()
+        public void ChestGivesNoScroll_PickupDoes()
         {
             director.SetLootTable(LootPool());
             var run = level.gameObject.AddComponent<DungeonRun>();
@@ -235,13 +256,15 @@ namespace ShardsOfTheRealm.Tests
             level.ApplySettings(settings);
             run.StartRun(7UL);
 
-            var chest = SpawnedChests()[0];
             var before = run.Inventory.Count;
-            chest.Open();
-            chest.Open();
+            SpawnedChests()[0].Open();
+            Assert.AreEqual(before, run.Inventory.Count, "Sandıktan parşömen çıkmamalı");
 
-            Assert.AreEqual(before + 1, run.Inventory.Count, "Sandık bir kez ganimet vermeli");
-            Assert.AreSame(chest.Loot, gained);
+            var pickup = SpawnedScrolls()[0];
+            pickup.Collect();
+            pickup.Collect();
+            Assert.AreEqual(before + 1, run.Inventory.Count, "Parşömen bir kez alınmalı");
+            Assert.AreSame(pickup.Scroll, gained);
         }
 
         [Test]

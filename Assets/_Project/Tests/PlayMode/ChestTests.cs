@@ -72,15 +72,13 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Open_ReportsLoot()
+        public void Open_ReportsItself()
         {
-            var scroll = world.Track(ScrollDefinition.Create("treasure", "Hazine"));
-            chest.Loot = scroll;
             Chest reported = null;
             chest.Opened += c => reported = c;
 
             Assert.IsTrue(chest.Open());
-            Assert.AreSame(scroll, reported.Loot);
+            Assert.AreSame(chest, reported);
             Assert.IsFalse(chest.Open(), "İkinci kez açılmaz");
         }
     }

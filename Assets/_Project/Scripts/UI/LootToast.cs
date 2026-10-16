@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Sandıktan ganimet alınınca ekranda kısa süre "+ Hazine Parşömeni" yazar.
+    /// Parşömen alınınca ekranda kısa süre "+ Hazine Parşömeni" yazar.
     /// </summary>
     public class LootToast : MonoBehaviour
     {

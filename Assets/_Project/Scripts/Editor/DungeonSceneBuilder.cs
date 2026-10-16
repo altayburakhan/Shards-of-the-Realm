@@ -37,6 +37,9 @@ namespace ShardsOfTheRealm.EditorTools
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/CursedKnight.prefab";
+        public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
+        /// <summary>Kenney setinde parşömen olmadığı için aynı tarzda çizilmiş 16x16 görsel.</summary>
+        public const string ScrollSpritePath = "Assets/_Project/Art/Generated/scroll_pickup.png";
         public const string BossSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0097.png";
         public static readonly Color BossTint = new Color(0.68f, 0.5f, 0.9f);
         public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
@@ -80,6 +83,7 @@ namespace ShardsOfTheRealm.EditorTools
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
+            var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
@@ -115,6 +119,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
             director.SetLootTable(LoadStartingScrolls());
             director.SetSecretWallPrefab(secretWallPrefab);
+            director.SetScrollPickupPrefab(scrollPrefab);
             run.SpawnDirector = director;
 
             var flowField = levelGo.AddComponent<PlayerFlowField>();
@@ -277,6 +282,23 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sortingOrder = 21;
 
             return SandboxSceneBuilder.SavePrefab(wall, path);
+        }
+
+        private static GameObject CreateScrollPickupPrefab(string path)
+        {
+            var scroll = new GameObject("ScrollPickup");
+            var collider = scroll.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.4f;
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(scroll.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(ScrollSpritePath);
+            renderer.sortingOrder = 2;
+
+            scroll.AddComponent<ScrollPickup>().Configure(visual.transform);
+            return SandboxSceneBuilder.SavePrefab(scroll, path);
         }
 
         private static GameObject CreateTrapPrefab(string path)

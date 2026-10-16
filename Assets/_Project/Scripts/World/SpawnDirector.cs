@@ -7,7 +7,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// SpawnPlanner'ın planını sahnede gerçek nesnelere çevirir: düşmanlar, sandıklar, tuzaklar.
+    /// SpawnPlanner'ın planını sahnede gerçek nesnelere çevirir: düşmanlar, sandıklar, tuzaklar, yerdeki parşömenler.
+    /// Ölen düşmanlar şansa bağlı olarak parşömen düşürür (elitler daha sık).
     /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar güçlendirilir.
     /// </summary>
     public class SpawnDirector : MonoBehaviour
@@ -16,6 +17,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject[] enemyPrefabs = new GameObject[0];
         [SerializeField] private GameObject chestPrefab;
         [SerializeField] private GameObject trapPrefab;
+        [Tooltip("Yerdeki / düşmandan düşen parşömen.")]
+        [SerializeField] private GameObject scrollPickupPrefab;
         [Tooltip("Gizli oda kapısını kapatan kırılabilir duvar.")]
         [SerializeField] private GameObject secretWallPrefab;
         [Tooltip("Gizli odayı kırılana kadar saklayan karartmanın rengi (kamera arka planıyla aynı).")]
@@ -24,7 +27,7 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private MapTilePainter painter;
         [Tooltip("Düşmanlara oyuncuya giden yolu gösterir (boşsa dümdüz yürürler).")]
         [SerializeField] private PlayerFlowField navigation;
-        [Tooltip("Sandıklardan çıkabilecek parşömenler.")]
+        [Tooltip("Yerde bulunabilecek ve düşmanlardan düşebilecek parşömenler.")]
         [SerializeField] private List<ScrollDefinition> lootTable = new List<ScrollDefinition>();
 
         [Header("Elit düşman")]
@@ -38,6 +41,8 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Bu bölümde bir sandık açıldı (oyuncu değdi).</summary>
         public event System.Action<Chest> ChestOpened;
+        /// <summary>Oyuncu yerden bir parşömen aldı.</summary>
+        public event System.Action<ScrollDefinition> ScrollCollected;
 
         public SpawnPlan LastPlan { get; private set; }
         /// <summary>Bu bölümde hâlâ yaşayan düşmanlar.</summary>
@@ -54,6 +59,9 @@ namespace ShardsOfTheRealm.World
         public int EnemyPrefabCount => enemyPrefabs.Length;
         public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
         public bool HasSecretWallPrefab => secretWallPrefab != null;
+        public bool HasScrollPickupPrefab => scrollPickupPrefab != null;
+
+        public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
 
         public void SetSecretWallPrefab(GameObject prefab) => secretWallPrefab = prefab;
 
@@ -76,28 +84,32 @@ namespace ShardsOfTheRealm.World
         {
             Clear();
             LastPlan = SpawnPlanner.Plan(map, mapSeed, settings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length));
-            var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Chest), lootTable, mapSeed);
-            var chestIndex = 0;
+            var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);
+            var scrollIndex = 0;
             var enemyCount = 0;
 
             foreach (var point in LastPlan.Points)
             {
                 var instance = Create(PrefabFor(point), point.Cell);
                 if (instance != null && point.Kind == SpawnKind.Chest && instance.TryGetComponent(out Chest chest))
-                {
-                    chest.Loot = loot[chestIndex];
                     chest.Opened += OnChestOpened;
-                }
-                if (point.Kind == SpawnKind.Chest)
-                    chestIndex++;
+                if (point.Kind == SpawnKind.Scroll)
+                    SetupPickup(instance, loot[scrollIndex++]);
 
                 if (instance == null || point.Kind != SpawnKind.Enemy)
                     continue;
 
                 if (instance.TryGetComponent(out Health health))
                 {
+                    var drop = LootRoller.RollDrop(lootTable, mapSeed, enemyCount, point.Elite);
+                    var body = instance.transform;
+                    health.Died += () =>
+                    {
+                        Enemies.Kill();
+                        if (drop != null && body != null)
+                            DropScroll(drop, body.position);
+                    };
                     enemyCount++;
-                    health.Died += Enemies.Kill;
                 }
 
                 if (navigation != null && instance.TryGetComponent(out EnemyController controller))
@@ -130,6 +142,32 @@ namespace ShardsOfTheRealm.World
         }
 
         private void OnChestOpened(Chest chest) => ChestOpened?.Invoke(chest);
+
+        private void SetupPickup(GameObject instance, ScrollDefinition scroll)
+        {
+            if (instance == null || !instance.TryGetComponent(out ScrollPickup pickup))
+                return;
+            if (scroll == null)
+            {
+                // Havuz boşsa yerde boş parşömen durmasın.
+                instance.SetActive(false);
+                return;
+            }
+            pickup.Scroll = scroll;
+            pickup.Collected += OnPickupCollected;
+        }
+
+        private void DropScroll(ScrollDefinition scroll, Vector3 position)
+        {
+            if (scrollPickupPrefab == null)
+                return;
+            var instance = Instantiate(scrollPickupPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity, transform);
+            instance.SetActive(true);
+            spawned.Add(instance);
+            SetupPickup(instance, scroll);
+        }
+
+        private void OnPickupCollected(ScrollPickup pickup) => ScrollCollected?.Invoke(pickup.Scroll);
 
         private void SpawnSecretWalls(MapData map)
         {
@@ -190,6 +228,8 @@ namespace ShardsOfTheRealm.World
                     return chestPrefab;
                 case SpawnKind.Trap:
                     return trapPrefab;
+                case SpawnKind.Scroll:
+                    return scrollPickupPrefab;
                 default:
                     return null;
             }

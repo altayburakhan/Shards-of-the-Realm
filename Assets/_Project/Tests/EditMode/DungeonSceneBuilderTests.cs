@@ -186,6 +186,10 @@ namespace ShardsOfTheRealm.Tests
 
             var director = level.GetComponent<DungeonRun>().SpawnDirector;
             Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, director.LootTable.Count);
+            Assert.IsTrue(director.HasScrollPickupPrefab, "Yerdeki parşömenler için prefab bağlı olmalı");
+            var pickup = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(TestRoot));
+            Assert.IsNotNull(pickup.GetComponent<ScrollPickup>());
+            Assert.IsNotNull(pickup.GetComponentInChildren<SpriteRenderer>().sprite);
         }
 
         [Test]

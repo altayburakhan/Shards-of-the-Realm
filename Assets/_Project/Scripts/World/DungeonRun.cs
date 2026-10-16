@@ -64,7 +64,7 @@ namespace ShardsOfTheRealm.World
         public event Action BossDefeated;
         /// <summary>Çıkışa ulaşıldı ve envanterde 2+ parşömen var: arayüz seçim ekranını açmalı.</summary>
         public event Action ScrollChoiceRequested;
-        /// <summary>Sandıktan parşömen alındı ve envantere eklendi.</summary>
+        /// <summary>Yerden (ya da düşmanın düşürdüğü) parşömen alındı ve envantere eklendi.</summary>
         public event Action<ScrollDefinition> LootGained;
         /// <summary>Sandıktan 3 yükseltme teklifi çıktı; oyun duraklatıldı, arayüz seçim ekranını açmalı.</summary>
         public event Action<IReadOnlyList<UpgradeDefinition>> UpgradeOfferRequested;
@@ -278,6 +278,7 @@ namespace ShardsOfTheRealm.World
             if (spawnDirector == null)
                 return;
             spawnDirector.ChestOpened += OnChestOpened;
+            spawnDirector.ScrollCollected += OnScrollCollected;
             spawnDirector.Enemies.RemainingChanged += OnEnemiesRemainingChanged;
         }
 
@@ -286,6 +287,7 @@ namespace ShardsOfTheRealm.World
             if (spawnDirector == null)
                 return;
             spawnDirector.ChestOpened -= OnChestOpened;
+            spawnDirector.ScrollCollected -= OnScrollCollected;
             spawnDirector.Enemies.RemainingChanged -= OnEnemiesRemainingChanged;
         }
 
@@ -309,13 +311,15 @@ namespace ShardsOfTheRealm.World
         private void OnChestOpened(Chest chest)
         {
             ChestsOpened++;
-            if (chest.Loot != null)
-            {
-                Inventory.Add(chest.Loot);
-                LootGained?.Invoke(chest.Loot);
-            }
-
             OfferUpgrades();
+        }
+
+        private void OnScrollCollected(ScrollDefinition scroll)
+        {
+            if (scroll == null)
+                return;
+            Inventory.Add(scroll);
+            LootGained?.Invoke(scroll);
         }
 
         /// <summary>

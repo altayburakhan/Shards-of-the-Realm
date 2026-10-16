@@ -306,6 +306,8 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       menü geçişlerinde ve Dungeon açılışında kısa kararma (fade).
   [x] 9.3 Hasar yazıları: Press Start 2P piksel font (TextMeshPro, kontur + gölge), pop/sıçrama/solma;
       renk hasara göre yeşil -> sarı -> kırmızı, kritik kırmızı + büyük + "!".
+  [x] 9.4 Sandıklar yalnızca yükseltme verir; parşömenler yerde (bölüm başına 1-2, başlangıçtan uzak)
+      ve düşmanlardan düşer (normal %8, elit %50). Kendi çizimimiz 16x16 parşömen görseli.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

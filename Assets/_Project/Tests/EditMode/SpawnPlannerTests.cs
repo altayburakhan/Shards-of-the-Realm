@@ -34,6 +34,19 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void GroundScrolls_OneOrTwo_AwayFromStart()
+        {
+            for (var seed = 1UL; seed <= 30UL; seed++)
+            {
+                var (map, plan) = Plan(seed);
+                Assert.That(plan.Count(SpawnKind.Scroll), Is.InRange(SpawnPlanner.MinGroundScrolls, SpawnPlanner.MaxGroundScrolls));
+                var distance = SpawnPlanner.WalkDistances(map, map.Start);
+                foreach (var point in plan.OfKind(SpawnKind.Scroll))
+                    Assert.GreaterOrEqual(distance[point.Cell.y * map.Width + point.Cell.x], SpawnPlanner.SafeDistance);
+            }
+        }
+
+        [Test]
         public void SameInputs_SamePlan()
         {
             var a = Plan(7UL).plan.Points;
@@ -121,10 +134,10 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void ZeroDensityAndChances_EmptyPlan()
+        public void ZeroDensityAndChances_OnlyGroundScrollsRemain()
         {
             var (_, plan) = Plan(3UL, new GenerationSettings { enemyDensity = 0f, chestChance = 0f, trapChance = 0f });
-            Assert.AreEqual(0, plan.Points.Count);
+            Assert.AreEqual(plan.Count(SpawnKind.Scroll), plan.Points.Count, "Parşömenler ayarlardan bağımsız hep konur");
         }
 
         [Test]
