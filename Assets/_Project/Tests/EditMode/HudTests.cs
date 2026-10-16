@@ -53,9 +53,10 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void BashKey_ShowsPlusLeftClick_AndStunWobbleIsBounded()
+        public void SkillBar_HasSwordShieldDodge_AndStunWobbleIsBounded()
         {
-            Assert.AreEqual("+LMB", SkillBar.Keys[SkillBar.Bash]);
+            Assert.AreEqual(3, SkillBar.SlotCount);
+            Assert.AreEqual("SPC", SkillBar.Keys[SkillBar.Dodge]);
             for (var t = 0f; t < 1f; t += 0.05f)
                 Assert.LessOrEqual(Mathf.Abs(ShardsOfTheRealm.Gameplay.Enemies.EnemyController.StunWobble(t)), 12f);
         }

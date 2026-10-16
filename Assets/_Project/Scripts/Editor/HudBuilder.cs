@@ -18,7 +18,6 @@ namespace ShardsOfTheRealm.EditorTools
     public static class HudBuilder
     {
         public const string DodgeIconPath = "Assets/_Project/Art/Generated/icon_dodge.png";
-        public const string BashIconPath = "Assets/_Project/Art/Generated/icon_bash.png";
 
         public static readonly Color HealthColor = new Color(0.85f, 0.2f, 0.22f);
 
@@ -52,7 +51,6 @@ namespace ShardsOfTheRealm.EditorTools
             {
                 SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.SwordSpritePath),
                 SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.ShieldSpritePath),
-                SandboxSceneBuilder.LoadSprite(BashIconPath),
                 SandboxSceneBuilder.LoadSprite(DodgeIconPath),
             });
             return bar;

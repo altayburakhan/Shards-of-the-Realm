@@ -26,7 +26,7 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly ClassOption[] All =
         {
-            new ClassOption(PlayerUpgrades.WarriorClassId, "Savaşçı", "Kılıç ve kalkan.\nBlok, Kalkan Darbesi.", true),
+            new ClassOption(PlayerUpgrades.WarriorClassId, "Savaşçı", "Kılıç ve kalkan.\nBlok, Yuvarlanma.", true),
             new ClassOption("mage", "Büyücü", "Yakında", false),
             new ClassOption("ranger", "Okçu", "Yakında", false),
         };

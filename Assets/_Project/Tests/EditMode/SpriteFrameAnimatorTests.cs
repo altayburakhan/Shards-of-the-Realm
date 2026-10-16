@@ -89,7 +89,7 @@ namespace ShardsOfTheRealm.Tests
                         swingStart = t;
                         readyAt = t + cooldown;
                     }
-                    driver.Tick(t < swingStart + swing, false, false, t, cooldown, Vector2.up);
+                    driver.Tick(t < swingStart + swing, false, t, cooldown, Vector2.up);
                     animator.Tick(dt, 0f);
 
                     var name = animator.Target.sprite.name;
@@ -144,7 +144,7 @@ namespace ShardsOfTheRealm.Tests
                 for (var f = 0; f < 40; f++)
                 {
                     var t = f / 60f;
-                    driver.Tick(t < 0.15f, false, false, t, 0.35f, Vector2.up);
+                    driver.Tick(t < 0.15f, false, t, 0.35f, Vector2.up);
                     animator.Tick(1f / 60f, 0f);
                     sawSlash |= animator.Overlay.sprite != null;
                 }

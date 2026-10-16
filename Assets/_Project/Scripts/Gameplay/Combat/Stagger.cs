@@ -29,7 +29,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
         public bool IsStaggered => Time.time < endTime;
 
-        /// <summary>Sersemleme (Kalkan Darbesi) sürüyor mu; yalnızca geri itilmede false.</summary>
+        /// <summary>Sersemleme sürüyor mu (stunSeconds > 0 ile verilen); yalnızca geri itilmede false.</summary>
         public bool IsStunned => Time.time < stunUntil;
 
         public void Apply(Vector2 pushVelocity, float pushSeconds, float stunSeconds = 0f)

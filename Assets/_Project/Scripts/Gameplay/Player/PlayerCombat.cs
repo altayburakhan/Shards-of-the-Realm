@@ -6,9 +6,9 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
-    /// Warrior savaşı: kılıç saldırısı, kalkanla blok ve Kalkan Darbesi.
+    /// Warrior savaşı: kılıç saldırısı ve kalkanla blok.
     /// Saldırılar nişan yönüne yapılır. Kılıç vuruşu, görünen kılıcın namlusunun savrulurken süpürdüğü alana iner
-    /// (anında koni değil); Kalkan Darbesi önündeki koniye anında iner.
+    /// (anında koni değil).
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
     public class PlayerCombat : MonoBehaviour, IIncomingDamageFilter
@@ -29,22 +29,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private float blockArc = 150f;
         [SerializeField] private float blockMoveMultiplier = 0.5f;
 
-        [Header("Kalkan Darbesi")]
-        [SerializeField] private int bashDamage = 5;
-        [SerializeField] private float bashCooldown = 4f;
-        [SerializeField] private float bashRange = 1.3f;
-        [SerializeField] private float bashArc = 100f;
-        [SerializeField] private float bashKnockback = 10f;
-        [SerializeField] private float bashStun = 1f;
-
         [Header("Görseller (isteğe bağlı)")]
         [SerializeField] private SpriteRenderer swingVisual;
         [SerializeField] private SpriteRenderer shieldVisual;
         [SerializeField] private float swingVisualSeconds = 0.15f;
         [SerializeField] private float swingRadius = 0.6f;
-        [SerializeField] private float bashVisualSeconds = 0.2f;
 
-        private readonly List<Health> hits = new List<Health>();
         private readonly List<Health> swingHits = new List<Health>();
         private readonly List<Health> bladeHits = new List<Health>();
         private readonly List<float> sweepSamples = new List<float>();
@@ -54,10 +44,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private bool swingCritical;
         private PlayerMovement movement;
         private Cooldown attackTimer;
-        private Cooldown bashTimer;
         private float swingStartedAt = float.NegativeInfinity;
         private float swingAimAngle;
-        private float bashVisualUntil = float.NegativeInfinity;
         private Vector2 aim;
         private bool hasAim;
 
@@ -79,39 +67,33 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Sonraki kılıç vuruşunun hasar çarpanı; vuruşta tüketilir (1 = normal).</summary>
         public float PendingAttackMultiplier { get; set; } = 1f;
 
-        /// <summary>Saldırı, Kalkan Darbesi ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
+        /// <summary>Saldırı ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
         public Vector2 Aim => hasAim ? aim : movement.Facing;
 
         public bool IsSwinging => Time.time < swingStartedAt + swingVisualSeconds;
-        public bool IsShowingBash => Time.time < bashVisualUntil;
         public float SwingVisualSeconds => swingVisualSeconds;
         public float SwingArc => attackArc;
 
         public int BaseAttackDamage => attackDamage;
         public float BaseBlockReduction => blockReduction;
-        public float BaseBashCooldown => bashCooldown;
         public float AttackDamage => effectiveDamage >= 0f ? effectiveDamage : attackDamage;
         public float BlockReduction => effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction;
         public float CritChance => critChance;
         public float AttackCooldownSeconds => AttackTimer.Duration;
-        public float BashCooldownSeconds => BashTimer.Duration;
         public bool LastHitWasCritical { get; private set; }
 
         /// <summary>Yükseltmelerden gelen değerleri uygular (PlayerUpgrades çağırır).</summary>
-        public void ApplyStats(float damage, float attackSpeed, float crit, float block, float bashCooldownSeconds)
+        public void ApplyStats(float damage, float attackSpeed, float crit, float block)
         {
             effectiveDamage = Mathf.Max(0f, damage);
             effectiveBlockReduction = Mathf.Clamp01(block);
             critChance = Mathf.Clamp01(crit);
             attackTimer = new Cooldown(attackCooldown / Mathf.Max(0.1f, attackSpeed));
-            bashTimer = new Cooldown(bashCooldownSeconds);
         }
         public int LastHitCount { get; private set; }
-        public float BashCooldownRemaining => BashTimer.Remaining(Time.time);
         public float AttackCooldownRemaining => AttackTimer.Remaining(Time.time);
 
         private Cooldown AttackTimer => attackTimer ??= new Cooldown(attackCooldown);
-        private Cooldown BashTimer => bashTimer ??= new Cooldown(bashCooldown);
 
         public void SetVisuals(SpriteRenderer swing, SpriteRenderer shield)
         {
@@ -147,19 +129,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             swingHits.Clear();
             LastHitCount = 0;
             HitBladeAt(0f);
-            return true;
-        }
-
-        /// <summary>Kalkan Darbesi yalnızca kalkan tutulurken yapılır (sağ tık basılıyken sol tık).</summary>
-        public bool CanShieldBash => IsBlocking && BashTimer.IsReady(Time.time);
-
-        public bool TryShieldBash()
-        {
-            if (!IsBlocking || !BashTimer.TryUse(Time.time))
-                return false;
-
-            bashVisualUntil = Time.time + bashVisualSeconds;
-            LastHitCount = Strike(bashDamage, bashRange, bashArc, bashKnockback, bashStun);
             return true;
         }
 
@@ -203,10 +172,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             if (shieldVisual != null)
             {
-                // Blokta kalkan önde durur; Kalkan Darbesi'nde ileri itilir.
-                var bashing = IsShowingBash;
-                shieldVisual.enabled = IsBlocking || bashing;
-                shieldVisual.transform.localPosition = Aim * (bashing ? 0.7f : 0.35f);
+                // Blokta kalkan önde durur.
+                shieldVisual.enabled = IsBlocking;
+                shieldVisual.transform.localPosition = Aim * 0.35f;
             }
         }
 
@@ -262,17 +230,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ApplyHit(target, origin, swingDamage, attackKnockback, 0f, swingCritical);
                 LastHitCount++;
             }
-        }
-
-        private int Strike(int damage, float range, float arc, float knockback, float stunSeconds, bool critical = false)
-        {
-            var origin = (Vector2)transform.position;
-            MeleeHitScanner.FindTargets(origin, Aim, range, arc, Faction.Enemy, hits);
-
-            foreach (var target in hits)
-                ApplyHit(target, origin, damage, knockback, stunSeconds, critical);
-
-            return hits.Count;
         }
 
         private void ApplyHit(Health target, Vector2 origin, int damage, float knockback, float stunSeconds, bool critical)

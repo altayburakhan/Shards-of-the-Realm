@@ -326,6 +326,8 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       (SpriteFrameAnimator + PlayerAnimationDriver; düşmanlarda da kullanılabilir.)
       Karakter WASD yönüne bakar; saldırıda kısa süre fareye döner. Kılıç izi (Aseprite'taki Effect
       katmanları) ayrı katmanda fareye doğru döner, ışıktan etkilenmez. Art arda saldırılar kombo (1-2-1-2).
+  [x] 9.12 Kalkan Darbesi kaldırıldı (setinde animasyonu yok): yetenek çubuğu 3 slot (Kılıç/Kalkan/
+      Yuvarlanma), bash ikonu ve "Kalkan Ustası" yükseltmesi silindi. Sersemletme sistemi duruyor.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

@@ -265,17 +265,10 @@ MonoBehaviour:
   blockReduction: 0.75
   blockArc: 150
   blockMoveMultiplier: 0.5
-  bashDamage: 5
-  bashCooldown: 4
-  bashRange: 1.3
-  bashArc: 100
-  bashKnockback: 10
-  bashStun: 1
   swingVisual: {fileID: 0}
   shieldVisual: {fileID: 0}
   swingVisualSeconds: 0.15
   swingRadius: 0.6
-  bashVisualSeconds: 0.2
 --- !u!114 &392848187294514115
 MonoBehaviour:
   m_ObjectHideFlags: 0

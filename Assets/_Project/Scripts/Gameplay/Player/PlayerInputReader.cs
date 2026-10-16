@@ -141,14 +141,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 combat.SetAim(aim.Value);
 
             combat.SetBlocking(blockAction.IsPressed());
-            // Kalkan tutulurken sol tık kılıç yerine Kalkan Darbesi yapar.
+            // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder).
             if (attackAction.WasPressedThisFrame())
-            {
-                if (combat.IsBlocking)
-                    combat.TryShieldBash();
-                else
-                    combat.TryAttack();
-            }
+                combat.TryAttack();
             if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
                 dodge.TryDodge(move);
         }

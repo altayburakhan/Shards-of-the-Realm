@@ -6,7 +6,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// <summary>
     /// Savaş animasyonlarını sprite animatörüne bağlar. Saldırı animasyonu saldırı bekleme süresi kadar sürer:
     /// art arda tıklanınca saldırılar arada bekleme karesi görünmeden akar ve sırayla 1-2-1-2 oynar (kombo);
-    /// ara verilince yeniden 1. saldırıdan başlar. Kalkan tutulurken koruma döner, Kalkan Darbesi'nde 2. saldırı oynar.
+    /// ara verilince yeniden 1. saldırıdan başlar. Kalkan tutulurken koruma animasyonu döner.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat), typeof(SpriteFrameAnimator))]
     public class PlayerAnimationDriver : MonoBehaviour
@@ -31,7 +31,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerMovement movement;
         private SpriteFrameAnimator animator;
         private bool wasSwinging;
-        private bool wasBashing;
         private int comboIndex;
         private float lastAttackEnd = float.NegativeInfinity;
 
@@ -74,10 +73,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         private void Update() =>
-            Tick(combat.IsSwinging, combat.IsShowingBash, combat.IsBlocking, Time.time, combat.AttackCooldownSeconds, combat.Aim);
+            Tick(combat.IsSwinging, combat.IsBlocking, Time.time, combat.AttackCooldownSeconds, combat.Aim);
 
         /// <summary>Savaş durumuna göre klip başlatır/durdurur (Update'ten; testlerde elle çağrılabilir).</summary>
-        public void Tick(bool swinging, bool bashing, bool blocking, float now, float attackCooldown, Vector2 aim)
+        public void Tick(bool swinging, bool blocking, float now, float attackCooldown, Vector2 aim)
         {
             var attackSeconds = Mathf.Clamp(attackCooldown, minAttackSeconds, maxAttackSeconds);
             if (animator == null)
@@ -92,11 +91,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 animator.PlayOnce(frames, frames.Length / attackSeconds, first ? slashA : slashB);
                 lastAttackEnd = now + attackSeconds;
             }
-            else if (bashing && !wasBashing)
-            {
-                AimAt(aim, attackSeconds, slashAngleB);
-                animator.PlayOnce(attackB, attackB.Length / attackSeconds, slashB);
-            }
             else if (blocking && !animator.IsPlayingClip)
             {
                 animator.Hold(guard, guardFps);
@@ -107,7 +101,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
 
             wasSwinging = swinging;
-            wasBashing = bashing;
         }
 
         /// <summary>Saldırı boyunca gövde fareye (sola/sağa) bakar, iz fareye doğru döner.</summary>

@@ -89,7 +89,6 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             stats.SetBase(PlayerStat.MoveSpeed, movement.MoveSpeed);
             stats.SetBase(PlayerStat.AttackDamage, combat.BaseAttackDamage);
             stats.SetBase(PlayerStat.BlockReduction, combat.BaseBlockReduction);
-            stats.SetBase(PlayerStat.BashCooldown, combat.BaseBashCooldown);
         }
 
         private void Push()
@@ -103,8 +102,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.AttackDamage),
                 stats.Get(PlayerStat.AttackSpeed),
                 stats.Get(PlayerStat.CritChance),
-                stats.Get(PlayerStat.BlockReduction),
-                stats.Get(PlayerStat.BashCooldown));
+                stats.Get(PlayerStat.BlockReduction));
         }
     }
 }

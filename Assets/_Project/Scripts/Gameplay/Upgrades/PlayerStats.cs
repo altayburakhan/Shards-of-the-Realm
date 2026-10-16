@@ -13,7 +13,6 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         AttackSpeed,
         CritChance,
         BlockReduction,
-        BashCooldown,
     }
 
     public enum StatOperation

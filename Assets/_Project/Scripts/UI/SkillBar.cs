@@ -6,15 +6,15 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Alt ortada yetenek çubuğu: Kılıç, Kalkan, Kalkan Darbesi, Yuvarlanma. Her kutuda ikon ve tuşu var;
+    /// Alt ortada yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma. Her kutuda ikon ve tuşu var;
     /// bekleme süresinde koyu katman yukarıdan aşağı boşalır ve kalan saniye yazar. Kalkan tutulurken kutu parlar.
     /// </summary>
     public class SkillBar : MonoBehaviour
     {
-        public const int SlotCount = 4;
-        public const int Sword = 0, Shield = 1, Bash = 2, Dodge = 3;
-        public static readonly string[] Keys = { "LMB", "RMB", "+LMB", "SPC" };
-        public static readonly string[] Names = { "Kılıç", "Kalkan", "Kalkan Darbesi", "Yuvarlanma" };
+        public const int SlotCount = 3;
+        public const int Sword = 0, Shield = 1, Dodge = 2;
+        public static readonly string[] Keys = { "LMB", "RMB", "SPC" };
+        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma" };
 
         private const float SlotSize = 26f;
         private const float Gap = 8f;
@@ -22,15 +22,12 @@ namespace ShardsOfTheRealm.UI
         private const float MinCooldownForText = 1f;
 
         private static readonly Color ActiveBorder = new Color(1f, 0.85f, 0.4f);
-        /// <summary>Kalkan tutulmuyorken Kalkan Darbesi ikonu soluk durur (kullanılamaz).</summary>
-        private static readonly Color UnavailableIcon = new Color(1f, 1f, 1f, 0.35f);
 
         [SerializeField] private PlayerCombat combat;
         [SerializeField] private PlayerDodge dodge;
         [SerializeField] private RectTransform[] overlays = new RectTransform[0];
         [SerializeField] private Text[] timers = new Text[0];
         [SerializeField] private Image[] borders = new Image[0];
-        [SerializeField] private Image[] iconImages = new Image[0];
 
         public int BuiltSlots => overlays.Length;
 
@@ -63,7 +60,6 @@ namespace ShardsOfTheRealm.UI
             overlays = new RectTransform[SlotCount];
             timers = new Text[SlotCount];
             borders = new Image[SlotCount];
-            iconImages = new Image[SlotCount];
             var width = SlotCount * SlotSize + (SlotCount - 1) * Gap;
 
             for (var i = 0; i < SlotCount; i++)
@@ -75,7 +71,7 @@ namespace ShardsOfTheRealm.UI
                 borders[i] = HudFactory.Fill(slot, "Border", HudFactory.Border);
                 HudFactory.Fill(slot, "Background", HudFactory.Panel, 1f);
                 var sprite = icons != null && i < icons.Length ? icons[i] : null;
-                iconImages[i] = HudFactory.Icon(slot, "Icon", sprite, new Vector2(16f, 16f));
+                HudFactory.Icon(slot, "Icon", sprite, new Vector2(16f, 16f));
 
                 var overlay = HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, 1f);
                 overlays[i] = overlay.rectTransform;
@@ -99,11 +95,8 @@ namespace ShardsOfTheRealm.UI
             if (combat != null)
             {
                 Show(Sword, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
-                Show(Bash, combat.BashCooldownRemaining, combat.BashCooldownSeconds);
                 SetActive(Shield, combat.IsBlocking);
                 SetActive(Sword, combat.IsSwinging);
-                if (Bash < iconImages.Length && iconImages[Bash] != null)
-                    iconImages[Bash].color = combat.IsBlocking ? Color.white : UnavailableIcon;
             }
             if (dodge != null)
             {

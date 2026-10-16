@@ -144,43 +144,5 @@ namespace ShardsOfTheRealm.Tests
             yield return new WaitForSeconds(player.SwingVisualSeconds);
             Assert.IsFalse(sword.enabled);
         }
-
-        [UnityTest]
-        public IEnumerator ShieldBash_ShowsShieldPushedForward()
-        {
-            var player = world.CreatePlayer(Vector2.zero);
-            var shield = new GameObject("Shield").AddComponent<SpriteRenderer>();
-            shield.transform.SetParent(player.transform, false);
-            player.SetVisuals(null, shield);
-            player.SetAim(Vector2.left);
-            player.SetBlocking(true);
-
-            player.TryShieldBash();
-            yield return null;
-
-            Assert.IsTrue(shield.enabled, "Kalkan Darbesi görünür olmalı");
-            Assert.Less(shield.transform.localPosition.x, -0.5f, "Kalkan nişan yönüne itilmeli");
-
-            yield return new WaitForSeconds(0.3f);
-            Assert.IsFalse(shield.enabled);
-        }
-
-        [UnityTest]
-        public IEnumerator ShieldBash_StunsEnemyAndHasCooldown()
-        {
-            var player = world.CreatePlayer(Vector2.zero);
-            var enemy = world.CreateTarget(new Vector2(0.9f, 0f), Faction.Enemy);
-            yield return new WaitForFixedUpdate();
-
-            Assert.IsFalse(player.TryShieldBash(), "Kalkan tutulmadan Kalkan Darbesi yapılamaz");
-            player.SetBlocking(true);
-            Assert.IsTrue(player.TryShieldBash());
-            Assert.AreEqual(1, player.LastHitCount);
-            Assert.IsFalse(player.TryShieldBash(), "Kalkan Darbesi bekleme süresinde");
-
-            yield return TestWorld.WaitPhysics(0.6f);
-            Assert.IsTrue(enemy.GetComponent<Stagger>().IsStunned, "Düşman hâlâ sersem olmalı");
-            Assert.Greater(enemy.transform.position.x, 1.2f, "Düşman geri itilmiş olmalı");
-        }
     }
 }
