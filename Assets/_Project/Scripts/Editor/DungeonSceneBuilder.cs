@@ -128,6 +128,9 @@ namespace ShardsOfTheRealm.EditorTools
 
             BuildRunUi(canvas, run, player);
             BuildLootToast(canvas, run);
+            var pixelFont = HudBuilder.PixelFont();
+            HudBuilder.BuildScrollCounter(canvas, run, LoadStartingScrolls(), pixelFont);
+            HudBuilder.BuildUpgradeIcons(canvas, player.GetComponent<PlayerUpgrades>(), pixelFont);
             new GameObject("DamageNumbers").AddComponent<DamageNumbers>().Bind(DamageFontBuilder.GetOrCreate(root));
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
@@ -140,7 +143,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-            var roomLabel = SandboxSceneBuilder.CreateText(canvas.transform, "RoomLabel", font, 18, TextAnchor.UpperRight);
+            var roomLabel = HudFactory.Label(canvas.transform, "RoomLabel", HudBuilder.PixelFont(), 8, TextAnchor.UpperRight, Color.white);
             var rect = roomLabel.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = new Vector2(-8f, -6f);

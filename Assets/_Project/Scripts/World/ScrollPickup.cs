@@ -22,6 +22,14 @@ namespace ShardsOfTheRealm.World
 
         public void Configure(Transform visualChild) => visual = visualChild;
 
+        /// <summary>Parşömen türünün rengi (HUD sayacıyla aynı).</summary>
+        public void Tint(Color color)
+        {
+            var renderer = GetComponentInChildren<SpriteRenderer>(true);
+            if (renderer != null)
+                renderer.color = color;
+        }
+
         /// <summary>Alınmadıysa alır ve true döner.</summary>
         public bool Collect()
         {

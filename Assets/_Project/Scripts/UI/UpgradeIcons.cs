@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace ShardsOfTheRealm.UI
+{
+    /// <summary>
+    /// Can çubuğunun altında alınan yükseltmeler: renkli küçük kareler, üstünde baş harf, tekrar alındıysa "×2".
+    /// Fare üstüne gelince altta adı ve açıklaması yazar. Renk kategoriden gelir (genel / silah / sınıf).
+    /// </summary>
+    public class UpgradeIcons : MonoBehaviour
+    {
+        private const float IconSize = 16f;
+        private const float Gap = 3f;
+
+        public static readonly Color GeneralColor = new Color(0.35f, 0.6f, 0.9f);
+        public static readonly Color WeaponColor = new Color(0.9f, 0.45f, 0.3f);
+        public static readonly Color ClassColor = new Color(0.65f, 0.45f, 0.9f);
+
+        [SerializeField] private PlayerUpgrades upgrades;
+        [SerializeField] private Font font;
+        [SerializeField] private RectTransform row;
+        [SerializeField] private GameObject tooltip;
+        [SerializeField] private Text tooltipText;
+
+        public int IconCount => row != null ? row.childCount : 0;
+        public bool IsTooltipShown => tooltip != null && tooltip.activeSelf;
+
+        public static Color ColorFor(UpgradeCategory category)
+        {
+            switch (category)
+            {
+                case UpgradeCategory.Weapon: return WeaponColor;
+                case UpgradeCategory.Class: return ClassColor;
+                default: return GeneralColor;
+            }
+        }
+
+        /// <summary>Kutunun üstündeki harf: adın ilk harfi (büyük).</summary>
+        public static string Initial(string displayName) =>
+            string.IsNullOrEmpty(displayName) ? "?" : char.ToUpper(displayName[0], new System.Globalization.CultureInfo("tr-TR")).ToString();
+
+        /// <summary>Aynı yükseltmeler tek kutuda: alınış sırasıyla (yükseltme, kaç kez).</summary>
+        public static List<(UpgradeDefinition upgrade, int count)> Group(IReadOnlyList<UpgradeDefinition> owned)
+        {
+            var result = new List<(UpgradeDefinition, int)>();
+            foreach (var upgrade in owned)
+            {
+                if (upgrade == null)
+                    continue;
+                var index = result.FindIndex(e => e.Item1.id == upgrade.id);
+                if (index < 0)
+                    result.Add((upgrade, 1));
+                else
+                    result[index] = (result[index].Item1, result[index].Item2 + 1);
+            }
+            return result;
+        }
+
+        public void Bind(PlayerUpgrades playerUpgrades, Font labelFont)
+        {
+            if (isActiveAndEnabled && upgrades != null)
+                upgrades.UpgradeApplied -= OnApplied;
+            upgrades = playerUpgrades;
+            font = labelFont;
+            Build();
+            if (isActiveAndEnabled && upgrades != null)
+                upgrades.UpgradeApplied += OnApplied;
+            Refresh();
+        }
+
+        public void ShowTooltip(UpgradeDefinition upgrade)
+        {
+            if (tooltip == null || upgrade == null)
+                return;
+            tooltipText.text = string.IsNullOrEmpty(upgrade.description)
+                ? upgrade.displayName
+                : upgrade.displayName + "\n" + upgrade.description;
+            tooltip.SetActive(true);
+        }
+
+        public void HideTooltip()
+        {
+            if (tooltip != null)
+                tooltip.SetActive(false);
+        }
+
+        public void Refresh()
+        {
+            if (row == null)
+                return;
+            for (var i = row.childCount - 1; i >= 0; i--)
+                DestroyImmediate(row.GetChild(i).gameObject);
+            if (upgrades == null)
+                return;
+
+            var groups = Group(upgrades.Owned);
+            for (var i = 0; i < groups.Count; i++)
+                CreateIcon(groups[i].upgrade, groups[i].count, i);
+        }
+
+        private void CreateIcon(UpgradeDefinition upgrade, int count, int index)
+        {
+            var icon = HudFactory.Rect(row, "Upgrade_" + upgrade.id, new Vector2(0f, 1f),
+                new Vector2(index * (IconSize + Gap), 0f), new Vector2(IconSize, IconSize));
+            HudFactory.Fill(icon, "Border", HudFactory.Border);
+            var face = HudFactory.Fill(icon, "Face", ColorFor(upgrade.category), 1f);
+            // Fare üstüne gelmeyi yalnızca bu yakalar.
+            face.raycastTarget = true;
+
+            if (upgrade.icon != null)
+                HudFactory.Icon(icon, "Icon", upgrade.icon, new Vector2(12f, 12f));
+            else
+            {
+                var letter = HudFactory.Label(icon, "Letter", font, 8, TextAnchor.MiddleCenter, Color.white);
+                Stretch(letter.rectTransform);
+                letter.text = Initial(upgrade.displayName);
+            }
+
+            if (count > 1)
+            {
+                var badge = HudFactory.Label(icon, "Count", font, 8, TextAnchor.LowerRight, new Color(1f, 0.9f, 0.5f));
+                var rect = badge.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
+                rect.anchoredPosition = new Vector2(3f, -3f);
+                rect.sizeDelta = new Vector2(16f, 10f);
+                badge.text = count.ToString();
+            }
+
+            var hover = face.gameObject.AddComponent<UpgradeIconHover>();
+            hover.Bind(this, upgrade);
+        }
+
+        private void Build()
+        {
+            for (var i = transform.childCount - 1; i >= 0; i--)
+                DestroyImmediate(transform.GetChild(i).gameObject);
+
+            row = HudFactory.Rect(transform, "Icons", new Vector2(0f, 1f), Vector2.zero, new Vector2(240f, IconSize));
+
+            var tip = HudFactory.Rect(transform, "Tooltip", new Vector2(0f, 1f), new Vector2(0f, -(IconSize + 4f)), new Vector2(200f, 30f));
+            tooltip = tip.gameObject;
+            HudFactory.Frame(tip);
+            tooltipText = HudFactory.Label(tip, "Text", font, 8, TextAnchor.MiddleLeft, Color.white);
+            tooltipText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            tooltipText.lineSpacing = 1.3f;
+            var textRect = tooltipText.rectTransform;
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(5f, 3f);
+            textRect.offsetMax = new Vector2(-5f, -3f);
+            tooltip.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            if (upgrades != null)
+                upgrades.UpgradeApplied += OnApplied;
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (upgrades != null)
+                upgrades.UpgradeApplied -= OnApplied;
+        }
+
+        private void OnApplied(UpgradeDefinition upgrade) => Refresh();
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+    }
+}

@@ -330,12 +330,9 @@ namespace ShardsOfTheRealm.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(ReferenceWidth * 2, ReferenceHeight * 2);
 
-            var hpLabel = CreateText(canvasGo.transform, "HealthLabel", font, 18, TextAnchor.UpperLeft);
-            var hpRect = hpLabel.rectTransform;
-            hpRect.anchorMin = hpRect.anchorMax = hpRect.pivot = new Vector2(0f, 1f);
-            hpRect.anchoredPosition = new Vector2(8f, -6f);
-            hpRect.sizeDelta = new Vector2(200f, 28f);
-            canvasGo.AddComponent<PlayerHud>().Bind(playerHealth, hpLabel);
+            var pixelFont = HudBuilder.PixelFont();
+            HudBuilder.BuildHealthBar(canvasGo, playerHealth, pixelFont);
+            HudBuilder.BuildSkillBar(canvasGo, playerHealth.GetComponent<PlayerCombat>(), playerHealth.GetComponent<PlayerDodge>(), pixelFont);
 
             if (!withGameOver)
                 return canvasGo;

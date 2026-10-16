@@ -229,6 +229,24 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Hud_HasHealthBarSkillsScrollsAndUpgrades()
+        {
+            var hud = Object.FindAnyObjectByType<PlayerHud>();
+            Assert.IsTrue(hud.HasBar);
+            Assert.AreEqual(1f, hud.BarFraction, "Can dolu başlar");
+
+            Assert.AreEqual(SkillBar.SlotCount, Object.FindAnyObjectByType<SkillBar>().BuiltSlots);
+
+            var counter = Object.FindAnyObjectByType<ScrollCounter>();
+            Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, counter.TypeCount);
+            Assert.AreEqual(ScrollCounter.FormatCount(0), counter.CountText(0), "Run başlamadan envanter boş");
+
+            var icons = Object.FindAnyObjectByType<UpgradeIcons>();
+            Assert.AreEqual(0, icons.IconCount);
+            Assert.IsFalse(icons.IsTooltipShown);
+        }
+
+        [Test]
         public void LootToast_IsPresentAndHidden()
         {
             var toast = Object.FindAnyObjectByType<LootToast>();

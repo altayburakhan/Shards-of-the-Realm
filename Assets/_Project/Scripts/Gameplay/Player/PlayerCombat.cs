@@ -108,6 +108,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
         public int LastHitCount { get; private set; }
         public float BashCooldownRemaining => BashTimer.Remaining(Time.time);
+        public float AttackCooldownRemaining => AttackTimer.Remaining(Time.time);
 
         private Cooldown AttackTimer => attackTimer ??= new Cooldown(attackCooldown);
         private Cooldown BashTimer => bashTimer ??= new Cooldown(bashCooldown);
