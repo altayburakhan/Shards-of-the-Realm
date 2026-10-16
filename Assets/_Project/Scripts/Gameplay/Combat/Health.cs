@@ -38,6 +38,10 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public Faction Faction => faction;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
 
+        /// <summary>Belirtilen süre boyunca hasar almaz (ör. yuvarlanma). Mevcut dokunulmazlığı kısaltmaz.</summary>
+        public void GrantInvulnerability(float seconds) =>
+            invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + Mathf.Max(0f, seconds));
+
         public void Configure(int max, Faction newFaction, float invulnerabilitySeconds)
         {
             maxHealth = Mathf.Max(1, max);

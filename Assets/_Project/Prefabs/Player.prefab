@@ -199,6 +199,7 @@ GameObject:
   - component: {fileID: 3832774811155851787}
   - component: {fileID: 1964696263269626187}
   - component: {fileID: 2590470706393013842}
+  - component: {fileID: 392848187294514115}
   - component: {fileID: 7233531949616582331}
   - component: {fileID: 6673384753680276409}
   - component: {fileID: 1223819806493195088}
@@ -349,6 +350,8 @@ MonoBehaviour:
   attackCooldown: 0.35
   attackRange: 1.1
   attackArc: 120
+  bladeWidth: 0.45
+  bladeHilt: 0.1
   attackKnockback: 6
   blockReduction: 0.75
   blockArc: 150
@@ -364,6 +367,22 @@ MonoBehaviour:
   swingVisualSeconds: 0.15
   swingRadius: 0.6
   bashVisualSeconds: 0.2
+--- !u!114 &392848187294514115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cec603c29ce1a44aae123996300f64a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerDodge
+  speed: 11
+  duration: 0.2
+  invulnerableSeconds: 0.25
+  cooldown: 1
 --- !u!114 &7233531949616582331
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -420,6 +439,7 @@ MonoBehaviour:
   - {fileID: 7233531949616582331}
   - {fileID: 2590470706393013842}
   - {fileID: 1964696263269626187}
+  - {fileID: 392848187294514115}
   destroyDelay: -1
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
 --- !u!1 &4642387613908411773

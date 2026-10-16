@@ -69,6 +69,7 @@ namespace ShardsOfTheRealm.Tests
             var player = Object.FindAnyObjectByType<PlayerMovement>();
             Assert.IsNotNull(player);
             Assert.IsNotNull(player.GetComponent<PlayerInputReader>());
+            Assert.IsNotNull(player.GetComponent<PlayerDodge>(), "Yuvarlanma (Space)");
             Assert.IsNotNull(player.GetComponent<Collider2D>());
             Assert.IsNotNull(player.GetComponentInChildren<SpriteRenderer>().sprite);
 

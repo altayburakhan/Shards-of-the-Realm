@@ -18,8 +18,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Vector2 moveInput;
         private float speedMultiplier = 1f;
         private bool hasLook;
+        private Vector2 dashVelocity;
+        private float dashUntil = float.NegativeInfinity;
 
         public Vector2 Facing { get; private set; } = Vector2.down;
+        public bool IsDashing => Time.time < dashUntil;
+        public SpriteRenderer Sprite => spriteRenderer;
+
+        /// <summary>seconds boyunca girişten bağımsız olarak velocity hızıyla gider (yuvarlanma).</summary>
+        public void Dash(Vector2 velocity, float seconds)
+        {
+            dashVelocity = velocity;
+            dashUntil = Time.time + Mathf.Max(0f, seconds);
+        }
 
         public float MoveSpeed
         {
@@ -66,12 +77,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void OnDisable()
         {
             moveInput = Vector2.zero;
+            dashUntil = float.NegativeInfinity;
             if (body != null)
                 body.linearVelocity = Vector2.zero;
         }
 
         private void FixedUpdate()
         {
+            if (IsDashing)
+            {
+                body.linearVelocity = dashVelocity;
+                return;
+            }
+
             if (stagger != null && stagger.IsStaggered)
                 return;
 

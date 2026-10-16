@@ -19,7 +19,7 @@ MonoBehaviour:
   colliderRadius: 0.3
   moveSpeed: 1.8
   aggroRange: 6
-  attackDamage: 12
+  attackDamage: 15
   attackRange: 0.9
   attackWindup: 0.5
   attackRecovery: 0.5

@@ -18,6 +18,8 @@ namespace ShardsOfTheRealm.World
     public class DungeonRun : MonoBehaviour
     {
         public const int DefaultRoomCount = 8;
+        /// <summary>Bölüm geçince oyuncu azami canının bu kadarını geri kazanır.</summary>
+        public const float RoomClearHealFraction = 0.15f;
 
         private static readonly IReadOnlyList<ScrollDefinition> NoScrolls = new ScrollDefinition[0];
         private static readonly IReadOnlyList<ScrollSynergy> NoSynergies = new ScrollSynergy[0];
@@ -413,11 +415,13 @@ namespace ShardsOfTheRealm.World
                 level.ApplySettings(ScrollCombiner.Combine(baseSettings, scrolls, synergies));
                 level.Build(Progress.CurrentMapSeed);
                 SpawnContents();
+                HealPlayerForClear();
                 RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
             else if (bossRoom && !IsInBossRoom)
             {
                 EnterBossRoom();
+                HealPlayerForClear();
             }
             else
             {
@@ -499,6 +503,15 @@ namespace ShardsOfTheRealm.World
                 Destroy(Boss.gameObject);
             }
             Boss = null;
+        }
+
+        /// <summary>Bölüm geçme ödülü: azami canın %15'i (yukarı yuvarlanır).</summary>
+        private void HealPlayerForClear()
+        {
+            if (level == null || level.Player == null || !level.Player.TryGetComponent(out Gameplay.Combat.Health health))
+                return;
+            if (!health.IsDead)
+                health.Heal(Mathf.CeilToInt(health.Max * RoomClearHealFraction));
         }
 
         private void SpawnContents()

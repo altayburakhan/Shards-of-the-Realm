@@ -134,7 +134,7 @@ namespace ShardsOfTheRealm.EditorTools
                 d.sprite = LoadSprite(SkeletonSpritePath);
                 d.maxHealth = 30;
                 d.moveSpeed = 1.8f;
-                d.attackDamage = 12;
+                d.attackDamage = 15;
                 d.attackWindup = 0.5f;
                 d.attackRecovery = 0.5f;
                 d.attackCooldown = 1.2f;
@@ -145,7 +145,7 @@ namespace ShardsOfTheRealm.EditorTools
                 d.sprite = LoadSprite(GoblinSpritePath);
                 d.maxHealth = 15;
                 d.moveSpeed = 3.2f;
-                d.attackDamage = 6;
+                d.attackDamage = 8;
                 d.attackWindup = 0.3f;
                 d.attackRecovery = 0.3f;
                 d.attackCooldown = 0.8f;
@@ -249,10 +249,11 @@ namespace ShardsOfTheRealm.EditorTools
             var movement = player.AddComponent<PlayerMovement>();
             var combat = player.AddComponent<PlayerCombat>();
             combat.SetVisuals(sword, shield);
+            var dodge = player.AddComponent<PlayerDodge>();
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
-            player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement);
+            player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
 
             return SavePrefab(player, path);
         }

@@ -11,7 +11,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
         private PlayerMovement movement;
         private PlayerCombat combat;
+        private PlayerDodge dodge;
         private InputAction moveAction;
+        private InputAction dodgeAction;
         private InputAction attackAction;
         private InputAction blockAction;
         private InputAction abilityAction;
@@ -51,6 +53,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreateAbilityAction() =>
             CreateButton("Ability", "<Keyboard>/e", "<Keyboard>/l", "<Gamepad>/buttonNorth");
 
+        public static InputAction CreateDodgeAction() =>
+            CreateButton("Dodge", "<Keyboard>/space", "<Gamepad>/buttonSouth");
+
         public static InputAction CreateAimStickAction()
         {
             var action = new InputAction("AimStick", InputActionType.Value, expectedControlType: "Vector2");
@@ -86,7 +91,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             movement = GetComponent<PlayerMovement>();
             combat = GetComponent<PlayerCombat>();
+            dodge = GetComponent<PlayerDodge>();
             moveAction = CreateMoveAction();
+            dodgeAction = CreateDodgeAction();
             attackAction = CreateAttackAction();
             blockAction = CreateBlockAction();
             abilityAction = CreateAbilityAction();
@@ -100,6 +107,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Enable();
             abilityAction.Enable();
             aimStickAction.Enable();
+            dodgeAction.Enable();
         }
 
         private void OnDisable()
@@ -109,6 +117,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Disable();
             abilityAction.Disable();
             aimStickAction.Disable();
+            dodgeAction.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
             if (movement != null)
                 movement.SetMoveInput(Vector2.zero);
@@ -123,11 +132,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Dispose();
             abilityAction.Dispose();
             aimStickAction.Dispose();
+            dodgeAction.Dispose();
         }
 
         private void Update()
         {
-            movement.SetMoveInput(moveAction.ReadValue<Vector2>());
+            var move = moveAction.ReadValue<Vector2>();
+            movement.SetMoveInput(move);
 
             if (combat == null || !combat.enabled)
                 return;
@@ -142,6 +153,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 combat.TryAttack();
             if (abilityAction.WasPressedThisFrame())
                 combat.TryShieldBash();
+            if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
+                dodge.TryDodge(move);
         }
 
         private Vector2? MouseWorldPosition()
