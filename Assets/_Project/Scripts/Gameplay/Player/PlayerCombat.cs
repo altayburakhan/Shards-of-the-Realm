@@ -127,7 +127,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
             var damage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
             PendingAttackMultiplier = 1f;
-            LastHitCount = Strike(damage, attackRange, attackArc, attackKnockback, 0f);
+            LastHitCount = Strike(damage, attackRange, attackArc, attackKnockback, 0f, LastHitWasCritical);
             return true;
         }
 
@@ -205,7 +205,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             swingVisual.enabled = true;
         }
 
-        private int Strike(int damage, float range, float arc, float knockback, float stunSeconds)
+        private int Strike(int damage, float range, float arc, float knockback, float stunSeconds, bool critical = false)
         {
             var origin = (Vector2)transform.position;
             MeleeHitScanner.FindTargets(origin, Aim, range, arc, Faction.Enemy, hits);
@@ -214,7 +214,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 var direction = (Vector2)target.transform.position - origin;
                 var wasAlive = !target.IsDead;
-                target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject));
+                target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
                 if (wasAlive && target.IsDead)
                     Killed?.Invoke(target);
 

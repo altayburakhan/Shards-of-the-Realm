@@ -123,6 +123,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             BuildRunUi(canvas, run, player);
             BuildLootToast(canvas, run);
+            new GameObject("DamageNumbers").AddComponent<DamageNumbers>().Bind(DamageFontBuilder.GetOrCreate(root));
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);

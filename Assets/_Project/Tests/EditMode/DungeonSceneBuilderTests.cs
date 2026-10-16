@@ -215,6 +215,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void DamageNumbers_UsePixelFont()
+        {
+            var numbers = Object.FindAnyObjectByType<DamageNumbers>();
+            Assert.IsNotNull(numbers);
+            Assert.IsNotNull(numbers.Font);
+            Assert.AreEqual(DamageFontBuilder.FontAssetPath(TestRoot), AssetDatabase.GetAssetPath(numbers.Font));
+        }
+
+        [Test]
         public void LootToast_IsPresentAndHidden()
         {
             var toast = Object.FindAnyObjectByType<LootToast>();

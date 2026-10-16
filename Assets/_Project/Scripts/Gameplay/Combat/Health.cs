@@ -27,6 +27,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public event Action<DamageInfo, int> Damaged;
         public event Action<int, int> Changed;
         public event Action Died;
+        /// <summary>Herhangi bir Health hasar aldı (hasar yazıları gibi genel dinleyiciler için).</summary>
+        public static event Action<Health, DamageInfo, int> AnyDamaged;
 
         private HealthPool Pool => pool ??= new HealthPool(maxHealth);
 
@@ -69,6 +71,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 stagger.Apply(hit.Direction * hit.Knockback, knockbackDuration);
 
             Damaged?.Invoke(hit, dealt);
+            AnyDamaged?.Invoke(this, hit, dealt);
             Changed?.Invoke(Current, Max);
 
             if (IsDead)

@@ -1,0 +1,61 @@
+using UnityEngine;
+
+namespace ShardsOfTheRealm.UI
+{
+    /// <summary>
+    /// Hasar yazısının görünüşü ve hareketi (saf hesap). Renk hasara göre yeşil → sarı → kırmızı; kritik hep kırmızı.
+    /// Hareket: küçükten büyüyerek "pop" eder, yana kayarak yukarı sıçrar, yavaşlayıp düşer ve solar.
+    /// </summary>
+    public static class DamageNumberStyle
+    {
+        public const int GreenAt = 10;
+        public const int RedAt = 40;
+        public const float Lifetime = 0.8f;
+        public const float CritScale = 1.5f;
+        public const float CritShakeSeconds = 0.2f;
+
+        public static readonly Color Green = new Color(0.4f, 1f, 0.35f);
+        public static readonly Color Yellow = new Color(1f, 0.9f, 0.2f);
+        public static readonly Color Red = new Color(1f, 0.25f, 0.2f);
+        public static readonly Color CritColor = new Color(1f, 0.1f, 0.15f);
+
+        private const float JumpSpeed = 2.6f;
+        private const float Gravity = 5f;
+        private const float PopSeconds = 0.12f;
+        private const float PopOvershoot = 1.35f;
+        private const float FadeFrom = 0.6f;
+
+        public static Color ColorFor(int amount, bool critical)
+        {
+            if (critical)
+                return CritColor;
+
+            var t = Mathf.InverseLerp(GreenAt, RedAt, amount);
+            return t < 0.5f ? Color.Lerp(Green, Yellow, t * 2f) : Color.Lerp(Yellow, Red, (t - 0.5f) * 2f);
+        }
+
+        public static string TextFor(int amount, bool critical) => critical ? amount + "!" : amount.ToString();
+
+        public static float BaseScale(bool critical) => critical ? CritScale : 1f;
+
+        /// <summary>Başlangıç noktasına göre konum; drift yana kayma hızı (birim/sn).</summary>
+        public static Vector2 Offset(float time, float drift) =>
+            new Vector2(drift * time, JumpSpeed * time - 0.5f * Gravity * time * time);
+
+        /// <summary>0'dan taşarak büyür, sonra 1'e oturur.</summary>
+        public static float PopScale(float time)
+        {
+            if (time >= PopSeconds * 2f)
+                return 1f;
+            return time < PopSeconds
+                ? Mathf.Lerp(0.3f, PopOvershoot, time / PopSeconds)
+                : Mathf.Lerp(PopOvershoot, 1f, (time - PopSeconds) / PopSeconds);
+        }
+
+        public static float Alpha(float time)
+        {
+            var fadeStart = Lifetime * FadeFrom;
+            return time <= fadeStart ? 1f : Mathf.Clamp01(1f - (time - fadeStart) / (Lifetime - fadeStart));
+        }
+    }
+}

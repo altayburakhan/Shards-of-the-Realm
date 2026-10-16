@@ -304,6 +304,8 @@ FAZ 9 - Oyun testi ve denge (sürekli)
   [x] 9.1 Boss canı 300 -> 500; temel düşman yoğunluğu 3 -> 6 (bölüm başına ~14-15 düşman).
   [x] 9.2 Çıkış yalnızca bölümdeki tüm düşmanlar ölünce açılır (HUD: "Düşman: n" / "Çıkış açık");
       menü geçişlerinde ve Dungeon açılışında kısa kararma (fade).
+  [x] 9.3 Hasar yazıları: Press Start 2P piksel font (TextMeshPro, kontur + gölge), pop/sıçrama/solma;
+      renk hasara göre yeşil -> sarı -> kırmızı, kritik kırmızı + büyük + "!".
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).
