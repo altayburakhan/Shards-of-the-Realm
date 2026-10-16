@@ -38,6 +38,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(player.GetComponent<CounterAttack>().IsReady);
 
             player.TryAttack();
+            yield return new WaitForSeconds(player.SwingVisualSeconds + 0.05f); // kılıç savrulurken vurur
             Assert.AreEqual(100 - player.BaseAttackDamage * 2, enemy.Current);
             Assert.IsFalse(player.GetComponent<CounterAttack>().IsReady, "Çarpan tek vuruşta tükenmeli");
         }
@@ -59,6 +60,7 @@ namespace ShardsOfTheRealm.Tests
             yield return new WaitForFixedUpdate();
 
             player.TryAttack();
+            yield return new WaitForSeconds(player.SwingVisualSeconds + 0.05f); // kılıç savrulurken vurur
             Assert.IsTrue(shield.IsActive);
 
             var health = player.GetComponent<Health>();

@@ -51,7 +51,8 @@ namespace ShardsOfTheRealm.Tests
 
             player.SetAim(Vector2.right);
             Assert.IsTrue(player.TryAttack());
-            yield return null;
+            yield return new WaitForSeconds(player.SwingVisualSeconds + 0.05f); // kılıç savrulurken vurur
+
 
             Assert.AreEqual(1, revealed);
             Assert.IsTrue(wall == null, "Duvar yok olmalı");

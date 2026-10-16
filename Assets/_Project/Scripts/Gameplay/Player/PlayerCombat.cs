@@ -7,7 +7,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
     /// Warrior savaşı: kılıç saldırısı, kalkanla blok ve Kalkan Darbesi.
-    /// Saldırılar oyuncunun baktığı yöne (son hareket yönü) yapılır.
+    /// Saldırılar nişan yönüne yapılır. Kılıç vuruşu, görünen kılıcın namlusunun savrulurken süpürdüğü alana iner
+    /// (anında koni değil); Kalkan Darbesi önündeki koniye anında iner.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
     public class PlayerCombat : MonoBehaviour, IIncomingDamageFilter
@@ -17,6 +18,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private float attackCooldown = 0.35f;
         [SerializeField] private float attackRange = 1.1f;
         [SerializeField] private float attackArc = 120f;
+        [Tooltip("Kılıç namlusunun vuruş kutusu genişliği (birim).")]
+        [SerializeField] private float bladeWidth = 0.45f;
+        [Tooltip("Namlunun oyuncuya en yakın noktası (birim); uç attackRange'dedir.")]
+        [SerializeField] private float bladeHilt = 0.1f;
         [SerializeField] private float attackKnockback = 6f;
 
         [Header("Kalkan")]
@@ -40,6 +45,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private float bashVisualSeconds = 0.2f;
 
         private readonly List<Health> hits = new List<Health>();
+        private readonly List<Health> swingHits = new List<Health>();
+        private readonly List<Health> bladeHits = new List<Health>();
+        private readonly List<float> sweepSamples = new List<float>();
+        private bool swingActive;
+        private float swingSweptT;
+        private int swingDamage;
+        private bool swingCritical;
         private PlayerMovement movement;
         private Cooldown attackTimer;
         private Cooldown bashTimer;
@@ -125,9 +137,16 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             ShowSwing();
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
-            var damage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
+            swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
+            swingCritical = LastHitWasCritical;
             PendingAttackMultiplier = 1f;
-            LastHitCount = Strike(damage, attackRange, attackArc, attackKnockback, 0f, LastHitWasCritical);
+
+            // Vuruşlar savurma boyunca, namlu düşmanın üstünden geçtiği anda iner.
+            swingActive = true;
+            swingSweptT = 0f;
+            swingHits.Clear();
+            LastHitCount = 0;
+            HitBladeAt(0f);
             return true;
         }
 
@@ -165,6 +184,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnDisable()
         {
+            swingActive = false;
             if (movement != null)
                 SetBlocking(false);
             if (swingVisual != null)
@@ -176,6 +196,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void Update()
         {
             UpdateSwingVisual();
+            UpdateSwingHits();
 
             if (shieldVisual != null)
             {
@@ -205,24 +226,62 @@ namespace ShardsOfTheRealm.Gameplay.Player
             swingVisual.enabled = true;
         }
 
+        private void UpdateSwingHits()
+        {
+            if (!swingActive)
+                return;
+
+            var t = Mathf.Clamp01((Time.time - swingStartedAt) / swingVisualSeconds);
+            AimMath.SweepSamples(swingSweptT, t, attackArc, 10f, sweepSamples);
+            foreach (var sample in sweepSamples)
+                HitBladeAt(sample);
+            swingSweptT = t;
+            if (t >= 1f)
+                swingActive = false;
+        }
+
+        /// <summary>Savurmanın t anındaki namlu kutusuna değen ve bu savurmada henüz vurulmamış düşmanlara vurur.</summary>
+        private void HitBladeAt(float t)
+        {
+            var origin = (Vector2)transform.position;
+            var angle = AimMath.SwingAngle(swingAimAngle, attackArc, t);
+            var direction = AimMath.FromAngle(angle);
+            var length = Mathf.Max(0.05f, attackRange - bladeHilt);
+            var center = origin + direction * (bladeHilt + length * 0.5f);
+
+            bladeHits.Clear();
+            MeleeHitScanner.FindTargetsInBox(center, new Vector2(length, bladeWidth), angle, Faction.Enemy, bladeHits);
+            foreach (var target in bladeHits)
+            {
+                if (swingHits.Contains(target))
+                    continue;
+                swingHits.Add(target);
+                ApplyHit(target, origin, swingDamage, attackKnockback, 0f, swingCritical);
+                LastHitCount++;
+            }
+        }
+
         private int Strike(int damage, float range, float arc, float knockback, float stunSeconds, bool critical = false)
         {
             var origin = (Vector2)transform.position;
             MeleeHitScanner.FindTargets(origin, Aim, range, arc, Faction.Enemy, hits);
 
             foreach (var target in hits)
-            {
-                var direction = (Vector2)target.transform.position - origin;
-                var wasAlive = !target.IsDead;
-                target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
-                if (wasAlive && target.IsDead)
-                    Killed?.Invoke(target);
-
-                if (stunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
-                    stagger.Apply(direction.normalized * knockback, 0.15f, stunSeconds);
-            }
+                ApplyHit(target, origin, damage, knockback, stunSeconds, critical);
 
             return hits.Count;
+        }
+
+        private void ApplyHit(Health target, Vector2 origin, int damage, float knockback, float stunSeconds, bool critical)
+        {
+            var direction = (Vector2)target.transform.position - origin;
+            var wasAlive = !target.IsDead;
+            target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
+            if (wasAlive && target.IsDead)
+                Killed?.Invoke(target);
+
+            if (stunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                stagger.Apply(direction.normalized * knockback, 0.15f, stunSeconds);
         }
 
         private void ShowSwing()
@@ -234,8 +293,18 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnDrawGizmosSelected()
         {
+            // Savurmanın başı, ortası ve sonundaki namlu kutuları.
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position, attackRange);
+            var aimAngle = AimMath.Angle(movement != null ? Aim : Vector2.right);
+            var length = attackRange - bladeHilt;
+            foreach (var t in new[] { 0f, 0.5f, 1f })
+            {
+                var angle = AimMath.SwingAngle(aimAngle, attackArc, t);
+                var center = (Vector2)transform.position + AimMath.FromAngle(angle) * (bladeHilt + length * 0.5f);
+                Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
+                Gizmos.DrawWireCube(Vector3.zero, new Vector3(length, bladeWidth, 0f));
+            }
+            Gizmos.matrix = Matrix4x4.identity;
         }
     }
 }

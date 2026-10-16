@@ -45,5 +45,17 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(-60f, AimMath.SwingAngle(0f, 120f, 5f), Tolerance);
             Assert.AreEqual(60f, AimMath.SwingAngle(0f, 120f, -1f), Tolerance);
         }
+
+        [Test]
+        public void SweepSamples_CoverPathInSmallSteps()
+        {
+            var samples = new System.Collections.Generic.List<float>();
+            AimMath.SweepSamples(0f, 1f, 120f, 10f, samples);
+            Assert.AreEqual(12, samples.Count, "120 derece / 10 derecelik adım");
+            Assert.AreEqual(1f, samples[samples.Count - 1]);
+
+            AimMath.SweepSamples(0.5f, 0.5f, 120f, 10f, samples);
+            Assert.AreEqual(0, samples.Count, "İlerleme yoksa bakılacak nokta yok");
+        }
     }
 }

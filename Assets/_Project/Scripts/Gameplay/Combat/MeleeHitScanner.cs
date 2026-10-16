@@ -29,5 +29,18 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
             return results.Count;
         }
+
+        /// <summary>Döndürülmüş dikdörtgenle (ör. kılıcın namlusu) çakışan hedefler; results'a eklenir, temizlenmez.</summary>
+        public static void FindTargetsInBox(Vector2 center, Vector2 size, float angleDegrees, Faction targetFaction,
+            List<Health> results)
+        {
+            var count = Physics2D.OverlapBox(center, size, angleDegrees, ContactFilter2D.noFilter, Buffer);
+            for (var i = 0; i < count; i++)
+            {
+                var health = Buffer[i].GetComponentInParent<Health>();
+                if (health != null && !health.IsDead && health.Faction == targetFaction && !results.Contains(health))
+                    results.Add(health);
+            }
+        }
     }
 }

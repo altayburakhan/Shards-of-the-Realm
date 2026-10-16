@@ -109,6 +109,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Disable();
             abilityAction.Disable();
             aimStickAction.Disable();
+            // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
+            if (movement != null)
+                movement.SetMoveInput(Vector2.zero);
+            if (combat != null)
+                combat.SetBlocking(false);
         }
 
         private void OnDestroy()

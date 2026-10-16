@@ -25,6 +25,7 @@ namespace ShardsOfTheRealm.Tests
             yield return new WaitForFixedUpdate();
 
             Assert.IsTrue(player.TryAttack());
+            yield return new WaitForSeconds(player.SwingVisualSeconds + 0.05f); // kılıç savrulurken vurur
             Assert.AreEqual(1, player.LastHitCount);
             Assert.AreEqual(40, enemy.Current);
         }
@@ -37,6 +38,7 @@ namespace ShardsOfTheRealm.Tests
             yield return new WaitForFixedUpdate();
 
             player.TryAttack();
+            yield return new WaitForSeconds(player.SwingVisualSeconds + 0.05f); // kılıç savrulurken vurur
             Assert.AreEqual(50, enemy.Current);
         }
 
@@ -89,6 +91,7 @@ namespace ShardsOfTheRealm.Tests
 
             player.SetAim(Vector2.left); // fare solda
             player.TryAttack();
+            yield return new WaitForSeconds(player.SwingVisualSeconds + 0.05f); // kılıç savrulurken vurur
 
             Assert.AreEqual(40, left.Current, "Nişan alınan taraf vurulmalı");
             Assert.AreEqual(50, right.Current, "Yürüme yönü artık önemli değil");

@@ -31,5 +31,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// </summary>
         public static float SwingAngle(float aimAngle, float arcDegrees, float t) =>
             aimAngle + arcDegrees * 0.5f - arcDegrees * Mathf.Clamp01(t);
+
+        /// <summary>
+        /// Kılıcın fromT'den toT'ye süpürdüğü yolda bakılacak ilerleme noktaları (fromT hariç, toT dahil).
+        /// Kare atlaması kılıcın düşmanın üstünden "ışınlanmasına" yol açmasın diye adımlar en fazla maxStepDegrees.
+        /// </summary>
+        public static void SweepSamples(float fromT, float toT, float arcDegrees, float maxStepDegrees, System.Collections.Generic.List<float> results)
+        {
+            results.Clear();
+            fromT = Mathf.Clamp01(fromT);
+            toT = Mathf.Clamp01(toT);
+            if (toT <= fromT)
+                return;
+
+            var steps = Mathf.Max(1, Mathf.CeilToInt(arcDegrees * (toT - fromT) / Mathf.Max(1f, maxStepDegrees)));
+            for (var i = 1; i <= steps; i++)
+                results.Add(Mathf.Lerp(fromT, toT, (float)i / steps));
+        }
     }
 }

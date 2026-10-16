@@ -215,7 +215,7 @@ namespace ShardsOfTheRealm.World
             StopAllCoroutines();
             SetPaused(false);
             IsTransitioning = false;
-            IsAwaitingScrollChoice = false;
+            EndScrollChoice();
             IsInBossRoom = false;
             IsRunOver = false;
             jumpToBoss = false;
@@ -250,7 +250,7 @@ namespace ShardsOfTheRealm.World
             if (!IsAwaitingScrollChoice || !Inventory.TryConsume(selection))
                 return false;
 
-            IsAwaitingScrollChoice = false;
+            EndScrollChoice();
             StartCoroutine(Transition(new List<ScrollDefinition>(selection)));
             return true;
         }
@@ -261,9 +261,20 @@ namespace ShardsOfTheRealm.World
             if (!IsAwaitingScrollChoice)
                 return false;
 
-            IsAwaitingScrollChoice = false;
+            EndScrollChoice();
             StartCoroutine(Transition(NoScrolls));
             return true;
+        }
+
+        private float timeScaleBeforeScrollChoice = 1f;
+
+        /// <summary>Seçim bitti: dondurulan zaman geri gelir (geçiş zamanlı beklediği için önce bu yapılmalı).</summary>
+        private void EndScrollChoice()
+        {
+            if (!IsAwaitingScrollChoice)
+                return;
+            IsAwaitingScrollChoice = false;
+            Time.timeScale = timeScaleBeforeScrollChoice;
         }
 
         private void OnEnable()
@@ -306,6 +317,7 @@ namespace ShardsOfTheRealm.World
             UnsubscribeSpawns();
             // Oyun duraklatılmış halde kalmasın.
             EndUpgradeOffer();
+            EndScrollChoice();
         }
 
         private void OnChestOpened(Chest chest)
@@ -369,6 +381,9 @@ namespace ShardsOfTheRealm.World
             {
                 IsAwaitingScrollChoice = true;
                 SetPaused(true);
+                // Seçim sırasında oyun donar (düşmanlar da durur).
+                timeScaleBeforeScrollChoice = Time.timeScale;
+                Time.timeScale = 0f;
                 ScrollChoiceRequested?.Invoke();
                 return;
             }
