@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private float duration = 0.2f;
         [Tooltip("Hasar almama süresi (yuvarlanmadan biraz uzun: çıkışta da korur).")]
         [SerializeField] private float invulnerableSeconds = 0.25f;
-        [SerializeField] private float cooldown = 1f;
+        [SerializeField] private float cooldown = 2f;
 
         private PlayerMovement movement;
         private PlayerCombat combat;

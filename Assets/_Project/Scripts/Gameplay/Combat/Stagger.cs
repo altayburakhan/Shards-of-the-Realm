@@ -25,8 +25,12 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private float startTime;
         private float pushDuration;
         private float endTime = float.NegativeInfinity;
+        private float stunUntil = float.NegativeInfinity;
 
         public bool IsStaggered => Time.time < endTime;
+
+        /// <summary>Sersemleme (Kalkan Darbesi) sürüyor mu; yalnızca geri itilmede false.</summary>
+        public bool IsStunned => Time.time < stunUntil;
 
         public void Apply(Vector2 pushVelocity, float pushSeconds, float stunSeconds = 0f)
         {
@@ -34,6 +38,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             startTime = Time.time;
             pushDuration = Mathf.Max(0f, pushSeconds);
             endTime = Mathf.Max(endTime, startTime + pushDuration + Mathf.Max(0f, stunSeconds));
+            if (stunSeconds > 0f)
+                stunUntil = Mathf.Max(stunUntil, endTime);
         }
 
         private void Awake()

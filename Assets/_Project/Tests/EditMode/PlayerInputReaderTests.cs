@@ -103,13 +103,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Ability_EKey()
-        {
-            var keyboard = InputSystem.AddDevice<Keyboard>();
-            AssertPressedBy(PlayerInputReader.CreateAbilityAction(), keyboard.eKey);
-        }
-
-        [Test]
         public void Aim_MouseIsUsedWhenStickIsIdle()
         {
             var aim = PlayerInputReader.ResolveAim(Vector2.zero, Vector2.zero, new Vector2(-3f, 0f));
@@ -143,12 +136,11 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void GamepadButtons_AttackBlockAbility()
+        public void GamepadButtons_AttackBlock()
         {
             var gamepad = InputSystem.AddDevice<Gamepad>();
             AssertPressedBy(PlayerInputReader.CreateAttackAction(), gamepad.buttonWest);
             AssertPressedBy(PlayerInputReader.CreateBlockAction(), gamepad.leftTrigger);
-            AssertPressedBy(PlayerInputReader.CreateAbilityAction(), gamepad.buttonNorth);
         }
     }
 }

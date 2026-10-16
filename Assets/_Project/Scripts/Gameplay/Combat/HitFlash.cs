@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Combat
 {
     /// <summary>
-    /// Hasar alınca sprite'ı kısa süre renklendirir.
+    /// Hasar alınca sprite'ı kısa süre renklendirir. Sersemken sprite mavimsi-gri görünür.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class HitFlash : MonoBehaviour
@@ -12,18 +12,36 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         [SerializeField] private Color flashColor = new Color(1f, 0.3f, 0.3f);
         [SerializeField] private float duration = 0.1f;
 
+        public static readonly Color StunColor = new Color(0.55f, 0.65f, 0.95f);
+        private const float StunBlend = 0.6f;
+
         private Health health;
         private Color baseColor;
         private float flashUntil = float.NegativeInfinity;
+        private bool stunned;
 
         public bool IsFlashing => Time.time < flashUntil;
+
+        /// <summary>Şu an gösterilmesi gereken normal renk (sersemse mavimsi).</summary>
+        public Color RestingColor => stunned ? Color.Lerp(baseColor, StunColor, StunBlend) : baseColor;
 
         /// <summary>Yanıp sönmeden sonra dönülecek renk (ör. elit düşmanın kırmızımsı rengi).</summary>
         public void SetBaseColor(Color color)
         {
             baseColor = color;
+            ShowResting();
+        }
+
+        public void SetStunned(bool value)
+        {
+            stunned = value;
+            ShowResting();
+        }
+
+        private void ShowResting()
+        {
             if (target != null && !IsFlashing)
-                target.color = color;
+                target.color = RestingColor;
         }
 
         private void Awake()
@@ -51,7 +69,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private void Update()
         {
             if (target != null && !IsFlashing && target.color == flashColor)
-                target.color = baseColor;
+                target.color = RestingColor;
         }
     }
 }

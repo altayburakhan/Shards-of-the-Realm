@@ -16,7 +16,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction dodgeAction;
         private InputAction attackAction;
         private InputAction blockAction;
-        private InputAction abilityAction;
         private InputAction aimStickAction;
         private Camera cachedCamera;
 
@@ -49,9 +48,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public static InputAction CreateBlockAction() =>
             CreateButton("Block", "<Mouse>/rightButton", "<Keyboard>/k", "<Gamepad>/leftTrigger");
-
-        public static InputAction CreateAbilityAction() =>
-            CreateButton("Ability", "<Keyboard>/e", "<Keyboard>/l", "<Gamepad>/buttonNorth");
 
         public static InputAction CreateDodgeAction() =>
             CreateButton("Dodge", "<Keyboard>/space", "<Gamepad>/buttonSouth");
@@ -96,7 +92,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodgeAction = CreateDodgeAction();
             attackAction = CreateAttackAction();
             blockAction = CreateBlockAction();
-            abilityAction = CreateAbilityAction();
             aimStickAction = CreateAimStickAction();
         }
 
@@ -105,7 +100,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             moveAction.Enable();
             attackAction.Enable();
             blockAction.Enable();
-            abilityAction.Enable();
             aimStickAction.Enable();
             dodgeAction.Enable();
         }
@@ -115,7 +109,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             moveAction.Disable();
             attackAction.Disable();
             blockAction.Disable();
-            abilityAction.Disable();
             aimStickAction.Disable();
             dodgeAction.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
@@ -130,7 +123,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             moveAction.Dispose();
             attackAction.Dispose();
             blockAction.Dispose();
-            abilityAction.Dispose();
             aimStickAction.Dispose();
             dodgeAction.Dispose();
         }
@@ -149,10 +141,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 combat.SetAim(aim.Value);
 
             combat.SetBlocking(blockAction.IsPressed());
+            // Kalkan tutulurken sol tık kılıç yerine Kalkan Darbesi yapar.
             if (attackAction.WasPressedThisFrame())
-                combat.TryAttack();
-            if (abilityAction.WasPressedThisFrame())
-                combat.TryShieldBash();
+            {
+                if (combat.IsBlocking)
+                    combat.TryShieldBash();
+                else
+                    combat.TryAttack();
+            }
             if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
                 dodge.TryDodge(move);
         }

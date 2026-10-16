@@ -153,6 +153,7 @@ namespace ShardsOfTheRealm.Tests
             shield.transform.SetParent(player.transform, false);
             player.SetVisuals(null, shield);
             player.SetAim(Vector2.left);
+            player.SetBlocking(true);
 
             player.TryShieldBash();
             yield return null;
@@ -171,12 +172,14 @@ namespace ShardsOfTheRealm.Tests
             var enemy = world.CreateTarget(new Vector2(0.9f, 0f), Faction.Enemy);
             yield return new WaitForFixedUpdate();
 
+            Assert.IsFalse(player.TryShieldBash(), "Kalkan tutulmadan Kalkan Darbesi yapılamaz");
+            player.SetBlocking(true);
             Assert.IsTrue(player.TryShieldBash());
             Assert.AreEqual(1, player.LastHitCount);
             Assert.IsFalse(player.TryShieldBash(), "Kalkan Darbesi bekleme süresinde");
 
             yield return TestWorld.WaitPhysics(0.6f);
-            Assert.IsTrue(enemy.GetComponent<Stagger>().IsStaggered, "Düşman hâlâ sersem olmalı");
+            Assert.IsTrue(enemy.GetComponent<Stagger>().IsStunned, "Düşman hâlâ sersem olmalı");
             Assert.Greater(enemy.transform.position.x, 1.2f, "Düşman geri itilmiş olmalı");
         }
     }

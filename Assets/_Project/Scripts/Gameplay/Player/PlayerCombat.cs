@@ -151,9 +151,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return true;
         }
 
+        /// <summary>Kalkan Darbesi yalnızca kalkan tutulurken yapılır (sağ tık basılıyken sol tık).</summary>
+        public bool CanShieldBash => IsBlocking && BashTimer.IsReady(Time.time);
+
         public bool TryShieldBash()
         {
-            if (!BashTimer.TryUse(Time.time))
+            if (!IsBlocking || !BashTimer.TryUse(Time.time))
                 return false;
 
             bashVisualUntil = Time.time + bashVisualSeconds;

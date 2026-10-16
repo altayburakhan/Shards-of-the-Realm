@@ -16,6 +16,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private const float AttackArc = 100f;
         /// <summary>Oyuncuya bu kadar yakınken yol bulucu yerine dümdüz yaklaşır.</summary>
         public const float DirectApproachDistance = 1.2f;
+        private const float StunWobbleDegrees = 12f;
+        private const float StunWobbleSpeed = 18f;
 
         [SerializeField] private EnemyDefinition definition;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -25,6 +27,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Rigidbody2D body;
         private Health health;
         private Stagger stagger;
+        private HitFlash flash;
+        private bool showingStun;
         private EnemyStateMachine brain;
         private Vector2 attackDirection = Vector2.down;
 
@@ -34,6 +38,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         /// <summary>Varsa duvarları dolanarak oyuncuya gider; yoksa dümdüz yürür (ör. Sandbox).</summary>
         public INavigationProvider Navigation { get; set; }
+
+        public bool IsStunned => stagger != null && stagger.IsStunned;
+
+        /// <summary>Sersemken sprite'ın sağa sola sallanma açısı.</summary>
+        public static float StunWobble(float time) => Mathf.Sin(time * StunWobbleSpeed) * StunWobbleDegrees;
 
         public void SetDefinition(EnemyDefinition newDefinition)
         {
@@ -49,6 +58,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             body.freezeRotation = true;
             health = GetComponent<Health>();
             stagger = GetComponent<Stagger>();
+            flash = GetComponent<HitFlash>();
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
@@ -74,6 +84,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (body != null)
                 body.linearVelocity = Vector2.zero;
             SetWindupVisual(false);
+            ShowStun(false);
         }
 
         private void Start()
@@ -117,6 +128,25 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             SetWindupVisual(brain.State == EnemyState.Windup);
             if (spriteRenderer != null && Mathf.Abs(toTarget.x) > 0.05f)
                 spriteRenderer.flipX = toTarget.x < 0f;
+        }
+
+        private void LateUpdate()
+        {
+            var stunned = IsStunned && brain != null && brain.State != EnemyState.Dead;
+            if (stunned != showingStun)
+                ShowStun(stunned);
+            if (stunned && spriteRenderer != null)
+                spriteRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, StunWobble(Time.time));
+        }
+
+        /// <summary>Sersemlik görünümü: mavimsi renk ve sallanma; bitince düz durur.</summary>
+        private void ShowStun(bool stunned)
+        {
+            showingStun = stunned;
+            if (flash != null)
+                flash.SetStunned(stunned);
+            if (!stunned && spriteRenderer != null)
+                spriteRenderer.transform.localRotation = Quaternion.identity;
         }
 
         private Vector2 ChaseDirection(Vector2 toTarget)

@@ -51,5 +51,13 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(4, colors.Count);
             Assert.AreEqual("×3", ScrollCounter.FormatCount(3));
         }
+
+        [Test]
+        public void BashKey_ShowsPlusLeftClick_AndStunWobbleIsBounded()
+        {
+            Assert.AreEqual("+LMB", SkillBar.Keys[SkillBar.Bash]);
+            for (var t = 0f; t < 1f; t += 0.05f)
+                Assert.LessOrEqual(Mathf.Abs(ShardsOfTheRealm.Gameplay.Enemies.EnemyController.StunWobble(t)), 12f);
+        }
     }
 }

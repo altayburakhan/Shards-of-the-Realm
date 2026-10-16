@@ -13,21 +13,24 @@ namespace ShardsOfTheRealm.UI
     {
         public const int SlotCount = 4;
         public const int Sword = 0, Shield = 1, Bash = 2, Dodge = 3;
-        public static readonly string[] Keys = { "LMB", "RMB", "E", "SPC" };
+        public static readonly string[] Keys = { "LMB", "RMB", "+LMB", "SPC" };
         public static readonly string[] Names = { "Kılıç", "Kalkan", "Kalkan Darbesi", "Yuvarlanma" };
 
         private const float SlotSize = 26f;
-        private const float Gap = 5f;
+        private const float Gap = 8f;
         /// <summary>Bundan kısa beklemelerde saniye yazılmaz (kılıcın 0.35 sn'si yanıp sönmesin).</summary>
         private const float MinCooldownForText = 1f;
 
         private static readonly Color ActiveBorder = new Color(1f, 0.85f, 0.4f);
+        /// <summary>Kalkan tutulmuyorken Kalkan Darbesi ikonu soluk durur (kullanılamaz).</summary>
+        private static readonly Color UnavailableIcon = new Color(1f, 1f, 1f, 0.35f);
 
         [SerializeField] private PlayerCombat combat;
         [SerializeField] private PlayerDodge dodge;
         [SerializeField] private RectTransform[] overlays = new RectTransform[0];
         [SerializeField] private Text[] timers = new Text[0];
         [SerializeField] private Image[] borders = new Image[0];
+        [SerializeField] private Image[] iconImages = new Image[0];
 
         public int BuiltSlots => overlays.Length;
 
@@ -60,6 +63,7 @@ namespace ShardsOfTheRealm.UI
             overlays = new RectTransform[SlotCount];
             timers = new Text[SlotCount];
             borders = new Image[SlotCount];
+            iconImages = new Image[SlotCount];
             var width = SlotCount * SlotSize + (SlotCount - 1) * Gap;
 
             for (var i = 0; i < SlotCount; i++)
@@ -71,7 +75,7 @@ namespace ShardsOfTheRealm.UI
                 borders[i] = HudFactory.Fill(slot, "Border", HudFactory.Border);
                 HudFactory.Fill(slot, "Background", HudFactory.Panel, 1f);
                 var sprite = icons != null && i < icons.Length ? icons[i] : null;
-                HudFactory.Icon(slot, "Icon", sprite, new Vector2(16f, 16f));
+                iconImages[i] = HudFactory.Icon(slot, "Icon", sprite, new Vector2(16f, 16f));
 
                 var overlay = HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, 1f);
                 overlays[i] = overlay.rectTransform;
@@ -98,6 +102,8 @@ namespace ShardsOfTheRealm.UI
                 Show(Bash, combat.BashCooldownRemaining, combat.BashCooldownSeconds);
                 SetActive(Shield, combat.IsBlocking);
                 SetActive(Sword, combat.IsSwinging);
+                if (Bash < iconImages.Length && iconImages[Bash] != null)
+                    iconImages[Bash].color = combat.IsBlocking ? Color.white : UnavailableIcon;
             }
             if (dodge != null)
             {
