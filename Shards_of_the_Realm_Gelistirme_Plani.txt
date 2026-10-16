@@ -328,6 +328,11 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       katmanları) ayrı katmanda fareye doğru döner, ışıktan etkilenmez. Art arda saldırılar kombo (1-2-1-2).
   [x] 9.12 Kalkan Darbesi kaldırıldı (setinde animasyonu yok): yetenek çubuğu 3 slot (Kılıç/Kalkan/
       Yuvarlanma), bash ikonu ve "Kalkan Ustası" yükseltmesi silindi. Sersemletme sistemi duruyor.
+  [x] 9.13 Yeni zindan seti (mor taş, 16 px; Art/ThirdParty/DungeonTileset, karelere bölünmüş).
+      3/4 bakış: odanın üst duvarı 2 sıra tuğla yüz, yan/alt duvarlar kenarı otomatik çizgili duvar üstü
+      (16 çeşit, Art/Generated/WallTop), oda köşelerinde çentik yok. Zemin düz taş + %12 çatlaklı kare
+      (hücreye bağlı, hep aynı). Kural: DungeonTiling; setin bağlanması: DungeonTilesBuilder.
+      Sette olmayanlar (sandık, düşmanlar vb.) eski setten kalır.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

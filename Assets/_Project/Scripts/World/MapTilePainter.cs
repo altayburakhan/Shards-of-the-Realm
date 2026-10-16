@@ -8,6 +8,7 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Üretilen MapData'yı Tilemap'lere çizer: yürünebilir hücreler zemin katmanına,
     /// yürünebilir alana komşu duvarlar duvar katmanına (çarpışma bu katmandadır), çukurlar çukur katmanına.
+    /// Duvarlar 3/4 bakışla çizilir (bkz. DungeonTiling): odanın üst duvarının tuğla yüzü 2 sıra görünür.
     /// Derindeki kaya çizilmez. Harita hücresi (x,y) = Tilemap hücresi (x,y).
     /// </summary>
     public class MapTilePainter : MonoBehaviour
@@ -43,24 +44,33 @@ namespace ShardsOfTheRealm.World
 
             Clear();
 
-            var count = map.Width * map.Height;
+            // Bir sıra fazlası: en üst odanın tuğla yüzünün üst sırası haritanın dışına taşabilir.
+            var rows = map.Height + 1;
+            var count = map.Width * rows;
             var positions = new Vector3Int[count];
             var floorTiles = new TileBase[count];
             var wallTiles = new TileBase[count];
             var pitTiles = new TileBase[count];
 
-            for (var y = 0; y < map.Height; y++)
+            for (var y = 0; y < rows; y++)
             {
                 for (var x = 0; x < map.Width; x++)
                 {
                     var i = y * map.Width + x;
-                    var type = map.Get(x, y);
+                    var cell = new Vector2Int(x, y);
+                    var type = map.Get(cell);
                     positions[i] = new Vector3Int(x, y, 0);
 
                     if (type != CellType.Wall)
-                        floorTiles[i] = tileSet.FloorFor(type);
-                    else if (map.IsEdgeWall(new Vector2Int(x, y)))
-                        wallTiles[i] = tileSet.wall;
+                    {
+                        floorTiles[i] = tileSet.FloorAt(type, cell);
+                    }
+                    else
+                    {
+                        var piece = DungeonTiling.PieceAt(map, cell);
+                        var mask = piece == WallPiece.Top ? DungeonTiling.TopMask(map, cell) : 0;
+                        wallTiles[i] = tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell));
+                    }
                     if (type == CellType.Pit)
                         pitTiles[i] = tileSet.pit;
                 }

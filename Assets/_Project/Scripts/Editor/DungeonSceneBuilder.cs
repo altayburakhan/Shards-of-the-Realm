@@ -75,6 +75,7 @@ namespace ShardsOfTheRealm.EditorTools
             var tileSet = AssetDatabase.LoadAssetAtPath<MapTileSet>(TileSetPath);
             if (tileSet == null || !tileSet.IsComplete)
                 throw new FileNotFoundException($"Tile seti bulunamadı veya eksik: {TileSetPath}");
+            DungeonTilesBuilder.Apply(tileSet, root);
 
             SandboxSceneBuilder.EnsureFolder(root + "/Prefabs");
             SandboxSceneBuilder.EnsureFolder(root + "/Scenes");

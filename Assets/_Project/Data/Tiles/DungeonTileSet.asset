@@ -12,8 +12,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90ba30012858f6742b93971efadf193d, type: 3}
   m_Name: DungeonTileSet
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.MapTileSet
-  floor: {fileID: 11400000, guid: 473874f40b58685469bacaa3eb387a2b, type: 2}
-  corridor: {fileID: 11400000, guid: eedc4a5da6a90f94da326d8e23c1a3b2, type: 2}
+  floor: {fileID: 11400000, guid: 29a1c5310d232c34d9375015067495f4, type: 2}
+  corridor: {fileID: 0}
   door: {fileID: 0}
   wall: {fileID: 11400000, guid: 64ecb2a7894595147afa111070264274, type: 2}
   pit: {fileID: 11400000, guid: 9cfba7a7a27ebc0438f84162892ec6ef, type: 2}
+  floorDetails:
+  - {fileID: 11400000, guid: 5084f166e819cbc4bbadc0dcba9c2515, type: 2}
+  - {fileID: 11400000, guid: 113d091a74e5da64f8d13b74555c5876, type: 2}
+  - {fileID: 11400000, guid: 0c3c05789821984499a999e992c34080, type: 2}
+  - {fileID: 11400000, guid: 9f5cb0b0fb122d34ea3544eae81e45f8, type: 2}
+  - {fileID: 11400000, guid: 0d9dbef5f72fff64c9b206bfb9b54588, type: 2}
+  - {fileID: 11400000, guid: 243113ce4652b1248977ef2b49ae1423, type: 2}
+  - {fileID: 11400000, guid: dc96bfe3ba9d24a4cb4bd6a52a24676a, type: 2}
+  - {fileID: 11400000, guid: edf60047af72e5348bab18fdd60ce861, type: 2}
+  floorDetailChance: 0.12
+  wallFaceLower:
+  - {fileID: 11400000, guid: 870270a563c7921439e0e5c15cdcd9ef, type: 2}
+  - {fileID: 11400000, guid: 1bbda10fc79431d43873fbe6b942258d, type: 2}
+  wallFaceUpper:
+  - {fileID: 11400000, guid: cac37003b9af266458651a430f628dfc, type: 2}
+  - {fileID: 11400000, guid: e3c0d7f1ce945744a97d2a7372d8b566, type: 2}
+  wallFaceSingle: {fileID: 11400000, guid: cac37003b9af266458651a430f628dfc, type: 2}
+  wallTops:
+  - {fileID: 11400000, guid: 7422395db28b1644d9c02d5de3deb65e, type: 2}
+  - {fileID: 11400000, guid: 79cb5c5d12ac92e44a3f99cee8834b29, type: 2}
+  - {fileID: 11400000, guid: 3033a1beab3fcd444a084445b501e38f, type: 2}
+  - {fileID: 11400000, guid: 106c7ff7423c86446ae704c59b3796e5, type: 2}
+  - {fileID: 11400000, guid: da724717e93c08146a7fd41d1a1cff03, type: 2}
+  - {fileID: 11400000, guid: 2a43d17f5eb41cc4c9bfe7bf3f9d4c3c, type: 2}
+  - {fileID: 11400000, guid: 33cd55d12a6d83b4691ce70762f614ca, type: 2}
+  - {fileID: 11400000, guid: eddb0c5496210f74980b3abfe36e3c7a, type: 2}
+  - {fileID: 11400000, guid: 79013a9708b806a4e99a9da28a11da60, type: 2}
+  - {fileID: 11400000, guid: de7900fc4624fb8479bc5a09963756fa, type: 2}
+  - {fileID: 11400000, guid: 2fb0f0398e43afb46a87853c98279fb2, type: 2}
+  - {fileID: 11400000, guid: 895c9372ef8070143884e9c17caf0682, type: 2}
+  - {fileID: 11400000, guid: d62403ec7dd605648bda0e7cd394551d, type: 2}
+  - {fileID: 11400000, guid: 6be0dc84751c9e8439b586a82bd0d2e6, type: 2}
+  - {fileID: 11400000, guid: 215d7e3695c0c914fa76cc5f796e1058, type: 2}
+  - {fileID: 11400000, guid: d9677b85f03dd2745bfbc89078efa6f8, type: 2}

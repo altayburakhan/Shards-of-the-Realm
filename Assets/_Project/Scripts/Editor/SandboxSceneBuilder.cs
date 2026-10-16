@@ -28,8 +28,9 @@ namespace ShardsOfTheRealm.EditorTools
         public const string DefaultRoot = "Assets/_Project";
 
         private const string KenneyTiles = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/";
-        public const string FloorSpritePath = KenneyTiles + "tile_0048.png";
-        public const string WallSpritePath = KenneyTiles + "tile_0040.png";
+        /// <summary>Zindan setinin düz taş zemini ve dört yanı çizgili duvar üstü (tek başına taş blok).</summary>
+        public const string FloorSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_01_00.png";
+        public const string WallSpritePath = "Assets/_Project/Art/Generated/WallTop/wall_top_15.png";
         public const string WarriorFramesFolder = "Assets/_Project/Art/ThirdParty/TinySwords/Warrior/";
         /// <summary>Tiny Swords savaşçısı 192x192 karede (64 px = 1 birim); ayakları kare ortasından 41 piksel aşağıda.
         /// 12 piksel yukarı alınınca ayaklar çarpışma dairesinin altına oturur.</summary>
