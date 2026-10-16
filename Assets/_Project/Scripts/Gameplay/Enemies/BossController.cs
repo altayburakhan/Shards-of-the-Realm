@@ -14,12 +14,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     public class BossController : MonoBehaviour
     {
         public const string DisplayName = "Lanetli Şövalye";
+        public const int DefaultMaxHealth = 500;
         private const float TelegraphMinAlpha = 0.15f;
         private const float TelegraphMaxAlpha = 0.55f;
         private const float StunTiltDegrees = 20f;
 
         [SerializeField] private BossTuning tuning = new BossTuning();
-        [SerializeField] private int maxHealth = 300;
+        [SerializeField] private int maxHealth = DefaultMaxHealth;
         [SerializeField] private float moveSpeed = 1.6f;
         [SerializeField] private float chargeSpeed = 11f;
         [SerializeField] private int slashDamage = 20;

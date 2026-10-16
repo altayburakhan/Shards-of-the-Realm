@@ -44,7 +44,7 @@ namespace ShardsOfTheRealm.Generation
 
         [Header("Yerleşim (Faz 6'da kullanılacak)")]
         [Tooltip("Her 100 yürünebilir hücre başına düşman sayısı")]
-        public float enemyDensity = 3f;
+        public float enemyDensity = 6f;
         [Tooltip("Her oda / çıkmaz uç için sandık olasılığı")]
         [Range(0f, 1f)]
         public float chestChance = 0.35f;

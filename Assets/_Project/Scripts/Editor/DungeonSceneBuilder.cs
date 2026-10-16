@@ -234,7 +234,7 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.color = BossTint;
             renderer.sortingOrder = 4;
 
-            boss.AddComponent<Health>().Configure(300, Faction.Enemy, 0.1f);
+            boss.AddComponent<Health>().Configure(BossController.DefaultMaxHealth, Faction.Enemy, 0.1f);
             var controller = boss.AddComponent<BossController>();
             boss.AddComponent<HitFlash>();
             boss.AddComponent<DeathHandler>().Configure(1f, controller);

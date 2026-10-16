@@ -205,7 +205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
-  maxHealth: 300
+  maxHealth: 500
   faction: 1
   invulnerabilityAfterHit: 0.1
   knockbackDuration: 0.15
@@ -232,7 +232,7 @@ MonoBehaviour:
     stunSeconds: 1.2
     maxChaseSeconds: 3
     enragedTimeScale: 0.7
-  maxHealth: 300
+  maxHealth: 500
   moveSpeed: 1.6
   chargeSpeed: 11
   slashDamage: 20
