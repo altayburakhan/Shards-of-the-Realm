@@ -97,6 +97,7 @@ namespace ShardsOfTheRealm.Tests
             var fader = Object.FindAnyObjectByType<ScreenFader>();
             Assert.IsNotNull(fader);
             Assert.AreEqual(0f, fader.Alpha, "Kararma başta görünmez olmalı");
+            Assert.Greater(fader.FadeInOnStart, 0f, "Sahne siyahtan açılmalı");
         }
 
         [Test]

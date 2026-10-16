@@ -40,6 +40,8 @@ namespace ShardsOfTheRealm.World
         public event System.Action<Chest> ChestOpened;
 
         public SpawnPlan LastPlan { get; private set; }
+        /// <summary>Bu bölümde hâlâ yaşayan düşmanlar.</summary>
+        public KillTracker Enemies { get; } = new KillTracker();
         public IReadOnlyList<ScrollDefinition> LootTable => lootTable;
 
         public void SetLootTable(IEnumerable<ScrollDefinition> scrolls)
@@ -76,6 +78,7 @@ namespace ShardsOfTheRealm.World
             LastPlan = SpawnPlanner.Plan(map, mapSeed, settings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length));
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Chest), lootTable, mapSeed);
             var chestIndex = 0;
+            var enemyCount = 0;
 
             foreach (var point in LastPlan.Points)
             {
@@ -91,6 +94,12 @@ namespace ShardsOfTheRealm.World
                 if (instance == null || point.Kind != SpawnKind.Enemy)
                     continue;
 
+                if (instance.TryGetComponent(out Health health))
+                {
+                    enemyCount++;
+                    health.Died += Enemies.Kill;
+                }
+
                 if (navigation != null && instance.TryGetComponent(out EnemyController controller))
                     controller.Navigation = navigation;
                 if (point.Elite)
@@ -98,6 +107,7 @@ namespace ShardsOfTheRealm.World
             }
 
             SpawnSecretWalls(map);
+            Enemies.Reset(enemyCount);
             return LastPlan;
         }
 
@@ -116,6 +126,7 @@ namespace ShardsOfTheRealm.World
                     DestroySpawned(asset);
             }
             runtimeAssets.Clear();
+            Enemies.Reset(0);
         }
 
         private void OnChestOpened(Chest chest) => ChestOpened?.Invoke(chest);

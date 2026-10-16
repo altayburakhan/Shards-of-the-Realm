@@ -167,7 +167,9 @@ namespace ShardsOfTheRealm.EditorTools
             fade.GetComponent<Image>().color = Color.black;
             fade.GetComponent<Image>().raycastTarget = false;
             SandboxSceneBuilder.Stretch(fade.GetComponent<RectTransform>());
-            fade.AddComponent<ScreenFader>().Bind(run);
+            var fader = fade.AddComponent<ScreenFader>();
+            fader.Bind(run);
+            fader.FadeInOnStart = MainMenuScreen.SceneFadeSeconds;
 
             // Zafer / ölüm ekranı: kendi alt Canvas'ı ile kararmanın da üstünde çizilir.
             var endGo = new GameObject("RunEndScreen", typeof(RectTransform));

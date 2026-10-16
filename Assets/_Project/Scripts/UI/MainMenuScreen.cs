@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -6,11 +8,13 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Ana menü: "Başla" / "Çıkış". Başla sınıf seçimini açar; açık bir sınıfa tıklayınca oyun sahnesi yüklenir.
-    /// Arayüzünü kendisi kurar; buton tıklamaları Awake'te bağlanır.
+    /// Arayüzünü kendisi kurar; buton tıklamaları Awake'te bağlanır. Ekran geçişleri kısa bir kararmayla yapılır.
     /// </summary>
     public class MainMenuScreen : MonoBehaviour
     {
         public const string GameTitle = "Shards of the Realm";
+        public const float PanelFadeSeconds = 0.2f;
+        public const float SceneFadeSeconds = 0.4f;
 
         [SerializeField] private string gameScenePath;
         [SerializeField] private Font font;
@@ -20,11 +24,14 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Button quitButton;
         [SerializeField] private Button backButton;
         [SerializeField] private Button[] classCards = new Button[0];
+        [SerializeField] private CanvasGroup fade;
 
         public string GameScenePath => gameScenePath;
         public bool IsMainShown => mainPanel != null && mainPanel.activeSelf;
         public bool IsClassSelectShown => classPanel != null && classPanel.activeSelf;
         public int ClassCardCount => classCards.Length;
+        public bool HasFade => fade != null;
+        public bool IsFading { get; private set; }
 
         public bool IsCardClickable(int index) => classCards[index].interactable;
 
@@ -58,11 +65,38 @@ namespace ShardsOfTheRealm.UI
                 return false;
 
             if (Application.isPlaying)
-            {
-                Time.timeScale = 1f;
-                SceneManager.LoadScene(gameScenePath);
-            }
+                StartCoroutine(FadeOutAndLoad());
             return true;
+        }
+
+        private IEnumerator FadeOutAndLoad()
+        {
+            IsFading = true;
+            yield return UiFactory.Fade(fade, fade.alpha, 1f, SceneFadeSeconds);
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(gameScenePath);
+        }
+
+        /// <summary>Kararır, paneli değiştirir, açılır. Kararma sürerken başka geçiş başlamaz.</summary>
+        private void FadeTo(Action swap)
+        {
+            if (!IsFading)
+                StartCoroutine(FadeSwap(swap));
+        }
+
+        private IEnumerator FadeSwap(Action swap)
+        {
+            IsFading = true;
+            yield return UiFactory.Fade(fade, fade.alpha, 1f, PanelFadeSeconds);
+            swap();
+            yield return UiFactory.Fade(fade, 1f, 0f, PanelFadeSeconds);
+            IsFading = false;
+        }
+
+        private void ChooseClassFaded(int index)
+        {
+            if (!IsFading)
+                ChooseClass(index);
         }
 
         public static void Quit()
@@ -78,24 +112,39 @@ namespace ShardsOfTheRealm.UI
         {
             EnsureBuilt();
             startButton.onClick.RemoveAllListeners();
-            startButton.onClick.AddListener(ShowClassSelect);
+            startButton.onClick.AddListener(() => FadeTo(ShowClassSelect));
             quitButton.onClick.RemoveAllListeners();
             quitButton.onClick.AddListener(Quit);
             backButton.onClick.RemoveAllListeners();
-            backButton.onClick.AddListener(ShowMain);
+            backButton.onClick.AddListener(() => FadeTo(ShowMain));
             for (var i = 0; i < classCards.Length; i++)
             {
                 var index = i;
                 classCards[i].onClick.RemoveAllListeners();
-                classCards[i].onClick.AddListener(() => ChooseClass(index));
+                classCards[i].onClick.AddListener(() => ChooseClassFaded(index));
             }
             ShowMain();
+        }
+
+        // Menüye (ör. run sonundan) dönüldüğünde siyahtan açılır.
+        private void Start() => StartCoroutine(FadeIn());
+
+        private IEnumerator FadeIn()
+        {
+            IsFading = true;
+            yield return UiFactory.Fade(fade, 1f, 0f, SceneFadeSeconds);
+            IsFading = false;
         }
 
         private void EnsureBuilt()
         {
             if (mainPanel != null)
+            {
+                // Kararmadan önce kurulmuş sahneler için.
+                if (fade == null)
+                    fade = UiFactory.CreateFadeOverlay(transform);
                 return;
+            }
 
             if (font == null)
                 font = UiFactory.DefaultFont();
@@ -125,6 +174,9 @@ namespace ShardsOfTheRealm.UI
             }
             backButton = UiFactory.CreateButton(classPanel.transform, "Back", font, 15, 140f, 34f);
             UiFactory.SetLabel(backButton, "Geri");
+
+            // En son eklenir ki panellerin üstünde çizilsin.
+            fade = UiFactory.CreateFadeOverlay(transform);
         }
     }
 }

@@ -302,6 +302,8 @@ FAZ 9 - Oyun testi ve denge (sürekli)
   [ ] 5+ kişiye oynatma, notlar; parşömen değerlerini SO'lardan ayar.
   [ ] Soru: Parşömen seçimi anlamlı mı? Kombinasyonlar hissediliyor mu?
   [x] 9.1 Boss canı 300 -> 500; temel düşman yoğunluğu 3 -> 6 (bölüm başına ~14-15 düşman).
+  [x] 9.2 Çıkış yalnızca bölümdeki tüm düşmanlar ölünce açılır (HUD: "Düşman: n" / "Çıkış açık");
+      menü geçişlerinde ve Dungeon açılışında kısa kararma (fade).
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

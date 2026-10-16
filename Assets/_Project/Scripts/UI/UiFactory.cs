@@ -106,6 +106,35 @@ namespace ShardsOfTheRealm.UI
         public static void SetLabel(Button button, string label) =>
             button.GetComponentInChildren<Text>(true).text = label;
 
+        /// <summary>Tam ekran siyah kararma katmanı (başta görünmez, tıklamaları engellemez).</summary>
+        public static CanvasGroup CreateFadeOverlay(Transform parent)
+        {
+            var go = new GameObject("Fade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            go.transform.SetParent(parent, false);
+            Stretch((RectTransform)go.transform);
+            go.GetComponent<Image>().color = Color.black;
+            var group = go.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            return group;
+        }
+
+        /// <summary>
+        /// CanvasGroup saydamlığını from'dan to'ya götürür. Oyun duraklatılmışken de çalışsın diye ölçeksiz zaman kullanır.
+        /// Sürerken tıklamaları engeller.
+        /// </summary>
+        public static System.Collections.IEnumerator Fade(CanvasGroup group, float from, float to, float seconds)
+        {
+            group.blocksRaycasts = true;
+            for (var t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.Lerp(from, to, t / seconds);
+                yield return null;
+            }
+            group.alpha = to;
+            group.blocksRaycasts = to > 0f;
+        }
+
         public static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;

@@ -34,6 +34,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(DungeonSceneBuilder.ScenePath(TestRoot), menu.GameScenePath);
 
             Assert.IsTrue(menu.IsMainShown);
+            Assert.IsTrue(menu.HasFade, "Geçişler kararmayla yapılmalı");
+            Assert.IsFalse(menu.IsFading);
             menu.ShowClassSelect();
             Assert.IsTrue(menu.IsClassSelectShown);
             Assert.IsFalse(menu.IsMainShown);

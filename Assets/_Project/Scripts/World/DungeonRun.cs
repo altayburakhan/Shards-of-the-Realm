@@ -10,7 +10,7 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Run'ı yönetir: ilk bölümü kurar, çıkışa ulaşılınca (envanterde 2+ parşömen varsa) oyuncudan
+    /// Run'ı yönetir: ilk bölümü kurar; bölümün çıkışı tüm düşmanlar ölünce açılır. Çıkışa ulaşılınca (envanterde 2+ parşömen varsa) oyuncudan
     /// parşömen seçimi bekler, seçilen tarifle sonraki bölümü kurar. Son bölümden sonra (açıksa) boss arenasına
     /// geçer; boss odasının çıkışı (ya da boss odası yoksa son bölümün çıkışı) RunCompleted yayar.
     /// Arayüz (kararma, sayaç, birleştirme ekranı) olaylara abone olur.
@@ -69,6 +69,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>Sandıktan 3 yükseltme teklifi çıktı; oyun duraklatıldı, arayüz seçim ekranını açmalı.</summary>
         public event Action<IReadOnlyList<UpgradeDefinition>> UpgradeOfferRequested;
         public event Action<UpgradeDefinition> UpgradeChosen;
+        /// <summary>Bölümde kalan düşman sayısı değişti (0 olunca çıkış açılır).</summary>
+        public event Action<int> EnemiesRemainingChanged;
 
         public static readonly ulong UpgradeStream = SeedHash.FromString("upgrades");
 
@@ -109,6 +111,7 @@ namespace ShardsOfTheRealm.World
         public IReadOnlyList<UpgradeDefinition> PendingUpgradeOffer { get; private set; } = new UpgradeDefinition[0];
         public bool IsAwaitingUpgradeChoice => PendingUpgradeOffer.Count > 0;
         public int ChestsOpened { get; private set; }
+        public int EnemiesRemaining => spawnDirector != null ? spawnDirector.Enemies.Remaining : 0;
 
         public PlayerUpgrades PlayerUpgrades
         {
@@ -164,11 +167,11 @@ namespace ShardsOfTheRealm.World
             get => spawnDirector;
             set
             {
-                if (isActiveAndEnabled && spawnDirector != null)
-                    spawnDirector.ChestOpened -= OnChestOpened;
+                if (isActiveAndEnabled)
+                    UnsubscribeSpawns();
                 spawnDirector = value;
-                if (isActiveAndEnabled && spawnDirector != null)
-                    spawnDirector.ChestOpened += OnChestOpened;
+                if (isActiveAndEnabled)
+                    SubscribeSpawns();
             }
         }
 
@@ -267,16 +270,38 @@ namespace ShardsOfTheRealm.World
         {
             if (level != null)
                 level.ExitReached += OnExitReached;
-            if (spawnDirector != null)
-                spawnDirector.ChestOpened += OnChestOpened;
+            SubscribeSpawns();
+        }
+
+        private void SubscribeSpawns()
+        {
+            if (spawnDirector == null)
+                return;
+            spawnDirector.ChestOpened += OnChestOpened;
+            spawnDirector.Enemies.RemainingChanged += OnEnemiesRemainingChanged;
+        }
+
+        private void UnsubscribeSpawns()
+        {
+            if (spawnDirector == null)
+                return;
+            spawnDirector.ChestOpened -= OnChestOpened;
+            spawnDirector.Enemies.RemainingChanged -= OnEnemiesRemainingChanged;
+        }
+
+        /// <summary>Normal bölümlerde çıkış, tüm düşmanlar ölene kadar kilitli ve görünmez.</summary>
+        private void OnEnemiesRemainingChanged(int remaining)
+        {
+            if (!IsInBossRoom && level != null && level.Exit != null)
+                level.Exit.SetLocked(remaining > 0);
+            EnemiesRemainingChanged?.Invoke(remaining);
         }
 
         private void OnDisable()
         {
             if (level != null)
                 level.ExitReached -= OnExitReached;
-            if (spawnDirector != null)
-                spawnDirector.ChestOpened -= OnChestOpened;
+            UnsubscribeSpawns();
             // Oyun duraklatılmış halde kalmasın.
             EndUpgradeOffer();
         }
