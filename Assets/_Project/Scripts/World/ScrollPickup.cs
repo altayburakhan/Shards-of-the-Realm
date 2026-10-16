@@ -1,6 +1,7 @@
 using System;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace ShardsOfTheRealm.World
 {
@@ -22,12 +23,15 @@ namespace ShardsOfTheRealm.World
 
         public void Configure(Transform visualChild) => visual = visualChild;
 
-        /// <summary>Parşömen türünün rengi (HUD sayacıyla aynı).</summary>
+        /// <summary>Parşömen türünün rengi (HUD sayacıyla aynı); parıltısı da o renkte.</summary>
         public void Tint(Color color)
         {
             var renderer = GetComponentInChildren<SpriteRenderer>(true);
             if (renderer != null)
                 renderer.color = color;
+            var glow = GetComponentInChildren<Light2D>(true);
+            if (glow != null)
+                glow.color = color;
         }
 
         /// <summary>Alınmadıysa alır ve true döner.</summary>

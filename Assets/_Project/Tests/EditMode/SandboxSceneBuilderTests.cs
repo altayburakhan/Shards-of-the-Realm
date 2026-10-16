@@ -168,11 +168,30 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Scene_HasGlobalLight()
+        public void Scene_IsDim_AndPlayerCarriesFlickeringTorch()
         {
-            var light = Object.FindAnyObjectByType<Light2D>();
-            Assert.IsNotNull(light);
-            Assert.AreEqual(Light2D.LightType.Global, light.lightType);
+            var lights = Object.FindObjectsByType<Light2D>();
+            var ambient = System.Array.Find(lights, l => l.lightType == Light2D.LightType.Global);
+            Assert.IsNotNull(ambient);
+            Assert.Less(ambient.intensity, 0.5f, "Ortam loş olmalı");
+            Assert.Greater(ambient.intensity, 0f, "Ama tamamen karanlık değil");
+
+            var player = GameObject.FindWithTag("Player");
+            var torch = player.GetComponentInChildren<Light2D>();
+            Assert.IsNotNull(torch, "Karakterde meşale ışığı olmalı");
+            Assert.AreEqual(Light2D.LightType.Point, torch.lightType);
+            Assert.Greater(torch.falloffIntensity, 0.5f, "Kenarlar yumuşak geçmeli");
+            Assert.IsNotNull(torch.GetComponent<ShardsOfTheRealm.World.LightFlicker>());
+        }
+
+        [Test]
+        public void Flicker_StaysWithinAmount()
+        {
+            for (var t = 0f; t < 5f; t += 0.1f)
+            {
+                var f = ShardsOfTheRealm.World.LightFlicker.Factor(t, 3f, 0.08f, 3f);
+                Assert.That(f, Is.InRange(0.92f - 0.001f, 1.08f + 0.001f));
+            }
         }
     }
 }

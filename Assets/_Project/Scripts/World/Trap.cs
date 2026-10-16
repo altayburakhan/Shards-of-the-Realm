@@ -8,7 +8,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Zemindeki tuzak: oyuncu üstüne basınca hasar verir, üstünde kaldıkça rearmSeconds'ta bir tekrar vurur.
-    /// Düşmanlara zarar vermez. Tetiklenince kısa süre kırmızı yanar.
+    /// Düşmanlara zarar vermez. Tetiklenince dikenler kısa süre yukarı çıkar ve kırmızı yanar.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class Trap : MonoBehaviour
@@ -18,17 +18,32 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Color firedColor = new Color(1f, 0.4f, 0.4f);
         [SerializeField] private float flashSeconds = 0.2f;
+        [SerializeField] private Sprite armedSprite;
+        [SerializeField] private Sprite firedSprite;
+        [Tooltip("Dikenlerin yukarıda kaldığı süre.")]
+        [SerializeField] private float spikeSeconds = 0.5f;
 
         private readonly List<Collider2D> inside = new List<Collider2D>();
         private Cooldown rearm;
         private Color baseColor = Color.white;
         private float flashUntil = float.NegativeInfinity;
+        private float spikesUntil = float.NegativeInfinity;
 
         public event Action<Trap> Fired;
 
         public int Damage => damage;
         public float RearmSeconds => rearmSeconds;
         public int TriggerCount { get; private set; }
+        public bool SpikesUp => Time.time < spikesUntil;
+
+        public void SetSprites(SpriteRenderer target, Sprite armed, Sprite fired)
+        {
+            spriteRenderer = target;
+            armedSprite = armed;
+            firedSprite = fired;
+            if (target != null && armed != null)
+                target.sprite = armed;
+        }
 
         private Cooldown Rearm => rearm ??= new Cooldown(rearmSeconds);
 
@@ -48,7 +63,10 @@ namespace ShardsOfTheRealm.World
             {
                 spriteRenderer.color = firedColor;
                 flashUntil = Time.time + flashSeconds;
+                if (firedSprite != null)
+                    spriteRenderer.sprite = firedSprite;
             }
+            spikesUntil = Time.time + spikeSeconds;
 
             Fired?.Invoke(this);
             return true;
@@ -89,8 +107,12 @@ namespace ShardsOfTheRealm.World
 
         private void Update()
         {
-            if (spriteRenderer != null && Time.time >= flashUntil && spriteRenderer.color == firedColor)
+            if (spriteRenderer == null)
+                return;
+            if (Time.time >= flashUntil && spriteRenderer.color == firedColor)
                 spriteRenderer.color = baseColor;
+            if (!SpikesUp && armedSprite != null && spriteRenderer.sprite != armedSprite)
+                spriteRenderer.sprite = armedSprite;
         }
     }
 }

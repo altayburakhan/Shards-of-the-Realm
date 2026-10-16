@@ -22,14 +22,18 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Duvar (zorunlu)")]
         public TileBase wall;
 
+        [Tooltip("Çukur (zeminin üstüne ayrı katmana çizilir); boşsa çukur görünmez")]
+        public TileBase pit;
+
         public bool IsComplete => floor != null && wall != null;
 
-        /// <summary>Yürünebilir hücrenin zemin tile'ı. Duvar için null.</summary>
+        /// <summary>Hücrenin zemin tile'ı (çukurun altı da zemin). Duvar için null.</summary>
         public TileBase FloorFor(CellType type)
         {
             switch (type)
             {
                 case CellType.Floor:
+                case CellType.Pit:
                     return floor;
                 case CellType.Corridor:
                     return corridor != null ? corridor : floor;

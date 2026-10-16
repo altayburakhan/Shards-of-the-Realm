@@ -313,6 +313,14 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       düşman hasarı ~%25 arttı (İskelet 12->15, Goblin 6->8).
   [x] 9.7 HUD: can çubuğu + yükseltme ikonları (üstüne gelince açıklama) sol üstte, yetenek çubuğu
       (bekleme süreli) alt ortada, renkli parşömen sayacı sol altta; piksel font.
+  [x] 9.8 Denge: yuvarlanma beklemesi 2 sn; Kalkan Darbesi yalnızca kalkan tutarken (RMB+E),
+      sersemleyen düşman mavimsi olur ve sallanır.
+  [x] 9.9 Işıklandırma (URP 2D): loş mavimsi ortam, karakterde yumuşak geçişli titreyen meşale,
+      duvarlar gölge düşürür, duvar meşaleleri, sandık/parşömen/çıkış parıltısı,
+      son işlem (bloom, vignette, renk ayarı).
+  [x] 9.10 Kalkan Darbesi = kalkan tutarken sol tık (E kalktı). Dikenli tuzak görseli (tetiklenince
+      dikenler çıkar). Odalarda çukurlar (oda başına %35 olasılıkla 1-2; yolu asla kapatmaz):
+      düşen oyuncu ölür, düşen düşman ölür, yuvarlanırken üstünden geçilebilir. Harita sürümü 3.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

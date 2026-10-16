@@ -5,7 +5,9 @@
         "ShardsOfTheRealm.Core",
         "ShardsOfTheRealm.Generation",
         "ShardsOfTheRealm.Gameplay",
-        "Unity.Cinemachine"
+        "Unity.Cinemachine",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

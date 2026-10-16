@@ -1,0 +1,179 @@
+using ShardsOfTheRealm.World;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace ShardsOfTheRealm.EditorTools
+{
+    /// <summary>
+    /// Zindan ışığı ve görüntü efektleri:
+    /// - Her yer loş ve mavimsi (tamamen kararmaz); karakterin üstünde sıcak, yumuşak kenarlı, titreyen meşale.
+    /// - Duvarlar gölge düşürür: ışık duvarın arkasına geçmez.
+    /// - Duvar meşaleleri; sandık, parşömen ve çıkışta hafif parıltı.
+    /// - Son işlem (post-processing): parlak yerler hafifçe parlar (bloom), köşeler kararır (vignette), renk ayarı.
+    /// </summary>
+    public static class LightingBuilder
+    {
+        public const float AmbientIntensity = 0.1f;
+        public static readonly Color AmbientColor = new Color(0.55f, 0.62f, 0.9f);
+
+        public const float TorchIntensity = 1.0f;
+        public const float TorchInnerRadius = 0.6f;
+        public const float TorchOuterRadius = 6f;
+        /// <summary>0 = sert kenar, 1 = çok yumuşak geçiş.</summary>
+        public const float TorchFalloff = 0.75f;
+        public static readonly Color TorchColor = new Color(1f, 0.82f, 0.6f);
+        public const float ShadowIntensity = 0.9f;
+
+        public const string WallTorchSpritePath = "Assets/_Project/Art/Generated/wall_torch.png";
+        public static readonly Color WallTorchColor = new Color(1f, 0.65f, 0.35f);
+        public static readonly Color ChestGlowColor = new Color(1f, 0.85f, 0.45f);
+        public static readonly Color ExitGlowColor = new Color(0.45f, 0.85f, 1f);
+
+        public const string UnlitMaterialPath =
+            "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
+
+        public static Material UnlitMaterial() => AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath);
+
+        public static string WallTorchPrefabPath(string root) => root + "/Prefabs/WallTorch.prefab";
+        public static string PostProcessProfilePath(string root) => root + "/Settings/DungeonPostProcess.asset";
+
+        public static Light2D BuildAmbient()
+        {
+            var light = new GameObject("Global Light 2D").AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Global;
+            light.intensity = AmbientIntensity;
+            light.color = AmbientColor;
+            return light;
+        }
+
+        public static Light2D AddTorch(GameObject player)
+        {
+            var light = AddGlow(player.transform, "Torch Light", TorchColor, TorchOuterRadius, TorchIntensity, Vector2.zero, true);
+            light.pointLightInnerRadius = TorchInnerRadius;
+            light.falloffIntensity = TorchFalloff;
+            light.gameObject.AddComponent<LightFlicker>();
+            return light;
+        }
+
+        /// <summary>Küçük, yumuşak bir nokta ışık (parıltı).</summary>
+        public static Light2D AddGlow(Transform parent, string name, Color color, float radius, float intensity,
+            Vector2 offset, bool shadows = false)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = offset;
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.pointLightInnerRadius = 0f;
+            light.pointLightOuterRadius = radius;
+            light.falloffIntensity = 0.7f;
+            light.shadowsEnabled = shadows;
+            light.shadowIntensity = ShadowIntensity;
+            light.shadowSoftness = 0.3f;
+            return light;
+        }
+
+        /// <summary>
+        /// Duvar katmanını gölge düşüren yapar. Gölgenin şekli birleşik duvar çarpışmasından alınır;
+        /// duvarın kendisi aydınlanır (yüzü görünsün), arkası kararır.
+        /// </summary>
+        public static ShadowCaster2D AddWallShadows(GameObject walls)
+        {
+            var caster = walls.AddComponent<ShadowCaster2D>();
+            caster.castingOption = ShadowCaster2D.ShadowCastingOptions.CastShadow;
+            // Kaynağı seçen özellik Unity'de dışarıya açık değil; Inspector'daki "Casting Source" ayarının aynısı.
+            var source = typeof(ShadowCaster2D).GetProperty("shadowShape2DComponent",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            var composite = walls.GetComponent<CompositeCollider2D>();
+            if (source != null && composite != null)
+                source.SetValue(caster, composite, null);
+            return caster;
+        }
+
+        /// <summary>Duvara asılan meşale: her zaman parlak alev (ışıktan etkilenmez) ve altındaki zemini aydınlatan titreyen ışık.</summary>
+        public static GameObject CreateWallTorchPrefab(string path)
+        {
+            var torch = new GameObject("WallTorch");
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(torch.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(WallTorchSpritePath);
+            renderer.sharedMaterial = UnlitMaterial();
+            renderer.sortingOrder = 2;
+
+            // Işık duvarın hemen altında: duvarın içinden değil, odanın içinden yayılsın.
+            var light = AddGlow(torch.transform, "Light", WallTorchColor, 4.5f, 0.9f, new Vector2(0f, -0.6f), true);
+            light.gameObject.AddComponent<LightFlicker>().Configure(0.12f, 0.05f, 4f);
+
+            return SandboxSceneBuilder.SavePrefab(torch, path);
+        }
+
+        public static void AddWallTorches(DungeonLevel level, string root)
+        {
+            var prefab = CreateWallTorchPrefab(WallTorchPrefabPath(root));
+            var holder = new GameObject("WallTorches");
+            holder.transform.SetParent(level.transform, false);
+            holder.AddComponent<WallTorches>().Configure(level, prefab);
+        }
+
+        /// <summary>Kameraya son işlem efektlerini açar ve sahneye genel bir Volume koyar.</summary>
+        public static Volume BuildPostProcessing(Camera camera, string root)
+        {
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+
+            var volume = new GameObject("Post Processing").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = GetOrCreateProfile(PostProcessProfilePath(root));
+            return volume;
+        }
+
+        public static VolumeProfile GetOrCreateProfile(string path)
+        {
+            // Var olan dosya korunur (sahnedeki bağlantı kopmasın); içindeki efektler baştan kurulur.
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile != null)
+            {
+                foreach (var old in profile.components)
+                    Object.DestroyImmediate(old, true);
+                profile.components.Clear();
+            }
+            else
+            {
+                SandboxSceneBuilder.EnsureFolder(path.Substring(0, path.LastIndexOf('/')));
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            // Parlak yerler (alev, açık renkler) etrafa hafifçe taşar.
+            var bloom = profile.Add<Bloom>();
+            bloom.threshold.Override(0.75f);
+            bloom.intensity.Override(0.8f);
+            bloom.scatter.Override(0.65f);
+
+            // Ekran köşeleri kararır, göz ortaya çekilir.
+            var vignette = profile.Add<Vignette>();
+            vignette.intensity.Override(0.35f);
+            vignette.smoothness.Override(0.5f);
+            vignette.color.Override(Color.black);
+
+            // Biraz daha kontrast ve doygunluk.
+            var color = profile.Add<ColorAdjustments>();
+            color.contrast.Override(12f);
+            color.saturation.Override(8f);
+
+            foreach (var component in profile.components)
+            {
+                component.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+                AssetDatabase.AddObjectToAsset(component, profile);
+            }
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+    }
+}

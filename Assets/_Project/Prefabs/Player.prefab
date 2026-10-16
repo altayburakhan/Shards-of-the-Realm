@@ -382,7 +382,7 @@ MonoBehaviour:
   speed: 11
   duration: 0.2
   invulnerableSeconds: 0.25
-  cooldown: 1
+  cooldown: 2
 --- !u!114 &7233531949616582331
 MonoBehaviour:
   m_ObjectHideFlags: 0

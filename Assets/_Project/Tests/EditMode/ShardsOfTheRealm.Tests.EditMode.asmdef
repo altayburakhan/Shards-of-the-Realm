@@ -14,6 +14,7 @@
         "Unity.InputSystem.TestFramework",
         "Unity.Cinemachine",
         "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.2D.Runtime",
         "UnityEngine.UI",
         "Unity.TextMeshPro"

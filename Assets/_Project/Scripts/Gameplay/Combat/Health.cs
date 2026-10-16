@@ -84,6 +84,17 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             return dealt;
         }
 
+        /// <summary>Dokunulmazlığa bakmadan anında öldürür (ör. çukura düşmek). Zaten ölüyse bir şey yapmaz.</summary>
+        public void Kill()
+        {
+            if (IsDead)
+                return;
+
+            Pool.TakeDamage(Pool.Current);
+            Changed?.Invoke(Current, Max);
+            Died?.Invoke();
+        }
+
         public int Heal(int amount)
         {
             var healed = Pool.Heal(amount);

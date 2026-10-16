@@ -22,9 +22,9 @@ namespace ShardsOfTheRealm.Generation
     {
         /// <summary>
         /// Algoritma değişip aynı seed farklı harita üretmeye başlarsa bu sayı artırılır.
-        /// 1: yalnızca ana yol. 2: odalar ve yan dallar eklendi.
+        /// 1: yalnızca ana yol. 2: odalar ve yan dallar eklendi. 3: odalarda çukurlar.
         /// </summary>
-        public const ulong GeneratorVersion = 2;
+        public const ulong GeneratorVersion = 3;
 
         public const int MaxAttempts = 8;
 
@@ -33,6 +33,7 @@ namespace ShardsOfTheRealm.Generation
         public static readonly ulong BranchesStream = SeedHash.FromString("branches");
         public static readonly ulong RetryStream = SeedHash.FromString("retry");
         public static readonly ulong SecretsStream = SeedHash.FromString("secrets");
+        public static readonly ulong PitsStream = SeedHash.FromString("pits");
 
         /// <summary>Run seed'i, oda sırası ve parşömen tarifinden haritanın seed'ini üretir.</summary>
         public static ulong ComputeMapSeed(ulong runSeed, int roomIndex, ulong recipeId) =>
@@ -82,6 +83,9 @@ namespace ShardsOfTheRealm.Generation
             // Gizli geçit şansı 0 iken hiç çalışmaz: normal bölümlerin haritası değişmez.
             if (settings.secretChance > 0f)
                 SecretRoomBuilder.Build(map, settings, Stream(seed, SecretsStream));
+
+            // En sonda ve kendi akışıyla: odalar/koridorlar çukurlardan etkilenmez.
+            PitCarver.Carve(map, settings, Stream(seed, PitsStream));
 
             return map;
         }

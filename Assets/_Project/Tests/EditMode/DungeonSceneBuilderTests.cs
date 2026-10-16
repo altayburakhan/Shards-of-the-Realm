@@ -264,5 +264,42 @@ namespace ShardsOfTheRealm.Tests
 
             CollectionAssert.AreEquivalent(DungeonSceneBuilder.StartingScrollIds, ids);
         }
+
+        [Test]
+        public void Lighting_ShadowsTorchesGlowsAndPostProcessing()
+        {
+            var walls = level.Painter.WallTilemap.GetComponent<UnityEngine.Rendering.Universal.ShadowCaster2D>();
+            Assert.IsNotNull(walls, "Duvarlar gölge düşürmeli");
+
+            var torches = Object.FindAnyObjectByType<WallTorches>();
+            Assert.IsNotNull(torches, "Duvar meşalesi yerleştirici olmalı");
+
+            var exitGlow = level.Exit.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>(true);
+            Assert.IsNotNull(exitGlow, "Çıkış parlamalı");
+            level.Exit.SetLocked(true);
+            Assert.IsFalse(exitGlow.enabled, "Kilitli çıkışın ışığı sönük");
+            level.Exit.SetLocked(false);
+            Assert.IsTrue(exitGlow.enabled);
+
+            var volume = Object.FindAnyObjectByType<UnityEngine.Rendering.Volume>();
+            Assert.IsNotNull(volume);
+            Assert.IsTrue(volume.sharedProfile.Has<UnityEngine.Rendering.Universal.Bloom>());
+            Assert.IsTrue(volume.sharedProfile.Has<UnityEngine.Rendering.Universal.Vignette>());
+            Assert.IsTrue(Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing);
+        }
+
+        [Test]
+        public void Pits_LayerIsTrigger_AndTrapsUseSpikeSprites()
+        {
+            var pits = level.Painter.PitTilemap;
+            Assert.IsNotNull(pits);
+            Assert.IsTrue(pits.GetComponent<UnityEngine.Tilemaps.TilemapCollider2D>().isTrigger, "Çukurun içinden geçilmeli (düşmek için)");
+            Assert.IsNotNull(pits.GetComponent<PitHazard>());
+            Assert.IsNotNull(level.Painter.TileSet.pit);
+
+            var trapPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(TestRoot));
+            var renderer = trapPrefab.GetComponentInChildren<SpriteRenderer>();
+            Assert.AreEqual(DungeonSceneBuilder.TrapSpritePath, AssetDatabase.GetAssetPath(renderer.sprite));
+        }
     }
 }

@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2996355746468033428, guid: 78145004f8c3ef64da136ef20b8b6d1d, type: 3}
+  m_Sprite: {fileID: -8360510622764535475, guid: db600732e9a695e439887fd237aa1f0e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.625, y: 0.625}
+  m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -186,6 +186,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.Trap
   damage: 8
   rearmSeconds: 1
-  spriteRenderer: {fileID: 0}
+  spriteRenderer: {fileID: 8880784876615686457}
   firedColor: {r: 1, g: 0.4, b: 0.4, a: 1}
   flashSeconds: 0.2
+  armedSprite: {fileID: -8360510622764535475, guid: db600732e9a695e439887fd237aa1f0e, type: 3}
+  firedSprite: {fileID: 2350100569216196651, guid: 7e39fbf512e847748a93e64c1ece0b2b, type: 3}
+  spikeSeconds: 0.5

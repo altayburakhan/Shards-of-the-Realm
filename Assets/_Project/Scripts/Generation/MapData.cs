@@ -12,6 +12,8 @@ namespace ShardsOfTheRealm.Generation
         Floor = 1,
         Corridor = 2,
         Door = 3,
+        /// <summary>Çukur: üstünde yürünmez sayılır (düşmanlar kaçınır), içine düşen ölür.</summary>
+        Pit = 4,
     }
 
     /// <summary>
@@ -83,7 +85,7 @@ namespace ShardsOfTheRealm.Generation
 
         public void Set(int x, int y, CellType type) => Set(new Vector2Int(x, y), type);
 
-        public static bool IsWalkableType(CellType type) => type != CellType.Wall;
+        public static bool IsWalkableType(CellType type) => type != CellType.Wall && type != CellType.Pit;
 
         public bool IsWalkable(Vector2Int pos) => IsWalkableType(Get(pos));
 
@@ -93,7 +95,7 @@ namespace ShardsOfTheRealm.Generation
         /// </summary>
         public bool IsEdgeWall(Vector2Int pos)
         {
-            if (!InBounds(pos) || IsWalkable(pos))
+            if (!InBounds(pos) || Get(pos) != CellType.Wall)
                 return false;
 
             for (var dy = -1; dy <= 1; dy++)
@@ -131,7 +133,7 @@ namespace ShardsOfTheRealm.Generation
             return count;
         }
 
-        public int CountWalkable() => cells.Length - Count(CellType.Wall);
+        public int CountWalkable() => cells.Length - Count(CellType.Wall) - Count(CellType.Pit);
 
         /// <summary>Harita içindeki 4 yönlü komşuları results listesine yazar (liste önce temizlenir).</summary>
         public void GetNeighbors4(Vector2Int pos, List<Vector2Int> results)
@@ -185,6 +187,7 @@ namespace ShardsOfTheRealm.Generation
                 case CellType.Floor: return '.';
                 case CellType.Corridor: return ',';
                 case CellType.Door: return '+';
+                case CellType.Pit: return 'O';
                 default: return '#';
             }
         }

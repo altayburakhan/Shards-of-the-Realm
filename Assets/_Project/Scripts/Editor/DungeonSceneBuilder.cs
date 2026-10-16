@@ -44,7 +44,9 @@ namespace ShardsOfTheRealm.EditorTools
         public static readonly Color BossTint = new Color(0.68f, 0.5f, 0.9f);
         public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
         public const string ChestOpenSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0091.png";
-        public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0062.png";
+        public const string TrapSpritePath = "Assets/_Project/Art/Generated/spike_trap_idle.png";
+        public const string TrapFiredSpritePath = "Assets/_Project/Art/Generated/spike_trap_fired.png";
+        public const string PitSpritePath = "Assets/_Project/Art/Generated/pit.png";
 
         [MenuItem("Tools/Shards/Create Dungeon Scene")]
         private static void CreateFromMenu()
@@ -91,12 +93,15 @@ namespace ShardsOfTheRealm.EditorTools
             SandboxSceneBuilder.AddWallCollider(walls);
             var painter = grid.AddComponent<MapTilePainter>();
             painter.Configure(floor, walls, tileSet);
+            painter.SetPitTilemap(BuildPits(grid.transform, tileSet));
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             var exit = (GameObject)PrefabUtility.InstantiatePrefab(exitPrefab, scene);
 
             var followCamera = SandboxSceneBuilder.BuildCamera(player.transform);
-            SandboxSceneBuilder.BuildGlobalLight();
+            LightingBuilder.BuildAmbient();
+            LightingBuilder.AddTorch(player);
+            LightingBuilder.BuildPostProcessing(SandboxSceneBuilder.MainCamera(), root);
             var canvas = SandboxSceneBuilder.BuildUi(player.GetComponent<Health>(), withGameOver: false);
 
             var levelGo = new GameObject("DungeonLevel");
@@ -120,6 +125,8 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetLootTable(LoadStartingScrolls());
             director.SetSecretWallPrefab(secretWallPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
+            director.SetFogMaterial(LightingBuilder.UnlitMaterial());
+            LightingBuilder.AddWallTorches(level, root);
             run.SpawnDirector = director;
 
             var flowField = levelGo.AddComponent<PlayerFlowField>();
@@ -266,6 +273,7 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sortingOrder = 3;
 
             chest.AddComponent<Chest>().Configure(renderer, SandboxSceneBuilder.LoadSprite(ChestOpenSpritePath));
+            LightingBuilder.AddGlow(chest.transform, "Glow", LightingBuilder.ChestGlowColor, 1.6f, 0.6f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(chest, path);
         }
 
@@ -276,6 +284,9 @@ namespace ShardsOfTheRealm.EditorTools
             wall.AddComponent<BoxCollider2D>().size = Vector2.one;
             wall.AddComponent<Health>().Configure(1, Faction.Enemy, 0f);
             wall.AddComponent<SecretWall>();
+            // Normal duvar gibi gölge düşürsün (şekli kendi çarpışma kutusundan).
+            wall.AddComponent<UnityEngine.Rendering.Universal.ShadowCaster2D>().castingOption =
+                UnityEngine.Rendering.Universal.ShadowCaster2D.ShadowCastingOptions.CastShadow;
 
             var visual = new GameObject("Sprite");
             visual.transform.SetParent(wall.transform, false);
@@ -301,6 +312,7 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sortingOrder = 2;
 
             scroll.AddComponent<ScrollPickup>().Configure(visual.transform);
+            LightingBuilder.AddGlow(scroll.transform, "Glow", Color.white, 1.3f, 0.8f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(scroll, path);
         }
 
@@ -314,10 +326,10 @@ namespace ShardsOfTheRealm.EditorTools
             var visual = new GameObject("Sprite");
             visual.transform.SetParent(trap.transform, false);
             var renderer = visual.AddComponent<SpriteRenderer>();
-            renderer.sprite = SandboxSceneBuilder.LoadSprite(TrapSpritePath);
             renderer.sortingOrder = 1;
 
-            trap.AddComponent<Trap>();
+            trap.AddComponent<Trap>().SetSprites(renderer, SandboxSceneBuilder.LoadSprite(TrapSpritePath),
+                SandboxSceneBuilder.LoadSprite(TrapFiredSpritePath));
             return SandboxSceneBuilder.SavePrefab(trap, path);
         }
 
@@ -333,6 +345,23 @@ namespace ShardsOfTheRealm.EditorTools
             canvas.AddComponent<LootToast>().Bind(run, label);
         }
 
+        /// <summary>
+        /// Çukur katmanı: zeminin üstünde, tetikleyici çarpışmalı (içinden geçilir; ayak girince düşülür).
+        /// Tile setine çukur tile'ı da eklenir.
+        /// </summary>
+        private static UnityEngine.Tilemaps.Tilemap BuildPits(Transform grid, MapTileSet tileSet)
+        {
+            tileSet.pit = SandboxSceneBuilder.GetOrCreateTile(SandboxSceneBuilder.TilesFolder(SandboxSceneBuilder.DefaultRoot) + "/Pit.asset",
+                SandboxSceneBuilder.LoadSprite(PitSpritePath), UnityEngine.Tilemaps.Tile.ColliderType.Grid);
+            EditorUtility.SetDirty(tileSet);
+            AssetDatabase.SaveAssetIfDirty(tileSet);
+
+            var pits = SandboxSceneBuilder.CreateTilemap(grid, "Pits", 1);
+            pits.gameObject.AddComponent<UnityEngine.Tilemaps.TilemapCollider2D>().isTrigger = true;
+            pits.gameObject.AddComponent<PitHazard>();
+            return pits;
+        }
+
         private static GameObject CreateExitPrefab(string path)
         {
             var exit = new GameObject("ExitPortal");
@@ -346,6 +375,8 @@ namespace ShardsOfTheRealm.EditorTools
             var renderer = visual.AddComponent<SpriteRenderer>();
             renderer.sprite = SandboxSceneBuilder.LoadSprite(ExitSpritePath);
             renderer.sortingOrder = 2;
+            // Çıkış açılınca (tüm düşmanlar ölünce) yanan mavimsi ışık: uzaktan bulunabilsin.
+            LightingBuilder.AddGlow(exit.transform, "Glow", LightingBuilder.ExitGlowColor, 3f, 1.2f, Vector2.zero);
 
             return SandboxSceneBuilder.SavePrefab(exit, path);
         }

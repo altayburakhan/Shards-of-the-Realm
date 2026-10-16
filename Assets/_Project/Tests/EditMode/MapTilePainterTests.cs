@@ -102,7 +102,8 @@ namespace ShardsOfTheRealm.Tests
                     var onFloor = floorMap.HasTile(Cell(x, y));
                     var onWall = wallMap.HasTile(Cell(x, y));
 
-                    Assert.AreEqual(map.IsWalkable(pos), onFloor, $"({x},{y}) zemin");
+                    // Çukurun altı da zemin çizilir (çukur ayrı katmanda).
+                    Assert.AreEqual(map.Get(pos) != CellType.Wall, onFloor, $"({x},{y}) zemin");
                     Assert.AreEqual(map.IsEdgeWall(pos), onWall, $"({x},{y}) duvar");
                     Assert.IsFalse(onFloor && onWall, $"({x},{y}) iki katmanda birden");
                 }

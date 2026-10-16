@@ -114,7 +114,9 @@ namespace ShardsOfTheRealm.EditorTools
             }
 
             BuildCamera(player.transform);
-            BuildGlobalLight();
+            LightingBuilder.BuildAmbient();
+            LightingBuilder.AddTorch(player);
+            LightingBuilder.BuildPostProcessing(MainCamera(), root);
             BuildUi(player.GetComponent<Health>());
 
             return scene;
@@ -195,6 +197,7 @@ namespace ShardsOfTheRealm.EditorTools
             var tilemapCollider = walls.gameObject.AddComponent<TilemapCollider2D>();
             tilemapCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
             walls.gameObject.AddComponent<CompositeCollider2D>();
+            LightingBuilder.AddWallShadows(walls.gameObject);
         }
 
         internal static Tilemap CreateTilemap(Transform parent, string name, int sortingOrder)
@@ -279,6 +282,8 @@ namespace ShardsOfTheRealm.EditorTools
             return prefab;
         }
 
+        internal static Camera MainCamera() => GameObject.FindWithTag("MainCamera").GetComponent<Camera>();
+
         internal static CinemachineCamera BuildCamera(Transform target)
         {
             var cameraGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -309,14 +314,6 @@ namespace ShardsOfTheRealm.EditorTools
 
             followGo.AddComponent<CinemachinePixelPerfect>();
             return follow;
-        }
-
-        internal static void BuildGlobalLight()
-        {
-            var lightGo = new GameObject("Global Light 2D");
-            var light = lightGo.AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Global;
-            light.intensity = 1f;
         }
 
         /// <param name="withGameOver">Dungeon sahnesi kendi run sonu ekranını kurar; orada false.</param>
@@ -378,7 +375,7 @@ namespace ShardsOfTheRealm.EditorTools
             return sprite;
         }
 
-        private static Tile GetOrCreateTile(string path, Sprite sprite, Tile.ColliderType colliderType)
+        internal static Tile GetOrCreateTile(string path, Sprite sprite, Tile.ColliderType colliderType)
         {
             var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
             if (tile == null)

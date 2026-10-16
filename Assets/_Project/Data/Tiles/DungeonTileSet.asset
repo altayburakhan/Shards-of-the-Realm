@@ -16,3 +16,4 @@ MonoBehaviour:
   corridor: {fileID: 11400000, guid: eedc4a5da6a90f94da326d8e23c1a3b2, type: 2}
   door: {fileID: 0}
   wall: {fileID: 11400000, guid: 64ecb2a7894595147afa111070264274, type: 2}
+  pit: {fileID: 11400000, guid: 9cfba7a7a27ebc0438f84162892ec6ef, type: 2}

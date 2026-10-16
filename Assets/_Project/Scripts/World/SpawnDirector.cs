@@ -23,6 +23,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject secretWallPrefab;
         [Tooltip("Gizli odayı kırılana kadar saklayan karartmanın rengi (kamera arka planıyla aynı).")]
         [SerializeField] private Color fogColor = new Color(0.1f, 0.08f, 0.1f);
+        [Tooltip("Işıktan etkilenmeyen malzeme: meşale gizli odanın örtüsünü aydınlatıp odayı ele vermesin.")]
+        [SerializeField] private Material fogMaterial;
         [SerializeField] private int fogSortingOrder = 20;
         [SerializeField] private MapTilePainter painter;
         [Tooltip("Düşmanlara oyuncuya giden yolu gösterir (boşsa dümdüz yürürler).")]
@@ -64,6 +66,8 @@ namespace ShardsOfTheRealm.World
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
 
         public void SetSecretWallPrefab(GameObject prefab) => secretWallPrefab = prefab;
+
+        public void SetFogMaterial(Material material) => fogMaterial = material;
 
         public PlayerFlowField Navigation
         {
@@ -199,6 +203,8 @@ namespace ShardsOfTheRealm.World
             renderer.sprite = FogSprite();
             renderer.color = fogColor;
             renderer.sortingOrder = fogSortingOrder;
+            if (fogMaterial != null)
+                renderer.sharedMaterial = fogMaterial;
 
             spawned.Add(fog);
             return fog;

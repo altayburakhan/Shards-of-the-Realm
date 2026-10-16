@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Üretilen MapData'yı Tilemap'lere çizer: yürünebilir hücreler zemin katmanına,
-    /// yürünebilir alana komşu duvarlar duvar katmanına (çarpışma bu katmandadır).
+    /// yürünebilir alana komşu duvarlar duvar katmanına (çarpışma bu katmandadır), çukurlar çukur katmanına.
     /// Derindeki kaya çizilmez. Harita hücresi (x,y) = Tilemap hücresi (x,y).
     /// </summary>
     public class MapTilePainter : MonoBehaviour
@@ -15,8 +15,10 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private Tilemap floorTilemap;
         [SerializeField] private Tilemap wallTilemap;
         [SerializeField] private MapTileSet tileSet;
+        [SerializeField] private Tilemap pitTilemap;
 
         public Tilemap FloorTilemap => floorTilemap;
+        public Tilemap PitTilemap => pitTilemap;
         public Tilemap WallTilemap => wallTilemap;
         public MapTileSet TileSet => tileSet;
 
@@ -26,6 +28,8 @@ namespace ShardsOfTheRealm.World
             wallTilemap = walls;
             tileSet = set;
         }
+
+        public void SetPitTilemap(Tilemap pits) => pitTilemap = pits;
 
         /// <summary>Önceki haritayı siler ve yenisini çizer.</summary>
         public void Paint(MapData map)
@@ -43,6 +47,7 @@ namespace ShardsOfTheRealm.World
             var positions = new Vector3Int[count];
             var floorTiles = new TileBase[count];
             var wallTiles = new TileBase[count];
+            var pitTiles = new TileBase[count];
 
             for (var y = 0; y < map.Height; y++)
             {
@@ -52,10 +57,12 @@ namespace ShardsOfTheRealm.World
                     var type = map.Get(x, y);
                     positions[i] = new Vector3Int(x, y, 0);
 
-                    if (MapData.IsWalkableType(type))
+                    if (type != CellType.Wall)
                         floorTiles[i] = tileSet.FloorFor(type);
                     else if (map.IsEdgeWall(new Vector2Int(x, y)))
                         wallTiles[i] = tileSet.wall;
+                    if (type == CellType.Pit)
+                        pitTiles[i] = tileSet.pit;
                 }
             }
 
@@ -64,6 +71,11 @@ namespace ShardsOfTheRealm.World
             wallTilemap.SetTiles(positions, wallTiles);
             floorTilemap.CompressBounds();
             wallTilemap.CompressBounds();
+            if (pitTilemap != null)
+            {
+                pitTilemap.SetTiles(positions, pitTiles);
+                pitTilemap.CompressBounds();
+            }
         }
 
         public void Clear()
@@ -72,6 +84,8 @@ namespace ShardsOfTheRealm.World
                 floorTilemap.ClearAllTiles();
             if (wallTilemap != null)
                 wallTilemap.ClearAllTiles();
+            if (pitTilemap != null)
+                pitTilemap.ClearAllTiles();
         }
 
         /// <summary>Harita hücresinin dünya koordinatındaki merkezi (oyuncu/düşman yerleştirmek için).</summary>

@@ -1,0 +1,69 @@
+using NUnit.Framework;
+using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.World;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class PitTests
+    {
+        [Test]
+        public void Pits_NeverBlockPaths_AndKeepAwayFromStartAndWalls()
+        {
+            var settings = new GenerationSettings { pitChance = 1f };
+            var totalPits = 0;
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                var map = MapGenerator.Generate(seed, settings);
+                Assert.IsTrue(MapValidator.IsValid(map), $"seed {seed}: harita geçersiz");
+
+                for (var y = 0; y < map.Height; y++)
+                {
+                    for (var x = 0; x < map.Width; x++)
+                    {
+                        var cell = new Vector2Int(x, y);
+                        if (map.Get(cell) != CellType.Pit)
+                            continue;
+                        totalPits++;
+                        Assert.IsFalse(map.IsWalkable(cell), "Çukur yürünebilir sayılmamalı (düşmanlar kaçınsın)");
+                        Assert.GreaterOrEqual(Mathf.Max(Mathf.Abs(x - map.Start.x), Mathf.Abs(y - map.Start.y)), PitCarver.StartSafeDistance);
+                        for (var dy = -1; dy <= 1; dy++)
+                            for (var dx = -1; dx <= 1; dx++)
+                                if (dx != 0 || dy != 0)
+                                    Assert.AreEqual(CellType.Floor, map.Get(x + dx, y + dy), $"seed {seed}: çukurun etrafı zemin olmalı");
+                    }
+                }
+            }
+            Assert.Greater(totalPits, 0, "Hiç çukur açılmadı");
+        }
+
+        [Test]
+        public void NoPits_WhenChanceIsZero()
+        {
+            var map = MapGenerator.Generate(5UL, new GenerationSettings { pitChance = 0f });
+            Assert.AreEqual(0, map.Count(CellType.Pit));
+        }
+
+        [Test]
+        public void IsOverPit_OnlyInsidePitCells()
+        {
+            var grid = new GameObject("Grid", typeof(Grid));
+            try
+            {
+                var tilemap = new GameObject("Pits", typeof(Tilemap)).GetComponent<Tilemap>();
+                tilemap.transform.SetParent(grid.transform, false);
+                tilemap.SetTile(new Vector3Int(2, 3, 0), ScriptableObject.CreateInstance<Tile>());
+
+                Assert.IsTrue(PitHazard.IsOverPit(tilemap, new Vector3(2.5f, 3.5f, 0f)));
+                Assert.IsTrue(PitHazard.IsOverPit(tilemap, new Vector3(2.9f, 3.1f, 0f)));
+                Assert.IsFalse(PitHazard.IsOverPit(tilemap, new Vector3(3.1f, 3.5f, 0f)), "Kenarın dışı güvenli");
+                Assert.AreEqual(0f, PitFall.ScaleAt(1f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(grid);
+            }
+        }
+    }
+}

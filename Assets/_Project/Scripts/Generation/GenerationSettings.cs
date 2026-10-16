@@ -54,6 +54,9 @@ namespace ShardsOfTheRealm.Generation
         [Tooltip("Çıkmaz uçta gizli geçit olasılığı")]
         [Range(0f, 1f)]
         public float secretChance = 0f;
+        [Tooltip("Bir odada çukur olma olasılığı (odada 1-2 çukur)")]
+        [Range(0f, 1f)]
+        public float pitChance = 0.35f;
 
         public const float MaxEnemyDensity = 20f;
         public const int MaxRooms = 12;
@@ -85,6 +88,7 @@ namespace ShardsOfTheRealm.Generation
             chestChance = Clamp(chestChance, 0f, 1f);
             trapChance = Clamp(trapChance, 0f, 1f);
             secretChance = Clamp(secretChance, 0f, 1f);
+            pitChance = Clamp(pitChance, 0f, 1f);
         }
 
         private static float Clamp(float value, float min, float max) =>
