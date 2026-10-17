@@ -337,6 +337,9 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       üst duvar diplerine fıçı/küp/testi (%25), oda ortalarına arada moloz/kurukafa (%3). Süsler çarpışmasız,
       ayrı "Decor" katmanında; kapı/koridor ağzı, çukur kenarı, başlangıç/çıkış yanı ve sandık yerleri boş kalır.
       Düzeltme: tile seti testlerin geçici klasörüne bağlanıp kopuyordu, artık hep ana klasör kullanılır.
+  [x] 9.15 Setin parçaları: duvar meşalesi = tuğla yüzün 2 sırasını kaplayan alevli ocak (5 kare, SpriteLoop;
+      ince duvarlara konmaz), tuzak = setin dikenleri (beklerken küçük uçlar, tetiklenince tam boy),
+      çıkış = aşağı inen merdiven, çukur kenarı mor taşa boyandı. Eski meşale/tuzak görselleri silindi.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

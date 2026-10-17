@@ -329,5 +329,24 @@ namespace ShardsOfTheRealm.Tests
             var renderer = trapPrefab.GetComponentInChildren<SpriteRenderer>();
             Assert.AreEqual(DungeonSceneBuilder.TrapSpritePath, AssetDatabase.GetAssetPath(renderer.sprite));
         }
+
+        [Test]
+        public void WallTorchPrefab_IsAnimatedBrazierOverTwoFaceRows_AndExitIsStairs()
+        {
+            var torch = AssetDatabase.LoadAssetAtPath<GameObject>(LightingBuilder.WallTorchPrefabPath(TestRoot));
+            var loop = torch.GetComponentInChildren<SpriteLoop>();
+            Assert.IsNotNull(loop, "Alev animasyonu olmalı");
+            Assert.AreEqual(LightingBuilder.WallTorchFrameCount, loop.Frames.Length);
+            foreach (var frame in loop.Frames)
+            {
+                Assert.IsNotNull(frame);
+                Assert.AreEqual(2f, frame.bounds.size.y, 0.001f, "Ocak 2 sıra (32 px) boyunda");
+            }
+            Assert.AreEqual(0.5f, loop.transform.localPosition.y, 0.001f, "Alt yüzün ortasından yarım hücre yukarı");
+            Assert.IsNotNull(torch.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>());
+
+            var exitRenderer = level.Exit.GetComponentInChildren<SpriteRenderer>();
+            Assert.AreEqual(DungeonSceneBuilder.ExitSpritePath, AssetDatabase.GetAssetPath(exitRenderer.sprite));
+        }
     }
 }

@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8360510622764535475, guid: db600732e9a695e439887fd237aa1f0e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1e3f9f2c667b6354bb389384799e3d5a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -189,6 +189,6 @@ MonoBehaviour:
   spriteRenderer: {fileID: 8880784876615686457}
   firedColor: {r: 1, g: 0.4, b: 0.4, a: 1}
   flashSeconds: 0.2
-  armedSprite: {fileID: -8360510622764535475, guid: db600732e9a695e439887fd237aa1f0e, type: 3}
-  firedSprite: {fileID: 2350100569216196651, guid: 7e39fbf512e847748a93e64c1ece0b2b, type: 3}
+  armedSprite: {fileID: 21300000, guid: 1e3f9f2c667b6354bb389384799e3d5a, type: 3}
+  firedSprite: {fileID: 21300000, guid: faf8d33ad6747fe43b05d003e8389b64, type: 3}
   spikeSeconds: 0.5

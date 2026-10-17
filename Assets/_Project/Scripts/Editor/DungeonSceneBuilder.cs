@@ -25,7 +25,8 @@ namespace ShardsOfTheRealm.EditorTools
     public static class DungeonSceneBuilder
     {
         public const string TileSetPath = "Assets/_Project/Data/Tiles/DungeonTileSet.asset";
-        public const string ExitSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0045.png";
+        /// <summary>Zindan setinden aşağı inen merdiven.</summary>
+        public const string ExitSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_09_01.png";
         public const ulong DefaultSeed = 12345;
         public const string ScrollFolder = "Assets/_Project/Data/Scrolls";
         public const string SynergyFolder = "Assets/_Project/Data/Synergies";
@@ -44,8 +45,9 @@ namespace ShardsOfTheRealm.EditorTools
         public static readonly Color BossTint = new Color(0.68f, 0.5f, 0.9f);
         public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
         public const string ChestOpenSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0091.png";
-        public const string TrapSpritePath = "Assets/_Project/Art/Generated/spike_trap_idle.png";
-        public const string TrapFiredSpritePath = "Assets/_Project/Art/Generated/spike_trap_fired.png";
+        /// <summary>Zindan setinin dikenleri: beklerken yerde küçük uçlar, tetiklenince tam boy.</summary>
+        public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_15_02.png";
+        public const string TrapFiredSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_12_02.png";
         public const string PitSpritePath = "Assets/_Project/Art/Generated/pit.png";
 
         [MenuItem("Tools/Shards/Create Dungeon Scene")]

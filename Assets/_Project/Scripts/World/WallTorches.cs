@@ -39,7 +39,10 @@ namespace ShardsOfTheRealm.World
                 {
                     var cell = new Vector2Int(x, y);
                     var below = new Vector2Int(x, y - 1);
-                    if (map.Get(cell) == CellType.Wall && map.Get(below) == CellType.Floor && !InSecretRoom(map, below)
+                    // Ocak 2 sıralık tuğla yüze oturur: ince (tek sıralık) duvarlara konmaz.
+                    if (map.Get(below) == CellType.Floor && !InSecretRoom(map, below)
+                        && DungeonTiling.PieceAt(map, cell) == WallPiece.FaceLower
+                        && DungeonTiling.PieceAt(map, cell + Vector2Int.up) == WallPiece.FaceUpper
                         && !DungeonTiling.IsFaceDecorated(map, cell))
                         candidates.Add(cell);
                 }

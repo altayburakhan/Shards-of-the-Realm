@@ -26,7 +26,12 @@ namespace ShardsOfTheRealm.EditorTools
         public static readonly Color TorchColor = new Color(1f, 0.82f, 0.6f);
         public const float ShadowIntensity = 0.9f;
 
-        public const string WallTorchSpritePath = "Assets/_Project/Art/Generated/wall_torch.png";
+        /// <summary>Duvardaki alevli ocak, 5 kare (16x32: tuğla yüzün iki sırasını kaplar).</summary>
+        public const string WallTorchFramesFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Animated/";
+        public const int WallTorchFrameCount = 5;
+        public const float WallTorchFps = 10f;
+
+        public static string WallTorchFramePath(int index) => $"{WallTorchFramesFolder}brazier_{index}.png";
         public static readonly Color WallTorchColor = new Color(1f, 0.65f, 0.35f);
         public static readonly Color ChestGlowColor = new Color(1f, 0.85f, 0.45f);
         public static readonly Color ExitGlowColor = new Color(0.45f, 0.85f, 1f);
@@ -94,17 +99,24 @@ namespace ShardsOfTheRealm.EditorTools
             return caster;
         }
 
-        /// <summary>Duvara asılan meşale: her zaman parlak alev (ışıktan etkilenmez) ve altındaki zemini aydınlatan titreyen ışık.</summary>
+        /// <summary>
+        /// Duvardaki alevli ocak: tuğla yüzün iki sırasını kaplayan animasyonlu görsel ve altındaki zemini aydınlatan titreyen ışık.
+        /// Görsel tuğla içerdiği için ışıktan etkilenir (karanlıkta parlamasın); alevi kendi ışığı aydınlatır.
+        /// </summary>
         public static GameObject CreateWallTorchPrefab(string path)
         {
             var torch = new GameObject("WallTorch");
 
             var visual = new GameObject("Sprite");
             visual.transform.SetParent(torch.transform, false);
+            // Prefab alt yüz hücresinin ortasına konur; 2 sıralık görsel yarım hücre yukarıda ortalanır.
+            visual.transform.localPosition = new Vector3(0f, 0.5f, 0f);
             var renderer = visual.AddComponent<SpriteRenderer>();
-            renderer.sprite = SandboxSceneBuilder.LoadSprite(WallTorchSpritePath);
-            renderer.sharedMaterial = UnlitMaterial();
             renderer.sortingOrder = 2;
+            var frames = new Sprite[WallTorchFrameCount];
+            for (var i = 0; i < frames.Length; i++)
+                frames[i] = SandboxSceneBuilder.LoadSprite(WallTorchFramePath(i));
+            visual.AddComponent<SpriteLoop>().Configure(renderer, frames, WallTorchFps);
 
             // Işık duvarın hemen altında: duvarın içinden değil, odanın içinden yayılsın.
             var light = AddGlow(torch.transform, "Light", WallTorchColor, 4.5f, 0.9f, new Vector2(0f, -0.6f), true);

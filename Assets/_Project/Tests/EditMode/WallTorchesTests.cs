@@ -29,6 +29,41 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void PickCells_OnlyOnTwoRowFaces_NotOnThinWalls()
+        {
+            // Alt oda (y1) ile üst koridor (y3) arasında tek sıralık ince duvar (y2).
+            var map = new MapData(40, 6);
+            map.Fill(new RectInt(1, 1, 38, 1), CellType.Floor);
+            map.Fill(new RectInt(1, 3, 38, 1), CellType.Corridor);
+
+            Assert.IsEmpty(WallTorches.PickCells(map, 5UL, 2), "İnce duvara 2 sıralık ocak sığmaz");
+
+            foreach (var cell in WallTorches.PickCells(WideRoom(), 5UL, 2))
+            {
+                Assert.AreEqual(WallPiece.FaceLower, DungeonTiling.PieceAt(WideRoom(), cell));
+                Assert.AreEqual(WallPiece.FaceUpper, DungeonTiling.PieceAt(WideRoom(), cell + Vector2Int.up));
+            }
+        }
+
+        private static MapData WideRoom()
+        {
+            var map = new MapData(40, 8);
+            map.Fill(new RectInt(1, 1, 38, 4), CellType.Floor);
+            return map;
+        }
+
+        [Test]
+        public void SpriteLoop_FrameAt_WrapsAndHonorsOffset()
+        {
+            Assert.AreEqual(0, SpriteLoop.FrameAt(0f, 10f, 5, 0));
+            Assert.AreEqual(3, SpriteLoop.FrameAt(0.35f, 10f, 5, 0));
+            Assert.AreEqual(0, SpriteLoop.FrameAt(0.5f, 10f, 5, 0), "5 kareden sonra başa döner");
+            Assert.AreEqual(2, SpriteLoop.FrameAt(0f, 10f, 5, 7), "Başlangıç kayması");
+            Assert.AreEqual(0, SpriteLoop.FrameAt(-3f, 10f, 5, 0));
+            Assert.AreEqual(0, SpriteLoop.FrameAt(1f, 10f, 0, 0), "Kare yoksa 0");
+        }
+
+        [Test]
         public void PickCells_SkipsSecretRooms()
         {
             var map = new MapData(12, 8);

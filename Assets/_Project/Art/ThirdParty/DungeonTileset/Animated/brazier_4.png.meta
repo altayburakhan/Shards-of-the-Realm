@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7e39fbf512e847748a93e64c1ece0b2b
+guid: 40ab56150fbc49f4e9a19dd1282074bb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2350100569216196651
-    second: spike_trap_fired_0
+      213: -5881896588164445656
+    second: brazier_4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: spike_trap_fired_0
+      name: brazier_4_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 16
-        height: 16
+        height: 32
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b20239e240c3d9020800000000000000
-      internalID: 2350100569216196651
+      spriteID: 82a40e8773e4f5ea0800000000000000
+      internalID: -5881896588164445656
       vertices: []
       indices: 
       edges: []
@@ -140,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -149,8 +149,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      spike_trap_fired_0: 2350100569216196651
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

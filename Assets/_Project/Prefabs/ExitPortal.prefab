@@ -174,7 +174,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5161630515522921098, guid: 00b523dd94959744f801b4d8b6a2af82, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a02d7964e9964db48be3f80c4fb68483, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -235,7 +235,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565124895080924
+    rid: 7104565124895080955
   m_FalloffIntensity: 0.7
   m_Color: {r: 0.45, g: 0.85, b: 1, a: 1}
   m_Intensity: 1.2
@@ -281,7 +281,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565124895080924
+    - rid: 7104565124895080955
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
