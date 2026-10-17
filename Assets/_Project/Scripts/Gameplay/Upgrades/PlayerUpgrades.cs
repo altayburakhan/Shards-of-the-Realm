@@ -62,6 +62,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             return true;
         }
 
+        /// <summary>Takılı ekipmanın (silah/kalkan) değer etkisini ayarlar; aynı yuvadaki eski etki kalkar.</summary>
+        public void SetEquipmentModifiers(string slot, IEnumerable<StatModifier> modifiers)
+        {
+            stats.SetGroup("equipment:" + slot, modifiers);
+            Push();
+        }
+
         /// <summary>Özel etkinin bileşenini oyuncuya ekler (zaten varsa dokunmaz).</summary>
         private void AddEffect(UpgradeEffect effect)
         {

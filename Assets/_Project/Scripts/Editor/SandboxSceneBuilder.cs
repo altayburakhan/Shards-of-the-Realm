@@ -4,6 +4,7 @@ using System.Linq;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
@@ -293,13 +294,39 @@ namespace ShardsOfTheRealm.EditorTools
             return renderer;
         }
 
+        /// <summary>
+        /// Silah ve kalkan katmanları: her karede gövdenin soketine (el konumu, açı, önde/arkada) oturtulur.
+        /// Oyuncu tahta kılıç ve tahta kalkanla başlar; PlayerEquipment ile başka parçalar takılabilir.
+        /// </summary>
+        private static EquipmentRig AddEquipment(GameObject player, SpriteRenderer body)
+        {
+            var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
+            EquipmentBuilder.LootSets();
+
+            var weaponPivot = new GameObject("WeaponPivot").transform;
+            weaponPivot.SetParent(player.transform, false);
+            var weapon = AddSpriteChild(weaponPivot.gameObject, "Weapon", startWeapon.weaponSprite, body.sortingOrder + 1);
+
+            var shieldPivot = new GameObject("ShieldPivot").transform;
+            shieldPivot.SetParent(player.transform, false);
+            var shield = AddSpriteChild(shieldPivot.gameObject, "Shield", startShield.shieldViews[0], body.sortingOrder + 1);
+
+            var rig = player.AddComponent<EquipmentRig>();
+            rig.Configure(body, CharacterSocketsBuilder.GetOrCreate(), weaponPivot, weapon,
+                EquipmentDefinition.GripOffset(startWeapon.weaponSprite, startWeapon.gripPixel),
+                shieldPivot, shield, startShield.shieldViews);
+            rig.Apply();
+            player.AddComponent<PlayerEquipment>().Configure(startWeapon, startShield);
+            return rig;
+        }
+
         internal static GameObject CreatePlayerPrefab(string path)
         {
             var player = CreateCharacterRoot("Player", 0.3f);
             player.tag = "Player";
 
             // Sıra önemli: HitFlash ve DeathHandler ilk SpriteRenderer'ı (karakter) kullanır.
-            // Gövde çıplak; saç, silah ve kalkan sonraki adımlarda ayrı parça olarak takılacak.
+            // Gövde çıplak; silah ve kalkan ayrı katmanlardır (EquipmentRig), saç sonraki adımda.
             var idle = BodyFrames("idle");
             var body = AddSpriteChild(player, "Sprite", Facing8.Slice(idle, Facing8.South)[0], 5);
             body.transform.localPosition = new Vector3(0f, CharacterSpriteOffsetY, 0f);
@@ -317,6 +344,7 @@ namespace ShardsOfTheRealm.EditorTools
             var driver = player.AddComponent<PlayerAnimationDriver>();
             driver.Configure(BodyFrames("attack"), BodyFrames("block"));
             driver.SetRunningAttack(BodyRunAttackFrames());
+            AddEquipment(player, body);
 
             return SavePrefab(player, path);
         }

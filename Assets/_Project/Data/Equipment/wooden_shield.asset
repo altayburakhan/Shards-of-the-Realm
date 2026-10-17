@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: wooden_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: wooden_shield
+  displayName: Tahta Kalkan
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 43d20f141249a7749aa8dfd870b3050a, type: 3}
+  - {fileID: 21300000, guid: f778b2db7610a8e4d81107da5ed559e9, type: 3}
+  - {fileID: 21300000, guid: 7abc00353c184ce409e9a97f7c19050c, type: 3}
+  - {fileID: 21300000, guid: c845c7c5ce1e4aa408a953f9cd6b1e90, type: 3}
+  - {fileID: 21300000, guid: ee409bc2366635e419559d4547dac1b0, type: 3}
+  modifiers: []

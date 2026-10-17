@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: gold_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: gold_shield
+  displayName: "Alt\u0131n Kalkan"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 4908b7fa3171402458dcc9d653aec3f7, type: 3}
+  - {fileID: 21300000, guid: c72cc858dbbb90d4abc4211c6b23c14f, type: 3}
+  - {fileID: 21300000, guid: b2190bc99bdce324bbadc75375ffdf4b, type: 3}
+  - {fileID: 21300000, guid: 410642216203b5943a5c1eb350dfb433, type: 3}
+  - {fileID: 21300000, guid: 772c19fe6ad027745b3e308ad8d5bb0c, type: 3}
+  modifiers:
+  - stat: 5
+    operation: 0
+    value: 0.1

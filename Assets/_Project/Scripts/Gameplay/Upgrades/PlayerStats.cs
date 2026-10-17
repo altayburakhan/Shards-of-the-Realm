@@ -47,6 +47,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     {
         private readonly float[] baseValues;
         private readonly List<StatModifier> modifiers = new List<StatModifier>();
+        private readonly Dictionary<string, List<StatModifier>> groups = new Dictionary<string, List<StatModifier>>();
 
         public PlayerStats()
         {
@@ -72,11 +73,33 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Adlandırılmış değişken grubunu (ör. "weapon": takılı silahın etkisi) tümüyle değiştirir; boş liste grubu kaldırır.
+        /// Yükseltmelerden ayrı tutulur: silah değişince eski silahın etkisi geri alınır, yükseltmeler kalır.
+        /// </summary>
+        public void SetGroup(string key, IEnumerable<StatModifier> groupModifiers)
+        {
+            var list = groupModifiers != null ? new List<StatModifier>(groupModifiers) : new List<StatModifier>();
+            if (list.Count == 0)
+                groups.Remove(key);
+            else
+                groups[key] = list;
+            Changed?.Invoke();
+        }
+
         public float Get(PlayerStat stat)
         {
             var add = 0f;
             var multiply = 1f;
-            foreach (var modifier in modifiers)
+            Accumulate(modifiers, stat, ref add, ref multiply);
+            foreach (var group in groups.Values)
+                Accumulate(group, stat, ref add, ref multiply);
+            return Clamp(stat, (baseValues[(int)stat] + add) * multiply);
+        }
+
+        private static void Accumulate(List<StatModifier> list, PlayerStat stat, ref float add, ref float multiply)
+        {
+            foreach (var modifier in list)
             {
                 if (modifier.stat != stat)
                     continue;
@@ -85,7 +108,6 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 else
                     multiply *= modifier.value;
             }
-            return Clamp(stat, (baseValues[(int)stat] + add) * multiply);
         }
 
         /// <summary>Anlamsız sonuçları sınırlar (negatif can, %100'ü aşan blok vb.).</summary>

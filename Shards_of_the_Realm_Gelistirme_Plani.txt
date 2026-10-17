@@ -358,8 +358,21 @@ FAZ 10 - Parçalı (paper-doll) karakter
         fare dönünce yeniden kalkmadan yön değiştirir.
       - Koşarken saldırı: kemer üstü saldırıdan, bacaklar koşudan 128 birleşik kare.
       - Tiny Swords savaşçısı ve kılıç izi kaldırıldı; tahta kılıç görseli Art/Characters/Weapons'ta.
-  [ ] 10.2 El soketleri: her karede sağ el (silah) ve sol el (kalkan) konumu, açısı, önde/arkada bilgisi.
-  [ ] 10.3 Silah ve kalkan parçaları + ekipman tanımı (ScriptableObject) ile takıp çıkarma.
+  [x] 10.2 El soketleri: her gövde karesinde (256 kare) silah eli/kalkan eli konumu, silah açısı, önde/arkada,
+      görünürlük. Eller ten rengiyle otomatik bulunup kareden kareye izlendi; silah eli = saldırıda savrulan kol,
+      kalkan animasyonunda kalkan kalkan kola geçer. Saldırıda kılıç bakış yönünde 140° yay çizer, yukarı bakarken
+      gövdenin arkasında; arkadan bakışta ve silah eli gizliyken kılıç arkada/gizli. Sağ yönler sol aynası.
+      Unity: CharacterSockets (Data/Characters/BodySockets.asset, JSON'dan), EquipmentRig (her karede silah/kalkanı
+      ele oturtur). Geçici görseller: kısa tahta kılıç, 5 görünüşlü tahta kalkan. Araçlar: Tools/character_pipeline.
+  [x] 10.3 Ekipman: EquipmentDefinition (Data/Equipment: görsel, kılıçta tutma pikseli, kalkanda 5 görünüş, değerler)
+      ve PlayerEquipment (Equip: görsel ele oturur, değerler oyuncuya işlenir; aynı yuvadaki eski etki kalkar,
+      yükseltmeler korunur - PlayerStats değer grupları). Oyuncu tahta kılıç + tahta kalkanla başlar.
+      PixelLab'den (tek üretim, 64 aday, 10 hak) demir/altın/meteorit kılıç ve kalkan; kalkanın çapraz/yan/arka
+      görünüşleri ön yüzden türetildi. Taslak değerler: demir +4 hasar/+%5 blok, altın +8/+%10, meteorit +14/+%15.
+      Ölünce silah ve kalkan da solar.
+  [ ] 10.3b Ekipman düşmanlardan belirli olasılıklarla düşer.
+  [ ] 10.3c Her silah/kalkanın kendine özgü özelliği olacak (biri diğerinden üstün değil); şimdiki
+      kademeli değerler (demir < altın < meteorit) geçici, sonra planlanacak.
   [ ] 10.4 Saç katmanı (ayrı parça, kafayı izler) ve saç modelleri.
   [ ] 10.5 Renk değiştirme (palet shader'ı): saç, ten, göz.
 

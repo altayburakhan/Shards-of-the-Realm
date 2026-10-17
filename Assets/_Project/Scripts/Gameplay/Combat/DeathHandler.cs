@@ -38,8 +38,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             if (TryGetComponent(out Rigidbody2D body))
                 body.linearVelocity = Vector2.zero;
 
-            var sprite = GetComponentInChildren<SpriteRenderer>();
-            if (sprite != null)
+            // Gövdeyle birlikte üstündeki parçalar (silah, kalkan) da solar.
+            foreach (var sprite in GetComponentsInChildren<SpriteRenderer>())
                 sprite.color = corpseTint;
 
             if (destroyDelay >= 0f)

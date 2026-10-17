@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: iron_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: iron_shield
+  displayName: Demir Kalkan
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: ffb252b128479024089d70bdd3e1f5ea, type: 3}
+  - {fileID: 21300000, guid: ee2d621bbd3590f44870566bc6370c77, type: 3}
+  - {fileID: 21300000, guid: 9189c61383a02fd41a826e49b6ca807b, type: 3}
+  - {fileID: 21300000, guid: 13d7baecab72e504f92e61cc9333b4fc, type: 3}
+  - {fileID: 21300000, guid: df0f79ce7c632384fa0373d70f491223, type: 3}
+  modifiers:
+  - stat: 5
+    operation: 0
+    value: 0.05

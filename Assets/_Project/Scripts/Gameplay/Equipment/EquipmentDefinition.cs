@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Equipment
+{
+    public enum EquipmentSlot
+    {
+        Weapon,
+        Shield,
+    }
+
+    /// <summary>
+    /// Takılıp çıkarılabilen bir silah ya da kalkan: görseli ve oyuncuya kattığı değerler.
+    /// Silah görseli yukarıyı gösterir, gripPixel kabzanın tutulduğu piksel (sol üstten).
+    /// Kalkanın 5 görünüşü vardır: ön, ön çapraz, yan, arka çapraz, arka (doğu yönleri aynalanır).
+    /// </summary>
+    [CreateAssetMenu(menuName = "Shards/Equipment Definition", fileName = "Equipment")]
+    public class EquipmentDefinition : ScriptableObject
+    {
+        public const int ShieldViewCount = 5;
+
+        public string id = "equipment";
+        public string displayName = "Ekipman";
+        public EquipmentSlot slot = EquipmentSlot.Weapon;
+        [Tooltip("Silah: yukarıyı gösteren görsel. Kalkan: kullanılmaz.")]
+        public Sprite weaponSprite;
+        [Tooltip("Silahın tutulduğu piksel (sol üstten).")]
+        public Vector2 gripPixel;
+        [Tooltip("Kalkan görünüşleri: ön, ön çapraz, yan, arka çapraz, arka.")]
+        public Sprite[] shieldViews = new Sprite[0];
+        [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
+        public List<StatModifier> modifiers = new List<StatModifier>();
+
+        /// <summary>Silah görselinin ortasının tutma noktasına göre konumu (birim): kabza pivotta olsun diye görsel kaydırılır.</summary>
+        public static Vector2 GripOffset(Sprite sprite, Vector2 gripPixel)
+        {
+            if (sprite == null)
+                return Vector2.zero;
+            var size = sprite.rect.size;
+            return new Vector2(size.x / 2f - (gripPixel.x + 0.5f), (gripPixel.y + 0.5f) - size.y / 2f) / sprite.pixelsPerUnit;
+        }
+
+        public bool IsValid =>
+            slot == EquipmentSlot.Weapon ? weaponSprite != null : shieldViews != null && shieldViews.Length == ShieldViewCount;
+    }
+}
