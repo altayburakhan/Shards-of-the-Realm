@@ -5,16 +5,17 @@ namespace ShardsOfTheRealm.Gameplay.Animation
     /// <summary>
     /// Kare kare sprite animasyonu: gövde hareket ediyorsa koşma, duruyorsa bekleme kareleri oynar.
     /// Koşma hızı gerçek hıza göre değişir (yavaşlayınca adımlar yavaşlar, hız yükseltmesinde hızlanır).
+    /// Kareler 8 yönlü olabilir (Facing8 sırasıyla, yön başına eşit sayıda): Direction hangi yönün gösterileceğini seçer.
     /// Bunların üstüne geçici bir klip oynatılabilir: PlayOnce (ör. kılıç savurma, bir kez) veya Hold
-    /// (ör. kalkan tutma, bırakılana kadar döner). Yönü (flipX) başka bileşenler belirler; burası yalnızca kareyi seçer.
-    /// Tek seferlik klibe "koşarken" kareleri de verilebilir: gövde hareket ederken klip karesi koşu adımıyla eşleşen
-    /// birleşik kareden seçilir (üst gövde saldırır, ayaklar koşar); koşu adımı klip boyunca ilerlemeye devam eder.
+    /// (ör. kalkan tutma; bırakılana kadar sürer, istenirse son karede donar). Klip sürerken yön değişirse
+    /// SetClipFrames ile aynı karede yeni yönün resmine geçilir.
+    /// Tek seferlik klibe "koşarken" kareleri de verilebilir: gövde koşarken klip karesi o anki koşu adımıyla eşleşen
+    /// birleşik kareden seçilir (üst gövde saldırır, bacaklar koşar); koşu adımı klip boyunca ilerlemeye devam eder.
     /// </summary>
     public class SpriteFrameAnimator : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer target;
-        [Tooltip("İsteğe bağlı ikinci katman (ör. kılıç izi): klipte verilen kareleri gövdeyle aynı anda gösterir.")]
-        [SerializeField] private SpriteRenderer overlay;
+        [Tooltip("Bekleme kareleri; 8 yönlüyse Facing8 sırasıyla art arda.")]
         [SerializeField] private Sprite[] idleFrames = new Sprite[0];
         [SerializeField] private Sprite[] runFrames = new Sprite[0];
         [SerializeField] private float idleFps = 6f;
@@ -29,56 +30,77 @@ namespace ShardsOfTheRealm.Gameplay.Animation
 
         private Rigidbody2D body;
         private float phase;
+        private Sprite[][] idleByDirection;
+        private Sprite[][] runByDirection;
         private Sprite[] clip;
-        private Sprite[] clipOverlay;
         private Sprite[] clipMoving;
         private float clipFps;
         private bool clipLoops;
+        private bool clipFreezes;
         private float clipPhase;
 
         public bool IsRunning { get; private set; }
         public int FrameIndex => Mathf.FloorToInt(phase);
         public bool IsPlayingClip => clip != null;
-        public SpriteRenderer Overlay => overlay;
+        public bool IsHolding => clip != null && clipLoops;
+        public SpriteRenderer Target => target;
 
-        public void SetOverlay(SpriteRenderer renderer)
+        /// <summary>Gösterilen yön (Facing8). Kareler yönsüzse etkisizdir.</summary>
+        public int Direction { get; set; } = Facing8.South;
+
+        public void Configure(SpriteRenderer renderer, Sprite[] idle, Sprite[] run)
         {
-            overlay = renderer;
-            if (overlay != null)
-                overlay.sprite = null;
+            target = renderer;
+            idleFrames = idle ?? new Sprite[0];
+            runFrames = run ?? new Sprite[0];
+            idleByDirection = null;
+            runByDirection = null;
+            var first = Current(idleFrames, ref idleByDirection);
+            if (target != null && first.Length > 0)
+                target.sprite = first[0];
         }
 
         /// <summary>
-        /// Klibi baştan bir kez oynatır; bitince koşma/beklemeye döner.
-        /// overlayFrames verilirse ikinci katmanda aynı kare sırasıyla oynar (boş kare = o anda iz yok).
+        /// Klibi baştan bir kez oynatır; bitince koşma/beklemeye döner. movingFrames verilirse (klip karesi x koşu karesi,
+        /// sıra: klip karesi * koşu sayısı + koşu karesi) gövde koşarken bunlar gösterilir.
         /// </summary>
-        /// movingFrames verilirse (klip kare sayısı x koşu kare sayısı, sıra: klip karesi * koşu sayısı + koşu karesi)
-        /// gövde hareket ederken bunlar gösterilir.
-        public void PlayOnce(Sprite[] frames, float fps, Sprite[] overlayFrames = null, Sprite[] movingFrames = null)
+        public void PlayOnce(Sprite[] frames, float fps, Sprite[] movingFrames = null)
         {
             if (frames == null || frames.Length == 0)
                 return;
             clip = frames;
-            clipOverlay = overlayFrames;
-            clipMoving = movingFrames != null && movingFrames.Length == frames.Length * runFrames.Length ? movingFrames : null;
+            clipMoving = movingFrames != null && movingFrames.Length > 0 && movingFrames.Length % frames.Length == 0 ? movingFrames : null;
             clipFps = fps;
             clipLoops = false;
+            clipFreezes = false;
             clipPhase = 0f;
             Show(clip, 0);
         }
 
-        /// <summary>StopHold çağrılana kadar klibi döngüde oynatır (zaten oynuyorsa baştan başlatmaz).</summary>
-        public void Hold(Sprite[] frames, float fps)
+        /// <summary>
+        /// StopHold çağrılana kadar klibi oynatır. freezeOnLast: bir kez oynayıp son karede durur (ör. kalkan kalkar ve öyle kalır);
+        /// değilse döngüde döner. Aynı klip zaten tutuluyorsa baştan başlatmaz.
+        /// </summary>
+        public void Hold(Sprite[] frames, float fps, bool freezeOnLast = false)
         {
             if (frames == null || frames.Length == 0 || (clip == frames && clipLoops))
                 return;
             clip = frames;
-            clipOverlay = null;
             clipMoving = null;
             clipFps = fps;
             clipLoops = true;
+            clipFreezes = freezeOnLast;
             clipPhase = 0f;
             Show(clip, 0);
+        }
+
+        /// <summary>Süren klibin karelerini (ör. başka yön) değiştirir; kaldığı kareden devam eder.</summary>
+        public void SetClipFrames(Sprite[] frames)
+        {
+            if (clip == null || frames == null || frames.Length == 0 || clip == frames)
+                return;
+            clip = frames;
+            Show(clip, ClipIndex());
         }
 
         public void StopHold()
@@ -87,25 +109,22 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 clip = null;
         }
 
-        public void Configure(SpriteRenderer renderer, Sprite[] idle, Sprite[] run)
-        {
-            target = renderer;
-            idleFrames = idle ?? new Sprite[0];
-            runFrames = run ?? new Sprite[0];
-            if (target != null && idleFrames.Length > 0)
-                target.sprite = idleFrames[0];
-        }
-
         /// <summary>Koşu kare hızı: gerçek hız / referans hız oranında (0.5x - 2x arası).</summary>
         public static float RunFps(float baseFps, float speed, float reference) =>
             reference <= 0f ? baseFps : baseFps * Mathf.Clamp(speed / reference, 0.5f, 2f);
 
-        /// <summary>Birleşik "koşarken" karelerinde klip karesi ile koşu karesinin sırası.</summary>
-        public static int MovingFrameIndex(int clipIndex, int runIndex, int runCount) => clipIndex * runCount + runIndex;
-
         /// <summary>Kare ilerletir; sayıyı karelere sardırır.</summary>
         public static float Advance(float phase, float fps, float deltaTime, int frameCount) =>
             frameCount <= 0 ? 0f : Mathf.Repeat(phase + fps * deltaTime, frameCount);
+
+        /// <summary>Birleşik "koşarken" karelerinde klip karesi ile koşu karesinin sırası.</summary>
+        public static int MovingFrameIndex(int clipIndex, int runIndex, int runCount) => clipIndex * runCount + runIndex;
+
+        /// <summary>Tutulan klibin karesi: döngüde sarar, donan klipte son karede kalır.</summary>
+        public static int HoldFrameIndex(float clipPhase, int frameCount, bool freezeOnLast) =>
+            frameCount <= 0 ? 0
+            : freezeOnLast ? Mathf.Min(Mathf.FloorToInt(clipPhase), frameCount - 1)
+            : Mathf.FloorToInt(Mathf.Repeat(clipPhase, frameCount));
 
         private void Awake()
         {
@@ -113,8 +132,6 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             if (target == null)
                 target = GetComponentInChildren<SpriteRenderer>();
         }
-
-        public SpriteRenderer Target => target;
 
         private void Update()
         {
@@ -132,7 +149,6 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             var frames = AdvanceBase(deltaTime, speed);
             if (clip != null && UpdateClip(deltaTime))
                 return;
-            HideOverlay();
 
             if (frames.Length > 0)
                 Show(frames, FrameIndex);
@@ -141,14 +157,13 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         private Sprite[] AdvanceBase(float deltaTime, float speed)
         {
             var running = speed > runThreshold && runFrames.Length > 0;
+            var frames = running ? Current(runFrames, ref runByDirection) : Current(idleFrames, ref idleByDirection);
             if (running != IsRunning)
             {
                 IsRunning = running;
                 // Koşuya geçince ilk adım hemen görünsün (0. kare duruşa benzer).
-                phase = running ? 1f % runFrames.Length : 0f;
+                phase = running && frames.Length > 0 ? 1f % frames.Length : 0f;
             }
-
-            var frames = running ? runFrames : idleFrames;
             if (frames.Length == 0)
                 return frames;
 
@@ -157,32 +172,38 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             return frames;
         }
 
+        /// <summary>8 yönlüyse Direction'ın kareleri, değilse dizinin tamamı.</summary>
+        private Sprite[] Current(Sprite[] all, ref Sprite[][] byDirection)
+        {
+            if (all.Length < Facing8.Count || all.Length % Facing8.Count != 0)
+                return all;
+            byDirection ??= Facing8.SliceAll(all);
+            return byDirection[Mathf.Clamp(Direction, 0, Facing8.Count - 1)];
+        }
+
+        private int ClipIndex() =>
+            clipLoops ? HoldFrameIndex(clipPhase, clip.Length, clipFreezes) : Mathf.FloorToInt(clipPhase);
+
         /// <summary>Klip sürüyorsa kareyi gösterir ve true döner; tek seferlik klip bitince false.</summary>
         private bool UpdateClip(float deltaTime)
         {
             clipPhase += clipFps * deltaTime;
-            if (!clipLoops)
+            // Son kare yarım kare daha ekranda kalır: art arda gelen klip (ör. kombo) zamanlaması bir kare
+            // kaysa bile arada bekleme karesi görünmesin.
+            if (!clipLoops && clipPhase >= clip.Length + OnceTailFrames)
             {
-                // Son kare yarım kare daha ekranda kalır: art arda gelen klip (ör. kombo) zamanlaması bir kare
-                // kaysa bile arada bekleme karesi görünmesin.
-                if (clipPhase >= clip.Length + OnceTailFrames)
-                {
-                    clip = null;
-                    clipOverlay = null;
-                    clipMoving = null;
-                    return false;
-                }
-                Show(clip, Mathf.FloorToInt(clipPhase));
-                if (clipMoving != null && IsRunning)
-                {
-                    var clipIndex = Mathf.Clamp(Mathf.FloorToInt(clipPhase), 0, clip.Length - 1);
-                    target.sprite = clipMoving[MovingFrameIndex(clipIndex, FrameIndex, runFrames.Length)];
-                }
+                clip = null;
+                clipMoving = null;
+                return false;
+            }
+            var index = Mathf.Clamp(ClipIndex(), 0, clip.Length - 1);
+            if (clipMoving != null && IsRunning)
+            {
+                var runCount = clipMoving.Length / clip.Length;
+                target.sprite = clipMoving[MovingFrameIndex(index, FrameIndex % runCount, runCount)];
                 return true;
             }
-
-            clipPhase = Mathf.Repeat(clipPhase, clip.Length);
-            Show(clip, Mathf.FloorToInt(clipPhase));
+            Show(clip, index);
             return true;
         }
 
@@ -190,15 +211,6 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         {
             index = Mathf.Clamp(index, 0, frames.Length - 1);
             target.sprite = frames[index];
-            if (overlay == null)
-                return;
-            overlay.sprite = frames == clip && clipOverlay != null && index < clipOverlay.Length ? clipOverlay[index] : null;
-        }
-
-        private void HideOverlay()
-        {
-            if (overlay != null)
-                overlay.sprite = null;
         }
     }
 }

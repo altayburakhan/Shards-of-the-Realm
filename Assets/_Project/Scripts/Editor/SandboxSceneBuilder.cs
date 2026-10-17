@@ -31,64 +31,59 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Zindan setinin düz taş zemini ve dört yanı çizgili duvar üstü (tek başına taş blok).</summary>
         public const string FloorSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_01_00.png";
         public const string WallSpritePath = "Assets/_Project/Art/Generated/WallTop/wall_top_15.png";
-        public const string WarriorFramesFolder = "Assets/_Project/Art/ThirdParty/TinySwords/Warrior/";
-        /// <summary>Tiny Swords savaşçısı 192x192 karede (64 px = 1 birim); ayakları kare ortasından 41 piksel aşağıda.
-        /// 12 piksel yukarı alınınca ayaklar çarpışma dairesinin altına oturur.</summary>
-        public const float WarriorSpriteOffsetY = 12f / 64f;
+        /// <summary>
+        /// Parçalı karakterin çıplak gövdesi (PixelLab, 64 px = 1 birim): kel kafa, boş eller, 8 yön x 4 kare
+        /// (bekleme, koşu, saldırı kolu, kalkan kolu). Saç, silah ve kalkan ayrı parça olarak takılır.
+        /// Ayaklar kare ortasından ~28 piksel aşağıda, çarpışma dairesinin altına denk gelir: kaydırma gerekmez.
+        /// </summary>
+        public const string BodyFramesFolder = "Assets/_Project/Art/Characters/Body/";
+        public const float CharacterSpriteOffsetY = 0f;
 
-        public static string WarriorFrame(string anim, int index) => $"{WarriorFramesFolder}warrior_{anim}_{index}.png";
+        /// <summary>Kare dosyası: body_{animasyon}_{yön}_{sıra}.png (yön: Facing8.Names).</summary>
+        public static string BodyFrame(string anim, int direction, int index) =>
+            $"{BodyFramesFolder}body_{anim}_{Facing8.Names[direction]}_{index}.png";
 
         /// <summary>
-        /// Karelerdeki çizimin kare ortasına göre hangi yöne yaslandığı (derece, 0 = sağ): görünen piksellerin
-        /// ağırlık merkezinden. Kılıç izini fareye çevirirken çizimin kendi eğimi buradan düzeltilir.
+        /// Koşarken saldırı kareleri: body_runattack_{yön}_{saldırı}_{koşu}.png; yön sırasıyla, her yönde
+        /// [saldırı * koşu sayısı + koşu]. Kemer üstü saldırıdan, bacaklar koşudan birleştirildi.
         /// </summary>
-        public static float ArtDirection(Sprite[] frames)
-        {
-            var sum = Vector2.zero;
-            foreach (var frame in frames)
-            {
-                var path = AssetDatabase.GetAssetPath(frame);
-                var texture = new Texture2D(2, 2);
-                texture.LoadImage(File.ReadAllBytes(path));
-                var center = new Vector2(texture.width, texture.height) * 0.5f;
-                var pixels = texture.GetPixels32();
-                for (var i = 0; i < pixels.Length; i++)
-                {
-                    if (pixels[i].a > 0)
-                        sum += new Vector2(i % texture.width + 0.5f, i / texture.width + 0.5f) - center;
-                }
-                Object.DestroyImmediate(texture);
-            }
-            return sum.sqrMagnitude < 0.0001f ? 0f : Mathf.Atan2(sum.y, sum.x) * Mathf.Rad2Deg;
-        }
-
-        /// <summary>Bir animasyonun tüm kareleri (warrior_anim_0, _1 ... dosya bitene kadar).</summary>
-        public static Sprite[] WarriorFrames(string anim)
+        public static Sprite[] BodyRunAttackFrames()
         {
             var frames = new System.Collections.Generic.List<Sprite>();
-            for (var i = 0; ; i++)
+            for (var direction = 0; direction < Facing8.Count; direction++)
             {
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(WarriorFrame(anim, i));
-                if (sprite == null)
-                    break;
-                frames.Add(sprite);
+                for (var a = 0; ; a++)
+                {
+                    var row = new System.Collections.Generic.List<Sprite>();
+                    for (var r = 0; ; r++)
+                    {
+                        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+                            $"{BodyFramesFolder}body_runattack_{Facing8.Names[direction]}_{a}_{r}.png");
+                        if (sprite == null)
+                            break;
+                        row.Add(sprite);
+                    }
+                    if (row.Count == 0)
+                        break;
+                    frames.AddRange(row);
+                }
             }
             return frames.ToArray();
         }
 
-        /// <summary>
-        /// Koşarken saldırı kareleri: warrior_runattackN_A_R (A saldırı karesi, R koşu karesi) düz sırayla
-        /// [A * koşu sayısı + R]. Aseprite katmanlarından üretildi: gölge/ayaklar koşudan, üst gövde saldırıdan.
-        /// </summary>
-        public static Sprite[] WarriorRunAttackFrames(int attack)
+        /// <summary>Bir animasyonun 8 yönlük kareleri, Facing8 sırasıyla art arda (yön başına dosya bitene kadar).</summary>
+        public static Sprite[] BodyFrames(string anim)
         {
             var frames = new System.Collections.Generic.List<Sprite>();
-            for (var a = 0; ; a++)
+            for (var direction = 0; direction < Facing8.Count; direction++)
             {
-                var row = WarriorFrames($"runattack{attack}_{a}");
-                if (row.Length == 0)
-                    break;
-                frames.AddRange(row);
+                for (var i = 0; ; i++)
+                {
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BodyFrame(anim, direction, i));
+                    if (sprite == null)
+                        break;
+                    frames.Add(sprite);
+                }
             }
             return frames.ToArray();
         }
@@ -304,13 +299,10 @@ namespace ShardsOfTheRealm.EditorTools
             player.tag = "Player";
 
             // Sıra önemli: HitFlash ve DeathHandler ilk SpriteRenderer'ı (karakter) kullanır.
-            // Kılıç ve kalkan savaşçının kendi çiziminde; ayrı kılıç/kalkan görseli yok.
-            var body = AddSpriteChild(player, "Sprite", WarriorFrames("idle")[0], 5);
-            body.transform.localPosition = new Vector3(0f, WarriorSpriteOffsetY, 0f);
-            // Kılıç izi ayrı katmanda: fareye doğru döndürülür. Işıktan etkilenmez (parlak "ışık" izi, bloom'la parlar).
-            var slash = AddSpriteChild(player, "Slash", null, 6);
-            slash.transform.localPosition = body.transform.localPosition;
-            slash.sharedMaterial = LightingBuilder.UnlitMaterial();
+            // Gövde çıplak; saç, silah ve kalkan sonraki adımlarda ayrı parça olarak takılacak.
+            var idle = BodyFrames("idle");
+            var body = AddSpriteChild(player, "Sprite", Facing8.Slice(idle, Facing8.South)[0], 5);
+            body.transform.localPosition = new Vector3(0f, CharacterSpriteOffsetY, 0f);
 
             player.AddComponent<Health>().Configure(PlayerMaxHealth, Faction.Player, 0.6f);
             var movement = player.AddComponent<PlayerMovement>();
@@ -321,12 +313,10 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<PlayerUpgrades>();
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
             var animator = player.AddComponent<SpriteFrameAnimator>();
-            animator.Configure(body, WarriorFrames("idle"), WarriorFrames("run"));
-            animator.SetOverlay(slash);
-            player.AddComponent<PlayerAnimationDriver>().Configure(WarriorFrames("attack1"), WarriorFrames("attack2"),
-                WarriorFrames("guard"), WarriorFrames("slash1"), WarriorFrames("slash2"),
-                ArtDirection(WarriorFrames("slash1")), ArtDirection(WarriorFrames("slash2")));
-            player.GetComponent<PlayerAnimationDriver>().SetRunningAttacks(WarriorRunAttackFrames(1), WarriorRunAttackFrames(2));
+            animator.Configure(body, idle, BodyFrames("run"));
+            var driver = player.AddComponent<PlayerAnimationDriver>();
+            driver.Configure(BodyFrames("attack"), BodyFrames("block"));
+            driver.SetRunningAttack(BodyRunAttackFrames());
 
             return SavePrefab(player, path);
         }

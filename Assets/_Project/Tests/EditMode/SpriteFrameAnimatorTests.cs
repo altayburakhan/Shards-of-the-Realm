@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Animation;
+using ShardsOfTheRealm.Gameplay.Player;
 using UnityEditor;
 using UnityEngine;
 
@@ -26,90 +27,75 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void WarriorFrames_AllPresent()
+        public void HoldFrameIndex_LoopsOrFreezesOnLast()
         {
-            Assert.AreEqual(8, SandboxSceneBuilder.WarriorFrames("idle").Length);
-            Assert.AreEqual(6, SandboxSceneBuilder.WarriorFrames("run").Length);
-            Assert.AreEqual(4, SandboxSceneBuilder.WarriorFrames("attack1").Length);
-            Assert.AreEqual(4, SandboxSceneBuilder.WarriorFrames("attack2").Length);
-            Assert.AreEqual(6, SandboxSceneBuilder.WarriorFrames("guard").Length);
-            Assert.AreEqual(64f, SandboxSceneBuilder.WarriorFrames("idle")[0].pixelsPerUnit, "Tiny Swords 64 px = 1 birim");
-
-            // Her dosya tek, tam bir kare olmalı: otomatik bölme (Multiple) bir karede karakter yerine
-            // küçük bir parça gösteriyordu (ikinci saldırıda karakter "yok oluyordu").
-            Assert.AreEqual(4, SandboxSceneBuilder.WarriorFrames("slash1").Length);
-            Assert.AreEqual(4, SandboxSceneBuilder.WarriorFrames("slash2").Length);
-            foreach (var anim in new[] { "idle", "run", "attack1", "attack2", "guard", "slash1", "slash2" })
-            {
-                foreach (var frame in SandboxSceneBuilder.WarriorFrames(anim))
-                {
-                    Assert.AreEqual(new Rect(0, 0, 192, 192), frame.rect, frame.name);
-                    Assert.AreEqual(new Vector2(96, 96), frame.pivot, frame.name);
-                }
-            }
+            Assert.AreEqual(1, SpriteFrameAnimator.HoldFrameIndex(5.2f, 4, false), "Döngü başa sarar");
+            Assert.AreEqual(3, SpriteFrameAnimator.HoldFrameIndex(5.2f, 4, true), "Donan klip son karede kalır");
+            Assert.AreEqual(2, SpriteFrameAnimator.HoldFrameIndex(2.5f, 4, true));
         }
 
         [Test]
-        public void RunningAttackFrames_AllPresent_FullFrames()
+        public void Facing8_RoundsToNearestOfEightDirections()
         {
-            var run = SandboxSceneBuilder.WarriorFrames("run").Length;
-            foreach (var attack in new[] { 1, 2 })
+            Assert.AreEqual(Facing8.East, Facing8.FromVector(Vector2.right));
+            Assert.AreEqual(Facing8.North, Facing8.FromVector(Vector2.up));
+            Assert.AreEqual(Facing8.West, Facing8.FromVector(Vector2.left));
+            Assert.AreEqual(Facing8.South, Facing8.FromVector(Vector2.down));
+            Assert.AreEqual(Facing8.NorthEast, Facing8.FromVector(new Vector2(1f, 1f)));
+            Assert.AreEqual(Facing8.SouthWest, Facing8.FromVector(new Vector2(-1f, -1f)));
+            Assert.AreEqual(Facing8.SouthEast, Facing8.FromVector(new Vector2(1f, -0.9f)));
+            Assert.AreEqual(Facing8.East, Facing8.FromVector(new Vector2(1f, 0.3f)), "Hafif yukarı yine doğu");
+            Assert.AreEqual(Facing8.South, Facing8.FromVector(Vector2.zero), "Yön yoksa kameraya bakar");
+            Assert.AreEqual("north-west", Facing8.Names[Facing8.NorthWest]);
+        }
+
+        [Test]
+        public void Facing_FollowsWasd_KeepsLastWhenStopped()
+        {
+            Assert.AreEqual(Facing8.West, PlayerMovement.WalkFacing(Facing8.East, Vector2.left));
+            Assert.AreEqual(Facing8.NorthEast, PlayerMovement.WalkFacing(Facing8.South, new Vector2(0.7f, 0.7f)));
+            Assert.AreEqual(Facing8.West, PlayerMovement.WalkFacing(Facing8.West, Vector2.zero), "Dururken son yön kalır");
+        }
+
+        [Test]
+        public void BodyFrames_AllDirectionsPresent_FullFrames()
+        {
+            foreach (var (anim, perDirection) in new[] { ("idle", 4), ("run", 4), ("attack", 4), ("block", 4) })
             {
-                var frames = SandboxSceneBuilder.WarriorRunAttackFrames(attack);
-                Assert.AreEqual(SandboxSceneBuilder.WarriorFrames("attack" + attack).Length * run, frames.Length);
+                var frames = SandboxSceneBuilder.BodyFrames(anim);
+                Assert.AreEqual(Facing8.Count * perDirection, frames.Length, anim);
+                for (var direction = 0; direction < Facing8.Count; direction++)
+                {
+                    var first = Facing8.Slice(frames, direction)[0];
+                    Assert.AreEqual($"body_{anim}_{Facing8.Names[direction]}_0", first.name, "Yön sırası");
+                }
                 foreach (var frame in frames)
                 {
-                    Assert.AreEqual(new Rect(0, 0, 192, 192), frame.rect, frame.name);
-                    Assert.AreEqual(new Vector2(96, 96), frame.pivot, frame.name);
+                    Assert.AreEqual(64f, frame.pixelsPerUnit, frame.name);
+                    // Her dosya tek, tam bir kare olmalı (otomatik bölme karakteri parçalıyordu).
+                    Assert.AreEqual(new Rect(0, 0, 84, 84), frame.rect, frame.name);
+                    Assert.AreEqual(new Vector2(42, 42), frame.pivot, frame.name);
                 }
-                // Sıra: [saldırı karesi * koşu sayısı + koşu karesi]
-                Assert.AreEqual($"warrior_runattack{attack}_2_3", frames[SpriteFrameAnimator.MovingFrameIndex(2, 3, run)].name);
             }
         }
 
         [Test]
-        public void AttackWhileRunning_FeetKeepRunning_StandingAttackUnchanged()
+        public void Animator_ShowsFramesOfCurrentDirection()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
-            var go = Object.Instantiate(prefab);
+            var go = new GameObject("Anim", typeof(SpriteRenderer));
             try
             {
-                var animator = go.GetComponent<SpriteFrameAnimator>();
-                var driver = go.GetComponent<ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver>();
-                const float dt = 1f / 60f;
+                var animator = go.AddComponent<SpriteFrameAnimator>();
+                animator.Configure(go.GetComponent<SpriteRenderer>(),
+                    SandboxSceneBuilder.BodyFrames("idle"), SandboxSceneBuilder.BodyFrames("run"));
 
-                // Önce koşuya başla.
-                for (var f = 0; f < 10; f++)
-                    animator.Tick(dt, 5f);
+                animator.Direction = Facing8.West;
+                animator.Tick(0.01f, 0f);
+                StringAssert.StartsWith("body_idle_west_", animator.Target.sprite.name);
 
-                // Koşarken saldır: birleşik kareler, koşu adımı (son sayı) değişmeli.
-                var runSteps = new System.Collections.Generic.HashSet<string>();
-                for (var f = 0; f < 20; f++)
-                {
-                    var t = 1f + f * dt;
-                    driver.Tick(f < 9, false, t, 0.35f, Vector2.right);
-                    animator.Tick(dt, 5f);
-                    var name = animator.Target.sprite.name;
-                    StringAssert.StartsWith("warrior_runattack1_", name, $"{f}. kare");
-                    runSteps.Add(name.Substring(name.LastIndexOf('_')));
-                }
-                Assert.Greater(runSteps.Count, 1, "Saldırı sırasında ayaklar koşmaya devam etmeli");
-
-                // Saldırı bitince kesintisiz koşu.
-                for (var f = 0; f < 20; f++)
-                    animator.Tick(dt, 5f);
-                StringAssert.StartsWith("warrior_run_", animator.Target.sprite.name);
-
-                // Dururken saldırı: eski (ayakları sabit) saldırı kareleri.
-                for (var f = 0; f < 5; f++)
-                    animator.Tick(dt, 0f);
-                for (var f = 0; f < 10; f++)
-                {
-                    var t = 3f + f * dt;
-                    driver.Tick(f < 9, false, t, 0.35f, Vector2.right);
-                    animator.Tick(dt, 0f);
-                    StringAssert.StartsWith("warrior_attack1_", animator.Target.sprite.name, $"dururken {f}. kare");
-                }
+                animator.Direction = Facing8.NorthEast;
+                animator.Tick(0.01f, 5f);
+                StringAssert.StartsWith("body_run_north-east_", animator.Target.sprite.name);
             }
             finally
             {
@@ -118,31 +104,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Attacks_Alternate()
-        {
-            Assert.AreEqual(0, ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.AttackVariant(0));
-            Assert.AreEqual(1, ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.AttackVariant(1));
-            Assert.AreEqual(0, ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.AttackVariant(2));
-        }
-
-        [Test]
-        public void Facing_FollowsWasd_NotMouse()
-        {
-            Assert.IsTrue(ShardsOfTheRealm.Gameplay.Player.PlayerMovement.FacesLeft(false, Vector2.left));
-            Assert.IsFalse(ShardsOfTheRealm.Gameplay.Player.PlayerMovement.FacesLeft(true, Vector2.right));
-            Assert.IsTrue(ShardsOfTheRealm.Gameplay.Player.PlayerMovement.FacesLeft(true, Vector2.zero), "Dururken son yön kalır");
-            Assert.IsTrue(ShardsOfTheRealm.Gameplay.Player.PlayerMovement.FacesLeft(true, Vector2.up), "Dikey yürürken son yön kalır");
-        }
-
-        [Test]
-        public void ChainedAttacks_NoIdleFrameBetween_AndComboAlternates()
+        public void ChainedAttacks_NoIdleFrameBetween_AndComboContinues()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
             var go = Object.Instantiate(prefab);
             try
             {
                 var animator = go.GetComponent<SpriteFrameAnimator>();
-                var driver = go.GetComponent<ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver>();
+                var driver = go.GetComponent<PlayerAnimationDriver>();
                 const float dt = 1f / 60f, cooldown = 0.35f, swing = 0.15f;
                 var swingStart = float.NegativeInfinity;
                 var readyAt = 0.1f;
@@ -169,7 +138,7 @@ namespace ShardsOfTheRealm.Tests
 
                 Assert.IsTrue(seenAttack);
                 Assert.Greater(driver.ComboIndex, 1, "Art arda saldırılar komboyu sürdürmeli");
-                Assert.IsFalse(ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.ContinuesCombo(2f, 1f, 0.25f), "Ara verince kombo sıfırlanır");
+                Assert.IsFalse(PlayerAnimationDriver.ContinuesCombo(2f, 1f, 0.25f), "Ara verince kombo sıfırlanır");
             }
             finally
             {
@@ -178,51 +147,127 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Slash_RotatesTowardMouse_AndStaysUprightWhenLeft()
+        public void RunAttackFrames_AllPresent_InOrder()
         {
-            var (right, rightFlip) = ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.SlashRotation(Vector2.right);
-            Assert.AreEqual(0f, right, 0.01f);
-            Assert.IsFalse(rightFlip);
-            var (up, _) = ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.SlashRotation(Vector2.up);
-            Assert.AreEqual(90f, up, 0.01f);
-            var (left, leftFlip) = ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.SlashRotation(Vector2.left);
-            Assert.AreEqual(180f, Mathf.Abs(left), 0.01f);
-            Assert.IsTrue(leftFlip, "Sola vururken iz ters dönmesin");
-
-            // Çizim sağ-aşağı (-65°) yaslıysa: sağa vururken +65° döndürülür; sola vururken aynalanıp 180-65.
-            var (r65, _) = ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.SlashRotation(Vector2.right, -65f);
-            Assert.AreEqual(65f, r65, 0.01f);
-            var (l65, _) = ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.SlashRotation(Vector2.left, -65f);
-            Assert.AreEqual(115f, l65, 0.01f);
-            Assert.Less(SandboxSceneBuilder.ArtDirection(SandboxSceneBuilder.WarriorFrames("slash1")), -30f, "1. iz sağ-aşağı yaslı");
+            var frames = SandboxSceneBuilder.BodyRunAttackFrames();
+            Assert.AreEqual(Facing8.Count * 4 * 4, frames.Length, "8 yön x 4 saldırı x 4 koşu");
+            var west = Facing8.Slice(frames, Facing8.West);
+            Assert.AreEqual("body_runattack_west_2_3", west[SpriteFrameAnimator.MovingFrameIndex(2, 3, 4)].name);
+            foreach (var frame in frames)
+            {
+                Assert.AreEqual(64f, frame.pixelsPerUnit, frame.name);
+                Assert.AreEqual(new Rect(0, 0, 84, 84), frame.rect, frame.name);
+            }
         }
 
         [Test]
-        public void Attack_ShowsSlashOverlay_OnlyDuringAttack()
+        public void AttackWhileRunning_LegsKeepRunning_StandingAttackUnchanged()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
             var go = Object.Instantiate(prefab);
             try
             {
                 var animator = go.GetComponent<SpriteFrameAnimator>();
-                var driver = go.GetComponent<ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver>();
-                Assert.IsNotNull(animator.Overlay, "Kılıç izi katmanı olmalı");
+                var driver = go.GetComponent<PlayerAnimationDriver>();
+                const float dt = 1f / 60f;
+                for (var f = 0; f < 10; f++)
+                    animator.Tick(dt, 5f);
 
-                var sawSlash = false;
-                for (var f = 0; f < 40; f++)
+                var runSteps = new System.Collections.Generic.HashSet<string>();
+                for (var f = 0; f < 18; f++)
                 {
-                    var t = f / 60f;
-                    driver.Tick(t < 0.15f, false, t, 0.35f, Vector2.up);
-                    animator.Tick(1f / 60f, 0f);
-                    sawSlash |= animator.Overlay.sprite != null;
+                    driver.Tick(f < 9, false, 1f + f * dt, 0.35f, Vector2.left);
+                    animator.Tick(dt, 5f);
+                    var name = animator.Target.sprite.name;
+                    StringAssert.StartsWith("body_runattack_west_", name, $"{f}. kare");
+                    runSteps.Add(name.Substring(name.LastIndexOf('_')));
                 }
-                Assert.IsTrue(sawSlash, "Saldırıda iz görünmeli");
-                var expected = Mathf.Repeat(90f - SandboxSceneBuilder.ArtDirection(SandboxSceneBuilder.WarriorFrames("slash1")), 360f);
-                Assert.AreEqual(expected, animator.Overlay.transform.localEulerAngles.z, 0.5f, "İz fareye (yukarı) dönük olmalı");
+                Assert.Greater(runSteps.Count, 1, "Saldırı sırasında bacaklar koşmaya devam etmeli");
 
                 for (var f = 0; f < 30; f++)
-                    animator.Tick(1f / 60f, 0f);
-                Assert.IsNull(animator.Overlay.sprite, "Saldırı bitince iz kaybolmalı");
+                    animator.Tick(dt, 5f);
+                StringAssert.StartsWith("body_run_", animator.Target.sprite.name, "Saldırı bitince kesintisiz koşu");
+
+                for (var f = 0; f < 5; f++)
+                    animator.Tick(dt, 0f);
+                driver.Tick(true, false, 3f, 0.35f, Vector2.left);
+                animator.Tick(dt, 0f);
+                StringAssert.StartsWith("body_attack_west_", animator.Target.sprite.name, "Dururken normal saldırı");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void Attack_PlaysTowardMouse()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
+            var go = Object.Instantiate(prefab);
+            try
+            {
+                var animator = go.GetComponent<SpriteFrameAnimator>();
+                var driver = go.GetComponent<PlayerAnimationDriver>();
+                driver.Tick(true, false, 1f, 0.35f, Vector2.left);
+                animator.Tick(1f / 60f, 0f);
+                StringAssert.StartsWith("body_attack_west_", animator.Target.sprite.name, "Fare soldaysa sola savurur");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void Sword_DrawnBehindWhenSwingingUp_InFrontOtherwise()
+        {
+            Assert.AreEqual(4, PlayerCombat.SwordSortingOrder(90f, 6, 4), "Yukarı: gövdenin arkasında");
+            Assert.AreEqual(4, PlayerCombat.SwordSortingOrder(135f, 6, 4), "Sol üst: arkada");
+            Assert.AreEqual(6, PlayerCombat.SwordSortingOrder(-90f, 6, 4), "Aşağı: önde");
+            Assert.AreEqual(6, PlayerCombat.SwordSortingOrder(0f, 6, 4), "Yan: önde");
+            Assert.AreEqual(6, PlayerCombat.SwordSortingOrder(15f, 6, 4), "Yana hafif yukarı: önde");
+        }
+
+        [Test]
+        public void SwordVisible_LastsAsLongAsAttackPose()
+        {
+            Assert.AreEqual(0.35f, PlayerCombat.SwordVisibleSeconds(0.35f, 0.15f, 0.45f), 0.0001f, "Saldırı bekleme süresi kadar");
+            Assert.AreEqual(0.45f, PlayerCombat.SwordVisibleSeconds(1f, 0.15f, 0.45f), 0.0001f, "Üst sınır");
+            Assert.AreEqual(0.15f, PlayerCombat.SwordVisibleSeconds(0.1f, 0.15f, 0.45f), 0.0001f, "Savuruştan kısa olmaz");
+        }
+
+        [Test]
+        public void Block_RaisesShieldThenHoldsLastFrame_AndTurnsWithoutRestarting()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
+            var go = Object.Instantiate(prefab);
+            try
+            {
+                var animator = go.GetComponent<SpriteFrameAnimator>();
+                var driver = go.GetComponent<PlayerAnimationDriver>();
+                const float dt = 1f / 60f;
+
+                driver.Tick(false, true, 1f, 0.35f, Vector2.down);
+                animator.Tick(dt, 0f);
+                Assert.AreEqual("body_block_south_0", animator.Target.sprite.name, "Kalkan kalkmaya başlar");
+
+                for (var f = 0; f < 60; f++)
+                {
+                    driver.Tick(false, true, 1f + f * dt, 0.35f, Vector2.down);
+                    animator.Tick(dt, 0f);
+                }
+                Assert.AreEqual("body_block_south_3", animator.Target.sprite.name, "Kalkan önde, son karede bekler");
+
+                // Fare sola dönünce kalkan yeniden kalkmaz: aynı (son) karede batıya bakar.
+                driver.Tick(false, true, 3f, 0.35f, Vector2.left);
+                animator.Tick(dt, 0f);
+                Assert.AreEqual("body_block_west_3", animator.Target.sprite.name);
+
+                // Bırakınca beklemeye döner.
+                driver.Tick(false, false, 3.1f, 0.35f, Vector2.left);
+                animator.Tick(dt, 0f);
+                StringAssert.StartsWith("body_idle_", animator.Target.sprite.name);
             }
             finally
             {

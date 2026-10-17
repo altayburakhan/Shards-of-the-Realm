@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
@@ -6,6 +7,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// <summary>
     /// Top-down 8 yönlü hareket. Girişi kimin verdiğini bilmez;
     /// SetMoveInput ile klavye, gamepad veya testler besleyebilir.
+    /// Karakter yürüdüğü yöne (WASD) bakar (8 yön, FacingDirection); saldırı/kalkan sırasında kısa süre fareye döner.
+    /// Yön resimleri ayrı çizildiği için sprite aynalanmaz.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
@@ -20,9 +23,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Vector2 dashVelocity;
         private float dashUntil = float.NegativeInfinity;
         private float faceOverrideUntil = float.NegativeInfinity;
-        private bool faceOverrideLeft;
+        private int faceOverride = Facing8.South;
+        private int walkFacing = Facing8.South;
 
         public Vector2 Facing { get; private set; } = Vector2.down;
+
+        /// <summary>Gösterilecek yön (Facing8): geçici dönüş sürüyorsa o, değilse son yürüme yönü.</summary>
+        public int FacingDirection => Time.time < faceOverrideUntil ? faceOverride : walkFacing;
         public bool IsDashing => Time.time < dashUntil;
         public SpriteRenderer Sprite => spriteRenderer;
 
@@ -50,24 +57,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             moveInput = input;
             Facing = MovementMath.UpdateFacing(Facing, input);
-
-            // Karakter yürüdüğü yöne (WASD) bakar; yalnızca saldırı sırasında kısa süre fareye döner.
-            if (spriteRenderer != null)
-                spriteRenderer.flipX = Time.time < faceOverrideUntil ? faceOverrideLeft : FacesLeft(spriteRenderer.flipX, input);
+            walkFacing = WalkFacing(walkFacing, input);
         }
 
-        /// <summary>seconds boyunca yürüme yönünden bağımsız olarak sola/sağa bakar (ör. fareye doğru saldırı).</summary>
-        public void FaceTemporarily(bool left, float seconds)
+        /// <summary>seconds boyunca yürüme yönünden bağımsız olarak verilen yöne bakar (ör. fareye doğru saldırı).</summary>
+        public void FaceTemporarily(Vector2 direction, float seconds)
         {
-            faceOverrideLeft = left;
+            faceOverride = Facing8.FromVector(direction);
             faceOverrideUntil = Time.time + Mathf.Max(0f, seconds);
-            if (spriteRenderer != null)
-                spriteRenderer.flipX = left;
         }
 
-        /// <summary>Yatay giriş varsa o yöne döner; yoksa (dururken, dikey yürürken) son yönü korur.</summary>
-        public static bool FacesLeft(bool currentlyLeft, Vector2 input) =>
-            Mathf.Abs(input.x) > MovementMath.DefaultDeadZone ? input.x < 0f : currentlyLeft;
+        /// <summary>Giriş varsa o yöne (8 yön) döner; yoksa (dururken) son yönü korur.</summary>
+        public static int WalkFacing(int current, Vector2 input) =>
+            input.magnitude > MovementMath.DefaultDeadZone ? Facing8.FromVector(input) : current;
 
         private void Awake()
         {
@@ -78,6 +80,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (spriteRenderer != null)
+                spriteRenderer.flipX = false;
         }
 
         private void OnDisable()

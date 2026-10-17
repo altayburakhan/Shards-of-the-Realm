@@ -4,76 +4,61 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
-    /// Savaş animasyonlarını sprite animatörüne bağlar. Saldırı animasyonu saldırı bekleme süresi kadar sürer:
-    /// art arda tıklanınca saldırılar arada bekleme karesi görünmeden akar ve sırayla 1-2-1-2 oynar (kombo);
-    /// ara verilince yeniden 1. saldırıdan başlar. Kalkan tutulurken koruma animasyonu döner.
+    /// Savaş animasyonlarını sprite animatörüne bağlar ve animatöre karakterin baktığı yönü (8 yön) bildirir.
+    /// Saldırı fareye doğru oynar ve saldırı bekleme süresi kadar sürer: art arda tıklanınca saldırılar arada
+    /// bekleme karesi görünmeden akar (kombo sayacı tutulur). Kalkan tutulurken karakter fareye bakar,
+    /// kalkan kalkar ve son karede (kalkan önde) bekler.
+    /// Kareler Facing8 sırasıyla yön başına eşit sayıda dizilir; yönsüz (8'den az) kareler her yönde aynı kullanılır.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat), typeof(SpriteFrameAnimator))]
     public class PlayerAnimationDriver : MonoBehaviour
     {
-        [SerializeField] private Sprite[] attackA = new Sprite[0];
-        [SerializeField] private Sprite[] attackB = new Sprite[0];
-        [SerializeField] private Sprite[] guard = new Sprite[0];
-        [Tooltip("Koşarken saldırı: saldırı karesi x koşu karesi birleşik kareler (üst gövde saldırır, ayaklar koşar).")]
-        [SerializeField] private Sprite[] runAttackA = new Sprite[0];
-        [SerializeField] private Sprite[] runAttackB = new Sprite[0];
-        [Tooltip("Saldırıların kılıç izi (gövdeden ayrı katman; fareye doğru döndürülür).")]
-        [SerializeField] private Sprite[] slashA = new Sprite[0];
-        [SerializeField] private Sprite[] slashB = new Sprite[0];
-        [Tooltip("İz çizimlerinin kendi yönü (derece, 0 = sağ): döndürürken bu açı çıkarılır.")]
-        [SerializeField] private float slashAngleA;
-        [SerializeField] private float slashAngleB;
+        [SerializeField] private Sprite[] attack = new Sprite[0];
+        [SerializeField] private Sprite[] block = new Sprite[0];
+        [Tooltip("Koşarken saldırı: yön başına saldırı karesi x koşu karesi birleşik kareler (üst gövde saldırır, bacaklar koşar).")]
+        [SerializeField] private Sprite[] runAttack = new Sprite[0];
         [Tooltip("Saldırı animasyonunun en kısa / en uzun süresi (sn); arada saldırı bekleme süresine eşitlenir.")]
         [SerializeField] private float minAttackSeconds = 0.2f;
         [SerializeField] private float maxAttackSeconds = 0.45f;
         [Tooltip("Önceki saldırı bittikten sonra bu kadar içinde gelen saldırı komboyu sürdürür.")]
         [SerializeField] private float comboWindow = 0.25f;
-        [SerializeField] private float guardFps = 10f;
+        [SerializeField] private float blockFps = 12f;
+        [Tooltip("Kalkan tutulurken fareye bakış her karede bu kadar uzatılır.")]
+        [SerializeField] private float blockFaceSeconds = 0.1f;
 
         private PlayerCombat combat;
         private PlayerMovement movement;
         private SpriteFrameAnimator animator;
+        private Sprite[][] attackByDirection;
+        private Sprite[][] blockByDirection;
+        private Sprite[][] runAttackByDirection;
         private bool wasSwinging;
         private int comboIndex;
         private float lastAttackEnd = float.NegativeInfinity;
 
         public int ComboIndex => comboIndex;
 
-        public void Configure(Sprite[] firstAttack, Sprite[] secondAttack, Sprite[] guardFrames,
-            Sprite[] firstSlash = null, Sprite[] secondSlash = null, float firstSlashAngle = 0f, float secondSlashAngle = 0f)
+        public void Configure(Sprite[] attackFrames, Sprite[] blockFrames)
         {
-            slashAngleA = firstSlashAngle;
-            slashAngleB = secondSlashAngle;
-            attackA = firstAttack ?? new Sprite[0];
-            attackB = secondAttack ?? new Sprite[0];
-            guard = guardFrames ?? new Sprite[0];
-            slashA = firstSlash ?? new Sprite[0];
-            slashB = secondSlash ?? new Sprite[0];
+            attack = attackFrames ?? new Sprite[0];
+            block = blockFrames ?? new Sprite[0];
+            attackByDirection = null;
+            blockByDirection = null;
         }
 
         /// <summary>Koşarken saldırı kareleri (bkz. SpriteFrameAnimator.PlayOnce movingFrames).</summary>
-        public void SetRunningAttacks(Sprite[] firstAttack, Sprite[] secondAttack)
+        public void SetRunningAttack(Sprite[] frames)
         {
-            runAttackA = firstAttack ?? new Sprite[0];
-            runAttackB = secondAttack ?? new Sprite[0];
+            runAttack = frames ?? new Sprite[0];
+            runAttackByDirection = null;
         }
-
-        /// <summary>
-        /// İz çizimini nişan yönüne çevirir. artAngle çizimin kendi yönüdür (ör. sağ-aşağı -65°).
-        /// Sola doğru vuruşlarda iz ters dönmesin diye dikeyde aynalanır; aynalanınca çizimin yönü -artAngle olur.
-        /// </summary>
-        public static (float angle, bool flipY) SlashRotation(Vector2 aim, float artAngle = 0f)
-        {
-            var aimAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
-            var flipY = aim.x < 0f;
-            return (aimAngle - (flipY ? -artAngle : artAngle), flipY);
-        }
-
-        /// <summary>Komboda n. savuruşta oynanacak klip: sırayla A, B, A, B...</summary>
-        public static int AttackVariant(int swingIndex) => swingIndex % 2;
 
         /// <summary>Yeni saldırı komboyu sürdürür mü (önceki bitişinden sonra pencere içinde mi)?</summary>
         public static bool ContinuesCombo(float now, float lastAttackEnd, float window) => now <= lastAttackEnd + window;
+
+        /// <summary>Kareler 8 yönlüyse o yönün kareleri, değilse hepsi.</summary>
+        public static Sprite[] FramesFor(Sprite[][] byDirection, Sprite[] all, int direction) =>
+            byDirection != null ? byDirection[Mathf.Clamp(direction, 0, Facing8.Count - 1)] : all;
 
         private void Awake()
         {
@@ -91,42 +76,57 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var attackSeconds = Mathf.Clamp(attackCooldown, minAttackSeconds, maxAttackSeconds);
             if (animator == null)
                 animator = GetComponent<SpriteFrameAnimator>();
+            if (movement == null)
+                movement = GetComponent<PlayerMovement>();
+            EnsureSlices();
 
             if (swinging && !wasSwinging)
             {
                 comboIndex = ContinuesCombo(now, lastAttackEnd, comboWindow) ? comboIndex + 1 : 0;
-                var first = AttackVariant(comboIndex) == 0;
-                var frames = first ? attackA : attackB;
-                AimAt(aim, attackSeconds, first ? slashAngleA : slashAngleB);
-                animator.PlayOnce(frames, frames.Length / attackSeconds, first ? slashA : slashB, first ? runAttackA : runAttackB);
+                Face(aim, attackSeconds);
+                var direction = CurrentDirection(aim);
+                var frames = FramesFor(attackByDirection, attack, direction);
+                var moving = runAttackByDirection != null ? runAttackByDirection[direction] : null;
+                // Kareler attackSeconds'a yayılır; son kare yarım kare fazladan kalır, sonraki saldırıyla arada boşluk olmaz.
+                animator.PlayOnce(frames, frames.Length / attackSeconds, moving);
                 lastAttackEnd = now + attackSeconds;
             }
-            else if (blocking && !animator.IsPlayingClip)
+            else if (blocking && (!animator.IsPlayingClip || animator.IsHolding))
             {
-                animator.Hold(guard, guardFps);
+                Face(aim, blockFaceSeconds);
+                var frames = FramesFor(blockByDirection, block, CurrentDirection(aim));
+                if (animator.IsHolding)
+                    animator.SetClipFrames(frames);
+                else
+                    animator.Hold(frames, blockFps, freezeOnLast: true);
             }
             else if (!blocking)
             {
                 animator.StopHold();
             }
 
+            animator.Direction = movement != null ? movement.FacingDirection : CurrentDirection(aim);
             wasSwinging = swinging;
         }
 
-        /// <summary>Saldırı boyunca gövde fareye (sola/sağa) bakar, iz fareye doğru döner.</summary>
-        private void AimAt(Vector2 aim, float seconds, float artAngle)
-        {
-            if (aim.sqrMagnitude < 0.0001f)
-                return;
-            if (movement != null)
-                movement.FaceTemporarily(aim.x < 0f, seconds);
+        private int CurrentDirection(Vector2 aim) =>
+            movement != null ? movement.FacingDirection : Facing8.FromVector(aim);
 
-            var slash = animator.Overlay;
-            if (slash == null)
-                return;
-            var (angle, flipY) = SlashRotation(aim, artAngle);
-            slash.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
-            slash.flipY = flipY;
+        /// <summary>Gövde nişan yönüne döner (saldırı ve kalkan).</summary>
+        private void Face(Vector2 aim, float seconds)
+        {
+            if (movement != null && aim.sqrMagnitude > 0.0001f)
+                movement.FaceTemporarily(aim, seconds);
+        }
+
+        private void EnsureSlices()
+        {
+            if (attackByDirection == null && attack.Length >= Facing8.Count && attack.Length % Facing8.Count == 0)
+                attackByDirection = Facing8.SliceAll(attack);
+            if (blockByDirection == null && block.Length >= Facing8.Count && block.Length % Facing8.Count == 0)
+                blockByDirection = Facing8.SliceAll(block);
+            if (runAttackByDirection == null && runAttack.Length >= Facing8.Count && runAttack.Length % Facing8.Count == 0)
+                runAttackByDirection = Facing8.SliceAll(runAttack);
         }
     }
 }

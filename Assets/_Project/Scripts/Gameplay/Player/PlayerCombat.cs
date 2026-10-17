@@ -33,7 +33,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private SpriteRenderer swingVisual;
         [SerializeField] private SpriteRenderer shieldVisual;
         [SerializeField] private float swingVisualSeconds = 0.15f;
-        [SerializeField] private float swingRadius = 0.6f;
+        [SerializeField] private float swingRadius = 0.5f;
+        [Tooltip("Kılıç görseli savuruştan sonra saldırı bekleme süresi kadar (en çok bu kadar) son açıda kalır;\n" +
+                 "gövdenin kılıçsız saldırı pozu da aynı süre sürer.")]
+        [SerializeField] private float maxSwordVisibleSeconds = 0.45f;
+        [Tooltip("Kılıcın çizim sırası: önde (karakterin üstünde) / yukarı savururken arkada.")]
+        [SerializeField] private int swordFrontOrder = 6;
+        [SerializeField] private int swordBehindOrder = 4;
 
         private readonly List<Health> swingHits = new List<Health>();
         private readonly List<Health> bladeHits = new List<Health>();
@@ -183,19 +189,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (swingVisual == null)
                 return;
 
-            if (!IsSwinging)
+            var elapsed = Time.time - swingStartedAt;
+            if (elapsed < 0f || elapsed >= SwordVisibleSeconds(AttackCooldownSeconds, swingVisualSeconds, maxSwordVisibleSeconds))
             {
                 swingVisual.enabled = false;
                 return;
             }
 
-            var t = (Time.time - swingStartedAt) / swingVisualSeconds;
+            // Savuruş bitince kılıç son açıda bekler (t en çok 1).
+            var t = elapsed / swingVisualSeconds;
             var angle = AimMath.SwingAngle(swingAimAngle, attackArc, t);
             swingVisual.transform.localPosition = AimMath.FromAngle(angle) * swingRadius;
             // Kılıç sprite'ı yukarıyı gösterir; dışa bakması için açıdan 90 derece çıkarılır.
             swingVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle - 90f);
+            swingVisual.sortingOrder = SwordSortingOrder(angle, swordFrontOrder, swordBehindOrder);
             swingVisual.enabled = true;
         }
+
+        /// <summary>Kılıç görselinin ekranda kaldığı süre: saldırı bekleme süresi, savuruştan kısa ve üst sınırdan uzun olamaz.</summary>
+        public static float SwordVisibleSeconds(float attackCooldown, float swingSeconds, float max) =>
+            Mathf.Max(swingSeconds, Mathf.Min(attackCooldown, max));
+
+        /// <summary>
+        /// Kılıç karakterin üst tarafındayken (yukarı savuruş) arkada çizilir; 3/4 bakışta orası gövdenin arkasıdır.
+        /// </summary>
+        public static int SwordSortingOrder(float angleDegrees, int front, int behind) =>
+            Mathf.Sin(angleDegrees * Mathf.Deg2Rad) > 0.35f ? behind : front;
 
         private void UpdateSwingHits()
         {

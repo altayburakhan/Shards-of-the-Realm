@@ -87,7 +87,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(prefab.GetComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>(), "Koşma animasyonu olmalı");
             Assert.IsNotNull(prefab.GetComponent<PlayerAnimationDriver>(), "Saldırı/kalkan animasyonları olmalı");
             var body = prefab.transform.Find("Sprite");
-            Assert.AreEqual(SandboxSceneBuilder.WarriorSpriteOffsetY, body.localPosition.y, 0.001f, "Ayaklar çarpışmayla hizalı");
+            Assert.AreEqual(SandboxSceneBuilder.CharacterSpriteOffsetY, body.localPosition.y, 0.001f, "Ayaklar çarpışmayla hizalı");
         }
 
         [Test]

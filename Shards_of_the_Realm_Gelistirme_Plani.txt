@@ -346,6 +346,23 @@ FAZ 9 - Oyun testi ve denge (sürekli)
       gölge/ayaklar koşudan, üst gövde/kafa/kılıç/kalkan saldırıdan ve koşunun zıplamasıyla kayar.
       Hareket ederken saldırınca bunlar oynar, koşu adımı saldırı boyunca ilerler; dururken eski saldırı kareleri.
 
+FAZ 10 - Parçalı (paper-doll) karakter
+  Amaç: gövde, saç, silah ve kalkan ayrı parçalar; silah/kalkan oyun içinde takılıp çıkarılır,
+  saç şekli ve saç/ten/göz rengi değiştirilebilir. Karakterler 64x64 (PixelLab), 64 px = 1 birim.
+  [x] 10.1 Çıplak gövde ve 8 yön:
+      - PixelLab durum "Base Bald Empty": kel kafa, boş eller, sabit palet (ten/göz/kıyafet ayrı renkler).
+      - 8 yön x 4 kare: bekleme (gözleri açık temel pozdan 1 px nefes), koşu, saldırı kolu, kalkan kolu
+        (nesne/efekt çizmesin diye tarifte kılıç/kalkan kelimesi yok). Sağ yönler sol yönlerin aynası.
+      - Göz bebeği ayrı mavi tona taşındı (renk değiştirilebilsin).
+      - Karakter yürürken WASD yönüne, saldırı/kalkanda fareye bakar (Facing8); kalkan kalkıp son karede bekler,
+        fare dönünce yeniden kalkmadan yön değiştirir.
+      - Koşarken saldırı: kemer üstü saldırıdan, bacaklar koşudan 128 birleşik kare.
+      - Tiny Swords savaşçısı ve kılıç izi kaldırıldı; tahta kılıç görseli Art/Characters/Weapons'ta.
+  [ ] 10.2 El soketleri: her karede sağ el (silah) ve sol el (kalkan) konumu, açısı, önde/arkada bilgisi.
+  [ ] 10.3 Silah ve kalkan parçaları + ekipman tanımı (ScriptableObject) ile takıp çıkarma.
+  [ ] 10.4 Saç katmanı (ayrı parça, kafayı izler) ve saç modelleri.
+  [ ] 10.5 Renk değiştirme (palet shader'ı): saç, ten, göz.
+
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).
   - Silah çeşitleri, nadirlik (Common..Legendary) ve davranış
