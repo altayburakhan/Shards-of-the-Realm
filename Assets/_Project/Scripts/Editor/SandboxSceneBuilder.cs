@@ -345,7 +345,7 @@ namespace ShardsOfTheRealm.EditorTools
             camera.orthographic = true;
             camera.orthographicSize = ReferenceHeight / 2f / PixelsPerUnit;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.1f, 0.08f, 0.1f);
+            camera.backgroundColor = LightingBuilder.VoidColor;
 
             var pixelPerfect = cameraGo.AddComponent<PixelPerfectCamera>();
             pixelPerfect.assetsPPU = PixelsPerUnit;

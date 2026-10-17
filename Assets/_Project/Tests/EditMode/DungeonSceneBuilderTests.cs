@@ -313,6 +313,13 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(volume);
             Assert.IsTrue(volume.sharedProfile.Has<UnityEngine.Rendering.Universal.Bloom>());
             Assert.IsTrue(volume.sharedProfile.Has<UnityEngine.Rendering.Universal.Vignette>());
+            Assert.IsTrue(volume.sharedProfile.TryGet(out UnityEngine.Rendering.Universal.ColorAdjustments adjustments));
+            Assert.IsTrue(adjustments.colorFilter.overrideState, "Lavanta tonu");
+            Assert.AreEqual(LightingBuilder.VoidColor, Camera.main.backgroundColor, "Duvar ötesi karanlığa karışmalı");
+            var ambient = System.Array.Find(Object.FindObjectsByType<UnityEngine.Rendering.Universal.Light2D>(),
+                l => l.lightType == UnityEngine.Rendering.Universal.Light2D.LightType.Global);
+            Assert.AreEqual(LightingBuilder.AmbientColor, ambient.color);
+            Assert.Greater(ambient.color.r, ambient.color.g, "Ortam ışığı morumsu (yeşil en düşük değil, kırmızı yeşilden fazla)");
             Assert.IsTrue(Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing);
         }
 

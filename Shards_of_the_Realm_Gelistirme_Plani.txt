@@ -340,6 +340,8 @@ FAZ 9 - Oyun testi ve denge (sürekli)
   [x] 9.15 Setin parçaları: duvar meşalesi = tuğla yüzün 2 sırasını kaplayan alevli ocak (5 kare, SpriteLoop;
       ince duvarlara konmaz), tuzak = setin dikenleri (beklerken küçük uçlar, tetiklenince tam boy),
       çıkış = aşağı inen merdiven, çukur kenarı mor taşa boyandı. Eski meşale/tuzak görselleri silindi.
+  [x] 9.16 Işık/renk yeni sete göre: ortam ışığı morumsu, duvar ötesi boşluk neredeyse siyah (karanlığa karışır),
+      vignette koyu mor, son işlemde hafif lavanta tonu.
 
 MVP SONRASI (Taslak sıra: 11-13)
   - Mage (büyü mermisi, alan patlaması) ve Ranger (yay, geri sıçrama).

@@ -16,7 +16,13 @@ namespace ShardsOfTheRealm.EditorTools
     public static class LightingBuilder
     {
         public const float AmbientIntensity = 0.1f;
-        public static readonly Color AmbientColor = new Color(0.55f, 0.62f, 0.9f);
+        /// <summary>Mor taş zindana uyan morumsu "ay ışığı".</summary>
+        public static readonly Color AmbientColor = new Color(0.62f, 0.55f, 0.92f);
+        /// <summary>Duvarların ötesindeki boşluk: neredeyse siyah, hafif mor (karanlığa karışsın).</summary>
+        public static readonly Color VoidColor = new Color(0.035f, 0.025f, 0.045f);
+        public static readonly Color VignetteColor = new Color(0.06f, 0.02f, 0.08f);
+        /// <summary>Genel renge çok hafif lavanta tonu.</summary>
+        public static readonly Color ColorFilter = new Color(1f, 0.96f, 1.04f);
 
         public const float TorchIntensity = 1.0f;
         public const float TorchInnerRadius = 0.6f;
@@ -171,12 +177,13 @@ namespace ShardsOfTheRealm.EditorTools
             var vignette = profile.Add<Vignette>();
             vignette.intensity.Override(0.35f);
             vignette.smoothness.Override(0.5f);
-            vignette.color.Override(Color.black);
+            vignette.color.Override(VignetteColor);
 
-            // Biraz daha kontrast ve doygunluk.
+            // Biraz daha kontrast ve doygunluk, hafif lavanta tonu.
             var color = profile.Add<ColorAdjustments>();
             color.contrast.Override(12f);
             color.saturation.Override(8f);
+            color.colorFilter.Override(ColorFilter);
 
             foreach (var component in profile.components)
             {
