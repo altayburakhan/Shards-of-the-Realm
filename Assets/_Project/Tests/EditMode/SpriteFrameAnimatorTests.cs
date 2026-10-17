@@ -50,6 +50,74 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void RunningAttackFrames_AllPresent_FullFrames()
+        {
+            var run = SandboxSceneBuilder.WarriorFrames("run").Length;
+            foreach (var attack in new[] { 1, 2 })
+            {
+                var frames = SandboxSceneBuilder.WarriorRunAttackFrames(attack);
+                Assert.AreEqual(SandboxSceneBuilder.WarriorFrames("attack" + attack).Length * run, frames.Length);
+                foreach (var frame in frames)
+                {
+                    Assert.AreEqual(new Rect(0, 0, 192, 192), frame.rect, frame.name);
+                    Assert.AreEqual(new Vector2(96, 96), frame.pivot, frame.name);
+                }
+                // Sıra: [saldırı karesi * koşu sayısı + koşu karesi]
+                Assert.AreEqual($"warrior_runattack{attack}_2_3", frames[SpriteFrameAnimator.MovingFrameIndex(2, 3, run)].name);
+            }
+        }
+
+        [Test]
+        public void AttackWhileRunning_FeetKeepRunning_StandingAttackUnchanged()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
+            var go = Object.Instantiate(prefab);
+            try
+            {
+                var animator = go.GetComponent<SpriteFrameAnimator>();
+                var driver = go.GetComponent<ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver>();
+                const float dt = 1f / 60f;
+
+                // Önce koşuya başla.
+                for (var f = 0; f < 10; f++)
+                    animator.Tick(dt, 5f);
+
+                // Koşarken saldır: birleşik kareler, koşu adımı (son sayı) değişmeli.
+                var runSteps = new System.Collections.Generic.HashSet<string>();
+                for (var f = 0; f < 20; f++)
+                {
+                    var t = 1f + f * dt;
+                    driver.Tick(f < 9, false, t, 0.35f, Vector2.right);
+                    animator.Tick(dt, 5f);
+                    var name = animator.Target.sprite.name;
+                    StringAssert.StartsWith("warrior_runattack1_", name, $"{f}. kare");
+                    runSteps.Add(name.Substring(name.LastIndexOf('_')));
+                }
+                Assert.Greater(runSteps.Count, 1, "Saldırı sırasında ayaklar koşmaya devam etmeli");
+
+                // Saldırı bitince kesintisiz koşu.
+                for (var f = 0; f < 20; f++)
+                    animator.Tick(dt, 5f);
+                StringAssert.StartsWith("warrior_run_", animator.Target.sprite.name);
+
+                // Dururken saldırı: eski (ayakları sabit) saldırı kareleri.
+                for (var f = 0; f < 5; f++)
+                    animator.Tick(dt, 0f);
+                for (var f = 0; f < 10; f++)
+                {
+                    var t = 3f + f * dt;
+                    driver.Tick(f < 9, false, t, 0.35f, Vector2.right);
+                    animator.Tick(dt, 0f);
+                    StringAssert.StartsWith("warrior_attack1_", animator.Target.sprite.name, $"dururken {f}. kare");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Attacks_Alternate()
         {
             Assert.AreEqual(0, ShardsOfTheRealm.Gameplay.Player.PlayerAnimationDriver.AttackVariant(0));

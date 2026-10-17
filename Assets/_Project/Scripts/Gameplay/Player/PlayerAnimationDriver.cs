@@ -14,6 +14,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private Sprite[] attackA = new Sprite[0];
         [SerializeField] private Sprite[] attackB = new Sprite[0];
         [SerializeField] private Sprite[] guard = new Sprite[0];
+        [Tooltip("Koşarken saldırı: saldırı karesi x koşu karesi birleşik kareler (üst gövde saldırır, ayaklar koşar).")]
+        [SerializeField] private Sprite[] runAttackA = new Sprite[0];
+        [SerializeField] private Sprite[] runAttackB = new Sprite[0];
         [Tooltip("Saldırıların kılıç izi (gövdeden ayrı katman; fareye doğru döndürülür).")]
         [SerializeField] private Sprite[] slashA = new Sprite[0];
         [SerializeField] private Sprite[] slashB = new Sprite[0];
@@ -46,6 +49,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             guard = guardFrames ?? new Sprite[0];
             slashA = firstSlash ?? new Sprite[0];
             slashB = secondSlash ?? new Sprite[0];
+        }
+
+        /// <summary>Koşarken saldırı kareleri (bkz. SpriteFrameAnimator.PlayOnce movingFrames).</summary>
+        public void SetRunningAttacks(Sprite[] firstAttack, Sprite[] secondAttack)
+        {
+            runAttackA = firstAttack ?? new Sprite[0];
+            runAttackB = secondAttack ?? new Sprite[0];
         }
 
         /// <summary>
@@ -88,7 +98,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 var first = AttackVariant(comboIndex) == 0;
                 var frames = first ? attackA : attackB;
                 AimAt(aim, attackSeconds, first ? slashAngleA : slashAngleB);
-                animator.PlayOnce(frames, frames.Length / attackSeconds, first ? slashA : slashB);
+                animator.PlayOnce(frames, frames.Length / attackSeconds, first ? slashA : slashB, first ? runAttackA : runAttackB);
                 lastAttackEnd = now + attackSeconds;
             }
             else if (blocking && !animator.IsPlayingClip)

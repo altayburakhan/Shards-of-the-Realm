@@ -75,6 +75,23 @@ namespace ShardsOfTheRealm.EditorTools
             }
             return frames.ToArray();
         }
+
+        /// <summary>
+        /// Koşarken saldırı kareleri: warrior_runattackN_A_R (A saldırı karesi, R koşu karesi) düz sırayla
+        /// [A * koşu sayısı + R]. Aseprite katmanlarından üretildi: gölge/ayaklar koşudan, üst gövde saldırıdan.
+        /// </summary>
+        public static Sprite[] WarriorRunAttackFrames(int attack)
+        {
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (var a = 0; ; a++)
+            {
+                var row = WarriorFrames($"runattack{attack}_{a}");
+                if (row.Length == 0)
+                    break;
+                frames.AddRange(row);
+            }
+            return frames.ToArray();
+        }
         public const string SwordSpritePath = KenneyTiles + "tile_0104.png";
         public const string ShieldSpritePath = KenneyTiles + "tile_0102.png";
         public const string SkeletonSpritePath = KenneyTiles + "tile_0121.png";
@@ -309,6 +326,7 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<PlayerAnimationDriver>().Configure(WarriorFrames("attack1"), WarriorFrames("attack2"),
                 WarriorFrames("guard"), WarriorFrames("slash1"), WarriorFrames("slash2"),
                 ArtDirection(WarriorFrames("slash1")), ArtDirection(WarriorFrames("slash2")));
+            player.GetComponent<PlayerAnimationDriver>().SetRunningAttacks(WarriorRunAttackFrames(1), WarriorRunAttackFrames(2));
 
             return SavePrefab(player, path);
         }

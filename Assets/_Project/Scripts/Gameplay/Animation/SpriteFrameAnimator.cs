@@ -7,6 +7,8 @@ namespace ShardsOfTheRealm.Gameplay.Animation
     /// Koşma hızı gerçek hıza göre değişir (yavaşlayınca adımlar yavaşlar, hız yükseltmesinde hızlanır).
     /// Bunların üstüne geçici bir klip oynatılabilir: PlayOnce (ör. kılıç savurma, bir kez) veya Hold
     /// (ör. kalkan tutma, bırakılana kadar döner). Yönü (flipX) başka bileşenler belirler; burası yalnızca kareyi seçer.
+    /// Tek seferlik klibe "koşarken" kareleri de verilebilir: gövde hareket ederken klip karesi koşu adımıyla eşleşen
+    /// birleşik kareden seçilir (üst gövde saldırır, ayaklar koşar); koşu adımı klip boyunca ilerlemeye devam eder.
     /// </summary>
     public class SpriteFrameAnimator : MonoBehaviour
     {
@@ -29,6 +31,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         private float phase;
         private Sprite[] clip;
         private Sprite[] clipOverlay;
+        private Sprite[] clipMoving;
         private float clipFps;
         private bool clipLoops;
         private float clipPhase;
@@ -49,12 +52,15 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// Klibi baştan bir kez oynatır; bitince koşma/beklemeye döner.
         /// overlayFrames verilirse ikinci katmanda aynı kare sırasıyla oynar (boş kare = o anda iz yok).
         /// </summary>
-        public void PlayOnce(Sprite[] frames, float fps, Sprite[] overlayFrames = null)
+        /// movingFrames verilirse (klip kare sayısı x koşu kare sayısı, sıra: klip karesi * koşu sayısı + koşu karesi)
+        /// gövde hareket ederken bunlar gösterilir.
+        public void PlayOnce(Sprite[] frames, float fps, Sprite[] overlayFrames = null, Sprite[] movingFrames = null)
         {
             if (frames == null || frames.Length == 0)
                 return;
             clip = frames;
             clipOverlay = overlayFrames;
+            clipMoving = movingFrames != null && movingFrames.Length == frames.Length * runFrames.Length ? movingFrames : null;
             clipFps = fps;
             clipLoops = false;
             clipPhase = 0f;
@@ -68,6 +74,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 return;
             clip = frames;
             clipOverlay = null;
+            clipMoving = null;
             clipFps = fps;
             clipLoops = true;
             clipPhase = 0f;
@@ -92,6 +99,9 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// <summary>Koşu kare hızı: gerçek hız / referans hız oranında (0.5x - 2x arası).</summary>
         public static float RunFps(float baseFps, float speed, float reference) =>
             reference <= 0f ? baseFps : baseFps * Mathf.Clamp(speed / reference, 0.5f, 2f);
+
+        /// <summary>Birleşik "koşarken" karelerinde klip karesi ile koşu karesinin sırası.</summary>
+        public static int MovingFrameIndex(int clipIndex, int runIndex, int runCount) => clipIndex * runCount + runIndex;
 
         /// <summary>Kare ilerletir; sayıyı karelere sardırır.</summary>
         public static float Advance(float phase, float fps, float deltaTime, int frameCount) =>
@@ -118,10 +128,18 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             if (target == null)
                 return;
 
+            // Koşu/bekleme adımı klip sırasında da ilerler: saldırı bitince koşu kaldığı yerden sürer.
+            var frames = AdvanceBase(deltaTime, speed);
             if (clip != null && UpdateClip(deltaTime))
                 return;
             HideOverlay();
 
+            if (frames.Length > 0)
+                Show(frames, FrameIndex);
+        }
+
+        private Sprite[] AdvanceBase(float deltaTime, float speed)
+        {
             var running = speed > runThreshold && runFrames.Length > 0;
             if (running != IsRunning)
             {
@@ -132,11 +150,11 @@ namespace ShardsOfTheRealm.Gameplay.Animation
 
             var frames = running ? runFrames : idleFrames;
             if (frames.Length == 0)
-                return;
+                return frames;
 
             var fps = running ? RunFps(runFps, speed, referenceSpeed) : idleFps;
             phase = Advance(phase, fps, deltaTime, frames.Length);
-            Show(frames, FrameIndex);
+            return frames;
         }
 
         /// <summary>Klip sürüyorsa kareyi gösterir ve true döner; tek seferlik klip bitince false.</summary>
@@ -151,9 +169,15 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 {
                     clip = null;
                     clipOverlay = null;
+                    clipMoving = null;
                     return false;
                 }
                 Show(clip, Mathf.FloorToInt(clipPhase));
+                if (clipMoving != null && IsRunning)
+                {
+                    var clipIndex = Mathf.Clamp(Mathf.FloorToInt(clipPhase), 0, clip.Length - 1);
+                    target.sprite = clipMoving[MovingFrameIndex(clipIndex, FrameIndex, runFrames.Length)];
+                }
                 return true;
             }
 
