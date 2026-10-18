@@ -26,6 +26,24 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         KillShieldSeconds,
         /// <summary>Yüzyüze: o süre boyunca gelen hasarın kesilen oranı.</summary>
         KillShieldReduction,
+        /// <summary>Kalkanın koruduğu açı (derece, en fazla 360).</summary>
+        BlockArc,
+        /// <summary>Sağlam Kalkan: bloklanan saldırganın sersemleme süresi (sn).</summary>
+        BlockStunSeconds,
+        /// <summary>Kaplumbağa Kalkanı: blok saldırgana bu kadar hasar verir.</summary>
+        BlockReflectDamage,
+        /// <summary>Kaplumbağa Kalkanı: blok saldırgana azami canın bu oranı kadar hasar verir.</summary>
+        BlockReflectMaxHealth,
+        /// <summary>Karşı Saldırı: bloktan sonraki vuruşun hasar çarpanı (0 = karşı saldırı yok).</summary>
+        CounterMultiplier,
+        /// <summary>Karşı Saldırı: 1 ise karşı vuruş boss olmayan düşmanı doğrudan öldürür.</summary>
+        CounterExecute,
+        /// <summary>Karşı Saldırı: karşı vuruş öldürürse bu kadar sn hasar almazsın (buff da bu kadar sürer).</summary>
+        CounterKillSeconds,
+        /// <summary>Karşı Saldırı: karşı vuruş öldürürse geçici hareket hızı eklemesi (birim/sn).</summary>
+        CounterKillMoveSpeed,
+        /// <summary>Karşı Saldırı: karşı vuruş öldürürse geçici saldırı hızı eklemesi (0.6 = +%60).</summary>
+        CounterKillAttackSpeed,
     }
 
     public enum StatOperation
@@ -133,6 +151,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.BlockReduction: return Mathf.Clamp01(value);
                 case PlayerStat.KillShieldReduction: return Mathf.Clamp01(value);
                 case PlayerStat.BlockMoveMultiplier: return Mathf.Clamp01(value);
+                case PlayerStat.BlockArc: return Mathf.Clamp(value, 0f, 360f);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);
                 default: return Mathf.Max(0f, value);
             }

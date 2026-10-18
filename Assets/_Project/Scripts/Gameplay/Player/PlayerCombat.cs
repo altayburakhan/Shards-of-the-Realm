@@ -65,6 +65,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private float effectiveArc = -1f;
         private float effectiveRange = -1f;
         private float effectiveBlockMove = -1f;
+        private float effectiveBlockArc = -1f;
+        private bool swingExecute;
 
         /// <summary>Kritik vuruşta hasar çarpanı.</summary>
         public const float CritMultiplier = 2f;
@@ -72,7 +74,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public bool IsBlocking { get; private set; }
 
         /// <summary>Önden gelen bir vuruş bloklandı (Karşı Saldırı dinler).</summary>
-        public event System.Action Blocked;
+        public event System.Action<DamageInfo> Blocked;
         /// <summary>Oyuncunun vuruşu bir düşmanı öldürdü (Kana Kana dinler).</summary>
         public event System.Action<Health> Killed;
 
@@ -101,6 +103,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float BaseAttackArc => attackArc;
         public float BaseAttackRange => attackRange;
         public float BaseBlockMoveMultiplier => blockMoveMultiplier;
+        public float BaseBlockArc => blockArc;
+        public float BlockArc => effectiveBlockArc >= 0f ? effectiveBlockArc : blockArc;
+        public float BlockStunSeconds { get; private set; }
+        public float BlockReflectDamage { get; private set; }
+        /// <summary>Bir sonraki savurma boss olmayan düşmanları doğrudan öldürür (Karşı Saldırı Tier 3).</summary>
+        public bool PendingExecute { get; set; }
+        /// <summary>Şu anki savurma bloktan sonraki karşı vuruş mu?</summary>
+        public bool SwingIsCounter { get; private set; }
         public float Knockback => effectiveKnockback >= 0f ? effectiveKnockback : attackKnockback;
         public float AttackRange => effectiveRange >= 0f ? effectiveRange : attackRange;
         public float BlockMoveMultiplier => effectiveBlockMove >= 0f ? effectiveBlockMove : blockMoveMultiplier;
@@ -127,6 +137,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
             effectiveBlockMove = Mathf.Clamp01(blockMove);
             if (IsBlocking && movement != null)
                 movement.SpeedMultiplier = effectiveBlockMove;
+        }
+
+        /// <summary>Kalkan açısı, bloklanan saldırganın sersemlemesi ve ona yansıyan hasar (PlayerUpgrades çağırır).</summary>
+        public void ApplyBlockEffects(float arc, float stunSeconds, float reflectDamage)
+        {
+            effectiveBlockArc = Mathf.Clamp(arc, 0f, 360f);
+            BlockStunSeconds = Mathf.Max(0f, stunSeconds);
+            BlockReflectDamage = Mathf.Max(0f, reflectDamage);
         }
 
         public int LastHitCount { get; private set; }
@@ -160,7 +178,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
             swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
             swingCritical = LastHitWasCritical;
+            SwingIsCounter = PendingAttackMultiplier > 1f;
+            swingExecute = PendingExecute;
             PendingAttackMultiplier = 1f;
+            PendingExecute = false;
 
             // Vuruşlar savurma boyunca, namlu düşmanın üstünden geçtiği anda iner.
             swingActive = true;
@@ -179,11 +200,27 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public DamageInfo Filter(DamageInfo hit)
         {
-            if (!IsBlocking || !MeleeMath.IsFrontal(Aim, hit.Direction, blockArc))
+            if (!IsBlocking || !MeleeMath.IsFrontal(Aim, hit.Direction, BlockArc))
                 return hit;
 
-            Blocked?.Invoke();
-            return MeleeMath.ApplyBlock(hit, Aim, BlockReduction, blockArc);
+            RespondToBlock(hit);
+            Blocked?.Invoke(hit);
+            return MeleeMath.ApplyBlock(hit, Aim, BlockReduction, BlockArc);
+        }
+
+        /// <summary>Bloklanan saldırgan: sersemler (Sağlam Kalkan) ve/veya hasar alır (Kaplumbağa Kalkanı).</summary>
+        private void RespondToBlock(DamageInfo hit)
+        {
+            if (hit.Source == null || (BlockStunSeconds <= 0f && BlockReflectDamage <= 0f))
+                return;
+            var attacker = hit.Source.GetComponentInParent<Health>();
+            if (attacker == null || attacker.IsDead || attacker.Faction == Faction.Player)
+                return;
+            var away = (Vector2)(attacker.transform.position - transform.position);
+            if (BlockReflectDamage > 0f)
+                attacker.TakeDamage(new DamageInfo(Mathf.RoundToInt(BlockReflectDamage), away, 0f, gameObject));
+            if (BlockStunSeconds > 0f && !attacker.IsDead && attacker.TryGetComponent(out Stagger stagger))
+                stagger.Apply(Vector2.zero, 0f, BlockStunSeconds);
         }
 
         private void Awake()
@@ -288,6 +325,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var direction = (Vector2)target.transform.position - origin;
             var wasAlive = !target.IsDead;
+            // Karşı Saldırı Tier 3: boss olmayan düşman tek vuruşta ölür.
+            if (swingExecute && target.GetComponent<Enemies.BossController>() == null)
+                damage = Mathf.Max(damage, target.Current);
             target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
             if (wasAlive && target.IsDead)
                 Killed?.Invoke(target);

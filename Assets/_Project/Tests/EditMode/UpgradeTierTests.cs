@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
@@ -40,7 +41,8 @@ namespace ShardsOfTheRealm.Tests
         public void WarriorUpgrades_AreTiered_WithSubclasses()
         {
             foreach (var (id, subclass) in new[] { ("heavy_blow", "Fighter"), ("wide_range", "Fighter"),
-                         ("sturdy_shield", "Sentinel"), ("face_to_face", "Sentinel") })
+                         ("sturdy_shield", "Sentinel"), ("face_to_face", "Sentinel"),
+                         ("counter_attack", "Sentinel"), ("turtle", "Sentinel") })
             {
                 var upgrade = Load(id);
                 Assert.IsNotNull(upgrade, id);
@@ -49,7 +51,6 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(subclass, upgrade.subclass, id);
                 Assert.AreEqual(PlayerUpgrades.WarriorClassId, upgrade.classId, id);
             }
-            Assert.AreEqual("Sentinel", Load("counter_attack").subclass);
             Assert.IsNull(Load("kill_shield"), "Kill Shield artık Yüzyüze");
         }
 
@@ -109,6 +110,122 @@ namespace ShardsOfTheRealm.Tests
             upgrades.Apply(Load("face_to_face"));
             Assert.AreEqual(2f, shield.Seconds, 0.001f);
             Assert.AreEqual(0.9f, shield.Reduction, 0.001f, "Tier 3");
+        }
+
+        private Health Enemy(int hp, Vector3 position)
+        {
+            var go = new GameObject("Enemy", typeof(Rigidbody2D));
+            go.transform.position = position;
+            var health = go.AddComponent<Health>();
+            health.Configure(hp, Faction.Enemy, 0f);
+            go.AddComponent<Stagger>();
+            enemies.Add(go);
+            return health;
+        }
+
+        private readonly System.Collections.Generic.List<GameObject> enemies = new System.Collections.Generic.List<GameObject>();
+
+        [TearDown]
+        public void DestroyEnemies()
+        {
+            foreach (var go in enemies)
+                Object.DestroyImmediate(go);
+            enemies.Clear();
+        }
+
+        /// <summary>Sağdaki düşmandan oyuncuya gelen vuruş; oyuncu sağa bakıp blokluyor.</summary>
+        private DamageInfo BlockedHitFrom(Health attacker)
+        {
+            combat.SetAim(Vector2.right);
+            combat.SetBlocking(true);
+            var hit = new DamageInfo(10, player.transform.position - attacker.transform.position, 1f, attacker.gameObject);
+            return combat.Filter(hit);
+        }
+
+        [Test]
+        public void Turtle_WidensShield_AndHurtsAttacker()
+        {
+            var turtle = Load("turtle");
+            Assert.AreEqual("Sentinel", turtle.subclass);
+            upgrades.Apply(turtle);
+            Assert.AreEqual(180f, combat.BlockArc, 0.001f, "150 + 30");
+            var attacker = Enemy(50, player.transform.position + Vector3.right);
+            BlockedHitFrom(attacker);
+            Assert.AreEqual(50, attacker.Current, "Tier 1'de yansıma yok");
+
+            upgrades.Apply(turtle);
+            Assert.AreEqual(270f, combat.BlockArc, 0.001f);
+            BlockedHitFrom(attacker);
+            Assert.AreEqual(45, attacker.Current, "Tier 2: saldırgan 5 hasar alır");
+
+            upgrades.Apply(turtle);
+            Assert.AreEqual(360f, combat.BlockArc, 0.001f, "Tier 3: her yön");
+            var behind = Enemy(50, player.transform.position + Vector3.left);
+            var kept = BlockedHitFrom(behind);
+            Assert.Less(kept.Amount, 10, "Arkadan gelen vuruş da bloklanır (360°)");
+            Assert.AreEqual(40, behind.Current, "Tier 3: azami canın (100) %10'u = 10 hasar");
+        }
+
+        [Test]
+        public void SturdyShieldTier3_StunsBlockedAttacker()
+        {
+            var attacker = Enemy(50, player.transform.position + Vector3.right);
+            upgrades.Apply(Load("sturdy_shield"));
+            upgrades.Apply(Load("sturdy_shield"));
+            BlockedHitFrom(attacker);
+            Assert.IsFalse(attacker.GetComponent<Stagger>().IsStunned, "Tier 2'de sersemletme yok");
+            upgrades.Apply(Load("sturdy_shield"));
+            var kept = BlockedHitFrom(attacker);
+            Assert.AreEqual(0, kept.Amount, "Hasarın tamamı kesilir");
+            Assert.IsTrue(attacker.GetComponent<Stagger>().IsStunned, "Tier 3: bloklanan saldırgan sersemler");
+        }
+
+        [Test]
+        public void CounterAttack_TiersRaiseMultiplier_AndTier3Executes()
+        {
+            var counterUpgrade = Load("counter_attack");
+            Assert.AreEqual(3, counterUpgrade.MaxLevel);
+            upgrades.Apply(counterUpgrade);
+            var counter = player.GetComponent<CounterAttack>();
+            typeof(CounterAttack).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(counter, null);
+            var attacker = Enemy(500, player.transform.position + Vector3.right);
+
+            counter.OnBlocked(default);
+            Assert.AreEqual(2f, combat.PendingAttackMultiplier, 0.001f, "Tier 1: 2×");
+            Assert.IsFalse(combat.PendingExecute);
+
+            combat.PendingAttackMultiplier = 1f;
+            upgrades.Apply(counterUpgrade);
+            counter.OnBlocked(default);
+            Assert.AreEqual(3f, combat.PendingAttackMultiplier, 0.001f, "Tier 2: 3×");
+
+            combat.PendingAttackMultiplier = 1f;
+            upgrades.Apply(counterUpgrade);
+            counter.OnBlocked(default);
+            Assert.AreEqual(5f, combat.PendingAttackMultiplier, 0.001f, "Tier 3: 5×");
+            Assert.IsTrue(combat.PendingExecute, "Tier 3: boss olmayanı doğrudan öldürür");
+        }
+
+        [Test]
+        public void CounterAttackKill_GrantsInvulnerabilityAndTemporarySpeed()
+        {
+            var counterUpgrade = Load("counter_attack");
+            for (var i = 0; i < 3; i++)
+                upgrades.Apply(counterUpgrade);
+            var counter = player.GetComponent<CounterAttack>();
+            typeof(CounterAttack).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(counter, null);
+            var movement = player.GetComponent<PlayerMovement>();
+            var baseSpeed = movement.MoveSpeed;
+
+            counter.OnBlocked(default);
+            typeof(PlayerCombat).GetProperty("SwingIsCounter").SetValue(combat, true);
+            counter.OnKilled(null);
+            Assert.IsTrue(player.GetComponent<Health>().IsInvulnerable, "2 sn hasar almaz");
+            Assert.IsTrue(counter.IsBuffActive);
+            Assert.AreEqual(baseSpeed + 2f, movement.MoveSpeed, 0.001f, "Hareket hızı +2");
+            Assert.AreEqual(0.5f / 1.6f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı +%60");
         }
 
         [Test]

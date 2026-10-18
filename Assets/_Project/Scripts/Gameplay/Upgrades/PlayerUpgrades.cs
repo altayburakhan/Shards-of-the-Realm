@@ -69,6 +69,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             return true;
         }
 
+        /// <summary>Geçici değer grubu (ör. Karşı Saldırı'nın öldürme sonrası hızı); null/boş kaldırır.</summary>
+        public void SetTemporaryModifiers(string key, IEnumerable<StatModifier> modifiers)
+        {
+            stats.SetGroup("temp:" + key, modifiers);
+            Push();
+        }
+
         /// <summary>Takılı ekipmanın (silah/kalkan) değer etkisini ayarlar; aynı yuvadaki eski etki kalkar.</summary>
         public void SetEquipmentModifiers(string slot, IEnumerable<StatModifier> modifiers)
         {
@@ -108,6 +115,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             stats.SetBase(PlayerStat.AttackArc, combat.BaseAttackArc);
             stats.SetBase(PlayerStat.AttackRange, combat.BaseAttackRange);
             stats.SetBase(PlayerStat.BlockMoveMultiplier, combat.BaseBlockMoveMultiplier);
+            stats.SetBase(PlayerStat.BlockArc, combat.BaseBlockArc);
         }
 
         private void Push()
@@ -127,6 +135,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.AttackArc),
                 stats.Get(PlayerStat.AttackRange),
                 stats.Get(PlayerStat.BlockMoveMultiplier));
+            combat.ApplyBlockEffects(
+                stats.Get(PlayerStat.BlockArc),
+                stats.Get(PlayerStat.BlockStunSeconds),
+                stats.Get(PlayerStat.BlockReflectDamage) + stats.Get(PlayerStat.BlockReflectMaxHealth) * health.Max);
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));
         }

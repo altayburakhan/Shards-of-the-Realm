@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: turtle
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: turtle
+  displayName: "Kaplumba\u011Fa Kalkan\u0131"
+  description: "Kalkan a\xE7\u0131s\u0131 +30\xB0"
+  icon: {fileID: 0}
+  category: 2
+  classId: warrior
+  subclass: Sentinel
+  tiers:
+  - description: "Kalkan a\xE7\u0131s\u0131 +30\xB0"
+    modifiers:
+    - stat: 12
+      operation: 0
+      value: 30
+  - description: "Kalkan a\xE7\u0131s\u0131 +120\xB0\nBloklanan sald\u0131rgan 5 hasar al\u0131r"
+    modifiers:
+    - stat: 12
+      operation: 0
+      value: 120
+    - stat: 14
+      operation: 0
+      value: 5
+  - description: "Kalkan a\xE7\u0131s\u0131 +210\xB0 (her y\xF6n)\nBloklanan sald\u0131rgan azami can\u0131n\u0131n %10'u kadar hasar al\u0131r"
+    modifiers:
+    - stat: 12
+      operation: 0
+      value: 210
+    - stat: 15
+      operation: 0
+      value: 0.1
+  modifiers: []
+  healPercent: 0
+  effect: 0
+  maxStacks: 3

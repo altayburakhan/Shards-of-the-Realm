@@ -45,8 +45,9 @@ namespace ShardsOfTheRealm.EditorTools
                     Add(PlayerStat.BlockReduction, 0.15f)),
                 Tier("Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın",
                     Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f)),
-                Tier("Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın",
-                    Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f)));
+                Tier("Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın\nBloklanan saldırgan 1 sn sersemler",
+                    Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f),
+                    Add(PlayerStat.BlockStunSeconds, 1f)));
 
             Upgrade("face_to_face", "Yüzyüze", Sentinel, UpgradeEffect.KillShield,
                 Tier("Düşman öldürünce 1 sn boyunca aldığın hasar %30 azalır",
@@ -56,13 +57,26 @@ namespace ShardsOfTheRealm.EditorTools
                 Tier("Düşman öldürünce 2 sn boyunca aldığın hasar %90 azalır",
                     Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.9f)));
 
-            // Karşı Saldırı'nın tier'ları yeni mekanik ister (Aşama 3); şimdilik yalnızca alt sınıfı işlenir.
-            var counter = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf("counter_attack"));
-            if (counter != null)
-            {
-                counter.subclass = Sentinel;
-                EditorUtility.SetDirty(counter);
-            }
+            Upgrade("counter_attack", "Karşı Saldırı", Sentinel, UpgradeEffect.CounterAttack,
+                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 2× hasar verir",
+                    Add(PlayerStat.CounterMultiplier, 2f)),
+                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 3× hasar verir\n" +
+                     "Karşı vuruş öldürürse 2 sn hasar almazsın",
+                    Add(PlayerStat.CounterMultiplier, 3f), Add(PlayerStat.CounterKillSeconds, 2f)),
+                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 5× hasar verir;\n" +
+                     "boss olmayan düşmanı doğrudan öldürür\n" +
+                     "Karşı vuruş öldürürse 2 sn hasar almazsın, hareket hızın +2, saldırı hızın +%60",
+                    Add(PlayerStat.CounterMultiplier, 5f), Add(PlayerStat.CounterExecute, 1f),
+                    Add(PlayerStat.CounterKillSeconds, 2f), Add(PlayerStat.CounterKillMoveSpeed, 2f),
+                    Add(PlayerStat.CounterKillAttackSpeed, 0.6f)));
+
+            Upgrade("turtle", "Kaplumbağa Kalkanı", Sentinel, UpgradeEffect.None,
+                Tier("Kalkan açısı +30°",
+                    Add(PlayerStat.BlockArc, 30f)),
+                Tier("Kalkan açısı +120°\nBloklanan saldırgan 5 hasar alır",
+                    Add(PlayerStat.BlockArc, 120f), Add(PlayerStat.BlockReflectDamage, 5f)),
+                Tier("Kalkan açısı +210° (her yön)\nBloklanan saldırgan azami canının %10'u kadar hasar alır",
+                    Add(PlayerStat.BlockArc, 210f), Add(PlayerStat.BlockReflectMaxHealth, 0.1f)));
 
             if (AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf("kill_shield")) != null)
                 AssetDatabase.DeleteAsset(PathOf("kill_shield"));

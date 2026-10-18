@@ -33,7 +33,7 @@ MonoBehaviour:
     - stat: 9
       operation: 0
       value: 0.5
-  - description: "Blok \xF6nden gelen hasar\u0131n tamam\u0131n\u0131 keser\nBlok yaparken yava\u015Flamazs\u0131n"
+  - description: "Blok \xF6nden gelen hasar\u0131n tamam\u0131n\u0131 keser\nBlok yaparken yava\u015Flamazs\u0131n\nBloklanan sald\u0131rgan 1 sn sersemler"
     modifiers:
     - stat: 5
       operation: 0
@@ -41,6 +41,9 @@ MonoBehaviour:
     - stat: 9
       operation: 0
       value: 0.5
+    - stat: 13
+      operation: 0
+      value: 1
   modifiers: []
   healPercent: 0
   effect: 0

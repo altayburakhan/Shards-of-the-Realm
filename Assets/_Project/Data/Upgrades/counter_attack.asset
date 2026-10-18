@@ -14,13 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: counter_attack
   displayName: "Kar\u015F\u0131 Sald\u0131r\u0131"
-  description: "\xD6nden gelen vuru\u015Fu bloklay\u0131nca sonraki k\u0131l\u0131\xE7 vuru\u015Fun 2\xD7 hasar verir."
+  description: "\xD6nden gelen bir vuru\u015Fu bloklay\u0131nca sonraki ilk k\u0131l\u0131\xE7 vuru\u015Fun 2\xD7 hasar verir"
   icon: {fileID: 0}
   category: 2
   classId: warrior
   subclass: Sentinel
-  tiers: []
+  tiers:
+  - description: "\xD6nden gelen bir vuru\u015Fu bloklay\u0131nca sonraki ilk k\u0131l\u0131\xE7 vuru\u015Fun 2\xD7 hasar verir"
+    modifiers:
+    - stat: 16
+      operation: 0
+      value: 2
+  - description: "\xD6nden gelen bir vuru\u015Fu bloklay\u0131nca sonraki ilk k\u0131l\u0131\xE7 vuru\u015Fun 3\xD7 hasar verir\nKar\u015F\u0131 vuru\u015F \xF6ld\xFCr\xFCrse 2 sn hasar almazs\u0131n"
+    modifiers:
+    - stat: 16
+      operation: 0
+      value: 3
+    - stat: 18
+      operation: 0
+      value: 2
+  - description: "\xD6nden gelen bir vuru\u015Fu bloklay\u0131nca sonraki ilk k\u0131l\u0131\xE7 vuru\u015Fun 5\xD7 hasar verir;\nboss olmayan d\xFC\u015Fman\u0131 do\u011Frudan \xF6ld\xFCr\xFCr\nKar\u015F\u0131 vuru\u015F \xF6ld\xFCr\xFCrse 2 sn hasar almazs\u0131n, hareket h\u0131z\u0131n +2, sald\u0131r\u0131 h\u0131z\u0131n +%60"
+    modifiers:
+    - stat: 16
+      operation: 0
+      value: 5
+    - stat: 17
+      operation: 0
+      value: 1
+    - stat: 18
+      operation: 0
+      value: 2
+    - stat: 19
+      operation: 0
+      value: 2
+    - stat: 20
+      operation: 0
+      value: 0.6
   modifiers: []
   healPercent: 0
   effect: 1
-  maxStacks: 1
+  maxStacks: 3
