@@ -12,6 +12,10 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
             return push * (1f - elapsed / pushDuration);
         }
+
+        /// <summary>Savrulmada gidilen toplam yol: hız doğrusal azaldığı için hız × süre / 2.</summary>
+        public static float Distance(float pushSpeed, float pushDuration) =>
+            Mathf.Max(0f, pushSpeed) * Mathf.Max(0f, pushDuration) * 0.5f;
     }
 
     /// <summary>

@@ -42,7 +42,8 @@ namespace ShardsOfTheRealm.Tests
         {
             foreach (var (id, subclass) in new[] { ("heavy_blow", "Fighter"), ("wide_range", "Fighter"),
                          ("sturdy_shield", "Sentinel"), ("face_to_face", "Sentinel"),
-                         ("counter_attack", "Sentinel"), ("turtle", "Sentinel") })
+                         ("counter_attack", "Sentinel"), ("turtle", "Sentinel"),
+                         ("sword_master", "Fighter"), ("blood_passion", "Fighter") })
             {
                 var upgrade = Load(id);
                 Assert.IsNotNull(upgrade, id);
@@ -226,6 +227,126 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(counter.IsBuffActive);
             Assert.AreEqual(baseSpeed + 2f, movement.MoveSpeed, 0.001f, "Hareket hızı +2");
             Assert.AreEqual(0.5f / 1.6f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı +%60");
+        }
+
+        [Test]
+        public void SwordMaster_ReducesThenRemovesCleaveFalloff_Tier3Dashes()
+        {
+            var master = Load("sword_master");
+            Assert.AreEqual("Fighter", master.subclass);
+            Assert.AreEqual(0.1f, combat.CleaveFalloff, 0.001f, "Temel: her sonraki %10 az");
+            upgrades.Apply(master);
+            Assert.AreEqual(0.05f, combat.CleaveFalloff, 0.001f, "Tier 1: azalma yarıya");
+            upgrades.Apply(master);
+            Assert.AreEqual(0f, combat.CleaveFalloff, 0.001f, "Tier 2: herkes aynı hasar");
+            Assert.IsNull(player.GetComponent<FighterEffects>(), "Tier 2'de atılma yok");
+
+            upgrades.Apply(master);
+            var effects = player.GetComponent<FighterEffects>();
+            Assert.IsNotNull(effects);
+            Assert.AreEqual(2f, effects.ComboDashDistance, 0.001f);
+            typeof(FighterEffects).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(effects, null);
+            var movement = player.GetComponent<PlayerMovement>();
+            combat.SetAim(Vector2.right);
+            effects.OnAttacked(2);
+            Assert.IsFalse(movement.IsDashing, "Kombo değil: atılma yok");
+            effects.OnAttacked(3);
+            Assert.IsTrue(movement.IsDashing, "Kombo (3. saldırı): ileri atılır");
+        }
+
+        [Test]
+        public void ComboStreak_ThirdConsecutiveAttack()
+        {
+            Assert.IsTrue(PlayerCombat.ContinuesStreak(0.5f, 0.5f), "Bekleme biter bitmez saldırı seriyi sürdürür");
+            Assert.IsTrue(PlayerCombat.ContinuesStreak(0.5f + PlayerCombat.ComboWindow - 0.01f, 0.5f));
+            Assert.IsFalse(PlayerCombat.ContinuesStreak(0.5f + PlayerCombat.ComboWindow + 0.01f, 0.5f), "Ara verince seri bozulur");
+            Assert.IsFalse(PlayerCombat.IsCombo(1));
+            Assert.IsFalse(PlayerCombat.IsCombo(2));
+            Assert.IsTrue(PlayerCombat.IsCombo(3));
+            Assert.IsTrue(PlayerCombat.IsCombo(6), "Seri sürerse her 3. saldırı Kombo");
+        }
+
+        [Test]
+        public void Bleeding_TicksStacksAndExpires()
+        {
+            var target = Enemy(100, Vector3.right * 5f);
+            var bleeding = target.gameObject.AddComponent<Bleeding>();
+            bleeding.Apply(3f, 1, player);
+            bleeding.Apply(3f, 1, player);
+            Assert.AreEqual(1, bleeding.Stacks, "Tier 1: kat birikmez");
+            bleeding.Tick(1f);
+            Assert.AreEqual(95, target.Current, "Saniyede 5 hasar");
+
+            bleeding.Apply(3f, 3, player);
+            bleeding.Apply(3f, 3, player);
+            bleeding.Apply(3f, 3, player);
+            Assert.AreEqual(3, bleeding.Stacks, "En fazla 3 kat");
+            bleeding.Tick(1f);
+            Assert.AreEqual(80, target.Current, "3 kat: saniyede 15");
+            bleeding.Tick(5f);
+            Assert.AreEqual(50, target.Current, "Kalan 2 sn daha kanar, sonra durur");
+            Assert.IsFalse(bleeding.IsBleeding);
+            Assert.AreEqual(0, bleeding.Stacks);
+        }
+
+        [Test]
+        public void BloodPassion_BleedsTargets_Tier3HealsFromBleed()
+        {
+            var passion = Load("blood_passion");
+            upgrades.Apply(passion);
+            Assert.AreEqual(11f, combat.AttackDamage, 0.001f, "Tier 1: +%10");
+            var effects = player.GetComponent<FighterEffects>();
+            Assert.AreEqual(3f, effects.BleedSeconds, 0.001f);
+            Assert.AreEqual(1, effects.BleedMaxStacks);
+
+            upgrades.Apply(passion);
+            upgrades.Apply(passion);
+            Assert.AreEqual(13f, combat.AttackDamage, 0.001f, "Tier 3: +%30");
+            Assert.AreEqual(3, effects.BleedMaxStacks);
+            Assert.AreEqual(0.1f, effects.Lifesteal, 0.001f);
+
+            typeof(FighterEffects).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(effects, null);
+            var target = Enemy(100, Vector3.right * 5f);
+            effects.OnHitLanded(target, Vector2.right, 0f, 10);
+            Assert.IsTrue(target.GetComponent<Bleeding>().IsBleeding, "Vurulan düşman kanar");
+
+            var playerHealth = player.GetComponent<Health>();
+            playerHealth.TakeDamageOverTime(50, null);
+            effects.OnBled(5);
+            effects.OnBled(5);
+            Assert.AreEqual(51, playerHealth.Current, "10 kanama hasarının %10'u = 1 can");
+        }
+
+        [Test]
+        public void HeavyBlow_WallSlam_OnlyWhenPushedIntoAWall()
+        {
+            // Sahnedeki duvarlardan uzakta.
+            var target = Enemy(100, new Vector3(5000f, 5000f, 0f));
+            var collider = target.gameObject.AddComponent<CircleCollider2D>();
+            collider.radius = 0.3f;
+            var wall = new GameObject("Wall", typeof(Rigidbody2D));
+            enemies.Add(wall);
+            wall.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
+            wall.AddComponent<BoxCollider2D>().size = Vector2.one;
+            wall.transform.position = target.transform.position + Vector3.right * 1.2f;   // duvarın yüzü 0.7 ötede
+            Physics2D.SyncTransforms();
+
+            Assert.IsTrue(FighterEffects.HitsWall(target, Vector2.right, 10f), "10 itme: 0.75 + yarıçap duvara yeter");
+            Assert.IsFalse(FighterEffects.HitsWall(target, Vector2.left, 10f), "Öbür yönde duvar yok");
+            Assert.IsFalse(FighterEffects.HitsWall(target, Vector2.right, 2f), "Zayıf itme duvara ulaşmaz");
+
+            var heavy = Load("heavy_blow");
+            upgrades.Apply(heavy);
+            Assert.IsNull(player.GetComponent<FighterEffects>(), "Tier 1'de yapıya çarpma yok");
+            upgrades.Apply(heavy);
+            var effects = player.GetComponent<FighterEffects>();
+            Assert.AreEqual(30f, effects.WallSlamDamage, 0.001f);
+            effects.OnHitLanded(target, Vector2.right, 10f, 0);
+            Assert.AreEqual(70, target.Current, "Yapıya çarpan düşman 30 ek hasar alır");
+            upgrades.Apply(heavy);
+            Assert.AreEqual(50f, effects.WallSlamDamage, 0.001f, "Tier 3: 50");
         }
 
         [Test]

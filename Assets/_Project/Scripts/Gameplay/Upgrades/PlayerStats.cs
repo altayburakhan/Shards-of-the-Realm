@@ -44,6 +44,18 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         CounterKillMoveSpeed,
         /// <summary>Karşı Saldırı: karşı vuruş öldürürse geçici saldırı hızı eklemesi (0.6 = +%60).</summary>
         CounterKillAttackSpeed,
+        /// <summary>Savurmada her sonraki düşmanın hasar azalması (0.1 = %10; Usta Savaşçı düşürür).</summary>
+        CleaveFalloff,
+        /// <summary>Ağır Darbe: itilen düşman yapıya çarparsa ek hasar.</summary>
+        WallSlamDamage,
+        /// <summary>Kan Tutkusu: kanama süresi (sn; 0 = kanama yok).</summary>
+        BleedSeconds,
+        /// <summary>Kan Tutkusu: bir düşmanda kanamanın en fazla kaç kat birikeceği.</summary>
+        BleedMaxStacks,
+        /// <summary>Kan Tutkusu: kanama hasarının oyuncuya can olarak dönen oranı.</summary>
+        BleedLifesteal,
+        /// <summary>Usta Savaşçı: Kombo saldırısında ileri atılma mesafesi (birim).</summary>
+        ComboDash,
     }
 
     public enum StatOperation
@@ -152,6 +164,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.KillShieldReduction: return Mathf.Clamp01(value);
                 case PlayerStat.BlockMoveMultiplier: return Mathf.Clamp01(value);
                 case PlayerStat.BlockArc: return Mathf.Clamp(value, 0f, 360f);
+                case PlayerStat.CleaveFalloff: return Mathf.Clamp01(value);
+                case PlayerStat.BleedLifesteal: return Mathf.Clamp01(value);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);
                 default: return Mathf.Max(0f, value);
             }

@@ -325,6 +325,18 @@ namespace ShardsOfTheRealm.EditorTools
             return rig;
         }
 
+        /// <summary>Kılıç savurma izi: saldırı merkezinde (oyuncunun kökü), ışıktan etkilenmeyen malzemeyle parlak çizilir.</summary>
+        private static void AddSwingTrail(GameObject player)
+        {
+            var trailGo = new GameObject("SwingTrail");
+            trailGo.transform.SetParent(player.transform, false);
+            var renderer = trailGo.AddComponent<SpriteRenderer>();
+            var unlit = LightingBuilder.UnlitMaterial();
+            if (unlit != null)
+                renderer.sharedMaterial = unlit;
+            player.AddComponent<SwingTrail>().Configure(renderer, PixelArtTextureImporter.CharacterPixelsPerUnit);
+        }
+
         internal static GameObject CreatePlayerPrefab(string path)
         {
             var player = CreateCharacterRoot("Player", 0.3f);
@@ -352,6 +364,7 @@ namespace ShardsOfTheRealm.EditorTools
             driver.SetRunningAttack(BodyRunAttackFrames());
             driver.SetRunningBlock(BodyRunBlockFrames());
             AddEquipment(player, body);
+            AddSwingTrail(player);
 
             return SavePrefab(player, path);
         }

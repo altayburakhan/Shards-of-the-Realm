@@ -29,8 +29,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Savurma sırasında kılıcın açısı: nişanın bir yanından (+yarım yay) öbür yanına (-yarım yay) süpürür.
         /// t: 0 (başlangıç) .. 1 (bitiş).
         /// </summary>
-        public static float SwingAngle(float aimAngle, float arcDegrees, float t) =>
-            aimAngle + arcDegrees * 0.5f - arcDegrees * Mathf.Clamp01(t);
+        public static float SwingAngle(float aimAngle, float arcDegrees, float t, bool clockwise = true) =>
+            clockwise
+                ? aimAngle + arcDegrees * 0.5f - arcDegrees * Mathf.Clamp01(t)
+                : aimAngle - arcDegrees * 0.5f + arcDegrees * Mathf.Clamp01(t);
 
         /// <summary>
         /// Kılıcın fromT'den toT'ye süpürdüğü yolda bakılacak ilerleme noktaları (fromT hariç, toT dahil).

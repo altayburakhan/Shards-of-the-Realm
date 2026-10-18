@@ -5,7 +5,7 @@ import sys, json
 # kalkan öbür kolda yanda durur, kılıç kolu göğüs hizasında kalkanın üstünden geçer (kalkan kılıcı örtmesin).
 # Kılıcın açısı (0 sağ, 90 yukarı), kılıç/kalkan gövdenin önünde mi ve kalkan görünüşü de burada: sockets.py saldırı
 # soketlerini doğrudan bu iskeletten alır (el algılama yok). Sağ yön, sol yönün aynasıdır.
-# Kullanım: attack_skeleton.py <yön>  -> {"first": [...], "frames": [[...] x4]} (JSON)
+# Kullanım: attack_skeleton.py <yön> [block]  -> {"first": [...], "frames": [[...] x4]} (JSON; block: kalkan pozu)
 F = 84.0
 POSE = {
   'south': {
@@ -85,6 +85,23 @@ def frame(base, sword, shield, shield_z=7, hidden=(), sword_arm='LEFT'):
         if k in hidden: z = 0
         out.append({'label': k, 'x': round(x / F, 4), 'y': round(y / F, 4), 'z_index': z})
     return out
+# Kalkan (blok) pozları: kılıç kolu bekleme duruşunda sabit, kalkan kolu dört karede göğsün önüne kalkar ve son karede
+# bekler. Kalkan soketi o elin üstüne oturur.
+BLOCK = {
+  'south': {
+    'shield': [((31, 50), (30, 54)), ((31, 49), (34, 51)), ((32, 48), (39, 49)), ((32, 48), (39, 49))],
+  },
+}
+def block_frames(d):
+    P = POSE[d]; B = BLOCK[d]
+    arm = P.get('sword_arm', 'LEFT'); other = 'RIGHT' if arm == 'LEFT' else 'LEFT'
+    idle = P['idle']
+    sword = (idle[arm + ' ELBOW'], idle[arm + ' ARM'], False)
+    # kalkan kolu gövdenin önünde (z yüksek)
+    return [frame(idle, sword, B['shield'][i], shield_z=9, sword_arm=arm) for i in range(4)]
+def block_sockets(d):
+    P = POSE[d]; B = BLOCK[d]
+    return [{'s': list(B['shield'][i][1]), 'sf': True, 'view': 'south'} for i in range(4)]
 def sockets(d):
     # saldırı soketleri: kılıç eli = SOL el, kalkan = SAĞ el (iskeletteki el noktası, piksel)
     P = POSE[d]
@@ -92,6 +109,12 @@ def sockets(d):
              's': list(P['shield'][i][1]), 'sf': P['shield_front'], 'view': P['shield_view']} for i in range(4)]
 if __name__ == '__main__':
     d = sys.argv[1]; P = POSE[d]
+    if len(sys.argv) > 2 and sys.argv[2] == 'block':
+        arm = P.get('sword_arm', 'LEFT'); other = 'RIGHT' if arm == 'LEFT' else 'LEFT'
+        first = frame(P['idle'], (P['idle'][arm + ' ELBOW'], P['idle'][arm + ' ARM'], False),
+                      (P['idle'][other + ' ELBOW'], P['idle'][other + ' ARM']), shield_z=9, sword_arm=arm)
+        json.dump({'first': first, 'frames': block_frames(d)}, sys.stdout, separators=(',', ':'))
+        sys.exit(0)
     arm = P.get('sword_arm', 'LEFT'); other = 'RIGHT' if arm == 'LEFT' else 'LEFT'
     opt = {'shield_z': P.get('shield_z', 7), 'hidden': P.get('hidden', ()), 'sword_arm': arm}
     first = frame(P['idle'], (P['idle'][arm + ' ELBOW'], P['idle'][arm + ' ARM'], d in ('west', 'south-west')),

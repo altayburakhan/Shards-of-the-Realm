@@ -27,10 +27,31 @@ namespace ShardsOfTheRealm.EditorTools
             Upgrade("heavy_blow", "Ağır Darbe", Fighter, UpgradeEffect.None,
                 Tier("Kılıç hasarı +%30\nSaldırı hızı -%10\nİtme +2 birim",
                     Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 0.9f), Add(PlayerStat.Knockback, 2f)),
-                Tier("Kılıç hasarı +%60\nSaldırı hızı -%20\nİtme +3 birim",
-                    Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.8f), Add(PlayerStat.Knockback, 3f)),
-                Tier("Kılıç hasarı +%100\nİtme +5 birim",
-                    Mul(PlayerStat.AttackDamage, 2f), Add(PlayerStat.Knockback, 5f)));
+                Tier("Kılıç hasarı +%60\nSaldırı hızı -%20\nİtme +3 birim\nİtilip yapıya çarpan düşman 30 ek hasar alır",
+                    Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.8f), Add(PlayerStat.Knockback, 3f),
+                    Add(PlayerStat.WallSlamDamage, 30f)),
+                Tier("Kılıç hasarı +%100\nİtme +5 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır",
+                    Mul(PlayerStat.AttackDamage, 2f), Add(PlayerStat.Knockback, 5f), Add(PlayerStat.WallSlamDamage, 50f)));
+
+            // Kılıç savurmada her sonraki düşman temelde %10 az hasar alır (CleaveFalloff 0.1).
+            Upgrade("sword_master", "Usta Savaşçı", Fighter, UpgradeEffect.None,
+                Tier("Kılıç savurmadaki hasar azalması yarıya iner (her sonraki düşman %5 az)",
+                    Add(PlayerStat.CleaveFalloff, -0.05f)),
+                Tier("Kılıç savurmada her düşman aynı hasarı alır",
+                    Add(PlayerStat.CleaveFalloff, -0.1f)),
+                Tier("Kılıç savurmada her düşman aynı hasarı alır\nKombo (art arda 3. saldırı): 2 birim ileri atılırsın",
+                    Add(PlayerStat.CleaveFalloff, -0.1f), Add(PlayerStat.ComboDash, 2f)));
+
+            Upgrade("blood_passion", "Kan Tutkusu", Fighter, UpgradeEffect.None,
+                Tier("Kılıç hasarı +%10\nVurduğun düşman 3 sn kanar (saniyede 5 hasar)",
+                    Mul(PlayerStat.AttackDamage, 1.1f), Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 1f)),
+                Tier("Kılıç hasarı +%10\nSaldırı hızı +%20\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır",
+                    Mul(PlayerStat.AttackDamage, 1.1f), Mul(PlayerStat.AttackSpeed, 1.2f),
+                    Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f)),
+                Tier("Kılıç hasarı +%30\nSaldırı hızı +%40\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır\n" +
+                     "Kanama hasarının %10'u kadar can yenilersin",
+                    Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 1.4f),
+                    Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedLifesteal, 0.1f)));
 
             Upgrade("wide_range", "Geniş Yelpaze", Fighter, UpgradeEffect.None,
                 Tier("Savurma açısı +10°\nSaldırı menzili +1 birim",

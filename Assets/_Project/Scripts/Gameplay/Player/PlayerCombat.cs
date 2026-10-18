@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
@@ -66,6 +67,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private float effectiveRange = -1f;
         private float effectiveBlockMove = -1f;
         private float effectiveBlockArc = -1f;
+        private float effectiveCleave = -1f;
         private bool swingExecute;
 
         /// <summary>Kritik vuruşta hasar çarpanı.</summary>
@@ -77,6 +79,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public event System.Action<DamageInfo> Blocked;
         /// <summary>Oyuncunun vuruşu bir düşmanı öldürdü (Kana Kana dinler).</summary>
         public event System.Action<Health> Killed;
+        /// <summary>Kılıç bir düşmana indi (hedef, savrulma yönü, itme kuvveti, verilen hasar).</summary>
+        public event System.Action<Health, Vector2, float, int> HitLanded;
+        /// <summary>Saldırı yapıldı; değer art arda kaçıncı saldırı olduğu (Kombo: 3.).</summary>
+        public event System.Action<int> Attacked;
+
+        /// <summary>Önceki saldırının bekleme süresi bittikten sonra bu kadar içinde gelen saldırı seriyi sürdürür.</summary>
+        public const float ComboWindow = 0.35f;
+        /// <summary>Kombo: art arda yapılan bu sayıncı saldırı.</summary>
+        public const int ComboLength = 3;
+
+        /// <summary>Art arda kaçıncı saldırı (seri bozulunca 1'den başlar).</summary>
+        public int AttackStreak { get; private set; }
+
+        /// <summary>Bu seri numarası Kombo (art arda 3., 6., ...) mu?</summary>
+        public static bool IsCombo(int streak) => streak > 0 && streak % ComboLength == 0;
+
+        /// <summary>Yeni saldırı seriyi sürdürür mü (önceki saldırıdan beri geçen süre bekleme + pencere içinde mi)?</summary>
+        public static bool ContinuesStreak(float sinceLastAttack, float cooldown) => sinceLastAttack <= cooldown + ComboWindow;
+
+        private float lastAttackTime = float.NegativeInfinity;
 
         /// <summary>Sonraki kılıç vuruşunun hasar çarpanı; vuruşta tüketilir (1 = normal).</summary>
         public float PendingAttackMultiplier { get; set; } = 1f;
@@ -91,8 +113,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public int BaseAttackDamage => attackDamage;
         public float CleaveFalloff
         {
-            get => cleaveFalloff;
-            set => cleaveFalloff = Mathf.Clamp01(value);
+            get => effectiveCleave >= 0f ? effectiveCleave : cleaveFalloff;
+            set => effectiveCleave = Mathf.Clamp01(value);
         }
 
         /// <summary>Savurmada hitIndex'inci (0 = ilk) vurulan düşmanın hasarı: her sonraki falloff oranında azalır.</summary>
@@ -104,11 +126,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float BaseAttackRange => attackRange;
         public float BaseBlockMoveMultiplier => blockMoveMultiplier;
         public float BaseBlockArc => blockArc;
+        public float BaseCleaveFalloff => cleaveFalloff;
         public float BlockArc => effectiveBlockArc >= 0f ? effectiveBlockArc : blockArc;
         public float BlockStunSeconds { get; private set; }
         public float BlockReflectDamage { get; private set; }
         /// <summary>Bir sonraki savurma boss olmayan düşmanları doğrudan öldürür (Karşı Saldırı Tier 3).</summary>
         public bool PendingExecute { get; set; }
+        /// <summary>
+        /// Kılıç saat yönünde mi süpürüyor? Saldırı animasyonunun (iskelet) yönüne bağlı: aşağı, sol-aşağı, sol, yukarı ve
+        /// sağ-yukarıda saat yönünün tersine; diğerlerinde saat yönünde. Vuruş alanı ve savurma izi bunu izler.
+        /// </summary>
+        public static bool SweepsClockwise(int facing) =>
+            facing == Facing8.NorthWest || facing == Facing8.East || facing == Facing8.SouthEast;
+
+        /// <summary>Şu anki savurmanın süpürme yönü.</summary>
+        public bool SwingClockwise { get; private set; } = true;
+
         /// <summary>Şu anki savurma bloktan sonraki karşı vuruş mu?</summary>
         public bool SwingIsCounter { get; private set; }
         public float Knockback => effectiveKnockback >= 0f ? effectiveKnockback : attackKnockback;
@@ -178,6 +211,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
             swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
             swingCritical = LastHitWasCritical;
+            AttackStreak = ContinuesStreak(Time.time - lastAttackTime, AttackCooldownSeconds) ? AttackStreak + 1 : 1;
+            lastAttackTime = Time.time;
             SwingIsCounter = PendingAttackMultiplier > 1f;
             swingExecute = PendingExecute;
             PendingAttackMultiplier = 1f;
@@ -189,6 +224,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             swingHits.Clear();
             LastHitCount = 0;
             HitBladeAt(0f);
+            Attacked?.Invoke(AttackStreak);
             return true;
         }
 
@@ -268,7 +304,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             // Savuruş bitince kılıç son açıda bekler (t en çok 1).
             var t = elapsed / swingVisualSeconds;
-            var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t);
+            var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t, SwingClockwise);
             swingVisual.transform.localPosition = AimMath.FromAngle(angle) * swingRadius;
             // Kılıç sprite'ı yukarıyı gösterir; dışa bakması için açıdan 90 derece çıkarılır.
             swingVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle - 90f);
@@ -304,7 +340,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void HitBladeAt(float t)
         {
             var origin = (Vector2)transform.position;
-            var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t);
+            var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t, SwingClockwise);
             var direction = AimMath.FromAngle(angle);
             var length = Mathf.Max(0.05f, AttackRange - bladeHilt);
             var center = origin + direction * (bladeHilt + length * 0.5f);
@@ -316,7 +352,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (swingHits.Contains(target))
                     continue;
                 swingHits.Add(target);
-                ApplyHit(target, origin, CleaveDamage(swingDamage, LastHitCount, cleaveFalloff), Knockback, 0f, swingCritical);
+                ApplyHit(target, origin, CleaveDamage(swingDamage, LastHitCount, CleaveFalloff), Knockback, 0f, swingCritical);
                 LastHitCount++;
             }
         }
@@ -328,7 +364,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Karşı Saldırı Tier 3: boss olmayan düşman tek vuruşta ölür.
             if (swingExecute && target.GetComponent<Enemies.BossController>() == null)
                 damage = Mathf.Max(damage, target.Current);
-            target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
+            var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
+            if (wasAlive)
+                HitLanded?.Invoke(target, direction.normalized, knockback, dealt);
             if (wasAlive && target.IsDead)
                 Killed?.Invoke(target);
 
@@ -340,6 +378,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             swingStartedAt = Time.time;
             swingAimAngle = AimMath.Angle(Aim);
+            SwingClockwise = SweepsClockwise(Facing8.FromVector(Aim, movement == null || movement.DiagonalFacing));
             UpdateSwingVisual();
         }
 
@@ -351,7 +390,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var length = AttackRange - bladeHilt;
             foreach (var t in new[] { 0f, 0.5f, 1f })
             {
-                var angle = AimMath.SwingAngle(aimAngle, SwingArc, t);
+                var angle = AimMath.SwingAngle(aimAngle, SwingArc, t, SwingClockwise);
                 var center = (Vector2)transform.position + AimMath.FromAngle(angle) * (bladeHilt + length * 0.5f);
                 Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
                 Gizmos.DrawWireCube(Vector3.zero, new Vector3(length, bladeWidth, 0f));

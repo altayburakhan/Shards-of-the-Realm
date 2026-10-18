@@ -83,6 +83,23 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             Push();
         }
 
+        /// <summary>Yapıya çarpma, kanama ve kombo atılması: biri açıksa FighterEffects eklenir ve ayarlanır.</summary>
+        private void ApplyFighterEffects()
+        {
+            var wallSlam = stats.Get(PlayerStat.WallSlamDamage);
+            var bleed = stats.Get(PlayerStat.BleedSeconds);
+            var dash = stats.Get(PlayerStat.ComboDash);
+            var effects = GetComponent<FighterEffects>();
+            if (effects == null)
+            {
+                if (wallSlam <= 0f && bleed <= 0f && dash <= 0f)
+                    return;
+                effects = gameObject.AddComponent<FighterEffects>();
+            }
+            effects.Configure(wallSlam, bleed, Mathf.RoundToInt(stats.Get(PlayerStat.BleedMaxStacks)),
+                stats.Get(PlayerStat.BleedLifesteal), dash);
+        }
+
         /// <summary>Özel etkinin bileşenini oyuncuya ekler (zaten varsa dokunmaz).</summary>
         private void AddEffect(UpgradeEffect effect)
         {
@@ -116,6 +133,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             stats.SetBase(PlayerStat.AttackRange, combat.BaseAttackRange);
             stats.SetBase(PlayerStat.BlockMoveMultiplier, combat.BaseBlockMoveMultiplier);
             stats.SetBase(PlayerStat.BlockArc, combat.BaseBlockArc);
+            stats.SetBase(PlayerStat.CleaveFalloff, combat.BaseCleaveFalloff);
         }
 
         private void Push()
@@ -139,6 +157,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.BlockArc),
                 stats.Get(PlayerStat.BlockStunSeconds),
                 stats.Get(PlayerStat.BlockReflectDamage) + stats.Get(PlayerStat.BlockReflectMaxHealth) * health.Max);
+            combat.CleaveFalloff = stats.Get(PlayerStat.CleaveFalloff);
+            ApplyFighterEffects();
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));
         }

@@ -23,6 +23,8 @@ def cands(k):
     return [p for p in c if not (abs(p[0]-cx)<6 and p[1]<cy-6)], v
 def dist(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
 MISS=14   # el görünmüyor sayılmanın bedeli (piksel)
+SIDE_BLOCK_GRIP=(0,-3)   # yandan blokta kılıç eli: bekleme duruşundaki elin yeri + bu kayma (el gövdenin arkasında)
+SIDE_BLOCK_ANGLE=-35     # yandan blokta kılıç sırta doğru aşağı iner (elde, gövdenin arkasında)
 def match(c, rw, rs):
     # c adaylarından kılıç ve kalkan elini seçer; None = görünmüyor (referans kullanılır)
     best=None
@@ -59,6 +61,8 @@ for d in dirs:
                     w=min(rest,key=lambda p:dist(p,pw)) if rest else ((s[0]+5,s[1]+12) if d=='west' else pw)
                     visible=bool(rest) or d=='west'      # silah eli gövdenin arkasında kaldıysa kılıç görünmez
                 else: s,w=ps,pw
+                if d=='west':     # yandan: kılıç eli gövdenin arkasında, bekleme duruşundaki yerinde; kılıç oradan sırta doğru iner
+                    w=(weapon0[0]+SIDE_BLOCK_GRIP[0],weapon0[1]+dy+SIDE_BLOCK_GRIP[1])
             elif a in ('idle','run'):
                 rw=(weapon0[0],weapon0[1]+dy); rs=(shield0[0],shield0[1]+dy)
                 if d=='west':
@@ -74,7 +78,8 @@ for d in dirs:
                 ang=FACING[d]+70-140*i/3
                 wf=math.sin(math.radians(ang))<=0.35
             elif a=='block':
-                ang=-40 if d=='west' else (-30 if w[0]>=cx else -150)     # kılıç yana-aşağı (ayak altına inmesin)
+                # yandan: kılıç elde, sırta doğru aşağı; diğerlerinde yana-aşağı
+                ang=SIDE_BLOCK_ANGLE if d=='west' else (-30 if w[0]>=cx else -150)
                 wf=d not in BACKVIEW and d!='west'
             elif d=='west':
                 # yandan: kılıç öne-aşağı (yüzün önünden geçmesin); kol öne sallanınca uç öne kalkar, geriye gidince sarkar

@@ -151,6 +151,26 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SideBlock_SwordStaysInTheHiddenHand_BehindTheBody_PointingDownBack()
+        {
+            // Yandan blokta kılıç eli gövdenin arkasında: kılıç havada değil, bekleme duruşundaki elde kalır ve sırta doğru iner.
+            var sockets = Sockets();
+            var idle = FrameOf(sockets, "body_idle_west_0");
+            for (var i = 0; i < 4; i++)
+            {
+                var block = FrameOf(sockets, $"body_block_west_{i}");
+                Assert.IsTrue(block.weaponVisible, $"Sol blok {i}: kılıç görünür");
+                Assert.IsFalse(block.weaponFront, $"Sol blok {i}: kılıç gövdenin arkasında");
+                Assert.AreEqual(idle.weapon.x, block.weapon.x, 1f, $"Sol blok {i}: kılıç bekleme duruşundaki elde");
+                Assert.Greater(block.weapon.x, sockets.FrameCenter, $"Sol blok {i}: tutma noktası sırt tarafında");
+                Assert.That(block.weaponAngle, Is.InRange(-80f, -10f), $"Sol blok {i}: kılıç sırta doğru aşağı");
+
+                var east = FrameOf(sockets, $"body_block_east_{i}");
+                Assert.That(east.weaponAngle, Is.InRange(-170f, -100f), $"Sağ blok {i}: aynası");
+            }
+        }
+
+        [Test]
         public void UpAndDown_SwordAndShieldSwapped_ByMirroringTheBody()
         {
             var sockets = Sockets();
@@ -159,13 +179,27 @@ namespace ShardsOfTheRealm.Tests
                 for (var i = 0; i < 4; i++)
                 {
                     foreach (var dir in new[] { "south", "north" })
-                        Assert.IsTrue(FrameOf(sockets, $"body_{anim}_{dir}_{i}").bodyFlip, $"{anim} {dir} {i}: gövde aynalı");
+                    {
+                        // Yukarı blok aynalanmaz: aynalanınca kalkan kalkan kol kılıç tarafına geçiyordu.
+                        var flipped = !(anim == "block" && dir == "north");
+                        Assert.AreEqual(flipped, FrameOf(sockets, $"body_{anim}_{dir}_{i}").bodyFlip, $"{anim} {dir} {i}");
+                    }
                     Assert.IsFalse(FrameOf(sockets, $"body_{anim}_west_{i}").bodyFlip, $"{anim} west {i}: yanlar aynalanmaz");
                 }
             }
             Assert.Less(FrameOf(sockets, "body_idle_south_0").weapon.x, sockets.FrameCenter, "Aşağı bakarken kılıç solda");
             Assert.Greater(FrameOf(sockets, "body_idle_south_0").shield.x, sockets.FrameCenter, "Aşağı bakarken kalkan sağda");
             Assert.Greater(FrameOf(sockets, "body_idle_north_0").weapon.x, sockets.FrameCenter, "Yukarı bakarken kılıç sağda");
+            for (var i = 0; i < 4; i++)
+            {
+                var block = FrameOf(sockets, $"body_block_north_{i}");
+                Assert.Less(block.shield.x, sockets.FrameCenter, $"Yukarı blok {i}: kalkan sol elde");
+                Assert.IsTrue(block.weaponVisible, $"Yukarı blok {i}: kılıç görünür");
+                if (i == 0)
+                    Assert.AreEqual(FrameOf(sockets, "body_idle_north_0").weapon, block.weapon, "İlk karede kılıç bekleme duruşundaki yerinde");
+                else
+                    Assert.Greater(block.weapon.x, block.shield.x + 20f, $"Yukarı blok {i}: kılıç kalkanın sağında");
+            }
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
             var go = Object.Instantiate(prefab);
@@ -236,9 +270,13 @@ namespace ShardsOfTheRealm.Tests
 
                 body.sprite = FrameOf(sockets, "body_block_north_2").body;
                 rig.Apply();
-                Assert.IsFalse(rig.Weapon.enabled, "Silah eli gövdenin arkasındayken kılıç gizli");
+                Assert.IsTrue(rig.Weapon.enabled, "Yukarı blokta kılıç sağ elde görünür");
                 Assert.IsTrue(rig.Shield.enabled);
                 Assert.Less(rig.Shield.sortingOrder, body.sortingOrder, "Arkadan blokta öne uzatılan kalkan gövdenin arkasında");
+
+                body.sprite = FrameOf(sockets, "body_block_south-west_2").body;
+                rig.Apply();
+                Assert.IsFalse(rig.Weapon.enabled, "Silah eli gövdenin arkasındayken kılıç gizli");
 
                 body.sprite = FrameOf(sockets, "body_idle_east_0").body;
                 rig.Apply();

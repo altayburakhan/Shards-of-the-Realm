@@ -37,6 +37,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public bool IsDead => Pool.IsDead;
         public Faction Faction => faction;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+        /// <summary>Vuruşla geri savrulmanın süresi (sn).</summary>
+        public float KnockbackSeconds => knockbackDuration;
 
         /// <summary>Belirtilen süre boyunca hasar almaz (ör. yuvarlanma). Mevcut dokunulmazlığı kısaltmaz.</summary>
         public void GrantInvulnerability(float seconds) =>
@@ -70,7 +72,23 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
             var dealt = Pool.TakeDamage(hit.Amount);
             invulnerableUntil = Time.time + invulnerabilityAfterHit;
+            return Report(hit, dealt);
+        }
 
+        /// <summary>
+        /// Süreli hasar (ör. kanama): vuruş sonrası dokunulmazlığa takılmaz ve dokunulmazlık vermez, savurmaz.
+        /// Ölüyse 0.
+        /// </summary>
+        public int TakeDamageOverTime(int amount, GameObject source)
+        {
+            if (IsDead)
+                return 0;
+            var hit = new DamageInfo(amount, Vector2.zero, 0f, source);
+            return Report(hit, Pool.TakeDamage(hit.Amount));
+        }
+
+        private int Report(DamageInfo hit, int dealt)
+        {
             if (!IsDead && hit.Knockback > 0f && TryGetComponent(out Stagger stagger))
                 stagger.Apply(hit.Direction * hit.Knockback, knockbackDuration);
 

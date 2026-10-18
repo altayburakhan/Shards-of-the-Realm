@@ -31,7 +31,7 @@ MonoBehaviour:
     - stat: 6
       operation: 0
       value: 2
-  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%60\nSald\u0131r\u0131 h\u0131z\u0131 -%20\n\u0130tme +3 birim"
+  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%60\nSald\u0131r\u0131 h\u0131z\u0131 -%20\n\u0130tme +3 birim\n\u0130tilip yap\u0131ya \xE7arpan d\xFC\u015Fman 30 ek hasar al\u0131r"
     modifiers:
     - stat: 2
       operation: 1
@@ -42,7 +42,10 @@ MonoBehaviour:
     - stat: 6
       operation: 0
       value: 3
-  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%100\n\u0130tme +5 birim"
+    - stat: 22
+      operation: 0
+      value: 30
+  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%100\n\u0130tme +5 birim\n\u0130tilip yap\u0131ya \xE7arpan d\xFC\u015Fman 50 ek hasar al\u0131r"
     modifiers:
     - stat: 2
       operation: 1
@@ -50,6 +53,9 @@ MonoBehaviour:
     - stat: 6
       operation: 0
       value: 5
+    - stat: 22
+      operation: 0
+      value: 50
   modifiers: []
   healPercent: 0
   effect: 0

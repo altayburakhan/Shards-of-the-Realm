@@ -380,6 +380,12 @@ FAZ 10 - Parçalı (paper-doll) karakter
       Pozu iskelet belirler; kılıç ve kalkan soketleri doğrudan iskeletin el noktalarından gelir.
   [x] 10.3d Çapraz yönler yeniden açık: çapraz saldırılar da iskeletle üretildi (güney-batı, kuzey-batı; doğular aynası).
       İkisi de öndeyken kılıç kalkanın üstünde çizilir. PlayerMovement.diagonalFacing kapatılırsa 4 yön kullanılır.
+  [x] 10.3e Dengeleme (Dengeleme_Degerleri.txt): başlangıç değerleri (saldırı 0.50 sn, itme 5, hız 4), çoklu vuruşta
+      her sonraki düşman %10 az; Savaş Parşömeni tuzak ×1.3; genel yükseltmeler en fazla 10, alındıkça %25 seyrek.
+      Tier'lı savaşçı yükseltmeleri (yeni tier öncekinin yerini alır), alt sınıflar Fighter / Sentinel (3. sonra):
+      Fighter: Ağır Darbe (yapıya çarpma), Usta Savaşçı (Kombo atılması), Kan Tutkusu (Kanama, can çalma), Geniş Yelpaze.
+      Sentinel: Sağlam Kalkan (sersemletme), Karşı Saldırı (2×/3×/5×, öldürme), Yüzyüze, Kaplumbağa Kalkanı.
+      Anahtar kelimeler: Kombo = art arda 3. saldırı, Kanama = saniyede 5 hasar. Değerler Editor/WarriorUpgradesBuilder.cs.
   [ ] 10.3c Her silah/kalkanın kendine özgü özelliği olacak (biri diğerinden üstün değil); şimdiki
       kademeli değerler (demir < altın < meteorit) geçici, sonra planlanacak.
   [ ] 10.4 Saç katmanı (ayrı parça, kafayı izler) ve saç modelleri.
