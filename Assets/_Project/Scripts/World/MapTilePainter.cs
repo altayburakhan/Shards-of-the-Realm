@@ -117,5 +117,12 @@ namespace ShardsOfTheRealm.World
         /// <summary>Harita hücresinin dünya koordinatındaki merkezi (oyuncu/düşman yerleştirmek için).</summary>
         public Vector3 CellCenter(Vector2Int cell) =>
             floorTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0));
+
+        /// <summary>Dünya konumunun düştüğü harita hücresi.</summary>
+        public Vector2Int WorldToCell(Vector3 position)
+        {
+            var cell = floorTilemap.WorldToCell(position);
+            return new Vector2Int(cell.x, cell.y);
+        }
     }
 }

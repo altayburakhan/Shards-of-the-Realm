@@ -33,7 +33,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string FloorSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_01_00.png";
         public const string WallSpritePath = "Assets/_Project/Art/Generated/WallTop/wall_top_15.png";
         /// <summary>
-        /// Parçalı karakterin çıplak gövdesi (PixelLab, 64 px = 1 birim): kel kafa, boş eller, 8 yön x 4 kare
+        /// Parçalı karakterin çıplak gövdesi (PixelLab, 52 px = 1 birim): kel kafa, boş eller, 8 yön x 4 kare
         /// (bekleme, koşu, saldırı kolu, kalkan kolu). Saç, silah ve kalkan ayrı parça olarak takılır.
         /// Ayaklar kare ortasından ~28 piksel aşağıda, çarpışma dairesinin altına denk gelir: kaydırma gerekmez.
         /// </summary>
@@ -48,7 +48,12 @@ namespace ShardsOfTheRealm.EditorTools
         /// Koşarken saldırı kareleri: body_runattack_{yön}_{saldırı}_{koşu}.png; yön sırasıyla, her yönde
         /// [saldırı * koşu sayısı + koşu]. Kemer üstü saldırıdan, bacaklar koşudan birleştirildi.
         /// </summary>
-        public static Sprite[] BodyRunAttackFrames()
+        public static Sprite[] BodyRunAttackFrames() => BodyMovingFrames("runattack");
+
+        /// <summary>Koşarken kalkan kareleri: body_runblock_{yön}_{kalkan}_{koşu}.png (sıra koşarken saldırıyla aynı).</summary>
+        public static Sprite[] BodyRunBlockFrames() => BodyMovingFrames("runblock");
+
+        private static Sprite[] BodyMovingFrames(string name)
         {
             var frames = new System.Collections.Generic.List<Sprite>();
             for (var direction = 0; direction < Facing8.Count; direction++)
@@ -59,7 +64,7 @@ namespace ShardsOfTheRealm.EditorTools
                     for (var r = 0; ; r++)
                     {
                         var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
-                            $"{BodyFramesFolder}body_runattack_{Facing8.Names[direction]}_{a}_{r}.png");
+                            $"{BodyFramesFolder}body_{name}_{Facing8.Names[direction]}_{a}_{r}.png");
                         if (sprite == null)
                             break;
                         row.Add(sprite);
@@ -335,6 +340,7 @@ namespace ShardsOfTheRealm.EditorTools
             var movement = player.AddComponent<PlayerMovement>();
             var combat = player.AddComponent<PlayerCombat>();
             var dodge = player.AddComponent<PlayerDodge>();
+            player.AddComponent<PlayerInteractor>();
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
@@ -344,6 +350,7 @@ namespace ShardsOfTheRealm.EditorTools
             var driver = player.AddComponent<PlayerAnimationDriver>();
             driver.Configure(BodyFrames("attack"), BodyFrames("block"));
             driver.SetRunningAttack(BodyRunAttackFrames());
+            driver.SetRunningBlock(BodyRunBlockFrames());
             AddEquipment(player, body);
 
             return SavePrefab(player, path);

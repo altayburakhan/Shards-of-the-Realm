@@ -7,6 +7,7 @@ using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.UI;
 using ShardsOfTheRealm.World;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/CursedKnight.prefab";
         public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
+        public static string EquipmentPickupPrefabPath(string root) => root + "/Prefabs/EquipmentPickup.prefab";
         /// <summary>Kenney setinde parşömen olmadığı için aynı tarzda çizilmiş 16x16 görsel.</summary>
         public const string ScrollSpritePath = "Assets/_Project/Art/Generated/scroll_pickup.png";
         public const string BossSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0097.png";
@@ -91,6 +93,7 @@ namespace ShardsOfTheRealm.EditorTools
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
+            var equipmentPrefab = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
@@ -132,6 +135,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetLootTable(LoadStartingScrolls());
             director.SetSecretWallPrefab(secretWallPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
+            director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.LootSets());
             director.SetFogMaterial(LightingBuilder.UnlitMaterial());
             LightingBuilder.AddWallTorches(level, root);
             run.SpawnDirector = director;
@@ -321,6 +325,41 @@ namespace ShardsOfTheRealm.EditorTools
             scroll.AddComponent<ScrollPickup>().Configure(visual.transform);
             LightingBuilder.AddGlow(scroll.transform, "Glow", Color.white, 1.3f, 0.8f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(scroll, path);
+        }
+
+        /// <summary>
+        /// Yerdeki silah/kalkan: oyuncu yaklaşınca altında "[E] Al: ..." yazısı çıkar (PlayerInteractor odaklayınca).
+        /// Görseli parça takılınca atanır; parıltı dikkat çeksin diye sıcak beyaz.
+        /// </summary>
+        private static GameObject CreateEquipmentPickupPrefab(string root, string path)
+        {
+            var pickupGo = new GameObject("EquipmentPickup");
+            var collider = pickupGo.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.3f;
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(pickupGo.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 3;
+
+            var promptGo = new GameObject("Prompt");
+            promptGo.transform.SetParent(pickupGo.transform, false);
+            promptGo.transform.localPosition = new Vector3(0f, -0.45f, 0f);
+            var prompt = promptGo.AddComponent<TextMeshPro>();
+            prompt.font = DamageFontBuilder.GetOrCreatePrompt(root);
+            prompt.fontSize = 1.6f;
+            prompt.alignment = TextAlignmentOptions.Center;
+            prompt.textWrappingMode = TextWrappingModes.NoWrap;
+            prompt.rectTransform.sizeDelta = new Vector2(4f, 0.5f);
+            prompt.sortingOrder = 50;
+            prompt.text = "[E]";
+
+            pickupGo.AddComponent<DropToss>();
+            pickupGo.AddComponent<EquipmentPickup>().Configure(renderer, prompt);
+            LightingBuilder.AddGlow(pickupGo.transform, "Glow", new Color(1f, 0.92f, 0.75f), 1.1f, 0.7f, Vector2.zero);
+            promptGo.SetActive(false);
+            return SandboxSceneBuilder.SavePrefab(pickupGo, path);
         }
 
         private static GameObject CreateTrapPrefab(string path)

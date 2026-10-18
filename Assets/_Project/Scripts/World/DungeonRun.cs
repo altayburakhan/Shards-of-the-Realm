@@ -491,6 +491,8 @@ namespace ShardsOfTheRealm.World
             IsBossDefeated = true;
             if (level.Exit != null)
                 level.Exit.SetLocked(false);
+            if (spawnDirector != null && Boss != null)
+                spawnDirector.DropBossEquipment(level.CurrentMap, level.Seed, Boss.transform.position);
             BossDefeated?.Invoke();
         }
 

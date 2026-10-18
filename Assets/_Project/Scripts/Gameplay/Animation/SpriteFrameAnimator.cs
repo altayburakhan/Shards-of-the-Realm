@@ -69,7 +69,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             if (frames == null || frames.Length == 0)
                 return;
             clip = frames;
-            clipMoving = movingFrames != null && movingFrames.Length > 0 && movingFrames.Length % frames.Length == 0 ? movingFrames : null;
+            clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
             clipLoops = false;
             clipFreezes = false;
@@ -80,13 +80,14 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// <summary>
         /// StopHold çağrılana kadar klibi oynatır. freezeOnLast: bir kez oynayıp son karede durur (ör. kalkan kalkar ve öyle kalır);
         /// değilse döngüde döner. Aynı klip zaten tutuluyorsa baştan başlatmaz.
+        /// movingFrames verilirse (bkz. PlayOnce) gövde koşarken bunlar gösterilir: üst gövde klipte, bacaklar koşuda.
         /// </summary>
-        public void Hold(Sprite[] frames, float fps, bool freezeOnLast = false)
+        public void Hold(Sprite[] frames, float fps, bool freezeOnLast = false, Sprite[] movingFrames = null)
         {
             if (frames == null || frames.Length == 0 || (clip == frames && clipLoops))
                 return;
             clip = frames;
-            clipMoving = null;
+            clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
             clipLoops = true;
             clipFreezes = freezeOnLast;
@@ -95,13 +96,18 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         }
 
         /// <summary>Süren klibin karelerini (ör. başka yön) değiştirir; kaldığı kareden devam eder.</summary>
-        public void SetClipFrames(Sprite[] frames)
+        public void SetClipFrames(Sprite[] frames, Sprite[] movingFrames = null)
         {
-            if (clip == null || frames == null || frames.Length == 0 || clip == frames)
+            if (clip == null || frames == null || frames.Length == 0 || (clip == frames && clipMoving == MovingFor(frames, movingFrames)))
                 return;
             clip = frames;
+            clipMoving = MovingFor(frames, movingFrames);
             Show(clip, ClipIndex());
         }
+
+        /// <summary>Birleşik koşu kareleri klibe uyuyorsa (klip karesi başına eşit sayıda) onlar, değilse null.</summary>
+        private static Sprite[] MovingFor(Sprite[] frames, Sprite[] movingFrames) =>
+            movingFrames != null && movingFrames.Length > 0 && movingFrames.Length % frames.Length == 0 ? movingFrames : null;
 
         public void StopHold()
         {

@@ -7,6 +7,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Yerde duran parşömen. Oyuncu üstünden geçince bir kez alınır (Collected) ve kaybolur.
+    /// Düşmandan düşerken (DropToss) yere inene kadar alınamaz.
     /// Görseli dikkat çeksin diye hafifçe yukarı aşağı süzülür.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -20,6 +21,8 @@ namespace ShardsOfTheRealm.World
 
         public ScrollDefinition Scroll { get; set; }
         public bool IsCollected { get; private set; }
+        /// <summary>Savrulma sürüyorsa false.</summary>
+        public bool CanCollect => !IsCollected && (!TryGetComponent(out DropToss toss) || toss.Landed);
 
         public void Configure(Transform visualChild) => visual = visualChild;
 
@@ -37,7 +40,7 @@ namespace ShardsOfTheRealm.World
         /// <summary>Alınmadıysa alır ve true döner.</summary>
         public bool Collect()
         {
-            if (IsCollected)
+            if (!CanCollect)
                 return false;
 
             IsCollected = true;

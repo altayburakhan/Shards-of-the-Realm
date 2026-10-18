@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
 
@@ -8,7 +10,8 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// SpawnPlanner'ın planını sahnede gerçek nesnelere çevirir: düşmanlar, sandıklar, tuzaklar, yerdeki parşömenler.
-    /// Ölen düşmanlar şansa bağlı olarak parşömen düşürür (elitler daha sık).
+    /// Ölen düşmanlar şansa bağlı olarak parşömen ve silah/kalkan düşürür (elitler daha sık); ganimet ölüm yerinden
+    /// yakındaki bir noktaya savrulur (DropToss).
     /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar güçlendirilir.
     /// </summary>
     public class SpawnDirector : MonoBehaviour
@@ -31,6 +34,10 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private PlayerFlowField navigation;
         [Tooltip("Yerde bulunabilecek ve düşmanlardan düşebilecek parşömenler.")]
         [SerializeField] private List<ScrollDefinition> lootTable = new List<ScrollDefinition>();
+        [Tooltip("Yerdeki silah/kalkan (E ile alınır).")]
+        [SerializeField] private GameObject equipmentPickupPrefab;
+        [Tooltip("Düşmanlardan ve bosstan düşebilecek silah ve kalkanlar.")]
+        [SerializeField] private List<EquipmentDefinition> equipmentPool = new List<EquipmentDefinition>();
 
         [Header("Elit düşman")]
         [SerializeField] private float eliteHealthMultiplier = 2f;
@@ -40,6 +47,12 @@ namespace ShardsOfTheRealm.World
 
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<Object> runtimeAssets = new List<Object>();
+        private MapData currentMap;
+
+        public static readonly ulong TossStream = SeedHash.FromString("toss");
+        /// <summary>Parşömen ölüm yerine daha yakın düşer; aynı düşmandan çıkan silahla üst üste binmesin.</summary>
+        public const float ScrollTossDistance = 0.45f;
+        public const float EquipmentTossDistance = 0.75f;
 
         /// <summary>Bu bölümde bir sandık açıldı (oyuncu değdi).</summary>
         public event System.Action<Chest> ChestOpened;
@@ -62,6 +75,14 @@ namespace ShardsOfTheRealm.World
         public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
         public bool HasSecretWallPrefab => secretWallPrefab != null;
         public bool HasScrollPickupPrefab => scrollPickupPrefab != null;
+        public bool HasEquipmentPickupPrefab => equipmentPickupPrefab != null;
+        public IReadOnlyList<EquipmentDefinition> EquipmentPool => equipmentPool;
+
+        public void SetEquipmentDrops(GameObject pickupPrefab, IEnumerable<EquipmentDefinition> pool)
+        {
+            equipmentPickupPrefab = pickupPrefab;
+            equipmentPool = new List<EquipmentDefinition>(pool);
+        }
 
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
 
@@ -87,6 +108,7 @@ namespace ShardsOfTheRealm.World
         public SpawnPlan Spawn(MapData map, ulong mapSeed, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies)
         {
             Clear();
+            currentMap = map;
             LastPlan = SpawnPlanner.Plan(map, mapSeed, settings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length));
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);
             var scrollIndex = 0;
@@ -106,12 +128,18 @@ namespace ShardsOfTheRealm.World
                 if (instance.TryGetComponent(out Health health))
                 {
                     var drop = LootRoller.RollDrop(lootTable, mapSeed, enemyCount, point.Elite);
+                    var gear = EquipmentDrops.Roll(equipmentPool, mapSeed, enemyCount, point.Elite);
+                    var tossSeed = SeedHash.Combine(mapSeed, TossStream, (ulong)enemyCount);
                     var body = instance.transform;
                     health.Died += () =>
                     {
                         Enemies.Kill();
-                        if (drop != null && body != null)
-                            DropScroll(drop, body.position);
+                        if (body == null)
+                            return;
+                        if (drop != null)
+                            DropScroll(drop, body.position, tossSeed);
+                        if (gear != null)
+                            DropEquipment(gear, body.position, tossSeed);
                     };
                     enemyCount++;
                 }
@@ -162,15 +190,48 @@ namespace ShardsOfTheRealm.World
             pickup.Collected += OnPickupCollected;
         }
 
-        private void DropScroll(ScrollDefinition scroll, Vector3 position)
+        private void DropScroll(ScrollDefinition scroll, Vector3 position, ulong tossSeed)
         {
             if (scrollPickupPrefab == null)
                 return;
-            var instance = Instantiate(scrollPickupPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity, transform);
-            instance.SetActive(true);
-            spawned.Add(instance);
+            var instance = TossOut(scrollPickupPrefab, position, tossSeed, ScrollTossDistance);
             SetupPickup(instance, scroll);
         }
+
+        /// <summary>Silah/kalkanı ölüm yerinden yakındaki yürünebilir bir noktaya savurur.</summary>
+        public EquipmentPickup DropEquipment(EquipmentDefinition item, Vector3 position, ulong tossSeed)
+        {
+            if (equipmentPickupPrefab == null || item == null)
+                return null;
+            var instance = TossOut(equipmentPickupPrefab, position, tossSeed, EquipmentTossDistance);
+            if (!instance.TryGetComponent(out EquipmentPickup pickup))
+                return null;
+            pickup.SetItem(item);
+            return pickup;
+        }
+
+        /// <summary>Boss her zaman bir parça düşürür (boss arenası haritasında).</summary>
+        public EquipmentPickup DropBossEquipment(MapData map, ulong seed, Vector3 position)
+        {
+            currentMap = map;
+            return DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream));
+        }
+
+        private GameObject TossOut(GameObject prefab, Vector3 origin, ulong tossSeed, float distance)
+        {
+            origin.z = 0f;
+            var instance = Instantiate(prefab, origin, Quaternion.identity, transform);
+            instance.SetActive(true);
+            spawned.Add(instance);
+            var target = DropToss.Landing(origin, tossSeed, distance, IsWalkable);
+            if (!instance.TryGetComponent(out DropToss toss))
+                toss = instance.AddComponent<DropToss>();
+            toss.Begin(origin, target);
+            return instance;
+        }
+
+        private bool IsWalkable(Vector3 position) =>
+            currentMap == null || painter == null || currentMap.IsWalkable(painter.WorldToCell(position));
 
         private void OnPickupCollected(ScrollPickup pickup) => ScrollCollected?.Invoke(pickup.Scroll);
 

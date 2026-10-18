@@ -221,6 +221,39 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void EquipmentDrops_AreWired_AndPromptStartsHidden()
+        {
+            var director = level.GetComponent<DungeonRun>().SpawnDirector;
+            Assert.IsTrue(director.HasEquipmentPickupPrefab, "Düşmandan düşen silah/kalkan için prefab bağlı olmalı");
+            Assert.AreEqual(6, director.EquipmentPool.Count, "Demir, altın, meteorit kılıç ve kalkanlar");
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.EquipmentPickupPrefabPath(TestRoot));
+            Assert.IsNotNull(prefab.GetComponent<EquipmentPickup>());
+            Assert.IsNotNull(prefab.GetComponent<DropToss>(), "Düşerken savrulur");
+            Assert.IsTrue(prefab.GetComponent<Collider2D>().isTrigger);
+            var prompt = prefab.GetComponentInChildren<TMPro.TextMeshPro>(true);
+            Assert.IsNotNull(prompt, "Altında tuş ipucu");
+            Assert.IsFalse(prompt.gameObject.activeSelf, "İpucu oyuncu yaklaşınca görünür");
+            foreach (var c in "[E] Al: Meteorit Kılıç Kalkan Altın")
+                Assert.IsTrue(prompt.font.HasCharacter(c), $"Fontta '{c}' yok");
+        }
+
+        [Test]
+        public void Player_CanInteractWithE()
+        {
+            Assert.IsNotNull(level.Player.GetComponent<PlayerInteractor>(), "Yerdeki eşyayı odaklayan bileşen");
+            var action = PlayerInputReader.CreateInteractAction();
+            try
+            {
+                Assert.IsTrue(System.Array.Exists(action.bindings.ToArray(), b => b.path == "<Keyboard>/e"));
+            }
+            finally
+            {
+                action.Dispose();
+            }
+        }
+
+        [Test]
         public void TrapPrefab_HasTrapBehaviour()
         {
             var trapPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(TestRoot));

@@ -8,20 +8,30 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Press Start 2P (piksel font, OFL lisanslı) dosyasından TextMeshPro font varlığı üretir.
     /// Malzemesine siyah kontur ve aşağı-sağa gölge eklenir; hasar yazıları bu fontu kullanır.
+    /// Yerdeki eşyaların "[E] Al: ..." yazısı aynı tarzda, harfleri de içeren ayrı bir varlık kullanır.
     /// </summary>
     public static class DamageFontBuilder
     {
         public const string SourceFontPath = "Assets/_Project/Fonts/PressStart2P-Regular.ttf";
         public const string Characters = "0123456789!";
+        public const string PromptCharacters =
+            " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~çÇğĞıİöÖşŞüÜ";
 
         public static string FontAssetPath(string root) => root + "/Fonts/DamageFont SDF.asset";
+        public static string PromptFontAssetPath(string root) => root + "/Fonts/PromptFont SDF.asset";
 
         /// <summary>Sağlam bir font varlığı varsa onu döner; yoksa (veya eski/bozuksa) oluşturup kaydeder.</summary>
-        public static TMP_FontAsset GetOrCreate(string root)
+        public static TMP_FontAsset GetOrCreate(string root) =>
+            GetOrCreate(root, FontAssetPath(root), "DamageFont", Characters, 512);
+
+        /// <summary>Eşya ipuçları için harfli font (aynı piksel font ve kontur).</summary>
+        public static TMP_FontAsset GetOrCreatePrompt(string root) =>
+            GetOrCreate(root, PromptFontAssetPath(root), "PromptFont", PromptCharacters, 1024);
+
+        private static TMP_FontAsset GetOrCreate(string root, string path, string name, string characters, int atlasSize)
         {
-            var path = FontAssetPath(root);
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
-            if (IsUsable(existing))
+            if (IsUsable(existing, characters))
                 return existing;
             if (existing != null)
                 AssetDatabase.DeleteAsset(path);
@@ -37,16 +47,17 @@ namespace ShardsOfTheRealm.EditorTools
             // Piksel font 8 piksellik ızgaraya çizilmiş; 64 örnekleme keskin kenar verir.
             // Tek sayfalık atlas, karakterler bir kez eklenir ve Static yapılır: oyunda atlas hiç değişmez
             // (dinamik/çok sayfalı atlasın bellekte açtığı ikinci sayfa kaydedilemiyor ve hata veriyordu).
-            var fontAsset = TMP_FontAsset.CreateFontAsset(source, 64, 8, GlyphRenderMode.SDFAA, 512, 512,
+            var fontAsset = TMP_FontAsset.CreateFontAsset(source, 64, 8, GlyphRenderMode.SDFAA, atlasSize, atlasSize,
                 AtlasPopulationMode.Dynamic, false);
-            fontAsset.name = "DamageFont SDF";
-            fontAsset.TryAddCharacters(Characters);
+            fontAsset.name = name + " SDF";
+            if (!fontAsset.TryAddCharacters(characters, out var missing))
+                Debug.LogWarning($"{name}: fontta olmayan karakterler: {missing}");
             fontAsset.atlasPopulationMode = AtlasPopulationMode.Static;
 
             AssetDatabase.CreateAsset(fontAsset, path);
-            fontAsset.atlasTexture.name = "DamageFont Atlas";
+            fontAsset.atlasTexture.name = name + " Atlas";
             AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
-            fontAsset.material.name = "DamageFont Material";
+            fontAsset.material.name = name + " Material";
             AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
 
             StyleMaterial(fontAsset.material);
@@ -55,13 +66,15 @@ namespace ShardsOfTheRealm.EditorTools
             return fontAsset;
         }
 
-        public static bool IsUsable(TMP_FontAsset fontAsset)
+        public static bool IsUsable(TMP_FontAsset fontAsset) => IsUsable(fontAsset, Characters);
+
+        public static bool IsUsable(TMP_FontAsset fontAsset, string characters)
         {
             if (fontAsset == null || fontAsset.atlasPopulationMode != AtlasPopulationMode.Static)
                 return false;
             if (fontAsset.atlasTextures == null || fontAsset.atlasTextures.Length != 1 || fontAsset.atlasTextures[0] == null)
                 return false;
-            foreach (var c in Characters)
+            foreach (var c in characters)
             {
                 if (!fontAsset.HasCharacter(c))
                     return false;

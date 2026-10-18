@@ -1,6 +1,9 @@
 import sys, os; sys.path.insert(0,__import__('os').path.dirname(__file__)); from png import *
-# Koşarken saldırı: kemer üstü saldırıdan, kemer altı (bacaklar) koşudan; üst gövde koşunun zıplamasıyla kayar.
+# Koşarken saldırı/kalkan: kemer üstü saldırıdan (ya da kalkandan), kemer altı (bacaklar) koşudan; üst gövde koşunun zıplamasıyla kayar.
+# Kullanım: runattack_body.py <Body> <çıktı> <yönler,virgüllü> [attack|block]  -> body_runattack_* / body_runblock_*
 B=sys.argv[1]; out=sys.argv[2]; dirs=sys.argv[3].split(',')
+UPPER=sys.argv[4] if len(sys.argv)>4 else 'attack'
+PREFIX={'attack':'runattack','block':'runblock'}[UPPER]
 SKIN={(0xfb,0xe0,0xc8),(0xf2,0xb9,0x94),(0xd9,0x8b,0x6c),(0xa8,0x5a,0x4a),(0xc9,0x73,0x4f)}
 OUT=(0x1a,0x12,0x20)
 CUT=54; REST_TOP=13
@@ -11,7 +14,7 @@ def near_skin(px,x,y):
 os.makedirs(out,exist_ok=True)
 for d in dirs:
     for a in range(4):
-        att=load('attack',d,a); ta=top(att)
+        att=load(UPPER,d,a); ta=top(att)
         for r in range(4):
             run=load('run',d,r); tr=top(run)
             dy=tr-ta; cut=CUT+(tr-REST_TOP)
@@ -46,5 +49,5 @@ for d in dirs:
                                 if 0<=q[0]<84 and 0<=q[1]<84 and q not in seen and img[q[1]][q[0]][3]>0: seen.add(q); st.append(q)
                     if len(comp)<10:
                         for x,y in comp: img[y][x]=(0,0,0,0)
-            write_png(f'{out}/body_runattack_{d}_{a}_{r}.png',84,84,img)
+            write_png(f'{out}/body_{PREFIX}_{d}_{a}_{r}.png',84,84,img)
 print('ok')

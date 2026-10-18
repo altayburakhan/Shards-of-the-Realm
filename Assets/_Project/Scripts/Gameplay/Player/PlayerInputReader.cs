@@ -12,11 +12,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerMovement movement;
         private PlayerCombat combat;
         private PlayerDodge dodge;
+        private PlayerInteractor interactor;
         private InputAction moveAction;
         private InputAction dodgeAction;
         private InputAction attackAction;
         private InputAction blockAction;
         private InputAction aimStickAction;
+        private InputAction interactAction;
         private Camera cachedCamera;
 
         /// <summary>Sağ çubuk bu kadar itilmeden nişan değişmez.</summary>
@@ -48,6 +50,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public static InputAction CreateBlockAction() =>
             CreateButton("Block", "<Mouse>/rightButton", "<Keyboard>/k", "<Gamepad>/leftTrigger");
+
+        /// <summary>Yerdeki silahı almak gibi etkileşimler.</summary>
+        public static InputAction CreateInteractAction() =>
+            CreateButton("Interact", "<Keyboard>/e", "<Gamepad>/buttonNorth");
 
         public static InputAction CreateDodgeAction() =>
             CreateButton("Dodge", "<Keyboard>/space", "<Gamepad>/buttonSouth");
@@ -88,6 +94,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             movement = GetComponent<PlayerMovement>();
             combat = GetComponent<PlayerCombat>();
             dodge = GetComponent<PlayerDodge>();
+            interactor = GetComponent<PlayerInteractor>();
+            interactAction = CreateInteractAction();
             moveAction = CreateMoveAction();
             dodgeAction = CreateDodgeAction();
             attackAction = CreateAttackAction();
@@ -102,6 +110,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Enable();
             aimStickAction.Enable();
             dodgeAction.Enable();
+            interactAction.Enable();
         }
 
         private void OnDisable()
@@ -111,6 +120,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Disable();
             aimStickAction.Disable();
             dodgeAction.Disable();
+            interactAction.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
             if (movement != null)
                 movement.SetMoveInput(Vector2.zero);
@@ -125,12 +135,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction.Dispose();
             aimStickAction.Dispose();
             dodgeAction.Dispose();
+            interactAction.Dispose();
         }
 
         private void Update()
         {
             var move = moveAction.ReadValue<Vector2>();
             movement.SetMoveInput(move);
+            if (interactor != null && interactAction.WasPressedThisFrame())
+                interactor.TryInteract();
 
             if (combat == null || !combat.enabled)
                 return;

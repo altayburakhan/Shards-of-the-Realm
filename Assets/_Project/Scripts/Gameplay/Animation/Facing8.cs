@@ -27,6 +27,16 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             return ((index % Count) + Count) % Count;
         }
 
+        /// <summary>diagonals kapalıysa yalnızca 4 ana yön: yatay ağır basarsa doğu/batı (eşitlikte de), değilse kuzey/güney.</summary>
+        public static int FromVector(Vector2 direction, bool diagonals)
+        {
+            if (diagonals || direction.sqrMagnitude < 0.0001f)
+                return FromVector(direction);
+            if (Mathf.Abs(direction.x) >= Mathf.Abs(direction.y))
+                return direction.x >= 0f ? East : West;
+            return direction.y >= 0f ? North : South;
+        }
+
         /// <summary>Yön sırasıyla dizilmiş karelerden (yön başına eşit sayıda) bir yönün kareleri.</summary>
         public static Sprite[] Slice(Sprite[] allDirections, int direction)
         {

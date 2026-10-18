@@ -7,14 +7,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// <summary>
     /// Top-down 8 yönlü hareket. Girişi kimin verdiğini bilmez;
     /// SetMoveInput ile klavye, gamepad veya testler besleyebilir.
-    /// Karakter yürüdüğü yöne (WASD) bakar (8 yön, FacingDirection); saldırı/kalkan sırasında kısa süre fareye döner.
-    /// Yön resimleri ayrı çizildiği için sprite aynalanmaz.
+    /// Karakter yürüdüğü yöne (WASD) bakar (FacingDirection); saldırı/kalkan sırasında kısa süre fareye döner.
+    /// diagonalFacing kapatılırsa yalnızca 4 ana yön kullanılır (çaprazda yan görünüş).
+    /// Yön resimleri ayrı çizildiği için hareket sprite'ı aynalamaz (yukarı/aşağıda ellerin yerini EquipmentRig aynalar).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
     {
         [SerializeField] private float moveSpeed = 5f;
         [SerializeField] private SpriteRenderer spriteRenderer;
+        [Tooltip("Açıksa 8 yöne bakar; kapalıysa yalnızca aşağı/sol/yukarı/sağ (çaprazda yan görünüş).")]
+        [SerializeField] private bool diagonalFacing = true;
 
         private Rigidbody2D body;
         private Stagger stagger;
@@ -31,6 +34,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Gösterilecek yön (Facing8): geçici dönüş sürüyorsa o, değilse son yürüme yönü.</summary>
         public int FacingDirection => Time.time < faceOverrideUntil ? faceOverride : walkFacing;
         public bool IsDashing => Time.time < dashUntil;
+        public bool DiagonalFacing
+        {
+            get => diagonalFacing;
+            set => diagonalFacing = value;
+        }
         public SpriteRenderer Sprite => spriteRenderer;
 
         /// <summary>seconds boyunca girişten bağımsız olarak velocity hızıyla gider (yuvarlanma).</summary>
@@ -57,19 +65,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             moveInput = input;
             Facing = MovementMath.UpdateFacing(Facing, input);
-            walkFacing = WalkFacing(walkFacing, input);
+            walkFacing = WalkFacing(walkFacing, input, diagonalFacing);
         }
 
         /// <summary>seconds boyunca yürüme yönünden bağımsız olarak verilen yöne bakar (ör. fareye doğru saldırı).</summary>
         public void FaceTemporarily(Vector2 direction, float seconds)
         {
-            faceOverride = Facing8.FromVector(direction);
+            faceOverride = Facing8.FromVector(direction, diagonalFacing);
             faceOverrideUntil = Time.time + Mathf.Max(0f, seconds);
         }
 
-        /// <summary>Giriş varsa o yöne (8 yön) döner; yoksa (dururken) son yönü korur.</summary>
-        public static int WalkFacing(int current, Vector2 input) =>
-            input.magnitude > MovementMath.DefaultDeadZone ? Facing8.FromVector(input) : current;
+        /// <summary>Giriş varsa o yöne döner (diagonals kapalıysa 4 ana yön); yoksa (dururken) son yönü korur.</summary>
+        public static int WalkFacing(int current, Vector2 input, bool diagonals = true) =>
+            input.magnitude > MovementMath.DefaultDeadZone ? Facing8.FromVector(input, diagonals) : current;
 
         private void Awake()
         {

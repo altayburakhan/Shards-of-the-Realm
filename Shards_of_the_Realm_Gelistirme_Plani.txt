@@ -370,7 +370,16 @@ FAZ 10 - Parçalı (paper-doll) karakter
       PixelLab'den (tek üretim, 64 aday, 10 hak) demir/altın/meteorit kılıç ve kalkan; kalkanın çapraz/yan/arka
       görünüşleri ön yüzden türetildi. Taslak değerler: demir +4 hasar/+%5 blok, altın +8/+%10, meteorit +14/+%15.
       Ölünce silah ve kalkan da solar.
-  [ ] 10.3b Ekipman düşmanlardan belirli olasılıklarla düşer.
+  [x] 10.3b Ekipman düşmanlardan belirli olasılıklarla düşer (normal %3, elit %20, boss her zaman). Üstüne basınca
+      alınmaz: yaklaşınca "[E] Al: ..." yazar, E ile takılır, eski parça yere bırakılır. Parşömen ve ekipman
+      düşmandan savrularak (kavis + sekme) düşer, yere inene kadar alınamaz.
+      Ayrıca: karakter ve eşyalar %23 büyüdü (52 px = 1 birim); aşağı bakan kalkanda gövde bekleme duruşunda,
+      kalkan önü kapatır; koşarken kalkanda bacaklar koşar; koşuda eller bekleme eline göre eşlenir.
+      Yukarı/aşağıda gövde aynalanır, kılıç ve kalkan yer değiştirir.
+      Saldırı yeniden yapıldı: PixelLab iskeletli animasyon (yatay yay, 4 kare; aşağı/sol/yukarı, sağ aynası).
+      Pozu iskelet belirler; kılıç ve kalkan soketleri doğrudan iskeletin el noktalarından gelir.
+  [x] 10.3d Çapraz yönler yeniden açık: çapraz saldırılar da iskeletle üretildi (güney-batı, kuzey-batı; doğular aynası).
+      İkisi de öndeyken kılıç kalkanın üstünde çizilir. PlayerMovement.diagonalFacing kapatılırsa 4 yön kullanılır.
   [ ] 10.3c Her silah/kalkanın kendine özgü özelliği olacak (biri diğerinden üstün değil); şimdiki
       kademeli değerler (demir < altın < meteorit) geçici, sonra planlanacak.
   [ ] 10.4 Saç katmanı (ayrı parça, kafayı izler) ve saç modelleri.

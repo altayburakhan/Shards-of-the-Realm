@@ -12,9 +12,9 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string ArtRoot = "Assets/_Project/Art/";
         public const float PixelsPerUnit = 16f;
-        /// <summary>Karakterler (PixelLab, 64x64) daha ayrıntılı çizildi: 64 piksel = 1 birim (karo).</summary>
+        /// <summary>Karakterler (PixelLab, 64x64) daha ayrıntılı çizildi: 52 piksel = 1 birim (karo); karakter ve eşyaları karodan biraz büyük görünür.</summary>
         public const string CharactersRoot = ArtRoot + "Characters/";
-        public const float CharacterPixelsPerUnit = 64f;
+        public const float CharacterPixelsPerUnit = 52f;
 
         public static float PixelsPerUnitFor(string assetPath) =>
             assetPath.Replace('\\', '/').StartsWith(CharactersRoot, System.StringComparison.OrdinalIgnoreCase)

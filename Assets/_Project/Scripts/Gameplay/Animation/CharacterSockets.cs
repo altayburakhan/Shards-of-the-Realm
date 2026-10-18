@@ -21,6 +21,8 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         [Tooltip("Kalkan görünüşü: 0 ön, 1 ön çapraz, 2 yan, 3 arka çapraz, 4 arka.")]
         public int shieldView;
         public bool shieldFlip;
+        [Tooltip("Gövde karesi aynalanarak çizilir (eller yer değiştirir); soket değerleri aynalanmış görüntüye göredir.")]
+        public bool bodyFlip;
     }
 
     /// <summary>

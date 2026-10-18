@@ -10,6 +10,7 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Gövde karelerinin silah/kalkan soketlerini (Data/Characters/body_sockets.json) CharacterSockets asset'ine çevirir.
     /// JSON, karelerdeki elleri ölçen araçla üretildi; her kayıt gövde karesinin adıyla eşleşir.
+    /// Piksel/birim oranı görsellerle aynı olsun diye içe aktarıcıdan alınır.
     /// </summary>
     public static class CharacterSocketsBuilder
     {
@@ -21,7 +22,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             public string sprite;
             public float wx, wy, wa, sx, sy;
-            public bool wf, wv, sf, flip;
+            public bool wf, wv, sf, flip, mirror;
             public int view;
         }
 
@@ -29,7 +30,6 @@ namespace ShardsOfTheRealm.EditorTools
         private class JsonRoot
         {
             public float frameCenter = 42f;
-            public float pixelsPerUnit = 64f;
             public List<JsonFrame> frames = new List<JsonFrame>();
         }
 
@@ -53,6 +53,7 @@ namespace ShardsOfTheRealm.EditorTools
                     shieldFront = f.sf,
                     shieldView = f.view,
                     shieldFlip = f.flip,
+                    bodyFlip = f.mirror,
                 });
             }
 
@@ -62,7 +63,7 @@ namespace ShardsOfTheRealm.EditorTools
                 asset = ScriptableObject.CreateInstance<CharacterSockets>();
                 AssetDatabase.CreateAsset(asset, AssetPath);
             }
-            asset.Set(root.frameCenter, root.pixelsPerUnit, frames);
+            asset.Set(root.frameCenter, PixelArtTextureImporter.CharacterPixelsPerUnit, frames);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
             return asset;

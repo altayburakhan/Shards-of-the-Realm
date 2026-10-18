@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Savaş animasyonlarını sprite animatörüne bağlar ve animatöre karakterin baktığı yönü (8 yön) bildirir.
     /// Saldırı fareye doğru oynar ve saldırı bekleme süresi kadar sürer: art arda tıklanınca saldırılar arada
     /// bekleme karesi görünmeden akar (kombo sayacı tutulur). Kalkan tutulurken karakter fareye bakar,
-    /// kalkan kalkar ve son karede (kalkan önde) bekler.
+    /// kalkan kalkar ve son karede (kalkan önde) bekler. Koşarken saldırı ve kalkanda bacaklar koşmaya devam eder (birleşik kareler).
     /// Kareler Facing8 sırasıyla yön başına eşit sayıda dizilir; yönsüz (8'den az) kareler her yönde aynı kullanılır.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat), typeof(SpriteFrameAnimator))]
@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private Sprite[] block = new Sprite[0];
         [Tooltip("Koşarken saldırı: yön başına saldırı karesi x koşu karesi birleşik kareler (üst gövde saldırır, bacaklar koşar).")]
         [SerializeField] private Sprite[] runAttack = new Sprite[0];
+        [Tooltip("Koşarken kalkan: yön başına kalkan karesi x koşu karesi birleşik kareler (üst gövde kalkanı tutar, bacaklar koşar).")]
+        [SerializeField] private Sprite[] runBlock = new Sprite[0];
         [Tooltip("Saldırı animasyonunun en kısa / en uzun süresi (sn); arada saldırı bekleme süresine eşitlenir.")]
         [SerializeField] private float minAttackSeconds = 0.2f;
         [SerializeField] private float maxAttackSeconds = 0.45f;
@@ -32,6 +34,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Sprite[][] attackByDirection;
         private Sprite[][] blockByDirection;
         private Sprite[][] runAttackByDirection;
+        private Sprite[][] runBlockByDirection;
         private bool wasSwinging;
         private int comboIndex;
         private float lastAttackEnd = float.NegativeInfinity;
@@ -51,6 +54,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             runAttack = frames ?? new Sprite[0];
             runAttackByDirection = null;
+        }
+
+        /// <summary>Koşarken kalkan kareleri (bkz. SpriteFrameAnimator.Hold movingFrames).</summary>
+        public void SetRunningBlock(Sprite[] frames)
+        {
+            runBlock = frames ?? new Sprite[0];
+            runBlockByDirection = null;
         }
 
         /// <summary>Yeni saldırı komboyu sürdürür mü (önceki bitişinden sonra pencere içinde mi)?</summary>
@@ -94,11 +104,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             else if (blocking && (!animator.IsPlayingClip || animator.IsHolding))
             {
                 Face(aim, blockFaceSeconds);
-                var frames = FramesFor(blockByDirection, block, CurrentDirection(aim));
+                var direction = CurrentDirection(aim);
+                var frames = FramesFor(blockByDirection, block, direction);
+                var moving = runBlockByDirection != null ? runBlockByDirection[direction] : null;
                 if (animator.IsHolding)
-                    animator.SetClipFrames(frames);
+                    animator.SetClipFrames(frames, moving);
                 else
-                    animator.Hold(frames, blockFps, freezeOnLast: true);
+                    animator.Hold(frames, blockFps, freezeOnLast: true, movingFrames: moving);
             }
             else if (!blocking)
             {
@@ -110,7 +122,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         private int CurrentDirection(Vector2 aim) =>
-            movement != null ? movement.FacingDirection : Facing8.FromVector(aim);
+            movement != null ? movement.FacingDirection : Facing8.FromVector(aim, false);
 
         /// <summary>Gövde nişan yönüne döner (saldırı ve kalkan).</summary>
         private void Face(Vector2 aim, float seconds)
@@ -127,6 +139,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 blockByDirection = Facing8.SliceAll(block);
             if (runAttackByDirection == null && runAttack.Length >= Facing8.Count && runAttack.Length % Facing8.Count == 0)
                 runAttackByDirection = Facing8.SliceAll(runAttack);
+            if (runBlockByDirection == null && runBlock.Length >= Facing8.Count && runBlock.Length % Facing8.Count == 0)
+                runBlockByDirection = Facing8.SliceAll(runBlock);
         }
     }
 }

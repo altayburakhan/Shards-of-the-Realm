@@ -5,6 +5,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
     /// <summary>
     /// Silahı ve kalkanı gövdenin o anki karesine göre ele oturtur: konum, açı, gövdenin önünde/arkasında çizim
     /// ve görünürlük CharacterSockets'tan gelir. Silah görseli yukarıyı gösterir; kabzası tutma noktasına oturur.
+    /// Soket gövdenin aynalanmasını isterse (bodyFlip: ör. yukarı/aşağıda kılıç ve kalkan yer değiştirsin) gövde de aynalanır.
     /// Gövde animatörden sonra çalışsın diye LateUpdate'te uygulanır.
     /// </summary>
     public class EquipmentRig : MonoBehaviour
@@ -22,6 +23,8 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         [Tooltip("Kalkan görünüşleri: ön, ön çapraz, yan, arka çapraz, arka.")]
         [SerializeField] private Sprite[] shieldViews = new Sprite[0];
         [SerializeField] private int frontOrderOffset = 1;
+        [Tooltip("Kılıç da kalkan da öndeyken kılıç kalkanın üstünde çizilsin (kalkan kılıcı örtmesin).")]
+        [SerializeField] private int weaponFrontOrderOffset = 2;
         [SerializeField] private int behindOrderOffset = -1;
 
         private Sprite applied;
@@ -83,6 +86,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 return;
             }
 
+            body.flipX = frame.bodyFlip;
             var bodyOffset = (Vector2)body.transform.localPosition;
             var order = body.sortingOrder;
 
@@ -91,7 +95,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 weaponPivot.localPosition = bodyOffset + sockets.ToLocal(frame.weapon);
                 weaponPivot.localRotation = Quaternion.Euler(0f, 0f, WeaponRotation(frame.weaponAngle));
                 weapon.transform.localPosition = weaponGripOffset;
-                weapon.sortingOrder = order + (frame.weaponFront ? frontOrderOffset : behindOrderOffset);
+                weapon.sortingOrder = order + (frame.weaponFront ? weaponFrontOrderOffset : behindOrderOffset);
                 SetVisible(weapon, frame.weaponVisible && weapon.sprite != null);
             }
 
