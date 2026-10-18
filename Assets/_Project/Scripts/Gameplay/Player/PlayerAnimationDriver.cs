@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Savaş animasyonlarını sprite animatörüne bağlar ve animatöre karakterin baktığı yönü (8 yön) bildirir.
     /// Saldırı fareye doğru oynar ve saldırı bekleme süresi kadar sürer: art arda tıklanınca saldırılar arada
     /// bekleme karesi görünmeden akar (kombo sayacı tutulur). Kalkan tutulurken karakter fareye bakar,
-    /// kalkan kalkar ve son karede (kalkan önde) bekler. Koşarken saldırı ve kalkanda bacaklar koşmaya devam eder (birleşik kareler).
+    /// kalkan kalkar ve son karede (kalkan önde) bekler. Kalkan vuruşu (ShieldBash) bir kez oynar, sonra kalkan duruşuna döner. Koşarken saldırı ve kalkanda bacaklar koşmaya devam eder (birleşik kareler).
     /// Kareler Facing8 sırasıyla yön başına eşit sayıda dizilir; yönsüz (8'den az) kareler her yönde aynı kullanılır.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat), typeof(SpriteFrameAnimator))]
@@ -15,6 +15,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
         [SerializeField] private Sprite[] attack = new Sprite[0];
         [SerializeField] private Sprite[] block = new Sprite[0];
+        [Tooltip("Kalkan vuruşu: yön başına 4 kare, ShieldBash süresine yayılır.")]
+        [SerializeField] private Sprite[] bash = new Sprite[0];
         [Tooltip("Koşarken saldırı: yön başına saldırı karesi x koşu karesi birleşik kareler (üst gövde saldırır, bacaklar koşar).")]
         [SerializeField] private Sprite[] runAttack = new Sprite[0];
         [Tooltip("Koşarken kalkan: yön başına kalkan karesi x koşu karesi birleşik kareler (üst gövde kalkanı tutar, bacaklar koşar).")]
@@ -33,6 +35,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private SpriteFrameAnimator animator;
         private Sprite[][] attackByDirection;
         private Sprite[][] blockByDirection;
+        private Sprite[][] bashByDirection;
+        private ShieldBash shieldBash;
         private Sprite[][] runAttackByDirection;
         private Sprite[][] runBlockByDirection;
         private bool wasSwinging;
@@ -47,6 +51,27 @@ namespace ShardsOfTheRealm.Gameplay.Player
             block = blockFrames ?? new Sprite[0];
             attackByDirection = null;
             blockByDirection = null;
+        }
+
+        /// <summary>Kalkan vuruşu kareleri (8 yön).</summary>
+        public void SetBash(Sprite[] frames)
+        {
+            bash = frames ?? new Sprite[0];
+            bashByDirection = null;
+        }
+
+        /// <summary>Kalkan vuruşunu nişan yönünde seconds sürede bir kez oynatır (ShieldBash.Bashed; testlerde elle çağrılabilir).</summary>
+        public void PlayBash(Vector2 aim, float seconds)
+        {
+            if (animator == null)
+                animator = GetComponent<SpriteFrameAnimator>();
+            if (movement == null)
+                movement = GetComponent<PlayerMovement>();
+            EnsureSlices();
+            Face(aim, seconds);
+            var frames = FramesFor(bashByDirection, bash, CurrentDirection(aim));
+            if (frames.Length > 0 && seconds > 0f)
+                animator.PlayOnce(frames, frames.Length / seconds);
         }
 
         /// <summary>Koşarken saldırı kareleri (bkz. SpriteFrameAnimator.PlayOnce movingFrames).</summary>
@@ -75,7 +100,24 @@ namespace ShardsOfTheRealm.Gameplay.Player
             combat = GetComponent<PlayerCombat>();
             movement = GetComponent<PlayerMovement>();
             animator = GetComponent<SpriteFrameAnimator>();
+            shieldBash = GetComponent<ShieldBash>();
         }
+
+        private void OnEnable()
+        {
+            if (shieldBash == null)
+                shieldBash = GetComponent<ShieldBash>();
+            if (shieldBash != null)
+                shieldBash.Bashed += OnBashed;
+        }
+
+        private void OnDisable()
+        {
+            if (shieldBash != null)
+                shieldBash.Bashed -= OnBashed;
+        }
+
+        private void OnBashed(Vector2 aim) => PlayBash(aim, shieldBash.Duration);
 
         private void Update() =>
             Tick(combat.IsSwinging, combat.IsBlocking, Time.time, combat.AttackCooldownSeconds, combat.Aim);
@@ -137,6 +179,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 attackByDirection = Facing8.SliceAll(attack);
             if (blockByDirection == null && block.Length >= Facing8.Count && block.Length % Facing8.Count == 0)
                 blockByDirection = Facing8.SliceAll(block);
+            if (bashByDirection == null && bash.Length >= Facing8.Count && bash.Length % Facing8.Count == 0)
+                bashByDirection = Facing8.SliceAll(bash);
             if (runAttackByDirection == null && runAttack.Length >= Facing8.Count && runAttack.Length % Facing8.Count == 0)
                 runAttackByDirection = Facing8.SliceAll(runAttack);
             if (runBlockByDirection == null && runBlock.Length >= Facing8.Count && runBlock.Length % Facing8.Count == 0)

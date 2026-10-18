@@ -7,7 +7,7 @@ using UnityEngine;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Silah ve kalkan tanımlarını (Data/Equipment) oluşturur. Var olan tanımın görseli güncellenir,
+    /// Silah ve kalkan tanımlarını (Data/Equipment) oluşturur. Var olan tanımın görseli ve yeteneği güncellenir,
     /// değerlerine (Inspector'da yapılan dengelemeye) dokunulmaz.
     /// Görseller: Art/Characters/Weapons/{id}.png (yukarıyı gösteren kılıç),
     /// Art/Characters/Shields/{id}_{ön|ön çapraz|yan|arka çapraz|arka}.png.
@@ -30,13 +30,14 @@ namespace ShardsOfTheRealm.EditorTools
              Shield(StartingShieldId, "Tahta Kalkan"));
 
         /// <summary>
-        /// Sandıktan çıkabilecek takımlar (ilk taslak değerler; Inspector'dan dengelenir):
-        /// demir +4 hasar / +%5 blok, altın +8 / +%10, meteorit +14 / +%15.
+        /// Düşmanlardan düşebilecek takımlar (ilk taslak değerler; Inspector'dan dengelenir):
+        /// demir +4 hasar / +%5 blok, altın +8 / +%10, meteorit +14 / +%15. Demir Kalkan kalkan vuruşu yapabilir.
         /// </summary>
         public static EquipmentDefinition[] LootSets() => new[]
         {
             Weapon("iron_sword", "Demir Kılıç", new Vector2(5f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 4f)),
-            Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
+            WithAbility(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
+                EquipmentAbility.ShieldBash),
             Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 8f)),
             Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
             Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f), StatModifier.Add(PlayerStat.AttackDamage, 14f)),
@@ -57,6 +58,13 @@ namespace ShardsOfTheRealm.EditorTools
             item.shieldViews = new Sprite[ShieldViewNames.Length];
             for (var i = 0; i < ShieldViewNames.Length; i++)
                 item.shieldViews[i] = SandboxSceneBuilder.LoadSprite($"{ShieldArtFolder}{id}_{ShieldViewNames[i]}.png");
+            return Save(item);
+        }
+
+        /// <summary>Parçanın yeteneği (Demir Kalkan: kalkan vuruşu).</summary>
+        public static EquipmentDefinition WithAbility(EquipmentDefinition item, EquipmentAbility ability)
+        {
+            item.ability = ability;
             return Save(item);
         }
 

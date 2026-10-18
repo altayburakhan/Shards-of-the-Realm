@@ -27,3 +27,4 @@ MonoBehaviour:
   - stat: 5
     operation: 0
     value: 0.15
+  ability: 0

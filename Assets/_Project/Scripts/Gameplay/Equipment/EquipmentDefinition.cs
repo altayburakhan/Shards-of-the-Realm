@@ -10,6 +10,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         Shield,
     }
 
+    /// <summary>Parçanın kazandırdığı yetenek (değerlerin dışında).</summary>
+    public enum EquipmentAbility
+    {
+        None,
+        /// <summary>Kalkan tutulurken saldırı tuşu: kalkanla öne vurur (ShieldBash).</summary>
+        ShieldBash,
+    }
+
     /// <summary>
     /// Takılıp çıkarılabilen bir silah ya da kalkan: görseli ve oyuncuya kattığı değerler.
     /// Silah görseli yukarıyı gösterir, gripPixel kabzanın tutulduğu piksel (sol üstten).
@@ -31,6 +39,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public Sprite[] shieldViews = new Sprite[0];
         [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
         public List<StatModifier> modifiers = new List<StatModifier>();
+        [Tooltip("Takılıyken kazandırdığı yetenek.")]
+        public EquipmentAbility ability = EquipmentAbility.None;
 
         /// <summary>Silah görselinin ortasının tutma noktasına göre konumu (birim): kabza pivotta olsun diye görsel kaydırılır.</summary>
         public static Vector2 GripOffset(Sprite sprite, Vector2 gripPixel)

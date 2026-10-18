@@ -12,6 +12,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerMovement movement;
         private PlayerCombat combat;
         private PlayerDodge dodge;
+        private ShieldBash bash;
         private PlayerInteractor interactor;
         private InputAction moveAction;
         private InputAction dodgeAction;
@@ -94,6 +95,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             movement = GetComponent<PlayerMovement>();
             combat = GetComponent<PlayerCombat>();
             dodge = GetComponent<PlayerDodge>();
+            bash = GetComponent<ShieldBash>();
             interactor = GetComponent<PlayerInteractor>();
             interactAction = CreateInteractAction();
             moveAction = CreateMoveAction();
@@ -154,9 +156,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 combat.SetAim(aim.Value);
 
             combat.SetBlocking(blockAction.IsPressed());
-            // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder).
+            // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
             if (attackAction.WasPressedThisFrame())
-                combat.TryAttack();
+            {
+                if (combat.IsBlocking)
+                {
+                    if (bash != null && bash.enabled)
+                        bash.TryBash();
+                }
+                else
+                    combat.TryAttack();
+            }
             if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
                 dodge.TryDodge(move);
         }

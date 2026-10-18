@@ -1,14 +1,21 @@
-import sys, json, math; sys.path.insert(0,__import__('os').path.dirname(__file__)); from png import *
+import sys, os, json, math; sys.path.insert(0,os.path.dirname(__file__)); from png import *
 B=sys.argv[1]; out=sys.argv[2]
 SKIN={(0xfb,0xe0,0xc8),(0xf2,0xb9,0x94),(0xd9,0x8b,0x6c),(0xa8,0x5a,0x4a),(0xc9,0x73,0x4f)}
 CLOTH={(0x8a,0x6a,0x4c),(0x6b,0x4e,0x36),(0x4b,0x36,0x26),(0x33,0x24,0x1b)}
 dirs=['south','south-west','west','north-west','north']
-anims=['idle','run','attack','block']
+anims=['idle','run','attack','block','bash']
+# Doğu yönlerinin batı koordinatındaki kaynakları (variants/body_<anim>_<yön>~m_<i>.png) da ölçülür: '<anim>/<yön>~m/<i>'.
+VARIANTS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'variants')
+def frames():
+    for a in anims:
+        for d in dirs:
+            for i in range(4):
+                yield a, d, i, f'{B}/body_{a}_{d}_{i}.png'
+                v=f'{VARIANTS}/body_{a}_{d}~m_{i}.png'
+                if os.path.exists(v): yield a, d+'~m', i, v
 res={}
-for a in anims:
-    for d in dirs:
-        for i in range(4):
-            w,h,px=read_png(f'{B}/body_{a}_{d}_{i}.png')
+for a,d,i,path in frames():
+            w,h,px=read_png(path)
             op=[(x,y) for y in range(h) for x in range(w) if px[y][x][3]>0]
             top=min(y for x,y in op)
             cl=[(x,y) for (x,y) in op if px[y][x][:3] in CLOTH]

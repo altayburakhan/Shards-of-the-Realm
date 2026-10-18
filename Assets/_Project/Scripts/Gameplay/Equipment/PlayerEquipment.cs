@@ -23,6 +23,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public event Action<EquipmentDefinition> Equipped;
 
+        /// <summary>Takılı silah ya da kalkan bu yeteneği kazandırıyor mu?</summary>
+        public bool HasAbility(EquipmentAbility ability) =>
+            ability != EquipmentAbility.None &&
+            ((Weapon != null && Weapon.ability == ability) || (Shield != null && Shield.ability == ability));
+
         public void Configure(EquipmentDefinition weapon, EquipmentDefinition shield)
         {
             startingWeapon = weapon;

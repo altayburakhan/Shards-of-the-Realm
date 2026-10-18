@@ -66,11 +66,11 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void SweepDirection_FollowsTheAttackAnimation()
         {
-            // Saldırı iskeletlerinde kılıcın gidişi: aşağı soldan sağa, sol yukarıdan aşağıya vb.
-            foreach (var facing in new[] { Facing8.South, Facing8.SouthWest, Facing8.West, Facing8.North, Facing8.NorthEast })
+            // Saldırı iskeletlerinde kılıç sağ elde sağdan sola (saat yönünün tersine) gider; sağa bakışın karesi ters yönde.
+            foreach (var facing in new[] { Facing8.South, Facing8.SouthWest, Facing8.West, Facing8.NorthWest, Facing8.North,
+                         Facing8.NorthEast, Facing8.SouthEast })
                 Assert.IsFalse(PlayerCombat.SweepsClockwise(facing), Facing8.Names[facing]);
-            foreach (var facing in new[] { Facing8.NorthWest, Facing8.East, Facing8.SouthEast })
-                Assert.IsTrue(PlayerCombat.SweepsClockwise(facing), Facing8.Names[facing]);
+            Assert.IsTrue(PlayerCombat.SweepsClockwise(Facing8.East));
 
             Assert.AreEqual(-60f, AimMath.SwingAngle(0f, 120f, 0f, false), 0.001f, "Ters yönde -yarı açıdan başlar");
             Assert.AreEqual(60f, AimMath.SwingAngle(0f, 120f, 1f, false), 0.001f);

@@ -22,3 +22,4 @@ MonoBehaviour:
   - stat: 2
     operation: 0
     value: 4
+  ability: 0

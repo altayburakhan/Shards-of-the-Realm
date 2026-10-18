@@ -352,6 +352,7 @@ namespace ShardsOfTheRealm.EditorTools
             var movement = player.AddComponent<PlayerMovement>();
             var combat = player.AddComponent<PlayerCombat>();
             var dodge = player.AddComponent<PlayerDodge>();
+            player.AddComponent<ShieldBash>();
             player.AddComponent<PlayerInteractor>();
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
@@ -363,6 +364,7 @@ namespace ShardsOfTheRealm.EditorTools
             driver.Configure(BodyFrames("attack"), BodyFrames("block"));
             driver.SetRunningAttack(BodyRunAttackFrames());
             driver.SetRunningBlock(BodyRunBlockFrames());
+            driver.SetBash(BodyFrames("bash"));
             AddEquipment(player, body);
             AddSwingTrail(player);
 

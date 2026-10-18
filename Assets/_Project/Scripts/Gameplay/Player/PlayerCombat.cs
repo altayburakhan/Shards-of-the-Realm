@@ -133,11 +133,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Bir sonraki savurma boss olmayan düşmanları doğrudan öldürür (Karşı Saldırı Tier 3).</summary>
         public bool PendingExecute { get; set; }
         /// <summary>
-        /// Kılıç saat yönünde mi süpürüyor? Saldırı animasyonunun (iskelet) yönüne bağlı: aşağı, sol-aşağı, sol, yukarı ve
-        /// sağ-yukarıda saat yönünün tersine; diğerlerinde saat yönünde. Vuruş alanı ve savurma izi bunu izler.
+        /// Kılıç saat yönünde mi süpürüyor? Saldırı animasyonunun (iskelet) yönüne bağlı: kılıç sağ elde, sağdan sola
+        /// (saat yönünün tersine) savrulur; yalnızca sağa bakışın karesi saat yönünde. Vuruş alanı ve savurma izi bunu izler.
         /// </summary>
-        public static bool SweepsClockwise(int facing) =>
-            facing == Facing8.NorthWest || facing == Facing8.East || facing == Facing8.SouthEast;
+        public static bool SweepsClockwise(int facing) => facing == Facing8.East;
 
         /// <summary>Şu anki savurmanın süpürme yönü.</summary>
         public bool SwingClockwise { get; private set; } = true;

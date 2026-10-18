@@ -19,3 +19,4 @@ MonoBehaviour:
   gripPixel: {x: 4, y: 25}
   shieldViews: []
   modifiers: []
+  ability: 0

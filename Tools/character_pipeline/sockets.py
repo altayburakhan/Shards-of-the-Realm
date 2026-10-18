@@ -1,101 +1,114 @@
 import sys, json, math, os; sys.path.insert(0, os.path.dirname(__file__)); import attack_skeleton
-# Soket kuralları (gövde kareleri için silah eli + kalkan eli):
-# - Silah eli = saldırı animasyonunda savrulan kol; bekleme/koşuda da kılıç o elde (saldırıya geçerken el değiştirmez).
-# - Kalkan eli = öbür el. Kalkan animasyonunda kalkan, kalkan kola geçer: son karede en yüksek el, önceki karelerde
-#   sondan geriye o ele en yakın el (kol kalkarken kalkan elden kopmaz); kılıç öbür ele iner.
-# - Arkadan görünüşte (kuzey, kuzey-batı) öne uzatılan kalkan kameradan uzaktadır: gövdenin arkasında çizilir, kol üstünden geçer.
-# - Saldırı (aşağı, sol, yukarı): PixelLab'de iskeletle üretildi; soketler doğrudan iskeletten gelir (attack_skeleton.py).
-# - Çapraz yönlerin eski saldırısında eller kareden kareye en yakın komşuyla izlenir; kalkan eli görünmüyorsa kalkan
-#   bekleme konumuna (gövdenin yanına) döner.
+# Soket kuralları (gövde kareleri için kılıç eli + kalkan eli).
+# El kuralı: kılıç her yönde karakterin SAĞ, kalkan SOL elindedir. Batı tarafı yönlerde sağ el uzak taraftadır:
+#   sol: kılıç gövdenin arkasında (uzak el), kalkan önde (yakın el); sol-aşağı: kılıç ekranın solunda, kalkan sağında;
+#   sol-yukarı: kılıç ekranın sağında, kalkan solunda. Aşağı ve yukarı oyunda aynalanarak doğru ele gelir.
+# Doğu yönleri batı karelerinin aynasıdır; aynalama eli değiştirdiği için doğu yönleri batı karesinde ÖBÜR elle kurulur:
+#   '<yön>~m' anahtarları (sol~m -> sağ, sol-aşağı~m -> sağ-aşağı, sol-yukarı~m -> sağ-yukarı) export_sockets.py'de
+#   aynalanır. Bekleme/koşu kareleri ortaktır (eller boş); saldırı, kalkan ve kalkan vuruşunun ~m kareleri ayrı
+#   çizildi (variants/).
 # - Bekleme/koşuda eller bekleme duruşundaki ele göre eşlenir (kılıç eli ile kalkan eli toplam uzaklığı en küçük olacak
-#   biçimde); el görünmüyorsa bekleme konumu (zıplamayla kayarak) kullanılır. Böylece sallanan kollar elleri karıştırmaz.
-# - Yandan görünüşte kalkan gövdenin arkasındadır: sallanan kılıç eline değil gövdeye bağlıdır.
-# - Saldırıda kılıç bakış yönünün +70°'sinden -70°'sine yay çizer; yukarı bakarken gövdenin arkasında çizilir.
+#   biçimde); el görünmüyorsa bekleme konumu (zıplamayla kayarak) kullanılır. Gövdenin arkasındaki (uzak) el görünmez:
+#   o eldeki parça gövdeye bağlıdır ve gövdenin arkasında çizilir.
+# - Saldırı soketleri doğrudan iskeletten gelir (attack_skeleton.POSE).
+# - Kalkanda kalkan, kalkan kola geçer: son karede en yüksek el, önceki karelerde sondan geriye o ele en yakın el.
+#   Kılıç bekleme duruşundaki elinde kalır (çizimde o el görünüyorsa ona oturur).
+# - Arkadan görünüşte (yukarı, sol-yukarı) parçalar kameradan uzaktadır: gövdenin arkasında çizilir.
+# - Kalkan vuruşu (bash) iskeletten: kalkan çizimdeki kalkan elinde (sırtı dönükken başın yanından taşar), kılıç
+#   bekleme duruşundaki elde.
 H=json.load(open(sys.argv[1])); out=sys.argv[2]
-dirs=['south','south-west','west','north-west','north']
-FACING={'south':-90,'south-west':-135,'west':180,'north-west':135,'north':90}
-WEAPON_SIDE={'south':'right','south-west':'left','west':'front','north-west':'left','north':'left'}
+KEYS=['south','south-west','west','north-west','north','south-west~m','west~m','north-west~m']
 BACKVIEW={'north','north-west'}
+# Bekleme duruşunda kılıç hangi elde: 'left'/'right' = ekranın solundaki/sağındaki el; 'near' = görünen (yakın) el,
+# 'far' = gövdenin arkasındaki (uzak) el. Kalkan öbür elde.
+SWORD_HAND={'south':'right','north':'left','south-west':'left','south-west~m':'right',
+            'west':'far','west~m':'near','north-west':'right','north-west~m':'left'}
+# Bekleme/koşuda parça gövdenin önünde mi: (kılıç, kalkan)
+FRONT={'south':(True,True),'north':(False,False),'south-west':(True,True),'south-west~m':(True,False),
+       'west':(False,True),'west~m':(True,False),'north-west':(False,False),'north-west~m':(False,False)}
+MISS=14   # el görünmüyor sayılmanın bedeli (piksel)
+NEAR=10   # çizimdeki el, beklenen yere en çok bu kadar uzaksa kullanılır (piksel)
+FAR_HAND=(5,-2)          # yandan uzak el (görünmez): yakın elin bu kadar arkası/üstü
+SIDE_BLOCK_GRIP=(0,-3)   # sola bakan blokta kılıç eli: bekleme duruşundaki elin yeri + bu kayma
+SIDE_BLOCK_ANGLE=120     # sola bakan blokta kılıç yukarı-öne, gövdenin arkasında (60°'lik duruşun dikey eksende aynası)
 res={}
-def cands(k):
-    v=H[k]; c=[(h['x'],h['y']) for h in v['hands']]
+def base(k): return k.split('~')[0]
+def hk(a,k,i): return f'{a}/{base(k) if a in ("idle","run") else k}/{i}'   # bekleme/koşu kareleri ortak
+def cands(key):
+    v=H[key]; c=[(h['x'],h['y']) for h in v['hands']]
     cx,cy=v['center']
     return [p for p in c if not (abs(p[0]-cx)<6 and p[1]<cy-6)], v
 def dist(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
-MISS=14   # el görünmüyor sayılmanın bedeli (piksel)
-SIDE_BLOCK_GRIP=(0,-3)   # yandan blokta kılıç eli: bekleme duruşundaki elin yeri + bu kayma (el gövdenin arkasında)
-SIDE_BLOCK_ANGLE=-35     # yandan blokta kılıç sırta doğru aşağı iner (elde, gövdenin arkasında)
+def nearest(c,p,limit=NEAR):
+    near=[q for q in c if dist(q,p)<=limit]
+    return min(near,key=lambda q:dist(q,p)) if near else None
 def match(c, rw, rs):
-    # c adaylarından kılıç ve kalkan elini seçer; None = görünmüyor (referans kullanılır)
+    # c adaylarından kılıç ve kalkan elini seçer; rs/rw None = o el görünmez (eşlenmez)
     best=None
-    for w in c+[None]:
+    for w in (c+[None] if rw is not None else [None]):
         for s in (c+[None] if rs is not None else [None]):
             if w is not None and w==s: continue
-            cost=(dist(w,rw) if w else MISS)+((dist(s,rs) if s else MISS) if rs is not None else 0)
+            cost=((dist(w,rw) if w else MISS) if rw is not None else 0)+((dist(s,rs) if s else MISS) if rs is not None else 0)
             if best is None or cost<best[0]: best=(cost,w,s)
-    return (best[1] or rw), (best[2] or rs)
-for d in dirs:
-    c,v=cands(f'idle/{d}/0'); c=sorted(c); idle_top=v['top']
-    side=WEAPON_SIDE[d]
-    if side=='front': weapon0=c[0]; shield0=(c[0][0]+5,c[0][1]-2)
-    elif side=='right': shield0,weapon0=c[0],c[-1]
+    return best[1], best[2]
+def idle_angle(k, w, cx, w0):
+    if base(k)=='west':
+        # yandan: kılıç öne-aşağı; kol öne sallanınca uç öne kalkar, geriye gidince sarkar
+        return -150+max(-15,min(15,(w[0]-w0[0])*2))
+    return 90+(-28 if w[0]>cx else 28)                            # dik, dışa yatık (yüzün önünden geçmesin)
+def entry(w,a,wf,wv,s,sf,view=None):
+    e={'w':[round(w[0],1),round(w[1],1)],'a':round(((a+180)%360)-180,1),'wf':wf,'wv':wv,
+       's':[round(s[0],1),round(s[1],1)],'sf':sf}
+    if view: e['view']=view
+    return e
+for k in KEYS:
+    c,v=cands(hk('idle',k,0)); c=sorted(c); idle_top=v['top']
+    hand=SWORD_HAND[k]
+    if hand in ('near','far'):
+        near=c[0]; hidden=(near[0]+FAR_HAND[0],near[1]+FAR_HAND[1])
+        weapon0,shield0=(near,hidden) if hand=='near' else (hidden,near)
+    elif hand=='right': shield0,weapon0=c[0],c[-1]
     else: weapon0,shield0=c[0],c[-1]
-    # kalkan karelerinde kalkan elinin izi: son kareden geriye
-    block_shield=[None]*4
-    for i in (3,2,1,0):
-        c,v=cands(f'block/{d}/{i}')
-        if not c: block_shield[i]=block_shield[i+1] if i<3 else None; continue
-        block_shield[i]=min(c,key=lambda p:p[1]) if i==3 else min(c,key=lambda p:dist(p,block_shield[i+1]))
-    for a in ['idle','run','attack','block']:
-        if a=='attack' and d in attack_skeleton.POSE:
-            for i,e in enumerate(attack_skeleton.sockets(d)): res[f'attack/{d}/{i}']=e
-            continue
-        pw,ps=None,None
+    wvis=hand!='far'; svis=hand!='near'                          # uzak el görünmez: o parça gövdeyle kayar
+    wf0,sf0=FRONT[k]
+    # bekleme ve koşu
+    for a in ('idle','run'):
         for i in range(4):
-            c,v=cands(f'{a}/{d}/{i}'); dy=v['top']-idle_top; cx=v['center'][0]
-            if pw is None: pw=(weapon0[0],weapon0[1]+dy); ps=(shield0[0],shield0[1]+dy)
-            visible=True
-            if a=='block':
-                if c:
-                    s=block_shield[i]; rest=[p for p in c if dist(p,s)>2]
-                    w=min(rest,key=lambda p:dist(p,pw)) if rest else ((s[0]+5,s[1]+12) if d=='west' else pw)
-                    visible=bool(rest) or d=='west'      # silah eli gövdenin arkasında kaldıysa kılıç görünmez
-                else: s,w=ps,pw
-                if d=='west':     # yandan: kılıç eli gövdenin arkasında, bekleme duruşundaki yerinde; kılıç oradan sırta doğru iner
-                    w=(weapon0[0]+SIDE_BLOCK_GRIP[0],weapon0[1]+dy+SIDE_BLOCK_GRIP[1])
-            elif a in ('idle','run'):
-                rw=(weapon0[0],weapon0[1]+dy); rs=(shield0[0],shield0[1]+dy)
-                if d=='west':
-                    w,_=match(c,rw,None); s=rs                                # kalkan gövdenin arkasında, gövdeyle kayar
-                else: w,s=match(c,rw,rs)
+            c,v=cands(hk(a,k,i)); dy=v['top']-idle_top; cx=v['center'][0]
+            rw=(weapon0[0],weapon0[1]+dy); rs=(shield0[0],shield0[1]+dy)
+            w,s=match(c, rw if wvis else None, rs if svis else None)
+            w=w or rw; s=s or rs
+            res[f'{a}/{k}/{i}']=entry(w,idle_angle(k,w,cx,weapon0),wf0,True,s,sf0)
+    # saldırı: iskeletten
+    for i,e in enumerate(attack_skeleton.sockets(k)): res[f'attack/{k}/{i}']=e
+    # kalkan: kalkan elinin izi son kareden geriye; kılıç bekleme duruşundaki elde
+    if f'block/{k}/0' in H:
+        block_shield=[None]*4
+        for i in (3,2,1,0):
+            c,v=cands(f'block/{k}/{i}')
+            if not c: block_shield[i]=block_shield[i+1] if i<3 else shield0; continue
+            block_shield[i]=min(c,key=lambda p:p[1]) if i==3 else min(c,key=lambda p:dist(p,block_shield[i+1]))
+        # kalkanı kaldıran el başın arkasında kalıyorsa (sırtı dönük) kalkan iskeletteki sabit yerden başın yanına taşar
+        peek=[e['s'] if e['peek'] else None for e in attack_skeleton.block_sockets(k)] if k in attack_skeleton.BLOCK else [None]*4
+        for i in range(4):
+            c,v=cands(f'block/{k}/{i}'); dy=v['top']-idle_top; cx=v['center'][0]
+            s=tuple(peek[i]) if peek[i] else block_shield[i]; rest=[p for p in c if dist(p,s)>2]
+            ref=(weapon0[0],weapon0[1]+dy)
+            if k=='west':
+                # sola bakış: kılıç uzak (sağ) elde, gövdenin arkasında yukarı-öne
+                w=(2*cx-(weapon0[0]+SIDE_BLOCK_GRIP[0]),weapon0[1]+dy+SIDE_BLOCK_GRIP[1]); ang=SIDE_BLOCK_ANGLE; wf=False
             else:
-                ws=sorted(c,key=lambda p:dist(p,pw)); w=ws[0] if ws else pw
-                rest=[p for p in c if dist(p,w)>2]
-                if d=='west': s=(w[0]+5,w[1]-2)                          # kalkan arkadaki gizli elde
-                else:
-                    s=min(rest,key=lambda p:dist(p,ps)) if rest else (shield0[0],shield0[1]+dy)
-            if a=='attack':
-                ang=FACING[d]+70-140*i/3
-                wf=math.sin(math.radians(ang))<=0.35
-            elif a=='block':
-                # yandan: kılıç elde, sırta doğru aşağı; diğerlerinde yana-aşağı
-                ang=SIDE_BLOCK_ANGLE if d=='west' else (-30 if w[0]>=cx else -150)
-                wf=d not in BACKVIEW and d!='west'
-            elif d=='west':
-                # yandan: kılıç öne-aşağı (yüzün önünden geçmesin); kol öne sallanınca uç öne kalkar, geriye gidince sarkar
-                ang=-150+max(-15,min(15,(w[0]-weapon0[0])*2))
-                wf=True
-            else:
-                ang=90+(-28 if w[0]>cx else 28)                            # dik, dışa yatık (yüzün önünden geçmesin)
-                wf=d not in BACKVIEW
-            sf=d not in BACKVIEW and (a=='block' or d!='west')
-            res[f'{a}/{d}/{i}']={'w':[round(w[0],1),round(w[1],1)],'a':round(((ang+180)%360)-180,1),'wf':wf,'wv':visible,
-                                  's':[round(s[0],1),round(s[1],1)],'sf':sf}
-            pw,ps=w,s
-# kalkan karelerinde kılıç bir yönde bazen görünüp bazen kaybolmasın: biri gizliyse hepsi gizli
-for d in dirs:
-    keys=[f'block/{d}/{i}' for i in range(4)]
-    if not all(res[k]['wv'] for k in keys):
-        for k in keys: res[k]['wv']=False
+                w=nearest(rest,ref) or ref; ang=idle_angle(k,w,cx,weapon0); wf=wf0
+            sf=base(k) not in BACKVIEW
+            res[f'block/{k}/{i}']=entry(w,ang,wf,True,s,sf,base(k))
+    # kalkan vuruşu: iskeletten; kalkan çizimdeki kalkan eline oturur
+    if k in attack_skeleton.BASH:
+        idle=res[f'idle/{k}/0']
+        for i,e in enumerate(attack_skeleton.bash_sockets(k)):
+            s=tuple(e['s'])
+            if not e['peek'] and f'bash/{k}/{i}' in H:
+                c,_=cands(f'bash/{k}/{i}'); s=nearest(c,s) or s     # çizimdeki el iskeletten birkaç piksel kayabilir
+            res[f'bash/{k}/{i}']={'w':idle['w'],'a':idle['a'],'wf':idle['wf'],'wv':idle['wv'],
+                                  's':[round(s[0],1),round(s[1],1)],'sf':e['sf'],'view':e['view']}
 json.dump(res,open(out,'w'),indent=0)
 print(len(res))
