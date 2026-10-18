@@ -337,7 +337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9daca0320e3537147a88d458f27f00f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerMovement
-  moveSpeed: 5
+  moveSpeed: 4
   spriteRenderer: {fileID: 0}
   diagonalFacing: 1
 --- !u!114 &2590470706393013842
@@ -353,12 +353,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerCombat
   attackDamage: 10
-  attackCooldown: 0.35
+  attackCooldown: 0.5
   attackRange: 1.1
   attackArc: 120
   bladeWidth: 0.45
   bladeHilt: 0.1
-  attackKnockback: 6
+  attackKnockback: 5
+  cleaveFalloff: 0.1
   blockReduction: 0.75
   blockArc: 150
   blockMoveMultiplier: 0.5

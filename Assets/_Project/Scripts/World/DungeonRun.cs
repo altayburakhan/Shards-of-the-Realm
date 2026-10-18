@@ -346,7 +346,8 @@ namespace ShardsOfTheRealm.World
                 return;
 
             var seed = SeedHash.Combine(RunSeed, UpgradeStream, (ulong)ChestsOpened);
-            var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, UpgradeRoller.DefaultOfferSize, seed);
+            var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
+                UpgradeRoller.DefaultOfferSize, seed);
             if (offer.Count > 0)
                 BeginUpgradeOffer(offer);
         }

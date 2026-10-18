@@ -20,8 +20,18 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         KillShield,
     }
 
+    /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
+    [System.Serializable]
+    public class UpgradeTier
+    {
+        [TextArea] public string description;
+        public List<StatModifier> modifiers = new List<StatModifier>();
+    }
+
     /// <summary>
     /// Bir yükseltme: değer değişiklikleri ve/veya anında iyileşme. Sandıktan çıkan 3 seçenekten biri.
+    /// Tier'lı yükseltmede (tiers dolu) her alış bir sonraki tier'ı verir; yeni tier öncekinin yerini alır
+    /// (önceki tier'ın değerleri silinir, yalnızca son alınan tier geçerlidir).
     /// </summary>
     [CreateAssetMenu(menuName = "Shards/Upgrade Definition", fileName = "Upgrade")]
     public class UpgradeDefinition : ScriptableObject
@@ -34,6 +44,12 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         [Tooltip("Sadece bu sınıfa çıkar (boş = herkese). Örn. \"warrior\".")]
         public string classId = "";
+
+        [Tooltip("Sınıf içindeki alt sınıf (ör. Fighter, Sentinel); boş = genel.")]
+        public string subclass = "";
+
+        [Tooltip("Doluysa tier'lı: n. alış n. tier'ı verir, öncekinin yerini alır. modifiers yok sayılır.")]
+        public List<UpgradeTier> tiers = new List<UpgradeTier>();
 
         public List<StatModifier> modifiers = new List<StatModifier>();
 
@@ -56,13 +72,26 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             return upgrade;
         }
 
+        public bool IsTiered => tiers != null && tiers.Count > 0;
+
+        /// <summary>En fazla kaç kez alınabilir (tier'lıda tier sayısı).</summary>
+        public int MaxLevel => IsTiered ? tiers.Count : Mathf.Max(1, maxStacks);
+
+        /// <summary>level kez alınmışken (1 = ilk tier) geçerli değerler.</summary>
+        public IReadOnlyList<StatModifier> ModifiersAt(int level) =>
+            IsTiered ? tiers[Mathf.Clamp(level, 1, tiers.Count) - 1].modifiers : modifiers;
+
+        /// <summary>level. alışta (1 = ilk) kartta görünen açıklama.</summary>
+        public string DescriptionAt(int level) =>
+            IsTiered ? tiers[Mathf.Clamp(level, 1, tiers.Count) - 1].description : description;
+
         /// <summary>Bu sınıfın oyuncusuna çıkabilir mi?</summary>
         public bool IsAvailableFor(string playerClassId) =>
             string.IsNullOrEmpty(classId) || classId == playerClassId;
 
         public void Validate()
         {
-            maxStacks = Mathf.Max(1, maxStacks);
+            maxStacks = IsTiered ? tiers.Count : Mathf.Max(1, maxStacks);
             healPercent = Mathf.Clamp01(healPercent);
         }
 

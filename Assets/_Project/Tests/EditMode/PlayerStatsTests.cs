@@ -42,7 +42,7 @@ namespace ShardsOfTheRealm.Tests
 
             Assert.AreEqual(1f, stats.Get(PlayerStat.MaxHealth));
             Assert.AreEqual(1f, stats.Get(PlayerStat.CritChance));
-            Assert.AreEqual(0.95f, stats.Get(PlayerStat.BlockReduction), 0.0001f, "Blok hiçbir zaman %100 olmamalı");
+            Assert.AreEqual(1f, stats.Get(PlayerStat.BlockReduction), 0.0001f, "Blok en fazla %100 keser (Sağlam Kalkan Tier 2)");
         }
 
         [Test]

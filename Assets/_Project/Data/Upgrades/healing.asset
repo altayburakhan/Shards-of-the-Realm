@@ -20,4 +20,5 @@ MonoBehaviour:
   classId: 
   modifiers: []
   healPercent: 0.4
+  effect: 0
   maxStacks: 99

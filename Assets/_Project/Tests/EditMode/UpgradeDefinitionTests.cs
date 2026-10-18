@@ -47,7 +47,8 @@ namespace ShardsOfTheRealm.Tests
             {
                 var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 Assert.IsTrue(ids.Add(upgrade.id), $"Aynı id iki kez: {upgrade.id}");
-                Assert.IsTrue(upgrade.modifiers.Count > 0 || upgrade.healPercent > 0f || upgrade.effect != UpgradeEffect.None,
+                Assert.IsTrue(upgrade.modifiers.Count > 0 || upgrade.healPercent > 0f || upgrade.effect != UpgradeEffect.None ||
+                              (upgrade.IsTiered && upgrade.tiers.TrueForAll(t => t.modifiers.Count > 0)),
                     $"{upgrade.id} hiçbir şey yapmıyor");
                 Assert.IsFalse(string.IsNullOrEmpty(upgrade.description), upgrade.id);
 
@@ -64,12 +65,11 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void BehaviourUpgrades_ExistOnceEach()
         {
-            foreach (var id in new[] { "counter_attack", "kill_shield" })
+            foreach (var id in new[] { "counter_attack", "face_to_face" })
             {
                 var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"{Folder}/{id}.asset");
                 Assert.IsNotNull(upgrade, id);
                 Assert.AreNotEqual(UpgradeEffect.None, upgrade.effect, id);
-                Assert.AreEqual(1, upgrade.maxStacks, $"{id} bir kez alınabilmeli");
                 Assert.AreEqual(PlayerUpgrades.WarriorClassId, upgrade.classId);
             }
         }

@@ -13,6 +13,19 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         AttackSpeed,
         CritChance,
         BlockReduction,
+        // Aşağıdakiler sona eklenir: asset'lerde değer sırası (int) olarak saklanıyor.
+        /// <summary>Kılıcın düşmanı itme kuvveti (birim).</summary>
+        Knockback,
+        /// <summary>Kılıcın savurma açısı (derece).</summary>
+        AttackArc,
+        /// <summary>Saldırı menzili (birim).</summary>
+        AttackRange,
+        /// <summary>Blok yaparken hareket hızı çarpanı (1 = yavaşlama yok).</summary>
+        BlockMoveMultiplier,
+        /// <summary>Yüzyüze: düşman öldürünce hasar azaltmanın süresi (sn; 0 = yok).</summary>
+        KillShieldSeconds,
+        /// <summary>Yüzyüze: o süre boyunca gelen hasarın kesilen oranı.</summary>
+        KillShieldReduction,
     }
 
     public enum StatOperation
@@ -117,7 +130,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             {
                 case PlayerStat.MaxHealth: return Mathf.Max(1f, value);
                 case PlayerStat.CritChance: return Mathf.Clamp01(value);
-                case PlayerStat.BlockReduction: return Mathf.Clamp(value, 0f, 0.95f);
+                case PlayerStat.BlockReduction: return Mathf.Clamp01(value);
+                case PlayerStat.KillShieldReduction: return Mathf.Clamp01(value);
+                case PlayerStat.BlockMoveMultiplier: return Mathf.Clamp01(value);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);
                 default: return Mathf.Max(0f, value);
             }

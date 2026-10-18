@@ -14,13 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: sturdy_shield
   displayName: "Sa\u011Flam Kalkan"
-  description: "Blok \xF6nden gelen hasar\u0131 %15 daha fazla keser."
+  description: "Blok \xF6nden gelen hasar\u0131n %90'\u0131n\u0131 keser"
   icon: {fileID: 0}
   category: 2
   classId: warrior
-  modifiers:
-  - stat: 5
-    operation: 0
-    value: 0.15
+  subclass: Sentinel
+  tiers:
+  - description: "Blok \xF6nden gelen hasar\u0131n %90'\u0131n\u0131 keser"
+    modifiers:
+    - stat: 5
+      operation: 0
+      value: 0.15
+  - description: "Blok \xF6nden gelen hasar\u0131n tamam\u0131n\u0131 keser\nBlok yaparken yava\u015Flamazs\u0131n"
+    modifiers:
+    - stat: 5
+      operation: 0
+      value: 0.25
+    - stat: 9
+      operation: 0
+      value: 0.5
+  - description: "Blok \xF6nden gelen hasar\u0131n tamam\u0131n\u0131 keser\nBlok yaparken yava\u015Flamazs\u0131n"
+    modifiers:
+    - stat: 5
+      operation: 0
+      value: 0.25
+    - stat: 9
+      operation: 0
+      value: 0.5
+  modifiers: []
   healPercent: 0
-  maxStacks: 2
+  effect: 0
+  maxStacks: 3

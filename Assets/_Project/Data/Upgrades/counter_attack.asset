@@ -18,6 +18,8 @@ MonoBehaviour:
   icon: {fileID: 0}
   category: 2
   classId: warrior
+  subclass: Sentinel
+  tiers: []
   modifiers: []
   healPercent: 0
   effect: 1

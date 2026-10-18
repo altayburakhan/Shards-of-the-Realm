@@ -40,9 +40,17 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        /// <summary>Kart yazısı: ad, açıklama ve kaç kez alındığı.</summary>
-        public static string CardText(UpgradeDefinition upgrade, int owned) =>
-            $"{upgrade.displayName}\n\n{upgrade.description}\n\nSahip: {owned}/{Mathf.Max(1, upgrade.maxStacks)}";
+        /// <summary>
+        /// Kart yazısı: ad, açıklama ve kaç kez alındığı. Tier'lı yükseltmede alınacak tier, alt sınıf ve o tier'ın açıklaması.
+        /// </summary>
+        public static string CardText(UpgradeDefinition upgrade, int owned)
+        {
+            if (!upgrade.IsTiered)
+                return $"{upgrade.displayName}\n\n{upgrade.description}\n\nSahip: {owned}/{upgrade.MaxLevel}";
+            var next = Mathf.Min(owned + 1, upgrade.MaxLevel);
+            var subclass = string.IsNullOrEmpty(upgrade.subclass) ? "" : $" [{upgrade.subclass}]";
+            return $"{upgrade.displayName}{subclass}\nTier {next}/{upgrade.MaxLevel}\n\n{upgrade.DescriptionAt(next)}";
+        }
 
         public string CardLabel(int index) => cards[index].GetComponentInChildren<Text>(true).text;
 

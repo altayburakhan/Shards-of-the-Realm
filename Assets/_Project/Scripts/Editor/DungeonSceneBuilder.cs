@@ -224,6 +224,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Data/Upgrades altındaki tüm yükseltmeler, id sırasıyla.</summary>
         public static List<UpgradeDefinition> LoadUpgrades()
         {
+            WarriorUpgradesBuilder.Apply();
             var upgrades = new List<UpgradeDefinition>();
             foreach (var guid in AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { UpgradeFolder }))
                 upgrades.Add(AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid)));

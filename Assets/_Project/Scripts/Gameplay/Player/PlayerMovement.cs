@@ -14,7 +14,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
     {
-        [SerializeField] private float moveSpeed = 5f;
+        [SerializeField] private float moveSpeed = 4f;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [Tooltip("Açıksa 8 yöne bakar; kapalıysa yalnızca aşağı/sol/yukarı/sağ (çaprazda yan görünüş).")]
         [SerializeField] private bool diagonalFacing = true;

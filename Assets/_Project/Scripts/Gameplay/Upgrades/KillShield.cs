@@ -5,21 +5,27 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Upgrades
 {
     /// <summary>
-    /// Kana Kana: düşman öldürünce DurationSeconds boyunca gelen hasar Reduction oranında azalır.
-    /// Aktifken karakter mavimsi görünür.
+    /// Yüzyüze: düşman öldürünce Seconds boyunca gelen hasar Reduction oranında azalır (değerler tier'dan gelir,
+    /// PlayerUpgrades ayarlar). Aktifken karakter mavimsi görünür.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
     public class KillShield : MonoBehaviour, IIncomingDamageFilter
     {
-        public const float DurationSeconds = 2f;
-        public const float Reduction = 0.5f;
         public static readonly Color ActiveColor = new Color(0.6f, 0.8f, 1f);
 
         private PlayerCombat combat;
         private StatusTint tint;
         private float activeUntil = float.NegativeInfinity;
 
+        public float Seconds { get; private set; } = 2f;
+        public float Reduction { get; private set; } = 0.5f;
         public bool IsActive => Time.time < activeUntil;
+
+        public void Configure(float seconds, float reduction)
+        {
+            Seconds = Mathf.Max(0f, seconds);
+            Reduction = Mathf.Clamp01(reduction);
+        }
 
         public DamageInfo Filter(DamageInfo hit)
         {
@@ -48,7 +54,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         private void OnKilled(Health victim)
         {
-            activeUntil = Time.time + DurationSeconds;
+            if (Seconds <= 0f)
+                return;
+            activeUntil = Time.time + Seconds;
             tint.Request(this, ActiveColor);
         }
 

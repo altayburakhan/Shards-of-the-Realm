@@ -23,4 +23,5 @@ MonoBehaviour:
     operation: 1
     value: 1.15
   healPercent: 0
-  maxStacks: 3
+  effect: 0
+  maxStacks: 10

@@ -15,14 +15,16 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
         [Header("Kılıç")]
         [SerializeField] private int attackDamage = 10;
-        [SerializeField] private float attackCooldown = 0.35f;
+        [SerializeField] private float attackCooldown = 0.5f;
         [SerializeField] private float attackRange = 1.1f;
         [SerializeField] private float attackArc = 120f;
         [Tooltip("Kılıç namlusunun vuruş kutusu genişliği (birim).")]
         [SerializeField] private float bladeWidth = 0.45f;
         [Tooltip("Namlunun oyuncuya en yakın noktası (birim); uç attackRange'dedir.")]
         [SerializeField] private float bladeHilt = 0.1f;
-        [SerializeField] private float attackKnockback = 6f;
+        [SerializeField] private float attackKnockback = 5f;
+        [Tooltip("Bir savurmada vurulan her sonraki düşman bir öncekinden bu oranda az hasar alır (ilk vurulan tam hasar).")]
+        [SerializeField, Range(0f, 1f)] private float cleaveFalloff = 0.1f;
 
         [Header("Kalkan")]
         [SerializeField, Range(0f, 1f)] private float blockReduction = 0.75f;
@@ -59,6 +61,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private float effectiveDamage = -1f;
         private float effectiveBlockReduction = -1f;
         private float critChance;
+        private float effectiveKnockback = -1f;
+        private float effectiveArc = -1f;
+        private float effectiveRange = -1f;
+        private float effectiveBlockMove = -1f;
 
         /// <summary>Kritik vuruşta hasar çarpanı.</summary>
         public const float CritMultiplier = 2f;
@@ -78,10 +84,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool IsSwinging => Time.time < swingStartedAt + swingVisualSeconds;
         public float SwingVisualSeconds => swingVisualSeconds;
-        public float SwingArc => attackArc;
+        public float SwingArc => effectiveArc >= 0f ? effectiveArc : attackArc;
 
         public int BaseAttackDamage => attackDamage;
+        public float CleaveFalloff
+        {
+            get => cleaveFalloff;
+            set => cleaveFalloff = Mathf.Clamp01(value);
+        }
+
+        /// <summary>Savurmada hitIndex'inci (0 = ilk) vurulan düşmanın hasarı: her sonraki falloff oranında azalır.</summary>
+        public static int CleaveDamage(int damage, int hitIndex, float falloff) =>
+            Mathf.Max(1, Mathf.RoundToInt(damage * Mathf.Pow(1f - Mathf.Clamp01(falloff), Mathf.Max(0, hitIndex))));
         public float BaseBlockReduction => blockReduction;
+        public float BaseKnockback => attackKnockback;
+        public float BaseAttackArc => attackArc;
+        public float BaseAttackRange => attackRange;
+        public float BaseBlockMoveMultiplier => blockMoveMultiplier;
+        public float Knockback => effectiveKnockback >= 0f ? effectiveKnockback : attackKnockback;
+        public float AttackRange => effectiveRange >= 0f ? effectiveRange : attackRange;
+        public float BlockMoveMultiplier => effectiveBlockMove >= 0f ? effectiveBlockMove : blockMoveMultiplier;
         public float AttackDamage => effectiveDamage >= 0f ? effectiveDamage : attackDamage;
         public float BlockReduction => effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction;
         public float CritChance => critChance;
@@ -96,6 +118,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
             critChance = Mathf.Clamp01(crit);
             attackTimer = new Cooldown(attackCooldown / Mathf.Max(0.1f, attackSpeed));
         }
+        /// <summary>İtme, savurma açısı, menzil ve blokta hareket hızı (yükseltmelerden; PlayerUpgrades çağırır).</summary>
+        public void ApplyReach(float knockback, float arc, float range, float blockMove)
+        {
+            effectiveKnockback = Mathf.Max(0f, knockback);
+            effectiveArc = Mathf.Clamp(arc, 1f, 360f);
+            effectiveRange = Mathf.Max(bladeHilt + 0.05f, range);
+            effectiveBlockMove = Mathf.Clamp01(blockMove);
+            if (IsBlocking && movement != null)
+                movement.SpeedMultiplier = effectiveBlockMove;
+        }
+
         public int LastHitCount { get; private set; }
         public float AttackCooldownRemaining => AttackTimer.Remaining(Time.time);
 
@@ -141,7 +174,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public void SetBlocking(bool blocking)
         {
             IsBlocking = blocking;
-            movement.SpeedMultiplier = blocking ? blockMoveMultiplier : 1f;
+            movement.SpeedMultiplier = blocking ? BlockMoveMultiplier : 1f;
         }
 
         public DamageInfo Filter(DamageInfo hit)
@@ -198,7 +231,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             // Savuruş bitince kılıç son açıda bekler (t en çok 1).
             var t = elapsed / swingVisualSeconds;
-            var angle = AimMath.SwingAngle(swingAimAngle, attackArc, t);
+            var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t);
             swingVisual.transform.localPosition = AimMath.FromAngle(angle) * swingRadius;
             // Kılıç sprite'ı yukarıyı gösterir; dışa bakması için açıdan 90 derece çıkarılır.
             swingVisual.transform.localRotation = Quaternion.Euler(0f, 0f, angle - 90f);
@@ -222,7 +255,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return;
 
             var t = Mathf.Clamp01((Time.time - swingStartedAt) / swingVisualSeconds);
-            AimMath.SweepSamples(swingSweptT, t, attackArc, 10f, sweepSamples);
+            AimMath.SweepSamples(swingSweptT, t, SwingArc, 10f, sweepSamples);
             foreach (var sample in sweepSamples)
                 HitBladeAt(sample);
             swingSweptT = t;
@@ -234,9 +267,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void HitBladeAt(float t)
         {
             var origin = (Vector2)transform.position;
-            var angle = AimMath.SwingAngle(swingAimAngle, attackArc, t);
+            var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t);
             var direction = AimMath.FromAngle(angle);
-            var length = Mathf.Max(0.05f, attackRange - bladeHilt);
+            var length = Mathf.Max(0.05f, AttackRange - bladeHilt);
             var center = origin + direction * (bladeHilt + length * 0.5f);
 
             bladeHits.Clear();
@@ -246,7 +279,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (swingHits.Contains(target))
                     continue;
                 swingHits.Add(target);
-                ApplyHit(target, origin, swingDamage, attackKnockback, 0f, swingCritical);
+                ApplyHit(target, origin, CleaveDamage(swingDamage, LastHitCount, cleaveFalloff), Knockback, 0f, swingCritical);
                 LastHitCount++;
             }
         }
@@ -275,10 +308,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Savurmanın başı, ortası ve sonundaki namlu kutuları.
             Gizmos.color = Color.red;
             var aimAngle = AimMath.Angle(movement != null ? Aim : Vector2.right);
-            var length = attackRange - bladeHilt;
+            var length = AttackRange - bladeHilt;
             foreach (var t in new[] { 0f, 0.5f, 1f })
             {
-                var angle = AimMath.SwingAngle(aimAngle, attackArc, t);
+                var angle = AimMath.SwingAngle(aimAngle, SwingArc, t);
                 var center = (Vector2)transform.position + AimMath.FromAngle(angle) * (bladeHilt + length * 0.5f);
                 Gizmos.matrix = Matrix4x4.TRS(center, Quaternion.Euler(0f, 0f, angle), Vector3.one);
                 Gizmos.DrawWireCube(Vector3.zero, new Vector3(length, bladeWidth, 0f));

@@ -8,7 +8,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 {
     /// <summary>
     /// Oyuncunun aldığı yükseltmeleri tutar ve değerleri can, hareket ve savaş bileşenlerine uygular.
-    /// Temel değerler bileşenlerin kendi ayarlarından okunur.
+    /// Temel değerler bileşenlerin kendi ayarlarından okunur. Tier'lı yükseltmede yalnızca son alınan tier'ın değerleri
+    /// geçerlidir ("upgrade:{id}" değer grubu her alışta yeni tier'la değiştirilir).
     /// </summary>
     [RequireComponent(typeof(Health), typeof(PlayerMovement), typeof(PlayerCombat))]
     public class PlayerUpgrades : MonoBehaviour
@@ -42,7 +43,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         /// <summary>Bu oyuncuya uygun mu ve henüz sınıra ulaşmadı mı?</summary>
         public bool CanTake(UpgradeDefinition upgrade) =>
-            upgrade != null && upgrade.IsAvailableFor(classId) && CountOf(upgrade) < Mathf.Max(1, upgrade.maxStacks);
+            upgrade != null && upgrade.IsAvailableFor(classId) && CountOf(upgrade) < upgrade.MaxLevel;
+
+        /// <summary>Tier'lı yükseltmenin şu an geçerli tier'ı (alınmadıysa 0).</summary>
+        public int LevelOf(UpgradeDefinition upgrade) => CountOf(upgrade);
 
         public bool Apply(UpgradeDefinition upgrade)
         {
@@ -50,7 +54,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 return false;
 
             owned.Add(upgrade);
-            stats.AddModifiers(upgrade.modifiers);
+            if (upgrade.IsTiered)
+                stats.SetGroup("upgrade:" + upgrade.id, upgrade.ModifiersAt(CountOf(upgrade)));
+            else
+                stats.AddModifiers(upgrade.modifiers);
             Push();
 
             if (upgrade.healPercent > 0f)
@@ -81,6 +88,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case UpgradeEffect.KillShield:
                     if (GetComponent<KillShield>() == null)
                         gameObject.AddComponent<KillShield>();
+                    Push();
                     break;
             }
         }
@@ -96,6 +104,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             stats.SetBase(PlayerStat.MoveSpeed, movement.MoveSpeed);
             stats.SetBase(PlayerStat.AttackDamage, combat.BaseAttackDamage);
             stats.SetBase(PlayerStat.BlockReduction, combat.BaseBlockReduction);
+            stats.SetBase(PlayerStat.Knockback, combat.BaseKnockback);
+            stats.SetBase(PlayerStat.AttackArc, combat.BaseAttackArc);
+            stats.SetBase(PlayerStat.AttackRange, combat.BaseAttackRange);
+            stats.SetBase(PlayerStat.BlockMoveMultiplier, combat.BaseBlockMoveMultiplier);
         }
 
         private void Push()
@@ -110,6 +122,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.AttackSpeed),
                 stats.Get(PlayerStat.CritChance),
                 stats.Get(PlayerStat.BlockReduction));
+            combat.ApplyReach(
+                stats.Get(PlayerStat.Knockback),
+                stats.Get(PlayerStat.AttackArc),
+                stats.Get(PlayerStat.AttackRange),
+                stats.Get(PlayerStat.BlockMoveMultiplier));
+            if (TryGetComponent(out KillShield shield))
+                shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));
         }
     }
 }
