@@ -8,6 +8,7 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
+using ShardsOfTheRealm.World;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -369,6 +370,11 @@ namespace ShardsOfTheRealm.EditorTools
             driver.SetBash(BodyFrames("bash"));
             AddEquipment(player, body);
             AddSwingTrail(player);
+            // Meteorit Kalkan duvarı: E ile önüne dikilir, yanına gelip E ile geri alınır.
+            var root = path.Substring(0, path.IndexOf("/Prefabs/", StringComparison.Ordinal));
+            player.AddComponent<ShieldWallPlacer>().Configure(
+                DungeonSceneBuilder.CreateShieldWallPrefab(root, DungeonSceneBuilder.ShieldWallPrefabPath(root)),
+                DungeonSceneBuilder.CreateEquipmentPickupPrefab(root, DungeonSceneBuilder.EquipmentPickupPrefabPath(root)));
 
             return SavePrefab(player, path);
         }

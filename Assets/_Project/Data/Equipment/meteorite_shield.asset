@@ -27,4 +27,5 @@ MonoBehaviour:
   - stat: 5
     operation: 0
     value: 0.15
-  ability: 0
+  ability: 3
+  chestChanceBonus: 0

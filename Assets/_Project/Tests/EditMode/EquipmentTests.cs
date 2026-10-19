@@ -42,7 +42,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Definitions_AllPresentValid_AndTiersGetStronger()
+        public void Definitions_AllPresentValid_ShieldTiersGetStronger()
         {
             var ids = new[] { "wooden_sword", "wooden_shield", "iron_sword", "iron_shield", "gold_sword", "gold_shield", "meteorite_sword", "meteorite_shield" };
             foreach (var id in ids)
@@ -52,13 +52,10 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsTrue(item.IsValid, $"{id}: görseller eksik");
                 Assert.AreEqual(id.EndsWith("sword") ? EquipmentSlot.Weapon : EquipmentSlot.Shield, item.slot, id);
             }
-            var swords = new[] { "wooden_sword", "iron_sword", "gold_sword", "meteorite_sword" };
+            // Kılıçlar kademeli değil: her birinin kendi özelliği var (EquipmentTraitsTests). Kalkan bloğu kademeli.
             var shields = new[] { "wooden_shield", "iron_shield", "gold_shield", "meteorite_shield" };
             for (var i = 1; i < 4; i++)
-            {
-                Assert.Greater(Bonus(Load(swords[i]), PlayerStat.AttackDamage), Bonus(Load(swords[i - 1]), PlayerStat.AttackDamage), swords[i]);
                 Assert.Greater(Bonus(Load(shields[i]), PlayerStat.BlockReduction), Bonus(Load(shields[i - 1]), PlayerStat.BlockReduction), shields[i]);
-            }
         }
 
         [Test]

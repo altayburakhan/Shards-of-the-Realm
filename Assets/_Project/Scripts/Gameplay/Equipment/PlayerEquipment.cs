@@ -22,11 +22,19 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public EquipmentDefinition Shield { get; private set; }
 
         public event Action<EquipmentDefinition> Equipped;
+        public event Action<EquipmentSlot> Unequipped;
 
         /// <summary>Takılı silah ya da kalkan bu yeteneği kazandırıyor mu?</summary>
         public bool HasAbility(EquipmentAbility ability) =>
             ability != EquipmentAbility.None &&
             ((Weapon != null && Weapon.ability == ability) || (Shield != null && Shield.ability == ability));
+
+        /// <summary>Takılı parçaların sandık olasılığı eklemelerinin toplamı (üretimde sandık şansına eklenir).</summary>
+        public float ChestChanceBonus =>
+            (Weapon != null ? Weapon.chestChanceBonus : 0f) + (Shield != null ? Shield.chestChanceBonus : 0f);
+
+        /// <summary>Kalkan elden bırakıldı (ör. yere duvar olarak dikildi); kalkan takılınca biter. Bu sürede blok yok.</summary>
+        public bool ShieldRemoved { get; private set; }
 
         public void Configure(EquipmentDefinition weapon, EquipmentDefinition shield)
         {
@@ -67,12 +75,32 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             else
             {
                 Shield = item;
+                ShieldRemoved = false;
                 rig.SetShield(item.shieldViews);
             }
 
             if (upgrades != null && upgrades.Stats != null)
                 upgrades.SetEquipmentModifiers(item.slot.ToString(), item.modifiers);
             Equipped?.Invoke(item);
+        }
+
+        /// <summary>Kalkanı elden bırakır (ör. yere duvar olarak dikilince): görsel ve değerleri kalkar, blok yapılamaz.</summary>
+        public void UnequipShield()
+        {
+            if (Shield == null)
+                return;
+            if (rig == null)
+                rig = GetComponent<EquipmentRig>();
+            if (upgrades == null)
+                upgrades = GetComponent<PlayerUpgrades>();
+            Shield = null;
+            ShieldRemoved = true;
+            rig.SetShield(null);
+            if (upgrades != null && upgrades.Stats != null)
+                upgrades.SetEquipmentModifiers(EquipmentSlot.Shield.ToString(), System.Array.Empty<StatModifier>());
+            if (TryGetComponent(out Player.PlayerCombat combat))
+                combat.SetBlocking(false);
+            Unequipped?.Invoke(EquipmentSlot.Shield);
         }
     }
 }

@@ -16,6 +16,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         None,
         /// <summary>Kalkan tutulurken saldırı tuşu: kalkanla öne vurur (ShieldBash).</summary>
         ShieldBash,
+        /// <summary>Kılıç savurması değdiği tuzakları kırar (Meteorit Kılıç).</summary>
+        BreakTraps,
+        /// <summary>Etkileşim tuşu (yakında alınacak bir şey yokken): kalkan önüne duvar olarak dikilir (Meteorit Kalkan).</summary>
+        PlaceableWall,
     }
 
     /// <summary>
@@ -41,6 +45,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public List<StatModifier> modifiers = new List<StatModifier>();
         [Tooltip("Takılıyken kazandırdığı yetenek.")]
         public EquipmentAbility ability = EquipmentAbility.None;
+        [Tooltip("Takılıyken sonraki bölümlerde sandık çıkma olasılığına ekleme (0.05 = +%5).")]
+        public float chestChanceBonus;
 
         /// <summary>Silah görselinin ortasının tutma noktasına göre konumu (birim): kabza pivotta olsun diye görsel kaydırılır.</summary>
         public static Vector2 GripOffset(Sprite sprite, Vector2 gripPixel)

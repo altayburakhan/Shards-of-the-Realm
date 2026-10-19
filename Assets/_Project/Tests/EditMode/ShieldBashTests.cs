@@ -62,7 +62,7 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.AreEqual(EquipmentAbility.ShieldBash, Load("iron_shield").ability);
             foreach (var id in new[] { "wooden_shield", "gold_shield", "meteorite_shield", "wooden_sword", "iron_sword", "gold_sword", "meteorite_sword" })
-                Assert.AreEqual(EquipmentAbility.None, Load(id).ability, id);
+                Assert.AreNotEqual(EquipmentAbility.ShieldBash, Load(id).ability, id);
             Assert.IsNotNull(bash, "Oyuncuda kalkan vuruşu bileşeni");
         }
 

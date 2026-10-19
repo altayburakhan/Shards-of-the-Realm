@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Player
@@ -46,6 +47,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private readonly List<Health> swingHits = new List<Health>();
         private readonly List<Health> bladeHits = new List<Health>();
+        private readonly List<IBreakable> bladeBreaks = new List<IBreakable>();
+        private PlayerEquipment equipment;
         private readonly List<float> sweepSamples = new List<float>();
         private bool swingActive;
         private float swingSweptT;
@@ -227,9 +230,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return true;
         }
 
+        /// <summary>Kalkan elden bırakıldıysa (yere duvar olarak dikildi) blok yapılamaz.</summary>
+        public bool CanBlock => Equipment == null || !Equipment.ShieldRemoved;
+
+        /// <summary>Takılı kılıç savurmayla tuzak kırar mı (Meteorit Kılıç)?</summary>
+        public bool BreaksTraps => Equipment != null && Equipment.HasAbility(EquipmentAbility.BreakTraps);
+
+        private PlayerEquipment Equipment => equipment != null ? equipment : equipment = GetComponent<PlayerEquipment>();
+
         public void SetBlocking(bool blocking)
         {
+            blocking &= CanBlock;
             IsBlocking = blocking;
+            if (movement == null)
+                movement = GetComponent<PlayerMovement>();
             movement.SpeedMultiplier = blocking ? BlockMoveMultiplier : 1f;
         }
 
@@ -261,6 +275,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
+            equipment = GetComponent<PlayerEquipment>();
             if (swingVisual != null)
                 swingVisual.enabled = false;
         }
@@ -353,6 +368,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 swingHits.Add(target);
                 ApplyHit(target, origin, CleaveDamage(swingDamage, LastHitCount, CleaveFalloff), Knockback, 0f, swingCritical);
                 LastHitCount++;
+            }
+
+            if (BreaksTraps)
+            {
+                MeleeHitScanner.FindBreakablesInBox(center, new Vector2(length, bladeWidth), angle, bladeBreaks);
+                foreach (var breakable in bladeBreaks)
+                    breakable.Break();
             }
         }
 

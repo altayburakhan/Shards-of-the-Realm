@@ -9,9 +9,10 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Zemindeki tuzak: oyuncu üstüne basınca hasar verir, üstünde kaldıkça rearmSeconds'ta bir tekrar vurur.
     /// Düşmanlara zarar vermez. Tetiklenince dikenler kısa süre yukarı çıkar ve kırmızı yanar.
+    /// Meteorit Kılıç'ın savurması tuzağı kırar (yok olur).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class Trap : MonoBehaviour
+    public class Trap : MonoBehaviour, IBreakable
     {
         [SerializeField] private int damage = 8;
         [SerializeField] private float rearmSeconds = 1f;
@@ -30,11 +31,26 @@ namespace ShardsOfTheRealm.World
         private float spikesUntil = float.NegativeInfinity;
 
         public event Action<Trap> Fired;
+        public event Action<Trap> Broken;
 
         public int Damage => damage;
         public float RearmSeconds => rearmSeconds;
         public int TriggerCount { get; private set; }
         public bool SpikesUp => Time.time < spikesUntil;
+        public bool IsBroken { get; private set; }
+
+        /// <summary>Tuzağı kırar: bir daha vurmaz ve sahneden kalkar.</summary>
+        public void Break()
+        {
+            if (IsBroken)
+                return;
+            IsBroken = true;
+            inside.Clear();
+            Broken?.Invoke(this);
+            gameObject.SetActive(false);
+            if (Application.isPlaying)
+                Destroy(gameObject);
+        }
 
         public void SetSprites(SpriteRenderer target, Sprite armed, Sprite fired)
         {
@@ -51,7 +67,7 @@ namespace ShardsOfTheRealm.World
         public bool TryHit(Collider2D other)
         {
             var health = other.GetComponentInParent<Health>();
-            if (health == null || health.IsDead || health.Faction != Faction.Player)
+            if (IsBroken || health == null || health.IsDead || health.Faction != Faction.Player)
                 return false;
             if (!Rearm.TryUse(Time.time))
                 return false;

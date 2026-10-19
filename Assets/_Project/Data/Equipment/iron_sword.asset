@@ -21,5 +21,9 @@ MonoBehaviour:
   modifiers:
   - stat: 2
     operation: 0
-    value: 4
+    value: 3
+  - stat: 8
+    operation: 0
+    value: 0.1
   ability: 0
+  chestChanceBonus: 0

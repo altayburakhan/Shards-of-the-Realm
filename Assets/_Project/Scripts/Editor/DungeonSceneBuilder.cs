@@ -41,6 +41,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/CursedKnight.prefab";
         public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
         public static string EquipmentPickupPrefabPath(string root) => root + "/Prefabs/EquipmentPickup.prefab";
+        public static string ShieldWallPrefabPath(string root) => root + "/Prefabs/ShieldWall.prefab";
         /// <summary>Kenney setinde parşömen olmadığı için aynı tarzda çizilmiş 16x16 görsel.</summary>
         public const string ScrollSpritePath = "Assets/_Project/Art/Generated/scroll_pickup.png";
         public const string BossSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0097.png";
@@ -332,7 +333,46 @@ namespace ShardsOfTheRealm.EditorTools
         /// Yerdeki silah/kalkan: oyuncu yaklaşınca altında "[E] Al: ..." yazısı çıkar (PlayerInteractor odaklayınca).
         /// Görseli parça takılınca atanır; parıltı dikkat çeksin diye sıcak beyaz.
         /// </summary>
-        private static GameObject CreateEquipmentPickupPrefab(string root, string path)
+        /// <summary>
+        /// Yere dikilen Meteorit Kalkan: katı çarpıştırıcı (düşmanı durdurur), canı var (yıkılabilir), yaklaşınca
+        /// altında "[E] Al: ..." yazar. Görseli dikilince kalkanın ön yüzü olur.
+        /// </summary>
+        internal static GameObject CreateShieldWallPrefab(string root, string path)
+        {
+            var wallGo = new GameObject("ShieldWall");
+            var collider = wallGo.AddComponent<BoxCollider2D>();
+            collider.size = new Vector2(0.5f, 0.3f);
+            collider.offset = new Vector2(0f, -0.05f);
+            wallGo.AddComponent<Health>().Configure(ShieldWallHealth, Faction.Player, 0f);
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(wallGo.transform, false);
+            visual.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 4;
+
+            var promptGo = new GameObject("Prompt");
+            promptGo.transform.SetParent(wallGo.transform, false);
+            promptGo.transform.localPosition = new Vector3(0f, -0.4f, 0f);
+            var prompt = promptGo.AddComponent<TextMeshPro>();
+            prompt.font = DamageFontBuilder.GetOrCreatePrompt(root);
+            prompt.fontSize = 1.6f;
+            prompt.alignment = TextAlignmentOptions.Center;
+            prompt.textWrappingMode = TextWrappingModes.NoWrap;
+            prompt.rectTransform.sizeDelta = new Vector2(4f, 0.5f);
+            prompt.sortingOrder = 50;
+            prompt.text = "[E]";
+
+            wallGo.AddComponent<HitFlash>();
+            wallGo.AddComponent<ShieldWall>().Configure(renderer, prompt);
+            promptGo.SetActive(false);
+            return SandboxSceneBuilder.SavePrefab(wallGo, path);
+        }
+
+        /// <summary>Yere dikilen kalkanın canı.</summary>
+        public const int ShieldWallHealth = 60;
+
+        internal static GameObject CreateEquipmentPickupPrefab(string root, string path)
         {
             var pickupGo = new GameObject("EquipmentPickup");
             var collider = pickupGo.AddComponent<CircleCollider2D>();

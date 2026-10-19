@@ -20,3 +20,4 @@ MonoBehaviour:
   shieldViews: []
   modifiers: []
   ability: 0
+  chestChanceBonus: 0

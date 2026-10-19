@@ -29,19 +29,27 @@ namespace ShardsOfTheRealm.EditorTools
             (Weapon(StartingWeaponId, "Tahta Kılıç", new Vector2(4f, 25f)),
              Shield(StartingShieldId, "Tahta Kalkan"));
 
+        /// <summary>Altın Kılıç ve Altın Kalkan: sonraki bölümlerde sandık çıkma olasılığına ekleme.</summary>
+        public const float GoldChestChanceBonus = 0.05f;
+
         /// <summary>
-        /// Düşmanlardan düşebilecek takımlar (ilk taslak değerler; Inspector'dan dengelenir):
-        /// demir +4 hasar / +%5 blok, altın +8 / +%10, meteorit +14 / +%15. Demir Kalkan kalkan vuruşu yapabilir.
+        /// Düşmanlardan düşebilecek takımlar (Silah_Bilgileri.txt; değerler Inspector'dan dengelenir):
+        /// Demir Kılıç +3 hasar ve +0.1 menzil (1.2); Altın Kılıç sandık şansı +%5; Meteorit Kılıç tuzak kırar.
+        /// Kalkanlar +%5 / +%10 / +%15 blok; Demir Kalkan kalkan vuruşu, Altın Kalkan sandık şansı +%5,
+        /// Meteorit Kalkan yere duvar olarak dikilir.
         /// </summary>
         public static EquipmentDefinition[] LootSets() => new[]
         {
-            Weapon("iron_sword", "Demir Kılıç", new Vector2(5f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 4f)),
+            Weapon("iron_sword", "Demir Kılıç", new Vector2(5f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 3f),
+                StatModifier.Add(PlayerStat.AttackRange, 0.1f)),
             WithAbility(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
                 EquipmentAbility.ShieldBash),
-            Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 8f)),
-            Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
-            Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f), StatModifier.Add(PlayerStat.AttackDamage, 14f)),
-            Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
+            WithChestBonus(Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f)), GoldChestChanceBonus),
+            WithChestBonus(Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
+                GoldChestChanceBonus),
+            WithAbility(Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f)), EquipmentAbility.BreakTraps),
+            WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
+                EquipmentAbility.PlaceableWall),
         };
 
         public static EquipmentDefinition Weapon(string id, string displayName, Vector2 gripPixel, params StatModifier[] defaults)
@@ -61,7 +69,14 @@ namespace ShardsOfTheRealm.EditorTools
             return Save(item);
         }
 
-        /// <summary>Parçanın yeteneği (Demir Kalkan: kalkan vuruşu).</summary>
+        /// <summary>Sandık olasılığı eklemesi (Altın parçalar).</summary>
+        public static EquipmentDefinition WithChestBonus(EquipmentDefinition item, float bonus)
+        {
+            item.chestChanceBonus = bonus;
+            return Save(item);
+        }
+
+        /// <summary>Parçanın yeteneği (Demir Kalkan: kalkan vuruşu, Meteorit Kılıç: tuzak kırma, Meteorit Kalkan: duvar).</summary>
         public static EquipmentDefinition WithAbility(EquipmentDefinition item, EquipmentAbility ability)
         {
             item.ability = ability;

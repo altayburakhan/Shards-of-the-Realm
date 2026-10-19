@@ -14,6 +14,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerDodge dodge;
         private ShieldBash bash;
         private PlayerInteractor interactor;
+        private IInteractFallback interactFallback;
         private InputAction moveAction;
         private InputAction dodgeAction;
         private InputAction attackAction;
@@ -97,6 +98,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodge = GetComponent<PlayerDodge>();
             bash = GetComponent<ShieldBash>();
             interactor = GetComponent<PlayerInteractor>();
+            interactFallback = GetComponent<IInteractFallback>();
             interactAction = CreateInteractAction();
             moveAction = CreateMoveAction();
             dodgeAction = CreateDodgeAction();
@@ -144,8 +146,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var move = moveAction.ReadValue<Vector2>();
             movement.SetMoveInput(move);
-            if (interactor != null && interactAction.WasPressedThisFrame())
-                interactor.TryInteract();
+            if (interactAction.WasPressedThisFrame() && (interactor == null || !interactor.TryInteract()))
+                interactFallback?.TryUse();
 
             if (combat == null || !combat.enabled)
                 return;

@@ -6,6 +6,13 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     /// <summary>
     /// "Önümdeki yay şeklindeki alanda hangi düşmanlar var?" sorusunu fizik motoruna sorar.
     /// </summary>
+    /// <summary>Kılıçla kırılabilen nesne (ör. Meteorit Kılıç ile tuzak).</summary>
+    public interface IBreakable
+    {
+        bool IsBroken { get; }
+        void Break();
+    }
+
     public static class MeleeHitScanner
     {
         private static readonly Collider2D[] Buffer = new Collider2D[32];
@@ -41,6 +48,20 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 if (health != null && !health.IsDead && health.Faction == targetFaction && !results.Contains(health))
                     results.Add(health);
             }
+        }
+
+        /// <summary>Döndürülmüş dikdörtgenle çakışan, henüz kırılmamış kırılabilir nesneler (results temizlenir).</summary>
+        public static int FindBreakablesInBox(Vector2 center, Vector2 size, float angleDegrees, List<IBreakable> results)
+        {
+            results.Clear();
+            var count = Physics2D.OverlapBox(center, size, angleDegrees, ContactFilter2D.noFilter, Buffer);
+            for (var i = 0; i < count; i++)
+            {
+                var breakable = Buffer[i].GetComponentInParent<IBreakable>();
+                if (breakable != null && !breakable.IsBroken && !results.Contains(breakable))
+                    results.Add(breakable);
+            }
+            return results.Count;
         }
     }
 }

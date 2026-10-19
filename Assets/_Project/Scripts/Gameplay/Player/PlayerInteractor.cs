@@ -13,6 +13,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         void Interact(GameObject player);
     }
 
+    /// <summary>Yakında kullanılacak bir şey yokken etkileşim tuşunun yaptığı iş (ör. kalkanı duvar olarak dikmek).</summary>
+    public interface IInteractFallback
+    {
+        bool TryUse();
+    }
+
     /// <summary>
     /// Yakındaki etkileşilebilir nesnelerden en yakınını odaklar (üstünde tuş ipucu çıkar);
     /// TryInteract (etkileşim tuşu) onu kullanır.

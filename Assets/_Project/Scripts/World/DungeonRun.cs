@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
@@ -404,6 +405,10 @@ namespace ShardsOfTheRealm.World
             if (half > 0f)
                 yield return new WaitForSeconds(half);
 
+            // yere dikilmiş kalkan bölümle birlikte kalmasın: sökülür, el boşsa oyuncuya döner
+            if (playerUpgrades != null && playerUpgrades.TryGetComponent(out ShieldWallPlacer placer))
+                placer.Recall();
+
             if (jumpToBoss)
             {
                 jumpToBoss = false;
@@ -413,7 +418,7 @@ namespace ShardsOfTheRealm.World
             {
                 CurrentScrolls = scrolls;
                 CurrentSynergies = ScrollCombiner.ActiveSynergies(scrolls, synergies);
-                level.ApplySettings(ScrollCombiner.Combine(baseSettings, scrolls, synergies));
+                level.ApplySettings(WithEquipment(ScrollCombiner.Combine(baseSettings, scrolls, synergies), PlayerEquipment));
                 level.Build(Progress.CurrentMapSeed);
                 SpawnContents();
                 HealPlayerForClear();
@@ -515,6 +520,17 @@ namespace ShardsOfTheRealm.World
                 return;
             if (!health.IsDead)
                 health.Heal(Mathf.CeilToInt(health.Max * RoomClearHealFraction));
+        }
+
+        private PlayerEquipment PlayerEquipment => playerUpgrades != null ? playerUpgrades.GetComponent<PlayerEquipment>() : null;
+
+        /// <summary>Takılı ekipmanın üretime etkisi: sandık olasılığı eklemeleri (Altın Kılıç/Kalkan +%5).</summary>
+        public static GenerationSettings WithEquipment(GenerationSettings settings, PlayerEquipment equipment)
+        {
+            if (settings == null || equipment == null)
+                return settings;
+            settings.chestChance = Mathf.Clamp01(settings.chestChance + equipment.ChestChanceBonus);
+            return settings;
         }
 
         private void SpawnContents()

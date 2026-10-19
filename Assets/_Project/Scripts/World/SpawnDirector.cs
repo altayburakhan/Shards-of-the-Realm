@@ -155,6 +155,15 @@ namespace ShardsOfTheRealm.World
             return LastPlan;
         }
 
+        /// <summary>Başka yerde yaratılan nesneyi bölümün nesnelerine katar (bölüm temizlenince o da kalkar).</summary>
+        public void Adopt(GameObject instance)
+        {
+            if (instance == null || spawned.Contains(instance))
+                return;
+            instance.transform.SetParent(transform, true);
+            spawned.Add(instance);
+        }
+
         public void Clear()
         {
             foreach (var go in spawned)
