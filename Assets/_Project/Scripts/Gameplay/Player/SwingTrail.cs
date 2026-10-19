@@ -6,7 +6,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// <summary>
     /// Kılıç savurma izi: vuruş alanının dış kenarında, kılıçla aynı yönde açılan ve geride kalan kısmı sönen
     /// hilal biçiminde piksel iz (4 kare). Açı ve menzil o anki değerlerden gelir (Geniş Yelpaze büyütür);
-    /// kritik vuruşta altın sarısı, Kombo'da daha kalın. Karelere SwingTrailArt çizer, aynı boy için önbellekten gelir.
+    /// kritik vuruşta altın sarısı, Kombo'da daha kalın; Ağır Darbe son tier'ında iç tarafı hafif kırmızı.
+    /// Karelere SwingTrailArt çizer, aynı boy için önbellekten gelir.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
     public class SwingTrail : MonoBehaviour
@@ -26,6 +27,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public SpriteRenderer Renderer => trail;
         public bool IsPlaying => elapsed >= 0f && elapsed < duration;
         public int CurrentFrame { get; private set; } = -1;
+        /// <summary>İzin iç tarafı hafif kırmızı (Ağır Darbe son tier'ı, MasteryVisuals açar).</summary>
+        public bool RedCore { get; set; }
 
         public void Configure(SpriteRenderer renderer, float ppu)
         {
@@ -40,7 +43,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             if (trail == null || combat == null)
                 return;
-            var style = new SwingTrailArt.Style(combat.SwingArc, combat.AttackRange, combat.LastHitWasCritical, PlayerCombat.IsCombo(streak));
+            var style = new SwingTrailArt.Style(combat.SwingArc, combat.AttackRange, combat.LastHitWasCritical, PlayerCombat.IsCombo(streak),
+                RedCore);
             frames = SwingTrailArt.Frames(style, pixelsPerUnit);
             var aimAngle = AimMath.Angle(combat.Aim);
             trail.transform.localRotation = Quaternion.Euler(0f, 0f, aimAngle);
@@ -112,6 +116,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private static readonly Color[] Normal = { new Color(1f, 1f, 1f), new Color(0.80f, 0.90f, 1f), new Color(0.50f, 0.69f, 0.90f) };
         private static readonly Color[] Critical = { new Color(1f, 0.97f, 0.78f), new Color(1f, 0.84f, 0.35f), new Color(0.88f, 0.60f, 0.16f) };
 
+        /// <summary>Kırmızı izde iç ton (dış kenar değil, oyuncuya bakan taraf).</summary>
+        private static readonly Color RedInner = new Color(0.93f, 0.38f, 0.36f);
+
         private static readonly Dictionary<Style, Sprite[]> Cache = new Dictionary<Style, Sprite[]>();
 
         public readonly struct Style : System.IEquatable<Style>
@@ -120,19 +127,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
             public readonly int RangeCenti;
             public readonly bool Critical;
             public readonly bool Combo;
+            public readonly bool RedCore;
 
-            public Style(float arcDegrees, float range, bool critical, bool combo)
+            public Style(float arcDegrees, float range, bool critical, bool combo, bool redCore = false)
             {
                 Arc = Mathf.Clamp(Mathf.RoundToInt(arcDegrees), 1, 360);
                 RangeCenti = Mathf.Max(10, Mathf.RoundToInt(range * 100f));
                 Critical = critical;
                 Combo = combo;
+                RedCore = redCore;
             }
 
             public float Range => RangeCenti / 100f;
-            public bool Equals(Style other) => Arc == other.Arc && RangeCenti == other.RangeCenti && Critical == other.Critical && Combo == other.Combo;
+            public bool Equals(Style other) => Arc == other.Arc && RangeCenti == other.RangeCenti && Critical == other.Critical && Combo == other.Combo &&
+                RedCore == other.RedCore;
             public override bool Equals(object obj) => obj is Style other && Equals(other);
-            public override int GetHashCode() => ((Arc * 397) ^ RangeCenti) * 4 + (Critical ? 2 : 0) + (Combo ? 1 : 0);
+            public override int GetHashCode() => ((Arc * 397) ^ RangeCenti) * 8 + (RedCore ? 4 : 0) + (Critical ? 2 : 0) + (Combo ? 1 : 0);
         }
 
         /// <summary>İzin kalınlığı (birim): menzile göre, Kombo'da daha kalın.</summary>
@@ -185,7 +195,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     if (w <= 0f || depth > 1f)
                         continue;
                     var tone = depth < 0.3f ? 0 : depth < 0.65f ? 1 : 2;
-                    var color = palette[tone];
+                    var color = style.RedCore && tone == 2 ? RedInner : palette[tone];
                     color.a = opacity * (tone == 2 ? 0.8f : 1f);
                     pixels[y * size + x] = color;
                 }

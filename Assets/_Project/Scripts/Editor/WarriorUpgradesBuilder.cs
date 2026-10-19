@@ -99,12 +99,25 @@ namespace ShardsOfTheRealm.EditorTools
                 Tier("Kalkan açısı +210° (her yön)\nBloklanan saldırgan azami canının %10'u kadar hasar alır",
                     Add(PlayerStat.BlockArc, 210f), Add(PlayerStat.BlockReflectMaxHealth, 0.1f)));
 
+            // Son tier alınınca karakterde görünen efektler.
+            Mastery("heavy_blow", MasteryVisual.RedSwingCore);
+            Mastery("sword_master", MasteryVisual.HandGlow);
+            Mastery("blood_passion", MasteryVisual.BloodAura);
+            Mastery("wide_range", MasteryVisual.WindSwirl);
+
             if (AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf("kill_shield")) != null)
                 AssetDatabase.DeleteAsset(PathOf("kill_shield"));
             AssetDatabase.SaveAssets();
         }
 
         public static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";
+
+        private static void Mastery(string id, MasteryVisual visual)
+        {
+            var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf(id));
+            upgrade.masteryVisual = visual;
+            EditorUtility.SetDirty(upgrade);
+        }
 
         private static void Upgrade(string id, string displayName, string subclass, UpgradeEffect effect, params UpgradeTier[] tiers)
         {

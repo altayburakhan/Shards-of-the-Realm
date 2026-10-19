@@ -130,6 +130,21 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             Changed?.Invoke();
         }
 
+        /// <summary>Yükseltmelerin ve geçici etkilerin değişkenlerini siler; temel değerler ve ekipman kalır (cheat paneli).</summary>
+        public void ClearUpgrades()
+        {
+            modifiers.Clear();
+            var removed = new List<string>();
+            foreach (var key in groups.Keys)
+            {
+                if (!key.StartsWith("equipment:", StringComparison.Ordinal))
+                    removed.Add(key);
+            }
+            foreach (var key in removed)
+                groups.Remove(key);
+            Changed?.Invoke();
+        }
+
         public float Get(PlayerStat stat)
         {
             var add = 0f;

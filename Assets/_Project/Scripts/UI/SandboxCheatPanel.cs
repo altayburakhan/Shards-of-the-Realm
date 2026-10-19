@@ -1,0 +1,275 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Equipment;
+using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ShardsOfTheRealm.UI
+{
+    /// <summary>
+    /// Sandbox'ta her özelliği denemek için hile paneli (yalnızca editörde ve geliştirme build'inde). F1 açar/kapatır.
+    /// Yükseltmeler (tıklayınca sonraki tier, "Son" ile son tier), ekipman takma, düşman/tuzak koyma, düşmanları
+    /// öldürme, can doldurma, ölümsüzlük ve yükseltmeleri sıfırlama. Fare panelin üstündeyken oyuncu saldırmaz.
+    /// </summary>
+    public class SandboxCheatPanel : MonoBehaviour
+    {
+        [SerializeField] private PlayerUpgrades player;
+        [SerializeField] private UpgradeDefinition[] upgrades = new UpgradeDefinition[0];
+        [SerializeField] private EquipmentDefinition[] equipment = new EquipmentDefinition[0];
+        [SerializeField] private GameObject[] enemyPrefabs = new GameObject[0];
+        [SerializeField] private GameObject trapPrefab;
+        [Tooltip("Düşman ve tuzağın oyuncunun nişan yönünde konacağı uzaklık (birim).")]
+        [SerializeField] private float spawnDistance = 2f;
+        [SerializeField] private bool open;
+
+        private const float Width = 300f;
+        private const float ReferenceHeight = 540f;
+        private readonly List<GameObject> spawned = new List<GameObject>();
+        private Vector2 scroll;
+        private Rect panelRect;
+        private PlayerInputReader input;
+
+        public bool IsOpen => open;
+        public bool GodMode { get; set; }
+        public IReadOnlyList<GameObject> Spawned => spawned;
+
+        public static bool IsEnabled => RunDebugKeys.IsEnabled;
+
+        public void Configure(PlayerUpgrades playerUpgrades, UpgradeDefinition[] upgradeList, EquipmentDefinition[] items,
+            GameObject[] enemies, GameObject trap)
+        {
+            player = playerUpgrades;
+            upgrades = upgradeList ?? new UpgradeDefinition[0];
+            equipment = items ?? new EquipmentDefinition[0];
+            enemyPrefabs = enemies ?? new GameObject[0];
+            trapPrefab = trap;
+        }
+
+        public void Toggle() => open = !open;
+
+        /// <summary>Yükseltmenin sonraki tier'ını (ya da bir kez daha) verir; sınırdaysa false.</summary>
+        public bool TakeNext(UpgradeDefinition upgrade) => player != null && player.Apply(upgrade);
+
+        /// <summary>Yükseltmeyi son tier'ına (ya da en fazla alınma sayısına) kadar verir.</summary>
+        public void TakeAll(UpgradeDefinition upgrade)
+        {
+            while (TakeNext(upgrade))
+            {
+            }
+        }
+
+        public void ClearUpgrades()
+        {
+            if (player == null)
+                return;
+            player.ClearAll();
+            var icons = FindAnyObjectByType<UpgradeIcons>();
+            if (icons != null)
+                icons.Refresh();
+        }
+
+        public void Equip(EquipmentDefinition item)
+        {
+            if (player != null && player.TryGetComponent(out PlayerEquipment playerEquipment))
+                playerEquipment.Equip(item);
+        }
+
+        public void Heal()
+        {
+            if (player != null && player.TryGetComponent(out Health health))
+                health.Heal(health.Max);
+        }
+
+        /// <summary>Düşmanı ya da tuzağı oyuncunun nişan yönünde, biraz önüne koyar.</summary>
+        public GameObject Spawn(GameObject prefab)
+        {
+            if (prefab == null || player == null)
+                return null;
+            var instance = Instantiate(prefab, SpawnPosition(), Quaternion.identity);
+            spawned.Add(instance);
+            return instance;
+        }
+
+        public Vector3 SpawnPosition()
+        {
+            var aim = player.TryGetComponent(out PlayerCombat combat) ? combat.Aim : Vector2.down;
+            if (aim.sqrMagnitude < 0.0001f)
+                aim = Vector2.down;
+            return player.transform.position + (Vector3)(aim.normalized * spawnDistance);
+        }
+
+        /// <summary>Sahnedeki bütün düşmanları öldürür, panelin koyduğu tuzakları kaldırır.</summary>
+        public void ClearWorld()
+        {
+            foreach (var health in FindObjectsByType<Health>(FindObjectsSortMode.None))
+            {
+                if (health.Faction == Faction.Enemy && !health.IsDead)
+                    health.Kill();
+            }
+            foreach (var item in spawned)
+            {
+                if (item == null || item.GetComponent<Health>() != null)
+                    continue;
+                if (Application.isPlaying)
+                    Destroy(item);
+                else
+                    DestroyImmediate(item);
+            }
+            spawned.RemoveAll(item => item == null);
+        }
+
+        private void Update()
+        {
+            if (!IsEnabled)
+                return;
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f1Key.wasPressedThisFrame)
+                Toggle();
+            if (GodMode)
+                Heal();
+
+            // Panele tıklarken oyuncu saldırmasın/blok yapmasın.
+            if (input == null && player != null)
+                input = player.GetComponent<PlayerInputReader>();
+            if (input != null)
+                input.enabled = !(open && MouseOverPanel());
+        }
+
+        private bool MouseOverPanel()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null)
+                return false;
+            var scale = Screen.height / ReferenceHeight;
+            var position = mouse.position.ReadValue();
+            var guiPoint = new Vector2(position.x / scale, (Screen.height - position.y) / scale);
+            return panelRect.Contains(guiPoint);
+        }
+
+        private void OnGUI()
+        {
+            if (!IsEnabled)
+                return;
+            var scale = Screen.height / ReferenceHeight;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            var screenHeight = ReferenceHeight;
+
+            if (!open)
+            {
+                GUI.Label(new Rect(8f, screenHeight - 22f, 200f, 20f), "F1: Hile paneli");
+                return;
+            }
+
+            panelRect = new Rect(Screen.width / scale - Width - 8f, 8f, Width, screenHeight - 16f);
+            GUILayout.BeginArea(panelRect, GUI.skin.box);
+            scroll = GUILayout.BeginScrollView(scroll, GUIStyle.none, GUI.skin.verticalScrollbar);
+            DrawPlayer();
+            DrawUpgrades();
+            DrawEquipment();
+            DrawWorld();
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        private void DrawPlayer()
+        {
+            GUILayout.Label("<b>Oyuncu</b>  (F1 kapatır)", Rich());
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Can doldur"))
+                Heal();
+            GodMode = GUILayout.Toggle(GodMode, "Ölümsüz");
+            GUILayout.EndHorizontal();
+            if (GUILayout.Button("Yükseltmeleri sıfırla"))
+                ClearUpgrades();
+        }
+
+        private void DrawUpgrades()
+        {
+            GUILayout.Space(6f);
+            GUILayout.Label("<b>Yükseltmeler</b>  (tıkla: +1 tier, Son: son tier)", Rich());
+            string section = null;
+            foreach (var upgrade in upgrades)
+            {
+                if (upgrade == null)
+                    continue;
+                var group = string.IsNullOrEmpty(upgrade.subclass) ? "Genel" : upgrade.subclass;
+                if (group != section)
+                {
+                    section = group;
+                    GUILayout.Label("— " + group);
+                }
+                var level = player != null ? player.LevelOf(upgrade) : 0;
+                GUILayout.BeginHorizontal();
+                GUI.enabled = player != null && player.CanTake(upgrade);
+                if (GUILayout.Button($"{upgrade.displayName}  {level}/{upgrade.MaxLevel}"))
+                    TakeNext(upgrade);
+                if (GUILayout.Button("Son", GUILayout.Width(44f)))
+                    TakeAll(upgrade);
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        private void DrawEquipment()
+        {
+            GUILayout.Space(6f);
+            var playerEquipment = player != null ? player.GetComponent<PlayerEquipment>() : null;
+            var bonus = playerEquipment != null ? playerEquipment.ChestChanceBonus : 0f;
+            GUILayout.Label($"<b>Ekipman</b>  (sandık olasılığı +%{bonus * 100f:0})", Rich());
+            foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield })
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(slot == EquipmentSlot.Weapon ? "Kılıç" : "Kalkan", GUILayout.Width(44f));
+                foreach (var item in equipment)
+                {
+                    if (item == null || item.slot != slot)
+                        continue;
+                    var worn = playerEquipment != null &&
+                               (playerEquipment.Weapon == item || playerEquipment.Shield == item);
+                    if (GUILayout.Button(worn ? "[" + Short(item) + "]" : Short(item)))
+                        Equip(item);
+                }
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        private void DrawWorld()
+        {
+            GUILayout.Space(6f);
+            GUILayout.Label("<b>Dünya</b>  (nişan yönüne konur)", Rich());
+            GUILayout.BeginHorizontal();
+            foreach (var prefab in enemyPrefabs)
+            {
+                if (prefab != null && GUILayout.Button(prefab.name))
+                    Spawn(prefab);
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUI.enabled = trapPrefab != null;
+            if (GUILayout.Button("Tuzak koy"))
+                Spawn(trapPrefab);
+            GUI.enabled = true;
+            if (GUILayout.Button("Temizle (düşman, tuzak)"))
+                ClearWorld();
+            GUILayout.EndHorizontal();
+        }
+
+        // "Meteorit Kılıç" -> "Meteorit": düğmeler bir satıra sığsın.
+        private static string Short(EquipmentDefinition item)
+        {
+            var name = item.displayName ?? item.id;
+            var space = name.IndexOf(' ');
+            return space > 0 ? name.Substring(0, space) : name;
+        }
+
+        private static GUIStyle Rich() => new GUIStyle(GUI.skin.label) { richText = true };
+
+        private void OnDisable()
+        {
+            if (input != null)
+                input.enabled = true;
+        }
+    }
+}

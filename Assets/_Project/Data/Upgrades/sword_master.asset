@@ -41,4 +41,5 @@ MonoBehaviour:
   modifiers: []
   healPercent: 0
   effect: 0
+  masteryVisual: 2
   maxStacks: 3

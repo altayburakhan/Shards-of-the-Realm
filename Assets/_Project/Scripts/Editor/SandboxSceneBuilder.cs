@@ -182,8 +182,38 @@ namespace ShardsOfTheRealm.EditorTools
             LightingBuilder.AddTorch(player);
             LightingBuilder.BuildPostProcessing(MainCamera(), root);
             BuildUi(player.GetComponent<Health>());
+            BuildCheatPanel(root, player, created);
 
             return scene;
+        }
+
+        /// <summary>
+        /// Hile paneli (F1): bütün yükseltmeler (genel önce, sonra alt sınıflar), bütün kılıç ve kalkanlar,
+        /// düşmanlar (boss varsa o da) ve tuzak. Tuzak ve boss Dungeon sahnesi kurulurken oluşur; yoksa panelde çıkmaz.
+        /// </summary>
+        public static SandboxCheatPanel BuildCheatPanel(string root, GameObject player, GameObject[] enemies)
+        {
+            var upgrades = AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { DungeonSceneBuilder.UpgradeFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(u => u != null)
+                .OrderBy(u => string.IsNullOrEmpty(u.subclass) ? "" : u.subclass)
+                .ThenBy(u => u.displayName)
+                .ToArray();
+            var equipment = new[]
+                {
+                    EquipmentBuilder.StartingWeaponId, "iron_sword", "gold_sword", "meteorite_sword",
+                    EquipmentBuilder.StartingShieldId, "iron_shield", "gold_shield", "meteorite_shield",
+                }
+                .Select(id => AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id)))
+                .Where(e => e != null)
+                .ToArray();
+            var boss = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.BossPrefabPath(root));
+            var enemyPrefabs = enemies.Concat(boss != null ? new[] { boss } : new GameObject[0]).ToArray();
+            var trap = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(root));
+
+            var panel = new GameObject("CheatPanel").AddComponent<SandboxCheatPanel>();
+            panel.Configure(player.GetComponent<PlayerUpgrades>(), upgrades, equipment, enemyPrefabs, trap);
+            return panel;
         }
 
         /// <summary>
@@ -368,8 +398,13 @@ namespace ShardsOfTheRealm.EditorTools
             driver.SetRunningAttack(BodyRunAttackFrames());
             driver.SetRunningBlock(BodyRunBlockFrames());
             driver.SetBash(BodyFrames("bash"));
-            AddEquipment(player, body);
+            var rig = AddEquipment(player, body);
             AddSwingTrail(player);
+            // Son tier efektleri (kırmızı iz, elde parlama, aura, rüzgâr): yükseltme alınınca açılır.
+            var handLight = LightingBuilder.AddGlow(rig.Weapon.transform.parent, "MasteryHandLight", LightingBuilder.HandLightColor,
+                LightingBuilder.HandLightRadius, LightingBuilder.HandLightIntensity, Vector2.zero);
+            player.AddComponent<MasteryVisuals>().Configure(LightingBuilder.UnlitMaterial(), LightingBuilder.SilhouetteMaterial(),
+                body, rig.Weapon, handLight.gameObject, PixelArtTextureImporter.CharacterPixelsPerUnit);
             // Meteorit Kalkan duvarı: E ile önüne dikilir, yanına gelip E ile geri alınır.
             var root = path.Substring(0, path.IndexOf("/Prefabs/", StringComparison.Ordinal));
             player.AddComponent<ShieldWallPlacer>().Configure(

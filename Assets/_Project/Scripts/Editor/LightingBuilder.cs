@@ -47,6 +47,28 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static Material UnlitMaterial() => AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath);
 
+        /// <summary>Usta Savaşçı son tier'ı: kılıç elini saran küçük sarı ışık.</summary>
+        public static readonly Color HandLightColor = new Color(1f, 0.85f, 0.4f);
+        public const float HandLightRadius = 0.3f;
+        public const float HandLightIntensity = 0.8f;
+
+        public const string SilhouetteShaderName = "Shards/SpriteSilhouette";
+        public const string SilhouetteMaterialPath = "Assets/_Project/Art/Shaders/SpriteSilhouette.mat";
+
+        /// <summary>Sprite'ın yalnızca siluetini renkle çizen malzeme (Kan Tutkusu aurası); yoksa oluşturulur.</summary>
+        public static Material SilhouetteMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(SilhouetteMaterialPath);
+            if (material != null)
+                return material;
+            var shader = Shader.Find(SilhouetteShaderName);
+            if (shader == null)
+                return null;
+            material = new Material(shader) { name = "SpriteSilhouette" };
+            AssetDatabase.CreateAsset(material, SilhouetteMaterialPath);
+            return material;
+        }
+
         public static string WallTorchPrefabPath(string root) => root + "/Prefabs/WallTorch.prefab";
         public static string PostProcessProfilePath(string root) => root + "/Settings/DungeonPostProcess.asset";
 

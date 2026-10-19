@@ -20,6 +20,20 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         KillShield,
     }
 
+    /// <summary>Tier'lı yükseltmenin son tier'ı alınınca karakterde görünen efekt.</summary>
+    public enum MasteryVisual
+    {
+        None,
+        /// <summary>Kılıç savurma izinin iç tarafı hafif kırmızı (Ağır Darbe).</summary>
+        RedSwingCore,
+        /// <summary>Sağ el (kılıç eli) hafif sarı parlar (Usta Savaşçı).</summary>
+        HandGlow,
+        /// <summary>Karakterin etrafında kırmızı aura (Kan Tutkusu).</summary>
+        BloodAura,
+        /// <summary>Karakterin etrafında dönen rüzgâr (Geniş Yelpaze).</summary>
+        WindSwirl,
+    }
+
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
     [System.Serializable]
     public class UpgradeTier
@@ -58,6 +72,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         [Tooltip("Oynanışı değiştiren özel etki (yoksa None).")]
         public UpgradeEffect effect = UpgradeEffect.None;
+
+        [Tooltip("Son tier alınınca karakterde görünen efekt (yoksa None).")]
+        public MasteryVisual masteryVisual = MasteryVisual.None;
 
         [Tooltip("Bir run'da en fazla kaç kez alınabilir.")]
         public int maxStacks = 3;

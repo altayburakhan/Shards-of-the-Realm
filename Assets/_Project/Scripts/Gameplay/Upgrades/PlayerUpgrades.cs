@@ -25,6 +25,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         private PlayerStats stats;
 
         public event Action<UpgradeDefinition> UpgradeApplied;
+        /// <summary>Bütün yükseltmeler silindi (cheat paneli).</summary>
+        public event Action UpgradesCleared;
 
         public string ClassId => classId;
         public IReadOnlyList<UpgradeDefinition> Owned => owned;
@@ -48,6 +50,19 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         /// <summary>Tier'lı yükseltmenin şu an geçerli tier'ı (alınmadıysa 0).</summary>
         public int LevelOf(UpgradeDefinition upgrade) => CountOf(upgrade);
 
+        /// <summary>Son tier'ı alınmış ve bu efekti veren bir yükseltme var mı?</summary>
+        public bool HasMastery(MasteryVisual visual)
+        {
+            if (visual == MasteryVisual.None)
+                return false;
+            foreach (var upgrade in owned)
+            {
+                if (upgrade.masteryVisual == visual && upgrade.IsTiered && CountOf(upgrade) >= upgrade.tiers.Count)
+                    return true;
+            }
+            return false;
+        }
+
         public bool Apply(UpgradeDefinition upgrade)
         {
             if (!CanTake(upgrade))
@@ -67,6 +82,16 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
             UpgradeApplied?.Invoke(upgrade);
             return true;
+        }
+
+        /// <summary>Bütün yükseltmeleri siler, değerleri başa döndürür ve canı doldurur (cheat paneli). Ekipman kalır.</summary>
+        public void ClearAll()
+        {
+            owned.Clear();
+            stats.ClearUpgrades();
+            Push();
+            health.Heal(health.Max);
+            UpgradesCleared?.Invoke();
         }
 
         /// <summary>Geçici değer grubu (ör. Karşı Saldırı'nın öldürme sonrası hızı); null/boş kaldırır.</summary>
