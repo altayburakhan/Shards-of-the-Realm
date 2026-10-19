@@ -54,12 +54,12 @@ namespace ShardsOfTheRealm.EditorTools
                     Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedLifesteal, 0.1f)));
 
             Upgrade("wide_range", "Geniş Yelpaze", Fighter, UpgradeEffect.None,
-                Tier("Savurma açısı +10°\nSaldırı menzili +1 birim",
-                    Add(PlayerStat.AttackArc, 10f), Add(PlayerStat.AttackRange, 1f)),
-                Tier("Savurma açısı +30°\nSaldırı menzili +2 birim",
-                    Add(PlayerStat.AttackArc, 30f), Add(PlayerStat.AttackRange, 2f)),
-                Tier("Savurma açısı +80°\nSaldırı menzili +4 birim",
-                    Add(PlayerStat.AttackArc, 80f), Add(PlayerStat.AttackRange, 4f)));
+                Tier("Savurma açısı +10°\nSaldırı menzili +0.5 birim",
+                    Add(PlayerStat.AttackArc, 10f), Add(PlayerStat.AttackRange, 0.5f)),
+                Tier("Savurma açısı +30°\nSaldırı menzili +1 birim",
+                    Add(PlayerStat.AttackArc, 30f), Add(PlayerStat.AttackRange, 1f)),
+                Tier("Savurma açısı +80°\nSaldırı menzili +2 birim",
+                    Add(PlayerStat.AttackArc, 80f), Add(PlayerStat.AttackRange, 2f)));
 
             Upgrade("sturdy_shield", "Sağlam Kalkan", Sentinel, UpgradeEffect.None,
                 Tier("Blok önden gelen hasarın %90'ını keser",

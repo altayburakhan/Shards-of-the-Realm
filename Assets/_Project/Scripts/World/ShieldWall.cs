@@ -43,7 +43,7 @@ namespace ShardsOfTheRealm.World
             prompt = promptText;
         }
 
-        /// <summary>Duvara dönüşen kalkanı ve sahibini ayarlar (görsel: kalkanın ön yüzü).</summary>
+        /// <summary>Duvara dönüşen kalkanı ve sahibini ayarlar (görsel: kalkanın ön yüzü; ShowHeld elde göründüğü gibi yapar).</summary>
         public void Place(EquipmentDefinition item, ShieldWallPlacer placer)
         {
             Item = item;
@@ -53,6 +53,18 @@ namespace ShardsOfTheRealm.World
             if (prompt != null)
                 prompt.text = PromptText;
         }
+
+        /// <summary>Elde tutulduğu gibi görünür: kalkanın o yöndeki görünüşü, aynalaması ve açısı.</summary>
+        public void ShowHeld(Sprite sprite, bool flip, float angle)
+        {
+            if (icon == null || sprite == null)
+                return;
+            icon.sprite = sprite;
+            icon.flipX = flip;
+            icon.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        public SpriteRenderer Icon => icon;
 
         public void SetFocused(bool focused)
         {

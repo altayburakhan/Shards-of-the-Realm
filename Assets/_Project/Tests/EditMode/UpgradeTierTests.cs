@@ -89,7 +89,10 @@ namespace ShardsOfTheRealm.Tests
             upgrades.Apply(Load("wide_range"));
             upgrades.Apply(Load("wide_range"));
             Assert.AreEqual(150f, combat.SwingArc, 0.001f, "120 + 30");
-            Assert.AreEqual(3.1f, combat.AttackRange, 0.001f, "1.1 + 2");
+            Assert.AreEqual(2.1f, combat.AttackRange, 0.001f, "1.1 + 1");
+            upgrades.Apply(Load("wide_range"));
+            Assert.AreEqual(3.1f, combat.AttackRange, 0.001f, "Tier 3: 1.1 + 2");
+            Assert.AreEqual(200f, combat.SwingArc, 0.001f, "120 + 80");
 
             upgrades.Apply(Load("sturdy_shield"));
             Assert.AreEqual(0.9f, combat.BlockReduction, 0.001f);

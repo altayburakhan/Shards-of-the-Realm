@@ -71,6 +71,37 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             Apply();
         }
 
+        /// <summary>
+        /// Takılı kalkanın o yön ve animasyonda elde nasıl göründüğü (görünüş, aynalama, açı; ince ayarlar dahil).
+        /// Yere dikilen kalkan elde tutuluyormuş gibi görünsün diye kullanılır.
+        /// </summary>
+        public bool TryGetHeldShield(int direction, EquipmentPose pose, out Sprite sprite, out bool flip, out float angle)
+        {
+            sprite = null;
+            flip = false;
+            angle = 0f;
+            if (sockets == null || shieldViews.Length == 0)
+                return false;
+            foreach (var frame in sockets.Frames)
+            {
+                if (frame.direction != direction || frame.pose != pose)
+                    continue;
+                if (!tuningLooked)
+                {
+                    tuning = GetComponent<EquipmentTuning>();
+                    tuningLooked = true;
+                }
+                var settings = tuning != null ? tuning.Adjustments : null;
+                var tweak = settings != null ? settings.Resolve(direction, pose) : EquipmentAdjustments.Adjustment.None;
+                var view = tweak.shieldView >= 0 ? tweak.shieldView : frame.shieldView;
+                sprite = view >= 0 && view < shieldViews.Length ? shieldViews[view] : null;
+                flip = frame.shieldFlip;
+                angle = tweak.shieldAngle;
+                return sprite != null;
+            }
+            return false;
+        }
+
         /// <summary>Silahın dönüşü: görsel yukarıyı (90°) gösterir, istenen açıya çevrilir.</summary>
         public static float WeaponRotation(float angle) => angle - 90f;
 

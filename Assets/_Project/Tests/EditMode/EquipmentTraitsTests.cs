@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -131,6 +132,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(placer.TryPlace(), "Başka kalkan dikilmez");
 
             equipment.Equip(Load("meteorite_shield"));
+            Assert.IsTrue(player.GetComponent<EquipmentRig>().TryGetHeldShield(Facing8.East, EquipmentPose.Block,
+                out var held, out var flip, out _));
             Assert.IsTrue(placer.TryPlace());
             var wall = placer.Wall;
             Assert.IsNotNull(wall);
@@ -143,6 +146,9 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(combat.CanBlock, "Kalkansız blok yok");
             Assert.IsFalse(placer.TryPlace(), "Aynı anda tek duvar");
             Assert.AreEqual("[E] Al: Meteorit Kalkan", wall.PromptText);
+            Assert.AreSame(held, wall.Icon.sprite, "Elde tutulduğu gibi (bloktaki yan görünüş), yerdeki simge gibi değil");
+            Assert.AreNotSame(EquipmentPickup.IconOf(Load("meteorite_shield")), wall.Icon.sprite);
+            Assert.AreEqual(flip, wall.Icon.flipX);
 
             wall.Interact(player);
             Assert.AreSame(Load("meteorite_shield"), equipment.Shield, "Geri alınır");

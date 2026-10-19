@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using UnityEngine;
@@ -6,9 +7,9 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Meteorit Kalkan'ı yere duvar olarak diker: yakında alınacak bir şey yokken etkileşim tuşu (E), kalkanı nişan
-    /// yönünde oyuncunun önüne diker; kalkan elden çıkar (blok ve kalkan vuruşu yapılamaz). Duvarın yanına gelip E ile
-    /// geri alınır; elde başka kalkan varsa o kalkan yere bırakılır. Duvar yıkılırsa kalkan yere düşer.
-    /// Bölüm değişirken duvar sökülür, kalkan (el boşsa) oyuncuya döner.
+    /// yönünde oyuncunun önüne, bloktaki kalkan gibi o yöne dönük diker; kalkan elden çıkar (blok ve kalkan vuruşu
+    /// yapılamaz). Duvarın yanına gelip E ile geri alınır; elde başka kalkan varsa o kalkan yere bırakılır. Duvar
+    /// yıkılırsa kalkan yere düşer. Bölüm değişirken duvar sökülür, kalkan (el boşsa) oyuncuya döner.
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
     public class ShieldWallPlacer : MonoBehaviour, IInteractFallback
@@ -52,7 +53,8 @@ namespace ShardsOfTheRealm.World
         {
             if (!CanPlace)
                 return false;
-            var position = PlacePosition(transform.position, Aim, distance);
+            var aim = Aim;
+            var position = PlacePosition(transform.position, aim, distance);
             if (IsBlocked(position))
                 return false;
 
@@ -60,6 +62,10 @@ namespace ShardsOfTheRealm.World
             Adopt(instance);
             Wall = instance.GetComponent<ShieldWall>();
             Wall.Place(Equipment.Shield, this);
+            // Yerdeki eşya simgesi gibi değil, bloktaki kalkan gibi o yöne dönük durur.
+            if (TryGetComponent(out EquipmentRig rig) &&
+                rig.TryGetHeldShield(Facing8.FromVector(aim), EquipmentPose.Block, out var sprite, out var flip, out var angle))
+                Wall.ShowHeld(sprite, flip, angle);
             Equipment.UnequipShield();
             return true;
         }
