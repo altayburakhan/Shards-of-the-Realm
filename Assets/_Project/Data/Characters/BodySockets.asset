@@ -16,6 +16,8 @@ MonoBehaviour:
   pixelsPerUnit: 52
   frames:
   - body: {fileID: 21300000, guid: b33b4e9e099c04b468ce427028a99716, type: 3}
+    direction: 6
+    pose: 0
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -26,6 +28,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: f6584996a81c2ac40a57b789a3f57269, type: 3}
+    direction: 6
+    pose: 0
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -36,6 +40,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 6db7089491d05434888f8a35e972fbc8, type: 3}
+    direction: 6
+    pose: 0
     weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
@@ -46,6 +52,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 6b48231edf8695d4db2602c5ca9b8c04, type: 3}
+    direction: 6
+    pose: 0
     weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
@@ -56,46 +64,56 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 60957d94dacbaf74aae2fc4246772a91, type: 3}
-    weapon: {x: 20.7, y: 53.6}
+    direction: 6
+    pose: 1
+    weapon: {x: 25.7, y: 50.4}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58.5, y: 54.1}
+    shield: {x: 56.1, y: 51.3}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 911a57b086fb7eb44bbb9e218f3e58d9, type: 3}
-    weapon: {x: 20.7, y: 52.2}
+    direction: 6
+    pose: 1
+    weapon: {x: 22.7, y: 54.2}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58.3, y: 52.2}
+    shield: {x: 56.3, y: 54.2}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 87829f0913727794e9640b779d68af83, type: 3}
-    weapon: {x: 22.6, y: 53.8}
+    direction: 6
+    pose: 1
+    weapon: {x: 23.8, y: 50.4}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 56.2, y: 53.3}
+    shield: {x: 53.3, y: 50.4}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 8b935efc7021ee04aaa107154fdf0b51, type: 3}
-    weapon: {x: 24.6, y: 55.6}
+    direction: 6
+    pose: 1
+    weapon: {x: 22.7, y: 54.2}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 54.4, y: 55.6}
+    shield: {x: 56.3, y: 54.2}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 951073dce52a34e43a9592fca3761c5f, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 20, y: 42}
     weaponAngle: 120
     weaponFront: 0
@@ -106,6 +124,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: eba328112078c494caaea704a947ce13, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 31, y: 55}
     weaponAngle: -130
     weaponFront: 1
@@ -116,6 +136,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: e9852a1761e725e46a7a3a4b27292555, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 47, y: 44}
     weaponAngle: 10
     weaponFront: 1
@@ -126,6 +148,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 52d16068769148e48a34041a10cf07e1, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 52, y: 43}
     weaponAngle: 20
     weaponFront: 1
@@ -136,6 +160,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 3b989e92da452d3428ccd362b22af28d, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -146,6 +172,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 56ddcfa8d4bde614894dbfa8327ccb17, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -156,6 +184,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: a6a56b16ab77ff244913bd01fbfcb723, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
@@ -166,6 +196,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: dc21b936ce711e04c9f187930e277884, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
@@ -176,6 +208,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 08a5d1fd527b25644b300cea4a2b782a, type: 3}
+    direction: 6
+    pose: 4
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -186,6 +220,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: f60d5d692fb973e48baaa5544163e1e2, type: 3}
+    direction: 6
+    pose: 4
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -196,6 +232,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 029ce20c056eb4a47a8207b7aa69fde3, type: 3}
+    direction: 6
+    pose: 4
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -206,6 +244,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 049cd066b6ca597449504c73a4075de7, type: 3}
+    direction: 6
+    pose: 4
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -216,26 +256,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 9a310bae2a530f649ac99a94cb2450a1, type: 3}
-    weapon: {x: 20, y: 43}
+    direction: 6
+    pose: 2
+    weapon: {x: 20, y: 42}
     weaponAngle: 120
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 57}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 4ed7a33df230c504fb58f231bfc8a3e6, type: 3}
-    weapon: {x: 20, y: 43}
+    direction: 6
+    pose: 2
+    weapon: {x: 20, y: 41}
     weaponAngle: 120
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 56}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: b2546fbe1e72f3e4c9d55ae1acf9bfb1, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 20, y: 42}
     weaponAngle: 120
     weaponFront: 0
@@ -246,6 +292,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 0d5cd81e570bf9f499095a0e7254c353, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 20, y: 41}
     weaponAngle: 120
     weaponFront: 0
@@ -256,26 +304,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: a0a918abcb83dc24da6b37063ca687b7, type: 3}
-    weapon: {x: 31, y: 56}
+    direction: 6
+    pose: 2
+    weapon: {x: 31, y: 55}
     weaponAngle: -130
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 57}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 276aeb33f1f29da48b0ba3e820c169b2, type: 3}
-    weapon: {x: 31, y: 56}
+    direction: 6
+    pose: 2
+    weapon: {x: 31, y: 54}
     weaponAngle: -130
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 56}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: f71718588d7a7c547b3189368799914e, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 31, y: 55}
     weaponAngle: -130
     weaponFront: 1
@@ -286,6 +340,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 6c0742ce067aec445b1d64b108970bed, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 31, y: 54}
     weaponAngle: -130
     weaponFront: 1
@@ -296,26 +352,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 36da3bb740a8cdd4992913c095d22625, type: 3}
-    weapon: {x: 47, y: 45}
+    direction: 6
+    pose: 2
+    weapon: {x: 47, y: 44}
     weaponAngle: 10
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 57}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: c960e15e327476c4faeab789c7544f95, type: 3}
-    weapon: {x: 47, y: 45}
+    direction: 6
+    pose: 2
+    weapon: {x: 47, y: 43}
     weaponAngle: 10
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 56}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 4beea9ccc98e2624a9566dac726c3a34, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 47, y: 44}
     weaponAngle: 10
     weaponFront: 1
@@ -326,6 +388,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: c1cf2819f4328b6489b97ad6cf3b4bb6, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 47, y: 43}
     weaponAngle: 10
     weaponFront: 1
@@ -336,26 +400,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: d7cab98a7408fcb45a0ed40f7804a758, type: 3}
-    weapon: {x: 52, y: 44}
+    direction: 6
+    pose: 2
+    weapon: {x: 52, y: 43}
     weaponAngle: 20
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 57}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: bbaf2bf847964e24a851a7e8c352e1fa, type: 3}
-    weapon: {x: 52, y: 44}
+    direction: 6
+    pose: 2
+    weapon: {x: 52, y: 42}
     weaponAngle: 20
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 58, y: 58}
+    shield: {x: 58, y: 56}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 59f9a5e8cbac1074fb43c55a378e293a, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 52, y: 43}
     weaponAngle: 20
     weaponFront: 1
@@ -366,6 +436,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 7aa842926a3d1374f875fe45f8bec0c0, type: 3}
+    direction: 6
+    pose: 2
     weapon: {x: 52, y: 42}
     weaponAngle: 20
     weaponFront: 1
@@ -376,26 +448,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: b070c168ce62683408f12dfc2a6cfd4d, type: 3}
-    weapon: {x: 21.7, y: 57.2}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 53, y: 55}
+    shield: {x: 53, y: 54}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 6513f7fa3b86fd44fba0a4a9ff3d01c9, type: 3}
-    weapon: {x: 21.7, y: 57.2}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.7, y: 55.2}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 53, y: 55}
+    shield: {x: 53, y: 53}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 93c77c065b937574c9a5f3db3d53b77f, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -406,6 +484,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: bfbff5d5e02523749b764b3475c56e93, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.7, y: 55.2}
     weaponAngle: 118
     weaponFront: 1
@@ -416,26 +496,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 8d289dba93377ac4ba83b910700eca37, type: 3}
-    weapon: {x: 21.7, y: 57.2}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 49, y: 52}
+    shield: {x: 49, y: 51}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 416cf81653606764ebf6b78fda2787ce, type: 3}
-    weapon: {x: 21.7, y: 57.2}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.7, y: 55.2}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 49, y: 52}
+    shield: {x: 49, y: 50}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 25b3fbf9870bf5242b43e29cbd8c19ac, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -446,6 +532,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: a1e7dd8ce053470448bde05272eb989c, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.7, y: 55.2}
     weaponAngle: 118
     weaponFront: 1
@@ -456,26 +544,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 17fc881c3053eaf46bbe94e30bbc5ce5, type: 3}
-    weapon: {x: 21.8, y: 57.3}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 44, y: 50}
+    shield: {x: 44, y: 49}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 4fab916519c347945922a677e5270686, type: 3}
-    weapon: {x: 21.8, y: 57.3}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.8, y: 55.3}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 44, y: 50}
+    shield: {x: 44, y: 48}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 9bc97c62f8e89a94695fdcc085757eb7, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
@@ -486,6 +580,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: adedca5d6d933c24bafd119f71177750, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.8, y: 55.3}
     weaponAngle: 118
     weaponFront: 1
@@ -496,26 +592,32 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 9a2621da1b583b340b2531b30c49f1aa, type: 3}
-    weapon: {x: 21.8, y: 57.3}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 44, y: 50}
+    shield: {x: 44, y: 49}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: a2f376487dc6402499a076604d01b41d, type: 3}
-    weapon: {x: 21.8, y: 57.3}
+    direction: 6
+    pose: 3
+    weapon: {x: 21.8, y: 55.3}
     weaponAngle: 118
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 44, y: 50}
+    shield: {x: 44, y: 48}
     shieldFront: 1
     shieldView: 0
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 320d357314ea6124097b063d8a3fd080, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.8, y: 56.3}
     weaponAngle: 118
     weaponFront: 1
@@ -526,6 +628,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: eb05b3f961aefeb44a58167a63b8ba14, type: 3}
+    direction: 6
+    pose: 3
     weapon: {x: 21.8, y: 55.3}
     weaponAngle: 118
     weaponFront: 1
@@ -536,6 +640,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: c550c17dc254d9f46a132288f231ecf3, type: 3}
+    direction: 5
+    pose: 0
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -546,6 +652,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: aa2944bba7eb31b429c7f97f13ff48f5, type: 3}
+    direction: 5
+    pose: 0
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -556,6 +664,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 72be1aa9a7717b14f9c74aa415bdc921, type: 3}
+    direction: 5
+    pose: 0
     weapon: {x: 29.6, y: 53.9}
     weaponAngle: 118
     weaponFront: 1
@@ -566,6 +676,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 568147bdef13fa64897507500a8bb074, type: 3}
+    direction: 5
+    pose: 0
     weapon: {x: 29.6, y: 53.9}
     weaponAngle: 118
     weaponFront: 1
@@ -576,6 +688,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ddf5693a89dfccb43aea6f863ee05dc0, type: 3}
+    direction: 5
+    pose: 1
     weapon: {x: 30.5, y: 54.1}
     weaponAngle: 118
     weaponFront: 1
@@ -586,6 +700,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c12e606c6fb519a49be7a6b4e1176166, type: 3}
+    direction: 5
+    pose: 1
     weapon: {x: 33, y: 54.7}
     weaponAngle: 118
     weaponFront: 1
@@ -596,6 +712,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9b477522a3aa1d64aac9384188e9b7a8, type: 3}
+    direction: 5
+    pose: 1
     weapon: {x: 29.4, y: 52.8}
     weaponAngle: 118
     weaponFront: 1
@@ -606,6 +724,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3a8671b29e9c9004d92d86876b2611f0, type: 3}
+    direction: 5
+    pose: 1
     weapon: {x: 34.1, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -616,6 +736,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 723308db8fe32d94dada6c9a79e51e9a, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 30, y: 40}
     weaponAngle: 120
     weaponFront: 1
@@ -626,6 +748,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: cd3ecfbbfb86735498d3b51f66db034b, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 26, y: 52}
     weaponAngle: -175
     weaponFront: 1
@@ -636,6 +760,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 338823f32ad6c4f48a50718f2d8eb5f6, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 44, y: 48}
     weaponAngle: 10
     weaponFront: 1
@@ -646,6 +772,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: db4ac8e37a0ff304ca7fe795657dde2e, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 48, y: 45}
     weaponAngle: 30
     weaponFront: 1
@@ -656,6 +784,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a9b2c7de3823c3341962fc72738c2849, type: 3}
+    direction: 5
+    pose: 3
     weapon: {x: 29.4, y: 55.8}
     weaponAngle: 118
     weaponFront: 1
@@ -666,9 +796,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c62c3b4fe2259104e838026b7a7af969, type: 3}
-    weapon: {x: 29.4, y: 55.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 44}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.5, y: 44.8}
     shieldFront: 1
@@ -676,9 +808,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 552d90d1f9c0d7c48aabd624c585177e, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 23.9, y: 44.5}
     shieldFront: 1
@@ -686,9 +820,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c12599ef0f2ccc4489be5c9b26505a63, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 24.2, y: 44.7}
     shieldFront: 1
@@ -696,6 +832,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0fead422dec40e848bc4dd061c3dc3dd, type: 3}
+    direction: 5
+    pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -706,6 +844,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0e784a211cb903847a380b24506f6fa8, type: 3}
+    direction: 5
+    pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -716,6 +856,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0ab7dddfb9a339e4e913c3fbc435688b, type: 3}
+    direction: 5
+    pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -726,6 +868,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 45359439aaa7ef145b7bbead0fdedac8, type: 3}
+    direction: 5
+    pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -736,6 +880,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4e2ba4fb688d7a343b3d59a8ef73eb8b, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 30, y: 41}
     weaponAngle: 120
     weaponFront: 1
@@ -746,6 +892,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2f974ec076f4e1749bd2cff286d67688, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 30, y: 40}
     weaponAngle: 120
     weaponFront: 1
@@ -756,6 +904,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d0483f64b31dc2c4a80faa90793a3661, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 30, y: 39}
     weaponAngle: 120
     weaponFront: 1
@@ -766,6 +916,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b2ea9b3346cd578408bd8d41fbe119e8, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 30, y: 41}
     weaponAngle: 120
     weaponFront: 1
@@ -776,6 +928,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6376ea45e86b0c14282a3d26fa796a24, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 26, y: 53}
     weaponAngle: -175
     weaponFront: 1
@@ -786,6 +940,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: add9a7660ed14d74db004a49db3a109b, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 26, y: 52}
     weaponAngle: -175
     weaponFront: 1
@@ -796,6 +952,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9f38ff3a41442ae4a94cc489b419289d, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 26, y: 51}
     weaponAngle: -175
     weaponFront: 1
@@ -806,6 +964,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 912c4f45fce861d44ac7b6cc9365c58e, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 26, y: 53}
     weaponAngle: -175
     weaponFront: 1
@@ -816,6 +976,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: fd967a3a9edeebc4591b75f5d6e5453e, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 44, y: 49}
     weaponAngle: 10
     weaponFront: 1
@@ -826,6 +988,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ca96a78449454b34ab49d4db7891d2fd, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 44, y: 48}
     weaponAngle: 10
     weaponFront: 1
@@ -836,6 +1000,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 42ce9e6fe1aab5a4da9fd95d284afd5d, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 44, y: 47}
     weaponAngle: 10
     weaponFront: 1
@@ -846,6 +1012,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: db00e7991cffdc34095ff1d77129ea7c, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 44, y: 49}
     weaponAngle: 10
     weaponFront: 1
@@ -856,6 +1024,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0dbd90331b36290439c4ca07b117ff40, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 48, y: 46}
     weaponAngle: 30
     weaponFront: 1
@@ -866,6 +1036,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b5f93e011c327554da7e8a37b21d6dad, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 48, y: 45}
     weaponAngle: 30
     weaponFront: 1
@@ -876,6 +1048,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2c6d18257d9435c4ab6b0ff39ff5ade2, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 48, y: 44}
     weaponAngle: 30
     weaponFront: 1
@@ -886,6 +1060,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 37135fe1c92ed654da866ef398e9e556, type: 3}
+    direction: 5
+    pose: 2
     weapon: {x: 48, y: 46}
     weaponAngle: 30
     weaponFront: 1
@@ -896,6 +1072,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4693a7b2c6bad754abf69ab6ec588169, type: 3}
+    direction: 5
+    pose: 3
     weapon: {x: 29.4, y: 54.8}
     weaponAngle: 118
     weaponFront: 1
@@ -906,6 +1084,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9d25b3a37afba554c805b29039c7c51f, type: 3}
+    direction: 5
+    pose: 3
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
     weaponFront: 1
@@ -916,6 +1096,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 40da92c8122a2294fac7c48d2fe3584f, type: 3}
+    direction: 5
+    pose: 3
     weapon: {x: 29.4, y: 52.8}
     weaponAngle: 118
     weaponFront: 1
@@ -926,6 +1108,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 172a1cad1370d4c4cb609e1f87aeb480, type: 3}
+    direction: 5
+    pose: 3
     weapon: {x: 29.4, y: 54.8}
     weaponAngle: 118
     weaponFront: 1
@@ -936,9 +1120,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a156df1bb08be6549a5a455793bc8e0f, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.5, y: 43.8}
     shieldFront: 1
@@ -946,9 +1132,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 640c3fa5ddc2c3343bf42bb5f17764bd, type: 3}
-    weapon: {x: 29.4, y: 53.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 42}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.5, y: 42.8}
     shieldFront: 1
@@ -956,9 +1144,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9f7763d6882cd0f4ead5e69ccbd75ce9, type: 3}
-    weapon: {x: 29.4, y: 52.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 41}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.5, y: 41.8}
     shieldFront: 1
@@ -966,9 +1156,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4ea34e6d6dc050e4cb7c1c6661cfffcb, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.5, y: 43.8}
     shieldFront: 1
@@ -976,9 +1168,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 69c68a0629df79a469acd1d0f713965f, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 23.9, y: 44.5}
     shieldFront: 1
@@ -986,9 +1180,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1dbab7ba73d020042a25252ba04772d4, type: 3}
-    weapon: {x: 29.4, y: 53.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 42}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 23.9, y: 43.5}
     shieldFront: 1
@@ -996,9 +1192,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f120c06c6018a994c87e3f2ef2bc410a, type: 3}
-    weapon: {x: 29.4, y: 52.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 41}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 23.9, y: 42.5}
     shieldFront: 1
@@ -1006,9 +1204,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9a81926508c58a744b4331b0232c26f9, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 23.9, y: 44.5}
     shieldFront: 1
@@ -1016,9 +1216,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6f2e6aa7712e2a14e8ac4eba3f847b6b, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 24.2, y: 44.7}
     shieldFront: 1
@@ -1026,9 +1228,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2aabbacb851aaf54282b575608cf8474, type: 3}
-    weapon: {x: 29.4, y: 53.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 42}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 24.2, y: 43.7}
     shieldFront: 1
@@ -1036,9 +1240,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 22cacec441fb8ff4abf62c9a627a911b, type: 3}
-    weapon: {x: 29.4, y: 52.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 41}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 24.2, y: 42.7}
     shieldFront: 1
@@ -1046,9 +1252,11 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: fbf5d9e081d5f0f48b927dda29ebd600, type: 3}
-    weapon: {x: 29.4, y: 54.8}
-    weaponAngle: 118
-    weaponFront: 1
+    direction: 5
+    pose: 3
+    weapon: {x: 30, y: 43}
+    weaponAngle: 105
+    weaponFront: 0
     weaponVisible: 1
     shield: {x: 24.2, y: 44.7}
     shieldFront: 1
@@ -1056,126 +1264,152 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d74f0ceca1c7a99459471c2c63ebbf94, type: 3}
+    direction: 4
+    pose: 0
     weapon: {x: 52.2, y: 57.2}
     weaponAngle: -150
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 47.2, y: 59.2}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 38b82bcd323050f49aa432cfbec49517, type: 3}
+    direction: 4
+    pose: 0
     weapon: {x: 52.2, y: 57.2}
     weaponAngle: -150
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 47.2, y: 59.2}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 881c3e7f3fd5cd245a35ae2bc5ac0bab, type: 3}
+    direction: 4
+    pose: 0
     weapon: {x: 52.2, y: 58.2}
     weaponAngle: -150
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 47.2, y: 59.2}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 831f0d8bd1bde8f4c88acd732f6c196f, type: 3}
+    direction: 4
+    pose: 0
     weapon: {x: 52.2, y: 58.2}
     weaponAngle: -150
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 47.2, y: 59.2}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 26a41be6bd0859e4189a467bbf09df81, type: 3}
-    weapon: {x: 52.2, y: 57.2}
-    weaponAngle: -150
+    direction: 4
+    pose: 1
+    weapon: {x: 58.4, y: 57.2}
+    weaponAngle: -137.7
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 39.5, y: 53.5}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bb106951d7173854ca458efb7eae476a, type: 3}
-    weapon: {x: 52.2, y: 59.2}
-    weaponAngle: -150
+    direction: 4
+    pose: 1
+    weapon: {x: 58.2, y: 59.2}
+    weaponAngle: -138
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 39.7, y: 58.2}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4385a7d2e7a36dc4f961d56041976823, type: 3}
-    weapon: {x: 52.2, y: 57.2}
-    weaponAngle: -150
+    direction: 4
+    pose: 1
+    weapon: {x: 49.6, y: 57.2}
+    weaponAngle: -155.1
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 50.4, y: 56.9}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 988b3e0ffd6177e40bf838f413c17f8c, type: 3}
-    weapon: {x: 52.2, y: 58.2}
-    weaponAngle: -150
+    direction: 4
+    pose: 1
+    weapon: {x: 47.2, y: 58.2}
+    weaponAngle: -159.9
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 53.4, y: 56}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bc19d347214ec934c943bfe9819ed9d8, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 45, y: 39}
     weaponAngle: 60
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e412aa894edadd5418d5adbc79735357, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 29, y: 45}
     weaponAngle: 165
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2bb2ccc8996aa2247a1546803d9bd268, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 31, y: 55}
     weaponAngle: -150
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bf1e5ed72d9030c43a9b053bcaed41e4, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 36, y: 58}
     weaponAngle: -110
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1082c6ade2c5b7d429e5d40bc2885b56, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35.6, y: 55.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1186,6 +1420,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8b315087720ce614a96d36f318703d9c, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 31.8, y: 55.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1196,6 +1432,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d66fc7b422a569b4c9f8c2503c16c4e9, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 32.2, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1206,6 +1444,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b2643ac9f7a3a3a418a6e3fec213f8e8, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1216,6 +1456,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 638dbad579948c2458ae3061a34ff258, type: 3}
+    direction: 4
+    pose: 4
     weapon: {x: 52.2, y: 57.2}
     weaponAngle: -150
     weaponFront: 0
@@ -1226,6 +1468,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1dbfcf33982cae540b516fc96a397250, type: 3}
+    direction: 4
+    pose: 4
     weapon: {x: 52.2, y: 57.2}
     weaponAngle: -150
     weaponFront: 0
@@ -1236,6 +1480,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b5751cd3b79f7b74487b2146992ba94c, type: 3}
+    direction: 4
+    pose: 4
     weapon: {x: 52.2, y: 57.2}
     weaponAngle: -150
     weaponFront: 0
@@ -1246,6 +1492,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7d01ca3c37245fb49b4dddd8776e9a93, type: 3}
+    direction: 4
+    pose: 4
     weapon: {x: 52.2, y: 57.2}
     weaponAngle: -150
     weaponFront: 0
@@ -1256,166 +1504,200 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7e0f180c96629cd468f2522287cdb868, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 45, y: 39}
     weaponAngle: 60
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6d7573397c80f8f43b0a6f56d10b92e9, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 45, y: 41}
     weaponAngle: 60
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 42, y: 56}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e5ef49b66db435a41b5b817b839af1f7, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 45, y: 39}
     weaponAngle: 60
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8132faa4354890546b693021084ca45e, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 45, y: 40}
     weaponAngle: 60
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 42, y: 55}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3f45e97f11c3ec8409d4144f0145331c, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 29, y: 45}
     weaponAngle: 165
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 315e724ceb4a87e4594d9a2f2b261232, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 29, y: 47}
     weaponAngle: 165
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 56}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 70705f0409bd764469a6b50a9393b092, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 29, y: 45}
     weaponAngle: 165
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1902f057c416afb4cb31894fd998ce9b, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 29, y: 46}
     weaponAngle: 165
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 55}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 645639841cc22f74a87d32c4abef2767, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 31, y: 55}
     weaponAngle: -150
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1b079fab815488a4f90c319fef555973, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 31, y: 57}
     weaponAngle: -150
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 56}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 024512b6cc4fa5040979f99e3fa19b85, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 31, y: 55}
     weaponAngle: -150
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2e258922fe9fd6e448f682c77ba3b266, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 31, y: 56}
     weaponAngle: -150
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 55}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9621308f1c3935d4686104fa58dfdbc7, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 36, y: 58}
     weaponAngle: -110
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e32b9277b0b74f64681952f4b8cb2402, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 36, y: 60}
     weaponAngle: -110
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 56}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 128463347d8aa8e4180fb830a5c2394e, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 36, y: 58}
     weaponAngle: -110
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 54}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c0745faa2c0bc4f4cb195d3381093e5d, type: 3}
+    direction: 4
+    pose: 2
     weapon: {x: 36, y: 59}
     weaponAngle: -110
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 42, y: 55}
     shieldFront: 1
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f0ae7b3eb0ceebb4195621e5a2ea5c28, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35.6, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1426,6 +1708,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 938a06eda64213a41a2ba44ae00478d8, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35.6, y: 56.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1436,6 +1720,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 95ec4678ebdd4234aafa75cbc1327ad1, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35.6, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1446,6 +1732,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3b66d6d762cab8341816b0bc496c6add, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35.6, y: 55.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1456,6 +1744,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 525e1fd60ae124046ae7fe0cb3124726, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 31.8, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1466,6 +1756,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1b54d4614024402408fdf139659f92ac, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 31.8, y: 56.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1476,6 +1768,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: fc61c317f4276744f9ecd7a566d3ec7e, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 31.8, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1486,6 +1780,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7811785b4518ece419f29fef92324d02, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 31.8, y: 55.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1496,6 +1792,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d27db9b8bdd4c6847a3f2fcc35ca0727, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 32.2, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1506,6 +1804,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bad055956e0cc8a40a8687aafccc299d, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 32.2, y: 56.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1516,6 +1816,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b86f14a21e06cc840b4adf45bde8436d, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 32.2, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1526,6 +1828,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7ddcbb47a58c71c459e739798805457c, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 32.2, y: 55.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1536,6 +1840,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 725fb3dc15612e24e87044acf60aaf98, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1546,6 +1852,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4fa1d14a1a91d1e4fa71ca5aaf7c9872, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35, y: 56.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1556,6 +1864,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c74be245e1f96444eb96fff51fc67a96, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35, y: 54.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1566,6 +1876,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 39ffdf8c9b3b6ef41825908510043a9e, type: 3}
+    direction: 4
+    pose: 3
     weapon: {x: 35, y: 55.2}
     weaponAngle: 120
     weaponFront: 0
@@ -1576,6 +1888,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 63c1eb75dc4e21f43b77771b77039616, type: 3}
+    direction: 3
+    pose: 0
     weapon: {x: 55.8, y: 52.6}
     weaponAngle: 62
     weaponFront: 0
@@ -1586,6 +1900,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c249615d24de64344a00da5f82e60817, type: 3}
+    direction: 3
+    pose: 0
     weapon: {x: 55.8, y: 52.6}
     weaponAngle: 62
     weaponFront: 0
@@ -1596,6 +1912,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2e49acd3b8633c24895282a0b2c4bd7f, type: 3}
+    direction: 3
+    pose: 0
     weapon: {x: 56, y: 52}
     weaponAngle: 62
     weaponFront: 0
@@ -1606,6 +1924,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f219a4f723e211345a1a533e68dad9e3, type: 3}
+    direction: 3
+    pose: 0
     weapon: {x: 56, y: 52}
     weaponAngle: 62
     weaponFront: 0
@@ -1616,6 +1936,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 83a658040b2a39e4e83235e56ec3c4b3, type: 3}
+    direction: 3
+    pose: 1
     weapon: {x: 57.5, y: 52.8}
     weaponAngle: 62
     weaponFront: 0
@@ -1626,6 +1948,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 53a66333afe1e6246b51f088a071a67b, type: 3}
+    direction: 3
+    pose: 1
     weapon: {x: 59.5, y: 53.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1636,6 +1960,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4b094d32a9141854c86a283774ceda6f, type: 3}
+    direction: 3
+    pose: 1
     weapon: {x: 57.4, y: 53.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1646,6 +1972,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 47987da7e5d0a9e468d70215cdbf75e3, type: 3}
+    direction: 3
+    pose: 1
     weapon: {x: 54.6, y: 47.4}
     weaponAngle: 62
     weaponFront: 0
@@ -1656,6 +1984,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b0bdbe928ff998549b129520517b4d3a, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 61, y: 42}
     weaponAngle: 10
     weaponFront: 1
@@ -1666,6 +1996,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 097386eed5c842940a1c64fc519d6416, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 44, y: 36}
     weaponAngle: 120
     weaponFront: 0
@@ -1676,6 +2008,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6c776eb05a0d27b42b9af2d3fbd8312f, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 28, y: 44}
     weaponAngle: 170
     weaponFront: 0
@@ -1686,6 +2020,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: cd7e5ed27be7f7646bde646cfd0e80ff, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 29, y: 50}
     weaponAngle: -160
     weaponFront: 0
@@ -1696,6 +2032,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6c64d0466860b7c4ba97eecd655aba5f, type: 3}
+    direction: 3
+    pose: 3
     weapon: {x: 52.4, y: 46.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1706,8 +2044,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0d3dfd88cc9262f4da1d060ac8623cc8, type: 3}
-    weapon: {x: 55.8, y: 53.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 45}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 19.6, y: 44.1}
@@ -1716,8 +2056,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 07d5955b460985f4899c006623a2df49, type: 3}
-    weapon: {x: 55.8, y: 54.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 46}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.6, y: 37.1}
@@ -1726,8 +2068,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2d5c70bcacf987b4cab4a9858b8d8a1d, type: 3}
-    weapon: {x: 55.8, y: 54.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 46}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.8, y: 39.6}
@@ -1736,6 +2080,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: db290e4d0dee705429416bdea1268d66, type: 3}
+    direction: 3
+    pose: 4
     weapon: {x: 55.8, y: 52.6}
     weaponAngle: 62
     weaponFront: 0
@@ -1746,6 +2092,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6837fc3d5deadfc48ada13dacaef12de, type: 3}
+    direction: 3
+    pose: 4
     weapon: {x: 55.8, y: 52.6}
     weaponAngle: 62
     weaponFront: 0
@@ -1756,6 +2104,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 23f766f31e2c3a14e86f7afa68d3f07f, type: 3}
+    direction: 3
+    pose: 4
     weapon: {x: 55.8, y: 52.6}
     weaponAngle: 62
     weaponFront: 0
@@ -1766,6 +2116,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: af0886bba99bf714fb96c259aed794b4, type: 3}
+    direction: 3
+    pose: 4
     weapon: {x: 55.8, y: 52.6}
     weaponAngle: 62
     weaponFront: 0
@@ -1776,6 +2128,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 5a71e433afda2b94ea7cc6278893086f, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 61, y: 42}
     weaponAngle: 10
     weaponFront: 1
@@ -1786,6 +2140,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bf171b18f1c38df42acce9486b07f2a3, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 61, y: 43}
     weaponAngle: 10
     weaponFront: 1
@@ -1796,6 +2152,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e32095c3af88eab4db0d1219802b8977, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 61, y: 41}
     weaponAngle: 10
     weaponFront: 1
@@ -1806,6 +2164,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ddde54a527ad1af40b72c6b213b944be, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 61, y: 42}
     weaponAngle: 10
     weaponFront: 1
@@ -1816,6 +2176,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1ed1fa64f96ef95468e667f602a5ffa8, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 44, y: 36}
     weaponAngle: 120
     weaponFront: 0
@@ -1826,6 +2188,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 66c04feef6674354b85e5d2d3ade0750, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 44, y: 37}
     weaponAngle: 120
     weaponFront: 0
@@ -1836,6 +2200,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 013d22399528cf843b6f36f08dfb35cf, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 44, y: 35}
     weaponAngle: 120
     weaponFront: 0
@@ -1846,6 +2212,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: eadd266b1e7d36b47a037dd3f4cfe6d7, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 44, y: 36}
     weaponAngle: 120
     weaponFront: 0
@@ -1856,6 +2224,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 89719c017b277f84795d34730143828c, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 28, y: 44}
     weaponAngle: 170
     weaponFront: 0
@@ -1866,6 +2236,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b0f1dbeddcf223648a0c9e5ff61197af, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 28, y: 45}
     weaponAngle: 170
     weaponFront: 0
@@ -1876,6 +2248,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 64376551ca75c6841b1d4481df80e2be, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 28, y: 43}
     weaponAngle: 170
     weaponFront: 0
@@ -1886,6 +2260,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1b192ee7643091d4c92fd21038def38e, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 28, y: 44}
     weaponAngle: 170
     weaponFront: 0
@@ -1896,6 +2272,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: dae6feec5df6e654e89669ccec9dab9e, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 29, y: 50}
     weaponAngle: -160
     weaponFront: 0
@@ -1906,6 +2284,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b0f660de2dc7dc64b85a03a0ce0dc4ec, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 29, y: 51}
     weaponAngle: -160
     weaponFront: 0
@@ -1916,6 +2296,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e47c542723945114597d86c01153be0f, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 29, y: 49}
     weaponAngle: -160
     weaponFront: 0
@@ -1926,6 +2308,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6066da4c69cfdc24b96275d5765d56b1, type: 3}
+    direction: 3
+    pose: 2
     weapon: {x: 29, y: 50}
     weaponAngle: -160
     weaponFront: 0
@@ -1936,6 +2320,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7876fb8719080cb4db4b32a253f23883, type: 3}
+    direction: 3
+    pose: 3
     weapon: {x: 52.4, y: 45.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1946,6 +2332,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ec603131e5219a7479dd920b2b5aa030, type: 3}
+    direction: 3
+    pose: 3
     weapon: {x: 52.4, y: 46.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1956,6 +2344,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7d60d3b07c721014989041134ddc1309, type: 3}
+    direction: 3
+    pose: 3
     weapon: {x: 52.4, y: 44.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1966,6 +2356,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7367c9825e0598340bd256bf4d3f810f, type: 3}
+    direction: 3
+    pose: 3
     weapon: {x: 52.4, y: 45.9}
     weaponAngle: 62
     weaponFront: 0
@@ -1976,8 +2368,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3a5b72288ae43044b9227965644524e6, type: 3}
-    weapon: {x: 55.8, y: 52.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 44}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 19.6, y: 43.1}
@@ -1986,8 +2380,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: aa69f3c87c746704585d1cbf24ead251, type: 3}
-    weapon: {x: 55.8, y: 53.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 45}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 19.6, y: 44.1}
@@ -1996,8 +2392,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1a0bc0107e0cd0a4b8e22f642a389d5d, type: 3}
-    weapon: {x: 55.8, y: 51.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 43}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 19.6, y: 42.1}
@@ -2006,8 +2404,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3d8c2c23762b4a340b1260532cbaea79, type: 3}
-    weapon: {x: 55.8, y: 52.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 44}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 19.6, y: 43.1}
@@ -2016,8 +2416,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 153fe87bd0a884d468ab1776253a262f, type: 3}
-    weapon: {x: 55.8, y: 52.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 44}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.6, y: 35.1}
@@ -2026,8 +2428,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2a240d3fc74dc8f48b8e9e977208ca05, type: 3}
-    weapon: {x: 55.8, y: 53.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 45}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.6, y: 36.1}
@@ -2036,8 +2440,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ea6f6a51b84e1944f9ab405dac631ec8, type: 3}
-    weapon: {x: 55.8, y: 51.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 43}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.6, y: 34.1}
@@ -2046,8 +2452,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c5e599dfedaa8544c997c4a547b038ef, type: 3}
-    weapon: {x: 55.8, y: 52.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 44}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.6, y: 35.1}
@@ -2056,8 +2464,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7e12ea81be284134f885b5d7d67dc136, type: 3}
-    weapon: {x: 55.8, y: 52.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 44}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.8, y: 37.6}
@@ -2066,8 +2476,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b82fa94f459767c45b0a938ab9123dec, type: 3}
-    weapon: {x: 55.8, y: 53.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 45}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.8, y: 38.6}
@@ -2076,8 +2488,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d292c2aee3eaeb349806bd2e1a25b03b, type: 3}
-    weapon: {x: 55.8, y: 51.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 43}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.8, y: 36.6}
@@ -2086,8 +2500,10 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0c9fec92d032ffe49871c1b0dfd2a424, type: 3}
-    weapon: {x: 55.8, y: 52.6}
-    weaponAngle: 62
+    direction: 3
+    pose: 3
+    weapon: {x: 56, y: 44}
+    weaponAngle: 75
     weaponFront: 0
     weaponVisible: 1
     shield: {x: 20.8, y: 37.6}
@@ -2096,6 +2512,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c76c37601f2476e429d1aab010df342e, type: 3}
+    direction: 2
+    pose: 0
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2106,6 +2524,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: bfde227e611c41e46b9239f1b72d820a, type: 3}
+    direction: 2
+    pose: 0
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2116,6 +2536,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: fc7cc5782a4374e4db43c301f902b784, type: 3}
+    direction: 2
+    pose: 0
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2126,6 +2548,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 75f775fd049b6db4ca778fdab76c1da0, type: 3}
+    direction: 2
+    pose: 0
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2136,46 +2560,56 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: b559e92e2bbb1e5459ba6ff044fee088, type: 3}
-    weapon: {x: 52.3, y: 52.2}
+    direction: 2
+    pose: 1
+    weapon: {x: 52.2, y: 48.6}
     weaponAngle: 62
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 26.5, y: 53.5}
+    shield: {x: 24.5, y: 57.9}
     shieldFront: 0
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 9d70190c27050e341a2c8c8738021da1, type: 3}
-    weapon: {x: 52.4, y: 48}
+    direction: 2
+    pose: 1
+    weapon: {x: 55.6, y: 54.8}
     weaponAngle: 62
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 26.7, y: 50.2}
+    shield: {x: 23.4, y: 54.8}
     shieldFront: 0
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 7b5ebdc878cc6a54f9b74a8dcb4ce9dc, type: 3}
-    weapon: {x: 52.4, y: 50.8}
+    direction: 2
+    pose: 1
+    weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 25.5, y: 48.1}
+    shield: {x: 27.5, y: 49.1}
     shieldFront: 0
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: f921fc573ba1e3b478d450ef4c052f56, type: 3}
-    weapon: {x: 53.3, y: 53.9}
+    direction: 2
+    pose: 1
+    weapon: {x: 55.6, y: 54.8}
     weaponAngle: 62
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 25.8, y: 52.3}
+    shield: {x: 23.4, y: 54.8}
     shieldFront: 0
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 01331abafe169ac4289443c9644c4de1, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 63, y: 50}
     weaponAngle: -30
     weaponFront: 1
@@ -2186,6 +2620,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 06cf45fa930c38d42a22e089431bb3ab, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 51, y: 36}
     weaponAngle: 60
     weaponFront: 0
@@ -2196,6 +2632,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: f133e6deaf4905644a3b30d8b846bed4, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 31, y: 37}
     weaponAngle: 135
     weaponFront: 0
@@ -2206,6 +2644,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 920001bba56e7a74093ba6f1c0641669, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 23, y: 44}
     weaponAngle: 170
     weaponFront: 0
@@ -2216,6 +2656,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 0bf16f23fac87ea45b9742c2b6edb6ac, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2226,6 +2668,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 924c2b5336a335d4393262b6c6577e50, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 55.6, y: 41.8}
     weaponAngle: 70
     weaponFront: 0
@@ -2236,6 +2680,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d69a1bafe389d564e9ad5d38a4880bd3, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 51.5, y: 43.9}
     weaponAngle: 70
     weaponFront: 0
@@ -2246,6 +2692,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 86df93b612e467c479a7863f89faa350, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 52.5, y: 42.9}
     weaponAngle: 70
     weaponFront: 0
@@ -2256,6 +2704,8 @@ MonoBehaviour:
     shieldFlip: 0
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 964b599dfb7f34e4692bdb522d059ef5, type: 3}
+    direction: 2
+    pose: 4
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2266,6 +2716,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 580aed5796e2509498cced66f71b33c1, type: 3}
+    direction: 2
+    pose: 4
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2276,6 +2728,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: dcc72725eb45dbc4187ed2be387e313c, type: 3}
+    direction: 2
+    pose: 4
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2286,6 +2740,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 1168b0442658afa4da7df8531f435986, type: 3}
+    direction: 2
+    pose: 4
     weapon: {x: 55.6, y: 56.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2296,36 +2752,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 1
   - body: {fileID: 21300000, guid: 669567a55cbd1a14ba987f004a6be687, type: 3}
-    weapon: {x: 63, y: 49}
-    weaponAngle: -30
-    weaponFront: 1
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: b6984d6caab97054a8bbf7e48b0fd9cb, type: 3}
-    weapon: {x: 63, y: 48}
-    weaponAngle: -30
-    weaponFront: 1
-    weaponVisible: 1
-    shield: {x: 23, y: 54}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: e0b4d8bdd2e96f947864b9b1c154eac8, type: 3}
-    weapon: {x: 63, y: 49}
-    weaponAngle: -30
-    weaponFront: 1
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 0c58e00cbb3bc544aae00bc43f9e4a50, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 63, y: 50}
     weaponAngle: -30
     weaponFront: 1
@@ -2335,37 +2763,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
+  - body: {fileID: 21300000, guid: b6984d6caab97054a8bbf7e48b0fd9cb, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 63, y: 49}
+    weaponAngle: -30
+    weaponFront: 1
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: e0b4d8bdd2e96f947864b9b1c154eac8, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 63, y: 50}
+    weaponAngle: -30
+    weaponFront: 1
+    weaponVisible: 1
+    shield: {x: 23, y: 56}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: 0c58e00cbb3bc544aae00bc43f9e4a50, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 63, y: 49}
+    weaponAngle: -30
+    weaponFront: 1
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
   - body: {fileID: 21300000, guid: 334fd150c35d3c44297edf3074dd79ed, type: 3}
-    weapon: {x: 51, y: 35}
-    weaponAngle: 60
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 71448d5df6fe0f842b9039f4f35bef23, type: 3}
-    weapon: {x: 51, y: 34}
-    weaponAngle: 60
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 54}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 1564cd2210886f440af88a720f77320d, type: 3}
-    weapon: {x: 51, y: 35}
-    weaponAngle: 60
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 7e13033dddfbfdb45a157817b5bc8c06, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 51, y: 36}
     weaponAngle: 60
     weaponFront: 0
@@ -2375,37 +2811,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
+  - body: {fileID: 21300000, guid: 71448d5df6fe0f842b9039f4f35bef23, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 51, y: 35}
+    weaponAngle: 60
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: 1564cd2210886f440af88a720f77320d, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 51, y: 36}
+    weaponAngle: 60
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 56}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: 7e13033dddfbfdb45a157817b5bc8c06, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 51, y: 35}
+    weaponAngle: 60
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
   - body: {fileID: 21300000, guid: b26939ff0cb43404395d8b44abefd4d9, type: 3}
-    weapon: {x: 31, y: 36}
-    weaponAngle: 135
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 1b28a4603fc72ec42bfe7a94e034d165, type: 3}
-    weapon: {x: 31, y: 35}
-    weaponAngle: 135
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 54}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: cd26f3b1b757dd54cbe3b6507eec3d4b, type: 3}
-    weapon: {x: 31, y: 36}
-    weaponAngle: 135
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 70c6c0304c084204680835e2cdbe012f, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 31, y: 37}
     weaponAngle: 135
     weaponFront: 0
@@ -2415,37 +2859,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
+  - body: {fileID: 21300000, guid: 1b28a4603fc72ec42bfe7a94e034d165, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 31, y: 36}
+    weaponAngle: 135
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: cd26f3b1b757dd54cbe3b6507eec3d4b, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 31, y: 37}
+    weaponAngle: 135
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 56}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: 70c6c0304c084204680835e2cdbe012f, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 31, y: 36}
+    weaponAngle: 135
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
   - body: {fileID: 21300000, guid: fe27d0b5915bc2a4e9bb45ec8651ecdb, type: 3}
-    weapon: {x: 23, y: 43}
-    weaponAngle: 170
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: b250e6e5cf612cb45a1e19ce547df56b, type: 3}
-    weapon: {x: 23, y: 42}
-    weaponAngle: 170
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 54}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: 3c5a11a48475bcc42b3507b691084ea6, type: 3}
-    weapon: {x: 23, y: 43}
-    weaponAngle: 170
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23, y: 55}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 1
-    bodyFlip: 1
-  - body: {fileID: 21300000, guid: e69f17a295671354d8b2cc5d3372b669, type: 3}
+    direction: 2
+    pose: 2
     weapon: {x: 23, y: 44}
     weaponAngle: 170
     weaponFront: 0
@@ -2455,37 +2907,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 1
     bodyFlip: 1
+  - body: {fileID: 21300000, guid: b250e6e5cf612cb45a1e19ce547df56b, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 23, y: 43}
+    weaponAngle: 170
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: 3c5a11a48475bcc42b3507b691084ea6, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 23, y: 44}
+    weaponAngle: 170
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 56}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
+  - body: {fileID: 21300000, guid: e69f17a295671354d8b2cc5d3372b669, type: 3}
+    direction: 2
+    pose: 2
+    weapon: {x: 23, y: 43}
+    weaponAngle: 170
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23, y: 55}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 1
+    bodyFlip: 1
   - body: {fileID: 21300000, guid: 93fe2660a4085a8439d3a84f4e666b9b, type: 3}
-    weapon: {x: 55.6, y: 53.8}
-    weaponAngle: 62
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 31.4, y: 45.4}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: c02ececda1007e24cac700a0b4679396, type: 3}
-    weapon: {x: 55.6, y: 52.8}
-    weaponAngle: 62
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 31.4, y: 44.4}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: fa75bcda50c15e04c8cc604fbebf2880, type: 3}
-    weapon: {x: 55.6, y: 53.8}
-    weaponAngle: 62
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 31.4, y: 45.4}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: c0f1713921aa94f45ad0b51cb32c7417, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 55.6, y: 54.8}
     weaponAngle: 62
     weaponFront: 0
@@ -2495,37 +2955,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 0
     bodyFlip: 0
+  - body: {fileID: 21300000, guid: c02ececda1007e24cac700a0b4679396, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 55.6, y: 53.8}
+    weaponAngle: 62
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 31.4, y: 45.4}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: fa75bcda50c15e04c8cc604fbebf2880, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 55.6, y: 54.8}
+    weaponAngle: 62
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 31.4, y: 46.4}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: c0f1713921aa94f45ad0b51cb32c7417, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 55.6, y: 53.8}
+    weaponAngle: 62
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 31.4, y: 45.4}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
   - body: {fileID: 21300000, guid: e12943c0ca49874429ca1e6008a490a3, type: 3}
-    weapon: {x: 55.6, y: 38.8}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23.6, y: 30.8}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: caf6ed59fa36c0d49828e59735219bff, type: 3}
-    weapon: {x: 55.6, y: 37.8}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23.6, y: 29.8}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: cfdae8199da1f904faeff81637ff8798, type: 3}
-    weapon: {x: 55.6, y: 38.8}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 23.6, y: 30.8}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: 751eaaafb617604438e86572a882e188, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 55.6, y: 39.8}
     weaponAngle: 70
     weaponFront: 0
@@ -2535,37 +3003,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 0
     bodyFlip: 0
+  - body: {fileID: 21300000, guid: caf6ed59fa36c0d49828e59735219bff, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 55.6, y: 38.8}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23.6, y: 30.8}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: cfdae8199da1f904faeff81637ff8798, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 55.6, y: 39.8}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23.6, y: 31.8}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: 751eaaafb617604438e86572a882e188, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 55.6, y: 38.8}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 23.6, y: 30.8}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
   - body: {fileID: 21300000, guid: fa504fbe81d721f429c85576c3e21200, type: 3}
-    weapon: {x: 51.5, y: 40.9}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 19.5, y: 32.9}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: 9933630691715cf47bd43845abe440db, type: 3}
-    weapon: {x: 51.5, y: 39.9}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 19.5, y: 31.9}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: 754d36508c7c21740af87ac42e1c74c2, type: 3}
-    weapon: {x: 51.5, y: 40.9}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 19.5, y: 32.9}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: 6dac19388ce31834b8055b50973f7d8a, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 51.5, y: 41.9}
     weaponAngle: 70
     weaponFront: 0
@@ -2575,37 +3051,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 0
     bodyFlip: 0
+  - body: {fileID: 21300000, guid: 9933630691715cf47bd43845abe440db, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 51.5, y: 40.9}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 19.5, y: 32.9}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: 754d36508c7c21740af87ac42e1c74c2, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 51.5, y: 41.9}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 19.5, y: 33.9}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: 6dac19388ce31834b8055b50973f7d8a, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 51.5, y: 40.9}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 19.5, y: 32.9}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
   - body: {fileID: 21300000, guid: 84413010682630f4db2913bd31348fa9, type: 3}
-    weapon: {x: 52.5, y: 39.9}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 20.5, y: 31.9}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: 50fa0b5b47edc6f4f8a10961229afe7e, type: 3}
-    weapon: {x: 52.5, y: 38.9}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 20.5, y: 30.9}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: 6146a56105c7b9f4a8ecc7d1ad68b6c8, type: 3}
-    weapon: {x: 52.5, y: 39.9}
-    weaponAngle: 70
-    weaponFront: 0
-    weaponVisible: 1
-    shield: {x: 20.5, y: 31.9}
-    shieldFront: 0
-    shieldView: 4
-    shieldFlip: 0
-    bodyFlip: 0
-  - body: {fileID: 21300000, guid: b8e0aa5350ab87a44ad275ec9f59451a, type: 3}
+    direction: 2
+    pose: 3
     weapon: {x: 52.5, y: 40.9}
     weaponAngle: 70
     weaponFront: 0
@@ -2615,7 +3099,45 @@ MonoBehaviour:
     shieldView: 4
     shieldFlip: 0
     bodyFlip: 0
+  - body: {fileID: 21300000, guid: 50fa0b5b47edc6f4f8a10961229afe7e, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 52.5, y: 39.9}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 20.5, y: 31.9}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: 6146a56105c7b9f4a8ecc7d1ad68b6c8, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 52.5, y: 40.9}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 20.5, y: 32.9}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
+  - body: {fileID: 21300000, guid: b8e0aa5350ab87a44ad275ec9f59451a, type: 3}
+    direction: 2
+    pose: 3
+    weapon: {x: 52.5, y: 39.9}
+    weaponAngle: 70
+    weaponFront: 0
+    weaponVisible: 1
+    shield: {x: 20.5, y: 31.9}
+    shieldFront: 0
+    shieldView: 4
+    shieldFlip: 0
+    bodyFlip: 0
   - body: {fileID: 21300000, guid: 8930df2c1d525e0469d8693d8409e624, type: 3}
+    direction: 7
+    pose: 0
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2626,6 +3148,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6d10c1676819bf245a08a8f297020299, type: 3}
+    direction: 7
+    pose: 0
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2636,6 +3160,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 267a795d0041baf40bc042a58af4f57c, type: 3}
+    direction: 7
+    pose: 0
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2646,6 +3172,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f2239fc02cedbb445be9099e1a608516, type: 3}
+    direction: 7
+    pose: 0
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2656,6 +3184,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6b623a4956b141f4eb2cc518d9bdb239, type: 3}
+    direction: 7
+    pose: 1
     weapon: {x: 24.6, y: 58}
     weaponAngle: 118
     weaponFront: 1
@@ -2666,6 +3196,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0f6c35460f4a07848b9e9bbbd48b40e5, type: 3}
+    direction: 7
+    pose: 1
     weapon: {x: 32.1, y: 59.4}
     weaponAngle: 118
     weaponFront: 1
@@ -2676,6 +3208,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f3af490cb1fc1a243bee23e761640a84, type: 3}
+    direction: 7
+    pose: 1
     weapon: {x: 31.6, y: 47.1}
     weaponAngle: 118
     weaponFront: 1
@@ -2686,6 +3220,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 40bb3fe0e0f1a9b418ed27d2a49bd9fa, type: 3}
+    direction: 7
+    pose: 1
     weapon: {x: 30.7, y: 49.8}
     weaponAngle: 118
     weaponFront: 1
@@ -2696,6 +3232,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 03d5cb831865f7346bbad514870c626f, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 21, y: 44}
     weaponAngle: -170
     weaponFront: 1
@@ -2706,6 +3244,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 357ef66a113a91c489696583d67d96a3, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 39, y: 56}
     weaponAngle: -60
     weaponFront: 1
@@ -2716,6 +3256,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 55845f1fc87525f44b5d5800e7f7c42a, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 51, y: 46}
     weaponAngle: 15
     weaponFront: 1
@@ -2726,6 +3268,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 99a5140011c8e8f458a236c2804a2d7b, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 47, y: 45}
     weaponAngle: 30
     weaponFront: 1
@@ -2736,6 +3280,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4c14a089ab61b8d46bc1779794e3677b, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2746,6 +3292,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c259062a7ba0f4c4cb5ffc60fa0ea882, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2756,6 +3304,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3defe6db76b81214289e68b3db072b9b, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2766,6 +3316,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0c274c003132f1d40afeeb709b8a04ea, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2776,6 +3328,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: dc20a2999b870dc4b9b6865374992772, type: 3}
+    direction: 7
+    pose: 4
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2786,6 +3340,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 355bebfb3a188fb4684335096b7ac6fc, type: 3}
+    direction: 7
+    pose: 4
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2796,6 +3352,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0d29e006904806442abce72e210eda3c, type: 3}
+    direction: 7
+    pose: 4
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2806,6 +3364,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9baf1433599429c41a557af8bc56b732, type: 3}
+    direction: 7
+    pose: 4
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2816,6 +3376,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0705fe1e2210ea74a9c1f859a4117fe6, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 21, y: 45}
     weaponAngle: -170
     weaponFront: 1
@@ -2826,6 +3388,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: be0f17b99ef08ee44a1ebb220b15d4ee, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 21, y: 44}
     weaponAngle: -170
     weaponFront: 1
@@ -2836,6 +3400,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c1321ce4a00a1ff4d881514d1fcdac42, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 21, y: 43}
     weaponAngle: -170
     weaponFront: 1
@@ -2846,6 +3412,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 5f94388200a23d544bd21ecdebbf1831, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 21, y: 45}
     weaponAngle: -170
     weaponFront: 1
@@ -2856,6 +3424,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ca2dfce916542e341bd0ef7e98674827, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 39, y: 57}
     weaponAngle: -60
     weaponFront: 1
@@ -2866,6 +3436,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c1a9209d5eff8d84b986b17299bbe7d2, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 39, y: 56}
     weaponAngle: -60
     weaponFront: 1
@@ -2876,6 +3448,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 69a65c6228d23344a9ae1a7742c3d055, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 39, y: 55}
     weaponAngle: -60
     weaponFront: 1
@@ -2886,6 +3460,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7cb5ecab24e48ee4083f920b28878e34, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 39, y: 57}
     weaponAngle: -60
     weaponFront: 1
@@ -2896,6 +3472,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ab805aed6b730634ab7e7b8197adc673, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 51, y: 47}
     weaponAngle: 15
     weaponFront: 1
@@ -2906,6 +3484,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 23025aed438b1e04896475a7ef2c43b6, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 51, y: 46}
     weaponAngle: 15
     weaponFront: 1
@@ -2916,6 +3496,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8e1ef83c1ae20bc49b78b05b3efca1ed, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 51, y: 45}
     weaponAngle: 15
     weaponFront: 1
@@ -2926,6 +3508,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bb8916a9c89a0db4db076cf2bb83a337, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 51, y: 47}
     weaponAngle: 15
     weaponFront: 1
@@ -2936,6 +3520,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 03f841a6da83bac4f8067e7577788f96, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 47, y: 46}
     weaponAngle: 30
     weaponFront: 1
@@ -2946,6 +3532,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f1b1a8d588db07744a17ef2148380066, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 47, y: 45}
     weaponAngle: 30
     weaponFront: 1
@@ -2956,6 +3544,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1b0bd68283ea4e444818f2fd5fdcdce9, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 47, y: 44}
     weaponAngle: 30
     weaponFront: 1
@@ -2966,6 +3556,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1488b0c74beed6b47bb720cef8caa520, type: 3}
+    direction: 7
+    pose: 2
     weapon: {x: 47, y: 46}
     weaponAngle: 30
     weaponFront: 1
@@ -2976,6 +3568,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d70a6a0e7eb7828488746f999df99217, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2986,6 +3580,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3da85439a251267489999d2934db79b6, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -2996,6 +3592,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 074b2391045aa4a498e6ee1e6b1c5a34, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3006,6 +3604,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 64781cc320462b7408fef94183b9e945, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3016,6 +3616,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0630789a238e9bf42863ebdc816fd07e, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3026,6 +3628,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 39bfe60320b0a9d45a6bf89311b2526c, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3036,6 +3640,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 987a139886113034483394a7b30d0ffc, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3046,6 +3652,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 06965023bab61d04ea5fe06a2b128e3e, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3056,6 +3664,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ab8e868502f9d994ea780a0063bf05ed, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3066,6 +3676,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b2aa29ca3cec6964fb0fb694ad6fef50, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3076,6 +3688,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ef184bd196891bb4da3cb8e2379e2400, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3086,6 +3700,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9a63df38cf72a3b4aa09d8905c30d65e, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3096,6 +3712,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 657a63fe71e84b3438fe42c435556bcd, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3106,6 +3724,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 5d531a6fead27a44a89d9dbd720199b7, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 57.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3116,6 +3736,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 40cefbcc241c4644898e2acede3c213b, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 56.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3126,6 +3748,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3ff5285b63951b34c85c1387e1d3a6bf, type: 3}
+    direction: 7
+    pose: 3
     weapon: {x: 22.7, y: 58.2}
     weaponAngle: 118
     weaponFront: 1
@@ -3136,126 +3760,152 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c93c7afacea32de408a8dec706d615a2, type: 3}
+    direction: 0
+    pose: 0
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 30.8, y: 57.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e98144fba529ec94b9d8d00c7cde75b8, type: 3}
+    direction: 0
+    pose: 0
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 30.8, y: 57.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6a7c846c58924bb439829628a0ba00b0, type: 3}
+    direction: 0
+    pose: 0
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 30.8, y: 58.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 31119edea76b2604ca82049f351f9d1a, type: 3}
+    direction: 0
+    pose: 0
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 30.8, y: 58.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8a5da6048f089cd4bbb0b0e05c7acfb8, type: 3}
+    direction: 0
+    pose: 1
     weapon: {x: 43.5, y: 53.5}
     weaponAngle: -15
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 30.8, y: 57.2}
+    shield: {x: 24.6, y: 57.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9aa9d26b2838fe64fa42cfede0d15488, type: 3}
+    direction: 0
+    pose: 1
     weapon: {x: 43.3, y: 58.2}
     weaponAngle: -15
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 30.8, y: 59.2}
+    shield: {x: 24.8, y: 59.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6883e63221b2242438f208e9fea52361, type: 3}
+    direction: 0
+    pose: 1
     weapon: {x: 32.6, y: 56.9}
     weaponAngle: -36.4
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 30.8, y: 57.2}
+    shield: {x: 33.4, y: 57.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1894cecb722dd6b41865df321c842015, type: 3}
+    direction: 0
+    pose: 1
     weapon: {x: 29.6, y: 56}
     weaponAngle: -42.4
     weaponFront: 1
     weaponVisible: 1
-    shield: {x: 30.8, y: 58.2}
+    shield: {x: 35.8, y: 58.2}
     shieldFront: 0
-    shieldView: 2
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bc135d76ec4e61d4fa409011fbd92176, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 25, y: 42}
     weaponAngle: 160
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: eb0a69f1c776ca447a3031f46633a40b, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 53, y: 47}
     weaponAngle: 5
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b8bde8f5a7fecde4b8ec1d4f7e1fa5d8, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 49, y: 56}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 407caf9d5770dc0478a2d4cae6a6a078, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 43, y: 58}
     weaponAngle: -60
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e389c63436450ad449c0756c3cd8e539, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3266,6 +3916,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4bf3b1bda4626f449a363814c51e1793, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3276,6 +3928,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 08d5456beff12a440869bf1a9f557f78, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3286,6 +3940,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 043acf8a082d3b94c899ad4f88e30241, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3296,6 +3952,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8f542a60c92e3864db3992e2f1d16f86, type: 3}
+    direction: 0
+    pose: 4
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3306,6 +3964,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: fd590f6e12152f9468df3404c25d6079, type: 3}
+    direction: 0
+    pose: 4
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3316,6 +3976,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6417ec993e1cb714ab26f586c0ced4c6, type: 3}
+    direction: 0
+    pose: 4
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3326,6 +3988,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 48572d6e4742a764081edb94def944dd, type: 3}
+    direction: 0
+    pose: 4
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3336,166 +4000,200 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ad6b55ffac57856488fab6f7825c6764, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 25, y: 42}
     weaponAngle: 160
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d2e83d3715599d8478d9eb82f6a325d1, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 25, y: 44}
     weaponAngle: 160
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 52}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 1646bf2b374ed384d959318bdd87f477, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 25, y: 42}
     weaponAngle: 160
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 3c3db27d9ae61354dbf836181a3849d3, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 25, y: 43}
     weaponAngle: 160
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 51}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 945d2317aef7fe342bb3a42eb31eca1a, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 53, y: 47}
     weaponAngle: 5
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 45ade3393e85d0b46aab949472521ea2, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 53, y: 49}
     weaponAngle: 5
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 52}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d71a5fb290af5c847889ae04cb8d2475, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 53, y: 47}
     weaponAngle: 5
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d0837a8e4604340429e9d0b7679ab83c, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 53, y: 48}
     weaponAngle: 5
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 51}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a6321063bd7fa1749af3a61e214096dc, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 49, y: 56}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c05ce54259d8eaa4fb1a7322379a0d2d, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 49, y: 58}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 52}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ab79eefa907677a458354f42d02a2481, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 49, y: 56}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 839384dc146f12445aede60dcaf638d2, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 49, y: 57}
     weaponAngle: -30
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 51}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: fdff12b6d4ac29944bf983efa650a846, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 43, y: 58}
     weaponAngle: -60
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: feda1763ab67f9343ad64be7daf1d494, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 43, y: 60}
     weaponAngle: -60
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 52}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 335ed4e18536b6c42bf2bef9f8bd661b, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 43, y: 58}
     weaponAngle: -60
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 50}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: fdf23b65b0960c44aa24bf8ebb64907d, type: 3}
+    direction: 0
+    pose: 2
     weapon: {x: 43, y: 59}
     weaponAngle: -60
     weaponFront: 1
     weaponVisible: 1
     shield: {x: 47, y: 51}
     shieldFront: 0
-    shieldView: 1
+    shieldView: 0
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 025492366f3b8b640a86d7b56e424903, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3506,6 +4204,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: bc022b9c569ab6a4982e67c4df742b7c, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 61.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3516,6 +4216,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: d4b64f62210a72845a7072a7acef7b37, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3526,6 +4228,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9c9352bfbe8697b4e9df948bc2a61aca, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 60.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3536,6 +4240,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 94d7989bbcd41b040a4dd8400ceaab03, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3546,6 +4252,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 425dc6d5ee540e346aa6aa32f10409e1, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 61.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3556,6 +4264,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 851d7dcb1a3cdae4385733447d012d9c, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3566,6 +4276,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8654d683b1b6e9148aa2a2c9027a8a2e, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 60.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3576,6 +4288,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 8fddee4146c93654bafdfc8d237a4add, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3586,6 +4300,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: cecce134974d3d14da420dc86ef4b640, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 61.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3596,6 +4312,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e125ba77211701a438fcf65f2ec1c4b9, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3606,6 +4324,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4d178bfe81e1d5843a6cd8bcbd96886c, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 60.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3616,6 +4336,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9640c9e96204a3445b45a792e89e0a59, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3626,6 +4348,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a251fd4025199b3468eea5d33ef6d0da, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 61.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3636,6 +4360,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7634be4f9f39880458896e5af0d25e54, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 59.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3646,6 +4372,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 652ca44e9e11d214e945916ea441f9cd, type: 3}
+    direction: 0
+    pose: 3
     weapon: {x: 35.8, y: 60.2}
     weaponAngle: -30
     weaponFront: 1
@@ -3656,6 +4384,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a8c9c06f516be7b4bbd3d12d9a334ba6, type: 3}
+    direction: 1
+    pose: 0
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3666,6 +4396,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 2b05c93c78d2bea49bad7ea7bb0f4874, type: 3}
+    direction: 1
+    pose: 0
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3676,6 +4408,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 0970c3de5e6048342ad36fdc044ea2e5, type: 3}
+    direction: 1
+    pose: 0
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3686,6 +4420,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 63a04e0d6abdff74c85ca1e46c42a7ad, type: 3}
+    direction: 1
+    pose: 0
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3696,6 +4432,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 10c8044e3f4ae454c92503b9e1a4256f, type: 3}
+    direction: 1
+    pose: 1
     weapon: {x: 58.3, y: 54.4}
     weaponAngle: 62
     weaponFront: 0
@@ -3706,6 +4444,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 707669a1958991f48b53ca349d89f32a, type: 3}
+    direction: 1
+    pose: 1
     weapon: {x: 59.6, y: 52.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3716,6 +4456,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 145d5acbeb4f7534ea96ceba22f01fea, type: 3}
+    direction: 1
+    pose: 1
     weapon: {x: 58.3, y: 45.6}
     weaponAngle: 62
     weaponFront: 0
@@ -3726,6 +4468,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a3c6cc9be23671949b81f595ef2b344c, type: 3}
+    direction: 1
+    pose: 1
     weapon: {x: 58.4, y: 47.4}
     weaponAngle: 62
     weaponFront: 0
@@ -3736,6 +4480,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b85555844875e5649b8dda5165d25bf7, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 61, y: 52}
     weaponAngle: -75
     weaponFront: 1
@@ -3746,6 +4492,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 87e98fe9acb9fc94e825e608d20ee40d, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 57, y: 38}
     weaponAngle: 15
     weaponFront: 0
@@ -3756,6 +4504,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 52f6694852693f845bab7771939ca86a, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 39, y: 36}
     weaponAngle: 165
     weaponFront: 0
@@ -3766,6 +4516,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ebe07dfd45e0b604195c030a87b8dc77, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 29, y: 42}
     weaponAngle: 155
     weaponFront: 0
@@ -3776,6 +4528,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: f195bc0387f511249b97b2fd9c131058, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -3786,6 +4540,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 15405d88a0f79ed4c9ffebeee2453142, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -3796,6 +4552,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 395c5ced380188b41b385799406b6bad, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -3806,6 +4564,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 7caa923a78a5db24085a70bb7c71ef0b, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -3816,6 +4576,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e1e8a808f92655a4ab4621901398e058, type: 3}
+    direction: 1
+    pose: 4
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3826,6 +4588,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e2c9f332cb9447549adf03076ad141ae, type: 3}
+    direction: 1
+    pose: 4
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3836,6 +4600,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 5cde97037cc046e4fbfa39cd7936330e, type: 3}
+    direction: 1
+    pose: 4
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3846,6 +4612,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e169a970a799d3b42ad37c38eae03185, type: 3}
+    direction: 1
+    pose: 4
     weapon: {x: 55.2, y: 57.3}
     weaponAngle: 62
     weaponFront: 0
@@ -3856,6 +4624,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 31f48cc6ce888df40a521a8145c8e85d, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 61, y: 52}
     weaponAngle: -75
     weaponFront: 1
@@ -3866,6 +4636,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 45b542553d7ccaa45b9e9f9c15665bd6, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 61, y: 53}
     weaponAngle: -75
     weaponFront: 1
@@ -3876,6 +4648,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 9ddae7e90ea32024a967c0636baef7d9, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 61, y: 51}
     weaponAngle: -75
     weaponFront: 1
@@ -3886,6 +4660,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a1b99800ff8d2f64fb227285a31824cf, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 61, y: 52}
     weaponAngle: -75
     weaponFront: 1
@@ -3896,6 +4672,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 5f43f9708c669cf4190a4561d2b0fed5, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 57, y: 38}
     weaponAngle: 15
     weaponFront: 0
@@ -3906,6 +4684,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4deee1bb2228e34439f6a7ca3f94abae, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 57, y: 39}
     weaponAngle: 15
     weaponFront: 0
@@ -3916,6 +4696,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a16ee5adef09f9a45bc2b4e3bc4de2db, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 57, y: 37}
     weaponAngle: 15
     weaponFront: 0
@@ -3926,6 +4708,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 5475a3fc10cc4bd4889f1d4b9505e1b1, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 57, y: 38}
     weaponAngle: 15
     weaponFront: 0
@@ -3936,6 +4720,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: cfb93e5bcc2d6dd48912d451323fa1fb, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 39, y: 36}
     weaponAngle: 165
     weaponFront: 0
@@ -3946,6 +4732,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e53314c5698f2974eb75c386d90af9f0, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 39, y: 37}
     weaponAngle: 165
     weaponFront: 0
@@ -3956,6 +4744,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: b3a47c03231942d44b35357790b199ce, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 39, y: 35}
     weaponAngle: 165
     weaponFront: 0
@@ -3966,6 +4756,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: ba92ec6d914bd71438a66ddb78785854, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 39, y: 36}
     weaponAngle: 165
     weaponFront: 0
@@ -3976,6 +4768,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6686d487bd378944bbfc35ab73adacf2, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 29, y: 42}
     weaponAngle: 155
     weaponFront: 0
@@ -3986,6 +4780,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 564563157e5047c4aae6a5433c5aa17a, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 29, y: 43}
     weaponAngle: 155
     weaponFront: 0
@@ -3996,6 +4792,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4257dda94f6b8dc47ace9e2c72f1a2fe, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 29, y: 41}
     weaponAngle: 155
     weaponFront: 0
@@ -4006,6 +4804,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a4ccd1cee5a949a44b443aceb9795003, type: 3}
+    direction: 1
+    pose: 2
     weapon: {x: 29, y: 42}
     weaponAngle: 155
     weaponFront: 0
@@ -4016,6 +4816,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4f53902fef6c31747b57c4ac23af2536, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4026,6 +4828,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 87a440293244f9044a7817f658a38627, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 58.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4036,6 +4840,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 654fd5b7bfb329f4c932816553c2e3be, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 56.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4046,6 +4852,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 400f13c0f3dce6347ab9dec756fcf6d1, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4056,6 +4864,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 00a3ab72dc5f8644898ad6c5ca847d43, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4066,6 +4876,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 4518b91b6053c5747abd3a3543f7e00e, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 58.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4076,6 +4888,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: a8d56d0eacaa5e845a5b86dfb288499d, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 56.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4086,6 +4900,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 6bc6229a229a0aa48b85f3573af79a1a, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4096,6 +4912,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: cc3cde7d2d498204391ec9484e8dc1e7, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4106,6 +4924,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: eb3866f478c258f46ab9af1ee0fb6157, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 58.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4116,6 +4936,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 170e8c88107223246ba210739b82d43b, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 56.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4126,6 +4948,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: c05d24d50310bdf45bffb36951e6c368, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4136,6 +4960,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e4041af74255ac8429a8c539fc677151, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4146,6 +4972,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 311390496389cb641b216272ef1aa3ff, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 58.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4156,6 +4984,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: 05d56f1c97583d34cbad3de38c43ae73, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 56.2}
     weaponAngle: 62
     weaponFront: 0
@@ -4166,6 +4996,8 @@ MonoBehaviour:
     shieldFlip: 1
     bodyFlip: 0
   - body: {fileID: 21300000, guid: e588a8250fb62304e831a85c0c9859b6, type: 3}
+    direction: 1
+    pose: 3
     weapon: {x: 55.3, y: 57.2}
     weaponAngle: 62
     weaponFront: 0

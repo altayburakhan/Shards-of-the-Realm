@@ -209,6 +209,7 @@ GameObject:
   - component: {fileID: 6816250305828279065}
   - component: {fileID: 4642876401886945867}
   - component: {fileID: 1178135748230301048}
+  - component: {fileID: 9199948695508026276}
   - component: {fileID: 633671638797823695}
   - component: {fileID: 1531048113878724283}
   m_Layer: 0
@@ -967,6 +968,19 @@ MonoBehaviour:
   frontOrderOffset: 1
   weaponFrontOrderOffset: 2
   behindOrderOffset: -1
+--- !u!114 &9199948695508026276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e092410776e2d346acaccb8d6f62db3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Animation.EquipmentTuning
+  adjustments: {fileID: 11400000, guid: 47e5189fba6b285438f17b60801ff7bc, type: 2}
 --- !u!114 &633671638797823695
 MonoBehaviour:
   m_ObjectHideFlags: 0

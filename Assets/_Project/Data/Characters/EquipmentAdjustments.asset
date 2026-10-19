@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b81e4206c46e36042a2432a3d81d7386, type: 3}
+  m_Name: EquipmentAdjustments
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Animation.EquipmentAdjustments
+  rules:
+  - note: 
+    direction: 1
+    pose: 3
+    shieldOffset: {x: 23.3, y: 3.06}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: 0, y: 0}
+    weaponAngle: 0
+    weaponLayer: 0
+  - note: 
+    direction: 0
+    pose: 0
+    shieldOffset: {x: 8.17, y: 5.03}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: 0, y: 0}
+    weaponAngle: 0
+    weaponLayer: 0
+  - note: 
+    direction: 0
+    pose: 1
+    shieldOffset: {x: 15.4, y: 2.89}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 4
+    weaponOffset: {x: 0, y: 0}
+    weaponAngle: 0
+    weaponLayer: 0
+  - note: 
+    direction: 4
+    pose: 0
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: -12.8, y: 4.23}
+    weaponAngle: 0
+    weaponLayer: 0
+  - note: 
+    direction: 4
+    pose: 1
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: -13.4, y: 4.23}
+    weaponAngle: 270
+    weaponLayer: 0
+  - note: 
+    direction: 3
+    pose: 1
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: -0.93, y: -1.73}
+    weaponAngle: 97.99
+    weaponLayer: 0
+  - note: 
+    direction: 3
+    pose: 0
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: -0.93, y: -1.73}
+    weaponAngle: 97.99
+    weaponLayer: 0
+  - note: 
+    direction: 7
+    pose: 0
+    shieldOffset: {x: -0.48, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: -0.93, y: -1.73}
+    weaponAngle: 97.99
+    weaponLayer: 0
+  - note: 
+    direction: 7
+    pose: 1
+    shieldOffset: {x: -0.48, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: 5.3, y: -6.6}
+    weaponAngle: -52.3
+    weaponLayer: 0
+  - note: 
+    direction: 7
+    pose: 3
+    shieldOffset: {x: -2.86, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: 5.3, y: -2.56}
+    weaponAngle: -92.3
+    weaponLayer: 0

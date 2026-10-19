@@ -161,17 +161,17 @@ namespace ShardsOfTheRealm.Tests
                     Assert.Less(Vector2.Distance(run.weapon, idle.weapon), 14f, $"{dir} koşu {i}: kılıç eli yerinden kopmaz");
                 }
             }
-            // Yandan uzak eldeki parça (sola bakarken kılıç, sağa bakarken kalkan) kolla sallanmaz, gövdeyle gider.
+            // Yandan uzak eldeki parça (sola bakarken kılıç, sağa bakarken kalkan) öbür kolla zıt sallanır, yerinden kopmaz.
             var westIdle = FrameOf(sockets, "body_idle_west_0");
             var eastIdle = FrameOf(sockets, "body_idle_east_0");
             for (var i = 0; i < 4; i++)
             {
                 var west = FrameOf(sockets, $"body_run_west_{i}");
-                Assert.AreEqual(westIdle.weapon.x, west.weapon.x, 0.01f, $"west koşu {i}: uzak eldeki kılıç gövdeyle gider");
+                Assert.AreEqual(westIdle.weapon.x, west.weapon.x, 8f, $"west koşu {i}: kılıç eli yerinden kopmaz");
                 Assert.IsFalse(west.weaponFront, "Sola bakarken kılıç gövdenin arkasında");
                 Assert.IsTrue(west.shieldFront, "Sola bakarken kalkan önde");
                 var east = FrameOf(sockets, $"body_run_east_{i}");
-                Assert.AreEqual(eastIdle.shield.x, east.shield.x, 0.01f, $"east koşu {i}: uzak eldeki kalkan gövdeyle gider");
+                Assert.AreEqual(eastIdle.shield.x, east.shield.x, 8f, $"east koşu {i}: kalkan eli yerinden kopmaz");
                 Assert.IsFalse(east.shieldFront, "Sağa bakarken kalkan gövdenin arkasında");
             }
         }
@@ -234,6 +234,39 @@ namespace ShardsOfTheRealm.Tests
                     var block = FrameOf(sockets, $"body_block_{dir}_{i}");
                     Assert.IsTrue(block.weaponVisible, $"{dir} blok {i}: kılıç görünür");
                     Assert.Less(block.weapon.x, sockets.FrameCenter, $"{dir} blok {i}: kılıç ekranın solunda (sağ el)");
+                }
+            }
+        }
+
+        [Test]
+        public void SideViews_ShieldFacesTheCamera_DiagonalBlocksRaiseTheSword()
+        {
+            var sockets = Sockets();
+            // Yandan bakarken (bekleme, koşu, saldırı) kalkanın yüzü kameraya döner: sola bakarken önde, sağa bakarken arkada.
+            foreach (var anim in new[] { "idle", "run", "attack" })
+            {
+                for (var i = 0; i < 4; i++)
+                {
+                    var west = FrameOf(sockets, $"body_{anim}_west_{i}");
+                    var east = FrameOf(sockets, $"body_{anim}_east_{i}");
+                    Assert.AreEqual(0, west.shieldView, $"{anim} sol {i}: kalkan ön görünüş");
+                    Assert.AreEqual(0, east.shieldView, $"{anim} sağ {i}: kalkan ön görünüş");
+                    Assert.IsTrue(west.shieldFront, $"{anim} sol {i}: kalkan önde");
+                    Assert.IsFalse(east.shieldFront, $"{anim} sağ {i}: kalkan arkada");
+                }
+            }
+            // Sol-yukarı ve sol-aşağı blokta kalkan kalkınca kılıç da gövdenin arkasından omuz hizasına kalkar.
+            foreach (var dir in new[] { "north-west", "south-west" })
+            {
+                var idle = FrameOf(sockets, $"body_idle_{dir}_0");
+                Assert.Less(Vector2.Distance(idle.weapon, FrameOf(sockets, $"body_block_{dir}_0").weapon), 8f,
+                    $"{dir}: ilk karede kılıç bekleme elinde");
+                for (var i = 1; i < 4; i++)
+                {
+                    var block = FrameOf(sockets, $"body_block_{dir}_{i}");
+                    Assert.Less(block.weapon.y, idle.weapon.y - 6f, $"{dir} blok {i}: kılıç kalkar");
+                    Assert.IsFalse(block.weaponFront, $"{dir} blok {i}: gövdenin arkasından");
+                    Assert.That(block.weaponAngle, Is.InRange(60f, 120f), $"{dir} blok {i}: kılıç yukarı");
                 }
             }
         }
@@ -345,7 +378,7 @@ namespace ShardsOfTheRealm.Tests
                 body.sprite = FrameOf(sockets, "body_block_south-west_2").body;
                 rig.Apply();
                 Assert.IsTrue(rig.Weapon.enabled, "Aşağı-çapraz blokta kılıç sağ elde görünür");
-                Assert.Greater(rig.Weapon.sortingOrder, body.sortingOrder, "Aşağı-çapraz blokta kılıç önde");
+                Assert.Less(rig.Weapon.sortingOrder, body.sortingOrder, "Kalkan kalkınca kılıç gövdenin arkasından yukarı kalkar");
 
                 body.sprite = FrameOf(sockets, "body_idle_west_0").body;
                 rig.Apply();

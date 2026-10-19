@@ -16,6 +16,7 @@ import sys, json, math, os; sys.path.insert(0, os.path.dirname(__file__)); impor
 # - Arkadan görünüşte (yukarı, sol-yukarı) parçalar kameradan uzaktadır: gövdenin arkasında çizilir.
 # - Kalkan vuruşu (bash) iskeletten: kalkan çizimdeki kalkan elinde (sırtı dönükken başın yanından taşar), kılıç
 #   bekleme duruşundaki elde.
+# Elle ince ayar Unity'dedir: Player > EquipmentTuning (Data/Characters/EquipmentAdjustments.asset).
 H=json.load(open(sys.argv[1])); out=sys.argv[2]
 KEYS=['south','south-west','west','north-west','north','south-west~m','west~m','north-west~m']
 BACKVIEW={'north','north-west'}
@@ -29,8 +30,13 @@ FRONT={'south':(True,True),'north':(False,False),'south-west':(True,True),'south
 MISS=14   # el görünmüyor sayılmanın bedeli (piksel)
 NEAR=10   # çizimdeki el, beklenen yere en çok bu kadar uzaksa kullanılır (piksel)
 FAR_HAND=(5,-2)          # yandan uzak el (görünmez): yakın elin bu kadar arkası/üstü
+FAR_SWING=0.8            # koşuda uzak el yakın elin tersine sallanır: yakın elin kaymasının bu katı kadar
 SIDE_BLOCK_GRIP=(0,-3)   # sola bakan blokta kılıç eli: bekleme duruşundaki elin yeri + bu kayma
 SIDE_BLOCK_ANGLE=120     # sola bakan blokta kılıç yukarı-öne, gövdenin arkasında (60°'lik duruşun dikey eksende aynası)
+SIDE_SHIELD_VIEW='south' # yandan bakarken (bekleme, koşu, saldırı) kalkanın yüzü kameraya döner (ön görünüş)
+# Kalkan kalkarken kılıç da kalkar (ilk karede bekleme yerinde): kabza gövdenin arkasında omuz hizasında, kılıç oradan
+# yukarı çıkar. (kabza, açı), bekleme duruşu karesinde piksel.
+RAISED_BLOCK_SWORD={'north-west':((56,44),75),'south-west':((30,42),105)}
 res={}
 def base(k): return k.split('~')[0]
 def hk(a,k,i): return f'{a}/{base(k) if a in ("idle","run") else k}/{i}'   # bekleme/koşu kareleri ortak
@@ -77,8 +83,13 @@ for k in KEYS:
             c,v=cands(hk(a,k,i)); dy=v['top']-idle_top; cx=v['center'][0]
             rw=(weapon0[0],weapon0[1]+dy); rs=(shield0[0],shield0[1]+dy)
             w,s=match(c, rw if wvis else None, rs if svis else None)
+            if a=='run' and not svis and w is not None:
+                rs=(rs[0]-FAR_SWING*(w[0]-weapon0[0]),rs[1])   # kollar zıt sallanır (sağa koşarken kalkan)
+            if a=='run' and not wvis and s is not None:
+                rw=(rw[0]-FAR_SWING*(s[0]-shield0[0]),rw[1])   # sola koşarken kılıç
             w=w or rw; s=s or rs
-            res[f'{a}/{k}/{i}']=entry(w,idle_angle(k,w,cx,weapon0),wf0,True,s,sf0)
+            res[f'{a}/{k}/{i}']=entry(w,idle_angle(k,w,cx,weapon0),wf0,True,s,sf0,
+                                      SIDE_SHIELD_VIEW if base(k)=='west' else None)
     # saldırı: iskeletten
     for i,e in enumerate(attack_skeleton.sockets(k)): res[f'attack/{k}/{i}']=e
     # kalkan: kalkan elinin izi son kareden geriye; kılıç bekleme duruşundaki elde
@@ -99,6 +110,8 @@ for k in KEYS:
                 w=(2*cx-(weapon0[0]+SIDE_BLOCK_GRIP[0]),weapon0[1]+dy+SIDE_BLOCK_GRIP[1]); ang=SIDE_BLOCK_ANGLE; wf=False
             else:
                 w=nearest(rest,ref) or ref; ang=idle_angle(k,w,cx,weapon0); wf=wf0
+                if k in RAISED_BLOCK_SWORD and i>0:
+                    (gx,gy),ang=RAISED_BLOCK_SWORD[k]; w=(gx,gy+dy); wf=False
             sf=base(k) not in BACKVIEW
             res[f'block/{k}/{i}']=entry(w,ang,wf,True,s,sf,base(k))
     # kalkan vuruşu: iskeletten; kalkan çizimdeki kalkan eline oturur

@@ -321,6 +321,8 @@ namespace ShardsOfTheRealm.EditorTools
                 EquipmentDefinition.GripOffset(startWeapon.weaponSprite, startWeapon.gripPixel),
                 shieldPivot, shield, startShield.shieldViews);
             rig.Apply();
+            // Inspector'dan kılıç/kalkan ince ayarı (asset'te durur, oyuncu yeniden kurulunca silinmez).
+            player.AddComponent<EquipmentTuning>().Configure(EquipmentTuningEditor.GetOrCreateAsset());
             player.AddComponent<PlayerEquipment>().Configure(startWeapon, startShield);
             return rig;
         }

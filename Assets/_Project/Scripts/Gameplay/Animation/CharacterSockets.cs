@@ -4,11 +4,24 @@ using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Animation
 {
+    /// <summary>Gövde karesinin animasyonu (koşarken saldırı/kalkan kareleri de Saldırı/Kalkan sayılır).</summary>
+    public enum EquipmentPose
+    {
+        Idle,
+        Run,
+        Attack,
+        Block,
+        Bash,
+    }
+
     /// <summary>Bir gövde karesinde silah ve kalkanın nereye takılacağı (piksel, karenin sol üstünden, y aşağı).</summary>
     [Serializable]
     public struct SocketFrame
     {
         public Sprite body;
+        [Tooltip("Karenin yönü (Facing8).")]
+        public int direction;
+        public EquipmentPose pose;
         [Tooltip("Silah eli (kabzanın tutulduğu nokta).")]
         public Vector2 weapon;
         [Tooltip("Silahın baktığı yön (derece, 0 = sağ, 90 = yukarı).")]

@@ -35,7 +35,7 @@ POSE = {
     'sword': [((53, 46), (58, 42), True), ((38, 47), (30, 47), True), ((40, 52), (34, 56), True), ((44, 53), (40, 58), True)],
     'shield': [((40, 50), (36, 50))] * 4,
     'shield_z': 1, 'hidden': ('RIGHT EYE', 'RIGHT EAR'),
-    'angles': [20, 175, -150, -120], 'sword_front': [True] * 4, 'shield_front': False, 'shield_view': 'south-west',
+    'angles': [20, 175, -150, -120], 'sword_front': [True] * 4, 'shield_front': False, 'shield_view': 'south',
   },
   'north': {
     # sırtı dönük: SOL kol ekranın solunda (kılıç), SAĞ kol ekranın sağında (kalkan); yüz görünmez
@@ -83,7 +83,7 @@ POSE['west'] = {
     'sword': [((42, 44), (45, 39), False), ((34, 46), (29, 45), True), ((33, 51), (31, 55), True), ((36, 53), (36, 58), True)],
     'shield': [((45, 51), (42, 54))] * 4,
     'shield_z': 9, 'hidden': ('RIGHT EYE', 'RIGHT EAR'),
-    'angles': [60, 165, -150, -110], 'sword_front': [False, True, True, True], 'shield_front': True, 'shield_view': 'west',
+    'angles': [60, 165, -150, -110], 'sword_front': [False, True, True, True], 'shield_front': True, 'shield_view': 'south',
 }
 POSE['north-west'] = {
     # sola-yukarı (sırtı dönük): kılıç ekranın sağındaki SAĞ kolda; sağdan öne (başın arkasından) sola savrulur.

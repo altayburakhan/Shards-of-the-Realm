@@ -22,6 +22,8 @@ attack_skeleton.py  Saldırı (yatay yay, 4 kare), aşağı kalkan ve kalkan vur
                     animate_with_skeleton_v3'e giden pozlar (~m: doğu yönlerinin kaynakları). Saldırı soketleri (el, kılıç açısı,
                     önde/arkada) doğrudan buradan okunur. Bash: kalkan soketi çizimdeki kalkan elinden (hands.py),
                     sırtı dönük yönlerde başın yanından taşan sabit yerden (BASH[..]['peek']); kılıç bekleme elinde.
+run_skeleton.py     Aşağı/yukarı koşu iskeletleri (kollar ve bacaklar çapraz zıt sallanır); PixelLab çıktısı body_run_*
+                    karelerine yazılır, sonra runattack_body.py (attack ve block) ve rebuild_sockets.py.
 back_arm.py         Sırtı dönük saldırılarda kolu gövdenin arkasına alır (yukarı 1,2,3; eski yukarı-sol, şimdi
                     variants/ sol-yukarı~m). PixelLab'den gelen saldırı karelerine, birleşik karelerden önce uygulanır.
 mirror_east.py      Doğu yönlerinin saldırı/kalkan/vuruş karelerini variants/ ~m kaynaklarının aynası olarak yazar.
