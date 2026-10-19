@@ -104,6 +104,10 @@ namespace ShardsOfTheRealm.EditorTools
             Mastery("sword_master", MasteryVisual.HandGlow);
             Mastery("blood_passion", MasteryVisual.BloodAura);
             Mastery("wide_range", MasteryVisual.WindSwirl);
+            Mastery("sturdy_shield", MasteryVisual.ShieldGuard);
+            Mastery("counter_attack", MasteryVisual.CounterSparks);
+            Mastery("face_to_face", MasteryVisual.DeepKillShield);
+            Mastery("turtle", MasteryVisual.TurtleAura);
 
             if (AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf("kill_shield")) != null)
                 AssetDatabase.DeleteAsset(PathOf("kill_shield"));

@@ -6,12 +6,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 {
     /// <summary>
     /// Yüzyüze: düşman öldürünce Seconds boyunca gelen hasar Reduction oranında azalır (değerler tier'dan gelir,
-    /// PlayerUpgrades ayarlar). Aktifken karakter mavimsi görünür.
+    /// PlayerUpgrades ayarlar). Aktifken karakter mavimsi kararır; son tier'da (Deep) daha koyu.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
     public class KillShield : MonoBehaviour, IIncomingDamageFilter
     {
         public static readonly Color ActiveColor = new Color(0.6f, 0.8f, 1f);
+        public static readonly Color DeepColor = new Color(0.36f, 0.48f, 0.72f);
 
         private PlayerCombat combat;
         private StatusTint tint;
@@ -20,6 +21,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public float Seconds { get; private set; } = 2f;
         public float Reduction { get; private set; } = 0.5f;
         public bool IsActive => Time.time < activeUntil;
+        /// <summary>Son tier: kararma daha koyu (MasteryVisuals açar).</summary>
+        public bool Deep { get; set; }
+        public Color TintColor => Deep ? DeepColor : ActiveColor;
 
         public void Configure(float seconds, float reduction)
         {
@@ -57,7 +61,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             if (Seconds <= 0f)
                 return;
             activeUntil = Time.time + Seconds;
-            tint.Request(this, ActiveColor);
+            tint.Request(this, TintColor);
         }
 
         private void Update()

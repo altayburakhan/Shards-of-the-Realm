@@ -32,6 +32,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         BloodAura,
         /// <summary>Karakterin etrafında dönen rüzgâr (Geniş Yelpaze).</summary>
         WindSwirl,
+        /// <summary>Kalkan kaldırılınca etrafta 4 sarı kalkan silueti (Sağlam Kalkan).</summary>
+        ShieldGuard,
+        /// <summary>Karşı vuruş buff'ı sürerken ayakların altından hafif sarı parçacıklar (Karşı Saldırı).</summary>
+        CounterSparks,
+        /// <summary>Düşman öldürünce gelen kararma daha koyu (Yüzyüze).</summary>
+        DeepKillShield,
+        /// <summary>Blok yaparken kalkanın sağında ve solunda geniş yeşil aura (Kaplumbağa Kalkanı).</summary>
+        TurtleAura,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

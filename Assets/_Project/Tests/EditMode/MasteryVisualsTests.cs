@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEditor;
@@ -34,12 +35,17 @@ namespace ShardsOfTheRealm.Tests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(player);
 
+        private SentinelMasteryVisuals Sentinel => player.GetComponent<SentinelMasteryVisuals>();
+
         private void Take(string id, int times)
         {
             for (var i = 0; i < times; i++)
                 Assert.IsTrue(upgrades.Apply(Load(id)));
             visuals.Refresh();
+            Sentinel.Refresh();
         }
+
+        private PlayerCombat Combat => player.GetComponent<PlayerCombat>();
 
         [Test]
         public void FighterUpgrades_HaveTheirLastTierVisual()
@@ -49,7 +55,11 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(MasteryVisual.HandGlow, Load("sword_master").masteryVisual);
             Assert.AreEqual(MasteryVisual.BloodAura, Load("blood_passion").masteryVisual);
             Assert.AreEqual(MasteryVisual.WindSwirl, Load("wide_range").masteryVisual);
-            Assert.AreEqual(MasteryVisual.None, Load("turtle").masteryVisual, "Sentinel'de yok");
+            Assert.AreEqual(MasteryVisual.ShieldGuard, Load("sturdy_shield").masteryVisual);
+            Assert.AreEqual(MasteryVisual.CounterSparks, Load("counter_attack").masteryVisual);
+            Assert.AreEqual(MasteryVisual.DeepKillShield, Load("face_to_face").masteryVisual);
+            Assert.AreEqual(MasteryVisual.TurtleAura, Load("turtle").masteryVisual);
+            Assert.IsNotNull(player.GetComponent<SentinelMasteryVisuals>(), "Sentinel efektleri");
         }
 
         [Test]
@@ -151,6 +161,101 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(MasteryVisuals.WindInFront(90f));
             var front = MasteryVisuals.WindInFront(streak.transform.localEulerAngles.z);
             Assert.AreEqual(front, streak.sortingOrder > body.sortingOrder, "Alt yarıda önde, üst yarıda arkada");
+        }
+
+        [Test]
+        public void SturdyShield_LastTier_FourGoldenShieldsCircleWhileBlocking()
+        {
+            Take("sturdy_shield", 3);
+            Assert.IsFalse(Sentinel.GuardsVisible, "Kalkan inikken yok");
+            Combat.SetBlocking(true);
+            Sentinel.Tick(0f);
+            Assert.IsTrue(Sentinel.GuardsVisible, "Kalkan kalkınca belirir");
+            var guardSprite = AssetDatabase.LoadAssetAtPath<Sprite>(SandboxSceneBuilder.GuardShieldSpritePath);
+            Assert.IsNotNull(guardSprite);
+            var angles = new System.Collections.Generic.HashSet<int>();
+            foreach (var guard in Sentinel.Guards)
+            {
+                Assert.AreSame(guardSprite, guard.sprite, "Altın kalkan görseli");
+                Assert.AreSame(LightingBuilder.UnlitMaterial(), guard.sharedMaterial, "Işıktan etkilenmez, parlar");
+                Assert.Less(guard.color.a, 1f, "Yarı saydam");
+                angles.Add(Mathf.RoundToInt(Mathf.Atan2(guard.transform.localPosition.y, guard.transform.localPosition.x) * Mathf.Rad2Deg));
+            }
+            Assert.AreEqual(4, angles.Count, "Etrafına dağılmış 4 kalkan");
+            var before = Sentinel.Guards[0].transform.localPosition;
+            Sentinel.Tick(0.5f);
+            Assert.AreNotEqual(before, Sentinel.Guards[0].transform.localPosition, "Döner");
+
+            Combat.SetBlocking(false);
+            Sentinel.Tick(0f);
+            Assert.IsFalse(Sentinel.GuardsVisible, "Kalkan inince kaybolur");
+        }
+
+        [Test]
+        public void CounterAttack_LastTier_FaintYellowSparksUnderTheFeet_OnlyWhileTheBuffLasts()
+        {
+            Take("counter_attack", 3);
+            var sparks = Sentinel.Sparks;
+            Assert.IsNotNull(sparks);
+            Assert.IsFalse(sparks.emission.enabled, "Buff yokken yok");
+            Assert.Less(sparks.transform.localPosition.y, 0f, "Ayakların altından");
+            Assert.Less(sparks.main.startColor.color.a, 0.5f, "Çok hafif");
+
+            var counter = player.GetComponent<CounterAttack>();
+            var buff = typeof(CounterAttack).GetField("buffActive", BindingFlags.Instance | BindingFlags.NonPublic);
+            buff.SetValue(counter, true);
+            Sentinel.Tick(0f);
+            Assert.IsTrue(sparks.emission.enabled, "Buff sürerken");
+            buff.SetValue(counter, false);
+            Sentinel.Tick(0f);
+            Assert.IsFalse(sparks.emission.enabled, "Buff bitince durur");
+        }
+
+        [Test]
+        public void FaceToFace_LastTier_DarkensMore()
+        {
+            Take("face_to_face", 2);
+            var shield = player.GetComponent<KillShield>();
+            Assert.IsFalse(shield.Deep);
+            Assert.AreEqual(KillShield.ActiveColor, shield.TintColor);
+            Take("face_to_face", 1);
+            Assert.IsTrue(shield.Deep);
+            Assert.Less(shield.TintColor.grayscale, KillShield.ActiveColor.grayscale - 0.15f, "Daha koyu");
+        }
+
+        [Test]
+        public void Turtle_LastTier_SoftGreenLightWrapsTheShield_MovesWithIt_AndBreathes()
+        {
+            Take("turtle", 3);
+            var shield = player.GetComponent<EquipmentRig>().Shield;
+            Assert.IsFalse(Sentinel.TurtleVisible, "Blok yokken yok");
+            Combat.SetBlocking(true);
+            Sentinel.Tick(0f);
+            Assert.IsTrue(Sentinel.TurtleVisible, "Blok yaparken");
+
+            Assert.IsTrue(Sentinel.TurtleGlow.transform.IsChildOf(shield.transform), "Eldeki kalkana bağlı: animasyonla hareket eder");
+            Assert.Less(Sentinel.TurtleGlow.sortingOrder, shield.sortingOrder, "Kalkanın arkasında");
+            Assert.Greater(Sentinel.TurtleGlow.color.g, Sentinel.TurtleGlow.color.r + 0.4f, "Yeşil");
+            foreach (var edge in Sentinel.TurtleEdge)
+            {
+                Assert.AreSame(shield.sprite, edge.sprite, "Kalkanın o anki görünüşünün silueti");
+                Assert.AreEqual(shield.flipX, edge.flipX);
+                Assert.Less(edge.sortingOrder, shield.sortingOrder);
+                Assert.AreEqual(LightingBuilder.SilhouetteShaderName, edge.sharedMaterial.shader.name);
+                Assert.Less(edge.color.a, 0.25f, "Hafif");
+            }
+
+            // Nefes: genişler ve parlar.
+            Assert.Greater(Sentinel.TurtleReach(1f), Sentinel.TurtleReach(0f));
+            var dim = Sentinel.TurtleGlow.color.a;
+            var narrow = Sentinel.TurtleEdge[0].transform.localPosition.magnitude;
+            Sentinel.Tick(1.1f);
+            Assert.Greater(Sentinel.TurtleGlow.color.a, dim, "Nefes alınca parlar");
+            Assert.Greater(Sentinel.TurtleEdge[0].transform.localPosition.magnitude, narrow, "Nefes alınca genişler");
+
+            Combat.SetBlocking(false);
+            Sentinel.Tick(0f);
+            Assert.IsFalse(Sentinel.TurtleVisible, "Blok bitince kaybolur");
         }
     }
 }

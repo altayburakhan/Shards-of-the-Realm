@@ -26,6 +26,11 @@ run_skeleton.py     Aşağı/yukarı koşu iskeletleri (kollar ve bacaklar çapr
                     karelerine yazılır, sonra runattack_body.py (attack ve block) ve rebuild_sockets.py.
 back_arm.py         Sırtı dönük saldırılarda kolu gövdenin arkasına alır (yukarı 1,2,3; eski yukarı-sol, şimdi
                     variants/ sol-yukarı~m). PixelLab'den gelen saldırı karelerine, birleşik karelerden önce uygulanır.
+roll_skeleton.py    Yukarı takla iskeletleri (aşağı artık PixelLab pixminimax'tan; iskelet yalnızca yukarıda kullanılıyor) (çömel, öne kapan, top ol, çömel; yukarısı aşağının aynası, yüz gizli):
+                    PixelLab animate_with_skeleton_v3'e bekleme karesiyle gider.
+roll_body.py        Takla kareleri (yön başına 4): aşağı ve sol PixelLab pixminimax'tan, yukarı roll_skeleton.py ile; hepsi
+                    bekleme karesinden üretildiği için karakterle aynı boyda. Çaprazlar yan taklayı kullanır, doğu
+                    aynalanır. Soket yok (taklada kılıç/kalkan gizli); sonra eyefix.py.
 mirror_east.py      Doğu yönlerinin saldırı/kalkan/vuruş karelerini variants/ ~m kaynaklarının aynası olarak yazar.
 preview_rig.py      Unity açmadan önizleme: gövde karelerine kılıç ve kalkanı rig kurallarıyla oturtur.
 

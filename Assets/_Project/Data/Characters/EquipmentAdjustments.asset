@@ -44,6 +44,16 @@ MonoBehaviour:
     weaponAngle: 0
     weaponLayer: 0
   - note: 
+    direction: 0
+    pose: 3
+    shieldOffset: {x: 1.87, y: 0.92}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 2
+    weaponOffset: {x: 3.03, y: -1.38}
+    weaponAngle: 82.3
+    weaponLayer: 0
+  - note: 
     direction: 4
     pose: 0
     shieldOffset: {x: 4, y: 1.89}
@@ -82,6 +92,16 @@ MonoBehaviour:
     shieldView: 1
     weaponOffset: {x: -0.93, y: -1.73}
     weaponAngle: 97.99
+    weaponLayer: 0
+  - note: 
+    direction: 3
+    pose: 3
+    shieldOffset: {x: -1.54, y: 2.55}
+    shieldAngle: 0
+    shieldLayer: 2
+    shieldView: 3
+    weaponOffset: {x: -14.12, y: -2.56}
+    weaponAngle: 0
     weaponLayer: 0
   - note: 
     direction: 7

@@ -1,6 +1,9 @@
 using NUnit.Framework;
+using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.World;
+using UnityEditor;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Tests
@@ -16,33 +19,30 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Spin_IsOneFullTurn_MirroredWhenGoingLeft()
+        public void Roll_PlaysTheRollAnimationInItsDirection_SwordAndShieldHidden()
         {
-            Assert.AreEqual(0f, PlayerDodge.SpinAngle(0f, 1f));
-            Assert.AreEqual(-360f, PlayerDodge.SpinAngle(1f, 1f));
-            Assert.AreEqual(360f, PlayerDodge.SpinAngle(1f, -1f));
-        }
-
-        [Test]
-        public void Spin_SidewaysTurnsInTheScreenPlane_UpAndDownSomersaultTowardTheirDirection()
-        {
-            Assert.AreEqual(270f, PlayerDodge.SpinRotation(0.25f, new Vector2(1f, 0.3f)).eulerAngles.z, 0.01f, "Sağa: yan takla");
-            Assert.AreEqual(90f, PlayerDodge.SpinRotation(0.25f, Vector2.left).eulerAngles.z, 0.01f, "Sola ters döner");
-            Assert.IsFalse(PlayerDodge.Somersaults(new Vector2(1f, 0.3f)));
-
-            foreach (var dir in new[] { Vector2.up, Vector2.down, new Vector2(0.3f, -1f) })
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
+            var player = Object.Instantiate(prefab);
+            try
             {
-                Assert.IsTrue(PlayerDodge.Somersaults(dir), $"{dir}: öne takla");
-                Assert.AreEqual(Quaternion.identity, PlayerDodge.SpinRotation(0.25f, dir), $"{dir}: yana yatmaz");
-                Assert.AreEqual(1f, PlayerDodge.SomersaultHeight(0f, dir), 0.001f, "Başta dik");
-                Assert.AreEqual(1f, PlayerDodge.SomersaultHeight(1f, dir), 0.001f, "Sonda dik");
-                Assert.Less(PlayerDodge.SomersaultHeight(0.5f, dir), -0.9f, $"{dir}: yarıda baş aşağı");
+                var roll = SandboxSceneBuilder.BodyFrames("roll");
+                Assert.AreEqual(Facing8.Count * 4, roll.Length, "8 yön, 4 kare");
+                var body = player.transform.Find("Sprite").GetComponent<SpriteRenderer>();
+                var rig = player.GetComponent<EquipmentRig>();
+                rig.Apply();
+                Assert.IsTrue(rig.Weapon.enabled && rig.Shield.enabled, "Takla öncesi elde");
+
+                player.GetComponent<PlayerAnimationDriver>().PlayRoll(Vector2.left, 0.2f);
+                StringAssert.StartsWith("body_roll_west_", body.sprite.name, "Yuvarlanma yönünde takla");
+                rig.Apply();
+                Assert.IsFalse(rig.Weapon.enabled, "Taklada kılıç görünmez");
+                Assert.IsFalse(rig.Shield.enabled, "Taklada kalkan görünmez");
+                Assert.AreEqual(Quaternion.identity, body.transform.localRotation, "Gövde artık döndürülmez");
             }
-            // yukarı takla: baş önce yükselir (uzar); aşağı takla: hemen basılır. Yönler birbirinin tersi.
-            Assert.Greater(PlayerDodge.SomersaultHeight(0.05f, Vector2.up), 1f);
-            Assert.Less(PlayerDodge.SomersaultHeight(0.05f, Vector2.down), 0.9f);
-            Assert.AreEqual(PlayerDodge.SomersaultHeight(0.3f, Vector2.up), PlayerDodge.SomersaultHeight(0.7f, Vector2.down), 0.001f,
-                "Yukarı takla aşağının tersten oynatılmışı");
+            finally
+            {
+                Object.DestroyImmediate(player);
+            }
         }
 
         [Test]

@@ -20,8 +20,8 @@ MonoBehaviour:
   - war
   modifiers:
   - parameter: 12
-    operation: 1
-    value: 1.2
+    operation: 0
+    value: 0.2
   - parameter: 11
     operation: 1
     value: 1.1

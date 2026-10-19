@@ -40,6 +40,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public const string BodyFramesFolder = "Assets/_Project/Art/Characters/Body/";
         public const float CharacterSpriteOffsetY = 0f;
+        /// <summary>Sağlam Kalkan son tier'ında etrafta dönen altın kalkan (PixelLab).</summary>
+        public const string GuardShieldSpritePath = "Assets/_Project/Art/Characters/Effects/guard_shield.png";
 
         /// <summary>Kare dosyası: body_{animasyon}_{yön}_{sıra}.png (yön: Facing8.Names).</summary>
         public static string BodyFrame(string anim, int direction, int index) =>
@@ -398,6 +400,7 @@ namespace ShardsOfTheRealm.EditorTools
             driver.SetRunningAttack(BodyRunAttackFrames());
             driver.SetRunningBlock(BodyRunBlockFrames());
             driver.SetBash(BodyFrames("bash"));
+            driver.SetRoll(BodyFrames("roll"));
             var rig = AddEquipment(player, body);
             AddSwingTrail(player);
             // Son tier efektleri (kırmızı iz, elde parlama, aura, rüzgâr): yükseltme alınınca açılır.
@@ -405,6 +408,8 @@ namespace ShardsOfTheRealm.EditorTools
                 LightingBuilder.HandLightRadius, LightingBuilder.HandLightIntensity, Vector2.zero);
             player.AddComponent<MasteryVisuals>().Configure(LightingBuilder.UnlitMaterial(), LightingBuilder.SilhouetteMaterial(),
                 body, rig.Weapon, handLight.gameObject, PixelArtTextureImporter.CharacterPixelsPerUnit);
+            player.AddComponent<SentinelMasteryVisuals>().Configure(LightingBuilder.UnlitMaterial(), LightingBuilder.SilhouetteMaterial(),
+                LoadSprite(GuardShieldSpritePath), body, rig.Shield, PixelArtTextureImporter.CharacterPixelsPerUnit);
             // Meteorit Kalkan duvarı: E ile önüne dikilir, yanına gelip E ile geri alınır.
             var root = path.Substring(0, path.IndexOf("/Prefabs/", StringComparison.Ordinal));
             player.AddComponent<ShieldWallPlacer>().Configure(

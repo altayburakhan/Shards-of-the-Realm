@@ -213,17 +213,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 wind[i] = CreateRenderer("Streak" + i, windRoot, Vector3.zero, MasteryArt.WindStreak(pixelsPerUnit), glowMaterial);
         }
 
-        private static SpriteRenderer CreateRenderer(string name, Transform parent, Vector3 position, Sprite sprite, Material material)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            if (material != null)
-                renderer.sharedMaterial = material;
-            return renderer;
-        }
+        private static SpriteRenderer CreateRenderer(string name, Transform parent, Vector3 position, Sprite sprite, Material material) =>
+            MasteryArt.CreateRenderer(name, parent, position, sprite, material);
 
         private void OnUpgradeApplied(UpgradeDefinition upgrade) => Refresh();
 
@@ -258,6 +249,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         private static Sprite glow;
         private static Sprite windStreak;
+        private static Sprite softGlow;
 
         /// <summary>Eli saran küçük yuvarlak, kenara doğru sönen ışık (beyaz; renk SpriteRenderer'dan).</summary>
         public static Sprite Glow(float ppu) => glow != null ? glow : glow = Draw(17, ppu, (x, y) =>
@@ -278,6 +270,25 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 return 0f;
             return s > 0.75f ? 0.9f : s > 0.4f ? 0.55f : 0.25f;
         }, new Color(0.88f, 0.96f, 1f));
+
+        /// <summary>Kalkanın arkasındaki geniş, yumuşak ışık: karakterle aynı piksel boyunda, 5 kademede söner.</summary>
+        public static Sprite SoftGlow(float ppu) => softGlow != null ? softGlow : softGlow = Draw(41, ppu, (x, y) =>
+        {
+            var d = Mathf.Sqrt(x * x + y * y) / 20f;
+            return d > 1f ? 0f : d > 0.85f ? 0.12f : d > 0.68f ? 0.25f : d > 0.5f ? 0.42f : d > 0.3f ? 0.6f : 0.75f;
+        });
+
+        public static SpriteRenderer CreateRenderer(string name, Transform parent, Vector3 position, Sprite sprite, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            if (material != null)
+                renderer.sharedMaterial = material;
+            return renderer;
+        }
 
         /// <summary>size×size kare; alpha(x, y) merkezden piksel uzaklığıyla saydamlığı verir.</summary>
         private static Sprite Draw(int size, float ppu, Func<float, float, float> alpha, Color? tint = null)

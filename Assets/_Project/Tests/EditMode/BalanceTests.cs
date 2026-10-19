@@ -46,6 +46,24 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0.75f, UpgradeRoller.Weight(1), 0.0001f);
             Assert.AreEqual(0.5625f, UpgradeRoller.Weight(2), 0.0001f);
 
+            // Sınıfa özel ×0.6; sıradaki teklif son tier (Tier 3) ise ayrıca ×0.5.
+            var general = UpgradeDefinition.Create("general", "Genel");
+            var classUpgrade = UpgradeDefinition.Create("class", "Sınıf");
+            classUpgrade.category = UpgradeCategory.Class;
+            classUpgrade.tiers = new List<UpgradeTier> { new UpgradeTier(), new UpgradeTier(), new UpgradeTier() };
+            try
+            {
+                Assert.AreEqual(1f, UpgradeRoller.Weight(general, 0));
+                Assert.AreEqual(0.6f, UpgradeRoller.Weight(classUpgrade, 0), 0.0001f, "Tier 1");
+                Assert.AreEqual(0.75f * 0.6f, UpgradeRoller.Weight(classUpgrade, 1), 0.0001f, "Tier 2");
+                Assert.AreEqual(0.5625f * 0.6f * 0.5f, UpgradeRoller.Weight(classUpgrade, 2), 0.0001f, "Tier 3 çok daha zor");
+            }
+            finally
+            {
+                Object.DestroyImmediate(general);
+                Object.DestroyImmediate(classUpgrade);
+            }
+
             var taken = UpgradeDefinition.Create("taken", "Alındı");
             var fresh = UpgradeDefinition.Create("fresh", "Yeni");
             try

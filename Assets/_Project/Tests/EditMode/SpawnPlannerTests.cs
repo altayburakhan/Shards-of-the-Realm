@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using ShardsOfTheRealm.Generation;
 using UnityEditor;
@@ -134,24 +135,41 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void ZeroDensityAndChances_OnlyGroundScrollsRemain()
+        public void ZeroDensityAndChances_OnlyGroundScrollsAndTheOneChestRemain()
         {
             var (_, plan) = Plan(3UL, new GenerationSettings { enemyDensity = 0f, chestChance = 0f, trapChance = 0f });
-            Assert.AreEqual(plan.Count(SpawnKind.Scroll), plan.Points.Count, "Parşömenler ayarlardan bağımsız hep konur");
+            Assert.AreEqual(1, plan.Count(SpawnKind.Chest), "Sandık her bölümde kesin");
+            Assert.AreEqual(plan.Count(SpawnKind.Scroll) + 1, plan.Points.Count, "Parşömenler ayarlardan bağımsız hep konur");
         }
 
         [Test]
-        public void ChestChanceOne_EveryDeadEndHasChest()
+        public void EveryFloorHasOneChest_ChestChanceIsTheChanceOfASecond()
         {
-            var (map, plan) = Plan(5UL, new GenerationSettings { chestChance = 1f, enemyDensity = 0f });
-            var chestCells = new HashSet<Vector2Int>();
-            foreach (var chest in plan.OfKind(SpawnKind.Chest))
-                chestCells.Add(chest.Cell);
-
-            foreach (var deadEnd in map.DeadEnds)
+            int one = 0, two = 0;
+            for (ulong seed = 0; seed < 30; seed++)
             {
-                if (deadEnd != map.Start && deadEnd != map.Exit)
-                    Assert.IsTrue(chestCells.Contains(deadEnd), $"Çıkmaz uç sandıksız: {deadEnd}");
+                Assert.AreEqual(1, Plan(seed, new GenerationSettings { chestChance = 0f }).plan.Count(SpawnKind.Chest),
+                    "Normal koşulda tam 1 sandık");
+                Assert.AreEqual(2, Plan(seed, new GenerationSettings { chestChance = 1f }).plan.Count(SpawnKind.Chest),
+                    "Olasılık %100 ise 2. sandık da çıkar");
+                var count = Plan(seed, new GenerationSettings { chestChance = 0.5f }).plan.Count(SpawnKind.Chest);
+                Assert.That(count, Is.InRange(1, 2), "En fazla 2 sandık");
+                if (count == 1) one++; else two++;
+            }
+            Assert.Greater(one, 0);
+            Assert.Greater(two, 0, "%50'de bazen 2. sandık");
+        }
+
+        [Test]
+        public void TheChest_PrefersADeadEnd()
+        {
+            for (ulong seed = 0; seed < 20; seed++)
+            {
+                var (map, plan) = Plan(seed, new GenerationSettings { chestChance = 0f, enemyDensity = 0f });
+                var freeDeadEnds = map.DeadEnds.Where(d => d != map.Start && d != map.Exit).ToList();
+                if (freeDeadEnds.Count == 0)
+                    continue;
+                Assert.Contains(plan.OfKind(SpawnKind.Chest).First().Cell, freeDeadEnds, "Keşfe ödül: önce çıkmaz uçlar");
             }
         }
 

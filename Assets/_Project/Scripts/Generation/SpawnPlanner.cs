@@ -54,7 +54,8 @@ namespace ShardsOfTheRealm.Generation
     /// <summary>
     /// Haritaya düşman, sandık ve tuzak yerleşimini planlar (sahneye bir şey koymaz).
     /// Kurallar: başlangıca yürüme mesafesiyle SafeDistance'tan yakın düşman yok; hiçbir şey duvara,
-    /// başlangıca, çıkışa veya başka bir nesnenin üstüne konmaz; sandıklar önce çıkmaz uçlara.
+    /// başlangıca, çıkışa veya başka bir nesnenin üstüne konmaz. Her bölümde 1 sandık kesin (gizli oda sandıkları
+    /// ayrı); chestChance 2. sandığın olasılığıdır. Sandıklar önce çıkmaz uçlara, yoksa odaların ortasına.
     /// </summary>
     public static class SpawnPlanner
     {
@@ -62,8 +63,8 @@ namespace ShardsOfTheRealm.Generation
         public const int SafeDistance = 6;
         /// <summary>Tuzaklar başlangıca bundan yakın olmaz.</summary>
         public const int TrapSafeDistance = 3;
-        /// <summary>Odalarda sandık olasılığı, çıkmaz uçtakinin bu katıdır.</summary>
-        public const float RoomChestFactor = 0.5f;
+        /// <summary>Normal koşullarda bölümdeki sandık sayısı (gizli oda sandıkları hariç).</summary>
+        public const int GuaranteedChests = 1;
         /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
         public const float EliteChance = 0.3f;
         public const int MinGroundScrolls = 1;
@@ -133,19 +134,30 @@ namespace ShardsOfTheRealm.Generation
             return cells;
         }
 
+        /// <summary>Bölümün sandık sayısı: 1 kesin, chestChance olasılıkla 1 tane daha.</summary>
+        public static int ChestCount(GenerationSettings settings, SeededRandom random) =>
+            GuaranteedChests + (random.Chance(settings.chestChance) ? 1 : 0);
+
         private static void PlaceChests(MapData map, GenerationSettings settings, SeededRandom random,
             SpawnPlan plan, HashSet<Vector2Int> occupied)
         {
-            foreach (var deadEnd in map.DeadEnds)
-            {
-                if (random.Chance(settings.chestChance))
-                    TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Chest, Cell = deadEnd });
-            }
-
+            var count = ChestCount(settings, random);
+            // Yerler karışık sırayla denenir: önce çıkmaz uçlar (keşfe ödül), sonra odaların ortası.
+            var deadEnds = new List<Vector2Int>(map.DeadEnds);
+            random.Shuffle(deadEnds);
+            var rooms = new List<Vector2Int>();
             foreach (var room in map.Rooms)
+                rooms.Add(MapCarving.Center(room));
+            random.Shuffle(rooms);
+
+            deadEnds.AddRange(rooms);
+            var placed = 0;
+            foreach (var cell in deadEnds)
             {
-                if (random.Chance(settings.chestChance * RoomChestFactor))
-                    TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Chest, Cell = MapCarving.Center(room) });
+                if (placed >= count)
+                    break;
+                if (TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Chest, Cell = cell }))
+                    placed++;
             }
         }
 
