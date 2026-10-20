@@ -35,10 +35,10 @@ namespace ShardsOfTheRealm.Generation
         public int roomMaxSize = 10;
 
         [Header("Yan dallar")]
-        [Tooltip("Ana yoldan ayrılan çıkmaz koridor sayısı")]
+        [Tooltip("Ana yoldan ayrılan çıkmaz koridor sayısı (ortalarından çıkan ikinci kollar hariç)")]
         public int branchCount = 3;
-        public int branchMinLength = 4;
-        public int branchMaxLength = 10;
+        public int branchMinLength = 6;
+        public int branchMaxLength = 14;
         [Tooltip("Dalın ucunda küçük bir oda olma olasılığı")]
         [Range(0f, 1f)]
         public float branchRoomChance = 0.5f;

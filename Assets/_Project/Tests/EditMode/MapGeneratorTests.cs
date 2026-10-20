@@ -12,13 +12,13 @@ namespace ShardsOfTheRealm.Tests
         /// Seed 12345 + varsayılan ayarların parmak izi. Bu test kırılırsa algoritma değişmiş demektir:
         /// bilerek yapıldıysa MapGenerator.GeneratorVersion artırılıp bu değer güncellenmeli.
         /// </summary>
-        private const ulong GoldenHash12345 = 14844380275008438901UL;
+        private const ulong GoldenHash12345 = 7028083114114740905UL;
 
         [Test]
         public void GeneratorVersion_MatchesGoldenHash()
         {
-            // Sabit değer güncellendiyse sürüm de artırılmış olmalı (v4: büyük, birbirine binmeyen odalar).
-            Assert.AreEqual(4UL, MapGenerator.GeneratorVersion);
+            // Sabit değer güncellendiyse sürüm de artırılmış olmalı (v5: dallanan, hiçbir alana değmeyen dallar).
+            Assert.AreEqual(5UL, MapGenerator.GeneratorVersion);
         }
 
         [Test]
@@ -52,8 +52,9 @@ namespace ShardsOfTheRealm.Tests
             var settings = new GenerationSettings { roomCount = 3, branchCount = 2, branchRoomChance = 1f };
             var map = MapGenerator.Generate(5UL, settings);
 
-            Assert.AreEqual(3 + 2, map.Rooms.Count, "ana yol odaları + dal sonu odaları");
-            Assert.AreEqual(2, map.DeadEnds.Count);
+            // 2 dal + her birinden en çok bir ikinci kol; uç odaları başka alana değmiyorsa konur.
+            Assert.That(map.DeadEnds.Count, Is.InRange(2, 4), "dal ve kol uçları");
+            Assert.That(map.Rooms.Count, Is.InRange(3 + 1, 3 + map.DeadEnds.Count), "ana yol odaları + dal sonu odaları");
         }
 
         [Test]
