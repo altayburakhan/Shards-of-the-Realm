@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -39,6 +40,13 @@ namespace ShardsOfTheRealm.EditorTools
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/CursedKnight.prefab";
+        /// <summary>İlk 8 bölümün sonundaki ara boss.</summary>
+        public static string MinotaurPrefabPath(string root) => root + "/Prefabs/Enemies/Minotaur.prefab";
+        public const string MinotaurName = "Dev Minotor";
+        public const int MinotaurMaxHealth = 450;
+        /// <summary>Minotor kareleri: 128 px karakter (oyuncunun iki katı), 180x180 tuval, Enemies/Minotaur/minotaur_*.</summary>
+        public const string MinotaurFolder = "Minotaur";
+        public const string MinotaurPrefix = "minotaur";
         public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
         public static string EquipmentPickupPrefabPath(string root) => root + "/Prefabs/EquipmentPickup.prefab";
         public static string ShieldWallPrefabPath(string root) => root + "/Prefabs/ShieldWall.prefab";
@@ -97,6 +105,7 @@ namespace ShardsOfTheRealm.EditorTools
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
+            var minotaurPrefab = CreateMinotaurPrefab(MinotaurPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
             var equipmentPrefab = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
 
@@ -130,8 +139,11 @@ namespace ShardsOfTheRealm.EditorTools
             run.SetSynergies(LoadSynergies());
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
+            // 16 bölüm: 8. bölümden sonra Dev Minotor, 16. bölümden sonra son boss (şimdilik Lanetli Şövalye).
             run.HasBossRoom = true;
             run.BossPrefab = bossPrefab;
+            run.MidBossAfterRoom = DungeonRun.DefaultMidBossAfterRoom;
+            run.MidBossPrefab = minotaurPrefab;
 
             var spawnedRoot = new GameObject("Spawned");
             spawnedRoot.transform.SetParent(levelGo.transform, false);
@@ -266,6 +278,46 @@ namespace ShardsOfTheRealm.EditorTools
 
             boss.AddComponent<Health>().Configure(BossController.DefaultMaxHealth, Faction.Enemy, 0.1f);
             var controller = boss.AddComponent<BossController>();
+            boss.AddComponent<HitFlash>();
+            boss.AddComponent<DeathHandler>().Configure(1f, controller);
+            return SandboxSceneBuilder.SavePrefab(boss, path);
+        }
+
+        /// <summary>
+        /// Dev Minotor: oyuncunun iki katı boyunda, yönlü koşu ve balta saldırısı kareleri; Lanetli Şövalye'nin
+        /// beyniyle savaşır (savurma, yere vuruş, boğa gibi hücum). Ağır, geri tepmeden etkilenmez.
+        /// </summary>
+        internal static GameObject CreateMinotaurPrefab(string path)
+        {
+            var idle = SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "idle");
+            var run = SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "run");
+            var attack = SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "attack");
+
+            var boss = new GameObject("Minotaur");
+            var body = boss.AddComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            body.mass = 60f;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            // Ayaklar kare ortasının ~58 px (1.1 birim) altında: çarpışma dairesi bacakların üstünde.
+            var collider = boss.AddComponent<CircleCollider2D>();
+            collider.radius = 0.6f;
+            collider.offset = new Vector2(0f, -0.6f);
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(boss.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;
+            renderer.sortingOrder = 4;
+
+            boss.AddComponent<Health>().Configure(MinotaurMaxHealth, Faction.Enemy, 0.1f);
+            var controller = boss.AddComponent<BossController>();
+            controller.Configure(MinotaurName, MinotaurMaxHealth);
+            var animator = boss.AddComponent<SpriteFrameAnimator>();
+            animator.Configure(renderer, idle, run);
+            animator.SetRunSpeed(SandboxSceneBuilder.EnemyRunFps, 1.6f);
+            boss.AddComponent<BossAnimationDriver>().Configure(attack);
             boss.AddComponent<HitFlash>();
             boss.AddComponent<DeathHandler>().Configure(1f, controller);
             return SandboxSceneBuilder.SavePrefab(boss, path);

@@ -139,13 +139,44 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void EnemyDefinitions_AreSavedAsAssets()
         {
-            foreach (var id in new[] { SandboxSceneBuilder.SkeletonId, SandboxSceneBuilder.GoblinId })
+            foreach (var (id, _, _) in SandboxSceneBuilder.EnemyTypes)
             {
                 var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(SandboxSceneBuilder.EnemyDefinitionPath(TestRoot, id));
                 Assert.IsNotNull(definition, id);
                 Assert.IsNotNull(definition.sprite, id);
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.EnemyPrefabPath(TestRoot, id)), id);
             }
+        }
+
+        [Test]
+        public void EnemyPrefabs_AreAnimatedIn8Directions()
+        {
+            foreach (var (id, folder, prefix) in SandboxSceneBuilder.EnemyTypes)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.EnemyPrefabPath(TestRoot, id));
+                Assert.IsNotNull(prefab.GetComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>(), id);
+                Assert.IsNotNull(prefab.GetComponent<EnemyAnimationDriver>(), id);
+                Assert.AreEqual(8 * 4, SandboxSceneBuilder.EnemyFrames(folder, prefix, "run").Length, id + " koşu");
+                Assert.AreEqual(8 * 4, SandboxSceneBuilder.EnemyFrames(folder, prefix, "attack").Length, id + " saldırı");
+                var idle = SandboxSceneBuilder.EnemyFrames(folder, prefix, "idle").Length;
+                Assert.IsTrue(idle >= 8 && idle % 8 == 0, id + " bekleme: yön başına eşit kare");
+            }
+        }
+
+        [Test]
+        public void GoblinArcher_ShootsArrows_AndBatFlies()
+        {
+            var archer = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+                SandboxSceneBuilder.EnemyDefinitionPath(TestRoot, SandboxSceneBuilder.GoblinArcherId));
+            Assert.IsTrue(archer.ranged);
+            Assert.IsNotNull(archer.projectile);
+            Assert.IsNotNull(archer.projectile.GetComponent<Projectile>());
+            Assert.Greater(archer.attackRange, 3f);
+
+            var bat = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+                SandboxSceneBuilder.EnemyDefinitionPath(TestRoot, SandboxSceneBuilder.BatId));
+            Assert.IsTrue(bat.flying);
+            Assert.IsFalse(bat.ranged);
         }
 
         [Test]

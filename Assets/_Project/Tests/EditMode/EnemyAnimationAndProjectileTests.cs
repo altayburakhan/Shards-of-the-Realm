@@ -1,0 +1,120 @@
+using NUnit.Framework;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class EnemyAnimationAndProjectileTests
+    {
+        private static Projectile NewArrow()
+        {
+            var go = new GameObject("Arrow", typeof(Rigidbody2D), typeof(CircleCollider2D));
+            var arrow = go.AddComponent<Projectile>();
+            arrow.Launch(Vector2.right, 8f, 10, 2f, Faction.Player, null);
+            return arrow;
+        }
+
+        private static Health NewTarget(Faction faction, int max = 50)
+        {
+            var go = new GameObject("Target", typeof(BoxCollider2D));
+            var health = go.AddComponent<Health>();
+            health.Configure(max, faction, 0f);
+            return health;
+        }
+
+        [Test]
+        public void AttackClip_HoldsRaisedFrame_ThenSwingsFast()
+        {
+            // 0.5 sn hazırlık: ilk kare beklenir, savurma hızlı akar ve vuruş karesi (2) tam 0.5 sn'de gelir.
+            var hold = EnemyAnimationDriver.HoldSeconds(0.5f);
+            Assert.AreEqual(0.5f, hold + EnemyAnimationDriver.StrikeFrame / EnemyAnimationDriver.AttackFps, 0.0001f);
+            Assert.Greater(EnemyAnimationDriver.AttackFps, 8f, "savurma ağır çekim gibi durmasın");
+            Assert.AreEqual(0f, EnemyAnimationDriver.HoldSeconds(0.05f), "çok kısa hazırlıkta beklemez");
+        }
+
+        [Test]
+        public void Animator_HoldsFirstFrame_BeforePlayingOnce()
+        {
+            var go = new GameObject("Animated");
+            var renderer = go.AddComponent<SpriteRenderer>();
+            var animator = go.AddComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>();
+            var frames = new Sprite[4];
+            for (var i = 0; i < frames.Length; i++)
+                frames[i] = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 2, 2), Vector2.zero);
+            animator.Configure(renderer, new[] { frames[0] }, new Sprite[0]);
+
+            animator.PlayOnce(frames, 10f, 0.3f);
+            animator.Tick(0.25f, 0f);
+            Assert.AreSame(frames[0], renderer.sprite, "beklerken ilk kare");
+            animator.Tick(0.1f, 0f);
+            animator.Tick(0.2f, 0f);
+            Assert.AreSame(frames[2], renderer.sprite, "bekleme bitince klip akar");
+
+            foreach (var frame in frames)
+                Object.DestroyImmediate(frame);
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
+        public void Arrow_DamagesPlayer_AndDisappears()
+        {
+            var arrow = NewArrow();
+            var player = NewTarget(Faction.Player);
+
+            Assert.IsTrue(arrow.Hit(player.GetComponent<Collider2D>()));
+            Assert.AreEqual(40, player.Current);
+            Assert.IsTrue(arrow == null, "ok yok olmalı");
+            Object.DestroyImmediate(player.gameObject);
+        }
+
+        [Test]
+        public void Arrow_PassesThroughEnemies_AndTriggers()
+        {
+            var arrow = NewArrow();
+            var goblin = NewTarget(Faction.Enemy);
+            var trigger = new GameObject("Trigger").AddComponent<BoxCollider2D>();
+            trigger.isTrigger = true;
+
+            Assert.IsFalse(arrow.Hit(goblin.GetComponent<Collider2D>()));
+            Assert.IsFalse(arrow.Hit(trigger));
+            Assert.AreEqual(50, goblin.Current);
+            Assert.IsTrue(arrow.IsLaunched);
+
+            Object.DestroyImmediate(arrow.gameObject);
+            Object.DestroyImmediate(goblin.gameObject);
+            Object.DestroyImmediate(trigger.gameObject);
+        }
+
+        [Test]
+        public void Arrow_StopsAtWalls()
+        {
+            var arrow = NewArrow();
+            var wall = new GameObject("Wall").AddComponent<BoxCollider2D>();
+
+            Assert.IsTrue(arrow.Hit(wall));
+            Assert.IsTrue(arrow == null);
+            Object.DestroyImmediate(wall.gameObject);
+        }
+
+        [Test]
+        public void RangedEnemy_HoldsPosition_InsideItsRange()
+        {
+            var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            definition.ranged = true;
+            definition.attackRange = 5f;
+            var go = new GameObject("Archer", typeof(Rigidbody2D));
+            go.AddComponent<Health>();
+            var archer = go.AddComponent<EnemyController>();
+            archer.SetDefinition(definition);
+
+            Assert.IsTrue(archer.HoldsPosition(3f));
+            Assert.IsFalse(archer.HoldsPosition(4.9f), "menzilin ucunda biraz daha yaklaşır");
+            definition.ranged = false;
+            Assert.IsFalse(archer.HoldsPosition(0.5f), "yakın dövüşçü hep yaklaşır");
+
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(definition);
+        }
+    }
+}

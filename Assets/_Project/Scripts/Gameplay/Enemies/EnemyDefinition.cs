@@ -18,6 +18,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         [Header("Hareket")]
         public float moveSpeed = 2f;
+        [Tooltip("Uçar: çukurlara düşmez (ör. yarasa).")]
+        public bool flying;
         [Tooltip("Oyuncuyu bu mesafeden fark eder.")]
         public float aggroRange = 6f;
 
@@ -29,6 +31,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float attackRecovery = 0.4f;
         public float attackCooldown = 1f;
         public float attackKnockback = 5f;
+
+        [Header("Uzaktan saldırı")]
+        [Tooltip("Açıksa vuruş yerine attackRange'ten ok atar ve oyuncuya bundan fazla yaklaşmaz.")]
+        public bool ranged;
+        [Tooltip("Ok (Projectile bileşenli prefab). Boşsa uzaktan saldırı yapılmaz.")]
+        public GameObject projectile;
+        public float projectileSpeed = 7f;
 
         /// <summary>Anlamsız değerleri düzeltir (negatif can, sıfır menzil vb.).</summary>
         public void Validate()
@@ -43,6 +52,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             attackRecovery = Mathf.Max(0f, attackRecovery);
             attackCooldown = Mathf.Max(0f, attackCooldown);
             attackKnockback = Mathf.Max(0f, attackKnockback);
+            projectileSpeed = Mathf.Max(0.1f, projectileSpeed);
         }
 
         private void OnValidate() => Validate();

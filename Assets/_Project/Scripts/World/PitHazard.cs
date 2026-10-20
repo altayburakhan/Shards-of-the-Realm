@@ -10,7 +10,7 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Çukur katmanı. Bir canlının ayağı (çarpışma merkezi) çukur hücresine girince içine düşer:
     /// oyuncu düşerse ölür ve oyun biter, düşman düşerse ölür (Kalkan Darbesi ile itilebilir).
-    /// Yuvarlanırken çukurun üstünden geçilebilir; yuvarlanma çukurun üstünde biterse düşülür.
+    /// Yuvarlanırken çukurun üstünden geçilebilir; yuvarlanma çukurun üstünde biterse düşülür. Uçan düşmanlar düşmez.
     /// </summary>
     [RequireComponent(typeof(Tilemap))]
     public class PitHazard : MonoBehaviour
@@ -33,6 +33,8 @@ namespace ShardsOfTheRealm.World
             if (body.GetComponent<PitFall>() != null)
                 return false;
             if (body.TryGetComponent(out PlayerMovement movement) && movement.IsDashing)
+                return false;
+            if (body.TryGetComponent(out Gameplay.Enemies.EnemyController enemy) && enemy.IsFlying)
                 return false;
 
             var feet = other.bounds.center;

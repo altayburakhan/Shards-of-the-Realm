@@ -1,0 +1,14 @@
+Düşman kareleri (Faz 12) - Python 3, ek kütüphane gerekmez.
+
+source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-west, west, north-west, north):
+                     rotation_<yön>.png (bekleme), run_<yön>_<i>.png, attack_<yön>_<i>.png (4 kare);
+                     idle_<yön>_<i>.png varsa bekleme onlardır (yarasa havada kanat çırpar).
+                     İskelet, goblin ve okçu goblin: PixelLab v3 karakter (64 px) + pixminimax animasyon.
+                     Yarasa: 8 yönlü nesne + v3 animasyon. Minotor: v3 karakter (128 px) + pixminimax.
+export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
+                     -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
+                     (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).
+despeckle.py         Gövdeye bağlı olmayan küçük piksel adacıklarını (toz, kopup uçan ok) siler.
+arrow.py             Okçu goblinin oku (16x5).
+
+Sonra Unity'de sahneleri yeniden kur (SandboxSceneBuilder / DungeonSceneBuilder düşman prefab'larını karelerden kurar).

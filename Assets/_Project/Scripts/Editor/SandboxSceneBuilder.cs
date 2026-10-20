@@ -98,11 +98,47 @@ namespace ShardsOfTheRealm.EditorTools
         }
         public const string SwordSpritePath = KenneyTiles + "tile_0104.png";
         public const string ShieldSpritePath = KenneyTiles + "tile_0102.png";
-        public const string SkeletonSpritePath = KenneyTiles + "tile_0121.png";
-        public const string GoblinSpritePath = KenneyTiles + "tile_0108.png";
-
         public const string SkeletonId = "Skeleton";
         public const string GoblinId = "Goblin";
+        public const string GoblinArcherId = "GoblinArcher";
+        public const string BatId = "Bat";
+
+        /// <summary>
+        /// Düşman kareleri (PixelLab, 52 px = 1 birim, 88x88 tuval, oyuncu gibi ayaklar kare ortasının ~29 px altında):
+        /// {klasör}/{önek}_{animasyon}_{yön}_{sıra}.png; idle yön başına 1 kare, run ve attack 4 kare. Doğu yönleri batının
+        /// aynası (Tools/enemy_art/export_enemy.py).
+        /// </summary>
+        public const string EnemyFramesFolder = "Assets/_Project/Art/Characters/Enemies/";
+        public const string ArrowSpritePath = EnemyFramesFolder + "arrow.png";
+        /// <summary>Düşman koşu karelerinin hızı (kare/sn); kendi yürüme hızında tam bu hızla oynar.</summary>
+        public const float EnemyRunFps = 8f;
+
+        /// <summary>Düşman türleri, SpawnPlan'daki Variant sırasıyla: (id, kare klasörü, dosya öneki).</summary>
+        public static readonly (string id, string folder, string prefix)[] EnemyTypes =
+        {
+            (SkeletonId, "Skeleton", "skeleton"),
+            (GoblinId, "Goblin", "goblin"),
+            (GoblinArcherId, "GoblinArcher", "goblin_archer"),
+            (BatId, "Bat", "bat"),
+        };
+
+        /// <summary>Bir düşman animasyonunun 8 yönlük kareleri, Facing8 sırasıyla (yön başına dosya bitene kadar).</summary>
+        public static Sprite[] EnemyFrames(string folder, string prefix, string anim)
+        {
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (var direction = 0; direction < Facing8.Count; direction++)
+            {
+                for (var i = 0; ; i++)
+                {
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+                        $"{EnemyFramesFolder}{folder}/{prefix}_{anim}_{Facing8.Names[direction]}_{i}.png");
+                    if (sprite == null)
+                        break;
+                    frames.Add(sprite);
+                }
+            }
+            return frames.ToArray();
+        }
 
         public const int RoomWidth = 24;
         public const int RoomHeight = 14;
@@ -165,7 +201,7 @@ namespace ShardsOfTheRealm.EditorTools
             var playerPrefab = CreatePlayerPrefab(PrefabPath(root));
 
             var created = CreateEnemyPrefabs(root);
-            var enemyPrefabs = new[] { (SkeletonId, created[0]), (GoblinId, created[1]) };
+            var enemyPrefabs = EnemyTypes.Select((type, i) => (type.id, created[i])).ToArray();
 
             BuildRoom(floorTile, wallTile);
 
@@ -191,7 +227,7 @@ namespace ShardsOfTheRealm.EditorTools
 
         /// <summary>
         /// Hile paneli (F1): bütün yükseltmeler (genel önce, sonra alt sınıflar), bütün kılıç ve kalkanlar,
-        /// düşmanlar (boss varsa o da) ve tuzak. Tuzak ve boss Dungeon sahnesi kurulurken oluşur; yoksa panelde çıkmaz.
+        /// düşmanlar (bosslar varsa onlar da) ve tuzak. Tuzak ve bosslar Dungeon sahnesi kurulurken oluşur; yoksa panelde çıkmaz.
         /// </summary>
         public static SandboxCheatPanel BuildCheatPanel(string root, GameObject player, GameObject[] enemies)
         {
@@ -209,8 +245,10 @@ namespace ShardsOfTheRealm.EditorTools
                 .Select(id => AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id)))
                 .Where(e => e != null)
                 .ToArray();
-            var boss = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.BossPrefabPath(root));
-            var enemyPrefabs = enemies.Concat(boss != null ? new[] { boss } : new GameObject[0]).ToArray();
+            var bosses = new[] { DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }
+                .Select(AssetDatabase.LoadAssetAtPath<GameObject>)
+                .Where(b => b != null);
+            var enemyPrefabs = enemies.Concat(bosses).ToArray();
             var trap = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(root));
 
             var panel = new GameObject("CheatPanel").AddComponent<SandboxCheatPanel>();
@@ -219,42 +257,105 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// İskelet ve Goblin tanımlarını (yoksa) ve prefab'larını oluşturur. Sıra = SpawnPlan'daki Variant.
+        /// Düşman tanımlarını (yoksa varsayılanlarla; varsa Inspector ayarları korunur) ve prefab'larını oluşturur.
+        /// Sıra = EnemyTypes = SpawnPlan'daki Variant: İskelet, Goblin, Okçu Goblin, Yarasa.
         /// </summary>
         internal static GameObject[] CreateEnemyPrefabs(string root)
         {
             EnsureFolder(root + "/Prefabs/Enemies");
             EnsureFolder(root + "/Data/Enemies");
 
-            var skeleton = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, SkeletonId), SkeletonId, d =>
+            var arrow = CreateArrowPrefab(ArrowPrefabPath(root));
+            var defaults = new System.Collections.Generic.Dictionary<string, Action<EnemyDefinition>>
             {
-                d.displayName = "İskelet";
-                d.sprite = LoadSprite(SkeletonSpritePath);
-                d.maxHealth = 30;
-                d.moveSpeed = 1.8f;
-                d.attackDamage = 15;
-                d.attackWindup = 0.5f;
-                d.attackRecovery = 0.5f;
-                d.attackCooldown = 1.2f;
-            });
-            var goblin = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, GoblinId), GoblinId, d =>
-            {
-                d.displayName = "Goblin Yağmacı";
-                d.sprite = LoadSprite(GoblinSpritePath);
-                d.maxHealth = 15;
-                d.moveSpeed = 3.2f;
-                d.attackDamage = 8;
-                d.attackWindup = 0.3f;
-                d.attackRecovery = 0.3f;
-                d.attackCooldown = 0.8f;
-                d.attackKnockback = 3f;
-            });
-
-            return new[]
-            {
-                CreateEnemyPrefab(EnemyPrefabPath(root, SkeletonId), skeleton),
-                CreateEnemyPrefab(EnemyPrefabPath(root, GoblinId), goblin),
+                [SkeletonId] = d =>
+                {
+                    d.displayName = "İskelet";
+                    d.maxHealth = 30;
+                    d.moveSpeed = 1.8f;
+                    d.attackDamage = 15;
+                    d.attackWindup = 0.5f;
+                    d.attackRecovery = 0.5f;
+                    d.attackCooldown = 1.2f;
+                },
+                [GoblinId] = d =>
+                {
+                    d.displayName = "Goblin Yağmacı";
+                    d.maxHealth = 15;
+                    d.moveSpeed = 3.2f;
+                    d.attackDamage = 8;
+                    d.attackWindup = 0.3f;
+                    d.attackRecovery = 0.3f;
+                    d.attackCooldown = 0.8f;
+                    d.attackKnockback = 3f;
+                },
+                [GoblinArcherId] = d =>
+                {
+                    d.displayName = "Okçu Goblin";
+                    d.maxHealth = 12;
+                    d.moveSpeed = 2.6f;
+                    d.aggroRange = 8f;
+                    d.attackRange = 5f;
+                    d.attackDamage = 10;
+                    d.attackWindup = 0.6f;
+                    d.attackRecovery = 0.4f;
+                    d.attackCooldown = 1.6f;
+                    d.attackKnockback = 2f;
+                    d.ranged = true;
+                    d.projectileSpeed = 8f;
+                },
+                [BatId] = d =>
+                {
+                    d.displayName = "Yarasa";
+                    d.maxHealth = 8;
+                    d.colliderRadius = 0.22f;
+                    d.moveSpeed = 4f;
+                    d.aggroRange = 7f;
+                    d.attackRange = 0.8f;
+                    d.attackDamage = 6;
+                    d.attackWindup = 0.25f;
+                    d.attackRecovery = 0.35f;
+                    d.attackCooldown = 0.9f;
+                    d.attackKnockback = 2f;
+                    d.flying = true;
+                },
             };
+
+            var prefabs = new GameObject[EnemyTypes.Length];
+            for (var i = 0; i < EnemyTypes.Length; i++)
+            {
+                var (id, folder, prefix) = EnemyTypes[i];
+                var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, id), id, defaults[id]);
+                // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
+                var idle = EnemyFrames(folder, prefix, "idle");
+                definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;
+                if (definition.ranged)
+                    definition.projectile = arrow;
+                EditorUtility.SetDirty(definition);
+                AssetDatabase.SaveAssetIfDirty(definition);
+                prefabs[i] = CreateEnemyPrefab(EnemyPrefabPath(root, id), definition, idle,
+                    EnemyFrames(folder, prefix, "run"), EnemyFrames(folder, prefix, "attack"));
+            }
+            return prefabs;
+        }
+
+        public static string ArrowPrefabPath(string root) => $"{root}/Prefabs/Enemies/Arrow.prefab";
+
+        /// <summary>Okçu goblinin oku: tetikleyici küçük daire, kinematik gövde, uçuş yönüne dönen görsel.</summary>
+        internal static GameObject CreateArrowPrefab(string path)
+        {
+            var arrow = new GameObject("Arrow");
+            var body = arrow.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Kinematic;
+            body.gravityScale = 0f;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            var collider = arrow.AddComponent<CircleCollider2D>();
+            collider.radius = 0.08f;
+            collider.isTrigger = true;
+            AddSpriteChild(arrow, "Sprite", LoadSprite(ArrowSpritePath), 6);
+            arrow.AddComponent<Projectile>();
+            return SavePrefab(arrow, path);
         }
 
         public static Vector3 CellCenter(Vector3Int cell) => new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);
@@ -419,14 +520,22 @@ namespace ShardsOfTheRealm.EditorTools
             return SavePrefab(player, path);
         }
 
-        private static GameObject CreateEnemyPrefab(string path, EnemyDefinition definition)
+        private static GameObject CreateEnemyPrefab(string path, EnemyDefinition definition, Sprite[] idle, Sprite[] run, Sprite[] attack)
         {
             var enemy = CreateCharacterRoot(definition.id, definition.colliderRadius);
-            AddSpriteChild(enemy, "Sprite", definition.sprite, 4);
+            var body = AddSpriteChild(enemy, "Sprite", definition.sprite, 4);
 
             enemy.AddComponent<Health>().Configure(definition.maxHealth, Faction.Enemy, 0.15f);
             var controller = enemy.AddComponent<EnemyController>();
             controller.SetDefinition(definition);
+            if (run.Length > 0)
+            {
+                // Yönlü kareler: bekleme/koşu animatörde, saldırı klibi sürücüde.
+                var animator = enemy.AddComponent<SpriteFrameAnimator>();
+                animator.Configure(body, idle, run);
+                animator.SetRunSpeed(EnemyRunFps, definition.moveSpeed);
+                enemy.AddComponent<EnemyAnimationDriver>().Configure(attack);
+            }
             enemy.AddComponent<HitFlash>();
             enemy.AddComponent<DeathHandler>().Configure(0.4f, controller);
 

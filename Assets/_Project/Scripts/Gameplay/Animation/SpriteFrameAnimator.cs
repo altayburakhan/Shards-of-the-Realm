@@ -38,6 +38,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         private bool clipLoops;
         private bool clipFreezes;
         private float clipPhase;
+        private float clipDelay;
 
         public bool IsRunning { get; private set; }
         public int FrameIndex => Mathf.FloorToInt(phase);
@@ -60,14 +61,28 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 target.sprite = first[0];
         }
 
+        /// <summary>Koşu kare hızı ve bu hızın tam oynadığı yürüme hızı (ör. yavaş iskelet de adımlarını tam atsın).</summary>
+        public void SetRunSpeed(float fps, float reference)
+        {
+            runFps = Mathf.Max(0f, fps);
+            referenceSpeed = Mathf.Max(0f, reference);
+        }
+
         /// <summary>
         /// Klibi baştan bir kez oynatır; bitince koşma/beklemeye döner. movingFrames verilirse (klip karesi x koşu karesi,
         /// sıra: klip karesi * koşu sayısı + koşu karesi) gövde koşarken bunlar gösterilir.
         /// </summary>
-        public void PlayOnce(Sprite[] frames, float fps, Sprite[] movingFrames = null)
+        public void PlayOnce(Sprite[] frames, float fps, Sprite[] movingFrames = null) => PlayOnce(frames, fps, 0f, movingFrames);
+
+        /// <summary>
+        /// Klibin ilk karesini holdSeconds boyunca tutar, sonra klibi fps ile bir kez oynatır (ör. düşman saldırısı:
+        /// hazırlıkta silah kalkık bekler, savurma hızlı akar).
+        /// </summary>
+        public void PlayOnce(Sprite[] frames, float fps, float holdSeconds, Sprite[] movingFrames = null)
         {
             if (frames == null || frames.Length == 0)
                 return;
+            clipDelay = Mathf.Max(0f, holdSeconds);
             clip = frames;
             clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
@@ -86,6 +101,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         {
             if (frames == null || frames.Length == 0 || (clip == frames && clipLoops))
                 return;
+            clipDelay = 0f;
             clip = frames;
             clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
@@ -193,6 +209,12 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// <summary>Klip sürüyorsa kareyi gösterir ve true döner; tek seferlik klip bitince false.</summary>
         private bool UpdateClip(float deltaTime)
         {
+            if (clipDelay > 0f)
+            {
+                clipDelay -= deltaTime;
+                Show(clip, 0);
+                return true;
+            }
             clipPhase += clipFps * deltaTime;
             // Son kare yarım kare daha ekranda kalır: art arda gelen klip (ör. kombo) zamanlaması bir kare
             // kaysa bile arada bekleme karesi görünmesin.

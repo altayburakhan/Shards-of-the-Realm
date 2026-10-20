@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1714780869122909990, guid: ad7cfcc24b665ba4f8502e963584cc46, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f5da21f4a2b3a74409ba5096021f4172, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 0.875}
+  m_Size: {x: 1.6923077, y: 1.6923077}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -106,6 +106,8 @@ GameObject:
   - component: {fileID: 8514620322120777827}
   - component: {fileID: 9008106288505332782}
   - component: {fileID: 7479920997436397510}
+  - component: {fileID: 8618537583812926063}
+  - component: {fileID: 6181497206164091056}
   - component: {fileID: 3787221084980988137}
   - component: {fileID: 8598667241172542407}
   m_Layer: 0
@@ -237,6 +239,110 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 0bc2eb6ab854ecf45b1b2928893ed790, type: 2}
   spriteRenderer: {fileID: 0}
   invulnerabilityAfterHit: 0.15
+--- !u!114 &8618537583812926063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4562813979588335193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1d3e2bb9bd5ec4ba25f5b35cea1810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator
+  target: {fileID: 2572574757827516825}
+  idleFrames:
+  - {fileID: 21300000, guid: a3b95ba6c89dcc641b3909b5293b710c, type: 3}
+  - {fileID: 21300000, guid: b95750388f7d19745ad9b0065f3a15e3, type: 3}
+  - {fileID: 21300000, guid: 1b4925d41dcd08942931c7a3c5c5fef2, type: 3}
+  - {fileID: 21300000, guid: 635cd2c54cfff7046bfc0771c78b0f8e, type: 3}
+  - {fileID: 21300000, guid: 072a33ca12671b647a8a25478713dee2, type: 3}
+  - {fileID: 21300000, guid: 56b9b699144cc92408b124d4e69618ec, type: 3}
+  - {fileID: 21300000, guid: f5da21f4a2b3a74409ba5096021f4172, type: 3}
+  - {fileID: 21300000, guid: d772506dcc0aaf9489614a239ba621ea, type: 3}
+  runFrames:
+  - {fileID: 21300000, guid: 2955c5486fe9b7d428ddaba890ac94c0, type: 3}
+  - {fileID: 21300000, guid: 32e32c346084dba458f9e8421ae1b046, type: 3}
+  - {fileID: 21300000, guid: d9d6f623bcae70944a343ac71a695fae, type: 3}
+  - {fileID: 21300000, guid: 5ff8bfd6fa4fd6d4f8b0eecb4b47a908, type: 3}
+  - {fileID: 21300000, guid: 186f3839f72bd7b44be42f196643e4ac, type: 3}
+  - {fileID: 21300000, guid: 8d6ae2d1b7135f9439f80110b2d21944, type: 3}
+  - {fileID: 21300000, guid: 0f45499e43d6c0c4d8ac7ab71931b093, type: 3}
+  - {fileID: 21300000, guid: 5567263e1e56a67438de698dc8c42538, type: 3}
+  - {fileID: 21300000, guid: 26fb14c8c77b7824da808410562cd33b, type: 3}
+  - {fileID: 21300000, guid: 88b82e7771d4cb9428801cdd605cb70a, type: 3}
+  - {fileID: 21300000, guid: 6f2adf4865079ff489adac8f2f82b384, type: 3}
+  - {fileID: 21300000, guid: ef943d0e4ae592846ab90763a67549e1, type: 3}
+  - {fileID: 21300000, guid: 186c306d24c19444f9620cab36400150, type: 3}
+  - {fileID: 21300000, guid: 97f8259241b10c24f8962b689e309360, type: 3}
+  - {fileID: 21300000, guid: b93f3867951befa4ea372b9dbfdc91ab, type: 3}
+  - {fileID: 21300000, guid: 47ce86ae2ca8e9a4c81a691be6614e49, type: 3}
+  - {fileID: 21300000, guid: 8dc5b3764ed6aa342a163c1f5a8d1432, type: 3}
+  - {fileID: 21300000, guid: ad5acb7fff41b234a8a5ed5be59137b7, type: 3}
+  - {fileID: 21300000, guid: a72a868e3a1a6804cb1cff4eb9f45c2d, type: 3}
+  - {fileID: 21300000, guid: 86953a6c521e23b4198578b8af848151, type: 3}
+  - {fileID: 21300000, guid: eb5d937a5680f3f4f90988ee818bc067, type: 3}
+  - {fileID: 21300000, guid: b24579f8ad657134b96c951923209054, type: 3}
+  - {fileID: 21300000, guid: 2801218b02812904ebd1ad6ba286be40, type: 3}
+  - {fileID: 21300000, guid: 733293101c96c3f4a941d54c7039d2e9, type: 3}
+  - {fileID: 21300000, guid: 8f6394e3d3f3f1641aa0e0527c9e03f8, type: 3}
+  - {fileID: 21300000, guid: 0ab07e7863ac89147a9bfe58313d54af, type: 3}
+  - {fileID: 21300000, guid: fc4fedc4592cd804489270adbb4b4e77, type: 3}
+  - {fileID: 21300000, guid: 7450d1dd05972f94b9a2d22fd5cb1656, type: 3}
+  - {fileID: 21300000, guid: bfd7f049080103a4a8407de05c13391a, type: 3}
+  - {fileID: 21300000, guid: 93a3efc4e563c6e41960a790e9dda7e3, type: 3}
+  - {fileID: 21300000, guid: dd9306da19f5aa948aaca1f6f3817f74, type: 3}
+  - {fileID: 21300000, guid: 267831cb4630e1b4d9f14f9ea324d29f, type: 3}
+  idleFps: 6
+  runFps: 8
+  referenceSpeed: 3.2
+  runThreshold: 0.1
+--- !u!114 &6181497206164091056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4562813979588335193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a0fe46a6f54b64bb989452d430acd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyAnimationDriver
+  attack:
+  - {fileID: 21300000, guid: 8bbdcf56c561ba4469a5b15792065ddd, type: 3}
+  - {fileID: 21300000, guid: cf03693364aa85944a5ce99626d44269, type: 3}
+  - {fileID: 21300000, guid: 3b0e62a4d5d0361448403b62d16321b3, type: 3}
+  - {fileID: 21300000, guid: b885720ffc979214d8024ff1f9a94c38, type: 3}
+  - {fileID: 21300000, guid: 763835d69ad30bc47ae1630c9cd1f9c0, type: 3}
+  - {fileID: 21300000, guid: ee4b7d22bd3dc2c458abbb89021b834c, type: 3}
+  - {fileID: 21300000, guid: f10bd6033a89eb647ae994bb85c5846b, type: 3}
+  - {fileID: 21300000, guid: 20d62413ee2e3364bbe59380d2f4c70b, type: 3}
+  - {fileID: 21300000, guid: 37688b61b5092c240a349236ec8a5e30, type: 3}
+  - {fileID: 21300000, guid: e6d9e7d880928e94c810380c200927ae, type: 3}
+  - {fileID: 21300000, guid: c09831376af93024fb54cb1564a06750, type: 3}
+  - {fileID: 21300000, guid: 48610cf092536f74eb643744e01e6db6, type: 3}
+  - {fileID: 21300000, guid: 1bef6f0e7f609d64491b3092eafb16de, type: 3}
+  - {fileID: 21300000, guid: df669c692f3a0384aaf7f3fa3ac1b239, type: 3}
+  - {fileID: 21300000, guid: 32e856c8c1dbf824cac562534435dac4, type: 3}
+  - {fileID: 21300000, guid: 271c283bf62966a4782151739417fe21, type: 3}
+  - {fileID: 21300000, guid: ffadbe9215aaa1546a75c4ef7fff3c04, type: 3}
+  - {fileID: 21300000, guid: 7c2fd47a4e0c4bd41b46f045d2b2991a, type: 3}
+  - {fileID: 21300000, guid: eb3e4055030f85c4597cc12cbacd8f01, type: 3}
+  - {fileID: 21300000, guid: 4c34b28eafe4e7e49b2dd6c7f5f7c676, type: 3}
+  - {fileID: 21300000, guid: 2ece5206fa1b93c409224a3147619834, type: 3}
+  - {fileID: 21300000, guid: 234f2bd2016d3f74ebe4db6562341c21, type: 3}
+  - {fileID: 21300000, guid: 580ea5f4405eee942ad06bce67f54fc4, type: 3}
+  - {fileID: 21300000, guid: c3be4e8aa86f60641aaa26a8c1d5c10c, type: 3}
+  - {fileID: 21300000, guid: b08e4a1b4dbba4c48b271957584ab241, type: 3}
+  - {fileID: 21300000, guid: ed8e5182af86d474f9c10dc89562f44d, type: 3}
+  - {fileID: 21300000, guid: e8ac2b252d7c2d645974fa6158e7ba2b, type: 3}
+  - {fileID: 21300000, guid: 780162c383488864aafbdd20f0486a1c, type: 3}
+  - {fileID: 21300000, guid: cfee9b9a79fe0a0479392dbfce28567b, type: 3}
+  - {fileID: 21300000, guid: 1c23ef3c77b16d74ea1eb8b00d42f75f, type: 3}
+  - {fileID: 21300000, guid: 6c9b331374974ad408ec12c160962b62, type: 3}
+  - {fileID: 21300000, guid: 98f568a4fb953fc4ab2d2ff324858c5e, type: 3}
 --- !u!114 &3787221084980988137
 MonoBehaviour:
   m_ObjectHideFlags: 0

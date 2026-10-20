@@ -1,0 +1,95 @@
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Combat
+{
+    /// <summary>
+    /// Düz giden mermi (ör. okçu goblinin oku): verilen yönde sabit hızla uçar, görseli uçuş yönüne döner.
+    /// Hedef taraftan bir canlıya değerse hasar verir ve yok olur; duvara (canı olmayan katı collider) çarpınca
+    /// ya da menzili bitince de yok olur. Kendi tarafındaki canlıların ve tetikleyicilerin içinden geçer.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
+    public class Projectile : MonoBehaviour
+    {
+        [SerializeField] private float maxDistance = 12f;
+
+        private Rigidbody2D body;
+        private Vector2 direction;
+        private float speed;
+        private int damage;
+        private float knockback;
+        private Faction targetFaction;
+        private GameObject source;
+        private float travelled;
+
+        public Vector2 Direction => direction;
+        public int Damage => damage;
+        public bool IsLaunched { get; private set; }
+
+        public void Launch(Vector2 newDirection, float newSpeed, int newDamage, float newKnockback, Faction target, GameObject owner)
+        {
+            direction = newDirection.sqrMagnitude > 0f ? newDirection.normalized : Vector2.down;
+            speed = Mathf.Max(0f, newSpeed);
+            damage = newDamage;
+            knockback = newKnockback;
+            targetFaction = target;
+            source = owner;
+            travelled = 0f;
+            IsLaunched = true;
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            if (body == null)
+                body = GetComponent<Rigidbody2D>();
+            body.linearVelocity = direction * speed;
+        }
+
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.bodyType = RigidbodyType2D.Kinematic;
+            GetComponent<Collider2D>().isTrigger = true;
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsLaunched)
+                return;
+            travelled += speed * Time.fixedDeltaTime;
+            if (travelled >= maxDistance)
+                Vanish();
+        }
+
+        private void OnTriggerEnter2D(Collider2D other) => Hit(other);
+
+        /// <summary>Çarpılan collider'a göre karar verir; mermi yok olmalıysa true (testlerde elle çağrılabilir).</summary>
+        public bool Hit(Collider2D other)
+        {
+            if (!IsLaunched || other == null)
+                return false;
+
+            var health = other.GetComponentInParent<Health>();
+            if (health != null)
+            {
+                if (health.Faction != targetFaction || health.IsDead)
+                    return false;
+                health.TakeDamage(new DamageInfo(damage, direction, knockback, source));
+                Vanish();
+                return true;
+            }
+
+            // Canı olmayan katı şey: duvar, sütun, dikilmiş kalkan.
+            if (other.isTrigger)
+                return false;
+            Vanish();
+            return true;
+        }
+
+        private void Vanish()
+        {
+            IsLaunched = false;
+            if (Application.isPlaying)
+                Destroy(gameObject);
+            else
+                DestroyImmediate(gameObject);
+        }
+    }
+}

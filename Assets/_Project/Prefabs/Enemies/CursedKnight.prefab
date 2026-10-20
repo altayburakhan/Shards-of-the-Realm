@@ -221,6 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7df107a49eaaa8478fee9c359e6ff4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossController
+  displayName: "Lanetli \u015E\xF6valye"
   tuning:
     slashReach: 2.2
     slamReach: 2.6

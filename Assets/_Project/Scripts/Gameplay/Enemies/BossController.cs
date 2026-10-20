@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Lanetli Şövalye: BossPattern'in kararlarını sahnede uygular. Her saldırıdan önce yerde kırmızı bir uyarı
     /// (koni / daire / çizgi) dolarak belirir; uyarı bitince saldırı iner. Hücum duvara çarparsa boss sersemler.
     /// Can yarının altına inince öfkelenir (uyarılar ve toparlanma kısalır). Geri tepme ve sersemletme işlemez.
+    /// Aynı beyin her boss'u sürer (ör. Dev Minotor); adı ve canı prefab'da ayarlanır. Yönlü kareleri varsa
+    /// (SpriteFrameAnimator) aynalanmaz; yönü ve saldırı animasyonunu BossAnimationDriver verir.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class BossController : MonoBehaviour
@@ -19,6 +22,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private const float TelegraphMaxAlpha = 0.55f;
         private const float StunTiltDegrees = 20f;
 
+        [SerializeField] private string displayName = DisplayName;
         [SerializeField] private BossTuning tuning = new BossTuning();
         [SerializeField] private int maxHealth = DefaultMaxHealth;
         [SerializeField] private float moveSpeed = 1.6f;
@@ -40,6 +44,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Vector2 aim = Vector2.down;
         private float telegraphStartedAt;
         private bool chargeHitPlayer;
+        private bool directional;
 
         public event Action<BossAttack> TelegraphStarted;
         public event Action<BossAttack> AttackPerformed;
@@ -47,6 +52,19 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public BossPattern Pattern { get; private set; }
         public BossTuning Tuning => tuning;
+        /// <summary>Can çubuğunda yazan ad.</summary>
+        public string Name => displayName;
+
+        /// <summary>Baktığı yön: uyarı, hücum ve toparlanmada nişan yönü; kovalarken yürüdüğü yön.</summary>
+        public Vector2 Facing
+        {
+            get
+            {
+                var walking = Pattern != null && Pattern.State == BossState.Chase && body != null &&
+                              body.linearVelocity.sqrMagnitude > 0.01f;
+                return walking ? body.linearVelocity.normalized : aim;
+            }
+        }
         public BossState State => Pattern?.State ?? BossState.Chase;
         public Transform Target { get; set; }
         public Health Health => health;
@@ -65,6 +83,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             health.Configure(maxHealth, Faction.Enemy, 0.1f);
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            directional = GetComponent<SpriteFrameAnimator>() != null;
             EnsureTelegraph();
             Pattern = new BossPattern(tuning, Time.time);
         }
@@ -129,6 +148,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             };
 
             UpdateVisuals(toTarget);
+        }
+
+        /// <summary>Prefab kurulurken: can çubuğundaki ad ve azami can.</summary>
+        public void Configure(string bossName, int bossMaxHealth)
+        {
+            displayName = bossName;
+            maxHealth = Mathf.Max(1, bossMaxHealth);
         }
 
         private void Strike(BossAttack attack)
@@ -270,7 +296,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             spriteRenderer.transform.localRotation = Pattern.State == BossState.Stunned
                 ? Quaternion.Euler(0f, 0f, StunTiltDegrees)
                 : Quaternion.identity;
-            if (Mathf.Abs(toTarget.x) > 0.05f && Pattern.State == BossState.Chase)
+            if (!directional && Mathf.Abs(toTarget.x) > 0.05f && Pattern.State == BossState.Chase)
                 spriteRenderer.flipX = toTarget.x < 0f;
         }
 

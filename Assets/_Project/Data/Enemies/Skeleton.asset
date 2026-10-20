@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
   id: Skeleton
   displayName: "\u0130skelet"
-  sprite: {fileID: 911841031958816375, guid: 4c2802ddaeda09a4fbc2694fd1e1a275, type: 3}
+  sprite: {fileID: 21300000, guid: ab5fef0991df2c9489aca3e10ff90c29, type: 3}
   maxHealth: 30
   colliderRadius: 0.3
   moveSpeed: 1.8
+  flying: 0
   aggroRange: 6
   attackDamage: 15
   attackRange: 0.9
@@ -25,3 +26,6 @@ MonoBehaviour:
   attackRecovery: 0.5
   attackCooldown: 1.2
   attackKnockback: 5
+  ranged: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 7

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8eee49bcb89c24fbabc7a2aaedb382, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
+  id: Bat
+  displayName: Yarasa
+  sprite: {fileID: 21300000, guid: 912e25e2c7774a545aa366f635d21c04, type: 3}
+  maxHealth: 8
+  colliderRadius: 0.22
+  moveSpeed: 4
+  flying: 1
+  aggroRange: 7
+  attackDamage: 6
+  attackRange: 0.8
+  attackWindup: 0.25
+  attackRecovery: 0.35
+  attackCooldown: 0.9
+  attackKnockback: 2
+  ranged: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 7

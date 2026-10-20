@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
@@ -6,7 +8,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 {
     /// <summary>
     /// EnemyDefinition değerleriyle düşmanı çalıştırır: oyuncuyu kovalar, hazırlanır, vurur.
-    /// Hazırlanırken sprite hafifçe büyür (oyuncuya uyarı). Yol bulma Faz 6'da eklenecek.
+    /// Yönlü kareleri yoksa hazırlanırken sprite hafifçe büyür (oyuncuya uyarı) ve oyuncuya göre aynalanır; yönlü kareler
+    /// varsa (SpriteFrameAnimator) uyarı saldırı animasyonudur (EnemyAnimationDriver, AttackStarted).
+    /// Uzaktan saldıran tür (ranged) attackRange içine girince durur ve vuruş yerine ok atar.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class EnemyController : MonoBehaviour
@@ -18,6 +22,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const float DirectApproachDistance = 1.2f;
         private const float StunWobbleDegrees = 12f;
         private const float StunWobbleSpeed = 18f;
+        /// <summary>Uzaktan saldıran, menzilinin bu kadarından yakına gelmez (biraz pay: oyuncu kıpırdayınca hemen yürümesin).</summary>
+        public const float RangedHoldFraction = 0.85f;
+        /// <summary>Ok, gövdenin ortasından bu kadar önde doğar.</summary>
+        private const float MuzzleDistance = 0.35f;
 
         [SerializeField] private EnemyDefinition definition;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -31,13 +39,24 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private bool showingStun;
         private EnemyStateMachine brain;
         private Vector2 attackDirection = Vector2.down;
+        private Vector2 facing = Vector2.down;
+        private bool directional;
+
+        /// <summary>Saldırı hazırlığı başladı: (saldırı yönü, hazırlık süresi sn).</summary>
+        public event Action<Vector2, float> AttackStarted;
 
         public EnemyDefinition Definition => definition;
         public EnemyState State => brain?.State ?? EnemyState.Idle;
         public Transform Target { get; set; }
 
+        /// <summary>Baktığı yön: saldırırken saldırı yönü, yürürken yürüdüğü yön, dururken oyuncuya doğru.</summary>
+        public Vector2 Facing => facing;
+
         /// <summary>Varsa duvarları dolanarak oyuncuya gider; yoksa dümdüz yürür (ör. Sandbox).</summary>
         public INavigationProvider Navigation { get; set; }
+
+        /// <summary>Uçan düşman çukurların üstünden geçer.</summary>
+        public bool IsFlying => definition != null && definition.flying;
 
         public bool IsStunned => stagger != null && stagger.IsStunned;
 
@@ -61,6 +80,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             flash = GetComponent<HitFlash>();
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            directional = GetComponent<SpriteFrameAnimator>() != null;
 
             if (definition != null)
                 Setup();
@@ -115,18 +135,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var previous = brain.State;
             var attackLands = brain.Tick(Time.time, toTarget.magnitude, hasTarget);
 
-            if (brain.State == EnemyState.Windup && previous != EnemyState.Windup && toTarget.sqrMagnitude > 0f)
-                attackDirection = toTarget.normalized;
+            if (brain.State == EnemyState.Windup && previous != EnemyState.Windup)
+            {
+                if (toTarget.sqrMagnitude > 0f)
+                    attackDirection = toTarget.normalized;
+                AttackStarted?.Invoke(attackDirection, definition.attackWindup);
+            }
 
-            body.linearVelocity = brain.WantsToMove && toTarget.sqrMagnitude > 0f
+            body.linearVelocity = brain.WantsToMove && toTarget.sqrMagnitude > 0f && !HoldsPosition(toTarget.magnitude)
                 ? ChaseDirection(toTarget) * definition.moveSpeed
                 : Vector2.zero;
 
             if (attackLands)
                 PerformAttack();
 
+            UpdateFacing(toTarget);
             SetWindupVisual(brain.State == EnemyState.Windup);
-            if (spriteRenderer != null && Mathf.Abs(toTarget.x) > 0.05f)
+            if (!directional && spriteRenderer != null && Mathf.Abs(toTarget.x) > 0.05f)
                 spriteRenderer.flipX = toTarget.x < 0f;
         }
 
@@ -149,6 +174,20 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 spriteRenderer.transform.localRotation = Quaternion.identity;
         }
 
+        /// <summary>Uzaktan saldıran, menzil içindeyken yerinde durup atış sırasını bekler.</summary>
+        public bool HoldsPosition(float distanceToTarget) =>
+            definition != null && definition.ranged && distanceToTarget <= definition.attackRange * RangedHoldFraction;
+
+        private void UpdateFacing(Vector2 toTarget)
+        {
+            if (brain.State == EnemyState.Windup || brain.State == EnemyState.Recover)
+                facing = attackDirection;
+            else if (body.linearVelocity.sqrMagnitude > 0.01f)
+                facing = body.linearVelocity.normalized;
+            else if (toTarget.sqrMagnitude > 0.0001f && brain.State != EnemyState.Idle)
+                facing = toTarget.normalized;
+        }
+
         private Vector2 ChaseDirection(Vector2 toTarget)
         {
             if (Navigation != null && toTarget.magnitude > DirectApproachDistance &&
@@ -160,6 +199,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void PerformAttack()
         {
+            if (definition.ranged)
+            {
+                Shoot();
+                return;
+            }
+
             MeleeHitScanner.FindTargets(body.position, attackDirection, definition.attackRange + AttackReachBonus,
                 AttackArc, Faction.Player, hits);
 
@@ -167,8 +212,21 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 target.TakeDamage(new DamageInfo(definition.attackDamage, attackDirection, definition.attackKnockback, gameObject));
         }
 
+        private void Shoot()
+        {
+            if (definition.projectile == null)
+                return;
+            var origin = body.position + attackDirection * MuzzleDistance;
+            var arrow = Instantiate(definition.projectile, origin, Quaternion.identity);
+            if (arrow.TryGetComponent(out Projectile projectile))
+                projectile.Launch(attackDirection, definition.projectileSpeed, definition.attackDamage,
+                    definition.attackKnockback, Faction.Player, gameObject);
+        }
+
         private void SetWindupVisual(bool active)
         {
+            if (directional)
+                return;
             if (spriteRenderer != null)
                 spriteRenderer.transform.localScale = Vector3.one * (active ? WindupScale : 1f);
         }

@@ -51,7 +51,7 @@ namespace ShardsOfTheRealm.UI
             boss = controller.Health;
             boss.Changed += OnChanged;
             boss.Died += Hide;
-            label.text = BossController.DisplayName;
+            label.text = controller.Name;
             OnChanged(boss.Current, boss.Max);
             root.SetActive(true);
         }

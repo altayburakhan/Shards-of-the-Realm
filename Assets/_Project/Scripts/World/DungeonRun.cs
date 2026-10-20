@@ -12,13 +12,17 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Run'ı yönetir: ilk bölümü kurar; bölümün çıkışı tüm düşmanlar ölünce açılır. Çıkışa ulaşılınca (envanterde 2+ parşömen varsa) oyuncudan
-    /// parşömen seçimi bekler, seçilen tarifle sonraki bölümü kurar. Son bölümden sonra (açıksa) boss arenasına
-    /// geçer; boss odasının çıkışı (ya da boss odası yoksa son bölümün çıkışı) RunCompleted yayar.
+    /// parşömen seçimi bekler, seçilen tarifle sonraki bölümü kurar. Ara boss ayarlıysa o bölümün (ör. 8.) çıkışından
+    /// ara boss arenasına geçilir (parşömen sorulmaz); ara boss odasının çıkışında parşömen sorulur ve sonraki bölüme
+    /// devam edilir. Son bölümden sonra (açıksa) son boss arenasına geçer; son boss odasının çıkışı (ya da boss odası
+    /// yoksa son bölümün çıkışı) RunCompleted yayar.
     /// Arayüz (kararma, sayaç, birleştirme ekranı) olaylara abone olur.
     /// </summary>
     public class DungeonRun : MonoBehaviour
     {
-        public const int DefaultRoomCount = 8;
+        public const int DefaultRoomCount = 16;
+        /// <summary>Ara boss bu bölümün çıkışından sonra gelir (ilk 8 bölümün sonu).</summary>
+        public const int DefaultMidBossAfterRoom = 8;
         /// <summary>Bölüm geçince oyuncu azami canının bu kadarını geri kazanır.</summary>
         public const float RoomClearHealFraction = 0.15f;
 
@@ -49,8 +53,16 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private PlayerUpgrades playerUpgrades;
         [Tooltip("Açıksa son bölümden sonra boss arenasına geçilir.")]
         [SerializeField] private bool bossRoom;
-        [Tooltip("Boss odasında doğan boss (boşsa oda boş kalır).")]
+        [Tooltip("Son boss odasında doğan boss (boşsa oda boş kalır).")]
         [SerializeField] private GameObject bossPrefab;
+        [Tooltip("Ara boss bu bölümün çıkışından sonra gelir (0: ara boss yok).")]
+        [SerializeField] private int midBossAfterRoom;
+        [Tooltip("Ara boss odasında doğan boss (boşsa ara boss yok).")]
+        [SerializeField] private GameObject midBossPrefab;
+
+        private bool midBossVisited;
+        private bool bossIsMid;
+        private GameObject currentBossPrefab;
 
         private GenerationSettings baseSettings;
 
@@ -97,6 +109,28 @@ namespace ShardsOfTheRealm.World
             get => bossRoom;
             set => bossRoom = value;
         }
+
+        public GameObject MidBossPrefab
+        {
+            get => midBossPrefab;
+            set => midBossPrefab = value;
+        }
+
+        /// <summary>Ara boss bu bölümün (1'den sayılır) çıkışından sonra gelir; 0 ise ara boss yok.</summary>
+        public int MidBossAfterRoom
+        {
+            get => midBossAfterRoom;
+            set => midBossAfterRoom = Mathf.Max(0, value);
+        }
+
+        /// <summary>Şu anki boss odası ara boss'un mu?</summary>
+        public bool IsInMidBossRoom => IsInBossRoom && bossIsMid;
+
+        private bool HasMidBoss => midBossPrefab != null && midBossAfterRoom > 0 && midBossAfterRoom < roomCount;
+
+        /// <summary>Bulunulan bölümün çıkışı ara boss'a açılıyor mu?</summary>
+        private bool MidBossPending => HasMidBoss && !midBossVisited && !IsInBossRoom && Progress != null &&
+                                       Progress.DisplayRoomNumber == midBossAfterRoom;
         public bool IsAwaitingScrollChoice { get; private set; }
         /// <summary>Şu anki bölümü oluşturan parşömenler (sade bölümde boş).</summary>
         public IReadOnlyList<ScrollDefinition> CurrentScrolls { get; private set; } = NoScrolls;
@@ -222,6 +256,9 @@ namespace ShardsOfTheRealm.World
             IsInBossRoom = false;
             IsRunOver = false;
             jumpToBoss = false;
+            midBossVisited = false;
+            bossIsMid = false;
+            currentBossPrefab = null;
             DespawnBoss();
             EndUpgradeOffer();
             ChestsOpened = 0;
@@ -379,9 +416,9 @@ namespace ShardsOfTheRealm.World
             if (IsTransitioning || IsAwaitingScrollChoice || Progress == null || IsRunOver)
                 return;
 
-            // Son bölümün çıkışı run'ı bitirir; parşömen sorulmaz.
+            // Son bölümün ve ara boss'tan önceki bölümün çıkışında parşömen sorulmaz (sonraki oda boss arenası).
             // Seçim ekranı yoksa (dinleyen kimse yoksa) beklemek oyunu kilitler; sade bölüme geçilir.
-            if (!Progress.IsFinalRoom && Inventory.CanCombine && ScrollChoiceRequested != null)
+            if (!Progress.IsFinalRoom && !MidBossPending && Inventory.CanCombine && ScrollChoiceRequested != null)
             {
                 IsAwaitingScrollChoice = true;
                 SetPaused(true);
@@ -412,10 +449,21 @@ namespace ShardsOfTheRealm.World
             if (jumpToBoss)
             {
                 jumpToBoss = false;
-                EnterBossRoom();
+                EnterBossRoom(NextBossPrefab());
+            }
+            else if (MidBossPending)
+            {
+                EnterBossRoom(midBossPrefab);
+                HealPlayerForClear();
             }
             else if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
             {
+                // Ara boss odasından çıkıldı: run normal bölümlerle sürer.
+                if (IsInBossRoom)
+                {
+                    IsInBossRoom = false;
+                    DespawnBoss();
+                }
                 CurrentScrolls = scrolls;
                 CurrentSynergies = ScrollCombiner.ActiveSynergies(scrolls, synergies);
                 level.ApplySettings(WithEquipment(ScrollCombiner.Combine(baseSettings, scrolls, synergies), PlayerEquipment));
@@ -426,7 +474,7 @@ namespace ShardsOfTheRealm.World
             }
             else if (bossRoom && !IsInBossRoom)
             {
-                EnterBossRoom();
+                EnterBossRoom(bossPrefab);
                 HealPlayerForClear();
             }
             else
@@ -445,10 +493,18 @@ namespace ShardsOfTheRealm.World
 
         private bool jumpToBoss;
 
-        /// <summary>Hata ayıklama: bulunduğu bölümü atlayıp doğrudan boss odasına geçer.</summary>
+        /// <summary>Sıradaki boss: ara boss henüz geçilmediyse o, değilse (açıksa) son boss; yoksa null.</summary>
+        private GameObject NextBossPrefab()
+        {
+            if (HasMidBoss && !midBossVisited)
+                return midBossPrefab;
+            return bossRoom ? bossPrefab : null;
+        }
+
+        /// <summary>Hata ayıklama: bulunduğu bölümü atlayıp doğrudan sıradaki boss odasına geçer.</summary>
         public bool SkipToBossRoom()
         {
-            if (!bossRoom || IsInBossRoom || IsRunOver || IsTransitioning || IsAwaitingScrollChoice ||
+            if (NextBossPrefab() == null || IsInBossRoom || IsRunOver || IsTransitioning || IsAwaitingScrollChoice ||
                 IsAwaitingUpgradeChoice || Progress == null)
                 return false;
 
@@ -457,10 +513,14 @@ namespace ShardsOfTheRealm.World
             return true;
         }
 
-        /// <summary>Son bölümden sonra: düşmansız, sandıksız boss arenası.</summary>
-        private void EnterBossRoom()
+        /// <summary>Ara bossun ya da son bölümün ardından: düşmansız, sandıksız boss arenası.</summary>
+        private void EnterBossRoom(GameObject prefab)
         {
             IsInBossRoom = true;
+            currentBossPrefab = prefab;
+            bossIsMid = prefab != null && prefab == midBossPrefab;
+            if (bossIsMid)
+                midBossVisited = true;
             CurrentScrolls = NoScrolls;
             CurrentSynergies = NoSynergies;
             if (spawnDirector != null)
@@ -475,11 +535,11 @@ namespace ShardsOfTheRealm.World
         private void SpawnBoss()
         {
             DespawnBoss();
-            if (bossPrefab == null)
+            if (currentBossPrefab == null)
                 return;
 
             var position = level.Painter.CellCenter(BossArenaBuilder.BossSpawn);
-            Boss = Instantiate(bossPrefab, position, Quaternion.identity).GetComponent<BossController>();
+            Boss = Instantiate(currentBossPrefab, position, Quaternion.identity).GetComponent<BossController>();
             if (Boss == null)
                 return;
             Boss.Target = level.Player;

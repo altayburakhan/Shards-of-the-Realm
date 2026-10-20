@@ -183,13 +183,27 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Run_Has16Rooms_WithMinotaurAfterTheEighth()
+        {
+            var run = level.GetComponent<DungeonRun>();
+            Assert.AreEqual(16, run.RoomCount);
+            Assert.AreEqual(8, run.MidBossAfterRoom);
+            Assert.IsNotNull(run.MidBossPrefab);
+            var minotaur = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+            Assert.IsNotNull(minotaur);
+            Assert.AreEqual(DungeonSceneBuilder.MinotaurName, minotaur.Name);
+            Assert.IsNotNull(run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>());
+            Assert.AreNotSame(run.MidBossPrefab, run.BossPrefab, "16. bölümün sonunda başka boss");
+        }
+
+        [Test]
         public void SpawnDirector_IsWiredWithAllPrefabs()
         {
             var run = level.GetComponent<DungeonRun>();
             var director = run.SpawnDirector;
 
             Assert.IsNotNull(director);
-            Assert.AreEqual(2, director.EnemyPrefabCount, "İskelet ve Goblin");
+            Assert.AreEqual(SandboxSceneBuilder.EnemyTypes.Length, director.EnemyPrefabCount, "İskelet, Goblin, Okçu Goblin, Yarasa");
             Assert.IsTrue(director.HasChestAndTrapPrefabs);
             Assert.AreEqual(0, director.transform.childCount, "Editörde yerleşim yapılmamalı; oyunda yapılır");
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ChestPrefabPath(TestRoot)));
