@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Sağ üstte "Bölüm 2/8 · Düşman: 5" (hepsi ölünce "Çıkış açık"), boss odasında "Boss"; run bitince "Zindan tamamlandı!" yazar.
+    /// Sağ üstteki plakada "Bölüm 2/8 · Düşman: 5" (hepsi ölünce "Çıkış açık"), boss odasında "Boss"; run bitince "Zindan tamamlandı!" yazar.
     /// </summary>
     public class RunHud : MonoBehaviour
     {

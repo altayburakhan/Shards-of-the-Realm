@@ -7,13 +7,17 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Sol altta envanterdeki parşömenler: her tür kendi renginde bir parşömen ikonu ve "×2".
-    /// Parşömen alınınca o ikon kısa bir "pop" yapar; hiç yoksa soluk görünür.
+    /// HUD panelinin solunda envanterdeki parşömenler (zeminsiz, panelin ahşabı üstünde): her tür kendi renginde bir
+    /// parşömen ikonu ve "×2".
+    /// Parşömen alınınca o ikon kısa bir "pop" yapar; hiç yoksa soluk görünür. Fare üstüne gelince parşömenin adı ve
+    /// etkisi yazar.
     /// </summary>
-    public class ScrollCounter : MonoBehaviour
+    public class ScrollCounter : MonoBehaviour, IHudTipSource
     {
-        private const float CellWidth = 44f;
-        private const float CellHeight = 20f;
+        // İkon (16) + "×2" (8 px font, 16) + boşluk.
+        private const float CellWidth = 36f;
+        private const float CellHeight = 16f;
+        private const float IconSize = 16f;
         private const float PopSeconds = 0.25f;
         private const float PopScale = 1.5f;
         private const float EmptyAlpha = 0.35f;
@@ -32,13 +36,14 @@ namespace ShardsOfTheRealm.UI
 
         public static string FormatCount(int count) => "×" + count;
 
-        public void Bind(DungeonRun dungeonRun, IEnumerable<ScrollDefinition> scrollTypes, Font font, Sprite scrollSprite)
+        public void Bind(DungeonRun dungeonRun, IEnumerable<ScrollDefinition> scrollTypes, Font font, Sprite scrollSprite,
+            HudTooltip tooltip = null)
         {
             if (isActiveAndEnabled)
                 Unsubscribe();
             run = dungeonRun;
             types = new List<ScrollDefinition>(scrollTypes);
-            Build(font, scrollSprite);
+            Build(font, scrollSprite, tooltip);
             if (isActiveAndEnabled)
                 Subscribe();
             Refresh();
@@ -63,12 +68,17 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        private void Build(Font font, Sprite scrollSprite)
+        /// <summary>Parşömenin adı ve etkisi.</summary>
+        public string TipFor(int index) =>
+            index >= 0 && index < types.Count && types[index] != null
+                ? HudTooltip.Format(types[index].displayName, types[index].description)
+                : string.Empty;
+
+        private void Build(Font font, Sprite scrollSprite, HudTooltip tooltip)
         {
             for (var i = transform.childCount - 1; i >= 0; i--)
                 DestroyImmediate(transform.GetChild(i).gameObject);
 
-            HudFactory.Frame(transform);
             icons = new Image[types.Count];
             counts = new Text[types.Count];
             for (var i = 0; i < types.Count; i++)
@@ -77,23 +87,25 @@ namespace ShardsOfTheRealm.UI
                 var column = i % 2;
                 var row = i / 2;
                 var cell = HudFactory.Rect(transform, "Scroll_" + (types[i] != null ? types[i].id : i.ToString()),
-                    new Vector2(0f, 1f), new Vector2(4f + column * CellWidth, -3f - row * CellHeight), new Vector2(CellWidth, CellHeight));
+                    new Vector2(0f, 1f), new Vector2(column * CellWidth, -row * CellHeight), new Vector2(CellWidth, CellHeight));
 
-                icons[i] = HudFactory.Icon(cell, "Icon", scrollSprite, new Vector2(16f, 16f));
+                icons[i] = HudFactory.Icon(cell, "Icon", scrollSprite, new Vector2(IconSize, IconSize));
                 var iconRect = icons[i].rectTransform;
                 iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0f, 0.5f);
                 iconRect.anchoredPosition = Vector2.zero;
                 icons[i].color = types[i] != null ? ScrollPalette.For(types[i].id) : Color.white;
+                icons[i].raycastTarget = true;
+                cell.gameObject.AddComponent<HudHoverTip>().Bind(tooltip, this, i);
 
                 counts[i] = HudFactory.Label(cell, "Count", font, 8, TextAnchor.MiddleLeft, Color.white);
                 var countRect = counts[i].rectTransform;
                 countRect.anchorMin = countRect.anchorMax = countRect.pivot = new Vector2(0f, 0.5f);
-                countRect.anchoredPosition = new Vector2(18f, 0f);
-                countRect.sizeDelta = new Vector2(CellWidth - 18f, CellHeight);
+                countRect.anchoredPosition = new Vector2(IconSize + 1f, 0f);
+                countRect.sizeDelta = new Vector2(CellWidth - IconSize - 1f, CellHeight);
             }
 
             var rows = (types.Count + 1) / 2;
-            ((RectTransform)transform).sizeDelta = new Vector2(8f + 2 * CellWidth - 6f, 6f + rows * CellHeight);
+            ((RectTransform)transform).sizeDelta = new Vector2(2 * CellWidth, rows * CellHeight);
             lastCounts = new int[0];
         }
 

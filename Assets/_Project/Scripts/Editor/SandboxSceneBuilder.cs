@@ -485,9 +485,7 @@ namespace ShardsOfTheRealm.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(ReferenceWidth * 2, ReferenceHeight * 2);
 
-            var pixelFont = HudBuilder.PixelFont();
-            HudBuilder.BuildHealthBar(canvasGo, playerHealth, pixelFont);
-            HudBuilder.BuildSkillBar(canvasGo, playerHealth.GetComponent<PlayerCombat>(), playerHealth.GetComponent<PlayerDodge>(), pixelFont);
+            HudBuilder.BuildHud(canvasGo, playerHealth, HudBuilder.PixelFont());
 
             if (!withGameOver)
                 return canvasGo;

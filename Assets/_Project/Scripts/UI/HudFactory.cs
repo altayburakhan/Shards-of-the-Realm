@@ -4,8 +4,8 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// HUD parçaları (çerçeve, ikon, yazı, dolum). Piksel tarzı: koyu yarı saydam zemin, 1 piksellik kahverengi kenar.
-    /// Boyutlar 640x360 referans ekrana göredir.
+    /// HUD parçaları (çerçeve, ikon, yazı, dolum, dilimli çizim). Piksel tarzı: koyu yarı saydam zemin, 1 piksellik
+    /// kahverengi kenar. Boyutlar 640x360 referans ekrana göredir; dilimli çizimlerde 1 piksel = 1 birim.
     /// </summary>
     public static class HudFactory
     {
@@ -13,6 +13,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color Panel = new Color(0.07f, 0.05f, 0.08f, 0.82f);
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
         public static readonly Color KeyText = new Color(0.85f, 0.78f, 0.62f);
+        /// <summary>Canvas'ın birim başına piksel değeri (Unity varsayılanı).</summary>
+        public const float ReferencePixelsPerUnit = 100f;
 
         /// <summary>Verilen köşeye/kenara sabitlenmiş boş bir dikdörtgen.</summary>
         public static RectTransform Rect(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size)
@@ -47,6 +49,23 @@ namespace ShardsOfTheRealm.UI
         {
             Fill(parent, "Border", Border);
             return Fill(parent, "Background", Panel, 1f);
+        }
+
+        /// <summary>Ebeveynini dolduran 9-dilimli çizim (tiled: ortası ve kenarları uzamak yerine döşenir).</summary>
+        public static Image Sliced(Transform parent, string name, Sprite sprite, bool tiled = false)
+        {
+            var image = Fill(parent, name, Color.white);
+            SetSliced(image, sprite, tiled);
+            return image;
+        }
+
+        /// <summary>Görüntüyü dilimli çizime çevirir: sprite'ın 1 pikseli = 1 HUD birimi.</summary>
+        public static void SetSliced(Image image, Sprite sprite, bool tiled = false)
+        {
+            image.sprite = sprite;
+            image.type = tiled ? Image.Type.Tiled : Image.Type.Sliced;
+            if (sprite != null)
+                image.pixelsPerUnitMultiplier = ReferencePixelsPerUnit / sprite.pixelsPerUnit;
         }
 
         public static Image Icon(Transform parent, string name, Sprite sprite, Vector2 size)

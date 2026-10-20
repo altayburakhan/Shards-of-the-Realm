@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Sol üstte oyuncunun canını gösterir: kırmızı dolum çubuğu ve üstünde "HP 80/100".
+    /// Oyuncunun canını gösterir (HUD panelinin üst kenarındaki oluk): kırmızı dolum ve üstünde "HP 80/100".
     /// </summary>
     public class PlayerHud : MonoBehaviour
     {

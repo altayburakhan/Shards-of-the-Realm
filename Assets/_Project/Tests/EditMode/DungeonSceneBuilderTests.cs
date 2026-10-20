@@ -301,6 +301,11 @@ namespace ShardsOfTheRealm.Tests
             var counter = Object.FindAnyObjectByType<ScrollCounter>();
             Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, counter.TypeCount);
             Assert.AreEqual(ScrollCounter.FormatCount(0), counter.CountText(0), "Run başlamadan envanter boş");
+            Assert.AreEqual(HudBuilder.HudPanelName, counter.transform.parent.name, "Parşömenler tek panelde");
+            Assert.Less(counter.transform.GetSiblingIndex(), counter.transform.parent.Find("SkillBar").GetSiblingIndex(), "Panelin en solunda");
+            Assert.Greater(counter.transform.GetSiblingIndex(), counter.transform.parent.Find("Background").GetSiblingIndex(), "Ahşabın önünde");
+            var plaqueLabel = counter.transform.parent.parent.Find("RoomPlaque/Label").GetComponent<UnityEngine.UI.Text>();
+            Assert.AreEqual(Object.FindAnyObjectByType<RunHud>().Text, plaqueLabel.text, "Bölüm yazısı sağ üstteki plakada");
 
             var icons = Object.FindAnyObjectByType<UpgradeIcons>();
             Assert.AreEqual(0, icons.IconCount);

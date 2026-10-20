@@ -180,6 +180,21 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Interact_SameItemInHand_StillLeavesTheHeldOneOnTheGround()
+        {
+            // Meteorit Kılıç eldeyken yerdeki Meteorit Kılıç alınınca biri kaybolmamalı.
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            equipment.Equip(Load("meteorite_sword"));
+
+            var pickup = Pickup(Load("meteorite_sword"));
+            pickup.Interact(player);
+            Assert.AreSame(Load("meteorite_sword"), equipment.Weapon);
+            Assert.IsTrue(pickup.gameObject.activeSelf, "Eldeki kılıç yere bırakılır");
+            Assert.AreSame(Load("meteorite_sword"), pickup.Item);
+        }
+
+        [Test]
         public void Interact_DoesNothingWhileItemIsFalling()
         {
             var player = Player();

@@ -73,7 +73,8 @@ namespace ShardsOfTheRealm.World
 
             var old = item.slot == EquipmentSlot.Weapon ? equipment.Weapon : equipment.Shield;
             equipment.Equip(item);
-            if (old != null && old != item)
+            // Eldeki parça (aynısı olsa bile) yere bırakılır; aynı parçayı alınca biri kaybolmasın.
+            if (old != null)
             {
                 SetItem(old);
                 SetFocused(false);

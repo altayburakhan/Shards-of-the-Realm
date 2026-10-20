@@ -162,11 +162,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-            var roomLabel = HudFactory.Label(canvas.transform, "RoomLabel", HudBuilder.PixelFont(), 8, TextAnchor.UpperRight, Color.white);
-            var rect = roomLabel.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-8f, -6f);
-            rect.sizeDelta = new Vector2(240f, 28f);
+            var roomLabel = HudBuilder.BuildRoomPlaque(canvas, HudBuilder.PixelFont());
             roomLabel.text = RunHud.FormatRoom(0, run.RoomCount);
             canvas.AddComponent<RunHud>().Bind(run, roomLabel);
 
