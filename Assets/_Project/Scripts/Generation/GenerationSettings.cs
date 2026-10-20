@@ -14,11 +14,11 @@ namespace ShardsOfTheRealm.Generation
         public const int MaxPathWidth = 3;
         public const float MaxWander = 0.8f;
 
-        [Tooltip("Harita genişliği (hücre)")]
-        public int width = 48;
+        [Tooltip("Harita genişliği (hücre); büyük odalar birbirine binmeden sığsın")]
+        public int width = 56;
 
         [Tooltip("Harita yüksekliği (hücre)")]
-        public int height = 32;
+        public int height = 36;
 
         [Tooltip("Ana yolun kalınlığı (1-3 hücre)")]
         public int mainPathWidth = 2;
@@ -28,10 +28,11 @@ namespace ShardsOfTheRealm.Generation
         public float mainPathWander = 0.35f;
 
         [Header("Odalar")]
-        [Tooltip("Ana yol boyunca açılan oda sayısı")]
+        [Tooltip("Ana yol boyunca açılan oda sayısı (odalar birbirine binmez)")]
         public int roomCount = 4;
-        public int roomMinSize = 4;
-        public int roomMaxSize = 8;
+        [Tooltip("Oda kenarı (hücre); kamera ~20x11 hücre görür")]
+        public int roomMinSize = 7;
+        public int roomMaxSize = 10;
 
         [Header("Yan dallar")]
         [Tooltip("Ana yoldan ayrılan çıkmaz koridor sayısı")]
@@ -75,7 +76,7 @@ namespace ShardsOfTheRealm.Generation
             mainPathWander = Clamp(mainPathWander, 0f, MaxWander);
 
             roomCount = Mathf.Clamp(roomCount, 0, MaxRooms);
-            var largestRoom = Mathf.Max(MinRoomSize, Mathf.Min(width, height) / 3);
+            var largestRoom = Mathf.Max(MinRoomSize, Mathf.Min(width, height) / 2);
             roomMinSize = Mathf.Clamp(roomMinSize, MinRoomSize, largestRoom);
             roomMaxSize = Mathf.Clamp(roomMaxSize, roomMinSize, largestRoom);
 

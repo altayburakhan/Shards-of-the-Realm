@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-9021071855895597572
+--- !u!114 &-8606297415041178794
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28,7 +28,7 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 0
     m_Value: 0
---- !u!114 &-1252194301432574576
+--- !u!114 &-3704784766894136039
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -69,10 +69,10 @@ MonoBehaviour:
   m_Name: DungeonPostProcess
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 4294804899281531491}
-  - {fileID: -9021071855895597572}
-  - {fileID: -1252194301432574576}
---- !u!114 &4294804899281531491
+  - {fileID: 7179047402905009051}
+  - {fileID: -8606297415041178794}
+  - {fileID: -3704784766894136039}
+--- !u!114 &7179047402905009051
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

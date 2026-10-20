@@ -67,6 +67,29 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void DefaultRooms_AreLarge_AndAlmostNeverTouch()
+        {
+            var settings = new GenerationSettings();
+            Assert.GreaterOrEqual(settings.roomMinSize, 7, "Gerçek oda gibi büyük");
+            var touching = 0;
+            const int maps = 100;
+            for (ulong seed = 0; seed < maps; seed++)
+            {
+                var rooms = Build(seed, settings.Clone()).rooms;
+                for (var i = 1; i < rooms.Count; i++)
+                {
+                    if (RoomPlacer.Overlap(rooms[i], rooms.GetRange(0, i)) > 0)
+                    {
+                        touching++;
+                        break;
+                    }
+                }
+            }
+            // Aralarında en az RoomGap kaya kalır; çok nadiren (yer yoksa) yaklaşabilirler.
+            Assert.LessOrEqual(touching, maps / 10, "Odalar birbirine binmez");
+        }
+
+        [Test]
         public void BiggerRooms_MoreFloor()
         {
             var small = Build(3, new GenerationSettings { roomMinSize = 3, roomMaxSize = 3 }).map.Count(CellType.Floor);

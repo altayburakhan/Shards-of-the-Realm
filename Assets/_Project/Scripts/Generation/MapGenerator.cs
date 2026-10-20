@@ -22,9 +22,9 @@ namespace ShardsOfTheRealm.Generation
     {
         /// <summary>
         /// Algoritma değişip aynı seed farklı harita üretmeye başlarsa bu sayı artırılır.
-        /// 1: yalnızca ana yol. 2: odalar ve yan dallar eklendi. 3: odalarda çukurlar.
+        /// 1: yalnızca ana yol. 2: odalar ve yan dallar eklendi. 3: odalarda çukurlar. 4: büyük, birbirine binmeyen odalar.
         /// </summary>
-        public const ulong GeneratorVersion = 3;
+        public const ulong GeneratorVersion = 4;
 
         public const int MaxAttempts = 8;
 

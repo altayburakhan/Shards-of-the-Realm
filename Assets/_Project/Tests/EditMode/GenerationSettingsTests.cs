@@ -71,13 +71,13 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Validate_RoomsCannotBeBiggerThanAThirdOfTheMap()
+        public void Validate_RoomsCannotBeBiggerThanHalfTheMap()
         {
             var settings = new GenerationSettings { width = 30, height = 18, roomMinSize = 50, roomMaxSize = 80 };
             settings.Validate();
 
-            Assert.AreEqual(6, settings.roomMaxSize);
-            Assert.AreEqual(6, settings.roomMinSize);
+            Assert.AreEqual(9, settings.roomMaxSize);
+            Assert.AreEqual(9, settings.roomMinSize);
         }
 
         [Test]
