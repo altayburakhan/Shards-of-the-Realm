@@ -1120,7 +1120,7 @@ MonoBehaviour:
   wallPrefab: {fileID: 5168421217764044480, guid: 1237aa69334f6d843a0b1cf943e94ca6, type: 3}
   pickupPrefab: {fileID: 4371936641840744656, guid: 2df02ec1596255147935082a8ad37a41, type: 3}
   distance: 0.75
-  clearance: {x: 0.5, y: 0.3}
+  clearance: {x: 0.8, y: 0.3}
 --- !u!1 &3574950401101333302
 GameObject:
   m_ObjectHideFlags: 0
@@ -1388,7 +1388,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565214134141608
+    rid: 7104565214134141693
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1434,7 +1434,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565214134141608
+    - rid: 7104565214134141693
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

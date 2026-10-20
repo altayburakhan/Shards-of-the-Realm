@@ -9,7 +9,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Yere dikilmiş Meteorit Kalkan: düşmanları durdurur (katı çarpıştırıcı). Canı vardır; düşman vuruşları ve ona
+    /// Yere dikilmiş Meteorit Kalkan: kalkan, kristalleri parlayan bir göktaşı barikatına dönüşür (kendi çizimi; yoksa
+    /// kalkanın simgesi). Düşmanları durdurur (katı çarpıştırıcı). Canı vardır; düşman vuruşları ve ona
     /// dayanan düşmanlar canını azaltır, biterse yıkılır ve kalkan yere düşer. Oyuncu yanına gelip E ile geri alır.
     /// Sahibi ShieldWallPlacer'dır (oyuncudaki).
     /// </summary>
@@ -18,6 +19,8 @@ namespace ShardsOfTheRealm.World
     {
         [SerializeField] private SpriteRenderer icon;
         [SerializeField] private TextMeshPro prompt;
+        [Tooltip("Dikilince görünen duvar (göktaşı barikatı). Boşsa kalkanın simgesi.")]
+        [SerializeField] private Sprite wallSprite;
         [Tooltip("Duvara dayanan her düşmanın verdiği hasar.")]
         [SerializeField] private int contactDamage = 4;
         [Tooltip("Dayanan düşmanın hasar aralığı (sn).")]
@@ -37,31 +40,22 @@ namespace ShardsOfTheRealm.World
 
         public event Action<ShieldWall> Broken;
 
-        public void Configure(SpriteRenderer iconRenderer, TextMeshPro promptText)
+        public void Configure(SpriteRenderer iconRenderer, TextMeshPro promptText, Sprite wall = null)
         {
             icon = iconRenderer;
             prompt = promptText;
+            wallSprite = wall;
         }
 
-        /// <summary>Duvara dönüşen kalkanı ve sahibini ayarlar (görsel: kalkanın ön yüzü; ShowHeld elde göründüğü gibi yapar).</summary>
+        /// <summary>Duvara dönüşen kalkanı ve sahibini ayarlar; görünüş göktaşı barikatı.</summary>
         public void Place(EquipmentDefinition item, ShieldWallPlacer placer)
         {
             Item = item;
             owner = placer;
             if (icon != null)
-                icon.sprite = EquipmentPickup.IconOf(item);
+                icon.sprite = wallSprite != null ? wallSprite : EquipmentPickup.IconOf(item);
             if (prompt != null)
                 prompt.text = PromptText;
-        }
-
-        /// <summary>Elde tutulduğu gibi görünür: kalkanın o yöndeki görünüşü, aynalaması ve açısı.</summary>
-        public void ShowHeld(Sprite sprite, bool flip, float angle)
-        {
-            if (icon == null || sprite == null)
-                return;
-            icon.sprite = sprite;
-            icon.flipX = flip;
-            icon.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
         public SpriteRenderer Icon => icon;

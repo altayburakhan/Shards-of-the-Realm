@@ -1,4 +1,3 @@
-using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using UnityEngine;
@@ -7,7 +6,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Meteorit Kalkan'ı yere duvar olarak diker: yakında alınacak bir şey yokken etkileşim tuşu (E), kalkanı nişan
-    /// yönünde oyuncunun önüne, bloktaki kalkan gibi o yöne dönük diker; kalkan elden çıkar (blok ve kalkan vuruşu
+    /// yönünde oyuncunun önüne göktaşı barikatı olarak diker; kalkan elden çıkar (blok ve kalkan vuruşu
     /// yapılamaz). Duvarın yanına gelip E ile geri alınır; elde başka kalkan varsa o kalkan yere bırakılır. Duvar
     /// yıkılırsa kalkan yere düşer. Bölüm değişirken duvar sökülür, kalkan (el boşsa) oyuncuya döner.
     /// </summary>
@@ -19,12 +18,15 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Duvarın oyuncudan uzaklığı (birim).")]
         [SerializeField] private float distance = 0.75f;
         [Tooltip("Dikilecek yerde bu boyutta boşluk aranır (birim).")]
-        [SerializeField] private Vector2 clearance = new Vector2(0.5f, 0.3f);
+        [SerializeField] private Vector2 clearance = WallSize;
 
         private static readonly Collider2D[] Hits = new Collider2D[8];
         private PlayerEquipment equipment;
         private PlayerCombat combat;
         private PlayerMovement movement;
+
+        /// <summary>Barikatın taban (çarpışma) boyutu, birim.</summary>
+        public static readonly Vector2 WallSize = new Vector2(0.8f, 0.3f);
 
         public ShieldWall Wall { get; private set; }
         public float Distance => distance;
@@ -62,10 +64,6 @@ namespace ShardsOfTheRealm.World
             Adopt(instance);
             Wall = instance.GetComponent<ShieldWall>();
             Wall.Place(Equipment.Shield, this);
-            // Yerdeki eşya simgesi gibi değil, bloktaki kalkan gibi o yöne dönük durur.
-            if (TryGetComponent(out EquipmentRig rig) &&
-                rig.TryGetHeldShield(Facing8.FromVector(aim), EquipmentPose.Block, out var sprite, out var flip, out var angle))
-                Wall.ShowHeld(sprite, flip, angle);
             Equipment.UnequipShield();
             return true;
         }

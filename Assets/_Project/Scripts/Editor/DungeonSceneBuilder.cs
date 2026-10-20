@@ -332,17 +332,42 @@ namespace ShardsOfTheRealm.EditorTools
         /// Yere dikilen Meteorit Kalkan: katı çarpıştırıcı (düşmanı durdurur), canı var (yıkılabilir), yaklaşınca
         /// altında "[E] Al: ..." yazar. Görseli dikilince kalkanın ön yüzü olur.
         /// </summary>
+        /// <summary>Yere dikilen Meteorit Kalkan'ın göktaşı barikatı (PixelLab).</summary>
+        public const string MeteoriteWallSpritePath = "Assets/_Project/Art/Generated/meteorite_wall.png";
+        /// <summary>Barikat çiziminin ölçeği: bir karodan biraz dar görünsün.</summary>
+        public const float MeteoriteWallPixelsPerUnit = 32f;
+
+        /// <summary>Barikat çizimini yükler; ölçeği ve alt-orta pivotu farklıysa ayarlayıp yeniden import eder.</summary>
+        public static Sprite MeteoriteWallSprite()
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(MeteoriteWallSpritePath);
+            if (importer != null && (!Mathf.Approximately(importer.spritePixelsPerUnit, MeteoriteWallPixelsPerUnit)
+                || importer.spritePivot != new Vector2(0.5f, 0f)))
+            {
+                importer.spritePixelsPerUnit = MeteoriteWallPixelsPerUnit;
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+                importer.SetTextureSettings(settings);
+                importer.spritePivot = new Vector2(0.5f, 0f);
+                importer.SaveAndReimport();
+            }
+            return SandboxSceneBuilder.LoadSprite(MeteoriteWallSpritePath);
+        }
+
         internal static GameObject CreateShieldWallPrefab(string root, string path)
         {
             var wallGo = new GameObject("ShieldWall");
             var collider = wallGo.AddComponent<BoxCollider2D>();
-            collider.size = new Vector2(0.5f, 0.3f);
+            // Barikat taşının tabanı kadar (taş ~0.94 birim; 1 hücrelik koridora sığsın).
+            collider.size = ShieldWallPlacer.WallSize;
             collider.offset = new Vector2(0f, -0.05f);
             wallGo.AddComponent<Health>().Configure(ShieldWallHealth, Faction.Player, 0f);
 
+            // Barikat tabanı çarpışma kutusunun altına oturur (pivot alt-orta).
             var visual = new GameObject("Sprite");
             visual.transform.SetParent(wallGo.transform, false);
-            visual.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            visual.transform.localPosition = new Vector3(0f, collider.offset.y - collider.size.y / 2f, 0f);
             var renderer = visual.AddComponent<SpriteRenderer>();
             renderer.sortingOrder = 4;
 
@@ -359,7 +384,7 @@ namespace ShardsOfTheRealm.EditorTools
             prompt.text = "[E]";
 
             wallGo.AddComponent<HitFlash>();
-            wallGo.AddComponent<ShieldWall>().Configure(renderer, prompt);
+            wallGo.AddComponent<ShieldWall>().Configure(renderer, prompt, MeteoriteWallSprite());
             promptGo.SetActive(false);
             return SandboxSceneBuilder.SavePrefab(wallGo, path);
         }
