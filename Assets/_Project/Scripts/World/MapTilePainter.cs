@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -10,6 +11,8 @@ namespace ShardsOfTheRealm.World
     /// yürünebilir alana komşu duvarlar duvar katmanına (çarpışma bu katmandadır), çukurlar çukur katmanına.
     /// Duvarlar 3/4 bakışla çizilir (bkz. DungeonTiling): odanın üst duvarının tuğla yüzü 2 sıra görünür.
     /// Derindeki kaya çizilmez. Harita hücresi (x,y) = Tilemap hücresi (x,y).
+    /// Kırılmamış gizli odalar (kapısı dahil) kaya gibi çizilir: çevredeki duvarlar oda hiç yokmuş gibi görünür,
+    /// kapı yerinde düz duvar durur. Reveal ile açılan oda gerçek haliyle yeniden çizilir.
     /// </summary>
     public class MapTilePainter : MonoBehaviour
     {
@@ -25,6 +28,12 @@ namespace ShardsOfTheRealm.World
         public Tilemap DecorTilemap => decorTilemap;
         public MapTileSet TileSet => tileSet;
 
+        private MapData source;
+        private readonly HashSet<Vector2Int> hidden = new HashSet<Vector2Int>();
+
+        /// <summary>Hücre henüz açılmamış bir gizli odanın (ya da kapısının) parçası mı?</summary>
+        public bool IsHidden(Vector2Int cell) => hidden.Contains(cell);
+
         public void Configure(Tilemap floor, Tilemap walls, MapTileSet set)
         {
             floorTilemap = floor;
@@ -37,11 +46,33 @@ namespace ShardsOfTheRealm.World
         /// <summary>Süs eşyaları katmanı (çarpışmasız; fıçı, kurukafa...). Boşsa süs çizilmez.</summary>
         public void SetDecorTilemap(Tilemap decor) => decorTilemap = decor;
 
-        /// <summary>Önceki haritayı siler ve yenisini çizer.</summary>
+        /// <summary>Önceki haritayı siler ve yenisini çizer; gizli odalar kapalı (kaya) çizilir.</summary>
         public void Paint(MapData map)
         {
             if (map == null)
                 throw new ArgumentNullException(nameof(map));
+            source = map;
+            hidden.Clear();
+            for (var i = 0; i < map.SecretDoors.Count && i < map.SecretRooms.Count; i++)
+                hidden.UnionWith(map.SecretCells(i));
+            Draw();
+        }
+
+        /// <summary>index'inci gizli odayı açar: oda ve kapısı gerçek haliyle (zemin) yeniden çizilir.</summary>
+        public void Reveal(int index)
+        {
+            if (source == null || index < 0 || index >= source.SecretDoors.Count)
+                return;
+            var changed = false;
+            foreach (var cell in source.SecretCells(index))
+                changed |= hidden.Remove(cell);
+            if (changed)
+                Draw();
+        }
+
+        private void Draw()
+        {
+            var map = hidden.Count == 0 ? source : source.WithWalls(hidden);
             if (floorTilemap == null || wallTilemap == null)
                 throw new InvalidOperationException("MapTilePainter: zemin ve duvar Tilemap'leri atanmamış.");
             if (tileSet == null || !tileSet.IsComplete)

@@ -13,6 +13,8 @@ namespace ShardsOfTheRealm.World
     /// Ölen düşmanlar şansa bağlı olarak parşömen ve silah/kalkan düşürür (elitler daha sık); ganimet ölüm yerinden
     /// yakındaki bir noktaya savrulur (DropToss).
     /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar güçlendirilir.
+    /// Gizli odaların kapısına kırılabilir duvar koyar; odadaki nesneler (sandık) duvar kırılana kadar gizli kalır,
+    /// kırılınca oda haritada açılır (MapTilePainter.Reveal).
     /// </summary>
     public class SpawnDirector : MonoBehaviour
     {
@@ -24,11 +26,6 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject scrollPickupPrefab;
         [Tooltip("Gizli oda kapısını kapatan kırılabilir duvar.")]
         [SerializeField] private GameObject secretWallPrefab;
-        [Tooltip("Gizli odayı kırılana kadar saklayan karartmanın rengi (kamera arka planıyla aynı).")]
-        [SerializeField] private Color fogColor = new Color(0.1f, 0.08f, 0.1f);
-        [Tooltip("Işıktan etkilenmeyen malzeme: meşale gizli odanın örtüsünü aydınlatıp odayı ele vermesin.")]
-        [SerializeField] private Material fogMaterial;
-        [SerializeField] private int fogSortingOrder = 20;
         [SerializeField] private MapTilePainter painter;
         [Tooltip("Düşmanlara oyuncuya giden yolu gösterir (boşsa dümdüz yürürler).")]
         [SerializeField] private PlayerFlowField navigation;
@@ -88,8 +85,6 @@ namespace ShardsOfTheRealm.World
 
         public void SetSecretWallPrefab(GameObject prefab) => secretWallPrefab = prefab;
 
-        public void SetFogMaterial(Material material) => fogMaterial = material;
-
         public PlayerFlowField Navigation
         {
             get => navigation;
@@ -117,6 +112,13 @@ namespace ShardsOfTheRealm.World
             foreach (var point in LastPlan.Points)
             {
                 var instance = Create(PrefabFor(point), point.Cell);
+                // Gizli odadaki nesne, oda açılana kadar görünmez.
+                var secret = SecretIndexAt(map, point.Cell);
+                if (instance != null && secret >= 0)
+                {
+                    instance.SetActive(false);
+                    HiddenIn(secret).Add(instance);
+                }
                 if (instance != null && point.Kind == SpawnKind.Chest && instance.TryGetComponent(out Chest chest))
                     chest.Opened += OnChestOpened;
                 if (point.Kind == SpawnKind.Scroll)
@@ -172,6 +174,7 @@ namespace ShardsOfTheRealm.World
                     DestroySpawned(go);
             }
             spawned.Clear();
+            hiddenObjects.Clear();
 
             foreach (var asset in runtimeAssets)
             {
@@ -244,56 +247,60 @@ namespace ShardsOfTheRealm.World
 
         private void OnPickupCollected(ScrollPickup pickup) => ScrollCollected?.Invoke(pickup.Scroll);
 
+        /// <summary>Gizli odalarda, oda açılana kadar kapalı tutulan nesneler (gizli oda sırasıyla).</summary>
+        private readonly Dictionary<int, List<GameObject>> hiddenObjects = new Dictionary<int, List<GameObject>>();
+
+        /// <summary>index'inci gizli odada kapalı bekleyen nesneler.</summary>
+        public IReadOnlyList<GameObject> HiddenObjects(int index) =>
+            hiddenObjects.TryGetValue(index, out var list) ? list : (IReadOnlyList<GameObject>)new GameObject[0];
+
+        private List<GameObject> HiddenIn(int index)
+        {
+            if (!hiddenObjects.TryGetValue(index, out var list))
+                hiddenObjects[index] = list = new List<GameObject>();
+            return list;
+        }
+
+        private static int SecretIndexAt(MapData map, Vector2Int cell)
+        {
+            for (var i = 0; i < map.SecretRooms.Count; i++)
+            {
+                if (map.SecretRooms[i].Contains(cell))
+                    return i;
+            }
+            return -1;
+        }
+
         private void SpawnSecretWalls(MapData map)
         {
-            // Duvar yoksa karartma da kurulmaz; yoksa oda sonsuza kadar karanlıkta kalırdı.
+            // Duvar yoksa oda hiç açılamaz: içindekiler de gizli kalır, harita zaten kaya gibi çizilmiştir.
             if (secretWallPrefab == null)
                 return;
 
             for (var i = 0; i < map.SecretDoors.Count; i++)
             {
-                var fog = CreateFog(map.SecretRooms[i]);
                 var wall = Create(secretWallPrefab, map.SecretDoors[i]);
-                if (wall != null && wall.TryGetComponent(out SecretWall secretWall))
-                    secretWall.SetFog(fog);
+                if (wall == null || !wall.TryGetComponent(out SecretWall secretWall))
+                    continue;
+                var index = i;
+                secretWall.Revealed += _ => RevealSecret(index);
             }
         }
 
-        /// <summary>Odayı ve etrafındaki duvar halkasını kaplayan düz renk kare.</summary>
-        private GameObject CreateFog(RectInt room)
+        /// <summary>Gizli odayı açar: harita gerçek haliyle çizilir, içindeki nesneler görünür olur.</summary>
+        public void RevealSecret(int index)
         {
-            var fog = new GameObject("SecretFog");
-            fog.transform.SetParent(transform, false);
-            var min = painter.CellCenter(new Vector2Int(room.xMin - 1, room.yMin - 1));
-            var max = painter.CellCenter(new Vector2Int(room.xMax, room.yMax));
-            fog.transform.position = (min + max) * 0.5f;
-            fog.transform.localScale = new Vector3(room.width + 2, room.height + 2, 1f);
-
-            var renderer = fog.AddComponent<SpriteRenderer>();
-            renderer.sprite = FogSprite();
-            renderer.color = fogColor;
-            renderer.sortingOrder = fogSortingOrder;
-            if (fogMaterial != null)
-                renderer.sharedMaterial = fogMaterial;
-
-            spawned.Add(fog);
-            return fog;
-        }
-
-        private Sprite fogSprite;
-
-        private Sprite FogSprite()
-        {
-            if (fogSprite == null)
+            if (painter != null)
+                painter.Reveal(index);
+            if (!hiddenObjects.TryGetValue(index, out var list))
+                return;
+            foreach (var go in list)
             {
-                // 1x1 birimlik beyaz kare; rengi SpriteRenderer verir.
-                fogSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 4f);
-                runtimeAssetsKeep.Add(fogSprite);
+                if (go != null)
+                    go.SetActive(true);
             }
-            return fogSprite;
+            hiddenObjects.Remove(index);
         }
-
-        private readonly List<Object> runtimeAssetsKeep = new List<Object>();
 
         private GameObject PrefabFor(SpawnPoint point)
         {
@@ -356,14 +363,6 @@ namespace ShardsOfTheRealm.World
                 DestroyImmediate(obj);
         }
 
-        private void OnDestroy()
-        {
-            Clear();
-            foreach (var asset in runtimeAssetsKeep)
-            {
-                if (asset != null)
-                    DestroySpawned(asset);
-            }
-        }
+        private void OnDestroy() => Clear();
     }
 }

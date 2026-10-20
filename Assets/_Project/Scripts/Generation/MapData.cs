@@ -135,6 +135,36 @@ namespace ShardsOfTheRealm.Generation
 
         public int CountWalkable() => cells.Length - Count(CellType.Wall) - Count(CellType.Pit);
 
+        /// <summary>
+        /// Verilen hücreleri kaya yapılmış bir kopya (ör. kırılmamış gizli odalar çizilirken). Başlangıç, çıkış ve
+        /// listeler aynen taşınır; asıl harita değişmez.
+        /// </summary>
+        public MapData WithWalls(IEnumerable<Vector2Int> wallCells)
+        {
+            var copy = new MapData(Width, Height) { start = start, exit = exit };
+            Array.Copy(cells, copy.cells, cells.Length);
+            copy.Rooms.AddRange(Rooms);
+            copy.DeadEnds.AddRange(DeadEnds);
+            copy.SecretRooms.AddRange(SecretRooms);
+            copy.SecretDoors.AddRange(SecretDoors);
+            foreach (var cell in wallCells)
+            {
+                if (InBounds(cell))
+                    copy.cells[Index(cell)] = CellType.Wall;
+            }
+            return copy;
+        }
+
+        /// <summary>index'inci gizli odanın kapısı ve oda hücreleri.</summary>
+        public IEnumerable<Vector2Int> SecretCells(int index)
+        {
+            yield return SecretDoors[index];
+            var room = SecretRooms[index];
+            for (var y = room.yMin; y < room.yMax; y++)
+                for (var x = room.xMin; x < room.xMax; x++)
+                    yield return new Vector2Int(x, y);
+        }
+
         /// <summary>Harita içindeki 4 yönlü komşuları results listesine yazar (liste önce temizlenir).</summary>
         public void GetNeighbors4(Vector2Int pos, List<Vector2Int> results)
         {

@@ -68,6 +68,44 @@ namespace ShardsOfTheRealm.Tests
 
         private static Vector3Int Cell(int x, int y) => new Vector3Int(x, y, 0);
 
+        /// <summary>
+        /// 10x7: dikey koridor (1,2)-(1,3), çıkmaz ucun sağında gizli kapı (2,3), arkasında 3x3 gizli oda (3..5, 2..4).
+        /// </summary>
+        private static MapData SecretSample()
+        {
+            var map = new MapData(10, 7);
+            map.Set(1, 2, CellType.Corridor);
+            map.Set(1, 3, CellType.Corridor);
+            map.Start = new Vector2Int(1, 3);
+            map.Exit = new Vector2Int(1, 2);
+            map.Set(2, 3, CellType.Door);
+            var room = new RectInt(3, 2, 3, 3);
+            map.Fill(room, CellType.Floor);
+            map.SecretDoors.Add(new Vector2Int(2, 3));
+            map.SecretRooms.Add(room);
+            return map;
+        }
+
+        [Test]
+        public void SecretRoom_IsPaintedAsRock_UntilRevealed()
+        {
+            var map = SecretSample();
+            painter.Paint(map);
+            Assert.IsNull(floorMap.GetTile(Cell(2, 3)), "Kapı zemin değil");
+            Assert.IsNotNull(wallMap.GetTile(Cell(2, 3)), "Kapı yerinde düz duvar");
+            Assert.IsNull(floorMap.GetTile(Cell(4, 3)), "Oda çizilmez (kaya)");
+            Assert.IsNull(wallMap.GetTile(Cell(6, 3)), "Odanın arkasındaki duvar da çizilmez: oda hiç yokmuş gibi");
+            Assert.IsTrue(painter.IsHidden(new Vector2Int(4, 3)));
+            Assert.AreEqual(CellType.Door, map.Get(new Vector2Int(2, 3)), "Asıl harita değişmez");
+
+            painter.Reveal(0);
+            Assert.IsNotNull(floorMap.GetTile(Cell(2, 3)), "Kırılınca kapı açılır");
+            Assert.IsNull(wallMap.GetTile(Cell(2, 3)));
+            Assert.IsNotNull(floorMap.GetTile(Cell(4, 3)), "Oda görünür");
+            Assert.IsNotNull(wallMap.GetTile(Cell(6, 3)), "Odanın duvarları çizilir");
+            Assert.IsFalse(painter.IsHidden(new Vector2Int(4, 3)));
+        }
+
         [Test]
         public void WalkableCells_GoToFloorLayerWithRightTile()
         {

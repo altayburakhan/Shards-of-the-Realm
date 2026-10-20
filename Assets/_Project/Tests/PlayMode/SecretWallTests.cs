@@ -18,21 +18,18 @@ namespace ShardsOfTheRealm.Tests
         [TearDown]
         public void TearDown() => world.Cleanup();
 
-        private SecretWall CreateWall(Vector2 position, out GameObject fog)
+        private SecretWall CreateWall(Vector2 position)
         {
             var go = world.Track(new GameObject("SecretWall"));
             go.transform.position = position;
             go.AddComponent<BoxCollider2D>().size = Vector2.one;
-            var wall = go.AddComponent<SecretWall>();
-            fog = world.Track(new GameObject("Fog"));
-            wall.SetFog(fog);
-            return wall;
+            return go.AddComponent<SecretWall>();
         }
 
         [Test]
         public void Wall_IsOneHitBreakableForPlayerSword()
         {
-            var wall = CreateWall(Vector2.zero, out _);
+            var wall = CreateWall(Vector2.zero);
             var health = wall.GetComponent<Health>();
 
             Assert.AreEqual(1, health.Max);
@@ -41,10 +38,10 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator SwordSwing_BreaksWallAndLiftsFog()
+        public IEnumerator SwordSwing_BreaksWall()
         {
             var player = world.CreatePlayer(Vector2.zero);
-            var wall = CreateWall(new Vector2(0.9f, 0f), out var fog);
+            var wall = CreateWall(new Vector2(0.9f, 0f));
             var revealed = 0;
             wall.Revealed += w => revealed++;
             yield return new WaitForFixedUpdate();
@@ -56,14 +53,13 @@ namespace ShardsOfTheRealm.Tests
 
             Assert.AreEqual(1, revealed);
             Assert.IsTrue(wall == null, "Duvar yok olmalı");
-            Assert.IsTrue(fog == null, "Karartma kalkmalı");
         }
 
         [UnityTest]
         public IEnumerator Wall_BlocksMovementUntilBroken()
         {
             var walker = world.CreateBody("Walker", Vector2.zero);
-            CreateWall(new Vector2(2f, 0f), out _);
+            CreateWall(new Vector2(2f, 0f));
             walker.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(5f, 0f);
 
             yield return TestWorld.WaitPhysics(0.6f);
@@ -71,7 +67,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [UnityTest]
-        public IEnumerator Director_SpawnsWallAndFogForEverySecretDoor()
+        public IEnumerator Director_SpawnsWallForEverySecretDoor_AndBreakingItOpensTheRoom()
         {
             var level = world.CreateLevel(out _, out _);
             var settings = new GenerationSettings { secretChance = 1f, branchCount = 6 };
@@ -95,8 +91,9 @@ namespace ShardsOfTheRealm.Tests
 
             var walls = director.GetComponentsInChildren<SecretWall>();
             Assert.AreEqual(map.SecretDoors.Count, walls.Length);
-            foreach (var wall in walls)
-                Assert.IsNotNull(wall.Fog, "Her duvarın odasını saklayan karartması olmalı");
+            Assert.IsTrue(level.Painter.IsHidden(map.SecretDoors[0]), "Kırılmadan oda kaya gibi çizilir");
+            director.RevealSecret(0);
+            Assert.IsFalse(level.Painter.IsHidden(map.SecretDoors[0]), "Kırılınca oda açılır");
         }
     }
 }

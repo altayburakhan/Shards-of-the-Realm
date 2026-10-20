@@ -203,5 +203,23 @@ namespace ShardsOfTheRealm.Tests
             map.Exit = new Vector2Int(4, 2);
             return map;
         }
+
+        [Test]
+        public void WithWalls_CopiesWithGivenCellsAsRock_AndLeavesOriginal()
+        {
+            var map = new MapData(6, 4);
+            map.Fill(new RectInt(1, 1, 4, 2), CellType.Floor);
+            map.Start = new Vector2Int(1, 1);
+            map.Exit = new Vector2Int(4, 2);
+            map.DeadEnds.Add(new Vector2Int(4, 1));
+
+            var copy = map.WithWalls(new[] { new Vector2Int(2, 1), new Vector2Int(99, 99) });
+            Assert.AreEqual(CellType.Wall, copy.Get(new Vector2Int(2, 1)));
+            Assert.AreEqual(CellType.Floor, map.Get(new Vector2Int(2, 1)), "Asıl harita değişmez");
+            Assert.AreEqual(CellType.Floor, copy.Get(new Vector2Int(3, 1)));
+            Assert.AreEqual(map.Start, copy.Start);
+            Assert.AreEqual(map.Exit, copy.Exit);
+            CollectionAssert.AreEqual(map.DeadEnds, copy.DeadEnds);
+        }
     }
 }

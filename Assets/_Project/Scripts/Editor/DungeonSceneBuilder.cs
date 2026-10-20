@@ -52,6 +52,10 @@ namespace ShardsOfTheRealm.EditorTools
         public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_15_02.png";
         public const string TrapFiredSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_12_02.png";
         public const string PitSpritePath = "Assets/_Project/Art/Generated/pit.png";
+        /// <summary>Gizli geçit duvarındaki çok hafif çatlak (Tools/world_art/secret_crack.py).</summary>
+        public const string SecretCrackSpritePath = "Assets/_Project/Art/Generated/secret_crack.png";
+        /// <summary>Çatlak, duvar (1) ve süs (2) katmanlarının üstünde çizilir.</summary>
+        public const int SecretCrackSortingOrder = 3;
 
         [MenuItem("Tools/Shards/Create Dungeon Scene")]
         private static void CreateFromMenu()
@@ -137,7 +141,6 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetSecretWallPrefab(secretWallPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
             director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.LootSets());
-            director.SetFogMaterial(LightingBuilder.UnlitMaterial());
             LightingBuilder.AddWallTorches(level, root);
             run.SpawnDirector = director;
 
@@ -293,16 +296,12 @@ namespace ShardsOfTheRealm.EditorTools
             wall.AddComponent<BoxCollider2D>().size = Vector2.one;
             wall.AddComponent<Health>().Configure(1, Faction.Enemy, 0f);
             wall.AddComponent<SecretWall>();
-            // Normal duvar gibi gölge düşürsün (şekli kendi çarpışma kutusundan).
-            wall.AddComponent<UnityEngine.Rendering.Universal.ShadowCaster2D>().castingOption =
-                UnityEngine.Rendering.Universal.ShadowCaster2D.ShadowCastingOptions.CastShadow;
-
-            var visual = new GameObject("Sprite");
-            visual.transform.SetParent(wall.transform, false);
-            var renderer = visual.AddComponent<SpriteRenderer>();
-            renderer.sprite = SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.WallSpritePath);
-            // Odayı saklayan karartmanın (20) üstünde görünsün.
-            renderer.sortingOrder = 21;
+            // Görünüşü ve gölgesi haritadaki duvar karosundan gelir (kapı kaya gibi çizilir); burada yalnızca ipucu var.
+            var crack = new GameObject("Crack");
+            crack.transform.SetParent(wall.transform, false);
+            var renderer = crack.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(SecretCrackSpritePath);
+            renderer.sortingOrder = SecretCrackSortingOrder;
 
             return SandboxSceneBuilder.SavePrefab(wall, path);
         }
