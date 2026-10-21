@@ -6,7 +6,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Boss saldırılarının efektleri. Yere vuruş inince ayak hizasında PixelLab efekti oynar (yer çatlar, toprak
     /// şok dalgası yere vuruşun menziline kadar yayılır, toz ve taşlar kalkar); arkası zeminde, önü boss'un önünde
     /// çizilir. Sersemken başının üstünde yıldızlar döner (PixelLab; önden ve arkadan geçer). Hücum boyunca ayaklardan
-    /// toz izi kalır; duvara çarpınca taş ve toz geri seker (kodla çizilen kare parçacıklar).
+    /// toz izi kalır; duvara çarpınca taş ve toz geri seker (kodla çizilen kare parçacıklar). Yer sarsıntısının her
+    /// dalgasında sütun boyunca boss'tan uzağa doğru art arda küçük yer patlamaları (çatlak, toz, taş; PixelLab) oynar.
     /// Kareler ayakları ortada olacak şekilde dışa aktarılır (Tools/enemy_art/export_vfx.py).
     /// </summary>
     [RequireComponent(typeof(BossController))]
@@ -14,6 +15,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     {
         public const float SlamFps = 14f;
         public const float StunFps = 12f;
+        public const float StompFps = 14f;
+        /// <summary>Sarsıntı dalgasında sütun boyunca patlamalar arası mesafe (birim) ve gecikme (sn).</summary>
+        public const float StompBurstSpacing = 1.5f;
+        public const float StompBurstDelay = 0.05f;
         private const int ImpactDebrisCount = 16;
         private const float TrailPerUnit = 4f;
 
@@ -35,6 +40,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private Sprite[] stunBehind = new Sprite[0];
         [Tooltip("Sersemleme yıldızları: başın önünden geçen kısım.")]
         [SerializeField] private Sprite[] stunFront = new Sprite[0];
+        [Tooltip("Yer sarsıntısı dalgasının bir patlaması (ayaklar ortada).")]
+        [SerializeField] private Sprite[] stompBurst = new Sprite[0];
+        [Tooltip("Patlamanın ölçeği: sütunun genişliğini doldursun.")]
+        [SerializeField] private float stompBurstScale = 1f;
         [Tooltip("Zeminin üstü, karakterlerin altı.")]
         [SerializeField] private int groundOrder = 2;
         [Tooltip("Boss sprite'ının sırası: önündekiler bir üstünde, arkasındakiler bir altında çizilir.")]
@@ -51,6 +60,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private bool slamPlaying;
         private Vector2 lastTrailPosition;
         private float trailCarry;
+        private readonly System.Collections.Generic.List<(SpriteRenderer renderer, float startsAt)> bursts =
+            new System.Collections.Generic.List<(SpriteRenderer, float)>();
 
         public ParticleSystem Debris => debris;
         public ParticleSystem Dust => dust;
@@ -59,6 +70,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int DustEmitted { get; private set; }
         public bool HasSlamEffect => slamBehind.Length > 0 || slamFront.Length > 0;
         public bool HasStunEffect => stunBehind.Length > 0 || stunFront.Length > 0;
+        public bool HasStompEffect => stompBurst.Length > 0;
+        /// <summary>Oynayan ya da sırası gelmeyi bekleyen sarsıntı patlamaları.</summary>
+        public int ActiveStompBursts => bursts.Count;
         public bool IsSlamVisible => slamPlaying;
         public bool AreStarsVisible => stunBehindRenderer != null && stunBehindRenderer.enabled;
         public SpriteRenderer SlamBehindRenderer => slamBehindRenderer;
@@ -86,6 +100,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             stunFront = front ?? new Sprite[0];
         }
 
+        /// <summary>Yer sarsıntısı dalgasının patlama kareleri ve ölçeği.</summary>
+        public void ConfigureStomp(Sprite[] burst, float scale)
+        {
+            stompBurst = burst ?? new Sprite[0];
+            stompBurstScale = Mathf.Max(0.01f, scale);
+        }
+
         private BossController Boss => boss != null ? boss : boss = GetComponent<BossController>();
 
         private Vector2 Feet => (Vector2)transform.position + feetOffset;
@@ -96,13 +117,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             Boss.AttackPerformed += OnAttackPerformed;
             Boss.ChargeEnded += OnChargeEnded;
+            Boss.Pulsed += OnPulsed;
         }
 
         private void OnDisable()
         {
             Boss.AttackPerformed -= OnAttackPerformed;
             Boss.ChargeEnded -= OnChargeEnded;
+            Boss.Pulsed -= OnPulsed;
             StopSlam();
+            foreach (var burst in bursts)
+                Remove(burst.renderer);
+            bursts.Clear();
             ShowStars(false);
         }
 
@@ -110,6 +136,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             UpdateSlam(Time.time);
             UpdateStars(Time.time);
+            UpdateStomp(Time.time);
             if (Boss.State == BossState.Charging)
                 EmitTrail();
         }
@@ -123,6 +150,63 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 lastTrailPosition = Feet;
                 trailCarry = 0f;
             }
+        }
+
+        private void OnPulsed(BossAttack attack, int index)
+        {
+            if (attack == BossAttack.Stomp)
+                PlayStompWave(Boss.Aim, Time.time);
+        }
+
+        /// <summary>
+        /// Sarsıntının bir dalgası: sütun (stompLength × stompWidth) boyunca boss'tan uzağa doğru art arda patlamalar,
+        /// her biri sütunun içinde biraz yana kayık.
+        /// </summary>
+        public void PlayStompWave(Vector2 direction, float now)
+        {
+            if (!HasStompEffect)
+                return;
+            var forward = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.down;
+            var side = new Vector2(-forward.y, forward.x);
+            var tuning = Boss.Tuning;
+            var sway = Mathf.Max(0f, tuning.stompWidth * 0.5f - 0.5f);
+            var count = Mathf.Max(1, Mathf.FloorToInt(tuning.stompLength / StompBurstSpacing));
+            for (var i = 0; i < count; i++)
+            {
+                var renderer = CreateRenderer("StompBurst", groundOrder, Vector2.zero);
+                renderer.transform.SetParent(null, true);
+                renderer.transform.position = Feet + forward * (StompBurstSpacing * (i + 0.65f)) +
+                                              side * Random.Range(-sway, sway);
+                renderer.transform.localScale = Vector3.one * stompBurstScale;
+                bursts.Add((renderer, now + i * StompBurstDelay));
+            }
+        }
+
+        /// <summary>Sarsıntı patlamalarını t anının karesine getirir; bitenleri siler (Update'ten; testlerde elle çağrılabilir).</summary>
+        public void UpdateStomp(float now)
+        {
+            for (var i = bursts.Count - 1; i >= 0; i--)
+            {
+                var (renderer, startsAt) = bursts[i];
+                var frame = Mathf.FloorToInt((now - startsAt) * StompFps);
+                if (frame >= stompBurst.Length)
+                {
+                    Remove(renderer);
+                    bursts.RemoveAt(i);
+                    continue;
+                }
+                ShowFrame(renderer, stompBurst, frame);
+            }
+        }
+
+        private static void Remove(SpriteRenderer renderer)
+        {
+            if (renderer == null)
+                return;
+            if (Application.isPlaying)
+                Destroy(renderer.gameObject);
+            else
+                DestroyImmediate(renderer.gameObject);
         }
 
         private void OnChargeEnded(bool hitWall)

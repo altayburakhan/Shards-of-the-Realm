@@ -311,13 +311,16 @@ namespace ShardsOfTheRealm.EditorTools
         public const float SlamEffectRingPixels = 241f;
 
         /// <summary>Deli Asker'in PixelLab efekt kareleri: Enemies/MadSoldier/Effects/&lt;ad&gt;_&lt;i&gt;.png.</summary>
-        public static Sprite[] MadSoldierEffectFrames(string name)
+        public static Sprite[] MadSoldierEffectFrames(string name) => EffectFrames(MadSoldierFolder, name);
+
+        /// <summary>Bir boss'un PixelLab efekt kareleri: Enemies/&lt;klasör&gt;/Effects/&lt;ad&gt;_&lt;i&gt;.png.</summary>
+        public static Sprite[] EffectFrames(string folder, string name)
         {
             var frames = new List<Sprite>();
             for (var i = 0; ; i++)
             {
                 var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
-                    $"{SandboxSceneBuilder.EnemyFramesFolder}{MadSoldierFolder}/Effects/{name}_{i}.png");
+                    $"{SandboxSceneBuilder.EnemyFramesFolder}{folder}/Effects/{name}_{i}.png");
                 if (sprite == null)
                     break;
                 frames.Add(sprite);
@@ -373,8 +376,14 @@ namespace ShardsOfTheRealm.EditorTools
             animations.ConfigureCharge(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "charge"));
             // Dönme: baltayla kendi etrafında döner (yönsüz, tek klip).
             animations.ConfigureSpin(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "spin"));
+            // PixelLab efekti: sarsıntının her dalgasında sütun boyunca art arda yer patlamaları (çatlak, toz, taş).
+            boss.GetComponent<BossEffects>().ConfigureStomp(EffectFrames(MinotaurFolder, "stomp_wave"),
+                tuning.stompWidth * PixelArtTextureImporter.CharacterPixelsPerUnit / StompBurstPixels);
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
+
+        /// <summary>Sarsıntı patlamasının genişliği (piksel): sütunun genişliğine ölçeklenir.</summary>
+        public const float StompBurstPixels = 85f;
 
         /// <summary>Minotor'un özel saldırıları arası (duraksamadan sonra; arada normal vuruş).</summary>
         public const float MinotaurSpecialCooldown = 3f;

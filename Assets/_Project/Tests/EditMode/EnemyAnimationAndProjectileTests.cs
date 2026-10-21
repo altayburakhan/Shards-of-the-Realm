@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
@@ -200,6 +201,33 @@ namespace ShardsOfTheRealm.Tests
 
             Object.DestroyImmediate(texture);
 
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
+        public void BossEffects_StompWave_BurstsRippleAlongTheColumn()
+        {
+            var go = new GameObject("Minotaur", typeof(Rigidbody2D));
+            go.AddComponent<Health>();
+            var boss = go.AddComponent<BossController>();
+            boss.SetTuning(new BossTuning { stompLength = 8f, stompWidth = 2.5f });
+            var effects = go.AddComponent<BossEffects>();
+            var texture = new Texture2D(4, 4);
+            var frame = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+            effects.ConfigureStomp(new[] { frame, frame, frame, frame }, 1.3f);
+            Assert.IsTrue(effects.HasStompEffect);
+
+            effects.PlayStompWave(Vector2.right, 0f);
+            Assert.AreEqual(5, effects.ActiveStompBursts, "8 birimlik sütun boyunca 1.5 birim arayla");
+            effects.UpdateStomp(0f);
+            var visible = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude)
+                .Where(r => r.name == "StompBurst" && r.enabled).ToList();
+            Assert.AreEqual(1, visible.Count, "patlamalar boss'tan uzağa doğru sırayla başlar");
+            Assert.Greater(visible[0].transform.position.x, 0f, "nişan yönünde");
+            effects.UpdateStomp(10f);
+            Assert.AreEqual(0, effects.ActiveStompBursts, "bir kez oynayıp kaybolur");
+
+            Object.DestroyImmediate(texture);
             Object.DestroyImmediate(go);
         }
 }

@@ -59,6 +59,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public event Action<BossAttack> TelegraphStarted;
         public event Action<BossAttack> AttackPerformed;
         public event Action Enraged;
+        /// <summary>Dönmenin bir darbesi / sarsıntının bir dalgası indi (saldırı, kaçıncı; 0'dan).</summary>
+        public event Action<BossAttack, int> Pulsed;
         /// <summary>Hücum bitti; true: duvara çarptı.</summary>
         public event Action<bool> ChargeEnded;
 
@@ -259,6 +261,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             if (index == 0)
                 AttackPerformed?.Invoke(attack);
+            Pulsed?.Invoke(attack, index);
         }
 
         /// <summary>Hedefi savrulma süresinde tam bu kadar iten hız (savrulma hızı doğrusal azalır).</summary>

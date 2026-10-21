@@ -252,6 +252,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(4, minotaurAnimations.SlamStrikeFrame);
             Assert.IsTrue(minotaurAnimations.HasCharge, "boğa hücumu animasyonu");
             Assert.IsTrue(minotaurAnimations.HasSpin, "dönme animasyonu");
+            Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStompEffect,
+                "sarsıntı dalgasının PixelLab efekti");
         }
 
         [Test]

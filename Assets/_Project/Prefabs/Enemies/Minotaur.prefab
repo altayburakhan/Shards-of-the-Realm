@@ -440,6 +440,20 @@ MonoBehaviour:
   slamScale: 1
   stunBehind: []
   stunFront: []
+  stompBurst:
+  - {fileID: 21300000, guid: 88aad84a94c629d499ee429f7143293e, type: 3}
+  - {fileID: 21300000, guid: a5e0b623c4beeea42b1c64af72a0fb00, type: 3}
+  - {fileID: 21300000, guid: 2ff8888ae8e238a4e999c25164ce0d60, type: 3}
+  - {fileID: 21300000, guid: 248e26f3ae76f1d4da0c1605755dcbf0, type: 3}
+  - {fileID: 21300000, guid: 88e8048d7adb63e4e8ca91806a43b27c, type: 3}
+  - {fileID: 21300000, guid: 1bdfec42869abc045b6003ac6a33cc74, type: 3}
+  - {fileID: 21300000, guid: 2111ca6adc0ab8842a2a709ffd0bc50f, type: 3}
+  - {fileID: 21300000, guid: 16c13fbb79d36724ab857a468716f9f7, type: 3}
+  - {fileID: 21300000, guid: 1ec9ddb067b57084490f84ae5230cf49, type: 3}
+  - {fileID: 21300000, guid: 48fdcc177d307a04ab16c6939df329ff, type: 3}
+  - {fileID: 21300000, guid: a9aecfe45e7c61e47929102b00b58ce3, type: 3}
+  - {fileID: 21300000, guid: 1c39ec73bc4f8174bb6c26350bad07d4, type: 3}
+  stompBurstScale: 1.5294118
   groundOrder: 2
   bodyOrder: 4
 --- !u!114 &1231431732153651771
