@@ -201,7 +201,24 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(1f, soldier.Tuning.slashTelegraph, 0.001f);
             Assert.AreEqual(1f, soldier.Tuning.slamTelegraph, 0.001f);
             Assert.AreEqual(1f, soldier.Tuning.chargeTelegraph, 0.001f);
-            Assert.IsNotNull(run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>());
+            Assert.AreEqual(1.3f, soldier.Tuning.recoverSeconds, 0.001f);
+            Assert.AreEqual(0f, soldier.Tuning.maxChaseSeconds, "uzaktaki oyuncuya yürür, kaçış hücumu yok");
+            Assert.AreEqual(7f, soldier.Tuning.chargeReach, 0.001f);
+            Assert.IsFalse(soldier.Tuning.stunOnWall, "öfkesizken duvara çarpınca sersemlemez");
+            Assert.AreEqual(0.8f, soldier.Tuning.enragedSeconds, 0.001f);
+            Assert.AreEqual(3f, soldier.Tuning.enragedChargeStunSeconds, 0.001f);
+            var animations = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
+            Assert.IsNotNull(animations);
+            Assert.IsTrue(animations.HasSlam, "yere vuruşun kendi animasyonu");
+            Assert.IsTrue(animations.HasCharge, "hücumun kendi animasyonu");
+            Assert.IsTrue(animations.HasStun, "sersemlemenin kendi animasyonu");
+            Assert.AreEqual(8 * 8, run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>().IdleFrameCount,
+                "8 yön × 8 karelik bekleme animasyonu");
+            var effects = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>();
+            Assert.IsNotNull(effects, "yere vuruş ve hücum efektleri");
+            Assert.IsTrue(effects.HasSlamEffect, "yere vuruşun PixelLab efekti");
+            Assert.IsTrue(effects.HasStunEffect, "sersemleme yıldızları");
+            Assert.Less(animations.SlamHoldFrame, animations.SlamStrikeFrame);
             var minotaur = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.IsNotNull(minotaur);
             Assert.AreEqual(DungeonSceneBuilder.MinotaurName, minotaur.Name);

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 3685634374910274138}
   - component: {fileID: 794788216894610089}
   - component: {fileID: 1767944651506586938}
+  - component: {fileID: 8038513275734786525}
   - component: {fileID: 1231431732153651771}
   - component: {fileID: 68217195195710924}
   m_Layer: 0
@@ -141,8 +142,12 @@ MonoBehaviour:
     chargeMaxSeconds: 0.9
     recoverSeconds: 0.8
     stunSeconds: 1.2
+    stunOnWall: 1
+    chargeReach: 0
     maxChaseSeconds: 3
     enragedTimeScale: 0.7
+    enragedSeconds: 0
+    enragedChargeStunSeconds: 0
     randomOrder: 0
   maxHealth: 450
   moveSpeed: 1.6
@@ -263,6 +268,33 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 391d9b6feee83f949bef678c2b8281d5, type: 3}
   holdFrame: 0
   strikeFrame: 2
+  slam: []
+  slamHoldFrame: 0
+  slamStrikeFrame: 2
+  charge: []
+  stun: []
+--- !u!114 &8038513275734786525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5174963219317684830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 824c2cdb931457847ba3796451cb981e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossEffects
+  material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  pixelsPerUnit: 52
+  feetOffset: {x: 0, y: -0.6}
+  slamBehind: []
+  slamFront: []
+  slamScale: 1
+  stunBehind: []
+  stunFront: []
+  groundOrder: 2
+  bodyOrder: 4
 --- !u!114 &1231431732153651771
 MonoBehaviour:
   m_ObjectHideFlags: 0

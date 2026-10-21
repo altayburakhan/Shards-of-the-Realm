@@ -4,23 +4,44 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Enemies
 {
     /// <summary>
-    /// Boss'un yönlü karelerini sürer: animatöre baktığı yönü bildirir; savurma ve yere vuruş uyarısı başlayınca saldırı
-    /// klibini nişan yönünde oynatır (uyarı boyunca balta kalkık bekler, vuruş karesi saldırı indiğinde görünür). Hücumda koşu kareleri
-    /// hızla oynar (SpriteFrameAnimator koşuyu gerçek hıza göre hızlandırır).
+    /// Boss'un yönlü karelerini sürer: animatöre baktığı yönü bildirir; uyarı başlayınca saldırının klibini nişan yönünde
+    /// oynatır (uyarı boyunca silah kalkık bekler, vuruş karesi saldırı indiğinde görünür).
+    /// Yere vuruşun kendi klibi yoksa savurma klibi oynar. Hücumun kendi klibi varsa uyarıda ilk karesinde (hücum duruşu)
+    /// bekler, hücum boyunca döngüde koşar; yoksa hücumda koşu kareleri hızla oynar (SpriteFrameAnimator koşuyu gerçek
+    /// hıza göre hızlandırır). Sersemleme klibi varsa sersemlediği sürece döngüde oynar (yoksa boss yana yatar).
     /// </summary>
     [RequireComponent(typeof(BossController), typeof(SpriteFrameAnimator))]
     public class BossAnimationDriver : MonoBehaviour
     {
-        [Tooltip("Saldırı kareleri; Facing8 sırasıyla yön başına eşit sayıda.")]
+        public const float ChargeFps = 16f;
+        public const float StunFps = 8f;
+
+        [Tooltip("Savurma kareleri; Facing8 sırasıyla yön başına eşit sayıda.")]
         [SerializeField] private Sprite[] attack = new Sprite[0];
         [Tooltip("Uyarı boyunca beklenen kare (silah havada).")]
         [SerializeField] private int holdFrame;
         [Tooltip("Saldırının indiği kare; uyarı bitince görünür.")]
         [SerializeField] private int strikeFrame = EnemyAnimationDriver.StrikeFrame;
 
+        [Tooltip("Yere vuruş kareleri (boşsa savurma kareleri).")]
+        [SerializeField] private Sprite[] slam = new Sprite[0];
+        [SerializeField] private int slamHoldFrame;
+        [SerializeField] private int slamStrikeFrame = EnemyAnimationDriver.StrikeFrame;
+
+        [Tooltip("Hücum koşusu (döngü; boşsa koşu kareleri).")]
+        [SerializeField] private Sprite[] charge = new Sprite[0];
+
+        [Tooltip("Sersemleme döngüsü (boşsa boss yana yatar).")]
+        [SerializeField] private Sprite[] stun = new Sprite[0];
+
         private BossController boss;
         private SpriteFrameAnimator animator;
         private Sprite[][] attackByDirection;
+        private Sprite[][] slamByDirection;
+        private Sprite[][] chargeByDirection;
+        private Sprite[][] stunByDirection;
+        private bool charging;
+        private bool stunned;
 
         public void Configure(Sprite[] attackFrames) => Configure(attackFrames, 0, EnemyAnimationDriver.StrikeFrame);
 
@@ -33,36 +54,130 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             strikeFrame = Mathf.Max(holdFrame, strike);
         }
 
+        /// <summary>Yere vuruşun kendi klibi (bekleme ve iniş kareleriyle).</summary>
+        public void ConfigureSlam(Sprite[] frames, int hold, int strike)
+        {
+            slam = frames ?? new Sprite[0];
+            slamByDirection = null;
+            slamHoldFrame = Mathf.Max(0, hold);
+            slamStrikeFrame = Mathf.Max(slamHoldFrame, strike);
+        }
+
+        /// <summary>Hücum koşusunun kendi klibi.</summary>
+        public void ConfigureCharge(Sprite[] frames)
+        {
+            charge = frames ?? new Sprite[0];
+            chargeByDirection = null;
+        }
+
+        /// <summary>Sersemlemenin kendi klibi.</summary>
+        public void ConfigureStun(Sprite[] frames)
+        {
+            stun = frames ?? new Sprite[0];
+            stunByDirection = null;
+        }
+
         public int HoldFrame => holdFrame;
         public int StrikeFrame => strikeFrame;
+        public int SlamHoldFrame => slamHoldFrame;
+        public int SlamStrikeFrame => slamStrikeFrame;
+        public bool HasSlam => slam.Length > 0;
+        public bool HasCharge => charge.Length > 0;
+        public bool HasStun => stun.Length > 0;
 
         private void Awake()
         {
             boss = GetComponent<BossController>();
             animator = GetComponent<SpriteFrameAnimator>();
+            if (HasStun)
+                boss.TiltWhenStunned = false;
         }
 
-        private void OnEnable() => GetComponent<BossController>().TelegraphStarted += OnTelegraphStarted;
+        private void OnEnable()
+        {
+            var controller = GetComponent<BossController>();
+            controller.TelegraphStarted += OnTelegraphStarted;
+            controller.AttackPerformed += OnAttackPerformed;
+        }
 
-        private void OnDisable() => GetComponent<BossController>().TelegraphStarted -= OnTelegraphStarted;
+        private void OnDisable()
+        {
+            var controller = GetComponent<BossController>();
+            controller.TelegraphStarted -= OnTelegraphStarted;
+            controller.AttackPerformed -= OnAttackPerformed;
+        }
 
         private void Update()
         {
+            // Hücum bitti (duvara çarptı ya da süresi doldu): hücum duruşu bırakılır.
+            if (charging && boss.State != BossState.Telegraph && boss.State != BossState.Charging)
+            {
+                charging = false;
+                animator.StopHold();
+            }
+            if (HasStun && !stunned && boss.State == BossState.Stunned)
+            {
+                // Sersemledi (ör. hücum bitti): sersemleme döngüsü oynar.
+                charging = false;
+                stunned = true;
+                animator.Hold(Frames(stun, ref stunByDirection, Facing8.FromVector(boss.Aim)), StunFps);
+            }
+            else if (stunned && boss.State != BossState.Stunned)
+            {
+                stunned = false;
+                animator.StopHold();
+            }
             if (!animator.IsPlayingClip)
                 animator.Direction = Facing8.FromVector(boss.Facing);
         }
 
-        /// <summary>Savurma ve yere vuruşta saldırı klibini başlatır (hücum koşu karesiyle oynar).</summary>
+        /// <summary>Uyarı başladı: saldırının klibini nişan yönünde başlatır.</summary>
         public void OnTelegraphStarted(BossAttack attackKind)
         {
-            if (attackKind == BossAttack.Charge || attack.Length == 0)
-                return;
-            attackByDirection ??= Facing8.SliceAll(attack);
             var facing = Facing8.FromVector(boss.Aim);
-            animator.Direction = facing;
             var seconds = boss.Pattern != null ? boss.Pattern.CurrentTelegraphSeconds : 0f;
-            animator.PlayOnce(attack.Length >= Facing8.Count ? attackByDirection[facing] : attack,
-                EnemyAnimationDriver.AttackFps, EnemyAnimationDriver.HoldSeconds(seconds, strikeFrame), holdFrame);
+
+            if (attackKind == BossAttack.Charge)
+            {
+                if (charge.Length == 0)
+                    return;
+                // Uyarı boyunca hücum duruşunda (ilk kare) bekler.
+                animator.Direction = facing;
+                charging = true;
+                animator.Hold(new[] { Frames(charge, ref chargeByDirection, facing)[0] }, ChargeFps);
+                return;
+            }
+
+            if (attackKind == BossAttack.Slam && slam.Length > 0)
+            {
+                animator.Direction = facing;
+                animator.PlayOnce(Frames(slam, ref slamByDirection, facing), EnemyAnimationDriver.AttackFps,
+                    EnemyAnimationDriver.HoldSeconds(seconds, slamStrikeFrame), slamHoldFrame);
+                return;
+            }
+
+            if (attack.Length == 0)
+                return;
+            animator.Direction = facing;
+            animator.PlayOnce(Frames(attack, ref attackByDirection, facing), EnemyAnimationDriver.AttackFps,
+                EnemyAnimationDriver.HoldSeconds(seconds, strikeFrame), holdFrame);
+        }
+
+        /// <summary>Hücum başladı: hücum koşusu döngüde oynar.</summary>
+        public void OnAttackPerformed(BossAttack attackKind)
+        {
+            if (attackKind != BossAttack.Charge || charge.Length == 0)
+                return;
+            charging = true;
+            animator.Hold(Frames(charge, ref chargeByDirection, Facing8.FromVector(boss.Aim)), ChargeFps);
+        }
+
+        private static Sprite[] Frames(Sprite[] all, ref Sprite[][] byDirection, int facing)
+        {
+            if (all.Length < Facing8.Count)
+                return all;
+            byDirection ??= Facing8.SliceAll(all);
+            return byDirection[facing];
         }
     }
 }

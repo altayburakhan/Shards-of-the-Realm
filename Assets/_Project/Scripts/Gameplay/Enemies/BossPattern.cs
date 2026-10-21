@@ -29,7 +29,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     }
 
     /// <summary>
-    /// Boss'un ayarları. Phase 2'de (can yarının altında) uyarı ve toparlanma süreleri EnragedTimeScale ile kısalır.
+    /// Boss'un ayarları. Phase 2'de (can yarının altında) uyarı ve toparlanma süreleri enragedTimeScale ile kısalır
+    /// (enragedSeconds verilmişse o süreye iner).
     /// </summary>
     [Serializable]
     public class BossTuning
@@ -42,9 +43,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float chargeMaxSeconds = 0.9f;
         public float recoverSeconds = 0.8f;
         public float stunSeconds = 1.2f;
-        /// <summary>Sırası gelen saldırı için bu kadar kovaladıysa hücuma geçer (oyuncu kaçıyorsa).</summary>
+        /// <summary>Kapalıysa duvara çarpan hücum sersemletmez, normal toparlanır (ör. Deli Asker öfkesizken).</summary>
+        public bool stunOnWall = true;
+        /// <summary>0'dan büyükse hücum için oyuncu en fazla bu kadar uzakta olmalı (yoksa her mesafeden hücum eder).</summary>
+        public float chargeReach;
+        /// <summary>Sırası gelen saldırı için bu kadar kovaladıysa hücuma geçer (oyuncu kaçıyorsa); 0: hiç geçmez, kovalamaya devam eder.</summary>
         public float maxChaseSeconds = 3f;
         public float enragedTimeScale = 0.7f;
+        /// <summary>0'dan büyükse öfkede uyarı ve toparlanma en fazla bu kadar sürer (enragedTimeScale yerine).</summary>
+        public float enragedSeconds;
+        /// <summary>0'dan büyükse öfkede her hücumdan sonra (duvara çarpmasa da) bu kadar sersemler.</summary>
+        public float enragedChargeStunSeconds;
         /// <summary>Açıksa saldırı sırası sabit değil, her seferinde rastgele seçilir (ör. Deli Asker).</summary>
         public bool randomOrder;
 
@@ -106,7 +115,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     }
                     if (InReach(NextAttack, distanceToTarget))
                         return BeginTelegraph(NextAttack, now);
-                    if (now - chaseStartedAt >= tuning.maxChaseSeconds)
+                    if (tuning.maxChaseSeconds > 0f && now - chaseStartedAt >= tuning.maxChaseSeconds)
                         return BeginTelegraph(BossAttack.Charge, now);
                     return BossEvent.None;
 
@@ -141,12 +150,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             }
         }
 
-        /// <summary>Hücum bitti: duvara çarptıysa sersemler (oyuncuya vurma fırsatı), yoksa normal toparlanır.</summary>
+        /// <summary>
+        /// Hücum bitti: duvara çarptıysa sersemler (oyuncuya vurma fırsatı; stunOnWall kapalıysa sersemlemez), yoksa normal toparlanır.
+        /// Öfkede enragedChargeStunSeconds verilmişse her hücumdan sonra o kadar sersemler.
+        /// </summary>
         public void EndCharge(float now, bool hitWall)
         {
             if (State != BossState.Charging)
                 return;
-            if (hitWall)
+            if (IsEnraged && tuning.enragedChargeStunSeconds > 0f)
+                Enter(BossState.Stunned, now + tuning.enragedChargeStunSeconds);
+            else if (hitWall && tuning.stunOnWall)
                 Enter(BossState.Stunned, now + tuning.stunSeconds);
             else
                 Enter(BossState.Recover, now + Scaled(tuning.recoverSeconds));
@@ -156,7 +170,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             BossAttack.Slash => distance <= tuning.slashReach,
             BossAttack.Slam => distance <= tuning.slamReach,
-            _ => true,
+            _ => tuning.chargeReach <= 0f || distance <= tuning.chargeReach,
         };
 
         private BossEvent BeginTelegraph(BossAttack attack, float now)
@@ -178,6 +192,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             stateEndsAt = endsAt;
         }
 
-        private float Scaled(float seconds) => IsEnraged ? seconds * tuning.enragedTimeScale : seconds;
+        private float Scaled(float seconds)
+        {
+            if (!IsEnraged)
+                return seconds;
+            return tuning.enragedSeconds > 0f ? Math.Min(seconds, tuning.enragedSeconds) : seconds * tuning.enragedTimeScale;
+        }
     }
 }

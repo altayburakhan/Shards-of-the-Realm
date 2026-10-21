@@ -161,5 +161,46 @@ namespace ShardsOfTheRealm.Tests
             Object.DestroyImmediate(go);
             Object.DestroyImmediate(definition);
         }
-    }
+
+        [Test]
+        public void BossEffects_SlamPlaysOnceAtFeet_WallImpactThrowsDebris_StunShowsStars()
+        {
+            var go = new GameObject("Boss", typeof(Rigidbody2D));
+            go.AddComponent<Health>();
+            go.AddComponent<BossController>();
+            var effects = go.AddComponent<BossEffects>();
+            var texture = new Texture2D(4, 4);
+            var frame = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+            effects.ConfigureSlam(new[] { frame, frame, frame }, new[] { frame, frame }, 2f);
+            effects.ConfigureStun(new[] { frame, frame }, new[] { frame, frame });
+
+            effects.PlaySlam();
+            Assert.IsTrue(effects.IsSlamVisible, "yere vuruş efekti oynar");
+            Assert.AreEqual(2f, effects.SlamBehindRenderer.transform.localScale.x, 1e-4f, "menzile göre ölçeklenir");
+            effects.UpdateSlam(Time.time + 3f / BossEffects.SlamFps + 0.01f);
+            Assert.IsFalse(effects.IsSlamVisible, "bir kez oynayıp biter");
+
+            var before = effects.DebrisEmitted;
+            effects.PlayWallImpact(Vector2.right);
+            Assert.Greater(effects.DebrisEmitted, before, "duvara çarpınca taşlar seker");
+
+            // Sersemleyince başının üstünde yıldızlar döner.
+            var boss = go.GetComponent<BossController>();
+            boss.SetTuning(new BossTuning());
+            effects.UpdateStars(0f);
+            Assert.IsFalse(effects.AreStarsVisible);
+            var pattern = boss.Pattern;
+            pattern.Tick(0f, 10f, true);
+            pattern.Tick(boss.Tuning.maxChaseSeconds, 10f, true);
+            pattern.Tick(boss.Tuning.maxChaseSeconds + boss.Tuning.chargeTelegraph + 0.01f, 10f, true);
+            pattern.EndCharge(5f, hitWall: true);
+            Assert.AreEqual(BossState.Stunned, boss.State);
+            effects.UpdateStars(5f);
+            Assert.IsTrue(effects.AreStarsVisible, "sersemken yıldızlar görünür");
+
+            Object.DestroyImmediate(texture);
+
+            Object.DestroyImmediate(go);
+        }
+}
 }

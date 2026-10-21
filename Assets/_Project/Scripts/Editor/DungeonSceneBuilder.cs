@@ -276,15 +276,53 @@ namespace ShardsOfTheRealm.EditorTools
                 chargeTelegraph = 1f,
                 // Duvara çarpana kadar koşar; bu yalnızca güvenlik sınırı.
                 chargeMaxSeconds = 4f,
+                // Uzaktaki oyuncuya hücumla değil yürüyerek yetişir: kaçış hücumu yok, hücum yalnızca 7 birim içinde.
+                maxChaseSeconds = 0f,
+                chargeReach = 7f,
+                // Öfkesizken sersemlemez: her saldırıdan (hücum dahil) sonra 1.3 sn duraksar.
+                recoverSeconds = 1.3f,
+                stunOnWall = false,
+                // Öfke: uyarı ve toparlanma 0.8 sn; yalnızca hücumdan sonra 3 sn sersemler.
+                enragedSeconds = 0.8f,
+                enragedChargeStunSeconds = 3f,
                 randomOrder = true,
             };
             var boss = CreateDirectionalBoss("MadSoldier", MadSoldierFolder, MadSoldierPrefix, MadSoldierName,
                 MadSoldierMaxHealth, 50f, new Vector2(0f, -0.6f), tuning);
             boss.GetComponent<BossController>().ConfigureCombat(2.5f, 30, 40, 40);
             // 8 karelik savurma: 0-3 kılıcı kaldırır (uyarı boyunca 3. karede bekler), 4. karede iner.
-            boss.GetComponent<BossAnimationDriver>().Configure(
-                SandboxSceneBuilder.EnemyFrames(MadSoldierFolder, MadSoldierPrefix, "attack"), 3, 4);
+            var animations = boss.GetComponent<BossAnimationDriver>();
+            animations.Configure(SandboxSceneBuilder.EnemyFrames(MadSoldierFolder, MadSoldierPrefix, "attack"), 3, 4);
+            // Yere vuruş: 0-2 kılıcı başının üstüne kaldırır (uyarı boyunca 2. karede bekler), 3. karede yere çakar.
+            animations.ConfigureSlam(SandboxSceneBuilder.EnemyFrames(MadSoldierFolder, MadSoldierPrefix, "slam"), 2, 3);
+            // Hücum: kılıç mızrak gibi önde koşu döngüsü (5 kare); uyarıda ilk karesinde bekler.
+            animations.ConfigureCharge(SandboxSceneBuilder.EnemyFrames(MadSoldierFolder, MadSoldierPrefix, "charge"));
+            // Sersemleme: sallanıp sendeler, kılıcın ucu yerde sürünür (döngü).
+            animations.ConfigureStun(SandboxSceneBuilder.EnemyFrames(MadSoldierFolder, MadSoldierPrefix, "stun"));
+            // PixelLab efektleri: yere vuruşun şok dalgası menzil kadar genişler; sersemken başında yıldızlar döner.
+            var effects = boss.GetComponent<BossEffects>();
+            effects.ConfigureSlam(MadSoldierEffectFrames("slam_behind"), MadSoldierEffectFrames("slam_front"),
+                tuning.slamReach * 2f * PixelArtTextureImporter.CharacterPixelsPerUnit / SlamEffectRingPixels);
+            effects.ConfigureStun(MadSoldierEffectFrames("stunstars_behind"), MadSoldierEffectFrames("stunstars_front"));
             return SandboxSceneBuilder.SavePrefab(boss, path);
+        }
+
+        /// <summary>Yere vuruş efektinde şok dalgasının en geniş hali (piksel).</summary>
+        public const float SlamEffectRingPixels = 241f;
+
+        /// <summary>Deli Asker'in PixelLab efekt kareleri: Enemies/MadSoldier/Effects/&lt;ad&gt;_&lt;i&gt;.png.</summary>
+        public static Sprite[] MadSoldierEffectFrames(string name)
+        {
+            var frames = new List<Sprite>();
+            for (var i = 0; ; i++)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+                    $"{SandboxSceneBuilder.EnemyFramesFolder}{MadSoldierFolder}/Effects/{name}_{i}.png");
+                if (sprite == null)
+                    break;
+                frames.Add(sprite);
+            }
+            return frames.ToArray();
         }
 
         /// <summary>
@@ -333,6 +371,8 @@ namespace ShardsOfTheRealm.EditorTools
             animator.Configure(renderer, idle, run);
             animator.SetRunSpeed(SandboxSceneBuilder.EnemyRunFps, 1.6f);
             boss.AddComponent<BossAnimationDriver>().Configure(attack);
+            // Yere vuruş şok dalgası ve taşları, hücum toz izi ve duvara çarpma.
+            boss.AddComponent<BossEffects>().Configure(LightingBuilder.UnlitMaterial(), 52f, feetOffset);
             boss.AddComponent<HitFlash>();
             boss.AddComponent<DeathHandler>().Configure(1f, controller);
             return boss;

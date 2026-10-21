@@ -46,6 +46,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         public bool IsPlayingClip => clip != null;
         public bool IsHolding => clip != null && clipLoops;
         public SpriteRenderer Target => target;
+        public int IdleFrameCount => idleFrames.Length;
 
         /// <summary>Gösterilen yön (Facing8). Kareler yönsüzse etkisizdir.</summary>
         public int Direction { get; set; } = Facing8.South;

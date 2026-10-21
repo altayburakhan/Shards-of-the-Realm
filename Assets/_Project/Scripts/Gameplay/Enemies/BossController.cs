@@ -49,6 +49,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public event Action<BossAttack> TelegraphStarted;
         public event Action<BossAttack> AttackPerformed;
         public event Action Enraged;
+        /// <summary>Hücum bitti; true: duvara çarptı.</summary>
+        public event Action<bool> ChargeEnded;
 
         public BossPattern Pattern { get; private set; }
         public BossTuning Tuning => tuning;
@@ -70,6 +72,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public Health Health => health;
         public Vector2 Aim => aim;
         public bool IsTelegraphVisible => telegraph != null && telegraph.enabled;
+        /// <summary>Sersemleyince yana yatar (kendi sersemleme animasyonu olan boss'ta kapalı).</summary>
+        public bool TiltWhenStunned { get; set; } = true;
         public int SlashDamage => slashDamage;
         public int SlamDamage => slamDamage;
         public int ChargeDamage => chargeDamage;
@@ -120,6 +124,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             var hasTarget = Target != null && !(Target.TryGetComponent(out Health targetHealth) && targetHealth.IsDead);
             var toTarget = hasTarget ? (Vector2)Target.position - body.position : Vector2.zero;
+            var wasCharging = Pattern.State == BossState.Charging;
 
             switch (Pattern.Tick(Time.time, toTarget.magnitude, hasTarget))
             {
@@ -139,6 +144,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     AttackPerformed?.Invoke(BossAttack.Charge);
                     break;
             }
+            // Süresi doldu (duvara çarpmadan bitti).
+            if (wasCharging && Pattern.State != BossState.Charging && Pattern.State != BossState.Dead)
+                ChargeEnded?.Invoke(false);
 
             body.linearVelocity = Pattern.State switch
             {
@@ -220,6 +228,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             {
                 Pattern.EndCharge(Time.time, hitWall: true);
                 body.linearVelocity = Vector2.zero;
+                ChargeEnded?.Invoke(true);
             }
         }
 
@@ -311,7 +320,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (spriteRenderer == null)
                 return;
 
-            spriteRenderer.transform.localRotation = Pattern.State == BossState.Stunned
+            spriteRenderer.transform.localRotation = Pattern.State == BossState.Stunned && TiltWhenStunned
                 ? Quaternion.Euler(0f, 0f, StunTiltDegrees)
                 : Quaternion.identity;
             if (!directional && Mathf.Abs(toTarget.x) > 0.05f && Pattern.State == BossState.Chase)

@@ -88,6 +88,26 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void NoChaseTimeout_ChargeReach_WalksToFarTargetInsteadOfCharging()
+        {
+            var t = new BossTuning { maxChaseSeconds = 0f, chargeReach = 7f };
+            var walker = new BossPattern(t);
+            // Sıradaki saldırı Hücum olsa bile uzaktaki oyuncuya yürür.
+            walker.Tick(0f, Near, true);
+            walker.Tick(t.slashTelegraph, Near, true);
+            walker.Tick(t.slashTelegraph + t.recoverSeconds + 0.01f, Near, true);
+            walker.Tick(5f, Near, true);
+            walker.Tick(5f + t.slamTelegraph, Near, true);
+            walker.Tick(5f + t.slamTelegraph + t.recoverSeconds + 0.01f, Near, true);
+            Assert.AreEqual(BossAttack.Charge, walker.NextAttack);
+            Assert.AreEqual(BossEvent.None, walker.Tick(10f, 20f, true));
+            Assert.AreEqual(BossEvent.None, walker.Tick(60f, 20f, true), "kaçan oyuncuya da hücum etmez, kovalar");
+            Assert.IsTrue(walker.WantsToMove);
+            Assert.AreEqual(BossEvent.TelegraphStarted, walker.Tick(61f, 6f, true), "7 birim içine girince hücum eder");
+            Assert.AreEqual(BossAttack.Charge, walker.CurrentAttack);
+        }
+
+        [Test]
         public void ChargeIntoWall_Stuns_OtherwiseRecoversSooner()
         {
             pattern.Tick(0f, Far, true);
@@ -101,6 +121,23 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(BossState.Stunned, pattern.State);
             TickAt(now + 0.02f);
             Assert.AreEqual(BossState.Chase, pattern.State);
+        }
+
+        [Test]
+        public void StunOnWallOff_ChargeIntoWall_JustRecovers()
+        {
+            var t = new BossTuning { stunOnWall = false, recoverSeconds = 2f };
+            var calm = new BossPattern(t);
+            calm.Tick(0f, Far, true);
+            calm.Tick(t.maxChaseSeconds, Far, true);
+            calm.Tick(t.maxChaseSeconds + t.chargeTelegraph + 0.01f, Far, true);
+            Assert.AreEqual(BossState.Charging, calm.State);
+            calm.EndCharge(5f, hitWall: true);
+            Assert.AreEqual(BossState.Recover, calm.State, "sersemlemez, 2 sn duraksar");
+            calm.Tick(6.99f, Far, true);
+            Assert.AreEqual(BossState.Recover, calm.State);
+            calm.Tick(7.01f, Far, true);
+            Assert.AreEqual(BossState.Chase, calm.State);
         }
 
         [Test]
@@ -119,6 +156,37 @@ namespace ShardsOfTheRealm.Tests
             pattern.Enrage();
             TickAt(0f);
             Assert.AreEqual(tuning.slashTelegraph * tuning.enragedTimeScale, pattern.CurrentTelegraphSeconds, 1e-5f);
+        }
+
+        [Test]
+        public void EnragedSeconds_CapsTelegraphAndRecovery_ChargeAlwaysStuns()
+        {
+            var t = new BossTuning
+            {
+                slashTelegraph = 1f, chargeTelegraph = 1f, recoverSeconds = 2f, stunOnWall = false,
+                enragedSeconds = 0.8f, enragedChargeStunSeconds = 3f,
+            };
+            var enraged = new BossPattern(t);
+            enraged.Enrage();
+            Assert.AreEqual(BossEvent.TelegraphStarted, enraged.Tick(0f, Near, true));
+            Assert.AreEqual(0.8f, enraged.CurrentTelegraphSeconds, 1e-5f);
+            Assert.AreEqual(BossEvent.Strike, enraged.Tick(0.8f, Near, true));
+            enraged.Tick(0.8f + 0.79f, Near, true);
+            Assert.AreEqual(BossState.Recover, enraged.State, "toparlanma da 0.8 sn");
+            enraged.Tick(0.8f + 0.81f, Near, true);
+            Assert.AreEqual(BossState.Chase, enraged.State);
+
+            // Kaçan oyuncuya hücum: duvara çarpmasa da 3 sn sersemler.
+            enraged.Tick(1.61f, Far, true);
+            Assert.AreEqual(BossEvent.TelegraphStarted, enraged.Tick(1.61f + t.maxChaseSeconds, Far, true));
+            Assert.AreEqual(BossEvent.ChargeStarted, enraged.Tick(1.61f + t.maxChaseSeconds + 0.81f, Far, true));
+            var chargeEnd = 6f;
+            enraged.EndCharge(chargeEnd, hitWall: false);
+            Assert.AreEqual(BossState.Stunned, enraged.State);
+            enraged.Tick(chargeEnd + 2.99f, Far, true);
+            Assert.AreEqual(BossState.Stunned, enraged.State);
+            enraged.Tick(chargeEnd + 3.01f, Far, true);
+            Assert.AreEqual(BossState.Chase, enraged.State);
         }
 
         [Test]

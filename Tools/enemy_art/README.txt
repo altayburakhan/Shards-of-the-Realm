@@ -10,5 +10,7 @@ export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönl
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).
 despeckle.py         Gövdeye bağlı olmayan küçük piksel adacıklarını (toz, kopup uçan ok) siler.
 arrow.py             Okçu goblinin oku (16x5).
+export_vfx.py        PixelLab VFX "game pack" klibini (behind / front) karelere ayırır, ayaklar tuvalin ortasında
+                     -> .../Enemies/MadSoldier/Effects/<ad>_<i>.png. Kaynak zip'ler: source/mad_soldier/vfx/.
 
 Sonra Unity'de sahneleri yeniden kur (SandboxSceneBuilder / DungeonSceneBuilder düşman prefab'larını karelerden kurar).
