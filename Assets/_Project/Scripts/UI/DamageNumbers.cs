@@ -44,7 +44,8 @@ namespace ShardsOfTheRealm.UI
 
         private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
         {
-            if (dealt > 0 && target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null)
+            if (dealt > 0 && target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null &&
+                target.GetComponent<HiddenChest>() == null)
                 Show(HeadOf(target), dealt, hit.IsCritical);
         }
 

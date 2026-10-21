@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollSynergy
   id: dangerous_labyrinth
   displayName: Tehlikeli Labirent
-  description: "B\xFCy\xFCk, dallanan ve tehlikeli bir b\xF6lge."
+  description: "B\xFCy\xFCk, dallanan ve tehlikeli bir b\xF6lge. B\xFCt\xFCn d\xFC\u015Fmanlar yerini bilir ve seni her yerde kovalar."
   requiredScrollIds:
   - war
   - exploration
@@ -29,4 +29,4 @@ MonoBehaviour:
   - parameter: 11
     operation: 1
     value: 1.15
-  feature: 0
+  feature: 4

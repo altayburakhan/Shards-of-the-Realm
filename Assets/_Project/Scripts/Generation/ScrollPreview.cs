@@ -84,6 +84,7 @@ namespace ShardsOfTheRealm.Generation
                 case GenerationParameter.ChestChance: return "Sandık";
                 case GenerationParameter.TrapChance: return "Tuzak";
                 case GenerationParameter.SecretChance: return "Gizli geçit";
+                case GenerationParameter.PitChance: return "Çukur";
                 default: return parameter.ToString();
             }
         }

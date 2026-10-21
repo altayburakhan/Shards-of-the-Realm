@@ -45,6 +45,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Sırası gelen saldırı için bu kadar kovaladıysa hücuma geçer (oyuncu kaçıyorsa).</summary>
         public float maxChaseSeconds = 3f;
         public float enragedTimeScale = 0.7f;
+        /// <summary>Açıksa saldırı sırası sabit değil, her seferinde rastgele seçilir (ör. Deli Asker).</summary>
+        public bool randomOrder;
 
         public float TelegraphOf(BossAttack attack) => attack switch
         {
@@ -55,8 +57,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     }
 
     /// <summary>
-    /// Lanetli Şövalye'nin beyni (Unity'den bağımsız): kovala → uyar (telegraph) → saldır → toparlan döngüsü.
-    /// Saldırı sırası sabittir: Kılıç, Yere Vuruş, Hücum. Kılıç ve Yere Vuruş için oyuncu menzilde olmalı;
+    /// Boss beyni (Unity'den bağımsız): kovala → uyar (telegraph) → saldır → toparlan döngüsü.
+    /// Saldırı sırası sabittir (Kılıç, Yere Vuruş, Hücum) ya da randomOrder açıksa her saldırıdan sonra rastgele seçilir. Kılıç ve Yere Vuruş için oyuncu menzilde olmalı;
     /// oyuncu uzun süre kaçarsa sıradaki saldırı yerine Hücum yapılır. Hücum duvara çarparsa boss sersemler.
     /// </summary>
     public class BossPattern
@@ -64,19 +66,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public static readonly BossAttack[] Rotation = { BossAttack.Slash, BossAttack.Slam, BossAttack.Charge };
 
         private readonly BossTuning tuning;
-        private int rotationIndex;
+        private readonly Random random;
+        private BossAttack nextAttack;
         private float stateEndsAt;
         private float chaseStartedAt;
 
-        public BossPattern(BossTuning tuning, float now = 0f)
+        /// <param name="seed">Rastgele sıra için tohum (0: her seferinde farklı).</param>
+        public BossPattern(BossTuning tuning, float now = 0f, int seed = 0)
         {
             this.tuning = tuning ?? new BossTuning();
             chaseStartedAt = now;
+            random = seed == 0 ? new Random() : new Random(seed);
+            nextAttack = this.tuning.randomOrder ? RandomAttack() : Rotation[0];
         }
 
         public BossState State { get; private set; } = BossState.Chase;
         public BossAttack CurrentAttack { get; private set; }
-        public BossAttack NextAttack => Rotation[rotationIndex];
+        public BossAttack NextAttack => nextAttack;
         public bool IsEnraged { get; private set; }
 
         /// <summary>Şu anki uyarının toplam süresi (görselin dolma hızı için).</summary>
@@ -157,10 +163,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             CurrentAttack = attack;
             // Sıra, yapılan saldırıdan sonrakine geçer (kaçış hücumu da sırayı ilerletir).
-            rotationIndex = (Array.IndexOf(Rotation, attack) + 1) % Rotation.Length;
+            nextAttack = tuning.randomOrder
+                ? RandomAttack()
+                : Rotation[(Array.IndexOf(Rotation, attack) + 1) % Rotation.Length];
             Enter(BossState.Telegraph, now + Scaled(tuning.TelegraphOf(attack)));
             return BossEvent.TelegraphStarted;
         }
+
+        private BossAttack RandomAttack() => Rotation[random.Next(Rotation.Length)];
 
         private void Enter(BossState state, float endsAt)
         {

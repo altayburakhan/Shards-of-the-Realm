@@ -23,7 +23,7 @@ namespace ShardsOfTheRealm.World
         public const int DefaultRoomCount = 16;
         /// <summary>Ara boss bu bölümün çıkışından sonra gelir (ilk 8 bölümün sonu).</summary>
         public const int DefaultMidBossAfterRoom = 8;
-        /// <summary>Bölüm geçince oyuncu azami canının bu kadarını geri kazanır.</summary>
+        /// <summary>Boss odasından çıkınca oyuncu azami canının bu kadarını geri kazanır (bölüm geçince iyileşme yok).</summary>
         public const float RoomClearHealFraction = 0.15f;
 
         private static readonly IReadOnlyList<ScrollDefinition> NoScrolls = new ScrollDefinition[0];
@@ -454,12 +454,12 @@ namespace ShardsOfTheRealm.World
             else if (MidBossPending)
             {
                 EnterBossRoom(midBossPrefab);
-                HealPlayerForClear();
             }
             else if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
             {
-                // Ara boss odasından çıkıldı: run normal bölümlerle sürer.
-                if (IsInBossRoom)
+                // Ara boss odasından çıkıldı: run normal bölümlerle sürer, oyuncu biraz iyileşir.
+                var leftBossRoom = IsInBossRoom;
+                if (leftBossRoom)
                 {
                     IsInBossRoom = false;
                     DespawnBoss();
@@ -469,13 +469,13 @@ namespace ShardsOfTheRealm.World
                 level.ApplySettings(WithEquipment(ScrollCombiner.Combine(baseSettings, scrolls, synergies), PlayerEquipment));
                 level.Build(Progress.CurrentMapSeed);
                 SpawnContents();
-                HealPlayerForClear();
+                if (leftBossRoom)
+                    HealPlayerForClear();
                 RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
             else if (bossRoom && !IsInBossRoom)
             {
                 EnterBossRoom(bossPrefab);
-                HealPlayerForClear();
             }
             else
             {
@@ -573,7 +573,7 @@ namespace ShardsOfTheRealm.World
             Boss = null;
         }
 
-        /// <summary>Bölüm geçme ödülü: azami canın %15'i (yukarı yuvarlanır).</summary>
+        /// <summary>Boss odasından çıkma ödülü: azami canın %15'i (yukarı yuvarlanır).</summary>
         private void HealPlayerForClear()
         {
             if (level == null || level.Player == null || !level.Player.TryGetComponent(out Gameplay.Combat.Health health))
@@ -595,8 +595,10 @@ namespace ShardsOfTheRealm.World
 
         private void SpawnContents()
         {
-            if (spawnDirector != null)
-                spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
+            if (spawnDirector == null)
+                return;
+            spawnDirector.RoomNumber = Progress != null ? Progress.DisplayRoomNumber : 1;
+            spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
         }
 
         private void SetPaused(bool paused)

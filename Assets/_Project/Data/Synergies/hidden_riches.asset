@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollSynergy
   id: hidden_riches
   displayName: "Sakl\u0131 Zenginlik"
-  description: "Daha fazla yan yol ve ganimet noktas\u0131."
+  description: "Daha fazla yan yol ve ganimet noktas\u0131. Haritada g\xF6r\xFCnmez bir sand\u0131k saklan\u0131r: soluk bir \u0131\u015F\u0131lt\u0131 yerini belli eder, k\u0131l\u0131\xE7la a\xE7\u0131l\u0131r."
   requiredScrollIds:
   - treasure
   - exploration
@@ -25,4 +25,4 @@ MonoBehaviour:
   - parameter: 10
     operation: 0
     value: 0.3
-  feature: 0
+  feature: 3

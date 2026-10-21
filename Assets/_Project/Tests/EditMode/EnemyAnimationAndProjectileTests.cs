@@ -57,6 +57,34 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Animator_RaisesToHoldFrame_WaitsThere_ThenStrikesOnTime()
+        {
+            var go = new GameObject("Animated");
+            var renderer = go.AddComponent<SpriteRenderer>();
+            var animator = go.AddComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>();
+            var frames = new Sprite[8];
+            for (var i = 0; i < frames.Length; i++)
+                frames[i] = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 2, 2), Vector2.zero);
+            animator.Configure(renderer, new[] { frames[0] }, new Sprite[0]);
+
+            // 10 fps: 0.3 sn kılıcı kaldırır, 3. karede 0.55 sn bekler, sonra 4. kareye iner.
+            animator.PlayOnce(frames, 10f, 0.55f, 3);
+            for (var i = 0; i < 4; i++)
+                animator.Tick(0.1f, 0f);
+            Assert.AreSame(frames[3], renderer.sprite, "kılıcı kaldırdı");
+            for (var i = 0; i < 5; i++)
+                animator.Tick(0.1f, 0f);
+            Assert.AreSame(frames[3], renderer.sprite, "uyarı boyunca havada bekler");
+            animator.Tick(0.1f, 0f);
+            animator.Tick(0.05f, 0f);
+            Assert.AreSame(frames[4], renderer.sprite, "uyarı bitince iner");
+
+            foreach (var frame in frames)
+                Object.DestroyImmediate(frame);
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
         public void Arrow_DamagesPlayer_AndDisappears()
         {
             var arrow = NewArrow();
@@ -112,6 +140,23 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(archer.HoldsPosition(4.9f), "menzilin ucunda biraz daha yaklaşır");
             definition.ranged = false;
             Assert.IsFalse(archer.HoldsPosition(0.5f), "yakın dövüşçü hep yaklaşır");
+
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Hunting_SurvivesNewDefinition()
+        {
+            var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            var go = new GameObject("Goblin", typeof(Rigidbody2D));
+            go.AddComponent<Health>();
+            var enemy = go.AddComponent<EnemyController>();
+            enemy.SetDefinition(definition);
+            enemy.Hunt();
+            // Elit yapılınca tanım (ve beyin) yenilenir; avlanma kalmalı.
+            enemy.SetDefinition(Object.Instantiate(definition));
+            Assert.IsTrue(enemy.IsHunting);
 
             Object.DestroyImmediate(go);
             Object.DestroyImmediate(definition);

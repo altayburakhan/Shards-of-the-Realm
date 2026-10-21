@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Bat
   displayName: Yarasa
   sprite: {fileID: 21300000, guid: 912e25e2c7774a545aa366f635d21c04, type: 3}
+  firstRoom: 12
   maxHealth: 8
   colliderRadius: 0.22
   moveSpeed: 4
@@ -29,3 +30,6 @@ MonoBehaviour:
   ranged: 0
   projectile: {fileID: 0}
   projectileSpeed: 7
+  poisonSeconds: 3
+  poisonDamage: 2
+  poisonTickSeconds: 0.5

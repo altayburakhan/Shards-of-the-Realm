@@ -21,6 +21,8 @@ namespace ShardsOfTheRealm.Generation
         ChestChance,
         TrapChance,
         SecretChance,
+        /// <summary>Odada çukur olasılığı (sona eklendi: kayıtlı parşömenlerin sıraları değişmesin).</summary>
+        PitChance,
     }
 
     public enum ModifierOperation
@@ -71,6 +73,7 @@ namespace ShardsOfTheRealm.Generation
                 case GenerationParameter.ChestChance:
                 case GenerationParameter.TrapChance:
                 case GenerationParameter.SecretChance:
+                case GenerationParameter.PitChance:
                     return false;
                 default:
                     return true;
@@ -96,6 +99,7 @@ namespace ShardsOfTheRealm.Generation
                 case GenerationParameter.ChestChance: return s.chestChance;
                 case GenerationParameter.TrapChance: return s.trapChance;
                 case GenerationParameter.SecretChance: return s.secretChance;
+                case GenerationParameter.PitChance: return s.pitChance;
                 default: throw new ArgumentOutOfRangeException(nameof(parameter), parameter, null);
             }
         }
@@ -121,6 +125,7 @@ namespace ShardsOfTheRealm.Generation
                 case GenerationParameter.ChestChance: s.chestChance = value; break;
                 case GenerationParameter.TrapChance: s.trapChance = value; break;
                 case GenerationParameter.SecretChance: s.secretChance = value; break;
+                case GenerationParameter.PitChance: s.pitChance = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(parameter), parameter, null);
             }
         }

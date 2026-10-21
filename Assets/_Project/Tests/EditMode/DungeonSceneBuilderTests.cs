@@ -183,17 +183,29 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Run_Has16Rooms_WithMinotaurAfterTheEighth()
+        public void Run_Has16Rooms_MadSoldierAfterTheEighth_MinotaurAtTheEnd()
         {
             var run = level.GetComponent<DungeonRun>();
             Assert.AreEqual(16, run.RoomCount);
             Assert.AreEqual(8, run.MidBossAfterRoom);
             Assert.IsNotNull(run.MidBossPrefab);
-            var minotaur = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+            var soldier = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+            Assert.AreEqual("Deli Asker", soldier.Name);
+            Assert.AreEqual(400, DungeonSceneBuilder.MadSoldierMaxHealth);
+            Assert.AreEqual(2.5f, soldier.MoveSpeed, 0.001f);
+            Assert.AreEqual(30, soldier.SlashDamage);
+            Assert.AreEqual(40, soldier.SlamDamage);
+            Assert.AreEqual(40, soldier.ChargeDamage);
+            Assert.IsTrue(soldier.Tuning.randomOrder, "saldırılar rastgele sırayla");
+            Assert.AreEqual(4f, soldier.Tuning.slamReach, 0.001f);
+            Assert.AreEqual(1f, soldier.Tuning.slashTelegraph, 0.001f);
+            Assert.AreEqual(1f, soldier.Tuning.slamTelegraph, 0.001f);
+            Assert.AreEqual(1f, soldier.Tuning.chargeTelegraph, 0.001f);
+            Assert.IsNotNull(run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>());
+            var minotaur = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.IsNotNull(minotaur);
             Assert.AreEqual(DungeonSceneBuilder.MinotaurName, minotaur.Name);
-            Assert.IsNotNull(run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>());
-            Assert.AreNotSame(run.MidBossPrefab, run.BossPrefab, "16. bölümün sonunda başka boss");
+            Assert.IsNotNull(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>());
         }
 
         [Test]
@@ -282,6 +294,18 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(prefab.GetComponent<SecretWall>());
             Assert.IsFalse(prefab.GetComponent<Collider2D>().isTrigger, "İçinden geçilmemeli");
             Assert.IsTrue(level.GetComponent<DungeonRun>().SpawnDirector.HasSecretWallPrefab);
+        }
+
+        [Test]
+        public void HiddenChestPrefab_IsInvisibleSparklingAndWired()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.HiddenChestPrefabPath(TestRoot));
+            Assert.IsNotNull(prefab.GetComponent<HiddenChest>());
+            Assert.IsNotNull(prefab.GetComponent<HiddenChest>().Sparkle, "yerini belli eden parıltı");
+            Assert.IsTrue(prefab.GetComponent<Collider2D>().isTrigger, "içinden geçilir");
+            foreach (var behaviour in prefab.GetComponentsInChildren<Behaviour>())
+                Assert.AreNotEqual("Light2D", behaviour.GetType().Name, "normal sandığın ışığı onu ele verirdi");
+            Assert.IsTrue(level.GetComponent<DungeonRun>().SpawnDirector.HasHiddenChestPrefab);
         }
 
         [Test]

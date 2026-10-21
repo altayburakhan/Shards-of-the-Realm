@@ -51,6 +51,33 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void RandomOrder_PicksEveryAttack_NotAFixedCycle()
+        {
+            var random = new BossPattern(new BossTuning { randomOrder = true }, 0f, 1234);
+            var seen = new System.Collections.Generic.HashSet<BossAttack>();
+            var repeated = false;
+            var previous = random.NextAttack;
+            var t = 0f;
+            for (var i = 0; i < 60; i++)
+            {
+                // Hep yakında: sıradaki saldırı hemen başlar; toparlanma/hücum bitene kadar ilerlet.
+                Assert.AreEqual(BossEvent.TelegraphStarted, random.Tick(t, Near, true));
+                var attack = random.CurrentAttack;
+                seen.Add(attack);
+                if (i > 0 && attack == previous)
+                    repeated = true;
+                previous = attack;
+                while (random.State != BossState.Chase)
+                {
+                    t += 0.1f;
+                    random.Tick(t, Near, true);
+                }
+            }
+            Assert.AreEqual(3, seen.Count, "üç saldırı da çıkar");
+            Assert.IsTrue(repeated, "sabit Kılıç-Yere Vuruş-Hücum döngüsü değil");
+        }
+
+        [Test]
         public void FleeingTarget_GetsChargedAfterChaseTimeout()
         {
             Assert.AreEqual(BossEvent.None, TickAt(0f, Far));

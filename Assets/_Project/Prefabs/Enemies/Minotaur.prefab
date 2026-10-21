@@ -143,6 +143,7 @@ MonoBehaviour:
     stunSeconds: 1.2
     maxChaseSeconds: 3
     enragedTimeScale: 0.7
+    randomOrder: 0
   maxHealth: 450
   moveSpeed: 1.6
   chargeSpeed: 11
@@ -260,6 +261,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7ae1aecfce7bfa74e9f536553e6ab231, type: 3}
   - {fileID: 21300000, guid: 997a51f286dba5247bc6d7f98eab5a58, type: 3}
   - {fileID: 21300000, guid: 391d9b6feee83f949bef678c2b8281d5, type: 3}
+  holdFrame: 0
+  strikeFrame: 2
 --- !u!114 &1231431732153651771
 MonoBehaviour:
   m_ObjectHideFlags: 0

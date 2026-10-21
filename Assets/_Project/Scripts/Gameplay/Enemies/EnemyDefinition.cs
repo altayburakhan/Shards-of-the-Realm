@@ -12,6 +12,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public string displayName = "Enemy";
         public Sprite sprite;
 
+        [Header("Ortaya çıkış")]
+        [Tooltip("Bu bölümden (1'den sayılır) itibaren çıkar. Açılan türler arasında en son açılan en az çıkar (EnemyRoster).")]
+        public int firstRoom = 1;
+
         [Header("Dayanıklılık")]
         public int maxHealth = 20;
         public float colliderRadius = 0.3f;
@@ -39,9 +43,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public GameObject projectile;
         public float projectileSpeed = 7f;
 
+        [Header("Zehir")]
+        [Tooltip("Vuruşu bu kadar saniye zehirler (0: zehirlemez, ör. yarasa ısırığı).")]
+        public float poisonSeconds;
+        [Tooltip("Zehrin her tikte verdiği hasar.")]
+        public int poisonDamage = 2;
+        [Tooltip("Zehir tikleri arası süre.")]
+        public float poisonTickSeconds = 0.5f;
+
         /// <summary>Anlamsız değerleri düzeltir (negatif can, sıfır menzil vb.).</summary>
         public void Validate()
         {
+            firstRoom = Mathf.Max(1, firstRoom);
             maxHealth = Mathf.Max(1, maxHealth);
             colliderRadius = Mathf.Max(0.05f, colliderRadius);
             moveSpeed = Mathf.Max(0f, moveSpeed);
@@ -53,6 +66,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             attackCooldown = Mathf.Max(0f, attackCooldown);
             attackKnockback = Mathf.Max(0f, attackKnockback);
             projectileSpeed = Mathf.Max(0.1f, projectileSpeed);
+            poisonSeconds = Mathf.Max(0f, poisonSeconds);
+            poisonDamage = Mathf.Max(0, poisonDamage);
+            poisonTickSeconds = Mathf.Max(0.05f, poisonTickSeconds);
         }
 
         private void OnValidate() => Validate();

@@ -271,6 +271,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [SkeletonId] = d =>
                 {
                     d.displayName = "İskelet";
+                    d.firstRoom = 2;
                     d.maxHealth = 30;
                     d.moveSpeed = 1.8f;
                     d.attackDamage = 15;
@@ -281,6 +282,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [GoblinId] = d =>
                 {
                     d.displayName = "Goblin Yağmacı";
+                    d.firstRoom = 1;
                     d.maxHealth = 15;
                     d.moveSpeed = 3.2f;
                     d.attackDamage = 8;
@@ -292,6 +294,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [GoblinArcherId] = d =>
                 {
                     d.displayName = "Okçu Goblin";
+                    d.firstRoom = 9;
                     d.maxHealth = 12;
                     d.moveSpeed = 2.6f;
                     d.aggroRange = 8f;
@@ -307,6 +310,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [BatId] = d =>
                 {
                     d.displayName = "Yarasa";
+                    d.firstRoom = 12;
                     d.maxHealth = 8;
                     d.colliderRadius = 0.22f;
                     d.moveSpeed = 4f;
@@ -318,6 +322,9 @@ namespace ShardsOfTheRealm.EditorTools
                     d.attackCooldown = 0.9f;
                     d.attackKnockback = 2f;
                     d.flying = true;
+                    d.poisonSeconds = 3f;
+                    d.poisonDamage = 2;
+                    d.poisonTickSeconds = 0.5f;
                 },
             };
 

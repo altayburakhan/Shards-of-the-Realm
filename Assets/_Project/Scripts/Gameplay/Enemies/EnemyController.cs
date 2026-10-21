@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Player;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
@@ -10,7 +11,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// EnemyDefinition değerleriyle düşmanı çalıştırır: oyuncuyu kovalar, hazırlanır, vurur.
     /// Yönlü kareleri yoksa hazırlanırken sprite hafifçe büyür (oyuncuya uyarı) ve oyuncuya göre aynalanır; yönlü kareler
     /// varsa (SpriteFrameAnimator) uyarı saldırı animasyonudur (EnemyAnimationDriver, AttackStarted).
-    /// Uzaktan saldıran tür (ranged) attackRange içine girince durur ve vuruş yerine ok atar.
+    /// Uzaktan saldıran tür (ranged) attackRange içine girince durur ve vuruş yerine ok atar; oyuncuyu görmüyorsa
+    /// (duvar arkası) atmaz, yaklaşmaya devam eder.
+    /// Oyuncuyu ancak görürse fark eder (LineOfSight); fark edince duvar arkasına geçse de kovalar. Vurulan düşman da fark eder.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class EnemyController : MonoBehaviour
@@ -36,10 +39,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Health health;
         private Stagger stagger;
         private HitFlash flash;
+        private bool hunting;
         private bool showingStun;
         private EnemyStateMachine brain;
         private Vector2 attackDirection = Vector2.down;
         private Vector2 facing = Vector2.down;
+        private bool seesTarget = true;
         private bool directional;
 
         /// <summary>Saldırı hazırlığı başladı: (saldırı yönü, hazırlık süresi sn).</summary>
@@ -59,6 +64,16 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public bool IsFlying => definition != null && definition.flying;
 
         public bool IsStunned => stagger != null && stagger.IsStunned;
+
+        /// <summary>Oyuncunun yerini hep bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
+        public bool IsHunting => hunting;
+
+        public void Hunt()
+        {
+            hunting = true;
+            if (brain != null)
+                brain.Hunting = true;
+        }
 
         /// <summary>Sersemken sprite'ın sağa sola sallanma açısı.</summary>
         public static float StunWobble(float time) => Mathf.Sin(time * StunWobbleSpeed) * StunWobbleDegrees;
@@ -90,17 +105,22 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             definition.Validate();
             brain = new EnemyStateMachine(definition.aggroRange, definition.attackRange,
-                definition.attackWindup, definition.attackRecovery, definition.attackCooldown);
+                definition.attackWindup, definition.attackRecovery, definition.attackCooldown) { Hunting = hunting };
             health.Configure(definition.maxHealth, Faction.Enemy, invulnerabilityAfterHit);
             if (spriteRenderer != null && definition.sprite != null)
                 spriteRenderer.sprite = definition.sprite;
         }
 
-        private void OnEnable() => GetComponent<Health>().Died += OnDied;
+        private void OnEnable()
+        {
+            GetComponent<Health>().Died += OnDied;
+            GetComponent<Health>().Damaged += OnDamaged;
+        }
 
         private void OnDisable()
         {
             GetComponent<Health>().Died -= OnDied;
+            GetComponent<Health>().Damaged -= OnDamaged;
             if (body != null)
                 body.linearVelocity = Vector2.zero;
             SetWindupVisual(false);
@@ -132,8 +152,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var hasTarget = Target != null && !(Target.TryGetComponent(out Health targetHealth) && targetHealth.IsDead);
             var toTarget = hasTarget ? (Vector2)Target.position - body.position : Vector2.zero;
 
+            // Görüş yalnızca gerektiğinde sorulur: fark etmek için (beklerken) ve okçunun atışı için.
+            var distance = toTarget.magnitude;
+            var needsSight = hasTarget && distance <= definition.aggroRange * EnemyStateMachine.LeashMultiplier &&
+                             (brain.State == EnemyState.Idle || definition.ranged);
+            var canSee = !needsSight || CanSee(toTarget);
+            seesTarget = canSee;
+
             var previous = brain.State;
-            var attackLands = brain.Tick(Time.time, toTarget.magnitude, hasTarget);
+            var attackLands = brain.Tick(Time.time, distance, hasTarget, canSee, !definition.ranged || canSee);
 
             if (brain.State == EnemyState.Windup && previous != EnemyState.Windup)
             {
@@ -142,7 +169,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 AttackStarted?.Invoke(attackDirection, definition.attackWindup);
             }
 
-            body.linearVelocity = brain.WantsToMove && toTarget.sqrMagnitude > 0f && !HoldsPosition(toTarget.magnitude)
+            body.linearVelocity = brain.WantsToMove && toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance))
                 ? ChaseDirection(toTarget) * definition.moveSpeed
                 : Vector2.zero;
 
@@ -174,7 +201,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 spriteRenderer.transform.localRotation = Quaternion.identity;
         }
 
-        /// <summary>Uzaktan saldıran, menzil içindeyken yerinde durup atış sırasını bekler.</summary>
+        /// <summary>Oyuncuyla arasında duvar yoksa true.</summary>
+        private bool CanSee(Vector2 toTarget) => LineOfSight.IsClear(body.position, body.position + toTarget);
+
+        /// <summary>Uzaktan saldıran, menzil içindeyken (ve oyuncuyu görürken) yerinde durup atış sırasını bekler.</summary>
         public bool HoldsPosition(float distanceToTarget) =>
             definition != null && definition.ranged && distanceToTarget <= definition.attackRange * RangedHoldFraction;
 
@@ -209,7 +239,22 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 AttackArc, Faction.Player, hits);
 
             foreach (var target in hits)
-                target.TakeDamage(new DamageInfo(definition.attackDamage, attackDirection, definition.attackKnockback, gameObject));
+            {
+                var blocked = target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(attackDirection);
+                var dealt = target.TakeDamage(new DamageInfo(definition.attackDamage, attackDirection, definition.attackKnockback, gameObject));
+                if (dealt > 0 && !blocked)
+                    Poisons(target);
+            }
+        }
+
+        /// <summary>Tanımı zehirliyse vurulanı zehirler (ör. yarasa ısırığı).</summary>
+        public void Poisons(Health target)
+        {
+            if (definition == null || definition.poisonSeconds <= 0f || target == null || target.IsDead)
+                return;
+            if (!target.TryGetComponent(out Poison poison))
+                poison = target.gameObject.AddComponent<Poison>();
+            poison.Apply(definition.poisonSeconds, definition.poisonDamage, definition.poisonTickSeconds, gameObject);
         }
 
         private void Shoot()
@@ -230,6 +275,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (spriteRenderer != null)
                 spriteRenderer.transform.localScale = Vector3.one * (active ? WindupScale : 1f);
         }
+
+        /// <summary>Vurulan düşman (görmese de) saldırganı fark eder.</summary>
+        private void OnDamaged(DamageInfo hit, int dealt) => brain?.Alert(Time.time);
 
         private void OnDied()
         {

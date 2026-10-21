@@ -109,6 +109,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void HiddenRiches_AndDangerousLabyrinth_HaveTheirSpecials()
+        {
+            Assert.AreEqual(SynergyFeature.HiddenChest,
+                AssetDatabase.LoadAssetAtPath<ScrollSynergy>($"{SynergyFolder}/hidden_riches.asset").feature);
+            Assert.AreEqual(SynergyFeature.HuntingEnemies,
+                AssetDatabase.LoadAssetAtPath<ScrollSynergy>($"{SynergyFolder}/dangerous_labyrinth.asset").feature);
+        }
+
+        [Test]
         public void GuardedTreasure_FlagsChestsForFaz6()
         {
             var synergy = AssetDatabase.LoadAssetAtPath<ScrollSynergy>($"{SynergyFolder}/guarded_treasure.asset");

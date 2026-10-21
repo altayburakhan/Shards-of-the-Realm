@@ -39,6 +39,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         private bool clipFreezes;
         private float clipPhase;
         private float clipDelay;
+        private int clipHoldFrame;
 
         public bool IsRunning { get; private set; }
         public int FrameIndex => Mathf.FloorToInt(phase);
@@ -78,11 +79,19 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// Klibin ilk karesini holdSeconds boyunca tutar, sonra klibi fps ile bir kez oynatır (ör. düşman saldırısı:
         /// hazırlıkta silah kalkık bekler, savurma hızlı akar).
         /// </summary>
-        public void PlayOnce(Sprite[] frames, float fps, float holdSeconds, Sprite[] movingFrames = null)
+        public void PlayOnce(Sprite[] frames, float fps, float holdSeconds, Sprite[] movingFrames = null) =>
+            PlayOnce(frames, fps, holdSeconds, 0, movingFrames);
+
+        /// <summary>
+        /// Klibi holdFrame'e kadar fps ile oynatır, o karede holdSeconds bekler, sonra devam eder (ör. boss kılıcı
+        /// kaldırır, uyarı boyunca havada tutar, sonra indirir).
+        /// </summary>
+        public void PlayOnce(Sprite[] frames, float fps, float holdSeconds, int holdFrame, Sprite[] movingFrames = null)
         {
             if (frames == null || frames.Length == 0)
                 return;
             clipDelay = Mathf.Max(0f, holdSeconds);
+            clipHoldFrame = Mathf.Clamp(holdFrame, 0, frames.Length - 1);
             clip = frames;
             clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
@@ -102,6 +111,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             if (frames == null || frames.Length == 0 || (clip == frames && clipLoops))
                 return;
             clipDelay = 0f;
+            clipHoldFrame = 0;
             clip = frames;
             clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
@@ -211,8 +221,12 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         {
             if (clipDelay > 0f)
             {
-                clipDelay -= deltaTime;
-                Show(clip, 0);
+                // Önce bekleme karesine kadar oynar, sonra orada bekler.
+                if (clipPhase < clipHoldFrame)
+                    clipPhase = Mathf.Min(clipPhase + clipFps * deltaTime, clipHoldFrame);
+                else
+                    clipDelay -= deltaTime;
+                Show(clip, Mathf.FloorToInt(clipPhase));
                 return true;
             }
             clipPhase += clipFps * deltaTime;

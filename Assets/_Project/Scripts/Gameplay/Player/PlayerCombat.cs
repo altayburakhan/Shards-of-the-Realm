@@ -247,9 +247,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             movement.SpeedMultiplier = blocking ? BlockMoveMultiplier : 1f;
         }
 
+        /// <summary>Bu yönden gelen vuruşu şu an kalkanla karşılıyor mu?</summary>
+        public bool Blocks(Vector2 hitDirection) => IsBlocking && MeleeMath.IsFrontal(Aim, hitDirection, BlockArc);
+
         public DamageInfo Filter(DamageInfo hit)
         {
-            if (!IsBlocking || !MeleeMath.IsFrontal(Aim, hit.Direction, BlockArc))
+            if (!Blocks(hit.Direction))
                 return hit;
 
             RespondToBlock(hit);
@@ -388,7 +391,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
             if (wasAlive)
                 HitLanded?.Invoke(target, direction.normalized, knockback, dealt);
-            if (wasAlive && target.IsDead)
+            if (wasAlive && target.IsDead && target.CountsAsKill)
                 Killed?.Invoke(target);
 
             if (stunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))

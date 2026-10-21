@@ -37,6 +37,9 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public bool IsDead => Pool.IsDead;
         public Faction Faction => faction;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        /// <summary>Kırılınca "öldürme" sayılır mı (öldürmeyle tetiklenen yükseltmeler)? Gizli duvar ve görünmez sandıkta hayır.</summary>
+        public bool CountsAsKill { get; set; } = true;
         /// <summary>Vuruşla geri savrulmanın süresi (sn).</summary>
         public float KnockbackSeconds => knockbackDuration;
 

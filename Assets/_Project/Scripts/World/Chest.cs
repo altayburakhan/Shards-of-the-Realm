@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Oyuncu değince bir kez açılan sandık. Görseli açık sandığa döner ve Opened olayını yayar;
+    /// Oyuncu değince (OpenOnTouch kapalıysa yalnızca Open ile, ör. görünmez sandık) bir kez açılan sandık. Görseli açık sandığa döner ve Opened olayını yayar;
     /// run buna yükseltme seçimiyle karşılık verir (sandıktan parşömen çıkmaz).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -16,6 +16,8 @@ namespace ShardsOfTheRealm.World
         public event Action<Chest> Opened;
 
         public bool IsOpened { get; private set; }
+        /// <summary>Oyuncu değince açılır mı? Görünmez sandıkta kapalı: kılıç vuruşuyla açılır (HiddenChest).</summary>
+        public bool OpenOnTouch { get; set; } = true;
         public Sprite OpenSprite => openSprite;
 
         public void Configure(SpriteRenderer renderer, Sprite openedSprite)
@@ -49,7 +51,7 @@ namespace ShardsOfTheRealm.World
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (ExitPortal.IsPlayer(other))
+            if (OpenOnTouch && ExitPortal.IsPlayer(other))
                 Open();
         }
     }

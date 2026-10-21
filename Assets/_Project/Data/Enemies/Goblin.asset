@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Goblin
   displayName: "Goblin Ya\u011Fmac\u0131"
   sprite: {fileID: 21300000, guid: f5da21f4a2b3a74409ba5096021f4172, type: 3}
+  firstRoom: 1
   maxHealth: 15
   colliderRadius: 0.3
   moveSpeed: 3.2
@@ -29,3 +30,6 @@ MonoBehaviour:
   ranged: 0
   projectile: {fileID: 0}
   projectileSpeed: 7
+  poisonSeconds: 0
+  poisonDamage: 2
+  poisonTickSeconds: 0.5

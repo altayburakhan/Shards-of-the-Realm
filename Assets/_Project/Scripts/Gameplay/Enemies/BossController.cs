@@ -7,16 +7,16 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Enemies
 {
     /// <summary>
-    /// Lanetli Şövalye: BossPattern'in kararlarını sahnede uygular. Her saldırıdan önce yerde kırmızı bir uyarı
+    /// Boss: BossPattern'in kararlarını sahnede uygular. Her saldırıdan önce yerde kırmızı bir uyarı
     /// (koni / daire / çizgi) dolarak belirir; uyarı bitince saldırı iner. Hücum duvara çarparsa boss sersemler.
     /// Can yarının altına inince öfkelenir (uyarılar ve toparlanma kısalır). Geri tepme ve sersemletme işlemez.
-    /// Aynı beyin her boss'u sürer (ör. Dev Minotor); adı ve canı prefab'da ayarlanır. Yönlü kareleri varsa
+    /// Aynı beyin her boss'u sürer (Deli Asker, Dev Minotor); adı, canı ve saldırı değerleri prefab'da ayarlanır. Yönlü kareleri varsa
     /// (SpriteFrameAnimator) aynalanmaz; yönü ve saldırı animasyonunu BossAnimationDriver verir.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class BossController : MonoBehaviour
     {
-        public const string DisplayName = "Lanetli Şövalye";
+        public const string DisplayName = "Deli Asker";
         public const int DefaultMaxHealth = 500;
         private const float TelegraphMinAlpha = 0.15f;
         private const float TelegraphMaxAlpha = 0.55f;
@@ -155,6 +155,24 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             displayName = bossName;
             maxHealth = Mathf.Max(1, bossMaxHealth);
+        }
+
+        /// <summary>Prefab kurulurken: yürüme hızı ve saldırı hasarları.</summary>
+        public void ConfigureCombat(float walkSpeed, int slash, int slam, int charge)
+        {
+            moveSpeed = Mathf.Max(0f, walkSpeed);
+            slashDamage = Mathf.Max(0, slash);
+            slamDamage = Mathf.Max(0, slam);
+            chargeDamage = Mathf.Max(0, charge);
+        }
+
+        public float MoveSpeed => moveSpeed;
+
+        /// <summary>Prefab kurulurken: menzil, uyarı süreleri, saldırı sırası.</summary>
+        public void SetTuning(BossTuning newTuning)
+        {
+            tuning = newTuning ?? new BossTuning();
+            Pattern = new BossPattern(tuning, Time.time);
         }
 
         private void Strike(BossAttack attack)

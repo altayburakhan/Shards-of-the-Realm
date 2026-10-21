@@ -24,6 +24,8 @@ namespace ShardsOfTheRealm.Generation
         public bool Elite;
         /// <summary>Bir sandığı koruyan düşman (Korunan Hazine).</summary>
         public bool Guard;
+        /// <summary>Görünmez, kılıçla açılan sandık (Saklı Zenginlik).</summary>
+        public bool Hidden;
     }
 
     public class SpawnPlan
@@ -80,16 +82,19 @@ namespace ShardsOfTheRealm.Generation
         };
 
         /// <summary>Harita seed'inden türetilen kendi rastgele akışıyla planlar.</summary>
+        /// <param name="variantWeights">Düşman türlerinin çıkma ağırlıkları (Variant sırasıyla; 0 = çıkmaz). Boşsa türler eşit olasılıklı.</param>
         public static SpawnPlan Plan(MapData map, ulong mapSeed, GenerationSettings settings,
-            IReadOnlyList<ScrollSynergy> activeSynergies = null, int enemyVariants = DefaultEnemyVariants) =>
-            Plan(map, settings, activeSynergies, new SeededRandom(SeedHash.Combine(mapSeed, SpawnStream)), enemyVariants);
+            IReadOnlyList<ScrollSynergy> activeSynergies = null, int enemyVariants = DefaultEnemyVariants,
+            IReadOnlyList<float> variantWeights = null) =>
+            Plan(map, settings, activeSynergies, new SeededRandom(SeedHash.Combine(mapSeed, SpawnStream)), enemyVariants,
+                variantWeights);
 
         public static SpawnPlan Plan(MapData map, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies,
-            SeededRandom random, int enemyVariants = DefaultEnemyVariants)
+            SeededRandom random, int enemyVariants = DefaultEnemyVariants, IReadOnlyList<float> variantWeights = null)
         {
             settings = settings?.Clone() ?? new GenerationSettings();
             settings.Validate();
-            enemyVariants = Mathf.Max(1, enemyVariants);
+            var variants = new VariantPicker(Mathf.Max(1, enemyVariants), variantWeights);
 
             var plan = new SpawnPlan();
             var distance = WalkDistances(map, map.Start);
@@ -99,16 +104,19 @@ namespace ShardsOfTheRealm.Generation
 
             var guarded = HasFeature(activeSynergies, SynergyFeature.GuardedChests);
             var elite = HasFeature(activeSynergies, SynergyFeature.EliteEnemies);
+            var hiddenChest = HasFeature(activeSynergies, SynergyFeature.HiddenChest);
 
             PlaceSecretChests(map, plan, occupied);
             occupied.UnionWith(secret);
             PlaceChests(map, settings, random, plan, occupied);
-            PlaceEnemies(map, settings, random, plan, occupied, distance, enemyVariants, elite);
+            PlaceEnemies(map, settings, random, plan, occupied, distance, variants, elite);
             if (guarded)
-                PlaceGuards(map, random, plan, occupied, distance, enemyVariants, elite);
+                PlaceGuards(map, random, plan, occupied, distance, variants, elite);
             PlaceTraps(map, settings, random, plan, occupied, distance);
             // En sonda: önceki yerleşimlerin rastgele akışı değişmesin.
             PlaceScrolls(map, random, plan, occupied, distance);
+            if (hiddenChest)
+                PlaceHiddenChest(map, random, plan, occupied, distance);
 
             return plan;
         }
@@ -162,7 +170,7 @@ namespace ShardsOfTheRealm.Generation
         }
 
         private static void PlaceEnemies(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,
-            HashSet<Vector2Int> occupied, int[] distance, int variants, bool elite)
+            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants, bool elite)
         {
             var target = Mathf.RoundToInt(map.CountWalkable() * settings.enemyDensity / 100f);
             if (target <= 0)
@@ -185,7 +193,7 @@ namespace ShardsOfTheRealm.Generation
         }
 
         private static void PlaceGuards(MapData map, SeededRandom random, SpawnPlan plan,
-            HashSet<Vector2Int> occupied, int[] distance, int variants, bool elite)
+            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants, bool elite)
         {
             var chests = new List<SpawnPoint>(plan.OfKind(SpawnKind.Chest));
             foreach (var chest in chests)
@@ -244,12 +252,55 @@ namespace ShardsOfTheRealm.Generation
                 TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Scroll, Cell = candidates[i] });
         }
 
-        private static SpawnPoint Enemy(Vector2Int cell, SeededRandom random, int variants, bool elite, bool guard) =>
+        /// <summary>
+        /// Görünmez sandık: başlangıçtan en uzak hücrenin yarı mesafesinden (en az SafeDistance) uzak, boş bir hücreye.
+        /// </summary>
+        private static void PlaceHiddenChest(MapData map, SeededRandom random, SpawnPlan plan,
+            HashSet<Vector2Int> occupied, int[] distance)
+        {
+            var farthest = 0;
+            foreach (var d in distance)
+                farthest = Mathf.Max(farthest, d);
+            var minDistance = Mathf.Max(SafeDistance, farthest / 2);
+
+            var candidates = new List<Vector2Int>();
+            for (var y = 0; y < map.Height; y++)
+            {
+                for (var x = 0; x < map.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (distance[y * map.Width + x] >= minDistance && !occupied.Contains(cell))
+                        candidates.Add(cell);
+                }
+            }
+            if (candidates.Count == 0)
+                return;
+            TryAdd(map, plan, occupied,
+                new SpawnPoint { Kind = SpawnKind.Chest, Cell = candidates[random.Range(0, candidates.Count)], Hidden = true });
+        }
+
+        /// <summary>Düşman türü seçer: ağırlık yoksa eşit olasılıklı (eski davranış, aynı rastgele akış), varsa ağırlıklı.</summary>
+        private readonly struct VariantPicker
+        {
+            private readonly int count;
+            private readonly IReadOnlyList<float> weights;
+
+            public VariantPicker(int count, IReadOnlyList<float> weights)
+            {
+                this.count = count;
+                this.weights = weights;
+            }
+
+            public int Pick(SeededRandom random) =>
+                weights == null || weights.Count == 0 ? random.Range(0, count) : EnemyRoster.PickWeighted(weights, random.NextFloat());
+        }
+
+        private static SpawnPoint Enemy(Vector2Int cell, SeededRandom random, VariantPicker variants, bool elite, bool guard) =>
             new SpawnPoint
             {
                 Kind = SpawnKind.Enemy,
                 Cell = cell,
-                Variant = random.Range(0, variants),
+                Variant = variants.Pick(random),
                 Elite = elite && random.Chance(EliteChance),
                 Guard = guard,
             };
@@ -264,7 +315,8 @@ namespace ShardsOfTheRealm.Generation
             return true;
         }
 
-        private static bool HasFeature(IReadOnlyList<ScrollSynergy> synergies, SynergyFeature feature)
+        /// <summary>Etkin sinerjilerden biri bu özelliği veriyor mu?</summary>
+        public static bool HasFeature(IReadOnlyList<ScrollSynergy> synergies, SynergyFeature feature)
         {
             if (synergies == null)
                 return false;

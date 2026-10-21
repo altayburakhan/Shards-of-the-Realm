@@ -13,6 +13,10 @@ namespace ShardsOfTheRealm.Generation
         GuardedChests,
         /// <summary>Bazı düşmanlar güçlendirilmiş (elit) olur.</summary>
         EliteEnemies,
+        /// <summary>Haritada bir görünmez sandık olur; soluk bir parıltı yerini belli eder, kılıçla açılır (Saklı Zenginlik).</summary>
+        HiddenChest,
+        /// <summary>Haritadaki bütün düşmanlar oyuncunun yerini baştan bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
+        HuntingEnemies,
     }
 
     /// <summary>

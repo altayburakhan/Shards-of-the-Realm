@@ -26,6 +26,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject scrollPickupPrefab;
         [Tooltip("Gizli oda kapısını kapatan kırılabilir duvar.")]
         [SerializeField] private GameObject secretWallPrefab;
+        [Tooltip("Saklı Zenginlik'in görünmez, kılıçla açılan sandığı (HiddenChest).")]
+        [SerializeField] private GameObject hiddenChestPrefab;
         [SerializeField] private MapTilePainter painter;
         [Tooltip("Düşmanlara oyuncuya giden yolu gösterir (boşsa dümdüz yürürler).")]
         [SerializeField] private PlayerFlowField navigation;
@@ -71,6 +73,7 @@ namespace ShardsOfTheRealm.World
         public int EnemyPrefabCount => enemyPrefabs.Length;
         public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
         public bool HasSecretWallPrefab => secretWallPrefab != null;
+        public bool HasHiddenChestPrefab => hiddenChestPrefab != null;
         public bool HasScrollPickupPrefab => scrollPickupPrefab != null;
         public bool HasEquipmentPickupPrefab => equipmentPickupPrefab != null;
         public IReadOnlyList<EquipmentDefinition> EquipmentPool => equipmentPool;
@@ -84,6 +87,8 @@ namespace ShardsOfTheRealm.World
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
 
         public void SetSecretWallPrefab(GameObject prefab) => secretWallPrefab = prefab;
+
+        public void SetHiddenChestPrefab(GameObject prefab) => hiddenChestPrefab = prefab;
 
         public PlayerFlowField Navigation
         {
@@ -99,13 +104,35 @@ namespace ShardsOfTheRealm.World
             trapPrefab = trap;
         }
 
+        /// <summary>
+        /// Kurulan bölüm (1'den sayılır). Düşman yoğunluğu bölümle artar ve türler bölüme göre açılır (EnemyRoster);
+        /// DungeonRun her bölümden önce ayarlar.
+        /// </summary>
+        public int RoomNumber { get; set; } = 1;
+
+        /// <summary>Düşman türlerinin bu bölümdeki çıkma ağırlıkları (enemyPrefabs sırasıyla).</summary>
+        public float[] EnemyWeights(int roomNumber)
+        {
+            var firstRooms = new int[enemyPrefabs.Length];
+            for (var i = 0; i < enemyPrefabs.Length; i++)
+            {
+                var controller = enemyPrefabs[i] != null ? enemyPrefabs[i].GetComponent<EnemyController>() : null;
+                firstRooms[i] = controller != null && controller.Definition != null ? controller.Definition.firstRoom : 1;
+            }
+            return EnemyRoster.Weights(firstRooms, roomNumber);
+        }
+
         /// <summary>Eski nesneleri temizler, planı çıkarır ve nesneleri yerleştirir.</summary>
         public SpawnPlan Spawn(MapData map, ulong mapSeed, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies)
         {
             Clear();
             currentMap = map;
-            LastPlan = SpawnPlanner.Plan(map, mapSeed, settings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length));
+            var roomSettings = settings?.Clone() ?? new GenerationSettings();
+            roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber);
+            LastPlan = SpawnPlanner.Plan(map, mapSeed, roomSettings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length),
+                EnemyWeights(RoomNumber));
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);
+            var hunting = SpawnPlanner.HasFeature(activeSynergies, SynergyFeature.HuntingEnemies);
             var scrollIndex = 0;
             var enemyCount = 0;
 
@@ -150,6 +177,8 @@ namespace ShardsOfTheRealm.World
                     controller.Navigation = navigation;
                 if (point.Elite)
                     MakeElite(instance);
+                if (hunting && instance.TryGetComponent(out EnemyController hunter))
+                    hunter.Hunt();
             }
 
             SpawnSecretWalls(map);
@@ -309,7 +338,7 @@ namespace ShardsOfTheRealm.World
                 case SpawnKind.Enemy:
                     return enemyPrefabs.Length > 0 ? enemyPrefabs[point.Variant % enemyPrefabs.Length] : null;
                 case SpawnKind.Chest:
-                    return chestPrefab;
+                    return point.Hidden ? hiddenChestPrefab : chestPrefab;
                 case SpawnKind.Trap:
                     return trapPrefab;
                 case SpawnKind.Scroll:

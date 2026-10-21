@@ -13,7 +13,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
     /// <summary>
     /// Düşmanın kararları: bekle → kovala → hazırlan → vur → toparlan.
-    /// Unity'den bağımsız; zaman ve mesafe dışarıdan verilir.
+    /// Unity'den bağımsız; zaman, mesafe ve görüş dışarıdan verilir. Bekleyen düşman oyuncuyu ancak görürse fark eder
+    /// (duvar arkasındakini görmez); bir kez fark edince görmese de kovalar (yalnızca çok uzaklaşınca bırakır).
+    /// Avlanan düşman (Hunting) oyuncunun yerini hep bilir: görmeden, her mesafeden kovalar ve hiç bırakmaz.
     /// </summary>
     public class EnemyStateMachine
     {
@@ -40,20 +42,26 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public bool WantsToMove => State == EnemyState.Chase;
 
-        /// <summary>Bir adım düşünür. Saldırı tam bu adımda isabet etmeliyse true döner.</summary>
-        public bool Tick(float now, float distanceToTarget, bool hasTarget)
+        /// <summary>Oyuncunun yerini hep bilir (Tehlikeli Labirent).</summary>
+        public bool Hunting { get; set; }
+
+        /// <summary>
+        /// Bir adım düşünür. Saldırı tam bu adımda isabet etmeliyse true döner.
+        /// canSee: hedef görüşte mi (fark etmek için gerekir). canAttack: saldırı başlayabilir mi (ör. okçu duvara atmasın).
+        /// </summary>
+        public bool Tick(float now, float distanceToTarget, bool hasTarget, bool canSee = true, bool canAttack = true)
         {
             switch (State)
             {
                 case EnemyState.Idle:
-                    if (hasTarget && distanceToTarget <= aggroRange)
+                    if (hasTarget && (Hunting || (canSee && distanceToTarget <= aggroRange)))
                         Enter(EnemyState.Chase, now);
                     break;
 
                 case EnemyState.Chase:
-                    if (!hasTarget || distanceToTarget > aggroRange * LeashMultiplier)
+                    if (!hasTarget || (!Hunting && distanceToTarget > aggroRange * LeashMultiplier))
                         Enter(EnemyState.Idle, now);
-                    else if (distanceToTarget <= attackRange && attackTimer.TryUse(now))
+                    else if (canAttack && distanceToTarget <= attackRange && attackTimer.TryUse(now))
                         Enter(EnemyState.Windup, now);
                     break;
 
@@ -72,6 +80,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             }
 
             return false;
+        }
+
+        /// <summary>Bir şey (ör. vurulmak) dikkatini çekti: bekliyorsa kovalamaya başlar.</summary>
+        public void Alert(float now)
+        {
+            if (State == EnemyState.Idle)
+                Enter(EnemyState.Chase, now);
         }
 
         /// <summary>Sersemletilince hazırlanan saldırı iptal olur.</summary>

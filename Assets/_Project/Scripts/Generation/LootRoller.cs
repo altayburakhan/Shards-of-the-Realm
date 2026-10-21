@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.Generation
     {
         public static readonly ulong LootStream = SeedHash.FromString("loot");
         public static readonly ulong DropStream = SeedHash.FromString("drop");
-        public const float NormalDropChance = 0.08f;
+        public const float NormalDropChance = 0.06f;
         public const float EliteDropChance = 0.5f;
 
         /// <summary>

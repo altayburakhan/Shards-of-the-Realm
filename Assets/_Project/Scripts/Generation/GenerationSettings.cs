@@ -57,7 +57,7 @@ namespace ShardsOfTheRealm.Generation
         public float secretChance = 0f;
         [Tooltip("Bir odada çukur olma olasılığı (odada 1-2 çukur)")]
         [Range(0f, 1f)]
-        public float pitChance = 0.35f;
+        public float pitChance = 0.25f;
 
         public const float MaxEnemyDensity = 20f;
         public const int MaxRooms = 12;

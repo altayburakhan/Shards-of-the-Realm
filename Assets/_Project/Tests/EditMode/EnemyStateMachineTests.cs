@@ -32,6 +32,53 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void TargetBehindWall_IsNotNoticed()
+        {
+            brain.Tick(0f, 2f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Idle, brain.State);
+        }
+
+        [Test]
+        public void OnceNoticed_KeepsChasingBehindWalls()
+        {
+            brain.Tick(0f, 4f, true);
+            brain.Tick(0.1f, 4f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Chase, brain.State);
+            // Çok uzaklaşınca yine bırakır.
+            brain.Tick(0.2f, Aggro * EnemyStateMachine.LeashMultiplier + 0.1f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Idle, brain.State);
+        }
+
+        [Test]
+        public void Alert_StartsChasing_WithoutSight()
+        {
+            brain.Alert(0f);
+            Assert.AreEqual(EnemyState.Chase, brain.State);
+        }
+
+        [Test]
+        public void Hunting_ChasesFromAnywhere_WithoutSight_AndNeverGivesUp()
+        {
+            brain.Hunting = true;
+            brain.Tick(0f, 40f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Chase, brain.State);
+            brain.Tick(0.1f, 100f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Chase, brain.State, "çok uzakta da bırakmaz");
+            brain.Tick(0.2f, 0f, false);
+            Assert.AreEqual(EnemyState.Idle, brain.State, "oyuncu öldüyse durur");
+        }
+
+        [Test]
+        public void CannotAttack_KeepsChasingInsteadOfWindingUp()
+        {
+            brain.Tick(0f, 4f, true);
+            brain.Tick(0.1f, 0.5f, true, canSee: false, canAttack: false);
+            Assert.AreEqual(EnemyState.Chase, brain.State);
+            brain.Tick(0.2f, 0.5f, true);
+            Assert.AreEqual(EnemyState.Windup, brain.State);
+        }
+
+        [Test]
         public void TargetInAggroRange_StartsChasing()
         {
             brain.Tick(0f, 4f, true);

@@ -33,6 +33,7 @@ namespace ShardsOfTheRealm.World
             var health = GetComponent<Health>();
             // Tek vuruşta kırılır; kılıç bunu düşman sayar ama düşmanlar oyuncuya vurduğu için ona dokunmaz.
             health.Configure(1, Faction.Enemy, 0f);
+            health.CountsAsKill = false;
         }
 
         private void OnEnable() => GetComponent<Health>().Died += Reveal;

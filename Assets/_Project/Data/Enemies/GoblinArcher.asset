@@ -15,6 +15,7 @@ MonoBehaviour:
   id: GoblinArcher
   displayName: "Ok\xE7u Goblin"
   sprite: {fileID: 21300000, guid: aa37323c3dd4a204388d76de394b633c, type: 3}
+  firstRoom: 9
   maxHealth: 12
   colliderRadius: 0.3
   moveSpeed: 2.6
@@ -29,3 +30,6 @@ MonoBehaviour:
   ranged: 1
   projectile: {fileID: 4700455625375780312, guid: 6f3b0c249b776e94e96896220d9d21a1, type: 3}
   projectileSpeed: 8
+  poisonSeconds: 0
+  poisonDamage: 2
+  poisonTickSeconds: 0.5

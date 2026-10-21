@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: war
   displayName: "Sava\u015F Par\u015F\xF6meni"
-  description: "D\xFC\u015Fman yo\u011Funlu\u011Funu ve tuzaklar\u0131 art\u0131r\u0131r; daha zor kar\u015F\u0131la\u015Fmalar."
+  description: "D\xFC\u015Fman yo\u011Funlu\u011Funu ve tuzaklar\u0131 art\u0131r\u0131r, \xE7ukurlar\u0131 azalt\u0131r; daha zor kar\u015F\u0131la\u015Fmalar."
   icon: {fileID: 0}
   modifiers:
   - parameter: 11
@@ -23,3 +23,6 @@ MonoBehaviour:
   - parameter: 13
     operation: 1
     value: 1.3
+  - parameter: 15
+    operation: 0
+    value: -0.08

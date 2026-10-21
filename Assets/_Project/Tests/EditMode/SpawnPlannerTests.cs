@@ -221,6 +221,29 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void HiddenChest_OnlyWithSynergy_OneFarFromStart_RestUnchanged()
+        {
+            for (var seed = 1UL; seed <= 20UL; seed++)
+            {
+                var (map, normal) = Plan(seed);
+                var hidden = Plan(seed, null, new[] { Synergy(SynergyFeature.HiddenChest) }).plan;
+
+                Assert.IsFalse(normal.Points.Any(p => p.Hidden));
+                var chests = hidden.Points.Where(p => p.Hidden).ToList();
+                Assert.AreEqual(1, chests.Count, $"seed {seed}");
+                Assert.AreEqual(SpawnKind.Chest, chests[0].Kind);
+
+                var distance = SpawnPlanner.WalkDistances(map, map.Start);
+                Assert.GreaterOrEqual(distance[chests[0].Cell.y * map.Width + chests[0].Cell.x], Mathf.Max(SpawnPlanner.SafeDistance, distance.Max() / 2));
+                Assert.IsFalse(normal.Points.Any(p => p.Cell == chests[0].Cell), "başka nesnenin üstünde değil");
+
+                Assert.AreEqual(normal.Points.Count + 1, hidden.Points.Count, "diğer yerleşim değişmez");
+                for (var i = 0; i < normal.Points.Count; i++)
+                    Assert.AreEqual(normal.Points[i].Cell, hidden.Points[i].Cell);
+            }
+        }
+
+        [Test]
         public void WithoutGuardSynergy_NoGuards()
         {
             foreach (var enemy in Plan(8UL, new GenerationSettings { chestChance = 1f }).plan.OfKind(SpawnKind.Enemy))
