@@ -241,12 +241,30 @@ MonoBehaviour:
     enragedSeconds: 0.8
     enragedChargeStunSeconds: 3
     randomOrder: 1
+    specials: 
+    slashIsBasic: 0
+    basicRecoverSeconds: 0.4
+    specialCooldown: 3
+    spinTelegraph: 1.5
+    spinSeconds: 4
+    spinTickSeconds: 0.5
+    spinRadius: 2
+    stompTelegraph: 1.5
+    stompWaves: 4
+    stompWaveSeconds: 0.5
+    stompLength: 8
+    stompWidth: 2.5
   maxHealth: 400
   moveSpeed: 2.5
   chargeSpeed: 11
   slashDamage: 30
   slamDamage: 40
   chargeDamage: 40
+  spinDamage: 20
+  stompDamage: 15
+  stompPushDistance: 2
+  chargeStunSeconds: 0
+  chargePushesAside: 0
   slashArc: 120
   knockback: 7
   chargeTelegraphLength: 9
@@ -653,6 +671,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8bd0dae8a624f28488e3ec82d1e1b224, type: 3}
   - {fileID: 21300000, guid: ff1d1046f24c884489d1951f952a747e, type: 3}
   - {fileID: 21300000, guid: 08a618c468688ac418a157806b138d69, type: 3}
+  spin: []
 --- !u!114 &7025740099198978041
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -7,6 +7,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         Slash,
         Slam,
         Charge,
+        /// <summary>Kendi etrafında dönerek kovalar, çevresine aralıklarla vurur.</summary>
+        Spin,
+        /// <summary>Ayağını yere vurur; önündeki geniş sütun boyunca yer dalga dalga sarsılır.</summary>
+        Stomp,
     }
 
     public enum BossState
@@ -14,6 +18,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         Chase,
         Telegraph,
         Charging,
+        Spinning,
+        Stomping,
         Recover,
         Stunned,
         Dead,
@@ -26,6 +32,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Kılıç ya da yere vuruş şimdi iner.</summary>
         Strike,
         ChargeStarted,
+        /// <summary>Dönmenin bir darbesi ya da yer sarsıntısının bir dalgası şimdi iner (PulseIndex: kaçıncı, 0'dan).</summary>
+        Pulse,
     }
 
     /// <summary>
@@ -56,11 +64,35 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float enragedChargeStunSeconds;
         /// <summary>Açıksa saldırı sırası sabit değil, her seferinde rastgele seçilir (ör. Deli Asker).</summary>
         public bool randomOrder;
+        /// <summary>Sıradaki/rastgele seçilen saldırılar (boşsa Kılıç, Yere Vuruş, Hücum).</summary>
+        public BossAttack[] specials = new BossAttack[0];
+
+        /// <summary>
+        /// Açıksa kılıç (Slash) normal vuruştur: oyuncu menzildeyse uyarı + basicRecoverSeconds aralığıyla sürekli vurur;
+        /// specials'tan biri ise specialCooldown dolunca yapılır ve ardından recoverSeconds duraksar (ör. Dev Minotor).
+        /// </summary>
+        public bool slashIsBasic;
+        public float basicRecoverSeconds = 0.4f;
+        /// <summary>Özel saldırının duraksaması bittikten sonra sıradaki özel saldırıya kadar geçen süre (arada normal vuruş).</summary>
+        public float specialCooldown = 3f;
+
+        public float spinTelegraph = 1.5f;
+        public float spinSeconds = 4f;
+        public float spinTickSeconds = 0.5f;
+        public float spinRadius = 2f;
+
+        public float stompTelegraph = 1.5f;
+        public int stompWaves = 4;
+        public float stompWaveSeconds = 0.5f;
+        public float stompLength = 8f;
+        public float stompWidth = 2.5f;
 
         public float TelegraphOf(BossAttack attack) => attack switch
         {
             BossAttack.Slash => slashTelegraph,
             BossAttack.Slam => slamTelegraph,
+            BossAttack.Spin => spinTelegraph,
+            BossAttack.Stomp => stompTelegraph,
             _ => chargeTelegraph,
         };
     }
@@ -76,9 +108,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private readonly BossTuning tuning;
         private readonly Random random;
+        private readonly BossAttack[] attacks;
         private BossAttack nextAttack;
         private float stateEndsAt;
         private float chaseStartedAt;
+        private float nextPulseAt;
+        private float specialReadyAt;
 
         /// <param name="seed">Rastgele sıra için tohum (0: her seferinde farklı).</param>
         public BossPattern(BossTuning tuning, float now = 0f, int seed = 0)
@@ -86,18 +121,22 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             this.tuning = tuning ?? new BossTuning();
             chaseStartedAt = now;
             random = seed == 0 ? new Random() : new Random(seed);
-            nextAttack = this.tuning.randomOrder ? RandomAttack() : Rotation[0];
+            attacks = this.tuning.specials != null && this.tuning.specials.Length > 0 ? this.tuning.specials : Rotation;
+            nextAttack = this.tuning.randomOrder ? RandomAttack() : attacks[0];
+            specialReadyAt = now + this.tuning.specialCooldown;
         }
 
         public BossState State { get; private set; } = BossState.Chase;
         public BossAttack CurrentAttack { get; private set; }
         public BossAttack NextAttack => nextAttack;
         public bool IsEnraged { get; private set; }
+        /// <summary>Son Pulse olayının sırası (dönmenin darbesi / sarsıntının dalgası, 0'dan).</summary>
+        public int PulseIndex { get; private set; }
 
         /// <summary>Şu anki uyarının toplam süresi (görselin dolma hızı için).</summary>
         public float CurrentTelegraphSeconds => Scaled(tuning.TelegraphOf(CurrentAttack));
 
-        public bool WantsToMove => State == BossState.Chase;
+        public bool WantsToMove => State == BossState.Chase || State == BossState.Spinning;
 
         public void Enrage() => IsEnraged = true;
 
@@ -112,6 +151,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     {
                         chaseStartedAt = now;
                         return BossEvent.None;
+                    }
+                    if (tuning.slashIsBasic)
+                    {
+                        if (now >= specialReadyAt && InReach(NextAttack, distanceToTarget))
+                            return BeginTelegraph(NextAttack, now);
+                        return distanceToTarget <= tuning.slashReach ? BeginTelegraph(BossAttack.Slash, now) : BossEvent.None;
                     }
                     if (InReach(NextAttack, distanceToTarget))
                         return BeginTelegraph(NextAttack, now);
@@ -128,13 +173,48 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                         stateEndsAt = now + tuning.chargeMaxSeconds;
                         return BossEvent.ChargeStarted;
                     }
-                    Enter(BossState.Recover, now + Scaled(tuning.recoverSeconds));
+                    if (CurrentAttack == BossAttack.Spin || CurrentAttack == BossAttack.Stomp)
+                    {
+                        // İlk darbe/dalga hemen iner.
+                        State = CurrentAttack == BossAttack.Spin ? BossState.Spinning : BossState.Stomping;
+                        stateEndsAt = now + tuning.spinSeconds;
+                        PulseIndex = 0;
+                        nextPulseAt = now + (CurrentAttack == BossAttack.Spin ? tuning.spinTickSeconds : tuning.stompWaveSeconds);
+                        if (CurrentAttack == BossAttack.Stomp && tuning.stompWaves <= 1)
+                            Recover(now);
+                        return BossEvent.Pulse;
+                    }
+                    if (tuning.slashIsBasic && CurrentAttack == BossAttack.Slash)
+                        Enter(BossState.Recover, now + tuning.basicRecoverSeconds);
+                    else
+                        Recover(now);
                     return BossEvent.Strike;
 
                 case BossState.Charging:
                     if (now >= stateEndsAt)
                         EndCharge(now, hitWall: false);
                     return BossEvent.None;
+
+                case BossState.Spinning:
+                    if (now >= stateEndsAt)
+                    {
+                        Recover(now);
+                        return BossEvent.None;
+                    }
+                    if (now < nextPulseAt)
+                        return BossEvent.None;
+                    nextPulseAt += tuning.spinTickSeconds;
+                    PulseIndex++;
+                    return BossEvent.Pulse;
+
+                case BossState.Stomping:
+                    if (now < nextPulseAt)
+                        return BossEvent.None;
+                    nextPulseAt += tuning.stompWaveSeconds;
+                    PulseIndex++;
+                    if (PulseIndex >= tuning.stompWaves - 1)
+                        Recover(now);
+                    return BossEvent.Pulse;
 
                 case BossState.Recover:
                 case BossState.Stunned:
@@ -163,28 +243,39 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             else if (hitWall && tuning.stunOnWall)
                 Enter(BossState.Stunned, now + tuning.stunSeconds);
             else
-                Enter(BossState.Recover, now + Scaled(tuning.recoverSeconds));
+                Recover(now);
+        }
+
+        /// <summary>Özel saldırı bitti: duraksar; sıradaki özel saldırı duraksamadan specialCooldown sonra hazır olur.</summary>
+        private void Recover(float now)
+        {
+            Enter(BossState.Recover, now + Scaled(tuning.recoverSeconds));
+            specialReadyAt = stateEndsAt + tuning.specialCooldown;
         }
 
         private bool InReach(BossAttack attack, float distance) => attack switch
         {
             BossAttack.Slash => distance <= tuning.slashReach,
             BossAttack.Slam => distance <= tuning.slamReach,
+            // Dönerken kovalar: her mesafeden başlar.
+            BossAttack.Spin => true,
+            BossAttack.Stomp => distance <= tuning.stompLength,
             _ => tuning.chargeReach <= 0f || distance <= tuning.chargeReach,
         };
 
         private BossEvent BeginTelegraph(BossAttack attack, float now)
         {
             CurrentAttack = attack;
-            // Sıra, yapılan saldırıdan sonrakine geçer (kaçış hücumu da sırayı ilerletir).
-            nextAttack = tuning.randomOrder
-                ? RandomAttack()
-                : Rotation[(Array.IndexOf(Rotation, attack) + 1) % Rotation.Length];
+            // Sıra, yapılan saldırıdan sonrakine geçer (kaçış hücumu da sırayı ilerletir; normal vuruş ilerletmez).
+            if (!(tuning.slashIsBasic && attack == BossAttack.Slash))
+                nextAttack = tuning.randomOrder
+                    ? RandomAttack()
+                    : attacks[(Array.IndexOf(attacks, attack) + 1) % attacks.Length];
             Enter(BossState.Telegraph, now + Scaled(tuning.TelegraphOf(attack)));
             return BossEvent.TelegraphStarted;
         }
 
-        private BossAttack RandomAttack() => Rotation[random.Next(Rotation.Length)];
+        private BossAttack RandomAttack() => attacks[random.Next(attacks.Length)];
 
         private void Enter(BossState state, float endsAt)
         {

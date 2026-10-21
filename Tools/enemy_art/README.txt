@@ -8,6 +8,9 @@ source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-wes
 export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).
+                     Minotor: stomp (8 kare, ayak 3. karede havada, 4. karede iner; yönler arası kareler hizalandı),
+                     charge (7 kare; ilk geçiş karesi atıldı), spin (yönsüz, yalnızca minotaur_spin_south_*,
+                     export_enemy 5 yön ister: elle 180 tuvale ortalandı). Ham kareler: source/minotaur/raw/.
 despeckle.py         Gövdeye bağlı olmayan küçük piksel adacıklarını (toz, kopup uçan ok) siler.
 arrow.py             Okçu goblinin oku (16x5).
 export_vfx.py        PixelLab VFX "game pack" klibini (behind / front) karelere ayırır, ayaklar tuvalin ortasında

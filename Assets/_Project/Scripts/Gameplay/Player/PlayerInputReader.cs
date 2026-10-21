@@ -12,6 +12,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerMovement movement;
         private PlayerCombat combat;
         private PlayerDodge dodge;
+        private Combat.Stagger stagger;
         private ShieldBash bash;
         private PlayerInteractor interactor;
         private IInteractFallback interactFallback;
@@ -96,6 +97,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             movement = GetComponent<PlayerMovement>();
             combat = GetComponent<PlayerCombat>();
             dodge = GetComponent<PlayerDodge>();
+            stagger = GetComponent<Combat.Stagger>();
             bash = GetComponent<ShieldBash>();
             interactor = GetComponent<PlayerInteractor>();
             interactFallback = GetComponent<IInteractFallback>();
@@ -151,6 +153,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             if (combat == null || !combat.enabled)
                 return;
+            // Sersemken (ör. Dev Minotor'un hücumu) saldıramaz, bloklayamaz, atılamaz.
+            if (stagger != null && stagger.IsStunned)
+            {
+                combat.SetBlocking(false);
+                return;
+            }
 
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
             var aim = ResolveAim(transform.position, aimStickAction.ReadValue<Vector2>(), MouseWorldPosition());

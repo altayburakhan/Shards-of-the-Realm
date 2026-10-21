@@ -34,6 +34,12 @@ namespace ShardsOfTheRealm.UI
             return t < 0.5f ? Color.Lerp(Green, Yellow, t * 2f) : Color.Lerp(Yellow, Red, (t - 0.5f) * 2f);
         }
 
+        /// <summary>
+        /// Yazılan hasar: vuruşun tam hasarı. Can sınırına kırpılmış değer yazılmaz (15 canlı düşmana ikinci 10'luk vuruş
+        /// "5" görünmesin); hiç can düşmediyse (ölü, dokunulmaz) 0.
+        /// </summary>
+        public static int ShownAmount(int hitAmount, int dealt) => dealt > 0 ? Mathf.Max(dealt, hitAmount) : 0;
+
         public static string TextFor(int amount, bool critical) => critical ? amount + "!" : amount.ToString();
 
         public static float BaseScale(bool critical) => critical ? CritScale : 1f;

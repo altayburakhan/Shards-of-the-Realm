@@ -30,6 +30,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void ShownAmount_IsFullHit_NotClampedToRemainingHealth()
+        {
+            Assert.AreEqual(10, DamageNumberStyle.ShownAmount(10, 5), "15 canlı düşmana ikinci vuruş 10 yazar, 5 değil");
+            Assert.AreEqual(10, DamageNumberStyle.ShownAmount(10, 10));
+            Assert.AreEqual(0, DamageNumberStyle.ShownAmount(10, 0), "can düşmediyse yazı yok");
+        }
+
+        [Test]
         public void CritFlag_SurvivesDamageFilters()
         {
             var hit = new DamageInfo(10, Vector2.right, 0f, null, critical: true);

@@ -30,6 +30,16 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private int slashDamage = 20;
         [SerializeField] private int slamDamage = 25;
         [SerializeField] private int chargeDamage = 30;
+        [Tooltip("Dönmenin her darbesi.")]
+        [SerializeField] private int spinDamage = 20;
+        [Tooltip("Yer sarsıntısının her dalgası.")]
+        [SerializeField] private int stompDamage = 15;
+        [Tooltip("Sarsıntı dalgasının oyuncuyu geri ittiği mesafe (birim).")]
+        [SerializeField] private float stompPushDistance = 2f;
+        [Tooltip("Hücum oyuncuya çarpınca oyuncuyu bu kadar sersemletir (sn).")]
+        [SerializeField] private float chargeStunSeconds;
+        [Tooltip("Hücum oyuncuyu ileri değil kenara iter.")]
+        [SerializeField] private bool chargePushesAside;
         [SerializeField] private float slashArc = 120f;
         [SerializeField] private float knockback = 7f;
         [SerializeField] private float chargeTelegraphLength = 9f;
@@ -62,7 +72,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             get
             {
-                var walking = Pattern != null && Pattern.State == BossState.Chase && body != null &&
+                var walking = Pattern != null && Pattern.WantsToMove && body != null &&
                               body.linearVelocity.sqrMagnitude > 0.01f;
                 return walking ? body.linearVelocity.normalized : aim;
             }
@@ -77,6 +87,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int SlashDamage => slashDamage;
         public int SlamDamage => slamDamage;
         public int ChargeDamage => chargeDamage;
+        public int SpinDamage => spinDamage;
+        public int StompDamage => stompDamage;
+        public float StompPushDistance => stompPushDistance;
+        public float ChargeStunSeconds => chargeStunSeconds;
+        public bool ChargePushesAside => chargePushesAside;
 
         private void Awake()
         {
@@ -143,14 +158,21 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     chargeHitPlayer = false;
                     AttackPerformed?.Invoke(BossAttack.Charge);
                     break;
+                case BossEvent.Pulse:
+                    Pulse(Pattern.CurrentAttack, Pattern.PulseIndex);
+                    break;
             }
+            // Dönerken ve sarsıntı boyunca uyarı alanı görünür kalır (vuran alan); bitince kaybolur.
+            if (telegraph.enabled && Pattern.State != BossState.Telegraph && Pattern.State != BossState.Spinning &&
+                Pattern.State != BossState.Stomping)
+                HideTelegraph();
             // Süresi doldu (duvara çarpmadan bitti).
             if (wasCharging && Pattern.State != BossState.Charging && Pattern.State != BossState.Dead)
                 ChargeEnded?.Invoke(false);
 
             body.linearVelocity = Pattern.State switch
             {
-                BossState.Chase when toTarget.sqrMagnitude > 0.0001f => toTarget.normalized * moveSpeed,
+                BossState.Chase or BossState.Spinning when toTarget.sqrMagnitude > 0.0001f => toTarget.normalized * moveSpeed,
                 BossState.Charging => aim * chargeSpeed,
                 _ => Vector2.zero,
             };
@@ -172,6 +194,16 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             slashDamage = Mathf.Max(0, slash);
             slamDamage = Mathf.Max(0, slam);
             chargeDamage = Mathf.Max(0, charge);
+        }
+
+        /// <summary>Prefab kurulurken: dönme ve sarsıntı hasarı, sarsıntının itmesi, hücumun oyuncuya etkisi.</summary>
+        public void ConfigureAbilities(int spin, int stomp, float stompPush, float chargeStun, bool chargeAside)
+        {
+            spinDamage = Mathf.Max(0, spin);
+            stompDamage = Mathf.Max(0, stomp);
+            stompPushDistance = Mathf.Max(0f, stompPush);
+            chargeStunSeconds = Mathf.Max(0f, chargeStun);
+            chargePushesAside = chargeAside;
         }
 
         public float MoveSpeed => moveSpeed;
@@ -201,6 +233,47 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             AttackPerformed?.Invoke(attack);
         }
 
+        /// <summary>Dönmenin bir darbesi (çevresine) ya da sarsıntının bir dalgası (önündeki sütuna) iner.</summary>
+        private void Pulse(BossAttack attack, int index)
+        {
+            var origin = body.position;
+            if (attack == BossAttack.Spin)
+            {
+                MeleeHitScanner.FindTargets(origin, aim, tuning.spinRadius, 360f, Faction.Player, hits);
+                foreach (var target in hits)
+                    target.TakeDamage(new DamageInfo(spinDamage, ((Vector2)target.transform.position - origin).normalized,
+                        knockback, gameObject));
+            }
+            else
+            {
+                var angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+                hits.Clear();
+                MeleeHitScanner.FindTargetsInBox(origin + aim * (tuning.stompLength * 0.5f),
+                    new Vector2(tuning.stompLength, tuning.stompWidth), angle, Faction.Player, hits);
+                foreach (var target in hits)
+                    target.TakeDamage(new DamageInfo(stompDamage, aim,
+                        PushSpeed(stompPushDistance, target.KnockbackSeconds), gameObject));
+                // Her dalgada uyarı alanı yeniden dolar (sarsıntı görünsün).
+                telegraphStartedAt = Time.time;
+            }
+
+            if (index == 0)
+                AttackPerformed?.Invoke(attack);
+        }
+
+        /// <summary>Hedefi savrulma süresinde tam bu kadar iten hız (savrulma hızı doğrusal azalır).</summary>
+        public static float PushSpeed(float distance, float pushSeconds) =>
+            pushSeconds > 0f ? 2f * Mathf.Max(0f, distance) / pushSeconds : 0f;
+
+        /// <summary>Hücumun oyuncuyu ittiği yön: ileri ya da (aside) hücum çizgisinin oyuncunun bulunduğu kenarına.</summary>
+        public static Vector2 ChargePushDirection(Vector2 chargeDirection, Vector2 toTarget, bool aside)
+        {
+            if (!aside)
+                return chargeDirection;
+            var side = new Vector2(-chargeDirection.y, chargeDirection.x);
+            return Vector2.Dot(side, toTarget) >= 0f ? side : -side;
+        }
+
         private void OnCollisionEnter2D(Collision2D collision) => HandleChargeContact(collision);
 
         private void OnCollisionStay2D(Collision2D collision) => HandleChargeContact(collision);
@@ -217,7 +290,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 if (otherHealth.Faction == Faction.Player && !chargeHitPlayer)
                 {
                     chargeHitPlayer = true;
-                    otherHealth.TakeDamage(new DamageInfo(chargeDamage, aim, knockback * 1.5f, gameObject));
+                    var push = ChargePushDirection(aim, (Vector2)otherHealth.transform.position - body.position, chargePushesAside);
+                    otherHealth.TakeDamage(new DamageInfo(chargeDamage, push, knockback * 1.5f, gameObject));
+                    // Sersemletme: savrulma aynı kalır, ardından oyuncu hareket edemez ve saldıramaz.
+                    if (chargeStunSeconds > 0f && !otherHealth.IsDead && otherHealth.TryGetComponent(out Stagger stagger))
+                        stagger.Apply(push * knockback * 1.5f, otherHealth.KnockbackSeconds, chargeStunSeconds);
                 }
                 return;
             }
@@ -291,6 +368,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossAttack.Slam:
                     telegraph.sprite = TelegraphShapes.Circle;
                     t.localScale = Vector3.one * tuning.slamReach * 2f;
+                    break;
+                case BossAttack.Spin:
+                    telegraph.sprite = TelegraphShapes.Circle;
+                    t.localScale = Vector3.one * tuning.spinRadius * 2f;
+                    break;
+                case BossAttack.Stomp:
+                    telegraph.sprite = TelegraphShapes.Line;
+                    t.localScale = new Vector3(tuning.stompLength, tuning.stompWidth, 1f);
                     break;
                 default:
                     telegraph.sprite = TelegraphShapes.Line;

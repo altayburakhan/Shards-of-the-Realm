@@ -46,7 +46,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (dealt > 0 && target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null &&
                 target.GetComponent<HiddenChest>() == null)
-                Show(HeadOf(target), dealt, hit.IsCritical);
+                Show(HeadOf(target), DamageNumberStyle.ShownAmount(hit.Amount, dealt), hit.IsCritical);
         }
 
         /// <summary>Verilen noktada bir hasar yazısı başlatır.</summary>

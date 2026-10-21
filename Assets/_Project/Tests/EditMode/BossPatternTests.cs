@@ -189,6 +189,86 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(BossState.Chase, enraged.State);
         }
 
+        private static BossTuning MinotaurLike(BossAttack special) => new BossTuning
+        {
+            slashIsBasic = true,
+            slashReach = 2.5f,
+            slashTelegraph = 0.4f,
+            basicRecoverSeconds = 0.4f,
+            specials = new[] { special },
+            specialCooldown = 3f,
+            recoverSeconds = 2f,
+            maxChaseSeconds = 0f,
+            enragedTimeScale = 1f,
+        };
+
+        [Test]
+        public void BasicSlash_EveryPointEightSeconds_SpecialWaitsForCooldown()
+        {
+            var t = MinotaurLike(BossAttack.Stomp);
+            var boss = new BossPattern(t, 0f, 1);
+            var strikes = 0;
+            // FixedUpdate adımlarıyla 3 sn.
+            for (var i = 0; i < 150; i++)
+            {
+                var e = boss.Tick(i * 0.02f, Near, true);
+                if (e == BossEvent.TelegraphStarted)
+                    Assert.AreEqual(BossAttack.Slash, boss.CurrentAttack, "özel saldırı 3 sn dolmadan gelmez");
+                if (e == BossEvent.Strike)
+                    strikes++;
+            }
+            Assert.AreEqual(4, strikes, "~0.8 sn'de bir normal vuruş");
+            Assert.AreEqual(BossEvent.None, boss.Tick(10f, Far, true), "uzaktaysa normal vuruş yok, kovalar");
+            Assert.AreEqual(BossEvent.TelegraphStarted, boss.Tick(10.05f, 5f, true), "sütun menzilinde özel saldırı");
+            Assert.AreEqual(BossAttack.Stomp, boss.CurrentAttack);
+        }
+
+        [Test]
+        public void Stomp_FourWaves_ThenTwoSecondPause()
+        {
+            var t = MinotaurLike(BossAttack.Stomp);
+            var boss = new BossPattern(t, 0f, 1);
+            Assert.AreEqual(BossEvent.TelegraphStarted, boss.Tick(3f, 5f, true));
+            Assert.AreEqual(1.5f, boss.CurrentTelegraphSeconds, 0.001f);
+            Assert.AreEqual(BossEvent.Pulse, boss.Tick(4.5f, 5f, true));
+            Assert.AreEqual(BossState.Stomping, boss.State);
+            Assert.IsFalse(boss.WantsToMove, "sarsıntıda yerinde durur");
+            var waves = 1;
+            for (var i = 1; i <= 180; i++)
+                if (boss.Tick(4.5f + i * 0.02f, 5f, true) == BossEvent.Pulse)
+                    waves++;
+            Assert.AreEqual(4, waves);
+            Assert.AreEqual(BossState.Chase, boss.State, "2 sn duraksama bitti");
+            Assert.AreEqual(3, boss.PulseIndex);
+        }
+
+        [Test]
+        public void Spin_ChasesAndHitsEveryHalfSecond_ForFourSeconds()
+        {
+            var t = MinotaurLike(BossAttack.Spin);
+            var boss = new BossPattern(t, 0f, 1);
+            Assert.AreEqual(BossEvent.TelegraphStarted, boss.Tick(3f, Far, true), "dönme her mesafeden başlar");
+            Assert.AreEqual(BossEvent.Pulse, boss.Tick(4.5f, Far, true));
+            Assert.IsTrue(boss.WantsToMove, "dönerken kovalar");
+            var pulses = 1;
+            for (var i = 1; i <= 205; i++)
+                if (boss.Tick(4.5f + i * 0.02f, Near, true) == BossEvent.Pulse)
+                    pulses++;
+            Assert.AreEqual(8, pulses, "4 sn, 0.5 sn'de bir darbe");
+            Assert.AreEqual(BossState.Recover, boss.State);
+            boss.Tick(10.6f, Far, true);
+            Assert.AreEqual(BossState.Chase, boss.State);
+        }
+
+        [Test]
+        public void ChargePush_AsideToTheTargetsSide_AndStompPushDistance()
+        {
+            Assert.AreEqual(Vector2.right, BossController.ChargePushDirection(Vector2.right, new Vector2(1f, 0.2f), false));
+            Assert.AreEqual(Vector2.up, BossController.ChargePushDirection(Vector2.right, new Vector2(1f, 0.2f), true));
+            Assert.AreEqual(Vector2.down, BossController.ChargePushDirection(Vector2.right, new Vector2(1f, -0.2f), true));
+            Assert.AreEqual(2f, Gameplay.Combat.StaggerMath.Distance(BossController.PushSpeed(2f, 0.15f), 0.15f), 0.001f);
+        }
+
         [Test]
         public void Dead_StopsActing()
         {

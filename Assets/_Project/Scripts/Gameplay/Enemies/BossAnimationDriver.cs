@@ -15,6 +15,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     {
         public const float ChargeFps = 16f;
         public const float StunFps = 8f;
+        public const float SpinFps = 16f;
 
         [Tooltip("Savurma kareleri; Facing8 sırasıyla yön başına eşit sayıda.")]
         [SerializeField] private Sprite[] attack = new Sprite[0];
@@ -34,6 +35,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [Tooltip("Sersemleme döngüsü (boşsa boss yana yatar).")]
         [SerializeField] private Sprite[] stun = new Sprite[0];
 
+        [Tooltip("Dönme döngüsü (yönsüz: tek klip her yönde; boşsa dönerken koşu kareleri).")]
+        [SerializeField] private Sprite[] spin = new Sprite[0];
+
         private BossController boss;
         private SpriteFrameAnimator animator;
         private Sprite[][] attackByDirection;
@@ -42,6 +46,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Sprite[][] stunByDirection;
         private bool charging;
         private bool stunned;
+        private bool spinning;
 
         public void Configure(Sprite[] attackFrames) => Configure(attackFrames, 0, EnemyAnimationDriver.StrikeFrame);
 
@@ -77,6 +82,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             stunByDirection = null;
         }
 
+        /// <summary>Dönmenin kendi klibi (yönsüz; boss dönerken yön anlamsız).</summary>
+        public void ConfigureSpin(Sprite[] frames) => spin = frames ?? new Sprite[0];
+
         public int HoldFrame => holdFrame;
         public int StrikeFrame => strikeFrame;
         public int SlamHoldFrame => slamHoldFrame;
@@ -84,6 +92,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public bool HasSlam => slam.Length > 0;
         public bool HasCharge => charge.Length > 0;
         public bool HasStun => stun.Length > 0;
+        public bool HasSpin => spin.Length > 0;
 
         private void Awake()
         {
@@ -127,6 +136,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 stunned = false;
                 animator.StopHold();
             }
+            if (spinning && boss.State != BossState.Telegraph && boss.State != BossState.Spinning)
+            {
+                spinning = false;
+                animator.StopHold();
+            }
             if (!animator.IsPlayingClip)
                 animator.Direction = Facing8.FromVector(boss.Facing);
         }
@@ -148,7 +162,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 return;
             }
 
-            if (attackKind == BossAttack.Slam && slam.Length > 0)
+            // Dönme: uyarı boyunca ilk karesinde (balta açılmış) bekler, dönerken döngüde oynar.
+            if (attackKind == BossAttack.Spin)
+            {
+                if (spin.Length == 0)
+                    return;
+                spinning = true;
+                animator.Hold(new[] { spin[0] }, SpinFps);
+                return;
+            }
+
+            // Ayağıyla yere vuruş: yere vuruş klibi, yoksa savurma.
+            if ((attackKind == BossAttack.Slam || attackKind == BossAttack.Stomp) && slam.Length > 0)
             {
                 animator.Direction = facing;
                 animator.PlayOnce(Frames(slam, ref slamByDirection, facing), EnemyAnimationDriver.AttackFps,
@@ -166,6 +191,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Hücum başladı: hücum koşusu döngüde oynar.</summary>
         public void OnAttackPerformed(BossAttack attackKind)
         {
+            if (attackKind == BossAttack.Spin && spin.Length > 0)
+            {
+                spinning = true;
+                animator.Hold(spin, SpinFps);
+                return;
+            }
             if (attackKind != BossAttack.Charge || charge.Length == 0)
                 return;
             charging = true;

@@ -50,7 +50,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>16. bölümün sonundaki son boss.</summary>
         public static string MinotaurPrefabPath(string root) => root + "/Prefabs/Enemies/Minotaur.prefab";
         public const string MinotaurName = "Dev Minotor";
-        public const int MinotaurMaxHealth = 450;
+        public const int MinotaurMaxHealth = 1000;
         /// <summary>Minotor kareleri: 128 px karakter (oyuncunun iki katı), 180x180 tuval, Enemies/Minotaur/minotaur_*.</summary>
         public const string MinotaurFolder = "Minotaur";
         public const string MinotaurPrefix = "minotaur";
@@ -326,16 +326,58 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// Dev Minotor: oyuncunun iki katı boyunda, yönlü koşu ve balta saldırısı kareleri; Lanetli Şövalye'nin
-        /// beyniyle savaşır (savurma, yere vuruş, boğa gibi hücum). Ağır, geri tepmeden etkilenmez.
+        /// Dev Minotor (son boss): oyuncunun iki katı boyunda, yönlü koşu ve balta saldırısı kareleri. Menzildeyse 0.8 sn'de
+        /// bir baltayla vurur; arada rastgele özel saldırı: dönerek kovalama, oyuncuyu kenara iten hücum, sütun boyunca
+        /// 4 dalga yer sarsıntısı. Her özel saldırıdan sonra 2 sn duraksar. Ağır, geri tepmeden etkilenmez.
         /// </summary>
         internal static GameObject CreateMinotaurPrefab(string path)
         {
+            var tuning = new BossTuning
+            {
+                // Normal vuruş: 0.4 sn uyarı + 0.4 sn ara = 0.8 sn'de bir.
+                slashIsBasic = true,
+                slashReach = 2.5f,
+                slashTelegraph = 0.4f,
+                basicRecoverSeconds = 0.4f,
+                specials = new[] { BossAttack.Spin, BossAttack.Charge, BossAttack.Stomp },
+                randomOrder = true,
+                specialCooldown = MinotaurSpecialCooldown,
+                recoverSeconds = 2f,
+                spinTelegraph = 1.5f,
+                spinSeconds = 4f,
+                spinTickSeconds = 0.5f,
+                spinRadius = 2f,
+                chargeTelegraph = 1f,
+                // Duvara çarpana kadar koşar; bu yalnızca güvenlik sınırı. Çarpınca sersemlemez, duraksar.
+                chargeMaxSeconds = 4f,
+                stunOnWall = false,
+                maxChaseSeconds = 0f,
+                stompTelegraph = 1.5f,
+                stompWaves = 4,
+                stompWaveSeconds = 0.6f,
+                stompLength = 8f,
+                stompWidth = 2.5f,
+                // Öfkesi yok.
+                enragedTimeScale = 1f,
+            };
             // Ayaklar kare ortasının ~58 px (1.1 birim) altında: çarpışma dairesi bacakların üstünde.
             var boss = CreateDirectionalBoss("Minotaur", MinotaurFolder, MinotaurPrefix, MinotaurName,
-                MinotaurMaxHealth, 60f, new Vector2(0f, -0.6f), null);
+                MinotaurMaxHealth, 60f, new Vector2(0f, -0.6f), tuning);
+            var controller = boss.GetComponent<BossController>();
+            controller.ConfigureCombat(3f, 40, 0, 60);
+            controller.ConfigureAbilities(20, 15, 2f, 1f, true);
+            var animations = boss.GetComponent<BossAnimationDriver>();
+            // Ayakla yere vuruş: 0-3 toynağını kaldırır (uyarı boyunca 3. karede bekler), 4. karede yere iner.
+            animations.ConfigureSlam(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "stomp"), 3, 4);
+            // Hücum: boynuzlar önde boğa koşusu (7 kare); uyarıda ilk karesinde bekler.
+            animations.ConfigureCharge(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "charge"));
+            // Dönme: baltayla kendi etrafında döner (yönsüz, tek klip).
+            animations.ConfigureSpin(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "spin"));
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
+
+        /// <summary>Minotor'un özel saldırıları arası (duraksamadan sonra; arada normal vuruş).</summary>
+        public const float MinotaurSpecialCooldown = 3f;
 
         /// <summary>Yönlü kareli boss gövdesi (kaydetmez): ağır, geri tepmeden etkilenmez, koşu ve saldırı kareleri.</summary>
         private static GameObject CreateDirectionalBoss(string objectName, string folder, string prefix,
