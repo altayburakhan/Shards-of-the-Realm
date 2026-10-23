@@ -338,7 +338,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var tuning = new BossTuning
             {
-                // Normal vuruş sıradan düşmanlarınki gibi (yerde uyarı yok): balta hızla kalkar, 0.7 sn sonra iner
+                // Normal vuruş: yerde koni uyarı alanı dolar, balta hızla kalkar, 0.7 sn sonra iner
                 // (tepki süresi); ardından 0.8 sn ara: 1.5 sn'de bir.
                 slashIsBasic = true,
                 slashReach = 2.5f,
@@ -375,9 +375,11 @@ namespace ShardsOfTheRealm.EditorTools
             controller.ConfigureAbilities(20, 15, 2f, 1f, true);
             var animations = boss.GetComponent<BossAnimationDriver>();
             // 8 karelik balta vuruşu: 0-3 baltayı başının üstüne kaldırır (hazırlık boyunca 3. karede bekler), 4. karede iner.
-            // Normal düşmanlardan hızlı akar: kaldırış ve toparlanış ağır çekim gibi durmasın.
+            // Kareler kendi sürelerinde akar: balta yavaşlayarak tepeye çıkar, iniş karesi bir an ekranda kalır
+            // (vuruş hissi), toparlanış yavaşlayarak biter.
             animations.Configure(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "attack"), 3, 4,
                 MinotaurAttackFps);
+            animations.ConfigureAttackTiming(MinotaurAttackFrameSeconds);
             // Ayakla yere vuruş: 0-3 toynağını kaldırır (uyarı boyunca 3. karede bekler), 4. karede yere iner.
             animations.ConfigureSlam(SandboxSceneBuilder.EnemyFrames(MinotaurFolder, MinotaurPrefix, "stomp"), 3, 4);
             // Hücum: boynuzlar önde boğa koşusu (7 kare); uyarıda ilk karesinde bekler.
@@ -390,6 +392,8 @@ namespace ShardsOfTheRealm.EditorTools
             var effects = boss.GetComponent<BossEffects>();
             effects.ConfigureStomp(EffectFrames(MinotaurFolder, "stomp_wave"),
                 tuning.stompWidth * PixelArtTextureImporter.CharacterPixelsPerUnit / StompBurstPixels);
+            // Balta yere inince kamera hafifçe sarsılır.
+            effects.ConfigureShake(MinotaurAxeShake);
             // Dönmeden sonra sersemken başında Deli Asker'in yıldızları döner (kafa ikisinde de karede aynı yükseklikte).
             effects.ConfigureStun(MadSoldierEffectFrames("stunstars_behind"), MadSoldierEffectFrames("stunstars_front"));
             return SandboxSceneBuilder.SavePrefab(boss, path);
@@ -398,8 +402,17 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Sarsıntı patlamasının genişliği (piksel): sütunun genişliğine ölçeklenir.</summary>
         public const float StompBurstPixels = 85f;
 
-        /// <summary>Minotor'un balta vuruşunun hızı (kare/sn).</summary>
+        /// <summary>Minotor'un balta vuruşunun hızı (kare/sn; kare süreleri verilmeyen klipler için).</summary>
         public const float MinotaurAttackFps = 18f;
+
+        /// <summary>
+        /// Balta vuruşunun kare süreleri (sn): 0-3 kalkış (tepeye yaklaştıkça yavaşlar), 4 iniş (bir an kalır),
+        /// 5-7 toparlanış (yavaşlayarak). İnişe kadar 0.27 sn: 0.7 sn uyarının kalanında balta tepede bekler.
+        /// </summary>
+        public static readonly float[] MinotaurAttackFrameSeconds = { 0.05f, 0.06f, 0.07f, 0.09f, 0.14f, 0.07f, 0.08f, 0.1f };
+
+        /// <summary>Balta yere inince kamera sarsıntısının gücü (birim).</summary>
+        public const float MinotaurAxeShake = 0.12f;
 
         /// <summary>Minotor'un özel saldırıları arası (duraksamadan sonra; arada normal vuruş).</summary>
         public const float MinotaurSpecialCooldown = 3f;

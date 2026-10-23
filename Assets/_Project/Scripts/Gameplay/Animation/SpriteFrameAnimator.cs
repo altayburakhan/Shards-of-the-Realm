@@ -11,6 +11,8 @@ namespace ShardsOfTheRealm.Gameplay.Animation
     /// SetClipFrames ile aynı karede yeni yönün resmine geçilir.
     /// Tek seferlik klibe "koşarken" kareleri de verilebilir: gövde koşarken klip karesi o anki koşu adımıyla eşleşen
     /// birleşik kareden seçilir (üst gövde saldırır, bacaklar koşar); koşu adımı klip boyunca ilerlemeye devam eder.
+    /// Tek seferlik klibin kareleri kendi sürelerinde de akabilir (ör. balta yavaşlayarak kalkar, iniş karesi bir an
+    /// ekranda kalır, toparlanış yavaşlar).
     /// </summary>
     public class SpriteFrameAnimator : MonoBehaviour
     {
@@ -35,6 +37,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         private Sprite[] clip;
         private Sprite[] clipMoving;
         private float clipFps;
+        private float[] clipFrameSeconds;
         private bool clipLoops;
         private bool clipFreezes;
         private float clipPhase;
@@ -87,10 +90,18 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// Klibi holdFrame'e kadar fps ile oynatır, o karede holdSeconds bekler, sonra devam eder (ör. boss kılıcı
         /// kaldırır, uyarı boyunca havada tutar, sonra indirir).
         /// </summary>
-        public void PlayOnce(Sprite[] frames, float fps, float holdSeconds, int holdFrame, Sprite[] movingFrames = null)
+        public void PlayOnce(Sprite[] frames, float fps, float holdSeconds, int holdFrame, Sprite[] movingFrames = null) =>
+            PlayOnce(frames, fps, null, holdSeconds, holdFrame, movingFrames);
+
+        /// <summary>
+        /// PlayOnce gibi, ama her kare frameSeconds'taki süresince görünür (eksik ya da boşsa 1/fps).
+        /// </summary>
+        public void PlayOnce(Sprite[] frames, float fps, float[] frameSeconds, float holdSeconds, int holdFrame,
+            Sprite[] movingFrames = null)
         {
             if (frames == null || frames.Length == 0)
                 return;
+            clipFrameSeconds = frameSeconds != null && frameSeconds.Length > 0 ? frameSeconds : null;
             clipDelay = Mathf.Max(0f, holdSeconds);
             clipHoldFrame = Mathf.Clamp(holdFrame, 0, frames.Length - 1);
             clip = frames;
@@ -113,6 +124,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 return;
             clipDelay = 0f;
             clipHoldFrame = 0;
+            clipFrameSeconds = null;
             clip = frames;
             clipMoving = MovingFor(frames, movingFrames);
             clipFps = fps;
@@ -149,6 +161,38 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// <summary>Kare ilerletir; sayıyı karelere sardırır.</summary>
         public static float Advance(float phase, float fps, float deltaTime, int frameCount) =>
             frameCount <= 0 ? 0f : Mathf.Repeat(phase + fps * deltaTime, frameCount);
+
+        /// <summary>
+        /// Klip karesini deltaTime kadar ilerletir: kare süreleri verilmişse her kare kendi süresinde (eksik kareler
+        /// için son süre), yoksa fps ile.
+        /// </summary>
+        public static float AdvanceTimed(float phase, float fps, float deltaTime, float[] frameSeconds)
+        {
+            if (frameSeconds == null || frameSeconds.Length == 0)
+                return phase + fps * deltaTime;
+            while (deltaTime > 0f)
+            {
+                var frame = Mathf.FloorToInt(phase);
+                var seconds = Mathf.Max(0.0001f, frameSeconds[Mathf.Clamp(frame, 0, frameSeconds.Length - 1)]);
+                var left = (frame + 1 - phase) * seconds;
+                if (deltaTime < left)
+                    return phase + deltaTime / seconds;
+                phase = frame + 1;
+                deltaTime -= left;
+            }
+            return phase;
+        }
+
+        /// <summary>Klip başından frame karesinin görünmesine kadar geçen süre (kare süreleri ya da fps ile).</summary>
+        public static float SecondsUntilFrame(int frame, float fps, float[] frameSeconds)
+        {
+            if (frameSeconds == null || frameSeconds.Length == 0)
+                return fps > 0f ? frame / fps : 0f;
+            var total = 0f;
+            for (var i = 0; i < frame; i++)
+                total += frameSeconds[Mathf.Min(i, frameSeconds.Length - 1)];
+            return total;
+        }
 
         /// <summary>Birleşik "koşarken" karelerinde klip karesi ile koşu karesinin sırası.</summary>
         public static int MovingFrameIndex(int clipIndex, int runIndex, int runCount) => clipIndex * runCount + runIndex;
@@ -224,13 +268,13 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             {
                 // Önce bekleme karesine kadar oynar, sonra orada bekler.
                 if (clipPhase < clipHoldFrame)
-                    clipPhase = Mathf.Min(clipPhase + clipFps * deltaTime, clipHoldFrame);
+                    clipPhase = Mathf.Min(AdvanceTimed(clipPhase, clipFps, deltaTime, clipFrameSeconds), clipHoldFrame);
                 else
                     clipDelay -= deltaTime;
                 Show(clip, Mathf.FloorToInt(clipPhase));
                 return true;
             }
-            clipPhase += clipFps * deltaTime;
+            clipPhase = clipLoops ? clipPhase + clipFps * deltaTime : AdvanceTimed(clipPhase, clipFps, deltaTime, clipFrameSeconds);
             // Son kare yarım kare daha ekranda kalır: art arda gelen klip (ör. kombo) zamanlaması bir kare
             // kaysa bile arada bekleme karesi görünmesin.
             if (!clipLoops && clipPhase >= clip.Length + OnceTailFrames)

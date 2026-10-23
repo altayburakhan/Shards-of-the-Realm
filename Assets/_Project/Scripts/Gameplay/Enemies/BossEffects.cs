@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
@@ -9,6 +10,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// toz izi kalır; duvara çarpınca taş ve toz geri seker (kodla çizilen kare parçacıklar). Yer sarsıntısının her
     /// dalgasında sütun boyunca boss'tan uzağa doğru art arda küçük yer patlamaları (çatlak, toz, taş; PixelLab) oynar.
     /// Kareler ayakları ortada olacak şekilde dışa aktarılır (Tools/enemy_art/export_vfx.py).
+    /// Ağır vuruş (ör. Minotor'un baltası) yere inince kamera kısa ve hafif sarsılır (Cinemachine Impulse; kamerada
+    /// CinemachineImpulseListener olmalı).
     /// </summary>
     [RequireComponent(typeof(BossController))]
     public class BossEffects : MonoBehaviour
@@ -16,6 +19,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const float SlamFps = 14f;
         public const float StunFps = 12f;
         public const float StompFps = 14f;
+        public const float ShakeSeconds = 0.15f;
         /// <summary>Sarsıntı dalgasında sütun boyunca patlamalar arası mesafe (birim) ve gecikme (sn).</summary>
         public const float StompBurstSpacing = 1.5f;
         public const float StompBurstDelay = 0.05f;
@@ -44,12 +48,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private Sprite[] stompBurst = new Sprite[0];
         [Tooltip("Patlamanın ölçeği: sütunun genişliğini doldursun.")]
         [SerializeField] private float stompBurstScale = 1f;
+        [Tooltip("Kılıç/balta vuruşu inince kamera sarsıntısının gücü (birim; 0: sarsmaz).")]
+        [SerializeField] private float slashShake;
         [Tooltip("Zeminin üstü, karakterlerin altı.")]
         [SerializeField] private int groundOrder = 2;
         [Tooltip("Boss sprite'ının sırası: önündekiler bir üstünde, arkasındakiler bir altında çizilir.")]
         [SerializeField] private int bodyOrder = 4;
 
         private BossController boss;
+        private CinemachineImpulseSource impulse;
         private ParticleSystem debris;
         private ParticleSystem dust;
         private SpriteRenderer slamBehindRenderer;
@@ -76,6 +83,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public bool IsSlamVisible => slamPlaying;
         public bool AreStarsVisible => stunBehindRenderer != null && stunBehindRenderer.enabled;
         public SpriteRenderer SlamBehindRenderer => slamBehindRenderer;
+        public float SlashShake => slashShake;
+        /// <summary>Şimdiye kadar yapılan kamera sarsıntısı sayısı.</summary>
+        public int ShakesPlayed { get; private set; }
         public float SlamScale => slamScale;
 
         public void Configure(Material particleMaterial, float ppu, Vector2 feet)
@@ -99,6 +109,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             stunBehind = behind ?? new Sprite[0];
             stunFront = front ?? new Sprite[0];
         }
+
+        /// <summary>Kılıç/balta vuruşu inince kamera sarsıntısının gücü (birim; 0: sarsmaz).</summary>
+        public void ConfigureShake(float slash) => slashShake = Mathf.Max(0f, slash);
 
         /// <summary>Yer sarsıntısı dalgasının patlama kareleri ve ölçeği.</summary>
         public void ConfigureStomp(Sprite[] burst, float scale)
@@ -143,7 +156,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void OnAttackPerformed(BossAttack attack)
         {
-            if (attack == BossAttack.Slam)
+            if (attack == BossAttack.Slash)
+                Shake(slashShake);
+            else if (attack == BossAttack.Slam)
                 PlaySlam();
             else if (attack == BossAttack.Charge)
             {
@@ -283,6 +298,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             renderer.enabled = visible;
             if (visible)
                 renderer.sprite = frames[frame];
+        }
+
+        /// <summary>Kamerayı aşağı doğru kısa bir darbeyle sarsar (kısa, sönümlenen "bump").</summary>
+        public void Shake(float force)
+        {
+            if (force <= 0f)
+                return;
+            if (impulse == null)
+            {
+                impulse = gameObject.AddComponent<CinemachineImpulseSource>();
+                impulse.ImpulseDefinition.ImpulseChannel = 1;
+                impulse.ImpulseDefinition.ImpulseType = CinemachineImpulseDefinition.ImpulseTypes.Uniform;
+                impulse.ImpulseDefinition.ImpulseShape = CinemachineImpulseDefinition.ImpulseShapes.Bump;
+                impulse.ImpulseDefinition.ImpulseDuration = ShakeSeconds;
+            }
+            impulse.GenerateImpulseWithVelocity(Vector3.down * force);
+            ShakesPlayed++;
         }
 
         /// <summary>Hücum duvara çarptı: önden geri seken taşlar ve toz.</summary>

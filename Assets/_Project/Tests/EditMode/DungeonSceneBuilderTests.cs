@@ -225,7 +225,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(1000, DungeonSceneBuilder.MinotaurMaxHealth);
             Assert.AreEqual(3f, minotaur.MoveSpeed, 0.001f);
             Assert.AreEqual(40, minotaur.SlashDamage, "normal vuruş");
-            Assert.IsTrue(minotaur.Tuning.slashIsBasic, "normal vuruşta yerde uyarı alanı çizilmez");
+            Assert.IsTrue(minotaur.Tuning.slashIsBasic, "menzildeyse sürekli normal vuruş");
             Assert.AreEqual(0.7f, minotaur.Tuning.slashTelegraph, 0.001f, "balta 0.7 sn sonra iner: tepki verilebilsin");
             Assert.AreEqual(1.5f, minotaur.Tuning.slashTelegraph + minotaur.Tuning.basicRecoverSeconds, 0.001f,
                 "1.5 sn'de bir normal vuruş");
@@ -252,8 +252,14 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(minotaurAnimations);
             Assert.AreEqual(3, minotaurAnimations.HoldFrame, "8 karelik vuruş: balta 3. karede havada");
             Assert.AreEqual(4, minotaurAnimations.StrikeFrame);
-            Assert.Greater(minotaurAnimations.AttackFps, ShardsOfTheRealm.Gameplay.Enemies.EnemyAnimationDriver.AttackFps,
-                "balta vuruşu normal düşmanlardan hızlı akar");
+            var timing = minotaurAnimations.AttackFrameSeconds;
+            Assert.AreEqual(8, timing.Length, "balta vuruşunun her karesinin kendi süresi var");
+            Assert.Less(ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator.SecondsUntilFrame(4, 0f, timing),
+                minotaur.Tuning.slashTelegraph, "balta uyarı bitmeden tepeye çıkar");
+            Assert.Greater(timing[4], timing[3], "iniş karesi bir an ekranda kalır");
+            Assert.Greater(timing[7], timing[5], "toparlanış yavaşlayarak biter");
+            Assert.Greater(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().SlashShake, 0f,
+                "balta inince kamera sarsılır");
             Assert.IsTrue(minotaurAnimations.HasSlam, "ayakla yere vuruş animasyonu");
             Assert.AreEqual(3, minotaurAnimations.SlamHoldFrame);
             Assert.AreEqual(4, minotaurAnimations.SlamStrikeFrame);

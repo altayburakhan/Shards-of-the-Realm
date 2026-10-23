@@ -25,6 +25,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private int strikeFrame = EnemyAnimationDriver.StrikeFrame;
         [Tooltip("Savurmanın hızı (kare/sn).")]
         [SerializeField] private float attackFps = EnemyAnimationDriver.AttackFps;
+        [Tooltip("Savurmanın kare süreleri (sn; boşsa hepsi 1/attackFps): kalkış, iniş anı, toparlanış ayrı hızda.")]
+        [SerializeField] private float[] attackFrameSeconds = new float[0];
 
         [Tooltip("Yere vuruş kareleri (boşsa savurma kareleri).")]
         [SerializeField] private Sprite[] slam = new Sprite[0];
@@ -66,6 +68,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             strikeFrame = Mathf.Max(holdFrame, strike);
         }
 
+        /// <summary>Savurmanın kare süreleri (sn): her kare kendi süresinde görünür.</summary>
+        public void ConfigureAttackTiming(float[] frameSeconds) => attackFrameSeconds = frameSeconds ?? new float[0];
+
         /// <summary>Yere vuruşun kendi klibi (bekleme ve iniş kareleriyle).</summary>
         public void ConfigureSlam(Sprite[] frames, int hold, int strike)
         {
@@ -95,6 +100,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int HoldFrame => holdFrame;
         public int StrikeFrame => strikeFrame;
         public float AttackFps => attackFps;
+        public float[] AttackFrameSeconds => attackFrameSeconds;
         public int SlamHoldFrame => slamHoldFrame;
         public int SlamStrikeFrame => slamStrikeFrame;
         public bool HasSlam => slam.Length > 0;
@@ -192,8 +198,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (attack.Length == 0)
                 return;
             animator.Direction = facing;
-            animator.PlayOnce(Frames(attack, ref attackByDirection, facing), attackFps,
-                EnemyAnimationDriver.HoldSeconds(seconds, strikeFrame, attackFps), holdFrame);
+            // Vuruş karesi tam uyarı bitince görünsün: bekleme, kalkış ve inişe kadar geçen sürenin kalanı.
+            var untilStrike = SpriteFrameAnimator.SecondsUntilFrame(strikeFrame, attackFps, attackFrameSeconds);
+            animator.PlayOnce(Frames(attack, ref attackByDirection, facing), attackFps, attackFrameSeconds,
+                Mathf.Max(0f, seconds - untilStrike), holdFrame);
         }
 
         /// <summary>Hücum başladı: hücum koşusu döngüde oynar.</summary>

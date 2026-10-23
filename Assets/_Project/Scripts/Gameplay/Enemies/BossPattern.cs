@@ -68,7 +68,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public BossAttack[] specials = new BossAttack[0];
 
         /// <summary>
-        /// Açıksa kılıç (Slash) normal vuruştur: oyuncu menzildeyse hazırlık (slashTelegraph; yerde uyarı alanı çizilmez)
+        /// Açıksa kılıç (Slash) normal vuruştur: oyuncu menzildeyse hazırlık (slashTelegraph; yerde koni uyarı alanı)
         /// + basicRecoverSeconds aralığıyla sürekli vurur;
         /// specials'tan biri ise specialCooldown dolunca yapılır ve ardından recoverSeconds duraksar (ör. Dev Minotor).
         /// </summary>

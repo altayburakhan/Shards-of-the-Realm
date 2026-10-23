@@ -27,6 +27,19 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void AdvanceTimed_EachFrameLastsItsOwnSeconds()
+        {
+            var seconds = new[] { 0.1f, 0.2f, 0.4f };
+            Assert.AreEqual(0.5f, SpriteFrameAnimator.AdvanceTimed(0f, 10f, 0.05f, seconds), 0.001f);
+            Assert.AreEqual(1.5f, SpriteFrameAnimator.AdvanceTimed(0f, 10f, 0.2f, seconds), 0.001f, "0.1 + 0.2'nin yarısı");
+            Assert.AreEqual(2.25f, SpriteFrameAnimator.AdvanceTimed(0f, 10f, 0.4f, seconds), 0.001f);
+            Assert.AreEqual(3.5f, SpriteFrameAnimator.AdvanceTimed(3f, 10f, 0.2f, seconds), 0.001f, "sondan sonra son kare süresi");
+            Assert.AreEqual(1f, SpriteFrameAnimator.AdvanceTimed(0f, 10f, 0.1f, null), 0.001f, "süre yoksa fps");
+            Assert.AreEqual(0.3f, SpriteFrameAnimator.SecondsUntilFrame(2, 10f, seconds), 0.001f);
+            Assert.AreEqual(0.2f, SpriteFrameAnimator.SecondsUntilFrame(2, 10f, null), 0.001f);
+        }
+
+        [Test]
         public void HoldFrameIndex_LoopsOrFreezesOnLast()
         {
             Assert.AreEqual(1, SpriteFrameAnimator.HoldFrameIndex(5.2f, 4, false), "Döngü başa sarar");

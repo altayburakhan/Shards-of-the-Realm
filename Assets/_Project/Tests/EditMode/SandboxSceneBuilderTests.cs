@@ -104,6 +104,7 @@ namespace ShardsOfTheRealm.Tests
             var follow = Object.FindAnyObjectByType<CinemachineCamera>();
             var player = Object.FindAnyObjectByType<PlayerMovement>();
             Assert.AreEqual(player.transform, follow.Follow);
+            Assert.IsNotNull(follow.GetComponent<CinemachineImpulseListener>(), "ağır vuruşlarda kamera sarsılır");
         }
 
         [Test]

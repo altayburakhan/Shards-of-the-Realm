@@ -587,6 +587,10 @@ namespace ShardsOfTheRealm.EditorTools
             composer.Damping = new Vector3(0.3f, 0.3f, 0f);
 
             followGo.AddComponent<CinemachinePixelPerfect>();
+            // Ağır vuruşlarda kamera sarsıntısı (CinemachineImpulseSource) bu kamerayı sarsar.
+            var shake = followGo.AddComponent<CinemachineImpulseListener>();
+            shake.ChannelMask = 1;
+            shake.Gain = 1f;
             return follow;
         }
 
