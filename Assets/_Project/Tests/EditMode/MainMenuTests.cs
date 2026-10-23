@@ -31,7 +31,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(menu);
             Assert.IsNotNull(menu.GetComponentInParent<Canvas>().GetComponent<UnityEngine.UI.GraphicRaycaster>(), "Butonlar tıklanabilmeli");
             Assert.IsNotNull(Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>());
-            Assert.AreEqual(DungeonSceneBuilder.ScenePath(TestRoot), menu.GameScenePath);
+            Assert.AreEqual(CharacterCreationSceneBuilder.ScenePath(TestRoot), menu.GameScenePath, "sınıf seçilince karakter yaratma");
 
             Assert.IsTrue(menu.IsMainShown);
             Assert.IsTrue(menu.HasFade, "Geçişler kararmayla yapılmalı");

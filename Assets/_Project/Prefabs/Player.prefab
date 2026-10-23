@@ -171,7 +171,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 6
+  m_SortingOrder: 7
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 43d20f141249a7749aa8dfd870b3050a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -211,6 +211,7 @@ GameObject:
   - component: {fileID: 1178135748230301048}
   - component: {fileID: 9199948695508026276}
   - component: {fileID: 633671638797823695}
+  - component: {fileID: 2346603735024183448}
   - component: {fileID: 1531048113878724283}
   - component: {fileID: 4464549729940091930}
   - component: {fileID: 4460758488915808415}
@@ -238,6 +239,7 @@ Transform:
   - {fileID: 3755217843804378773}
   - {fileID: 8541829939352168894}
   - {fileID: 8019553540070904632}
+  - {fileID: 141563078826883600}
   - {fileID: 4253458517010792465}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1001,8 +1003,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7abc00353c184ce409e9a97f7c19050c, type: 3}
   - {fileID: 21300000, guid: c845c7c5ce1e4aa408a953f9cd6b1e90, type: 3}
   - {fileID: 21300000, guid: ee409bc2366635e419559d4547dac1b0, type: 3}
-  frontOrderOffset: 1
-  weaponFrontOrderOffset: 2
+  frontOrderOffset: 2
+  weaponFrontOrderOffset: 3
   behindOrderOffset: -1
 --- !u!114 &9199948695508026276
 MonoBehaviour:
@@ -1031,6 +1033,62 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.PlayerEquipment
   startingWeapon: {fileID: 11400000, guid: 77d87c1ff29d8ef4bb948760b78fff9b, type: 2}
   startingShield: {fileID: 11400000, guid: 367e5863e8939444a8ff69d391e56aca, type: 2}
+--- !u!114 &2346603735024183448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e44ad90fdb36c84db24a00a7b2ce312, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Appearance.CharacterLook
+  body: {fileID: 4682446039735623546}
+  hair: {fileID: 2662871562809666297}
+  anchors: {fileID: 11400000, guid: 3b03435d47027fc4da439cdbb94b0bc0, type: 2}
+  hairStyleIds:
+  - messy
+  - topknot
+  - long
+  - ponytail
+  hairSprites:
+  - {fileID: 21300000, guid: 900853220aecc51479a3be7531c05a25, type: 3}
+  - {fileID: 21300000, guid: 0b34b887eb8a7d940ac51b86b5e73031, type: 3}
+  - {fileID: 21300000, guid: 108506eabf3e2ea4cb4e02b20059a763, type: 3}
+  - {fileID: 21300000, guid: 66d2d2896b5ba944185a9326f0b6b0cd, type: 3}
+  - {fileID: 21300000, guid: 526265ce462a9d8499d4c1110f509ee5, type: 3}
+  - {fileID: 21300000, guid: f15fea94011b53045975ecabc6aa7b50, type: 3}
+  - {fileID: 21300000, guid: e05689eece462c340833ce623f545172, type: 3}
+  - {fileID: 21300000, guid: 91e99528f9e56ba4aacb7cd0bee538fb, type: 3}
+  - {fileID: 21300000, guid: 36d1e1eb64040f04a87c3dd7c341cc22, type: 3}
+  - {fileID: 21300000, guid: 903da322462973c4a9ddbb23ed02d285, type: 3}
+  - {fileID: 21300000, guid: e17ea8be70de1d94a8797117bbef4e82, type: 3}
+  - {fileID: 21300000, guid: 8662e73d87b77bc4bbd784001038953a, type: 3}
+  - {fileID: 21300000, guid: 3632bcfeac9960746a02bc9d81a1e949, type: 3}
+  - {fileID: 21300000, guid: 41948e4827c36f040a36f594e9b8c5be, type: 3}
+  - {fileID: 21300000, guid: 24de2b21884596a4aa7acca87dd12f95, type: 3}
+  - {fileID: 21300000, guid: b71edca733be0ca478293c087853658c, type: 3}
+  - {fileID: 21300000, guid: 3c8b8d85499e6834894088829077bb49, type: 3}
+  - {fileID: 21300000, guid: 162691f42972ab34ba5c3d2522aff82b, type: 3}
+  - {fileID: 21300000, guid: c6c0353104cc83245896e91d5638e66e, type: 3}
+  - {fileID: 21300000, guid: 06a2bf9920d3d664aa22d0d516e68eac, type: 3}
+  - {fileID: 21300000, guid: 3177c4aebf37bbd47ac162e2f4170c41, type: 3}
+  - {fileID: 21300000, guid: 5c15e08dc737f8442bd283e8aed065cd, type: 3}
+  - {fileID: 21300000, guid: 412fb3a65ffb2564ba7610ce3a3cadf6, type: 3}
+  - {fileID: 21300000, guid: 776ea7fa1fe513c41b809a3fbcfa0af5, type: 3}
+  - {fileID: 21300000, guid: 92e7b80ae0b4ec54595ab8079eba9731, type: 3}
+  - {fileID: 21300000, guid: 86715708d554d6e4392e11f5627d3da2, type: 3}
+  - {fileID: 21300000, guid: 3173cd029349cbc43a25c84b3c5c1632, type: 3}
+  - {fileID: 21300000, guid: d15701c6210b7e8479086f71effbc62b, type: 3}
+  - {fileID: 21300000, guid: 4cbd8f43457990c45806a6fde7a861f6, type: 3}
+  - {fileID: 21300000, guid: 14ffedca107c4c84c916587e5ded74c1, type: 3}
+  - {fileID: 21300000, guid: bf8f8737675755143889b8b6b94cef3f, type: 3}
+  - {fileID: 21300000, guid: e0dc56ff09e6f2d42b9528ab422989e4, type: 3}
+  frameCenter: 42
+  pixelsPerUnit: 52
+  tuning: {fileID: 11400000, guid: 9020bcdcb8dcc4c4f80e0fb1e12efd94, type: 2}
 --- !u!114 &1531048113878724283
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1200,7 +1258,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 7
+  m_SortingOrder: 8
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e29dac829596af44096135fc43cb3432, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1211,6 +1269,98 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!1 &4200611641168861196
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 141563078826883600}
+  - component: {fileID: 2662871562809666297}
+  m_Layer: 0
+  m_Name: Hair
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &141563078826883600
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4200611641168861196}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5887929489898188705}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &2662871562809666297
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4200611641168861196}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 6
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &4644898349132492075
@@ -1388,7 +1538,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565284290953671
+    rid: 7104565284290953884
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1434,7 +1584,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565284290953671
+    - rid: 7104565284290953884
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using ShardsOfTheRealm.Gameplay.Animation;
+using ShardsOfTheRealm.Gameplay.Appearance;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Equipment;
@@ -468,6 +469,23 @@ namespace ShardsOfTheRealm.EditorTools
             return rig;
         }
 
+        /// <summary>
+        /// Karakter yaratmada seçilen görünüm: gövde ten/göz rengine boyanır, saç gövdenin bir üstündeki katmanda her karenin
+        /// saç yerine (HairAnchors) oturur.
+        /// </summary>
+        private static void AddLook(GameObject player, SpriteRenderer body)
+        {
+            HairAnchorsBuilder.EnsureReadable(CharacterCreationSceneBuilder.BodyFolder);
+            HairAnchorsBuilder.EnsureReadable(CharacterCreationSceneBuilder.HairFolder);
+            var hair = AddSpriteChild(player, "Hair", null, body.sortingOrder + 1);
+            CharacterCreationSceneBuilder.LoadHair(out var styles, out var sprites);
+            var look = player.AddComponent<CharacterLook>();
+            look.Configure(body, hair, HairAnchorsBuilder.GetOrCreate(), styles, sprites,
+                CharacterCreationScreen.BodyPixels * 0.5f, PixelArtTextureImporter.CharacterPixelsPerUnit);
+            // Inspector'dan ince ayar (asset'te durur, oyuncu yeniden kurulunca silinmez).
+            look.SetTuning(CharacterLookEditor.GetOrCreateTuning());
+        }
+
         /// <summary>Kılıç savurma izi: saldırı merkezinde (oyuncunun kökü), ışıktan etkilenmeyen malzemeyle parlak çizilir.</summary>
         private static void AddSwingTrail(GameObject player)
         {
@@ -486,7 +504,7 @@ namespace ShardsOfTheRealm.EditorTools
             player.tag = "Player";
 
             // Sıra önemli: HitFlash ve DeathHandler ilk SpriteRenderer'ı (karakter) kullanır.
-            // Gövde çıplak; silah ve kalkan ayrı katmanlardır (EquipmentRig), saç sonraki adımda.
+            // Gövde kel; saç, silah ve kalkan ayrı katmanlardır (CharacterLook, EquipmentRig).
             var idle = BodyFrames("idle");
             var body = AddSpriteChild(player, "Sprite", Facing8.Slice(idle, Facing8.South)[0], 5);
             body.transform.localPosition = new Vector3(0f, CharacterSpriteOffsetY, 0f);
@@ -510,6 +528,7 @@ namespace ShardsOfTheRealm.EditorTools
             driver.SetBash(BodyFrames("bash"));
             driver.SetRoll(BodyFrames("roll"));
             var rig = AddEquipment(player, body);
+            AddLook(player, body);
             AddSwingTrail(player);
             // Son tier efektleri (kırmızı iz, elde parlama, aura, rüzgâr): yükseltme alınınca açılır.
             var handLight = LightingBuilder.AddGlow(rig.Weapon.transform.parent, "MasteryHandLight", LightingBuilder.HandLightColor,

@@ -1,0 +1,2685 @@
+{
+"body_attack_east_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_attack_east_1": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_attack_east_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_attack_east_3": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_attack_north-east_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_attack_north-east_1": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_attack_north-east_2": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_attack_north-east_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_attack_north-west_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_attack_north-west_1": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_attack_north-west_2": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_attack_north-west_3": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_attack_north_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_attack_north_1": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_attack_north_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_attack_north_3": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_attack_south-east_0": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_attack_south-east_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_attack_south-east_2": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_attack_south-east_3": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_attack_south-west_0": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_attack_south-west_1": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_attack_south-west_2": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_attack_south-west_3": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_attack_south_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_attack_south_1": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_attack_south_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_attack_south_3": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_attack_west_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_attack_west_1": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_attack_west_2": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_attack_west_3": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_bash_east_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_bash_east_1": [
+"east",
+44.0,
+32.0,
+0
+],
+"body_bash_east_2": [
+"east",
+45.0,
+32.0,
+0
+],
+"body_bash_east_3": [
+"east",
+43.0,
+32.0,
+0
+],
+"body_bash_north-east_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_bash_north-east_1": [
+"north-east",
+43.0,
+31.0,
+0
+],
+"body_bash_north-east_2": [
+"north-east",
+44.0,
+30.0,
+0
+],
+"body_bash_north-east_3": [
+"north-east",
+43.0,
+31.0,
+0
+],
+"body_bash_north-west_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_bash_north-west_1": [
+"north-west",
+41.0,
+31.0,
+0
+],
+"body_bash_north-west_2": [
+"north-west",
+40.0,
+30.0,
+0
+],
+"body_bash_north-west_3": [
+"north-west",
+41.0,
+31.0,
+0
+],
+"body_bash_north_0": [
+"north",
+43.0,
+33.0,
+0
+],
+"body_bash_north_1": [
+"north",
+43.0,
+30.0,
+0
+],
+"body_bash_north_2": [
+"north",
+43.0,
+29.0,
+0
+],
+"body_bash_north_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_bash_south-east_0": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_bash_south-east_1": [
+"south-east",
+42.0,
+33.0,
+0
+],
+"body_bash_south-east_2": [
+"south-east",
+43.0,
+34.0,
+0
+],
+"body_bash_south-east_3": [
+"south-east",
+42.0,
+33.0,
+0
+],
+"body_bash_south-west_0": [
+"south-west",
+43.0,
+31.0,
+0
+],
+"body_bash_south-west_1": [
+"south-west",
+42.0,
+33.0,
+0
+],
+"body_bash_south-west_2": [
+"south-west",
+41.0,
+34.0,
+0
+],
+"body_bash_south-west_3": [
+"south-west",
+42.0,
+33.0,
+0
+],
+"body_bash_south_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_bash_south_1": [
+"south",
+43.0,
+33.0,
+0
+],
+"body_bash_south_2": [
+"south",
+43.0,
+34.0,
+0
+],
+"body_bash_south_3": [
+"south",
+43.0,
+33.0,
+0
+],
+"body_bash_west_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_bash_west_1": [
+"west",
+40.0,
+32.0,
+0
+],
+"body_bash_west_2": [
+"west",
+39.0,
+32.0,
+0
+],
+"body_bash_west_3": [
+"west",
+41.0,
+32.0,
+0
+],
+"body_block_east_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_block_east_1": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_block_east_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_block_east_3": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_block_north-east_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_block_north-east_1": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_block_north-east_2": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_block_north-east_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_block_north-west_0": [
+"north-west",
+42.0,
+33.0,
+0
+],
+"body_block_north-west_1": [
+"north-west",
+40.0,
+33.0,
+0
+],
+"body_block_north-west_2": [
+"north-west",
+39.0,
+34.0,
+0
+],
+"body_block_north-west_3": [
+"north-west",
+40.0,
+34.0,
+0
+],
+"body_block_north_0": [
+"north",
+43.0,
+34.0,
+0
+],
+"body_block_north_1": [
+"north",
+41.0,
+34.0,
+0
+],
+"body_block_north_2": [
+"north",
+41.0,
+34.0,
+0
+],
+"body_block_north_3": [
+"north",
+42.0,
+34.0,
+0
+],
+"body_block_south-east_0": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_block_south-east_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_block_south-east_2": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_block_south-east_3": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_block_south-west_0": [
+"south-west",
+40.0,
+34.0,
+0
+],
+"body_block_south-west_1": [
+"south-west",
+38.0,
+34.0,
+0
+],
+"body_block_south-west_2": [
+"south-west",
+39.0,
+33.0,
+0
+],
+"body_block_south-west_3": [
+"south-west",
+41.0,
+33.0,
+0
+],
+"body_block_south_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_block_south_1": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_block_south_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_block_south_3": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_block_west_0": [
+"west",
+42.0,
+33.0,
+0
+],
+"body_block_west_1": [
+"west",
+39.0,
+33.0,
+0
+],
+"body_block_west_2": [
+"west",
+40.0,
+32.0,
+0
+],
+"body_block_west_3": [
+"west",
+42.0,
+32.0,
+0
+],
+"body_idle_east_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_idle_east_1": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_idle_east_2": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_idle_east_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_idle_north-east_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_idle_north-east_1": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_idle_north-east_2": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_idle_north-east_3": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_idle_north-west_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_idle_north-west_1": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_idle_north-west_2": [
+"north-west",
+43.0,
+33.0,
+0
+],
+"body_idle_north-west_3": [
+"north-west",
+43.0,
+33.0,
+0
+],
+"body_idle_north_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_idle_north_1": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_idle_north_2": [
+"north",
+43.0,
+33.0,
+0
+],
+"body_idle_north_3": [
+"north",
+43.0,
+33.0,
+0
+],
+"body_idle_south-east_0": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_idle_south-east_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_idle_south-east_2": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_idle_south-east_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_idle_south-west_0": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_idle_south-west_1": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_idle_south-west_2": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_idle_south-west_3": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_idle_south_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_idle_south_1": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_idle_south_2": [
+"south",
+43.0,
+33.0,
+0
+],
+"body_idle_south_3": [
+"south",
+43.0,
+33.0,
+0
+],
+"body_idle_west_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_idle_west_1": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_idle_west_2": [
+"west",
+43.0,
+33.0,
+0
+],
+"body_idle_west_3": [
+"west",
+43.0,
+33.0,
+0
+],
+"body_roll_east_0": [
+"east",
+49.66,
+36.23,
+-15
+],
+"body_roll_east_1": [
+"east",
+50.46,
+54.56,
+-90
+],
+"body_roll_east_2": [
+"north",
+53.07,
+54.92,
+90
+],
+"body_roll_east_3": [
+"east",
+51.0,
+49.0,
+0
+],
+"body_roll_north-east_0": [
+"east",
+49.66,
+36.23,
+-15
+],
+"body_roll_north-east_1": [
+"east",
+50.46,
+54.56,
+-90
+],
+"body_roll_north-east_2": [
+"north",
+53.07,
+54.92,
+90
+],
+"body_roll_north-east_3": [
+"east",
+51.0,
+49.0,
+0
+],
+"body_roll_north-west_0": [
+"west",
+34.34,
+36.23,
+15
+],
+"body_roll_north-west_1": [
+"west",
+33.54,
+54.56,
+90
+],
+"body_roll_north-west_2": [
+"north",
+30.93,
+54.92,
+-90
+],
+"body_roll_north-west_3": [
+"west",
+33.0,
+49.0,
+0
+],
+"body_roll_north_0": [
+"north",
+43.0,
+41.0,
+0
+],
+"body_roll_north_1": [
+"north",
+44.0,
+34.85,
+-180
+],
+"body_roll_north_2": null,
+"body_roll_north_3": [
+"north",
+43.0,
+42.0,
+0
+],
+"body_roll_south-east_0": [
+"east",
+49.66,
+36.23,
+-15
+],
+"body_roll_south-east_1": [
+"east",
+50.46,
+54.56,
+-90
+],
+"body_roll_south-east_2": [
+"north",
+53.07,
+54.92,
+90
+],
+"body_roll_south-east_3": [
+"east",
+51.0,
+49.0,
+0
+],
+"body_roll_south-west_0": [
+"west",
+34.34,
+36.23,
+15
+],
+"body_roll_south-west_1": [
+"west",
+33.54,
+54.56,
+90
+],
+"body_roll_south-west_2": [
+"north",
+30.93,
+54.92,
+-90
+],
+"body_roll_south-west_3": [
+"west",
+33.0,
+49.0,
+0
+],
+"body_roll_south_0": [
+"south",
+41.0,
+48.0,
+0
+],
+"body_roll_south_1": [
+"north",
+42.0,
+50.85,
+-180
+],
+"body_roll_south_2": [
+"north",
+41.0,
+45.85,
+-180
+],
+"body_roll_south_3": [
+"south",
+40.0,
+47.0,
+0
+],
+"body_roll_west_0": [
+"west",
+34.34,
+36.23,
+15
+],
+"body_roll_west_1": [
+"west",
+33.54,
+54.56,
+90
+],
+"body_roll_west_2": [
+"north",
+30.93,
+54.92,
+-90
+],
+"body_roll_west_3": [
+"west",
+33.0,
+49.0,
+0
+],
+"body_run_east_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_run_east_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_run_east_2": [
+"east",
+42.0,
+32.0,
+0
+],
+"body_run_east_3": [
+"east",
+42.0,
+33.0,
+0
+],
+"body_run_north-east_0": [
+"north-east",
+42.0,
+33.0,
+0
+],
+"body_run_north-east_1": [
+"north-east",
+42.0,
+33.0,
+0
+],
+"body_run_north-east_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_run_north-east_3": [
+"north-east",
+40.0,
+32.0,
+0
+],
+"body_run_north-west_0": [
+"north-west",
+42.0,
+33.0,
+0
+],
+"body_run_north-west_1": [
+"north-west",
+42.0,
+33.0,
+0
+],
+"body_run_north-west_2": [
+"north-west",
+43.0,
+31.0,
+0
+],
+"body_run_north-west_3": [
+"north-west",
+44.0,
+32.0,
+0
+],
+"body_run_north_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_run_north_1": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_run_north_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_run_north_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_run_south-east_0": [
+"south-east",
+42.0,
+33.0,
+0
+],
+"body_run_south-east_1": [
+"south-east",
+43.0,
+32.0,
+0
+],
+"body_run_south-east_2": [
+"south-east",
+44.0,
+31.0,
+0
+],
+"body_run_south-east_3": [
+"south-east",
+44.0,
+33.0,
+0
+],
+"body_run_south-west_0": [
+"south-west",
+42.0,
+33.0,
+0
+],
+"body_run_south-west_1": [
+"south-west",
+41.0,
+32.0,
+0
+],
+"body_run_south-west_2": [
+"south-west",
+40.0,
+31.0,
+0
+],
+"body_run_south-west_3": [
+"south-west",
+40.0,
+33.0,
+0
+],
+"body_run_south_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_run_south_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_run_south_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_run_south_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_run_west_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_run_west_1": [
+"west",
+43.0,
+34.0,
+0
+],
+"body_run_west_2": [
+"west",
+42.0,
+32.0,
+0
+],
+"body_run_west_3": [
+"west",
+42.0,
+33.0,
+0
+],
+"body_runattack_east_0_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_0_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runattack_east_0_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_0_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runattack_east_1_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_1_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runattack_east_1_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_1_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runattack_east_2_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_2_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runattack_east_2_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_2_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runattack_east_3_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_3_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runattack_east_3_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runattack_east_3_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runattack_north-east_0_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_0_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_north-east_0_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_north-east_0_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_1_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_1_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_north-east_1_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_north-east_1_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_2_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_2_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_north-east_2_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_north-east_2_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_3_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-east_3_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_north-east_3_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_north-east_3_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_north-west_0_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_0_1": [
+"north-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_north-west_0_2": [
+"north-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_north-west_0_3": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_1_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_1_1": [
+"north-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_north-west_1_2": [
+"north-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_north-west_1_3": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_2_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_2_1": [
+"north-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_north-west_2_2": [
+"north-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_north-west_2_3": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_3_0": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north-west_3_1": [
+"north-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_north-west_3_2": [
+"north-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_north-west_3_3": [
+"north-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_0_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_0_1": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_0_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_0_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_1_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_1_1": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_1_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_1_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_2_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_2_1": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_2_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_2_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_3_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_3_1": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_north_3_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runattack_north_3_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runattack_south-east_0_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_0_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_south-east_0_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_south-east_0_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_1_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_1_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_south-east_1_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_south-east_1_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_2_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_2_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_south-east_2_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_south-east_2_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_3_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-east_3_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runattack_south-east_3_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runattack_south-east_3_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runattack_south-west_0_0": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_0_1": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_south-west_0_2": [
+"south-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_south-west_0_3": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_1_0": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_1_1": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_south-west_1_2": [
+"south-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_south-west_1_3": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_2_0": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_2_1": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_south-west_2_2": [
+"south-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_south-west_2_3": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_3_0": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south-west_3_1": [
+"south-west",
+43.0,
+32.0,
+0
+],
+"body_runattack_south-west_3_2": [
+"south-west",
+43.0,
+31.0,
+0
+],
+"body_runattack_south-west_3_3": [
+"south-west",
+43.0,
+33.0,
+0
+],
+"body_runattack_south_0_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_0_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_0_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_0_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_1_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_1_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_1_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_1_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_2_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_2_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_2_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_2_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_3_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_3_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_south_3_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runattack_south_3_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runattack_west_0_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_0_1": [
+"west",
+43.0,
+34.0,
+0
+],
+"body_runattack_west_0_2": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_0_3": [
+"west",
+43.0,
+33.0,
+0
+],
+"body_runattack_west_1_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_1_1": [
+"west",
+43.0,
+34.0,
+0
+],
+"body_runattack_west_1_2": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_1_3": [
+"west",
+43.0,
+33.0,
+0
+],
+"body_runattack_west_2_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_2_1": [
+"west",
+43.0,
+34.0,
+0
+],
+"body_runattack_west_2_2": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_2_3": [
+"west",
+43.0,
+33.0,
+0
+],
+"body_runattack_west_3_0": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_3_1": [
+"west",
+43.0,
+34.0,
+0
+],
+"body_runattack_west_3_2": [
+"west",
+43.0,
+32.0,
+0
+],
+"body_runattack_west_3_3": [
+"west",
+43.0,
+33.0,
+0
+],
+"body_runblock_east_0_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_0_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runblock_east_0_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_0_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runblock_east_1_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_1_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runblock_east_1_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_1_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runblock_east_2_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_2_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runblock_east_2_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_2_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runblock_east_3_0": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_3_1": [
+"east",
+41.0,
+34.0,
+0
+],
+"body_runblock_east_3_2": [
+"east",
+41.0,
+32.0,
+0
+],
+"body_runblock_east_3_3": [
+"east",
+41.0,
+33.0,
+0
+],
+"body_runblock_north-east_0_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_0_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_north-east_0_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_north-east_0_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_1_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_1_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_north-east_1_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_north-east_1_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_2_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_2_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_north-east_2_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_north-east_2_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_3_0": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-east_3_1": [
+"north-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_north-east_3_2": [
+"north-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_north-east_3_3": [
+"north-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_north-west_0_0": [
+"north-west",
+42.0,
+32.0,
+0
+],
+"body_runblock_north-west_0_1": [
+"north-west",
+42.0,
+33.0,
+0
+],
+"body_runblock_north-west_0_2": [
+"north-west",
+42.0,
+31.0,
+0
+],
+"body_runblock_north-west_0_3": [
+"north-west",
+42.0,
+32.0,
+0
+],
+"body_runblock_north-west_1_0": [
+"north-west",
+40.0,
+32.0,
+0
+],
+"body_runblock_north-west_1_1": [
+"north-west",
+40.0,
+33.0,
+0
+],
+"body_runblock_north-west_1_2": [
+"north-west",
+40.0,
+31.0,
+0
+],
+"body_runblock_north-west_1_3": [
+"north-west",
+40.0,
+32.0,
+0
+],
+"body_runblock_north-west_2_0": [
+"north-west",
+39.0,
+32.0,
+0
+],
+"body_runblock_north-west_2_1": [
+"north-west",
+39.0,
+33.0,
+0
+],
+"body_runblock_north-west_2_2": [
+"north-west",
+39.0,
+31.0,
+0
+],
+"body_runblock_north-west_2_3": [
+"north-west",
+39.0,
+32.0,
+0
+],
+"body_runblock_north-west_3_0": [
+"north-west",
+40.0,
+32.0,
+0
+],
+"body_runblock_north-west_3_1": [
+"north-west",
+40.0,
+33.0,
+0
+],
+"body_runblock_north-west_3_2": [
+"north-west",
+40.0,
+31.0,
+0
+],
+"body_runblock_north-west_3_3": [
+"north-west",
+40.0,
+32.0,
+0
+],
+"body_runblock_north_0_0": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runblock_north_0_1": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runblock_north_0_2": [
+"north",
+43.0,
+32.0,
+0
+],
+"body_runblock_north_0_3": [
+"north",
+43.0,
+31.0,
+0
+],
+"body_runblock_north_1_0": [
+"north",
+41.0,
+32.0,
+0
+],
+"body_runblock_north_1_1": [
+"north",
+41.0,
+31.0,
+0
+],
+"body_runblock_north_1_2": [
+"north",
+41.0,
+32.0,
+0
+],
+"body_runblock_north_1_3": [
+"north",
+41.0,
+31.0,
+0
+],
+"body_runblock_north_2_0": [
+"north",
+41.0,
+32.0,
+0
+],
+"body_runblock_north_2_1": [
+"north",
+41.0,
+31.0,
+0
+],
+"body_runblock_north_2_2": [
+"north",
+41.0,
+32.0,
+0
+],
+"body_runblock_north_2_3": [
+"north",
+41.0,
+31.0,
+0
+],
+"body_runblock_north_3_0": [
+"north",
+42.0,
+32.0,
+0
+],
+"body_runblock_north_3_1": [
+"north",
+42.0,
+31.0,
+0
+],
+"body_runblock_north_3_2": [
+"north",
+42.0,
+32.0,
+0
+],
+"body_runblock_north_3_3": [
+"north",
+42.0,
+31.0,
+0
+],
+"body_runblock_south-east_0_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_0_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_south-east_0_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_south-east_0_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_1_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_1_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_south-east_1_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_south-east_1_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_2_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_2_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_south-east_2_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_south-east_2_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_3_0": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-east_3_1": [
+"south-east",
+41.0,
+32.0,
+0
+],
+"body_runblock_south-east_3_2": [
+"south-east",
+41.0,
+31.0,
+0
+],
+"body_runblock_south-east_3_3": [
+"south-east",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-west_0_0": [
+"south-west",
+40.0,
+33.0,
+0
+],
+"body_runblock_south-west_0_1": [
+"south-west",
+40.0,
+32.0,
+0
+],
+"body_runblock_south-west_0_2": [
+"south-west",
+40.0,
+31.0,
+0
+],
+"body_runblock_south-west_0_3": [
+"south-west",
+40.0,
+33.0,
+0
+],
+"body_runblock_south-west_1_0": [
+"south-west",
+38.0,
+33.0,
+0
+],
+"body_runblock_south-west_1_1": [
+"south-west",
+38.0,
+32.0,
+0
+],
+"body_runblock_south-west_1_2": [
+"south-west",
+38.0,
+31.0,
+0
+],
+"body_runblock_south-west_1_3": [
+"south-west",
+38.0,
+33.0,
+0
+],
+"body_runblock_south-west_2_0": [
+"south-west",
+39.0,
+33.0,
+0
+],
+"body_runblock_south-west_2_1": [
+"south-west",
+39.0,
+32.0,
+0
+],
+"body_runblock_south-west_2_2": [
+"south-west",
+39.0,
+31.0,
+0
+],
+"body_runblock_south-west_2_3": [
+"south-west",
+39.0,
+33.0,
+0
+],
+"body_runblock_south-west_3_0": [
+"south-west",
+41.0,
+33.0,
+0
+],
+"body_runblock_south-west_3_1": [
+"south-west",
+41.0,
+32.0,
+0
+],
+"body_runblock_south-west_3_2": [
+"south-west",
+41.0,
+31.0,
+0
+],
+"body_runblock_south-west_3_3": [
+"south-west",
+41.0,
+33.0,
+0
+],
+"body_runblock_south_0_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_0_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_0_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_0_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_1_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_1_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_1_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_1_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_2_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_2_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_2_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_2_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_3_0": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_3_1": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_south_3_2": [
+"south",
+43.0,
+32.0,
+0
+],
+"body_runblock_south_3_3": [
+"south",
+43.0,
+31.0,
+0
+],
+"body_runblock_west_0_0": [
+"west",
+42.0,
+32.0,
+0
+],
+"body_runblock_west_0_1": [
+"west",
+42.0,
+34.0,
+0
+],
+"body_runblock_west_0_2": [
+"west",
+42.0,
+32.0,
+0
+],
+"body_runblock_west_0_3": [
+"west",
+42.0,
+33.0,
+0
+],
+"body_runblock_west_1_0": [
+"west",
+39.0,
+32.0,
+0
+],
+"body_runblock_west_1_1": [
+"west",
+39.0,
+34.0,
+0
+],
+"body_runblock_west_1_2": [
+"west",
+39.0,
+32.0,
+0
+],
+"body_runblock_west_1_3": [
+"west",
+39.0,
+33.0,
+0
+],
+"body_runblock_west_2_0": [
+"west",
+40.0,
+32.0,
+0
+],
+"body_runblock_west_2_1": [
+"west",
+40.0,
+34.0,
+0
+],
+"body_runblock_west_2_2": [
+"west",
+40.0,
+32.0,
+0
+],
+"body_runblock_west_2_3": [
+"west",
+40.0,
+33.0,
+0
+],
+"body_runblock_west_3_0": [
+"west",
+42.0,
+32.0,
+0
+],
+"body_runblock_west_3_1": [
+"west",
+42.0,
+34.0,
+0
+],
+"body_runblock_west_3_2": [
+"west",
+42.0,
+32.0,
+0
+],
+"body_runblock_west_3_3": [
+"west",
+42.0,
+33.0,
+0
+]
+}

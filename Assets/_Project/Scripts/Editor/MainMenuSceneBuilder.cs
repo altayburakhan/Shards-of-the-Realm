@@ -60,7 +60,8 @@ namespace ShardsOfTheRealm.EditorTools
             menuGo.transform.SetParent(canvasGo.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)menuGo.transform);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            menuGo.AddComponent<MainMenuScreen>().Bind(DungeonSceneBuilder.ScenePath(root), font);
+            // Sınıf seçilince karakter yaratma ekranı açılır; oradan zindana geçilir.
+            menuGo.AddComponent<MainMenuScreen>().Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             return scene;

@@ -1,0 +1,2255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb5a6e5125ca8d2488d0d956562c285b, type: 3}
+  m_Name: HairAnchors
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Appearance.HairAnchors
+  anchors:
+  - body: body_attack_east_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_east_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_east_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_east_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_north-east_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_north-east_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_north-east_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_north-east_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_north-west_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north-west_1
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north-west_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north-west_3
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_north_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south-east_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_south-east_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_south-east_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_south-east_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_attack_south-west_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south-west_1
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south-west_2
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south-west_3
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_south_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_west_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_west_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_west_2
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_attack_west_3
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_bash_east_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_bash_east_1
+    visible: 1
+    direction: 0
+    center: {x: 44, y: 32}
+    angle: 0
+  - body: body_bash_east_2
+    visible: 1
+    direction: 0
+    center: {x: 45, y: 32}
+    angle: 0
+  - body: body_bash_east_3
+    visible: 1
+    direction: 0
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_bash_north-east_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_bash_north-east_1
+    visible: 1
+    direction: 1
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_bash_north-east_2
+    visible: 1
+    direction: 1
+    center: {x: 44, y: 30}
+    angle: 0
+  - body: body_bash_north-east_3
+    visible: 1
+    direction: 1
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_bash_north-west_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_bash_north-west_1
+    visible: 1
+    direction: 3
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_bash_north-west_2
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 30}
+    angle: 0
+  - body: body_bash_north-west_3
+    visible: 1
+    direction: 3
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_bash_north_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_bash_north_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 30}
+    angle: 0
+  - body: body_bash_north_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 29}
+    angle: 0
+  - body: body_bash_north_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_bash_south-east_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_bash_south-east_1
+    visible: 1
+    direction: 7
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_bash_south-east_2
+    visible: 1
+    direction: 7
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_bash_south-east_3
+    visible: 1
+    direction: 7
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_bash_south-west_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_bash_south-west_1
+    visible: 1
+    direction: 5
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_bash_south-west_2
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_bash_south-west_3
+    visible: 1
+    direction: 5
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_bash_south_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_bash_south_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_bash_south_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_bash_south_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_bash_west_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_bash_west_1
+    visible: 1
+    direction: 4
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_bash_west_2
+    visible: 1
+    direction: 4
+    center: {x: 39, y: 32}
+    angle: 0
+  - body: body_bash_west_3
+    visible: 1
+    direction: 4
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_east_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_east_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_east_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_east_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_north-east_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_north-east_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_north-east_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_north-east_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_north-west_0
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_block_north-west_1
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_block_north-west_2
+    visible: 1
+    direction: 3
+    center: {x: 39, y: 34}
+    angle: 0
+  - body: body_block_north-west_3
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 34}
+    angle: 0
+  - body: body_block_north_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_block_north_1
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_block_north_2
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_block_north_3
+    visible: 1
+    direction: 2
+    center: {x: 42, y: 34}
+    angle: 0
+  - body: body_block_south-east_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_south-east_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_south-east_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_south-east_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_block_south-west_0
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 34}
+    angle: 0
+  - body: body_block_south-west_1
+    visible: 1
+    direction: 5
+    center: {x: 38, y: 34}
+    angle: 0
+  - body: body_block_south-west_2
+    visible: 1
+    direction: 5
+    center: {x: 39, y: 33}
+    angle: 0
+  - body: body_block_south-west_3
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_block_south_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_block_south_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_block_south_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_block_south_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_block_west_0
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_block_west_1
+    visible: 1
+    direction: 4
+    center: {x: 39, y: 33}
+    angle: 0
+  - body: body_block_west_2
+    visible: 1
+    direction: 4
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_block_west_3
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_idle_east_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_idle_east_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_idle_east_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_idle_east_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_idle_north-east_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_idle_north-east_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_idle_north-east_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_idle_north-east_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_idle_north-west_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_north-west_1
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_north-west_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_north-west_3
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_north_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_north_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_north_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_north_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_south-east_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_idle_south-east_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_idle_south-east_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_idle_south-east_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_idle_south-west_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_south-west_1
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_south-west_2
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_south-west_3
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_south_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_south_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_south_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_south_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_west_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_west_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_idle_west_2
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_idle_west_3
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_roll_east_0
+    visible: 1
+    direction: 0
+    center: {x: 49.66, y: 36.23}
+    angle: -15
+  - body: body_roll_east_1
+    visible: 1
+    direction: 0
+    center: {x: 50.46, y: 54.56}
+    angle: -90
+  - body: body_roll_east_2
+    visible: 1
+    direction: 2
+    center: {x: 53.07, y: 54.92}
+    angle: 90
+  - body: body_roll_east_3
+    visible: 1
+    direction: 0
+    center: {x: 51, y: 49}
+    angle: 0
+  - body: body_roll_north-east_0
+    visible: 1
+    direction: 0
+    center: {x: 49.66, y: 36.23}
+    angle: -15
+  - body: body_roll_north-east_1
+    visible: 1
+    direction: 0
+    center: {x: 50.46, y: 54.56}
+    angle: -90
+  - body: body_roll_north-east_2
+    visible: 1
+    direction: 2
+    center: {x: 53.07, y: 54.92}
+    angle: 90
+  - body: body_roll_north-east_3
+    visible: 1
+    direction: 0
+    center: {x: 51, y: 49}
+    angle: 0
+  - body: body_roll_north-west_0
+    visible: 1
+    direction: 4
+    center: {x: 34.34, y: 36.23}
+    angle: 15
+  - body: body_roll_north-west_1
+    visible: 1
+    direction: 4
+    center: {x: 33.54, y: 54.56}
+    angle: 90
+  - body: body_roll_north-west_2
+    visible: 1
+    direction: 2
+    center: {x: 30.93, y: 54.92}
+    angle: -90
+  - body: body_roll_north-west_3
+    visible: 1
+    direction: 4
+    center: {x: 33, y: 49}
+    angle: 0
+  - body: body_roll_north_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 41}
+    angle: 0
+  - body: body_roll_north_1
+    visible: 1
+    direction: 2
+    center: {x: 44, y: 34.85}
+    angle: -180
+  - body: body_roll_north_2
+    visible: 0
+    direction: 0
+    center: {x: 0, y: 0}
+    angle: 0
+  - body: body_roll_north_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 42}
+    angle: 0
+  - body: body_roll_south-east_0
+    visible: 1
+    direction: 0
+    center: {x: 49.66, y: 36.23}
+    angle: -15
+  - body: body_roll_south-east_1
+    visible: 1
+    direction: 0
+    center: {x: 50.46, y: 54.56}
+    angle: -90
+  - body: body_roll_south-east_2
+    visible: 1
+    direction: 2
+    center: {x: 53.07, y: 54.92}
+    angle: 90
+  - body: body_roll_south-east_3
+    visible: 1
+    direction: 0
+    center: {x: 51, y: 49}
+    angle: 0
+  - body: body_roll_south-west_0
+    visible: 1
+    direction: 4
+    center: {x: 34.34, y: 36.23}
+    angle: 15
+  - body: body_roll_south-west_1
+    visible: 1
+    direction: 4
+    center: {x: 33.54, y: 54.56}
+    angle: 90
+  - body: body_roll_south-west_2
+    visible: 1
+    direction: 2
+    center: {x: 30.93, y: 54.92}
+    angle: -90
+  - body: body_roll_south-west_3
+    visible: 1
+    direction: 4
+    center: {x: 33, y: 49}
+    angle: 0
+  - body: body_roll_south_0
+    visible: 1
+    direction: 6
+    center: {x: 41, y: 48}
+    angle: 0
+  - body: body_roll_south_1
+    visible: 1
+    direction: 2
+    center: {x: 42, y: 50.85}
+    angle: -180
+  - body: body_roll_south_2
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 45.85}
+    angle: -180
+  - body: body_roll_south_3
+    visible: 1
+    direction: 6
+    center: {x: 40, y: 47}
+    angle: 0
+  - body: body_roll_west_0
+    visible: 1
+    direction: 4
+    center: {x: 34.34, y: 36.23}
+    angle: 15
+  - body: body_roll_west_1
+    visible: 1
+    direction: 4
+    center: {x: 33.54, y: 54.56}
+    angle: 90
+  - body: body_roll_west_2
+    visible: 1
+    direction: 2
+    center: {x: 30.93, y: 54.92}
+    angle: -90
+  - body: body_roll_west_3
+    visible: 1
+    direction: 4
+    center: {x: 33, y: 49}
+    angle: 0
+  - body: body_run_east_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_run_east_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_run_east_2
+    visible: 1
+    direction: 0
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_run_east_3
+    visible: 1
+    direction: 0
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_north-east_0
+    visible: 1
+    direction: 1
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_north-east_1
+    visible: 1
+    direction: 1
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_north-east_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_run_north-east_3
+    visible: 1
+    direction: 1
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_run_north-west_0
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_north-west_1
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_north-west_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_run_north-west_3
+    visible: 1
+    direction: 3
+    center: {x: 44, y: 32}
+    angle: 0
+  - body: body_run_north_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_run_north_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_run_north_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_run_north_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_run_south-east_0
+    visible: 1
+    direction: 7
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_south-east_1
+    visible: 1
+    direction: 7
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_run_south-east_2
+    visible: 1
+    direction: 7
+    center: {x: 44, y: 31}
+    angle: 0
+  - body: body_run_south-east_3
+    visible: 1
+    direction: 7
+    center: {x: 44, y: 33}
+    angle: 0
+  - body: body_run_south-west_0
+    visible: 1
+    direction: 5
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_run_south-west_1
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_run_south-west_2
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 31}
+    angle: 0
+  - body: body_run_south-west_3
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_run_south_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_run_south_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_run_south_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_run_south_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_run_west_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_run_west_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_run_west_2
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_run_west_3
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_runattack_east_0_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_0_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runattack_east_0_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_0_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_east_1_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_1_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runattack_east_1_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_1_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_east_2_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_2_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runattack_east_2_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_2_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_east_3_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_3_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runattack_east_3_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_east_3_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_north-east_0_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_0_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_north-east_0_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_north-east_0_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_1_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_1_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_north-east_1_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_north-east_1_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_2_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_2_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_north-east_2_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_north-east_2_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_3_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-east_3_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_north-east_3_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_north-east_3_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_0_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_0_1
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_north-west_0_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north-west_0_3
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_1_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_1_1
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_north-west_1_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north-west_1_3
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_2_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_2_1
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_north-west_2_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north-west_2_3
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_3_0
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north-west_3_1
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_north-west_3_2
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north-west_3_3
+    visible: 1
+    direction: 3
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_0_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_0_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_0_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_0_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_1_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_1_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_1_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_1_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_2_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_2_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_2_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_2_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_3_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_3_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_north_3_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_north_3_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south-east_0_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_0_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_south-east_0_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_south-east_0_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_1_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_1_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_south-east_1_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_south-east_1_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_2_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_2_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_south-east_2_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_south-east_2_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_3_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-east_3_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runattack_south-east_3_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runattack_south-east_3_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_0_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_0_1
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south-west_0_2
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south-west_0_3
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_1_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_1_1
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south-west_1_2
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south-west_1_3
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_2_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_2_1
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south-west_2_2
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south-west_2_3
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_3_0
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south-west_3_1
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south-west_3_2
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south-west_3_3
+    visible: 1
+    direction: 5
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_south_0_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_0_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_0_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_0_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_1_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_1_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_1_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_1_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_2_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_2_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_2_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_2_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_3_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_3_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_south_3_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_south_3_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runattack_west_0_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_0_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_runattack_west_0_2
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_0_3
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_west_1_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_1_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_runattack_west_1_2
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_1_3
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_west_2_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_2_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_runattack_west_2_2
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_2_3
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runattack_west_3_0
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_3_1
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 34}
+    angle: 0
+  - body: body_runattack_west_3_2
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runattack_west_3_3
+    visible: 1
+    direction: 4
+    center: {x: 43, y: 33}
+    angle: 0
+  - body: body_runblock_east_0_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_0_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runblock_east_0_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_0_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_east_1_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_1_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runblock_east_1_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_1_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_east_2_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_2_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runblock_east_2_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_2_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_east_3_0
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_3_1
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 34}
+    angle: 0
+  - body: body_runblock_east_3_2
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_east_3_3
+    visible: 1
+    direction: 0
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_north-east_0_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_0_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_north-east_0_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north-east_0_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_1_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_1_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_north-east_1_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north-east_1_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_2_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_2_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_north-east_2_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north-east_2_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_3_0
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-east_3_1
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_north-east_3_2
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north-east_3_3
+    visible: 1
+    direction: 1
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_0_0
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_0_1
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_runblock_north-west_0_2
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 31}
+    angle: 0
+  - body: body_runblock_north-west_0_3
+    visible: 1
+    direction: 3
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_1_0
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_1_1
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_runblock_north-west_1_2
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 31}
+    angle: 0
+  - body: body_runblock_north-west_1_3
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_2_0
+    visible: 1
+    direction: 3
+    center: {x: 39, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_2_1
+    visible: 1
+    direction: 3
+    center: {x: 39, y: 33}
+    angle: 0
+  - body: body_runblock_north-west_2_2
+    visible: 1
+    direction: 3
+    center: {x: 39, y: 31}
+    angle: 0
+  - body: body_runblock_north-west_2_3
+    visible: 1
+    direction: 3
+    center: {x: 39, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_3_0
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_north-west_3_1
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_runblock_north-west_3_2
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 31}
+    angle: 0
+  - body: body_runblock_north-west_3_3
+    visible: 1
+    direction: 3
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_north_0_0
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_north_0_1
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_north_0_2
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_north_0_3
+    visible: 1
+    direction: 2
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_north_1_0
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north_1_1
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north_1_2
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north_1_3
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north_2_0
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north_2_1
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north_2_2
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_north_2_3
+    visible: 1
+    direction: 2
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_north_3_0
+    visible: 1
+    direction: 2
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_north_3_1
+    visible: 1
+    direction: 2
+    center: {x: 42, y: 31}
+    angle: 0
+  - body: body_runblock_north_3_2
+    visible: 1
+    direction: 2
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_north_3_3
+    visible: 1
+    direction: 2
+    center: {x: 42, y: 31}
+    angle: 0
+  - body: body_runblock_south-east_0_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_0_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_south-east_0_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_south-east_0_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_1_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_1_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_south-east_1_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_south-east_1_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_2_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_2_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_south-east_2_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_south-east_2_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_3_0
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-east_3_1
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_south-east_3_2
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_south-east_3_3
+    visible: 1
+    direction: 7
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_0_0
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_0_1
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_south-west_0_2
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 31}
+    angle: 0
+  - body: body_runblock_south-west_0_3
+    visible: 1
+    direction: 5
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_1_0
+    visible: 1
+    direction: 5
+    center: {x: 38, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_1_1
+    visible: 1
+    direction: 5
+    center: {x: 38, y: 32}
+    angle: 0
+  - body: body_runblock_south-west_1_2
+    visible: 1
+    direction: 5
+    center: {x: 38, y: 31}
+    angle: 0
+  - body: body_runblock_south-west_1_3
+    visible: 1
+    direction: 5
+    center: {x: 38, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_2_0
+    visible: 1
+    direction: 5
+    center: {x: 39, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_2_1
+    visible: 1
+    direction: 5
+    center: {x: 39, y: 32}
+    angle: 0
+  - body: body_runblock_south-west_2_2
+    visible: 1
+    direction: 5
+    center: {x: 39, y: 31}
+    angle: 0
+  - body: body_runblock_south-west_2_3
+    visible: 1
+    direction: 5
+    center: {x: 39, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_3_0
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south-west_3_1
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 32}
+    angle: 0
+  - body: body_runblock_south-west_3_2
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 31}
+    angle: 0
+  - body: body_runblock_south-west_3_3
+    visible: 1
+    direction: 5
+    center: {x: 41, y: 33}
+    angle: 0
+  - body: body_runblock_south_0_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_0_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_0_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_0_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_1_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_1_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_1_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_1_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_2_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_2_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_2_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_2_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_3_0
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_3_1
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_south_3_2
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 32}
+    angle: 0
+  - body: body_runblock_south_3_3
+    visible: 1
+    direction: 6
+    center: {x: 43, y: 31}
+    angle: 0
+  - body: body_runblock_west_0_0
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_west_0_1
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 34}
+    angle: 0
+  - body: body_runblock_west_0_2
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_west_0_3
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 33}
+    angle: 0
+  - body: body_runblock_west_1_0
+    visible: 1
+    direction: 4
+    center: {x: 39, y: 32}
+    angle: 0
+  - body: body_runblock_west_1_1
+    visible: 1
+    direction: 4
+    center: {x: 39, y: 34}
+    angle: 0
+  - body: body_runblock_west_1_2
+    visible: 1
+    direction: 4
+    center: {x: 39, y: 32}
+    angle: 0
+  - body: body_runblock_west_1_3
+    visible: 1
+    direction: 4
+    center: {x: 39, y: 33}
+    angle: 0
+  - body: body_runblock_west_2_0
+    visible: 1
+    direction: 4
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_west_2_1
+    visible: 1
+    direction: 4
+    center: {x: 40, y: 34}
+    angle: 0
+  - body: body_runblock_west_2_2
+    visible: 1
+    direction: 4
+    center: {x: 40, y: 32}
+    angle: 0
+  - body: body_runblock_west_2_3
+    visible: 1
+    direction: 4
+    center: {x: 40, y: 33}
+    angle: 0
+  - body: body_runblock_west_3_0
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_west_3_1
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 34}
+    angle: 0
+  - body: body_runblock_west_3_2
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 32}
+    angle: 0
+  - body: body_runblock_west_3_3
+    visible: 1
+    direction: 4
+    center: {x: 42, y: 33}
+    angle: 0

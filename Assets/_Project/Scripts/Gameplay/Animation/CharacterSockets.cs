@@ -50,6 +50,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         [SerializeField] private List<SocketFrame> frames = new List<SocketFrame>();
 
         private Dictionary<Sprite, SocketFrame> lookup;
+        private Dictionary<string, SocketFrame> nameLookup;
 
         public IReadOnlyList<SocketFrame> Frames => frames;
         public float FrameCenter => frameCenter;
@@ -61,21 +62,26 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             pixelsPerUnit = ppu;
             frames = socketFrames ?? new List<SocketFrame>();
             lookup = null;
+            nameLookup = null;
         }
 
+        /// <summary>Karenin soketi; kare bulunamazsa adıyla aranır (ör. görünüme göre boyanmış kopyası).</summary>
         public bool TryGet(Sprite body, out SocketFrame frame)
         {
             if (lookup == null)
             {
                 lookup = new Dictionary<Sprite, SocketFrame>();
+                nameLookup = new Dictionary<string, SocketFrame>();
                 foreach (var f in frames)
                 {
-                    if (f.body != null)
-                        lookup[f.body] = f;
+                    if (f.body == null)
+                        continue;
+                    lookup[f.body] = f;
+                    nameLookup[f.body.name] = f;
                 }
             }
             frame = default;
-            return body != null && lookup.TryGetValue(body, out frame);
+            return body != null && (lookup.TryGetValue(body, out frame) || nameLookup.TryGetValue(body.name, out frame));
         }
 
         /// <summary>Karedeki piksel konumunu (sol üstten, y aşağı) karenin ortasına göre birim konuma çevirir.</summary>

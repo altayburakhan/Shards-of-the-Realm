@@ -23,9 +23,10 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         [SerializeField] private SpriteRenderer shield;
         [Tooltip("Kalkan görünüşleri: ön, ön çapraz, yan, arka çapraz, arka.")]
         [SerializeField] private Sprite[] shieldViews = new Sprite[0];
-        [SerializeField] private int frontOrderOffset = 1;
+        [Tooltip("Gövdenin bir üstü saç katmanının (CharacterLook): öndeki kalkan ve kılıç saçın da önünde.")]
+        [SerializeField] private int frontOrderOffset = 2;
         [Tooltip("Kılıç da kalkan da öndeyken kılıç kalkanın üstünde çizilsin (kalkan kılıcı örtmesin).")]
-        [SerializeField] private int weaponFrontOrderOffset = 2;
+        [SerializeField] private int weaponFrontOrderOffset = 3;
         [SerializeField] private int behindOrderOffset = -1;
 
         private Sprite applied;
