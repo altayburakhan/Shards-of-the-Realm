@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Appearance.HairTuning
   frontBackNudge: {x: -4.08, y: 2.12}
   sideNudge: {x: 0, y: 0}
-  creationFrontBackNudge: {x: -0.6666667, y: 0}
+  creationFrontBackNudge: {x: 0.05, y: 0}
   creationSideNudge: {x: 0.33333334, y: 0}

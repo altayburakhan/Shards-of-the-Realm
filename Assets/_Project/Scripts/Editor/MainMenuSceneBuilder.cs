@@ -64,6 +64,8 @@ namespace ShardsOfTheRealm.EditorTools
             menuGo.AddComponent<MainMenuScreen>().Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            // Menü imleci (karakter yaratmayla aynı).
+            CursorBuilder.AddMenuCursor();
             return scene;
         }
 

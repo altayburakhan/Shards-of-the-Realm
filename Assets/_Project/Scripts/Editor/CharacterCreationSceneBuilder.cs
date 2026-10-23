@@ -79,6 +79,8 @@ namespace ShardsOfTheRealm.EditorTools
             screen.Bind(DungeonSceneBuilder.ScenePath(root), MainMenuSceneBuilder.ScenePath(root), HudBuilder.PixelFont());
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            // Menü imleci (ana menüyle aynı).
+            CursorBuilder.AddMenuCursor();
             return scene;
         }
 

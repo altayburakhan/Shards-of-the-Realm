@@ -217,6 +217,8 @@ namespace ShardsOfTheRealm.EditorTools
             }
 
             BuildCamera(player.transform);
+            // Oyun içi imleç henüz yok: menü imleci taşınmasın, sistem imleci.
+            CursorBuilder.Add(null, Vector2.zero);
             LightingBuilder.BuildAmbient();
             LightingBuilder.AddTorch(player);
             LightingBuilder.BuildPostProcessing(MainCamera(), root);

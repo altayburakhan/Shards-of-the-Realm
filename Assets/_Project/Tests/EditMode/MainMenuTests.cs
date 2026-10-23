@@ -32,6 +32,9 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(menu.GetComponentInParent<Canvas>().GetComponent<UnityEngine.UI.GraphicRaycaster>(), "Butonlar tıklanabilmeli");
             Assert.IsNotNull(Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>());
             Assert.AreEqual(CharacterCreationSceneBuilder.ScenePath(TestRoot), menu.GameScenePath, "sınıf seçilince karakter yaratma");
+            var cursor = Object.FindAnyObjectByType<SceneCursor>();
+            Assert.IsNotNull(cursor?.Texture, "menüde PixelLab imleci");
+            Assert.AreEqual(CursorBuilder.MenuHotspot, cursor.Hotspot);
 
             Assert.IsTrue(menu.IsMainShown);
             Assert.IsTrue(menu.HasFade, "Geçişler kararmayla yapılmalı");

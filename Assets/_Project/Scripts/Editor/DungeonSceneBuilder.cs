@@ -225,6 +225,8 @@ namespace ShardsOfTheRealm.EditorTools
 
             // Fare ile butonlara tıklanabilmesi için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            // Oyun içi imleç henüz yok: menü imleci taşınmasın, sistem imleci.
+            CursorBuilder.Add(null, Vector2.zero);
 
             // Kararma en üstte çizilsin diye en son eklenir.
             var fade = new GameObject("ScreenFade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));

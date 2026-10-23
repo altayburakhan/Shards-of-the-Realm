@@ -65,6 +65,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>());
             Assert.AreEqual(DungeonSceneBuilder.ScenePath(TestRoot), screen.GameScenePath, "Maceraya Başla zindanı açar");
             Assert.AreEqual(4, screen.HairStyleCount, "kel dışındaki 4 saç stili");
+            Assert.AreEqual(CursorBuilder.MenuCursorPath, AssetDatabase.GetAssetPath(Object.FindAnyObjectByType<SceneCursor>().Texture),
+                "menüyle aynı imleç");
 
             Assert.AreEqual(Facing8.South, screen.Direction, "önden bakar");
             Assert.IsNotNull(screen.BodySprite);
