@@ -261,6 +261,25 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Spin_ThenStunned_InsteadOfPause()
+        {
+            var t = MinotaurLike(BossAttack.Spin);
+            t.spinStunSeconds = 2f;
+            var boss = new BossPattern(t, 0f, 1);
+            boss.Tick(3f, Far, true);
+            boss.Tick(4.5f, Near, true);
+            boss.Tick(8.51f, Near, true);
+            Assert.AreEqual(BossState.Stunned, boss.State, "dönme bitince başı döner");
+            Assert.IsFalse(boss.WantsToMove);
+            boss.Tick(10.49f, Near, true);
+            Assert.AreEqual(BossState.Stunned, boss.State);
+            boss.Tick(10.52f, Near, true);
+            Assert.AreEqual(BossState.Chase, boss.State, "2 sn sonra kendine gelir");
+            Assert.AreEqual(BossEvent.TelegraphStarted, boss.Tick(10.6f, Near, true));
+            Assert.AreEqual(BossAttack.Slash, boss.CurrentAttack, "sıradaki özel saldırı bekleme süresinden sonra");
+        }
+
+        [Test]
         public void ChargePush_AsideToTheTargetsSide_AndStompPushDistance()
         {
             Assert.AreEqual(Vector2.right, BossController.ChargePushDirection(Vector2.right, new Vector2(1f, 0.2f), false));

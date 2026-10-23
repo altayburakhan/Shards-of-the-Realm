@@ -225,8 +225,10 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(1000, DungeonSceneBuilder.MinotaurMaxHealth);
             Assert.AreEqual(3f, minotaur.MoveSpeed, 0.001f);
             Assert.AreEqual(40, minotaur.SlashDamage, "normal vuruş");
-            Assert.IsTrue(minotaur.Tuning.slashIsBasic);
-            Assert.AreEqual(0.8f, minotaur.Tuning.slashTelegraph + minotaur.Tuning.basicRecoverSeconds, 0.001f);
+            Assert.IsTrue(minotaur.Tuning.slashIsBasic, "normal vuruşta yerde uyarı alanı çizilmez");
+            Assert.AreEqual(0.7f, minotaur.Tuning.slashTelegraph, 0.001f, "balta 0.7 sn sonra iner: tepki verilebilsin");
+            Assert.AreEqual(1.5f, minotaur.Tuning.slashTelegraph + minotaur.Tuning.basicRecoverSeconds, 0.001f,
+                "1.5 sn'de bir normal vuruş");
             CollectionAssert.AreEquivalent(new[] { ShardsOfTheRealm.Gameplay.Enemies.BossAttack.Spin,
                 ShardsOfTheRealm.Gameplay.Enemies.BossAttack.Charge, ShardsOfTheRealm.Gameplay.Enemies.BossAttack.Stomp },
                 minotaur.Tuning.specials);
@@ -235,6 +237,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(1.5f, minotaur.Tuning.spinTelegraph, 0.001f);
             Assert.AreEqual(2f, minotaur.Tuning.spinRadius, 0.001f);
             Assert.AreEqual(20, minotaur.SpinDamage);
+            Assert.AreEqual(2f, minotaur.Tuning.spinStunSeconds, 0.001f, "dönmeden sonra sersemler");
             Assert.AreEqual(1f, minotaur.Tuning.chargeTelegraph, 0.001f);
             Assert.AreEqual(60, minotaur.ChargeDamage);
             Assert.IsTrue(minotaur.ChargePushesAside);
@@ -247,13 +250,20 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(2f, minotaur.StompPushDistance, 0.001f);
             var minotaurAnimations = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(minotaurAnimations);
+            Assert.AreEqual(3, minotaurAnimations.HoldFrame, "8 karelik vuruş: balta 3. karede havada");
+            Assert.AreEqual(4, minotaurAnimations.StrikeFrame);
+            Assert.Greater(minotaurAnimations.AttackFps, ShardsOfTheRealm.Gameplay.Enemies.EnemyAnimationDriver.AttackFps,
+                "balta vuruşu normal düşmanlardan hızlı akar");
             Assert.IsTrue(minotaurAnimations.HasSlam, "ayakla yere vuruş animasyonu");
             Assert.AreEqual(3, minotaurAnimations.SlamHoldFrame);
             Assert.AreEqual(4, minotaurAnimations.SlamStrikeFrame);
             Assert.IsTrue(minotaurAnimations.HasCharge, "boğa hücumu animasyonu");
             Assert.IsTrue(minotaurAnimations.HasSpin, "dönme animasyonu");
+            Assert.IsTrue(minotaurAnimations.HasStun, "sersemleme animasyonu");
             Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStompEffect,
                 "sarsıntı dalgasının PixelLab efekti");
+            Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStunEffect,
+                "dönmeden sonra sersemleme yıldızları");
         }
 
         [Test]

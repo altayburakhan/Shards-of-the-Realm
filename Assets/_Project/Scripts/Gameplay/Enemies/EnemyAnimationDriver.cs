@@ -34,7 +34,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         /// <summary>Vuruş karesi (strikeFrame) tam hazırlık bitince görünsün diye beklenecek süre.</summary>
         public static float HoldSeconds(float windupSeconds, int strikeFrame) =>
-            Mathf.Max(0f, windupSeconds - strikeFrame / AttackFps);
+            HoldSeconds(windupSeconds, strikeFrame, AttackFps);
+
+        /// <summary>Klip fps kare/sn ile oynuyorsa vuruş karesi tam hazırlık bitince görünsün diye beklenecek süre.</summary>
+        public static float HoldSeconds(float windupSeconds, int strikeFrame, float fps) =>
+            Mathf.Max(0f, windupSeconds - strikeFrame / fps);
 
         private void Awake()
         {

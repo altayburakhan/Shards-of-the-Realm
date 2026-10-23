@@ -25,6 +25,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private bool open;
 
         private const float Width = 300f;
+        /// <summary>Bir satırdaki düğme sayısı: panel taşmasın (bosslarla 6 düşman tek satıra sığmıyordu).</summary>
+        public const int EnemyColumns = 3;
+        public const int EquipmentColumns = 2;
         private const float ReferenceHeight = 540f;
         private readonly List<GameObject> spawned = new List<GameObject>();
         private Vector2 scroll;
@@ -220,18 +223,21 @@ namespace ShardsOfTheRealm.UI
             GUILayout.Label($"<b>Ekipman</b>  (sandık olasılığı +%{bonus * 100f:0})", Rich());
             foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield })
             {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label(slot == EquipmentSlot.Weapon ? "Kılıç" : "Kalkan", GUILayout.Width(44f));
+                GUILayout.Label(slot == EquipmentSlot.Weapon ? "— Kılıç" : "— Kalkan");
+                var items = new List<EquipmentDefinition>();
                 foreach (var item in equipment)
                 {
-                    if (item == null || item.slot != slot)
-                        continue;
+                    if (item != null && item.slot == slot)
+                        items.Add(item);
+                }
+                ButtonGrid(items.Count, EquipmentColumns, i =>
+                {
+                    var item = items[i];
                     var worn = playerEquipment != null &&
                                (playerEquipment.Weapon == item || playerEquipment.Shield == item);
                     if (GUILayout.Button(worn ? "[" + Short(item) + "]" : Short(item)))
                         Equip(item);
-                }
-                GUILayout.EndHorizontal();
+                });
             }
         }
 
@@ -239,13 +245,17 @@ namespace ShardsOfTheRealm.UI
         {
             GUILayout.Space(6f);
             GUILayout.Label("<b>Dünya</b>  (nişan yönüne konur)", Rich());
-            GUILayout.BeginHorizontal();
+            var prefabs = new List<GameObject>();
             foreach (var prefab in enemyPrefabs)
             {
-                if (prefab != null && GUILayout.Button(prefab.name))
-                    Spawn(prefab);
+                if (prefab != null)
+                    prefabs.Add(prefab);
             }
-            GUILayout.EndHorizontal();
+            ButtonGrid(prefabs.Count, EnemyColumns, i =>
+            {
+                if (GUILayout.Button(prefabs[i].name))
+                    Spawn(prefabs[i]);
+            });
             GUILayout.BeginHorizontal();
             GUI.enabled = trapPrefab != null;
             if (GUILayout.Button("Tuzak koy"))
@@ -254,6 +264,23 @@ namespace ShardsOfTheRealm.UI
             if (GUILayout.Button("Temizle (düşman, tuzak)"))
                 ClearWorld();
             GUILayout.EndHorizontal();
+        }
+
+        /// <summary>Düğmeleri satır başına columns tane olacak şekilde dizer (son satır boş hücrelerle doldurulur).</summary>
+        private static void ButtonGrid(int count, int columns, System.Action<int> drawButton)
+        {
+            for (var start = 0; start < count; start += columns)
+            {
+                GUILayout.BeginHorizontal();
+                for (var i = start; i < start + columns; i++)
+                {
+                    if (i < count)
+                        drawButton(i);
+                    else
+                        GUILayout.Label(GUIContent.none);
+                }
+                GUILayout.EndHorizontal();
+            }
         }
 
         // "Meteorit Kılıç" -> "Meteorit": düğmeler bir satıra sığsın.

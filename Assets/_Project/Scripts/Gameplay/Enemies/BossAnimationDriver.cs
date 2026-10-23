@@ -23,6 +23,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private int holdFrame;
         [Tooltip("Saldırının indiği kare; uyarı bitince görünür.")]
         [SerializeField] private int strikeFrame = EnemyAnimationDriver.StrikeFrame;
+        [Tooltip("Savurmanın hızı (kare/sn).")]
+        [SerializeField] private float attackFps = EnemyAnimationDriver.AttackFps;
 
         [Tooltip("Yere vuruş kareleri (boşsa savurma kareleri).")]
         [SerializeField] private Sprite[] slam = new Sprite[0];
@@ -51,8 +53,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public void Configure(Sprite[] attackFrames) => Configure(attackFrames, 0, EnemyAnimationDriver.StrikeFrame);
 
         /// <summary>holdFrame: uyarıda beklenen kare; strikeFrame: saldırının indiği kare (ör. 8 karelik savurma: 3 ve 4).</summary>
-        public void Configure(Sprite[] attackFrames, int hold, int strike)
+        public void Configure(Sprite[] attackFrames, int hold, int strike) =>
+            Configure(attackFrames, hold, strike, EnemyAnimationDriver.AttackFps);
+
+        /// <summary>fps: savurmanın hızı (kare/sn; ör. ağır balta vuruşu çabuk insin diye daha hızlı).</summary>
+        public void Configure(Sprite[] attackFrames, int hold, int strike, float fps)
         {
+            attackFps = Mathf.Max(1f, fps);
             attack = attackFrames ?? new Sprite[0];
             attackByDirection = null;
             holdFrame = Mathf.Max(0, hold);
@@ -87,6 +94,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public int HoldFrame => holdFrame;
         public int StrikeFrame => strikeFrame;
+        public float AttackFps => attackFps;
         public int SlamHoldFrame => slamHoldFrame;
         public int SlamStrikeFrame => slamStrikeFrame;
         public bool HasSlam => slam.Length > 0;
@@ -184,8 +192,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (attack.Length == 0)
                 return;
             animator.Direction = facing;
-            animator.PlayOnce(Frames(attack, ref attackByDirection, facing), EnemyAnimationDriver.AttackFps,
-                EnemyAnimationDriver.HoldSeconds(seconds, strikeFrame), holdFrame);
+            animator.PlayOnce(Frames(attack, ref attackByDirection, facing), attackFps,
+                EnemyAnimationDriver.HoldSeconds(seconds, strikeFrame, attackFps), holdFrame);
         }
 
         /// <summary>Hücum başladı: hücum koşusu döngüde oynar.</summary>

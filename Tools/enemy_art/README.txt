@@ -9,7 +9,7 @@ export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönl
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).
                      Minotor: stomp (8 kare, ayak 3. karede havada, 4. karede iner; yönler arası kareler hizalandı),
-                     charge (7 kare; ilk geçiş karesi atıldı), spin (yönsüz, yalnızca minotaur_spin_south_*,
+                     charge (7 kare; ilk geçiş karesi atıldı), stun (8 kare döngü, dönmeden sonra), spin (yönsüz, yalnızca minotaur_spin_south_*,
                      export_enemy 5 yön ister: elle 180 tuvale ortalandı). Ham kareler: source/minotaur/raw/.
 despeckle.py         Gövdeye bağlı olmayan küçük piksel adacıklarını (toz, kopup uçan ok) siler.
 arrow.py             Okçu goblinin oku (16x5).

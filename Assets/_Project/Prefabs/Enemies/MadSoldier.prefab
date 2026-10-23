@@ -249,6 +249,7 @@ MonoBehaviour:
     spinSeconds: 4
     spinTickSeconds: 0.5
     spinRadius: 2
+    spinStunSeconds: 0
     stompTelegraph: 1.5
     stompWaves: 4
     stompWaveSeconds: 0.5
@@ -498,6 +499,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 1566e8c7cc6d7444eb98e5b10b073a89, type: 3}
   holdFrame: 3
   strikeFrame: 4
+  attackFps: 12
   slam:
   - {fileID: 21300000, guid: 8e51d0d7bca107f4cb175efc8709b7dd, type: 3}
   - {fileID: 21300000, guid: d71fe743696bd0548a5e8df3d72687b5, type: 3}

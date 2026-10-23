@@ -68,7 +68,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public BossAttack[] specials = new BossAttack[0];
 
         /// <summary>
-        /// Açıksa kılıç (Slash) normal vuruştur: oyuncu menzildeyse uyarı + basicRecoverSeconds aralığıyla sürekli vurur;
+        /// Açıksa kılıç (Slash) normal vuruştur: oyuncu menzildeyse hazırlık (slashTelegraph; yerde uyarı alanı çizilmez)
+        /// + basicRecoverSeconds aralığıyla sürekli vurur;
         /// specials'tan biri ise specialCooldown dolunca yapılır ve ardından recoverSeconds duraksar (ör. Dev Minotor).
         /// </summary>
         public bool slashIsBasic;
@@ -80,6 +81,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float spinSeconds = 4f;
         public float spinTickSeconds = 0.5f;
         public float spinRadius = 2f;
+        /// <summary>0'dan büyükse dönme bitince başı döner: duraksama yerine bu kadar sersemler (ör. Dev Minotor).</summary>
+        public float spinStunSeconds;
 
         public float stompTelegraph = 1.5f;
         public int stompWaves = 4;
@@ -198,7 +201,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossState.Spinning:
                     if (now >= stateEndsAt)
                     {
-                        Recover(now);
+                        if (tuning.spinStunSeconds > 0f)
+                        {
+                            Enter(BossState.Stunned, now + tuning.spinStunSeconds);
+                            specialReadyAt = stateEndsAt + tuning.specialCooldown;
+                        }
+                        else
+                            Recover(now);
                         return BossEvent.None;
                     }
                     if (now < nextPulseAt)

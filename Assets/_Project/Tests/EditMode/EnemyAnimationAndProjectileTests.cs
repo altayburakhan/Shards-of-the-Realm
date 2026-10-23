@@ -32,6 +32,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0.5f, hold + EnemyAnimationDriver.StrikeFrame / EnemyAnimationDriver.AttackFps, 0.0001f);
             Assert.Greater(EnemyAnimationDriver.AttackFps, 8f, "savurma ağır çekim gibi durmasın");
             Assert.AreEqual(0f, EnemyAnimationDriver.HoldSeconds(0.05f), "çok kısa hazırlıkta beklemez");
+            Assert.AreEqual(0.7f, EnemyAnimationDriver.HoldSeconds(0.7f, 4, 18f) + 4f / 18f, 0.0001f, "kendi hızıyla akan klip");
         }
 
         [Test]

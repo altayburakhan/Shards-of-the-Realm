@@ -358,6 +358,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private void ShowTelegraph(BossAttack attack)
         {
             telegraphStartedAt = Time.time;
+            // Normal vuruş sıradan düşmanlarınki gibi: yerde uyarı alanı yok, yalnızca silah kalkıp iner.
+            if (attack == BossAttack.Slash && tuning.slashIsBasic)
+                return;
             var t = telegraph.transform;
             t.localPosition = Vector3.zero;
             t.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
