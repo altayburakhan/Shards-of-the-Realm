@@ -203,6 +203,18 @@ namespace ShardsOfTheRealm.EditorTools
             // Her seçenek ince ahşap çerçeveli parşömen kart (PixelLab); simge HUD'un altın kenarlı kutusunda.
             var upgradeScreen = upgradeGo.AddComponent<UpgradeChoiceScreen>();
             upgradeScreen.SetArt(HudBuilder.HudSprite(UpgradeCardSpritePath, UpgradeChoiceScreen.CardBorder), HudBuilder.SlotSprite());
+            // Sınıf yükseltmelerinde kartın sağ üstünde alt dalın arması (PixelLab).
+            var subclassIds = new List<string>();
+            var subclassIcons = new List<Sprite>();
+            foreach (var info in SubclassCatalog.All)
+            {
+                var emblem = AssetDatabase.LoadAssetAtPath<Sprite>(SubclassIconPath(info.Id));
+                if (emblem == null)
+                    continue;
+                subclassIds.Add(info.Id);
+                subclassIcons.Add(emblem);
+            }
+            upgradeScreen.SetSubclassIcons(subclassIds.ToArray(), subclassIcons.ToArray());
             upgradeScreen.Bind(run, HudBuilder.PixelFont());
 
             var bossBarGo = new GameObject("BossHealthBar", typeof(RectTransform));
@@ -238,7 +250,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Parşömen simgeleri (PixelLab, 32 px): Art/UI/Scrolls/scroll_&lt;id&gt;.png.</summary>
         public static string ScrollIconPath(string id) => $"Assets/_Project/Art/UI/Scrolls/scroll_{id}.png";
 
-        /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar); simgesi yoksa bağlanır.</summary>
+        /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar); simgesi boşsa bağlanır.</summary>
         public static List<ScrollDefinition> LoadStartingScrolls()
         {
             var scrolls = new List<ScrollDefinition>();
@@ -247,8 +259,9 @@ namespace ShardsOfTheRealm.EditorTools
                 var scroll = AssetDatabase.LoadAssetAtPath<ScrollDefinition>($"{ScrollFolder}/{id}.asset");
                 if (scroll == null)
                     continue;
-                var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ScrollIconPath(id));
-                if (icon != null && scroll.icon != icon)
+                // Simge yalnızca boşsa bağlanır: elle seçilen (ör. Art/UI/Candidates'tan) simge korunur.
+                var icon = scroll.icon == null ? AssetDatabase.LoadAssetAtPath<Sprite>(ScrollIconPath(id)) : null;
+                if (icon != null)
                 {
                     scroll.icon = icon;
                     EditorUtility.SetDirty(scroll);
@@ -264,10 +277,13 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Sandık ödül kartının çizimi (PixelLab: ince ahşap çerçeve, pirinç köşeler, parşömen zemin).</summary>
         public const string UpgradeCardSpritePath = "Assets/_Project/Art/UI/UpgradeScreen/upgrade_card.png";
 
+        /// <summary>Alt dal armaları (PixelLab, 32 px): Art/UI/Subclasses/subclass_&lt;id küçük harf&gt;.png.</summary>
+        public static string SubclassIconPath(string id) => $"Assets/_Project/Art/UI/Subclasses/subclass_{id.ToLowerInvariant()}.png";
+
         /// <summary>Yükseltme simgeleri (PixelLab, 32 px): Art/UI/Upgrades/upgrade_&lt;id&gt;.png.</summary>
         public static string UpgradeIconPath(string id) => $"Assets/_Project/Art/UI/Upgrades/upgrade_{id}.png";
 
-        /// <summary>Data/Upgrades altındaki tüm yükseltmeler, id sırasıyla; simgesi yoksa bağlanır.</summary>
+        /// <summary>Data/Upgrades altındaki tüm yükseltmeler, id sırasıyla; simgesi boşsa bağlanır.</summary>
         public static List<UpgradeDefinition> LoadUpgrades()
         {
             WarriorUpgradesBuilder.Apply();
@@ -275,8 +291,9 @@ namespace ShardsOfTheRealm.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { UpgradeFolder }))
             {
                 var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                var icon = AssetDatabase.LoadAssetAtPath<Sprite>(UpgradeIconPath(upgrade.id));
-                if (icon != null && upgrade.icon != icon)
+                // Simge yalnızca boşsa bağlanır: elle seçilen (ör. Art/UI/Candidates'tan) simge korunur.
+                var icon = upgrade.icon == null ? AssetDatabase.LoadAssetAtPath<Sprite>(UpgradeIconPath(upgrade.id)) : null;
+                if (icon != null)
                 {
                     upgrade.icon = icon;
                     EditorUtility.SetDirty(upgrade);

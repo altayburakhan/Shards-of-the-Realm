@@ -9,8 +9,9 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Sandık açılınca çıkan "3 yükseltmeden birini seç" ekranı. Oyun bu sırada duraklatılmıştır
     /// (UI zamandan bağımsız çalışır). Her seçenek ince ahşap çerçeveli bir parşömen kart (PixelLab): türü, oyuk kutuda
-    /// simgesi, adı, kademesi (alınmış kademeler altın, alınacak olan yeşil) ve açıklaması. Fare üstüne gelince kart
-    /// hafifçe kalkar; tıklayınca seçim run'a iletilir ve ekran kapanır.
+    /// simgesi, adı, kademesi (alınmış kademeler altın, alınacak olan yeşil) ve açıklaması. Sınıf yükseltmesinde sağ üstte
+    /// alt dalın arması durur; üstüne gelince alt dalın adı ve ne yaptığı yazar. Fare üstüne gelince kart hafifçe kalkar;
+    /// tıklayınca seçim run'a iletilir ve ekran kapanır.
     /// Arayüzünü kendisi kurar; buton ve fare geri çağrıları her açılışta (Awake) yeniden bağlanır.
     /// </summary>
     public class UpgradeChoiceScreen : MonoBehaviour
@@ -37,6 +38,9 @@ namespace ShardsOfTheRealm.UI
         private const float PipSize = 8f;
         private const float PipGap = 4f;
         private const float HoverLift = 4f;
+        private const float EmblemSize = 32f;
+        private const float TipWidth = 180f;
+        private const float TipPadding = 6f;
 
         private static readonly float[] LineSpacings = { 1.4f, 1.25f, 1.1f };
         private static readonly Color InkColor = new Color(0.23f, 0.13f, 0.08f, 1f);
@@ -57,6 +61,12 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Text[] levels = new Text[0];
         [SerializeField] private RectTransform[] pipRows = new RectTransform[0];
         [SerializeField] private Text[] descriptions = new Text[0];
+        [SerializeField] private Image[] emblems = new Image[0];
+        [Tooltip("Alt dalların (UpgradeDefinition.subclass) armaları, subclassIds sırasıyla.")]
+        [SerializeField] private string[] subclassIds = new string[0];
+        [SerializeField] private Sprite[] subclassIcons = new Sprite[0];
+        [SerializeField] private RectTransform tip;
+        [SerializeField] private Text tipText;
 
         private readonly List<UpgradeDefinition> offer = new List<UpgradeDefinition>();
 
@@ -90,11 +100,26 @@ namespace ShardsOfTheRealm.UI
             return $"{upgrade.displayName}{subclass}\nTier {next}/{upgrade.MaxLevel}\n\n{upgrade.DescriptionAt(next)}";
         }
 
-        /// <summary>Kartın üstündeki tür satırı: genel yükseltme ya da sınıfın alt dalı.</summary>
+        /// <summary>Kartın üstündeki tür satırı: genel, silah ya da ana sınıfın adı (alt dalı arması gösterir).</summary>
         public static string KindText(UpgradeDefinition upgrade) =>
             upgrade.category == UpgradeCategory.Class
-                ? string.IsNullOrEmpty(upgrade.subclass) ? "Sınıf" : "Sınıf · " + upgrade.subclass
+                ? SubclassCatalog.ClassName(upgrade.classId)
                 : upgrade.category == UpgradeCategory.Weapon ? "Silah" : "Genel";
+
+        /// <summary>Armanın bilgi kutusu: alt dalın adı (altın) ve ne yaptığı.</summary>
+        public static string TipText(string subclass)
+        {
+            var info = SubclassCatalog.Find(subclass);
+            return string.IsNullOrEmpty(info.Description)
+                ? $"<color=#ffd673>{info.Name}</color>"
+                : $"<color=#ffd673>{info.Name}</color>\n{info.Description}";
+        }
+
+        /// <summary>Gösterilen kartın arması (yoksa null).</summary>
+        public Sprite EmblemOf(int index) => index < emblems.Length && emblems[index].enabled ? emblems[index].sprite : null;
+
+        public bool IsTipShown => tip != null && tip.gameObject.activeSelf;
+        public string ShownTipText => tipText != null ? tipText.text : string.Empty;
 
         /// <summary>Kademe satırı: tier'lıda alınacak kademe, birikende sahip olunan (çok birikende boş).</summary>
         public static string LevelText(UpgradeDefinition upgrade, int owned)
@@ -115,6 +140,23 @@ namespace ShardsOfTheRealm.UI
         {
             cardSprite = card;
             socketSprite = socket;
+        }
+
+        /// <summary>Sahne kurulurken: alt dalların armaları (ids[i] -> icons[i]).</summary>
+        public void SetSubclassIcons(string[] ids, Sprite[] icons)
+        {
+            subclassIds = ids ?? new string[0];
+            subclassIcons = icons ?? new Sprite[0];
+        }
+
+        private Sprite SubclassIcon(string subclass)
+        {
+            for (var i = 0; i < subclassIds.Length && i < subclassIcons.Length; i++)
+            {
+                if (subclassIds[i] == subclass)
+                    return subclassIcons[i];
+            }
+            return null;
         }
 
         public void Bind(DungeonRun dungeonRun, Font labelFont = null)
@@ -147,11 +189,33 @@ namespace ShardsOfTheRealm.UI
                 var visible = i < offer.Count;
                 cards[i].gameObject.SetActive(visible);
                 Lift(i, false);
+                emblems[i].enabled = false;
                 if (visible)
                     Fill(i, offer[i], player != null ? player.CountOf(offer[i]) : 0);
             }
 
+            HideTip();
             panel.SetActive(true);
+        }
+
+        /// <summary>Armanın üstüne gelindi: kartın sağ üstünün altında alt dalın adı ve açıklaması.</summary>
+        public void ShowTip(int index)
+        {
+            if (index < 0 || index >= offer.Count || string.IsNullOrEmpty(offer[index].subclass))
+                return;
+            tipText.text = TipText(offer[index].subclass);
+            var height = tipText.preferredHeight + TipPadding * 2f + 3f;
+            tip.sizeDelta = new Vector2(TipWidth, height);
+            var card = (RectTransform)cards[index].transform;
+            tip.anchoredPosition = card.anchoredPosition + EmblemCenter + new Vector2(EmblemSize * 0.5f, -EmblemSize * 0.5f - 2f);
+            tip.gameObject.SetActive(true);
+            tip.SetAsLastSibling();
+        }
+
+        public void HideTip()
+        {
+            if (tip != null)
+                tip.gameObject.SetActive(false);
         }
 
         public void Hide()
@@ -197,6 +261,9 @@ namespace ShardsOfTheRealm.UI
             names[index].text = upgrade.displayName;
             levels[index].text = LevelText(upgrade, owned);
             BuildPips(pipRows[index], upgrade.IsTiered ? upgrade.MaxLevel : 0, owned);
+            var emblem = string.IsNullOrEmpty(upgrade.subclass) ? null : SubclassIcon(upgrade.subclass);
+            emblems[index].sprite = emblem;
+            emblems[index].enabled = emblem != null;
 
             var next = upgrade.IsTiered ? Mathf.Min(owned + 1, upgrade.MaxLevel) : owned + 1;
             descriptions[index].text = upgrade.DescriptionAt(next);
@@ -247,6 +314,11 @@ namespace ShardsOfTheRealm.UI
                     continue;
                 hover.Entered = () => Lift(index, true);
                 hover.Exited = () => Lift(index, false);
+                var emblemHover = emblems.Length > i ? emblems[i].GetComponent<HoverRelay>() : null;
+                if (emblemHover == null)
+                    continue;
+                emblemHover.Entered = () => ShowTip(index);
+                emblemHover.Exited = () => HideTip();
             }
         }
 
@@ -255,6 +327,9 @@ namespace ShardsOfTheRealm.UI
             var rect = (RectTransform)cards[index].transform;
             rect.anchoredPosition = new Vector2(CardX(index), CardY + (lifted ? HoverLift : 0f));
         }
+
+        /// <summary>Armanın kartın ortasına göre yeri: sağ üst köşe, çerçevenin hemen içi.</summary>
+        private static Vector2 EmblemCenter => new Vector2(CardSize.x * 0.5f - 34f, CardSize.y * 0.5f - 34f);
 
         private static float CardX(int index) => (index - (CardCount - 1) * 0.5f) * (CardSize.x + CardGap);
 
@@ -291,8 +366,26 @@ namespace ShardsOfTheRealm.UI
             levels = new Text[CardCount];
             pipRows = new RectTransform[CardCount];
             descriptions = new Text[CardCount];
+            emblems = new Image[CardCount];
             for (var i = 0; i < CardCount; i++)
                 BuildCard(root, i);
+
+            // Armanın bilgi kutusu (kartların önünde; sağ üst köşesi armanın sol altına denk gelir).
+            tip = HudFactory.Rect(root, "SubclassTip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TipWidth, 40f));
+            tip.pivot = new Vector2(1f, 1f);
+            if (socketSprite != null)
+                HudFactory.Sliced(tip, "Frame", socketSprite);
+            else
+                HudFactory.Frame(tip);
+            tipText = HudFactory.Label(tip, "Text", font, FontSize, TextAnchor.UpperLeft, new Color(0.85f, 0.78f, 0.62f));
+            var tipRect = tipText.rectTransform;
+            tipRect.anchorMin = Vector2.zero;
+            tipRect.anchorMax = Vector2.one;
+            tipRect.offsetMin = new Vector2(TipPadding, TipPadding);
+            tipRect.offsetMax = new Vector2(-TipPadding, -TipPadding);
+            tipText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            tipText.lineSpacing = 1.3f;
+            tip.gameObject.SetActive(false);
         }
 
         private void BuildCard(RectTransform root, int i)
@@ -330,6 +423,13 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(0f, DescriptionTop - DescriptionHeight * 0.5f), new Vector2(TextWidth, DescriptionHeight));
             descriptions[i].horizontalOverflow = HorizontalWrapMode.Wrap;
             descriptions[i].lineSpacing = LineSpacings[0];
+
+            // Alt dalın arması: üstüne gelince bilgi kutusu (tıklama karta geçer).
+            emblems[i] = HudFactory.Icon(rect, "Emblem", null, Vector2.one * EmblemSize);
+            emblems[i].rectTransform.anchoredPosition = EmblemCenter;
+            emblems[i].raycastTarget = true;
+            emblems[i].gameObject.AddComponent<HoverRelay>();
+            emblems[i].enabled = false;
         }
 
         /// <summary>Parşömen üstüne mürekkeple yazı (gölgesiz).</summary>

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sword_master
   displayName: "Usta Sava\u015F\xE7\u0131"
   description: "K\u0131l\u0131\xE7 savurmadaki hasar azalmas\u0131 yar\u0131ya iner (her sonraki d\xFC\u015Fman %5 az)"
-  icon: {fileID: 21300000, guid: 55f816efeab6bbe4b9e8c3c85da8e082, type: 3}
+  icon: {fileID: 21300000, guid: c9cdfea4d7dd2264184ef1510dbdff9f, type: 3}
   category: 2
   classId: warrior
   subclass: Fighter
