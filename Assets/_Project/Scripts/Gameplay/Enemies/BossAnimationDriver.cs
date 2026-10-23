@@ -9,6 +9,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Yere vuruşun kendi klibi yoksa savurma klibi oynar. Hücumun kendi klibi varsa uyarıda ilk karesinde (hücum duruşu)
     /// bekler, hücum boyunca döngüde koşar; yoksa hücumda koşu kareleri hızla oynar (SpriteFrameAnimator koşuyu gerçek
     /// hıza göre hızlandırır). Sersemleme klibi varsa sersemlediği sürece döngüde oynar (yoksa boss yana yatar).
+    /// Yer sarsıntısında her dalga için yeniden yere vurur: ayak indikten kısa süre sonra tekrar kalkar, sıradaki
+    /// dalga anında iner.
     /// </summary>
     [RequireComponent(typeof(BossController), typeof(SpriteFrameAnimator))]
     public class BossAnimationDriver : MonoBehaviour
@@ -16,6 +18,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const float ChargeFps = 16f;
         public const float StunFps = 8f;
         public const float SpinFps = 16f;
+        /// <summary>Sarsıntıda ayak yere indikten sonra yeniden kalkmadan önce yerde kaldığı süre.</summary>
+        public const float StompImpactSeconds = 0.1f;
 
         [Tooltip("Savurma kareleri; Facing8 sırasıyla yön başına eşit sayıda.")]
         [SerializeField] private Sprite[] attack = new Sprite[0];
@@ -51,6 +55,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private bool charging;
         private bool stunned;
         private bool spinning;
+        private float restompAt = -1f;
+        private float nextStompStrikeAt;
 
         public void Configure(Sprite[] attackFrames) => Configure(attackFrames, 0, EnemyAnimationDriver.StrikeFrame);
 
@@ -121,6 +127,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var controller = GetComponent<BossController>();
             controller.TelegraphStarted += OnTelegraphStarted;
             controller.AttackPerformed += OnAttackPerformed;
+            controller.Pulsed += OnPulsed;
         }
 
         private void OnDisable()
@@ -128,6 +135,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var controller = GetComponent<BossController>();
             controller.TelegraphStarted -= OnTelegraphStarted;
             controller.AttackPerformed -= OnAttackPerformed;
+            controller.Pulsed -= OnPulsed;
         }
 
         private void Update()
@@ -155,8 +163,32 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 spinning = false;
                 animator.StopHold();
             }
+            UpdateRestomp(Time.time);
             if (!animator.IsPlayingClip)
                 animator.Direction = Facing8.FromVector(boss.Facing);
+        }
+
+        /// <summary>Sarsıntının bir dalgası indi: sonuncusu değilse ayak yeniden kalkacak, sıradaki dalgada inecek.</summary>
+        public void OnPulsed(BossAttack attackKind, int index)
+        {
+            if (attackKind != BossAttack.Stomp || slam.Length == 0 || index >= boss.Tuning.stompWaves - 1)
+                return;
+            restompAt = Time.time + StompImpactSeconds;
+            nextStompStrikeAt = Time.time + boss.Tuning.stompWaveSeconds;
+        }
+
+        /// <summary>Sıradaki dalga için yere vuruş klibini, iniş karesi tam dalga anında görünecek şekilde başlatır.</summary>
+        public void UpdateRestomp(float now)
+        {
+            if (restompAt < 0f || now < restompAt)
+                return;
+            restompAt = -1f;
+            if (boss.State != BossState.Stomping)
+                return;
+            var facing = Facing8.FromVector(boss.Aim);
+            animator.Direction = facing;
+            animator.PlayOnce(Frames(slam, ref slamByDirection, facing), EnemyAnimationDriver.AttackFps,
+                EnemyAnimationDriver.HoldSeconds(nextStompStrikeAt - now, slamStrikeFrame), slamHoldFrame);
         }
 
         /// <summary>Uyarı başladı: saldırının klibini nişan yönünde başlatır.</summary>

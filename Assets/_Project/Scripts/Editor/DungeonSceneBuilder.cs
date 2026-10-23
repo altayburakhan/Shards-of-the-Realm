@@ -331,8 +331,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>
         /// Dev Minotor (son boss): oyuncunun iki katı boyunda, yönlü koşu ve balta saldırısı kareleri. Menzildeyse baltayı
         /// çabucak kaldırıp 0.7 sn sonra indirir (1.5 sn'de bir); arada rastgele özel saldırı: dönerek kovalama, oyuncuyu
-        /// kenara iten hücum, sütun boyunca 4 dalga yer sarsıntısı. Her özel saldırıdan sonra 2 sn duraksar; dönmeden sonra
-        /// başı döner, 2 sn sersemler (başında yıldızlar). Ağır, geri tepmeden etkilenmez.
+        /// kenara iten hücum, sütun boyunca ilerleyen 4 dalga yer sarsıntısı (her dalgada yeniden yere vurur). Her özel saldırıdan sonra 2 sn duraksar; dönmeden sonra
+        /// ve hücumdan sonra 2 sn sersemler (başında yıldızlar). Ağır, geri tepmeden etkilenmez.
         /// </summary>
         internal static GameObject CreateMinotaurPrefab(string path)
         {
@@ -355,15 +355,18 @@ namespace ShardsOfTheRealm.EditorTools
                 // Dönme bitince başı döner: duraksama yerine 2 sn sersemler.
                 spinStunSeconds = 2f,
                 chargeTelegraph = 1f,
-                // Duvara çarpana kadar koşar; bu yalnızca güvenlik sınırı. Çarpınca sersemlemez, duraksar.
+                // Duvara çarpana kadar koşar; bu yalnızca güvenlik sınırı. Hücum bitince duraksama yerine 2 sn sersemler.
                 chargeMaxSeconds = 4f,
                 stunOnWall = false,
+                chargeStunSeconds = 2f,
                 maxChaseSeconds = 0f,
                 stompTelegraph = 1.5f,
                 stompWaves = 4,
                 stompWaveSeconds = 0.6f,
                 stompLength = 8f,
                 stompWidth = 2.5f,
+                // Her dalga boss'tan uzağa ilerleyerek vurur (dalga dalga).
+                stompWaveSpeed = MinotaurStompWaveSpeed,
                 // Öfkesi yok.
                 enragedTimeScale = 1f,
             };
@@ -392,8 +395,10 @@ namespace ShardsOfTheRealm.EditorTools
             var effects = boss.GetComponent<BossEffects>();
             effects.ConfigureStomp(EffectFrames(MinotaurFolder, "stomp_wave"),
                 tuning.stompWidth * PixelArtTextureImporter.CharacterPixelsPerUnit / StompBurstPixels);
-            // Balta yere inince kamera hafifçe sarsılır.
-            effects.ConfigureShake(MinotaurAxeShake);
+            // PixelLab efekti: dönerken etrafında kasırga (yerde toz sarmalı, önünden ve arkasından geçen rüzgâr izleri).
+            effects.ConfigureSpin(EffectFrames(MinotaurFolder, "spin_behind"), EffectFrames(MinotaurFolder, "spin_front"));
+            // Balta ve sarsıntıda her dalgada ayak yere inince kamera hafifçe sarsılır.
+            effects.ConfigureShake(MinotaurAxeShake, MinotaurStompShake);
             // Dönmeden sonra sersemken başında Deli Asker'in yıldızları döner (kafa ikisinde de karede aynı yükseklikte).
             effects.ConfigureStun(MadSoldierEffectFrames("stunstars_behind"), MadSoldierEffectFrames("stunstars_front"));
             return SandboxSceneBuilder.SavePrefab(boss, path);
@@ -413,6 +418,12 @@ namespace ShardsOfTheRealm.EditorTools
 
         /// <summary>Balta yere inince kamera sarsıntısının gücü (birim).</summary>
         public const float MinotaurAxeShake = 0.12f;
+
+        /// <summary>Sarsıntının her dalgasında kamera sarsıntısının gücü (birim).</summary>
+        public const float MinotaurStompShake = 0.08f;
+
+        /// <summary>Sarsıntı dalgasının sütun boyunca ilerleme hızı (birim/sn): 8 birimlik sütunu ~0.67 sn'de geçer.</summary>
+        public const float MinotaurStompWaveSpeed = 12f;
 
         /// <summary>Minotor'un özel saldırıları arası (duraksamadan sonra; arada normal vuruş).</summary>
         public const float MinotaurSpecialCooldown = 3f;

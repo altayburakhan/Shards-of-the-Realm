@@ -148,6 +148,7 @@ MonoBehaviour:
     enragedTimeScale: 1
     enragedSeconds: 0
     enragedChargeStunSeconds: 0
+    chargeStunSeconds: 2
     randomOrder: 1
     specials: 030000000200000004000000i
     slashIsBasic: 1
@@ -163,6 +164,8 @@ MonoBehaviour:
     stompWaveSeconds: 0.6
     stompLength: 8
     stompWidth: 2.5
+    stompWaveSpeed: 12
+    stompWaveThickness: 1.5
   maxHealth: 1000
   moveSpeed: 3
   chargeSpeed: 11
@@ -571,6 +574,24 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b8872e94ea70fdd49b8f2bbc52d141f9, type: 3}
   - {fileID: 21300000, guid: 407a11bd9bde05a499d0f4f55def764f, type: 3}
   - {fileID: 21300000, guid: 2679f184a7cc86c4eb00162b2ddc0609, type: 3}
+  spinBehind:
+  - {fileID: 21300000, guid: b24a9e3c46c0b844fae511fde017b13e, type: 3}
+  - {fileID: 21300000, guid: a8f8691303a903f48ad453521edf2e5b, type: 3}
+  - {fileID: 21300000, guid: 9397ecaa5d8377f4a99c68313d14ded9, type: 3}
+  - {fileID: 21300000, guid: 7725b19590f02054299db9a0dd3a4bc5, type: 3}
+  - {fileID: 21300000, guid: 9fca57029454e8c4f92346569d426f0c, type: 3}
+  - {fileID: 21300000, guid: 19ce3f32aac43824290fd2a7b89ff762, type: 3}
+  - {fileID: 21300000, guid: bf1476903e09edd42be3b1c3d20355f7, type: 3}
+  - {fileID: 21300000, guid: 4ab3faf29de63cf46ac5dee102920f1f, type: 3}
+  spinFront:
+  - {fileID: 21300000, guid: ac5ab9b3faf116a459259c4c84aab608, type: 3}
+  - {fileID: 21300000, guid: 491e7d1cd550e0e458b516a04d83d6d4, type: 3}
+  - {fileID: 21300000, guid: 94dc4545a5e24bd419da9cb7e74d32b6, type: 3}
+  - {fileID: 21300000, guid: 7feeb614568617947acf4bff86a290be, type: 3}
+  - {fileID: 21300000, guid: 3bbba14555056f6408d0b48b3fda7365, type: 3}
+  - {fileID: 21300000, guid: 3bb240e1da1671b449afc23a4008f81e, type: 3}
+  - {fileID: 21300000, guid: 8b4423a6ce79b5747bbc3e00483c5f6a, type: 3}
+  - {fileID: 21300000, guid: 76ff8480a54e431468129f4fd6423a2d, type: 3}
   stompBurst:
   - {fileID: 21300000, guid: 88aad84a94c629d499ee429f7143293e, type: 3}
   - {fileID: 21300000, guid: a5e0b623c4beeea42b1c64af72a0fb00, type: 3}
@@ -586,6 +607,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 1c39ec73bc4f8174bb6c26350bad07d4, type: 3}
   stompBurstScale: 1.5294118
   slashShake: 0.12
+  stompShake: 0.08
   groundOrder: 2
   bodyOrder: 4
 --- !u!114 &1231431732153651771

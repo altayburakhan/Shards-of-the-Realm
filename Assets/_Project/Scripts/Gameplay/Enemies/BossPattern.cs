@@ -62,6 +62,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float enragedSeconds;
         /// <summary>0'dan büyükse öfkede her hücumdan sonra (duvara çarpmasa da) bu kadar sersemler.</summary>
         public float enragedChargeStunSeconds;
+        /// <summary>0'dan büyükse her hücumdan sonra (duvara çarpmasa da) duraksama yerine bu kadar sersemler (ör. Dev Minotor).</summary>
+        public float chargeStunSeconds;
         /// <summary>Açıksa saldırı sırası sabit değil, her seferinde rastgele seçilir (ör. Deli Asker).</summary>
         public bool randomOrder;
         /// <summary>Sıradaki/rastgele seçilen saldırılar (boşsa Kılıç, Yere Vuruş, Hücum).</summary>
@@ -89,6 +91,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float stompWaveSeconds = 0.5f;
         public float stompLength = 8f;
         public float stompWidth = 2.5f;
+        /// <summary>
+        /// 0'dan büyükse sarsıntının her dalgası boss'tan uzağa bu hızla (birim/sn) ilerler ve yalnızca önünün geçtiği
+        /// yere vurur (dalga dalga); 0: dalga bütün sütuna aynı anda iner.
+        /// </summary>
+        public float stompWaveSpeed;
+        /// <summary>İlerleyen dalganın vuran şeridinin kalınlığı (birim): önünün bu kadar gerisine kadar vurur.</summary>
+        public float stompWaveThickness = 1.5f;
 
         public float TelegraphOf(BossAttack attack) => attack switch
         {
@@ -202,10 +211,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     if (now >= stateEndsAt)
                     {
                         if (tuning.spinStunSeconds > 0f)
-                        {
-                            Enter(BossState.Stunned, now + tuning.spinStunSeconds);
-                            specialReadyAt = stateEndsAt + tuning.specialCooldown;
-                        }
+                            Stun(now, tuning.spinStunSeconds);
                         else
                             Recover(now);
                         return BossEvent.None;
@@ -248,11 +254,20 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (State != BossState.Charging)
                 return;
             if (IsEnraged && tuning.enragedChargeStunSeconds > 0f)
-                Enter(BossState.Stunned, now + tuning.enragedChargeStunSeconds);
+                Stun(now, tuning.enragedChargeStunSeconds);
+            else if (tuning.chargeStunSeconds > 0f)
+                Stun(now, tuning.chargeStunSeconds);
             else if (hitWall && tuning.stunOnWall)
-                Enter(BossState.Stunned, now + tuning.stunSeconds);
+                Stun(now, tuning.stunSeconds);
             else
                 Recover(now);
+        }
+
+        /// <summary>Özel saldırı bitti, sersemler (duraksama yerine); sıradaki özel saldırı sersemlemeden specialCooldown sonra.</summary>
+        private void Stun(float now, float seconds)
+        {
+            Enter(BossState.Stunned, now + seconds);
+            specialReadyAt = stateEndsAt + tuning.specialCooldown;
         }
 
         /// <summary>Özel saldırı bitti: duraksar; sıradaki özel saldırı duraksamadan specialCooldown sonra hazır olur.</summary>

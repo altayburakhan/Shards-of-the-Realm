@@ -10,6 +10,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// toz izi kalır; duvara çarpınca taş ve toz geri seker (kodla çizilen kare parçacıklar). Yer sarsıntısının her
     /// dalgasında sütun boyunca boss'tan uzağa doğru art arda küçük yer patlamaları (çatlak, toz, taş; PixelLab) oynar.
     /// Kareler ayakları ortada olacak şekilde dışa aktarılır (Tools/enemy_art/export_vfx.py).
+    /// Dönerken etrafında kasırga döner: yerde toz sarmalı, gövdenin önünden ve arkasından geçen rüzgâr izleri (PixelLab; döngü).
     /// Ağır vuruş (ör. Minotor'un baltası) yere inince kamera kısa ve hafif sarsılır (Cinemachine Impulse; kamerada
     /// CinemachineImpulseListener olmalı).
     /// </summary>
@@ -18,11 +19,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     {
         public const float SlamFps = 14f;
         public const float StunFps = 12f;
+        public const float SpinFps = 16f;
         public const float StompFps = 14f;
         public const float ShakeSeconds = 0.15f;
         /// <summary>Sarsıntı dalgasında sütun boyunca patlamalar arası mesafe (birim) ve gecikme (sn).</summary>
         public const float StompBurstSpacing = 1.5f;
         public const float StompBurstDelay = 0.05f;
+        /// <summary>İlk patlamanın ayaklardan uzaklığı (patlama aralığı cinsinden).</summary>
+        private const float BurstOffset = 0.65f;
         private const int ImpactDebrisCount = 16;
         private const float TrailPerUnit = 4f;
 
@@ -44,12 +48,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private Sprite[] stunBehind = new Sprite[0];
         [Tooltip("Sersemleme yıldızları: başın önünden geçen kısım.")]
         [SerializeField] private Sprite[] stunFront = new Sprite[0];
+        [Tooltip("Dönme kasırgası: gövdenin arkasında kalan kısım (yerdeki toz sarmalı; ayaklar ortada).")]
+        [SerializeField] private Sprite[] spinBehind = new Sprite[0];
+        [Tooltip("Dönme kasırgası: gövdenin önünden geçen kısım.")]
+        [SerializeField] private Sprite[] spinFront = new Sprite[0];
         [Tooltip("Yer sarsıntısı dalgasının bir patlaması (ayaklar ortada).")]
         [SerializeField] private Sprite[] stompBurst = new Sprite[0];
         [Tooltip("Patlamanın ölçeği: sütunun genişliğini doldursun.")]
         [SerializeField] private float stompBurstScale = 1f;
         [Tooltip("Kılıç/balta vuruşu inince kamera sarsıntısının gücü (birim; 0: sarsmaz).")]
         [SerializeField] private float slashShake;
+        [Tooltip("Sarsıntının her dalgasında (ayak yere inince) kamera sarsıntısının gücü (birim; 0: sarsmaz).")]
+        [SerializeField] private float stompShake;
         [Tooltip("Zeminin üstü, karakterlerin altı.")]
         [SerializeField] private int groundOrder = 2;
         [Tooltip("Boss sprite'ının sırası: önündekiler bir üstünde, arkasındakiler bir altında çizilir.")]
@@ -63,6 +73,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private SpriteRenderer slamFrontRenderer;
         private SpriteRenderer stunBehindRenderer;
         private SpriteRenderer stunFrontRenderer;
+        private SpriteRenderer spinBehindRenderer;
+        private SpriteRenderer spinFrontRenderer;
         private float slamStartedAt = -1f;
         private bool slamPlaying;
         private Vector2 lastTrailPosition;
@@ -82,8 +94,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int ActiveStompBursts => bursts.Count;
         public bool IsSlamVisible => slamPlaying;
         public bool AreStarsVisible => stunBehindRenderer != null && stunBehindRenderer.enabled;
+        public bool HasSpinEffect => spinBehind.Length > 0 || spinFront.Length > 0;
+        public bool IsWhirlwindVisible => spinBehindRenderer != null && spinBehindRenderer.enabled;
         public SpriteRenderer SlamBehindRenderer => slamBehindRenderer;
         public float SlashShake => slashShake;
+        public float StompShake => stompShake;
         /// <summary>Şimdiye kadar yapılan kamera sarsıntısı sayısı.</summary>
         public int ShakesPlayed { get; private set; }
         public float SlamScale => slamScale;
@@ -110,8 +125,19 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             stunFront = front ?? new Sprite[0];
         }
 
-        /// <summary>Kılıç/balta vuruşu inince kamera sarsıntısının gücü (birim; 0: sarsmaz).</summary>
-        public void ConfigureShake(float slash) => slashShake = Mathf.Max(0f, slash);
+        /// <summary>Kılıç/balta vuruşu ve sarsıntının her dalgası inince kamera sarsıntısının gücü (birim; 0: sarsmaz).</summary>
+        public void ConfigureShake(float slash, float stomp = 0f)
+        {
+            slashShake = Mathf.Max(0f, slash);
+            stompShake = Mathf.Max(0f, stomp);
+        }
+
+        /// <summary>Dönme kasırgasının PixelLab efekti (döngü): arkada ve önde kalan kareler.</summary>
+        public void ConfigureSpin(Sprite[] behind, Sprite[] front)
+        {
+            spinBehind = behind ?? new Sprite[0];
+            spinFront = front ?? new Sprite[0];
+        }
 
         /// <summary>Yer sarsıntısı dalgasının patlama kareleri ve ölçeği.</summary>
         public void ConfigureStomp(Sprite[] burst, float scale)
@@ -143,12 +169,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 Remove(burst.renderer);
             bursts.Clear();
             ShowStars(false);
+            ShowWhirlwind(false);
         }
 
         private void Update()
         {
             UpdateSlam(Time.time);
             UpdateStars(Time.time);
+            UpdateWhirlwind(Time.time);
             UpdateStomp(Time.time);
             if (Boss.State == BossState.Charging)
                 EmitTrail();
@@ -169,8 +197,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void OnPulsed(BossAttack attack, int index)
         {
-            if (attack == BossAttack.Stomp)
-                PlayStompWave(Boss.Aim, Time.time);
+            if (attack != BossAttack.Stomp)
+                return;
+            PlayStompWave(Boss.Aim, Time.time);
+            Shake(stompShake);
         }
 
         /// <summary>
@@ -190,12 +220,19 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             {
                 var renderer = CreateRenderer("StompBurst", groundOrder, Vector2.zero);
                 renderer.transform.SetParent(null, true);
-                renderer.transform.position = Feet + forward * (StompBurstSpacing * (i + 0.65f)) +
+                renderer.transform.position = Feet + forward * (StompBurstSpacing * (i + BurstOffset)) +
                                               side * Random.Range(-sway, sway);
                 renderer.transform.localScale = Vector3.one * stompBurstScale;
-                bursts.Add((renderer, now + i * StompBurstDelay));
+                bursts.Add((renderer, now + BurstDelay(i, tuning.stompWaveSpeed)));
             }
         }
+
+        /// <summary>
+        /// i. patlamanın dalga çıktıktan ne kadar sonra başladığı: dalga ilerliyorsa önü oraya vardığında, yoksa
+        /// art arda kısa aralıklarla.
+        /// </summary>
+        public static float BurstDelay(int index, float waveSpeed) =>
+            waveSpeed > 0f ? StompBurstSpacing * (index + BurstOffset) / waveSpeed : index * StompBurstDelay;
 
         /// <summary>Sarsıntı patlamalarını t anının karesine getirir; bitenleri siler (Update'ten; testlerde elle çağrılabilir).</summary>
         public void UpdateStomp(float now)
@@ -284,6 +321,27 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             ShowFrame(stunFrontRenderer, stunFront, frame % Mathf.Max(1, stunFront.Length));
         }
 
+        /// <summary>Dönerken etrafında dönen kasırga (Update'ten; testlerde elle çağrılabilir).</summary>
+        public void UpdateWhirlwind(float now)
+        {
+            EnsureCreated();
+            var show = Boss.State == BossState.Spinning && HasSpinEffect;
+            ShowWhirlwind(show);
+            if (!show)
+                return;
+            var frame = Mathf.FloorToInt(now * SpinFps);
+            ShowFrame(spinBehindRenderer, spinBehind, frame % Mathf.Max(1, spinBehind.Length));
+            ShowFrame(spinFrontRenderer, spinFront, frame % Mathf.Max(1, spinFront.Length));
+        }
+
+        private void ShowWhirlwind(bool show)
+        {
+            if (spinBehindRenderer != null)
+                spinBehindRenderer.enabled = show;
+            if (spinFrontRenderer != null)
+                spinFrontRenderer.enabled = show;
+        }
+
         private void ShowStars(bool show)
         {
             if (stunBehindRenderer != null)
@@ -363,6 +421,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 stunBehindRenderer = CreateRenderer("StunStarsBehind", bodyOrder - 1, feetOffset);
             if (stunFrontRenderer == null)
                 stunFrontRenderer = CreateRenderer("StunStarsFront", bodyOrder + 1, feetOffset);
+            if (spinBehindRenderer == null)
+                spinBehindRenderer = CreateRenderer("WhirlwindBehind", bodyOrder - 1, feetOffset);
+            if (spinFrontRenderer == null)
+                spinFrontRenderer = CreateRenderer("WhirlwindFront", bodyOrder + 1, feetOffset);
         }
 
         private SpriteRenderer CreateRenderer(string name, int order, Vector2 localPosition)

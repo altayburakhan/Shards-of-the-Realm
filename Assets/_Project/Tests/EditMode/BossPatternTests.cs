@@ -279,6 +279,46 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(BossAttack.Slash, boss.CurrentAttack, "sıradaki özel saldırı bekleme süresinden sonra");
         }
 
+        private static void AssertBand(float from, float to, Vector2 band, string message)
+        {
+            Assert.AreEqual(from, band.x, 0.0001f, message);
+            Assert.AreEqual(to, band.y, 0.0001f, message);
+        }
+
+        [Test]
+        public void Charge_ThenStunned_EvenWithoutHittingAWall()
+        {
+            var t = MinotaurLike(BossAttack.Charge);
+            t.stunOnWall = false;
+            t.chargeStunSeconds = 2f;
+            t.chargeTelegraph = 1f;
+            var boss = new BossPattern(t, 0f, 1);
+            Assert.AreEqual(BossEvent.TelegraphStarted, boss.Tick(3f, Far, true));
+            Assert.AreEqual(BossEvent.ChargeStarted, boss.Tick(4f, Far, true));
+            boss.EndCharge(5f, hitWall: false);
+            Assert.AreEqual(BossState.Stunned, boss.State);
+            boss.Tick(6.99f, Near, true);
+            Assert.AreEqual(BossState.Stunned, boss.State);
+            boss.Tick(7.01f, Near, true);
+            Assert.AreEqual(BossState.Chase, boss.State);
+            Assert.AreEqual(BossEvent.TelegraphStarted, boss.Tick(7.05f, Near, true));
+            Assert.AreEqual(BossAttack.Slash, boss.CurrentAttack, "sıradaki özel saldırı bekleme süresinden sonra");
+        }
+
+        [Test]
+        public void StompWave_TravelsAwayAlongTheColumn()
+        {
+            // 12 birim/sn, 8 birimlik sütun, 1.5 birim kalınlık.
+            AssertBand(0f, 0f, BossController.StompWaveBand(0f, 12f, 8f, 1.5f), "dalga yeni çıktı");
+            AssertBand(1.5f, 3f, BossController.StompWaveBand(0.25f, 12f, 8f, 1.5f), "önü 3 birimde");
+            AssertBand(6.9f, 8f, BossController.StompWaveBand(0.7f, 12f, 8f, 1.5f), "önü sütunun sonunda durur");
+            var done = BossController.StompWaveBand(1f, 12f, 8f, 1.5f);
+            Assert.GreaterOrEqual(done.x, done.y, "sütunu geçince biter");
+            Assert.AreEqual(1.5f * 0.65f / 12f, BossEffects.BurstDelay(0, 12f), 0.0001f, "patlama, dalganın önü varınca");
+            Assert.AreEqual(1.5f * 2.65f / 12f, BossEffects.BurstDelay(2, 12f), 0.0001f);
+            Assert.AreEqual(2 * BossEffects.StompBurstDelay, BossEffects.BurstDelay(2, 0f), 0.0001f);
+        }
+
         [Test]
         public void ChargePush_AsideToTheTargetsSide_AndStompPushDistance()
         {

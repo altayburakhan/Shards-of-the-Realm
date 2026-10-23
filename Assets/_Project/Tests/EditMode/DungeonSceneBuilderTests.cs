@@ -243,10 +243,12 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(minotaur.ChargePushesAside);
             Assert.AreEqual(1f, minotaur.ChargeStunSeconds, 0.001f);
             Assert.IsFalse(minotaur.Tuning.stunOnWall);
+            Assert.AreEqual(2f, minotaur.Tuning.chargeStunSeconds, 0.001f, "hücumdan sonra sersemler");
             Assert.AreEqual(1.5f, minotaur.Tuning.stompTelegraph, 0.001f);
             Assert.AreEqual(4, minotaur.Tuning.stompWaves);
             Assert.AreEqual(0.6f, minotaur.Tuning.stompWaveSeconds, 0.001f);
             Assert.AreEqual(15, minotaur.StompDamage);
+            Assert.Greater(minotaur.Tuning.stompWaveSpeed, 0f, "sarsıntı dalga dalga ilerler");
             Assert.AreEqual(2f, minotaur.StompPushDistance, 0.001f);
             var minotaurAnimations = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(minotaurAnimations);
@@ -260,6 +262,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.Greater(timing[7], timing[5], "toparlanış yavaşlayarak biter");
             Assert.Greater(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().SlashShake, 0f,
                 "balta inince kamera sarsılır");
+            Assert.Greater(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().StompShake, 0f,
+                "sarsıntıda her dalgada kamera sarsılır");
             Assert.IsTrue(minotaurAnimations.HasSlam, "ayakla yere vuruş animasyonu");
             Assert.AreEqual(3, minotaurAnimations.SlamHoldFrame);
             Assert.AreEqual(4, minotaurAnimations.SlamStrikeFrame);
@@ -270,6 +274,8 @@ namespace ShardsOfTheRealm.Tests
                 "sarsıntı dalgasının PixelLab efekti");
             Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStunEffect,
                 "dönmeden sonra sersemleme yıldızları");
+            Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasSpinEffect,
+                "dönerken kasırga efekti");
         }
 
         [Test]

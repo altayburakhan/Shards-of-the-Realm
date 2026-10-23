@@ -49,6 +49,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private SpriteRenderer telegraph;
 
         private readonly List<Health> hits = new List<Health>();
+
+        /// <summary>İlerleyen bir sarsıntı dalgası: nereden, hangi yöne, ne zaman çıktı; kime vurdu (dalga başına bir kez).</summary>
+        private class StompWave
+        {
+            public Vector2 Origin;
+            public Vector2 Direction;
+            public float StartedAt;
+            public readonly List<Health> Hit = new List<Health>();
+        }
+
+        private readonly List<StompWave> stompWaves = new List<StompWave>();
         private Rigidbody2D body;
         private Health health;
         private Vector2 aim = Vector2.down;
@@ -179,7 +190,46 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 _ => Vector2.zero,
             };
 
+            UpdateStompWaves(Time.time);
             UpdateVisuals(toTarget);
+        }
+
+        /// <summary>
+        /// İlerleyen dalganın t anında vuran şeridi: sütun boyunca [from, to] (boss'tan uzaklık). Önü speed ile ilerler,
+        /// şerit thickness kalınlığında arkasından gelir; sütunun sonunu geçince boş döner (from &gt;= to).
+        /// </summary>
+        public static Vector2 StompWaveBand(float elapsed, float speed, float length, float thickness)
+        {
+            var front = Mathf.Max(0f, elapsed) * speed;
+            return new Vector2(Mathf.Clamp(front - thickness, 0f, length), Mathf.Min(front, length));
+        }
+
+        /// <summary>İlerleyen dalgalar: önünün geçtiği şeritteki oyuncuya bir kez vurur; sütunun sonuna varınca biter.</summary>
+        private void UpdateStompWaves(float now)
+        {
+            for (var i = stompWaves.Count - 1; i >= 0; i--)
+            {
+                var wave = stompWaves[i];
+                var band = StompWaveBand(now - wave.StartedAt, tuning.stompWaveSpeed, tuning.stompLength,
+                    tuning.stompWaveThickness);
+                if (band.x >= band.y)
+                {
+                    stompWaves.RemoveAt(i);
+                    continue;
+                }
+                var angle = Mathf.Atan2(wave.Direction.y, wave.Direction.x) * Mathf.Rad2Deg;
+                hits.Clear();
+                MeleeHitScanner.FindTargetsInBox(wave.Origin + wave.Direction * ((band.x + band.y) * 0.5f),
+                    new Vector2(band.y - band.x, tuning.stompWidth), angle, Faction.Player, hits);
+                foreach (var target in hits)
+                {
+                    if (wave.Hit.Contains(target))
+                        continue;
+                    wave.Hit.Add(target);
+                    target.TakeDamage(new DamageInfo(stompDamage, wave.Direction,
+                        PushSpeed(stompPushDistance, target.KnockbackSeconds), gameObject));
+                }
+            }
         }
 
         /// <summary>Prefab kurulurken: can çubuğundaki ad ve azami can.</summary>
@@ -245,6 +295,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 foreach (var target in hits)
                     target.TakeDamage(new DamageInfo(spinDamage, ((Vector2)target.transform.position - origin).normalized,
                         knockback, gameObject));
+            }
+            else if (tuning.stompWaveSpeed > 0f)
+            {
+                // Dalga boss'un önünden çıkar, sütun boyunca ilerleyerek vurur (UpdateStompWaves).
+                stompWaves.Add(new StompWave { Origin = origin, Direction = aim, StartedAt = Time.time });
+                telegraphStartedAt = Time.time;
             }
             else
             {
@@ -338,6 +394,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private void OnDied()
         {
             Pattern.Kill();
+            stompWaves.Clear();
             body.linearVelocity = Vector2.zero;
             HideTelegraph();
         }

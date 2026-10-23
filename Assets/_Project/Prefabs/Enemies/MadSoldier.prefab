@@ -240,6 +240,7 @@ MonoBehaviour:
     enragedTimeScale: 0.7
     enragedSeconds: 0.8
     enragedChargeStunSeconds: 3
+    chargeStunSeconds: 0
     randomOrder: 1
     specials: 
     slashIsBasic: 0
@@ -255,6 +256,8 @@ MonoBehaviour:
     stompWaveSeconds: 0.5
     stompLength: 8
     stompWidth: 2.5
+    stompWaveSpeed: 0
+    stompWaveThickness: 1.5
   maxHealth: 400
   moveSpeed: 2.5
   chargeSpeed: 11
@@ -743,9 +746,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b8872e94ea70fdd49b8f2bbc52d141f9, type: 3}
   - {fileID: 21300000, guid: 407a11bd9bde05a499d0f4f55def764f, type: 3}
   - {fileID: 21300000, guid: 2679f184a7cc86c4eb00162b2ddc0609, type: 3}
+  spinBehind: []
+  spinFront: []
   stompBurst: []
   stompBurstScale: 1
   slashShake: 0
+  stompShake: 0
   groundOrder: 2
   bodyOrder: 4
 --- !u!114 &7168785136317742884
