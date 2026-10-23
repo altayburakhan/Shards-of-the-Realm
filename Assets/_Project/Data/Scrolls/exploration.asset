@@ -15,7 +15,7 @@ MonoBehaviour:
   id: exploration
   displayName: "Ke\u015Fif Par\u015F\xF6meni"
   description: "Daha geni\u015F alan, alternatif yollar ve daha fazla koridor."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e06f507a5ee0383468b672d9d55d3a5f, type: 3}
   modifiers:
   - parameter: 0
     operation: 1

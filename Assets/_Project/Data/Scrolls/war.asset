@@ -15,7 +15,7 @@ MonoBehaviour:
   id: war
   displayName: "Sava\u015F Par\u015F\xF6meni"
   description: "D\xFC\u015Fman yo\u011Funlu\u011Funu ve tuzaklar\u0131 art\u0131r\u0131r, \xE7ukurlar\u0131 azalt\u0131r; daha zor kar\u015F\u0131la\u015Fmalar."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 651914e1ac0136f46986527294fbe3f0, type: 3}
   modifiers:
   - parameter: 11
     operation: 1

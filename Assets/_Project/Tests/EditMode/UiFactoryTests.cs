@@ -47,5 +47,28 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual("Güç\n\nKılıç hasarı +%20.\n\nSahip: 1/5", UpgradeChoiceScreen.CardText(upgrade, 1));
             Object.DestroyImmediate(upgrade);
         }
+
+        [Test]
+        public void UpgradeCard_KindAndLevelLines()
+        {
+            var strength = UpgradeDefinition.Create("strength", "Güç");
+            strength.maxStacks = 10;
+            Assert.AreEqual("Genel", UpgradeChoiceScreen.KindText(strength));
+            Assert.AreEqual("Sahip: 2/10", UpgradeChoiceScreen.LevelText(strength, 2));
+            strength.maxStacks = 99;
+            Assert.AreEqual(string.Empty, UpgradeChoiceScreen.LevelText(strength, 2), "çok birikende sayı yazılmaz");
+
+            var tiered = UpgradeDefinition.Create("heavy_blow", "Ağır Darbe");
+            tiered.category = UpgradeCategory.Class;
+            tiered.subclass = "Fighter";
+            tiered.tiers.Add(new UpgradeTier());
+            tiered.tiers.Add(new UpgradeTier());
+            tiered.tiers.Add(new UpgradeTier());
+            Assert.AreEqual("Sınıf · Fighter", UpgradeChoiceScreen.KindText(tiered));
+            Assert.AreEqual("Kademe 2/3", UpgradeChoiceScreen.LevelText(tiered, 1), "alınacak kademe");
+            Assert.AreEqual("Kademe 3/3", UpgradeChoiceScreen.LevelText(tiered, 3));
+            Object.DestroyImmediate(strength);
+            Object.DestroyImmediate(tiered);
+        }
     }
 }

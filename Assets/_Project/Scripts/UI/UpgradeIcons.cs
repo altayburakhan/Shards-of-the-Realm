@@ -110,7 +110,8 @@ namespace ShardsOfTheRealm.UI
             // Fare üstüne gelmeyi yalnızca bu yakalar.
             face.raycastTarget = true;
 
-            if (upgrade.icon != null)
+            // Kartların büyük simgesi (32 px) bu küçük kutuda bozulur: yalnızca kutuya sığan simge çizilir, yoksa baş harf.
+            if (upgrade.icon != null && upgrade.icon.rect.width <= IconSize)
                 HudFactory.Icon(icon, "Icon", upgrade.icon, new Vector2(12f, 12f));
             else
             {

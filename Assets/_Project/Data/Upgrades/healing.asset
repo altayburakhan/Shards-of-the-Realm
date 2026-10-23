@@ -15,10 +15,13 @@ MonoBehaviour:
   id: healing
   displayName: "\u0130yile\u015Fme"
   description: "Azami can\u0131n %40'\u0131 kadar hemen iyile\u015F."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9fde428bed575da43a5bb1674fd67543, type: 3}
   category: 0
   classId: 
+  subclass: 
+  tiers: []
   modifiers: []
   healPercent: 0.4
   effect: 0
+  masteryVisual: 0
   maxStacks: 99

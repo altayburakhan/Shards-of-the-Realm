@@ -15,7 +15,7 @@ MonoBehaviour:
   id: blood_passion
   displayName: Kan Tutkusu
   description: "K\u0131l\u0131\xE7 hasar\u0131 +%10\nVurdu\u011Fun d\xFC\u015Fman 3 sn kanar (saniyede 5 hasar)"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6aee7ab037be0e742bdbd92cfb163dba, type: 3}
   category: 2
   classId: warrior
   subclass: Fighter

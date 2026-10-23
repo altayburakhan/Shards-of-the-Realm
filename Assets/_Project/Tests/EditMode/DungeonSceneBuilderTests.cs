@@ -172,6 +172,17 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>(), "Fare tıklamaları için EventSystem gerekli");
             var canvas = screen.GetComponentInParent<Canvas>(true);
             Assert.IsNotNull(canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>(), "Butonlara tıklanabilmesi için Canvas'ta GraphicRaycaster gerekli");
+            Assert.LessOrEqual(screen.PreferredContentHeight, ScrollCombineScreen.ReferenceHeight, "pencere ekrana sığar");
+            foreach (var scroll in DungeonSceneBuilder.LoadStartingScrolls())
+            {
+                Assert.IsNotNull(scroll.icon, scroll.id + " parşömeninin PixelLab simgesi");
+                Assert.AreEqual(scroll.displayName.Split(' ')[0], ScrollCombineScreen.ShortName(scroll), "kartın altında kısa ad");
+            }
+            var upgradeScreen = Object.FindAnyObjectByType<UpgradeChoiceScreen>(FindObjectsInactive.Include);
+            Assert.IsNotNull(upgradeScreen);
+            Assert.LessOrEqual(upgradeScreen.PreferredContentHeight, UpgradeChoiceScreen.ReferenceHeight, "ödül kartları ekrana sığar");
+            foreach (var upgrade in DungeonSceneBuilder.LoadUpgrades())
+                Assert.IsNotNull(upgrade.icon, upgrade.id + " yükseltmesinin PixelLab simgesi");
         }
 
         [Test]

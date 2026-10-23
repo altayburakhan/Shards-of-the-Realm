@@ -191,12 +191,19 @@ namespace ShardsOfTheRealm.EditorTools
             var screenGo = new GameObject("ScrollCombineScreen", typeof(RectTransform));
             screenGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)screenGo.transform);
-            screenGo.AddComponent<ScrollCombineScreen>().Bind(run, font);
+            // Ahşap çerçeveli parşömen pencere (PixelLab), kartlar ve düğmeler HUD'un altın kenarlı kutusu.
+            var scrollScreen = screenGo.AddComponent<ScrollCombineScreen>();
+            scrollScreen.SetArt(HudBuilder.HudSprite(ScrollWindowSpritePath, ScrollCombineScreen.WindowBorder),
+                HudBuilder.SlotSprite(), HudBuilder.SlotSprite());
+            scrollScreen.Bind(run, HudBuilder.PixelFont(), LoadStartingScrolls());
 
             var upgradeGo = new GameObject("UpgradeChoiceScreen", typeof(RectTransform));
             upgradeGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)upgradeGo.transform);
-            upgradeGo.AddComponent<UpgradeChoiceScreen>().Bind(run, font);
+            // Her seçenek ince ahşap çerçeveli parşömen kart (PixelLab); simge HUD'un altın kenarlı kutusunda.
+            var upgradeScreen = upgradeGo.AddComponent<UpgradeChoiceScreen>();
+            upgradeScreen.SetArt(HudBuilder.HudSprite(UpgradeCardSpritePath, UpgradeChoiceScreen.CardBorder), HudBuilder.SlotSprite());
+            upgradeScreen.Bind(run, HudBuilder.PixelFont());
 
             var bossBarGo = new GameObject("BossHealthBar", typeof(RectTransform));
             bossBarGo.transform.SetParent(canvas.transform, false);
@@ -225,28 +232,58 @@ namespace ShardsOfTheRealm.EditorTools
                 MainMenuSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
         }
 
-        /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar).</summary>
+        /// <summary>Parşömen birleştirme penceresinin çizimi (PixelLab: ahşap çerçeve, pirinç köşeler, parşömen zemin).</summary>
+        public const string ScrollWindowSpritePath = "Assets/_Project/Art/UI/ScrollScreen/scroll_window.png";
+
+        /// <summary>Parşömen simgeleri (PixelLab, 32 px): Art/UI/Scrolls/scroll_&lt;id&gt;.png.</summary>
+        public static string ScrollIconPath(string id) => $"Assets/_Project/Art/UI/Scrolls/scroll_{id}.png";
+
+        /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar); simgesi yoksa bağlanır.</summary>
         public static List<ScrollDefinition> LoadStartingScrolls()
         {
             var scrolls = new List<ScrollDefinition>();
             foreach (var id in StartingScrollIds)
             {
                 var scroll = AssetDatabase.LoadAssetAtPath<ScrollDefinition>($"{ScrollFolder}/{id}.asset");
-                if (scroll != null)
-                    scrolls.Add(scroll);
+                if (scroll == null)
+                    continue;
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ScrollIconPath(id));
+                if (icon != null && scroll.icon != icon)
+                {
+                    scroll.icon = icon;
+                    EditorUtility.SetDirty(scroll);
+                    AssetDatabase.SaveAssetIfDirty(scroll);
+                }
+                scrolls.Add(scroll);
             }
             return scrolls;
         }
 
         public const string UpgradeFolder = "Assets/_Project/Data/Upgrades";
 
-        /// <summary>Data/Upgrades altındaki tüm yükseltmeler, id sırasıyla.</summary>
+        /// <summary>Sandık ödül kartının çizimi (PixelLab: ince ahşap çerçeve, pirinç köşeler, parşömen zemin).</summary>
+        public const string UpgradeCardSpritePath = "Assets/_Project/Art/UI/UpgradeScreen/upgrade_card.png";
+
+        /// <summary>Yükseltme simgeleri (PixelLab, 32 px): Art/UI/Upgrades/upgrade_&lt;id&gt;.png.</summary>
+        public static string UpgradeIconPath(string id) => $"Assets/_Project/Art/UI/Upgrades/upgrade_{id}.png";
+
+        /// <summary>Data/Upgrades altındaki tüm yükseltmeler, id sırasıyla; simgesi yoksa bağlanır.</summary>
         public static List<UpgradeDefinition> LoadUpgrades()
         {
             WarriorUpgradesBuilder.Apply();
             var upgrades = new List<UpgradeDefinition>();
             foreach (var guid in AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { UpgradeFolder }))
-                upgrades.Add(AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
+            {
+                var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>(UpgradeIconPath(upgrade.id));
+                if (icon != null && upgrade.icon != icon)
+                {
+                    upgrade.icon = icon;
+                    EditorUtility.SetDirty(upgrade);
+                    AssetDatabase.SaveAssetIfDirty(upgrade);
+                }
+                upgrades.Add(upgrade);
+            }
             upgrades.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
             return upgrades;
         }

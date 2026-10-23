@@ -15,13 +15,16 @@ MonoBehaviour:
   id: strength
   displayName: "G\xFC\xE7"
   description: "K\u0131l\u0131\xE7 hasar\u0131 +%20."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6ae4471defd4ca342bc14c1554237df9, type: 3}
   category: 0
   classId: 
+  subclass: 
+  tiers: []
   modifiers:
   - stat: 2
     operation: 1
     value: 1.2
   healPercent: 0
   effect: 0
+  masteryVisual: 0
   maxStacks: 10

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: counter_attack
   displayName: "Kar\u015F\u0131 Sald\u0131r\u0131"
   description: "\xD6nden gelen bir vuru\u015Fu bloklay\u0131nca sonraki ilk k\u0131l\u0131\xE7 vuru\u015Fun 2\xD7 hasar verir"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a92a1b048d7e17a44863c23a34d79330, type: 3}
   category: 2
   classId: warrior
   subclass: Sentinel

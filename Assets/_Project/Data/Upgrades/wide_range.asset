@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wide_range
   displayName: "Geni\u015F Yelpaze"
   description: "Savurma a\xE7\u0131s\u0131 +10\xB0\nSald\u0131r\u0131 menzili +0.5 birim"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a461a067b4c6e374fb9036d1c69ef467, type: 3}
   category: 2
   classId: warrior
   subclass: Fighter

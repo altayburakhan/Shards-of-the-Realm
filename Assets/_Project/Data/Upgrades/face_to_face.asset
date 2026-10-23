@@ -15,7 +15,7 @@ MonoBehaviour:
   id: face_to_face
   displayName: "Y\xFCzy\xFCze"
   description: "D\xFC\u015Fman \xF6ld\xFCr\xFCnce 1 sn boyunca ald\u0131\u011F\u0131n hasar %30 azal\u0131r"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d68db9c3270a64d4e8e656a197254ad2, type: 3}
   category: 2
   classId: warrior
   subclass: Sentinel

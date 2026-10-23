@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -8,58 +9,113 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Çıkışta açılan parşömen birleştirme ekranı: envanterden 2-3 parşömen seçilir,
-    /// etkisi önizlenir, "Birleştir ve Devam" ile sonraki bölüm bu tarifle kurulur.
-    /// Arayüzünü kendisi kurar (prefab gerekmez). Buton tıklamaları sahneye kaydedilmediği
-    /// için her açılışta (Awake) yeniden bağlanır.
+    /// Çıkışta açılan parşömen birleştirme ekranı: ahşap çerçeveli bir parşömen pencere (PixelLab). Üst tahtada başlık,
+    /// solda envanter (her tür bir kart: simgesi, adı, elde kaç tane; hiç yoksa soluk), sağda seçilen 2-3 parşömenin
+    /// yuvaları ve birleşimin etkileri, alt tahtada "Birleştir ve Devam" / "Parşömensiz Devam".
+    /// Kartın üstüne gelince parşömenin ne yaptığı yazar. Arayüzünü kendisi kurar (prefab gerekmez); buton ve fare
+    /// geri çağrıları sahneye kaydedilmediği için her açılışta (Awake) yeniden bağlanır.
     /// </summary>
     public class ScrollCombineScreen : MonoBehaviour
     {
+        // Piksel fontta büyük "İ" yok: başlıklar büyük-küçük harfle.
+        public const string Title = "Parşömenleri Birleştir";
         public const string CombineLabel = "Birleştir ve Devam";
         public const string SkipLabel = "Parşömensiz Devam";
-        public const string EmptySlotLabel = "—";
         public const string HintNoSelection = "Birleştirmek için 2 veya 3 parşömen seç.";
         public const string HintOneMore = "En az bir parşömen daha seç.";
+        public const string HintHover = "Bir parşömenin üstüne gel: ne yaptığını gör. Tıkla: seç.";
+        public const string NoChange = "(ayarlarda değişiklik yok)";
         /// <summary>Kanvasın referans yüksekliği (CanvasScaler 640x360); ekran buna sığmalı.</summary>
         public const float ReferenceHeight = 360f;
+        public static readonly Vector2 WindowSize = new Vector2(600f, 340f);
+        /// <summary>Pencere çiziminin 9-dilim kenarları (sol, alt, sağ, üst): ahşap çerçeve ve pirinç köşeler.</summary>
+        public static readonly Vector4 WindowBorder = new Vector4(46f, 44f, 46f, 46f);
+
+        private const int FontSize = 8;
+        private const int TitleSize = 16;
+        private const float CardSize = 72f;
+        private const float IconSize = 64f;
+        private const float Gap = 8f;
+        private const float ColumnX = 130f;
+        private const float ColumnWidth = 236f;
+        private const float HeaderY = 116f;
+        // Üst ve alt tahtanın ortası (çerçeve 9-dilimli: kalınlığı pencere boyundan bağımsız).
+        private const float PlankY = 150f;
+        private const float OwnedAlpha = 1f;
+        private const float SpentAlpha = 0.55f;
+        private const float MissingAlpha = 0.3f;
+
+        // Metin kutusuna sığana kadar denenen satır aralıkları.
+        private static readonly float[] LineSpacings = { 1.4f, 1.25f, 1.1f };
+        private const float PreviewHeight = 132f;
+        private const float DescriptionHeight = 42f;
+
+        private static readonly Color InkColor = new Color(0.23f, 0.13f, 0.08f, 1f);
+        private static readonly Color Heading = new Color(0.45f, 0.15f, 0.09f, 1f);
+        private static readonly Color Gold = new Color(1f, 0.84f, 0.45f, 1f);
+        private static readonly Color Dim = new Color(0f, 0f, 0f, 0.72f);
+        private const string SynergyColor = "#8a4a00";
+        private const string BeforeColor = "#7a6450";
+        private const string AfterColor = "#1e5a1e";
 
         [SerializeField] private DungeonRun run;
         [SerializeField] private Font font;
+        [SerializeField] private Sprite windowSprite;
+        [SerializeField] private Sprite slotSprite;
+        [SerializeField] private Sprite buttonSprite;
+        [SerializeField] private List<ScrollDefinition> types = new List<ScrollDefinition>();
         [SerializeField] private GameObject panel;
-        [SerializeField] private RectTransform inventoryRow;
+        [SerializeField] private Button[] cardButtons = new Button[0];
+        [SerializeField] private Image[] cardIcons = new Image[0];
+        [SerializeField] private Text[] cardCounts = new Text[0];
+        [SerializeField] private Text[] cardNames = new Text[0];
+        [SerializeField] private CanvasGroup[] cardGroups = new CanvasGroup[0];
         [SerializeField] private Button[] slotButtons = new Button[0];
+        [SerializeField] private Image[] slotIcons = new Image[0];
+        [SerializeField] private Text[] slotPlus = new Text[0];
         [SerializeField] private Text previewText;
+        [SerializeField] private Text descriptionText;
         [SerializeField] private Button combineButton;
         [SerializeField] private Button skipButton;
 
-        private readonly List<Button> inventoryButtons = new List<Button>();
-        private readonly List<ScrollDefinition> inventoryScrolls = new List<ScrollDefinition>();
         private ScrollSelection selection;
 
         public bool IsShown => panel != null && panel.activeSelf;
         public ScrollSelection Selection => selection;
         public string PreviewText => previewText != null ? previewText.text : string.Empty;
+        public string DescriptionText => descriptionText != null ? descriptionText.text : string.Empty;
         public bool CanCombine => combineButton != null && combineButton.interactable;
 
-        /// <summary>Panel içeriğinin istediği toplam yükseklik (dolgu ve boşluklar dahil).</summary>
-        public float PreferredContentHeight => UiFactory.PreferredHeight(panel);
+        /// <summary>Pencerenin yüksekliği: referans ekrana sığmalı.</summary>
+        public float PreferredContentHeight => WindowSize.y;
 
-        /// <summary>Görünür envanter butonları (tür başına bir tane).</summary>
+        /// <summary>Envanterde en az bir tane bulunan türlerin kartları (tıklanabilir olanlar).</summary>
         public int InventoryButtonCount
         {
             get
             {
                 var count = 0;
-                foreach (var button in inventoryButtons)
+                if (run == null)
+                    return 0;
+                foreach (var type in types)
                 {
-                    if (button.gameObject.activeSelf)
+                    if (type != null && run.Inventory.CountOf(type) > 0)
                         count++;
                 }
                 return count;
             }
         }
 
-        public void Bind(DungeonRun dungeonRun, Font labelFont = null)
+        /// <summary>Prefab/sahne kurulurken: pencere, kart/yuva ve düğme çizimleri (Bind'den önce).</summary>
+        public void SetArt(Sprite window, Sprite slot, Sprite button)
+        {
+            windowSprite = window;
+            slotSprite = slot;
+            buttonSprite = button;
+        }
+
+        /// <summary>scrollTypes: kartları çıkacak türler, sırasıyla (boşsa envanterde bulunanlar).</summary>
+        public void Bind(DungeonRun dungeonRun, Font labelFont = null, IEnumerable<ScrollDefinition> scrollTypes = null)
         {
             if (isActiveAndEnabled && run != null)
                 run.ScrollChoiceRequested -= Show;
@@ -67,8 +123,14 @@ namespace ShardsOfTheRealm.UI
             run = dungeonRun;
             if (labelFont != null)
                 font = labelFont;
+            if (scrollTypes != null)
+            {
+                types = new List<ScrollDefinition>(scrollTypes);
+                Rebuild();
+            }
 
             EnsureBuilt();
+            WireButtons();
             Hide();
 
             if (isActiveAndEnabled && run != null)
@@ -80,9 +142,12 @@ namespace ShardsOfTheRealm.UI
             if (run == null)
                 return;
 
+            EnsureTypes();
             EnsureBuilt();
+            WireButtons();
             selection = new ScrollSelection(run.Inventory);
             panel.SetActive(true);
+            ShowDescription(null);
             Refresh();
         }
 
@@ -92,13 +157,13 @@ namespace ShardsOfTheRealm.UI
                 panel.SetActive(false);
         }
 
-        /// <summary>Envanterdeki bir türü yuvaya ekler (envanter butonuna tıklamak).</summary>
+        /// <summary>Envanterdeki bir türü yuvaya ekler (kartına tıklamak).</summary>
         public bool ClickInventory(string scrollId)
         {
             if (!IsShown)
                 return false;
 
-            var scroll = inventoryScrolls.Find(s => s.id == scrollId);
+            var scroll = types.Find(s => s != null && s.id == scrollId);
             if (scroll == null || !selection.TryAdd(scroll))
                 return false;
 
@@ -134,10 +199,66 @@ namespace ShardsOfTheRealm.UI
             return true;
         }
 
+        /// <summary>Kartın üstüne gelindi (null: ayrıldı): sol alttaki kutuda parşömenin ne yaptığı (adı kartın altında).</summary>
+        public void ShowDescription(ScrollDefinition scroll)
+        {
+            if (descriptionText == null)
+                return;
+            descriptionText.text = scroll == null
+                ? HintHover
+                : scroll.description;
+            Fit(descriptionText, DescriptionHeight);
+        }
+
+        /// <summary>Metin kutusuna sığana kadar satır aralığını daraltır; sığarsa true.</summary>
+        public static bool Fit(Text text, float maxHeight)
+        {
+            foreach (var spacing in LineSpacings)
+            {
+                text.lineSpacing = spacing;
+                if (text.preferredHeight <= maxHeight)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>"Savaş Parşömeni" -> "Savaş": kartın altına sığan kısa ad.</summary>
+        public static string ShortName(ScrollDefinition scroll)
+        {
+            if (scroll == null)
+                return string.Empty;
+            var name = scroll.displayName ?? string.Empty;
+            var space = name.IndexOf(' ');
+            return space > 0 ? name.Substring(0, space) : name;
+        }
+
+        /// <summary>
+        /// Seçimin etkileri: önce sinerjiler, sonra her değişen ayar "Ad: önce » sonra" (renkli).
+        /// compact: sinerjinin yalnızca adı, ayarın yalnızca yeni değeri (uzun seçimler kutuya sığsın diye).
+        /// </summary>
+        public static string DescribeEffects(GenerationSettings baseSettings, IReadOnlyList<ScrollDefinition> chosen,
+            IReadOnlyList<ScrollSynergy> synergies, bool compact = false)
+        {
+            var text = new StringBuilder();
+            foreach (var synergy in ScrollCombiner.ActiveSynergies(chosen, synergies))
+            {
+                var line = compact ? $"Sinerji: {synergy.displayName}" : ScrollPreview.SynergyLine(synergy);
+                text.Append($"<color={SynergyColor}>{line}</color>\n");
+            }
+            foreach (var change in ScrollPreview.Changes(baseSettings, chosen, synergies))
+            {
+                text.Append(ScrollPreview.Label(change.Parameter)).Append(": ");
+                if (!compact)
+                    text.Append($"<color={BeforeColor}>{ScrollPreview.Format(change.Parameter, change.Before)}</color> » ");
+                text.Append($"<color={AfterColor}>{ScrollPreview.Format(change.Parameter, change.After)}</color>\n");
+            }
+            return text.ToString().TrimEnd('\n');
+        }
+
         private void Awake()
         {
             EnsureBuilt();
-            WireStaticButtons();
+            WireButtons();
             Hide();
         }
 
@@ -153,14 +274,34 @@ namespace ShardsOfTheRealm.UI
                 run.ScrollChoiceRequested -= Show;
         }
 
+        // Tür verilmediyse envanterde bulunanlar (ör. testler).
+        private void EnsureTypes()
+        {
+            if (types.Count > 0 || run == null)
+                return;
+            foreach (var group in run.Inventory.Grouped())
+                types.Add(group.scroll);
+            Rebuild();
+        }
+
         private void Refresh()
         {
-            RefreshInventory();
+            for (var i = 0; i < cardButtons.Length && i < types.Count; i++)
+            {
+                var scroll = types[i];
+                var owned = run.Inventory.CountOf(scroll);
+                var remaining = selection.RemainingOf(scroll);
+                cardCounts[i].text = ScrollCounter.FormatCount(remaining);
+                cardButtons[i].interactable = selection.CanAdd(scroll);
+                cardGroups[i].alpha = owned == 0 ? MissingAlpha : remaining == 0 ? SpentAlpha : OwnedAlpha;
+            }
 
             for (var i = 0; i < slotButtons.Length; i++)
             {
                 var filled = i < selection.Count;
-                UiFactory.SetLabel(slotButtons[i], filled ? selection.Items[i].displayName : EmptySlotLabel);
+                slotIcons[i].sprite = filled ? selection.Items[i].icon : null;
+                slotIcons[i].enabled = filled && slotIcons[i].sprite != null;
+                slotPlus[i].enabled = !filled;
                 slotButtons[i].interactable = filled;
             }
 
@@ -170,45 +311,37 @@ namespace ShardsOfTheRealm.UI
             }
             else
             {
-                var description = ScrollPreview.Describe(run.BaseSettings, selection.Items, run.Synergies);
-                if (string.IsNullOrEmpty(description))
-                    description = "(ayarlarda değişiklik yok)";
-                previewText.text = selection.CanSubmit ? description : description + "\n\n" + HintOneMore;
+                previewText.text = Effects(compact: false);
+                // Sığmazsa kısa biçim (sinerjinin adı, ayarın yeni değeri).
+                if (!Fit(previewText, PreviewHeight))
+                {
+                    previewText.text = Effects(compact: true);
+                    Fit(previewText, PreviewHeight);
+                }
             }
 
             combineButton.interactable = selection.CanSubmit;
+            combineButton.GetComponentInChildren<Text>().color = WithAlpha(Gold, selection.CanSubmit ? 1f : 0.4f);
         }
 
-        private void RefreshInventory()
+        private string Effects(bool compact)
         {
-            inventoryScrolls.Clear();
-            var groups = run.Inventory.Grouped();
+            var effects = DescribeEffects(run.BaseSettings, selection.Items, run.Synergies, compact);
+            if (string.IsNullOrEmpty(effects))
+                effects = NoChange;
+            return selection.CanSubmit ? effects : effects + "\n\n" + HintOneMore;
+        }
 
-            for (var i = 0; i < groups.Count; i++)
+        private void WireButtons()
+        {
+            for (var i = 0; i < cardButtons.Length && i < types.Count; i++)
             {
-                var scroll = groups[i].scroll;
-                inventoryScrolls.Add(scroll);
-
-                if (i >= inventoryButtons.Count)
-                    inventoryButtons.Add(UiFactory.CreateButton(inventoryRow, "Scroll", font, 12, 120f, 34f));
-
-                var button = inventoryButtons[i];
-                button.gameObject.SetActive(true);
-                button.name = "Scroll_" + scroll.id;
-                UiFactory.SetLabel(button, $"{scroll.displayName}\n×{selection.RemainingOf(scroll)}");
-                button.interactable = selection.CanAdd(scroll);
-
-                var id = scroll.id;
-                button.onClick.RemoveAllListeners();
-                button.onClick.AddListener(() => ClickInventory(id));
+                var scroll = types[i];
+                Wire(cardButtons[i], () => ClickInventory(scroll.id));
+                var hover = cardButtons[i].GetComponent<HoverRelay>();
+                hover.Entered = () => ShowDescription(scroll);
+                hover.Exited = () => ShowDescription(null);
             }
-
-            for (var i = groups.Count; i < inventoryButtons.Count; i++)
-                inventoryButtons[i].gameObject.SetActive(false);
-        }
-
-        private void WireStaticButtons()
-        {
             for (var i = 0; i < slotButtons.Length; i++)
             {
                 var index = i;
@@ -226,7 +359,18 @@ namespace ShardsOfTheRealm.UI
             button.onClick.AddListener(action);
         }
 
-        // ---- Arayüz kurulumu (UiFactory ile; ölçüler 360 piksele sığacak şekilde) ----
+        // ---- Arayüz kurulumu: 640x360 referans ekranda, pencerenin ortasına göre mutlak yerleşim ----
+
+        private void Rebuild()
+        {
+            if (panel == null)
+                return;
+            if (Application.isPlaying)
+                Destroy(panel);
+            else
+                DestroyImmediate(panel);
+            panel = null;
+        }
 
         private void EnsureBuilt()
         {
@@ -236,26 +380,158 @@ namespace ShardsOfTheRealm.UI
             if (font == null)
                 font = UiFactory.DefaultFont();
 
-            // Proje lineer renk uzayında: %90 siyah gözle çok açık görünür, bu yüzden %96.
-            panel = UiFactory.CreatePanel(transform, new Color(0.05f, 0.04f, 0.06f, 0.96f), 6f, new RectOffset(16, 16, 8, 8));
+            panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(transform, false);
+            UiFactory.Stretch((RectTransform)panel.transform);
+            // Arkadaki oyunu karartır ve tıklamaları tutar.
+            HudFactory.Fill(panel.transform, "Dim", Dim).raycastTarget = true;
 
-            UiFactory.CreateText(panel.transform, "Title", "Parşömenleri Birleştir", font, 20, 560f, 26f);
-            UiFactory.CreateText(panel.transform, "InventoryLabel", "Envanter", font, 12, 560f, 16f);
-            inventoryRow = UiFactory.CreateRow(panel.transform, "Inventory", 560f, 36f);
+            var window = HudFactory.Rect(panel.transform, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, WindowSize);
+            if (windowSprite != null)
+                HudFactory.SetSliced(HudFactory.Fill(window, "Frame", Color.white), windowSprite);
+            else
+                HudFactory.Frame(window);
 
-            UiFactory.CreateText(panel.transform, "SlotsLabel", "Seçilenler (tıkla: geri çıkar)", font, 12, 560f, 16f);
-            var slotRow = UiFactory.CreateRow(panel.transform, "Slots", 560f, 36f);
-            slotButtons = new Button[ScrollInventory.MaxCombine];
-            for (var i = 0; i < slotButtons.Length; i++)
-                slotButtons[i] = UiFactory.CreateButton(slotRow, "Slot" + i, font, 12, 120f, 34f);
+            var title = HudFactory.Label(window, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
+            Place(title.rectTransform, new Vector2(0f, PlankY), new Vector2(WindowSize.x, 24f));
+            title.text = Title;
 
-            previewText = UiFactory.CreateText(panel.transform, "Preview", HintNoSelection, font, 12, 560f, 132f);
+            // Sütunları ayıran mürekkep çizgisi.
+            var divider = HudFactory.Rect(window, "Divider", new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(1f, 232f));
+            HudFactory.Fill(divider, "Line", WithAlpha(InkColor, 0.25f));
 
-            var buttonRow = UiFactory.CreateRow(panel.transform, "Buttons", 560f, 32f);
-            combineButton = UiFactory.CreateButton(buttonRow, "Combine", font, 12, 200f, 30f);
-            UiFactory.SetLabel(combineButton, CombineLabel);
-            skipButton = UiFactory.CreateButton(buttonRow, "Skip", font, 12, 200f, 30f);
-            UiFactory.SetLabel(skipButton, SkipLabel);
+            BuildInventory(window);
+            BuildSelection(window);
+
+            combineButton = CreateButton(window, "Combine", CombineLabel, new Vector2(-92f, -PlankY));
+            skipButton = CreateButton(window, "Skip", SkipLabel, new Vector2(92f, -PlankY));
         }
+
+        private void BuildInventory(RectTransform window)
+        {
+            Ink(window, "InventoryLabel", "Envanter", Heading, TextAnchor.MiddleCenter,
+                new Vector2(-ColumnX, HeaderY), new Vector2(ColumnWidth, 10f));
+
+            var count = types.Count;
+            cardButtons = new Button[count];
+            cardIcons = new Image[count];
+            cardCounts = new Text[count];
+            cardNames = new Text[count];
+            cardGroups = new CanvasGroup[count];
+            for (var i = 0; i < count; i++)
+            {
+                // 2x2 dizilim: her kartın altında adı.
+                var column = i % 2;
+                var row = i / 2;
+                var center = new Vector2(-ColumnX + (column == 0 ? -1f : 1f) * (CardSize + Gap) * 0.5f, 62f - row * 94f);
+                var scroll = types[i];
+
+                var card = CreateSlot(window, "Card_" + (scroll != null ? scroll.id : i.ToString()), center);
+                cardButtons[i] = card;
+                cardGroups[i] = card.gameObject.AddComponent<CanvasGroup>();
+                card.gameObject.AddComponent<HoverRelay>();
+                cardIcons[i] = HudFactory.Icon(card.transform, "Icon", scroll != null ? scroll.icon : null, Vector2.one * IconSize);
+                cardIcons[i].enabled = cardIcons[i].sprite != null;
+
+                cardCounts[i] = HudFactory.Label(card.transform, "Count", font, FontSize, TextAnchor.LowerRight, Color.white);
+                Place(cardCounts[i].rectTransform, new Vector2(-4f, 3f), new Vector2(CardSize, CardSize));
+
+                cardNames[i] = Ink(window, "Name" + i, ShortName(scroll), InkColor, TextAnchor.MiddleCenter,
+                    center + new Vector2(0f, -CardSize * 0.5f - 8f), new Vector2(CardSize + Gap, 10f));
+            }
+
+            // Kartların adının altından alt tahtaya kadar.
+            descriptionText = Ink(window, "Description", HintHover, InkColor, TextAnchor.UpperLeft,
+                new Vector2(-ColumnX, -105f), new Vector2(ColumnWidth, DescriptionHeight));
+            descriptionText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            descriptionText.lineSpacing = LineSpacings[0];
+        }
+
+        private void BuildSelection(RectTransform window)
+        {
+            Ink(window, "SlotsLabel", "Seçilenler", Heading, TextAnchor.MiddleCenter,
+                new Vector2(ColumnX, HeaderY), new Vector2(ColumnWidth, 10f));
+
+            slotButtons = new Button[ScrollInventory.MaxCombine];
+            slotIcons = new Image[slotButtons.Length];
+            slotPlus = new Text[slotButtons.Length];
+            for (var i = 0; i < slotButtons.Length; i++)
+            {
+                var center = new Vector2(ColumnX + (i - 1) * (CardSize + Gap), 62f);
+                slotButtons[i] = CreateSlot(window, "Slot" + i, center);
+                slotIcons[i] = HudFactory.Icon(slotButtons[i].transform, "Icon", null, Vector2.one * IconSize);
+                slotIcons[i].enabled = false;
+                slotPlus[i] = HudFactory.Label(slotButtons[i].transform, "Plus", font, TitleSize, TextAnchor.MiddleCenter,
+                    WithAlpha(Gold, 0.35f));
+                Place(slotPlus[i].rectTransform, Vector2.zero, Vector2.one * CardSize);
+                slotPlus[i].text = "+";
+            }
+
+            Ink(window, "EffectsLabel", "Etkiler", Heading, TextAnchor.MiddleCenter,
+                new Vector2(ColumnX, 14f), new Vector2(ColumnWidth, 10f));
+            // Başlığın altından alt tahtaya kadar.
+            previewText = Ink(window, "Preview", HintNoSelection, InkColor, TextAnchor.UpperLeft,
+                new Vector2(ColumnX, 6f - PreviewHeight * 0.5f), new Vector2(ColumnWidth, PreviewHeight));
+            previewText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            previewText.lineSpacing = LineSpacings[0];
+        }
+
+        /// <summary>Koyu, oyuk kare kutu (kart/yuva): tıklanır, üstüne gelince hafifçe aydınlanır.</summary>
+        private Button CreateSlot(RectTransform window, string name, Vector2 center)
+        {
+            var rect = HudFactory.Rect(window, name, new Vector2(0.5f, 0.5f), center, Vector2.one * CardSize);
+            var image = rect.gameObject.AddComponent<Image>();
+            if (slotSprite != null)
+                HudFactory.SetSliced(image, slotSprite);
+            else
+                image.color = HudFactory.Panel;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1f, 0.92f, 0.7f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.7f, 0.55f, 1f);
+            colors.disabledColor = Color.white;
+            button.colors = colors;
+            return button;
+        }
+
+        private Button CreateButton(RectTransform window, string name, string label, Vector2 center)
+        {
+            var button = CreateSlot(window, name, center);
+            ((RectTransform)button.transform).sizeDelta = new Vector2(164f, 24f);
+            var text = HudFactory.Label(button.transform, "Label", font, FontSize, TextAnchor.MiddleCenter, Gold);
+            Place(text.rectTransform, Vector2.zero, new Vector2(164f, 24f));
+            text.text = label;
+            return button;
+        }
+
+        /// <summary>Parşömen üstüne mürekkeple yazı (gölgesiz).</summary>
+        private Text Ink(RectTransform parent, string name, string content, Color color, TextAnchor alignment,
+            Vector2 center, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var text = go.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = FontSize;
+            text.alignment = alignment;
+            text.color = color;
+            text.raycastTarget = false;
+            text.supportRichText = true;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.text = content;
+            Place(text.rectTransform, center, size);
+            return text;
+        }
+
+        private static void Place(RectTransform rect, Vector2 center, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = center;
+            rect.sizeDelta = size;
+        }
+
+        private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
     }
 }
