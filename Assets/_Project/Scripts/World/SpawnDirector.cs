@@ -40,6 +40,8 @@ namespace ShardsOfTheRealm.World
 
         [Tooltip("Yere düşen para (GoldPickup).")]
         [SerializeField] private GameObject goldPickupPrefab;
+        [Tooltip("Ölüm meleği (DeathAngel): bazı bölümlerde riskteki altını güvenceye alır.")]
+        [SerializeField] private GameObject deathAngelPrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -91,6 +93,25 @@ namespace ShardsOfTheRealm.World
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
 
         public void SetGoldPickupPrefab(GameObject prefab) => goldPickupPrefab = prefab;
+
+        public void SetDeathAngelPrefab(GameObject prefab) => deathAngelPrefab = prefab;
+
+        public bool HasDeathAngelPrefab => deathAngelPrefab != null;
+
+        /// <summary>Bu bölüme ölüm meleğini koyar (AngelPlacement); yer yoksa ya da prefab yoksa null.</summary>
+        public DeathAngel SpawnAngel(MapData map, ulong mapSeed)
+        {
+            if (deathAngelPrefab == null || map == null)
+                return null;
+            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed);
+            if (cell == null)
+                return null;
+            var instance = Create(deathAngelPrefab, cell.Value);
+            if (!instance.TryGetComponent(out DeathAngel angel))
+                return null;
+            angel.SetSeed(SeedHash.Combine(mapSeed, AngelPlacement.AngelStream));
+            return angel;
+        }
 
         public bool HasGoldPickupPrefab => goldPickupPrefab != null;
 

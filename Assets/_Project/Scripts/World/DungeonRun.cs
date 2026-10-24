@@ -265,6 +265,7 @@ namespace ShardsOfTheRealm.World
             DespawnBoss();
             EndUpgradeOffer();
             ChestsOpened = 0;
+            roomsWithoutAngel = 0;
 
             runSeed = unchecked((long)seed);
             Progress = new RunProgress(seed, roomCount);
@@ -605,7 +606,18 @@ namespace ShardsOfTheRealm.World
                 return;
             spawnDirector.RoomNumber = Progress != null ? Progress.DisplayRoomNumber : 1;
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
+
+            // Ölüm meleği: her 3 normal bölümde en az bir kez.
+            Angel = AngelPlacement.ShouldAppear(roomsWithoutAngel, level.Seed)
+                ? spawnDirector.SpawnAngel(level.CurrentMap, level.Seed)
+                : null;
+            roomsWithoutAngel = Angel != null ? 0 : roomsWithoutAngel + 1;
         }
+
+        private int roomsWithoutAngel;
+
+        /// <summary>Bu bölümdeki ölüm meleği (yoksa null).</summary>
+        public DeathAngel Angel { get; private set; }
 
         private void SetPaused(bool paused)
         {

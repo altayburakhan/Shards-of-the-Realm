@@ -57,6 +57,10 @@ namespace ShardsOfTheRealm.EditorTools
         public const string MinotaurPrefix = "minotaur";
         public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
         public static string GoldPickupPrefabPath(string root) => root + "/Prefabs/GoldPickup.prefab";
+        public static string DeathAngelPrefabPath(string root) => root + "/Prefabs/DeathAngel.prefab";
+        /// <summary>Ölüm meleğinin bekleme kareleri (PixelLab, güneye bakar): death_angel_idle_&lt;i&gt;.png.</summary>
+        public const string DeathAngelFolder = "Assets/_Project/Art/Characters/DeathAngel/";
+        public static readonly Color DeathAngelGlowColor = new Color(0.55f, 0.75f, 1f);
         public const string CoinFramesFolder = "Assets/_Project/Art/Characters/Pickups/";
         public const int CoinFrameCount = 4;
         public const string CoinSoundPath = "Assets/_Project/Audio/coin_pickup.wav";
@@ -120,6 +124,7 @@ namespace ShardsOfTheRealm.EditorTools
             var minotaurPrefab = CreateMinotaurPrefab(MinotaurPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
             var goldPrefab = CreateGoldPickupPrefab(GoldPickupPrefabPath(root));
+            var angelPrefab = CreateDeathAngelPrefab(DeathAngelPrefabPath(root), root);
             var equipmentPrefab = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
@@ -167,6 +172,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
+            director.SetDeathAngelPrefab(angelPrefab);
             director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.LootSets());
             director.SetEliteAuras(EliteAuras());
             LightingBuilder.AddWallTorches(level, root);
@@ -644,6 +650,58 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sortingOrder = SecretCrackSortingOrder;
 
             return SandboxSceneBuilder.SavePrefab(wall, path);
+        }
+
+        /// <summary>
+        /// Ölüm meleği: bekleme animasyonu, soluk mavi ışık, yanına gelince "[E] Konuş", konuşunca başının üstünde söz.
+        /// </summary>
+        private static GameObject CreateDeathAngelPrefab(string path, string root)
+        {
+            var angel = new GameObject("DeathAngel");
+            var collider = angel.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.5f;
+
+            var frames = new List<Sprite>();
+            for (var i = 0; ; i++)
+            {
+                var frame = AssetDatabase.LoadAssetAtPath<Sprite>($"{DeathAngelFolder}death_angel_idle_{i}.png");
+                if (frame == null)
+                    break;
+                frames.Add(frame);
+            }
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(angel.transform, false);
+            var body = visual.AddComponent<SpriteRenderer>();
+            body.sprite = frames.Count > 0 ? frames[0] : null;
+            body.sortingOrder = 4;
+
+            var prompt = WorldText(angel.transform, "Prompt", DeathAngel.PromptText, root, new Vector3(0f, -0.6f, 0f), 1.6f);
+            var speech = WorldText(angel.transform, "Speech", string.Empty, root, new Vector3(0f, 0.95f, 0f), 1.5f);
+            speech.rectTransform.sizeDelta = new Vector2(4.5f, 1f);
+            speech.textWrappingMode = TextWrappingModes.Normal;
+            speech.color = new Color(0.85f, 0.92f, 1f);
+
+            var glow = LightingBuilder.AddGlow(angel.transform, "Glow", DeathAngelGlowColor, 2.2f, 0.7f, new Vector2(0f, 0.2f));
+            angel.AddComponent<DeathAngel>().Configure(body, frames.ToArray(), prompt, speech, glow);
+            return SandboxSceneBuilder.SavePrefab(angel, path);
+        }
+
+        /// <summary>Dünyada duran küçük piksel yazı (ör. "[E] Konuş").</summary>
+        private static TextMeshPro WorldText(Transform parent, string name, string text, string root, Vector3 position, float size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var label = go.AddComponent<TextMeshPro>();
+            label.font = DamageFontBuilder.GetOrCreatePrompt(root);
+            label.fontSize = size;
+            label.text = text;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.rectTransform.sizeDelta = new Vector2(4f, 0.5f);
+            label.sortingOrder = 50;
+            return label;
         }
 
         /// <summary>Yere düşen para: 4 karede dönen 11 px para, hafif sarı parıltı, toplanınca "tın" sesi.</summary>
