@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -167,7 +168,12 @@ namespace ShardsOfTheRealm.UI
         {
             data ??= ProgressStore.LoadSettled();
             if (!MetaShop.Buy(upgrade, data))
+            {
+                // Altın yetmiyor ya da kilitli.
+                SfxPlayer.Play(SfxId.UiError);
                 return false;
+            }
+            SfxPlayer.Play(SfxId.Purchase);
             ProgressStore.Save(data);
             var node = nodes.Find(n => n.Upgrade == upgrade);
             if (node != null)

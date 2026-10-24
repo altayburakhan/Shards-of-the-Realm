@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -232,6 +233,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (!IsShown || index < 0 || index >= offer.Count || run == null || !run.ChooseUpgrade(index))
                 return false;
+            SfxPlayer.Play(SfxId.UpgradeChosen);
 
             Hide();
             return true;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.UI;
 using UnityEditor;
 using UnityEngine;
 
@@ -150,11 +151,12 @@ namespace ShardsOfTheRealm.EditorTools
             return count == 0 ? 0f : Mathf.Sqrt((float)(sum / count));
         }
 
-        /// <summary>Sahneye ses çalıcısını ekler.</summary>
+        /// <summary>Sahneye ses çalıcısını ve arayüz düğmelerinin seslerini ekler.</summary>
         public static SfxPlayer AddPlayer()
         {
             var player = new GameObject("Sfx").AddComponent<SfxPlayer>();
             player.Configure(GetOrCreateLibrary());
+            player.gameObject.AddComponent<UiSfx>();
             return player;
         }
     }

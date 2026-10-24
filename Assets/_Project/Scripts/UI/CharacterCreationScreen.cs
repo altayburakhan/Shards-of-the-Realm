@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Appearance;
 using UnityEngine;
@@ -168,6 +169,7 @@ namespace ShardsOfTheRealm.UI
             Appearance.Validate();
             CharacterAppearance.Current = Appearance.Clone();
             CharacterAppearance.Current.Save();
+            SfxPlayer.Play(SfxId.UiConfirm);
             Load(gameScenePath);
             return true;
         }

@@ -4,6 +4,7 @@ using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.UI;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Tests
@@ -90,6 +91,34 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(11, steps);
             Assert.IsFalse(PlayerMovement.Step(ref travelled, 0f), "Dururken adım yok");
             Assert.AreEqual(PlayerMovement.StepDistance * 0.5f, travelled, 1e-5f);
+        }
+
+        [Test]
+        public void UiClick_BackButtonsSoundDifferent_AndEveryScenePlaysUiSounds()
+        {
+            var back = new GameObject(UiSfx.BackButtonName).AddComponent<UnityEngine.UI.Button>();
+            var other = new GameObject("Restart").AddComponent<UnityEngine.UI.Button>();
+            try
+            {
+                Assert.AreEqual(SfxId.UiBack, UiSfx.ClickSound(back));
+                Assert.AreEqual(SfxId.UiClick, UiSfx.ClickSound(other));
+            }
+            finally
+            {
+                Object.DestroyImmediate(back.gameObject);
+                Object.DestroyImmediate(other.gameObject);
+            }
+
+            var player = AudioBuilder.AddPlayer();
+            try
+            {
+                Assert.IsNotNull(player.Library);
+                Assert.IsNotNull(player.GetComponent<UiSfx>(), "Düğme sesleri her sahnede");
+            }
+            finally
+            {
+                Object.DestroyImmediate(player.gameObject);
+            }
         }
 
         [Test]

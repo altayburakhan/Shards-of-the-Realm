@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -136,6 +137,9 @@ namespace ShardsOfTheRealm.UI
 
             EnsureBuilt();
             LastSummary = BuildSummary(victory);
+            // Ölüm çanını Health çalar; zaferin kendi sesi var.
+            if (victory)
+                SfxPlayer.Play(SfxId.Victory);
             title.text = LastSummary.Title;
             title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
             progress.text = LastSummary.Progress;
