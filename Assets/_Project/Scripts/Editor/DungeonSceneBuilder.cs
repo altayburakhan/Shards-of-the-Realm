@@ -120,6 +120,7 @@ namespace ShardsOfTheRealm.EditorTools
             var hiddenChestPrefab = CreateHiddenChestPrefab(HiddenChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
+            var breakablePrefabs = CreateBreakablePrefabs(root);
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
             var minotaurPrefab = CreateMinotaurPrefab(MinotaurPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
@@ -169,6 +170,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
             director.SetLootTable(LoadStartingScrolls());
             director.SetSecretWallPrefab(secretWallPrefab);
+            director.SetBreakablePrefabs(breakablePrefabs);
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
@@ -667,6 +669,48 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>Normal duvar gibi görünen, tek kılıç vuruşuyla kırılan duvar (gizli oda kapısı).</summary>
+        public static string BreakablePrefabPath(string root, string name) => $"{root}/Prefabs/Breakable_{name}.prefab";
+
+        /// <summary>Kırılabilir eşyalar: çizim, kırılınca saçılan parçaların rengi ve sesi (fıçı tahta, küp/testi çömlek).</summary>
+        private static readonly (string name, Color debris, Core.Audio.SfxId sound)[] Breakables =
+        {
+            ("barrel_a", new Color(0.45f, 0.29f, 0.17f), Core.Audio.SfxId.Breakable),
+            ("barrel_b", new Color(0.45f, 0.29f, 0.17f), Core.Audio.SfxId.Breakable),
+            ("pot", new Color(0.62f, 0.36f, 0.24f), Core.Audio.SfxId.PotBreak),
+            ("jug", new Color(0.58f, 0.47f, 0.36f), Core.Audio.SfxId.PotBreak),
+        };
+
+        private const string LitSpriteMaterialPath =
+            "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
+
+        private static GameObject[] CreateBreakablePrefabs(string root)
+        {
+            var rubble = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.PropPath("rubble"));
+            var litMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitSpriteMaterialPath);
+            var prefabs = new GameObject[Breakables.Length];
+            for (var i = 0; i < Breakables.Length; i++)
+            {
+                var (name, debrisColor, sound) = Breakables[i];
+                var prop = new GameObject("Breakable_" + name);
+                var collider = prop.AddComponent<BoxCollider2D>();
+                collider.isTrigger = true;
+                collider.size = new Vector2(0.8f, 0.9f);
+                prop.AddComponent<Health>().Configure(1, Faction.Enemy, 0f);
+
+                var spriteGo = new GameObject("Sprite");
+                spriteGo.transform.SetParent(prop.transform, false);
+                var renderer = spriteGo.AddComponent<SpriteRenderer>();
+                renderer.sprite = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.PropPath(name));
+                // Eskiden süs katmanındaki karoydu: aynı katta çizilir.
+                renderer.sortingOrder = 2;
+
+                var debris = BreakableProp.CreateDebris(prop.transform, litMaterial, debrisColor, 3);
+                prop.AddComponent<BreakableProp>().Configure(renderer, rubble, 0.55f, debris, sound);
+                prefabs[i] = SandboxSceneBuilder.SavePrefab(prop, BreakablePrefabPath(root, name));
+            }
+            return prefabs;
+        }
+
         private static GameObject CreateSecretWallPrefab(string path)
         {
             var wall = new GameObject("SecretWall");

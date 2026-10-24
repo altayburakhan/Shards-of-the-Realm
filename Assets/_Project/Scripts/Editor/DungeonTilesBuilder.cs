@@ -66,7 +66,8 @@ namespace ShardsOfTheRealm.EditorTools
                 set.faceDecorUpper[i] = WallTile(folder, new Vector2Int(FaceDecorColumns[i], FaceDecorUpperRow));
                 set.faceDecorLower[i] = WallTile(folder, new Vector2Int(FaceDecorColumns[i], FaceDecorLowerRow));
             }
-            set.wallProps = PropTiles(folder, WallProps);
+            // Duvar dibi eşyaları artık karo değil, kırılabilir nesne (BreakableProp; SpawnDirector koyar).
+            set.wallProps = new TileBase[0];
             set.openProps = PropTiles(folder, OpenProps);
 
             set.wallTops = new TileBase[MapTileSet.WallTopCount];

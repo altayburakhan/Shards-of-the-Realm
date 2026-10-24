@@ -59,10 +59,11 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void DecorLayer_IsWiredAndHasProps()
+        public void DecorLayer_IsWired_WallPropsAreBreakableObjectsNow()
         {
             Assert.IsNotNull(level.Painter.DecorTilemap);
-            Assert.Greater(level.Painter.DecorTilemap.GetUsedTilesCount(), 0);
+            Assert.IsNotEmpty(level.Painter.TileSet.openProps, "Oda ortasındaki moloz ve kurukafa hâlâ karo");
+            Assert.IsEmpty(level.Painter.TileSet.wallProps, "Fıçı ve küpler kırılabilir nesne (BreakableProp)");
         }
 
         [Test]
@@ -326,6 +327,7 @@ namespace ShardsOfTheRealm.Tests
             var director = level.GetComponent<DungeonRun>().SpawnDirector;
             Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, director.LootTable.Count);
             Assert.IsTrue(director.HasScrollPickupPrefab, "Yerdeki parşömenler için prefab bağlı olmalı");
+            Assert.AreEqual(4, director.BreakablePrefabCount, "İki fıçı, küp ve testi kırılabilir");
             var pickup = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(TestRoot));
             Assert.IsNotNull(pickup.GetComponent<ScrollPickup>());
             Assert.IsNotNull(pickup.GetComponentInChildren<SpriteRenderer>().sprite);

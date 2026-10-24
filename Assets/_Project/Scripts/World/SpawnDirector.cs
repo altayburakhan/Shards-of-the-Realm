@@ -26,6 +26,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject scrollPickupPrefab;
         [Tooltip("Gizli oda kapısını kapatan kırılabilir duvar.")]
         [SerializeField] private GameObject secretWallPrefab;
+        [Tooltip("Duvar dibine konan kırılabilir fıçı/küp/testi çeşitleri (BreakableProp); hücreye göre biri seçilir.")]
+        [SerializeField] private GameObject[] breakablePrefabs = new GameObject[0];
         [Tooltip("Saklı Zenginlik'in görünmez, kılıçla açılan sandığı (HiddenChest).")]
         [SerializeField] private GameObject hiddenChestPrefab;
         [SerializeField] private MapTilePainter painter;
@@ -136,6 +138,10 @@ namespace ShardsOfTheRealm.World
 
         public void SetSecretWallPrefab(GameObject prefab) => secretWallPrefab = prefab;
 
+        public void SetBreakablePrefabs(GameObject[] prefabs) => breakablePrefabs = prefabs ?? new GameObject[0];
+
+        public int BreakablePrefabCount => breakablePrefabs != null ? breakablePrefabs.Length : 0;
+
         public void SetHiddenChestPrefab(GameObject prefab) => hiddenChestPrefab = prefab;
 
         public PlayerFlowField Navigation
@@ -234,6 +240,7 @@ namespace ShardsOfTheRealm.World
             }
 
             SpawnSecretWalls(map);
+            SpawnBreakables(map);
             Enemies.Reset(enemyCount);
             return LastPlan;
         }
@@ -357,6 +364,41 @@ namespace ShardsOfTheRealm.World
             }
             return -1;
         }
+
+        /// <summary>
+        /// Duvar dibindeki süs yerlerine (DungeonTiling.PropSpotAt) kırılabilir eşya koyar; gizli odadakiler oda açılana
+        /// kadar gizli. Kırılınca belki altın düşer (BreakableProp.GoldFor, sandık altını sayılır).
+        /// </summary>
+        private void SpawnBreakables(MapData map)
+        {
+            if (breakablePrefabs == null || breakablePrefabs.Length == 0)
+                return;
+            for (var y = 0; y < map.Height; y++)
+            {
+                for (var x = 0; x < map.Width; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (DungeonTiling.PropSpotAt(map, cell) != PropSpot.AgainstWall)
+                        continue;
+                    var instance = Create(DungeonTiling.Pick(breakablePrefabs, cell, BreakablePickSalt), cell);
+                    if (instance == null)
+                        continue;
+                    var secret = SecretIndexAt(map, cell);
+                    if (secret >= 0)
+                    {
+                        instance.SetActive(false);
+                        HiddenIn(secret).Add(instance);
+                    }
+                    if (!instance.TryGetComponent(out BreakableProp prop))
+                        continue;
+                    var seed = SeedHash.Combine(currentMapSeed, (ulong)x, (ulong)y);
+                    prop.Broken += broken =>
+                        DropGold(BreakableProp.GoldFor(seed), broken.transform.position, seed, GoldSource.Chest);
+                }
+            }
+        }
+
+        private const int BreakablePickSalt = 31;
 
         private void SpawnSecretWalls(MapData map)
         {

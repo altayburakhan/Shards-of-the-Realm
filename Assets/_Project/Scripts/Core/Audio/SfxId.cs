@@ -57,5 +57,8 @@ namespace ShardsOfTheRealm.Core.Audio
         // Düşman türlerinin kendi sesleri (EnemyDefinition.hurtSound / deathSound)
         GoblinHurt,
         GoblinDeath,
+
+        // Kırılabilir eşyalar (fıçı Breakable)
+        PotBreak,
     }
 }

@@ -80,7 +80,7 @@ namespace ShardsOfTheRealm.UI
             if (DamageNumberStyle.HasIcon(hit.Kind))
                 Show(HeadOf(target), dealt, false, hit.Kind);
             else if (target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null &&
-                     target.GetComponent<HiddenChest>() == null)
+                     target.GetComponent<HiddenChest>() == null && target.GetComponent<BreakableProp>() == null)
                 Show(HeadOf(target), DamageNumberStyle.ShownAmount(hit.Amount, dealt), hit.IsCritical);
         }
 

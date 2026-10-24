@@ -206,9 +206,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: fd85d9d7d6f1eec459ddc45e5bde350d, type: 3}
     - {fileID: 8300000, guid: f472004f2bcf28f42bbb6f2038d01443, type: 3}
     - {fileID: 8300000, guid: a6ad66eb80ff49240a0b69542833ba73, type: 3}
-    volume: 0.38994986
+    volume: 0.3412061
     pitch: 1
-    pitchJitter: 0.08
+    pitchJitter: 0.1
     minInterval: 0.04
   - id: 22
     clips:
@@ -357,4 +357,15 @@ MonoBehaviour:
     volume: 0.42712146
     pitch: 1
     pitchJitter: 0.06
+    minInterval: 0.04
+  - id: 39
+    clips:
+    - {fileID: 8300000, guid: 0b6a84968d3fd5c4aa3c7a02856445f9, type: 3}
+    - {fileID: 8300000, guid: 3eaf6b2d5e731344692b2da1666528f1, type: 3}
+    - {fileID: 8300000, guid: af14fc55e32d40a40b30cff8a9f616f3, type: 3}
+    - {fileID: 8300000, guid: 43e7eab77364a1f4ab3876300a6ec75e, type: 3}
+    - {fileID: 8300000, guid: f7a37c2846bc1c34c9570bddf07febbc, type: 3}
+    volume: 0.5980253
+    pitch: 0.9
+    pitchJitter: 0.1
     minInterval: 0.04

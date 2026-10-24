@@ -63,11 +63,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d4502649b2123b3459ea71aec4c1a69f, type: 2}
   - {fileID: 11400000, guid: ab89f56cea7f78240b1384bce765779f, type: 2}
   - {fileID: 11400000, guid: 94804195f20240049b899053523d9946, type: 2}
-  wallProps:
-  - {fileID: 11400000, guid: 3c20ef202cbb18944ae2dc45edac0476, type: 2}
-  - {fileID: 11400000, guid: 963667ea882f589428d3339a323581e2, type: 2}
-  - {fileID: 11400000, guid: c42c3d05fcd34fb4aa81d67a3689fe16, type: 2}
-  - {fileID: 11400000, guid: 8b1f585a3f5ae894691e9dfa913c4063, type: 2}
+  wallProps: []
   openProps:
   - {fileID: 11400000, guid: 46703bff46ede2540ad6a7401f1963a6, type: 2}
   - {fileID: 11400000, guid: 98723e14698e08c47894ccf64736c487, type: 2}
