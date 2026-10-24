@@ -21,6 +21,13 @@ MIN_PIECE = 6
 # Elle düzeltmeler: (stil, yön) -> 'forehead': saç çizgisi öne çekilir, kafanın göz hizasının üstündeki kel kısmı saçla
 # dolar (topuzun yan görünümünde PixelLab saçı kafanın arkasına çizmişti; önden bakışla uyuşmuyordu).
 FIXES = {('topknot', 'west'): 'forehead'}
+# Topuzun yan görünümünde alnın üstündeki saç yatay düz bir çizgiyle bitiyordu (dümdüz kâkül): alt kenar sivri tutamlara
+# çevrilir (jag_fringe). Değerler batı kırpıntısının koordinatlarında; doğu bunun aynası.
+FRINGES = {('topknot', 'west'): {
+    'top': 23,
+    # Sütun -> tutamın bittiği satır: üç sivri tutam (23, 27, 32), aralarında kısa kalan yerlerden alın görünür.
+    'bottoms': {21: 26, 22: 28, 23: 30, 24: 29, 25: 27, 26: 29, 27: 31, 28: 30, 29: 28, 30: 26, 31: 28, 32: 30, 33: 29},
+}}
 
 
 def near(c, colors, limit):
@@ -169,6 +176,26 @@ def fill_forehead(base, px):
         px[y][x] = tone + (255,)
 
 
+def jag_fringe(px, fringe):
+    """Kâkülün alt kenarını sivri tutamlara çevirir: her sütun 'top' satırından kendi bitiş satırına kadar saç, altı
+    açılır (alın görünür); tonlar aşağı doğru koyulaşır, uç en koyu, tutam araları (çevresinden kısa sütunlar) koyu."""
+    top, bottoms = fringe['top'], fringe['bottoms']
+    for x, bottom in bottoms.items():
+        valley = bottom < bottoms.get(x - 1, bottom) and bottom < bottoms.get(x + 1, bottom)
+        lowest = max(bottoms.values())
+        for y in range(top, lowest + 1):
+            if y > bottom:
+                # Eskiden saçla kaplı alt kısım açılır (yüz görünür).
+                if y <= lowest and px[y][x][3] and px[y][x][:3] != OUTLINE:
+                    px[y][x] = (0, 0, 0, 0)
+                continue
+            depth = (y - top) / max(1, bottom - top)
+            level = 0 if y == bottom else 2 - min(1, int(depth * 2))
+            if valley and y > top:
+                level = max(0, level - 1)
+            px[y][x] = LEVELS[level] + (255,)
+
+
 def export(src, dst, style):
     layers = {d: layer_of(read_png(f'{src}/crop_{d}.png'), read_png(f'{src}/{style}/{d}.png')) for d in DIRS}
     os.makedirs(dst, exist_ok=True)
@@ -187,6 +214,9 @@ def export(src, dst, style):
             fill_forehead(base, px)
         fill_holes(base, px, back_view=d in ('north', 'north-west'))
         fill_enclosed(px)
+        # Delik doldurma tutam aralarını yeniden kapatmasın diye en sonda.
+        if (style, d) in FRINGES:
+            jag_fringe(px, FRINGES[(style, d)])
         images[d] = px
     for east, west in MIRRORS.items():
         images[east] = [list(reversed(row)) for row in images[west]]

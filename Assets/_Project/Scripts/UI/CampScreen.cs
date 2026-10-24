@@ -43,6 +43,7 @@ namespace ShardsOfTheRealm.UI
         private const float PunchSeconds = 0.25f;
         /// <summary>Kamp 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
         public const float PixelScale = 2f;
+        public const int DetailFontSize = 12;
 
         [SerializeField] private MetaUpgradeCatalog catalog;
         [SerializeField] private Sprite background;
@@ -114,26 +115,35 @@ namespace ShardsOfTheRealm.UI
             return string.Format(upgrade.description, MetaUpgradeDefinition.FormatValue(shown));
         }
 
+        private const string GoldHex = "#FFD45A";
+        private const string MutedHex = "#A89C8C";
+        private const string AffordHex = "#8CFF80";
+        private const string CantAffordHex = "#FF6B5C";
+
+        private static string Colored(string text, string hex) => $"<color={hex}>{text}</color>";
+
         /// <summary>Alttaki ayrıntı satırı: ad, seviye, etki şimdi → sonra, fiyat ya da kilit.</summary>
         public static string Detail(MetaUpgradeDefinition upgrade, ProgressData progress)
         {
             var level = MetaShop.LevelOf(upgrade, progress);
+            var state = StateOf(upgrade, progress);
             var text = new StringBuilder();
-            text.Append(upgrade.displayName).Append("  (").Append(level).Append('/').Append(upgrade.MaxLevel).Append(")\n");
-            switch (StateOf(upgrade, progress))
+            text.Append(Colored(upgrade.displayName, GoldHex)).Append("  (").Append(level).Append('/')
+                .Append(upgrade.MaxLevel).Append(")\n");
+            switch (state)
             {
                 case NodeState.Locked:
                     text.Append(upgrade.Describe()).Append(" / seviye\n")
-                        .Append("Kilitli: ").Append(upgrade.requires.displayName).Append(" seviye ")
-                        .Append(upgrade.requiresLevel).Append(" gerekir");
+                        .Append(Colored($"Kilitli: {upgrade.requires.displayName} seviye {upgrade.requiresLevel} gerekir", MutedHex));
                     break;
                 case NodeState.Maxed:
-                    text.Append(EffectAt(upgrade, level)).Append("\nSon seviye");
+                    text.Append(EffectAt(upgrade, level)).Append('\n').Append(Colored("Son seviye", GoldHex));
                     break;
                 default:
                     text.Append(level > 0 ? EffectAt(upgrade, level) + "  →  " : string.Empty)
-                        .Append(EffectAt(upgrade, level + 1))
-                        .Append("\nFiyat: ").Append(MetaShop.NextCost(upgrade, progress)).Append(" altın");
+                        .Append(EffectAt(upgrade, level + 1)).Append('\n')
+                        .Append(Colored($"Fiyat: {MetaShop.NextCost(upgrade, progress)} altın",
+                            state == NodeState.Affordable ? AffordHex : CantAffordHex));
                     break;
             }
             return text.ToString();
@@ -268,10 +278,19 @@ namespace ShardsOfTheRealm.UI
                 }
             }
 
-            detail = HudFactory.Label(root, "Detail", font, 16, TextAnchor.MiddleCenter, HudFactory.KeyText);
+            // Ayrıntı: çerçeveli koyu panelde, küçük ve satır aralığı geniş (arka planın üstünde okunsun).
+            var panel = HudFactory.Rect(root, "DetailPanel", new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(720f, 84f));
+            HudFactory.Fill(panel, "Dim", new Color(0.04f, 0.03f, 0.06f, 0.88f), 2f);
+            if (frame != null)
+                HudFactory.Sliced(panel, "Frame", frame, false, PixelScale);
+            detail = HudFactory.Label(panel, "Detail", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
             detail.supportRichText = true;
+            detail.lineSpacing = 1.45f;
+            detail.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiFactory.Stretch(detail.rectTransform);
+            detail.rectTransform.offsetMin = new Vector2(16f, 8f);
+            detail.rectTransform.offsetMax = new Vector2(-16f, -8f);
             detail.text = "Bir gelişimin üstüne gel.";
-            Place(detail.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(900f, 70f));
 
             var start = MenuWidgets.FramedButton(root, "Start", "Maceraya Başla", font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(150f, 34f), new Vector2(280f, 46f));
