@@ -6,7 +6,8 @@ namespace ShardsOfTheRealm.Core.Audio
     /// Sahnenin ses efekti çalıcısı (her sahnede bir tane, sahne kurucuları ekler). Oyunun her yeri SfxPlayer.Play ile
     /// çalar; çalıcı yoksa (testler, eski sahne) sessizce geçer. Kaynaklar havuzda: aynı anda en çok Voices ses.
     /// Konumlu seslerde: kameranın solundaki ses soldan, sağındaki sağdan gelir; ekrandan uzaklaştıkça kısılır.
-    /// Oyun durunca da (timeScale 0, run sonu ekranı) çalar.
+    /// Oyun durunca da (timeScale 0, run sonu ekranı) çalar. Sahnede kulak (AudioListener) yoksa hiçbir ses duyulmaz:
+    /// açılınca yoksa ana kameraya (kamera yoksa kendine) ekler.
     /// </summary>
     public class SfxPlayer : MonoBehaviour
     {
@@ -72,6 +73,17 @@ namespace ShardsOfTheRealm.Core.Audio
         public static bool CanPlay(float lastTime, float now, float minInterval) => now - lastTime >= minInterval;
 
         private void OnEnable() => instance = this;
+
+        private void Start() => EnsureListener();
+
+        /// <summary>Sahnede kulak yoksa ana kameraya (yoksa bu nesneye) ekler; eklediğini döner.</summary>
+        public AudioListener EnsureListener()
+        {
+            if (FindAnyObjectByType<AudioListener>() != null)
+                return null;
+            var host = Camera.main != null ? Camera.main.gameObject : gameObject;
+            return host.AddComponent<AudioListener>();
+        }
 
         private void OnDisable()
         {

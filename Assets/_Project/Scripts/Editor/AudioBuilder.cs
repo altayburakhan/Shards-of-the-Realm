@@ -157,6 +157,8 @@ namespace ShardsOfTheRealm.EditorTools
             var player = new GameObject("Sfx").AddComponent<SfxPlayer>();
             player.Configure(GetOrCreateLibrary());
             player.gameObject.AddComponent<UiSfx>();
+            // Kulak kameraya sahnede kurulurken eklenir (Start'taki yedek eklemeye kalmasın).
+            player.EnsureListener();
             return player;
         }
     }

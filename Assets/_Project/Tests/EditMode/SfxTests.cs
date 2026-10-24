@@ -109,11 +109,16 @@ namespace ShardsOfTheRealm.Tests
                 Object.DestroyImmediate(other.gameObject);
             }
 
+            var listeners = Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+            foreach (var existing in listeners)
+                Object.DestroyImmediate(existing);
             var player = AudioBuilder.AddPlayer();
             try
             {
                 Assert.IsNotNull(player.Library);
                 Assert.IsNotNull(player.GetComponent<UiSfx>(), "Düğme sesleri her sahnede");
+                Assert.IsNotNull(Object.FindAnyObjectByType<AudioListener>(), "Kulak yoksa hiçbir ses duyulmaz");
+                Assert.IsNull(player.EnsureListener(), "İkinci kulak eklenmez");
             }
             finally
             {
