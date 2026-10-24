@@ -37,7 +37,10 @@ namespace ShardsOfTheRealm.EditorTools
             canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(SandboxSceneBuilder.ReferenceWidth * 2, SandboxSceneBuilder.ReferenceHeight * 2);
+            // 1280x720: menü düzeni bu ölçüde; piksel çizimler 1080p'de tam 3 kat.
+            scaler.referenceResolution = new Vector2(SandboxSceneBuilder.ReferenceWidth * 4, SandboxSceneBuilder.ReferenceHeight * 4);
+            // Yüksekliğe göre ölçeklenir: pencere 16:9'dan geniş de olsa dar da olsa dikey düzen (düğmeler) hep sığar.
+            scaler.matchWidthOrHeight = 1f;
 
             var screenGo = new GameObject("CampScreen", typeof(RectTransform));
             screenGo.transform.SetParent(canvasGo.transform, false);

@@ -32,14 +32,17 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color LineLocked = new Color(0.35f, 0.3f, 0.26f, 0.7f);
         public static readonly Color LineOpen = new Color(0.95f, 0.78f, 0.4f, 0.9f);
 
-        private const float ColumnWidth = 250f;
-        private const float BaseRowY = -120f;
-        private const float UpperRowY = 70f;
-        private const float UpperSpread = 62f;
-        private const float NodeWidth = 112f;
-        private const float NodeHeight = 116f;
-        private const float IconSize = 48f;
+        // Üst sırada 8 düğüm: 132 geniş, aralarında 20 boşluk (sütun 2 × 76 + 152).
+        private const float ColumnWidth = 304f;
+        private const float BaseRowY = -95f;
+        private const float UpperRowY = 115f;
+        private const float UpperSpread = 76f;
+        private const float NodeWidth = 132f;
+        private const float NodeHeight = 150f;
+        private const float IconSize = 64f;
         private const float PunchSeconds = 0.25f;
+        /// <summary>Kamp 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
+        public const float PixelScale = 2f;
 
         [SerializeField] private MetaUpgradeCatalog catalog;
         [SerializeField] private Sprite background;
@@ -200,14 +203,17 @@ namespace ShardsOfTheRealm.UI
                 {
                     case NodeState.Maxed:
                         node.Cost.text = MaxedText;
+                        node.Cost.fontSize = 8;
                         node.Cost.color = GoldText;
                         break;
                     case NodeState.Locked:
                         node.Cost.text = "Kilitli";
+                        node.Cost.fontSize = 8;
                         node.Cost.color = new Color(0.6f, 0.55f, 0.5f);
                         break;
                     default:
                         node.Cost.text = MetaShop.NextCost(node.Upgrade, data).ToString();
+                        node.Cost.fontSize = 16;
                         node.Cost.color = state == NodeState.Affordable ? CanAfford : CantAfford;
                         break;
                 }
@@ -231,13 +237,13 @@ namespace ShardsOfTheRealm.UI
             var shade = HudFactory.Fill(root, "Shade", new Color(0f, 0f, 0f, 0.35f));
             shade.raycastTarget = false;
 
-            var title = HudFactory.Label(root, "Title", font, 28, TextAnchor.MiddleCenter, GoldText);
+            var title = HudFactory.Label(root, "Title", font, 32, TextAnchor.MiddleCenter, GoldText);
             title.text = "Kamp";
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(400f, 44f));
 
             BuildBank(root);
 
-            tree = HudFactory.Rect(root, "Tree", new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), Vector2.zero);
+            tree = HudFactory.Rect(root, "Tree", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), Vector2.zero);
             if (catalog != null)
             {
                 foreach (var upgrade in catalog.upgrades)
@@ -259,18 +265,16 @@ namespace ShardsOfTheRealm.UI
                 }
             }
 
-            detail = HudFactory.Label(root, "Detail", font, 14, TextAnchor.MiddleCenter, HudFactory.KeyText);
+            detail = HudFactory.Label(root, "Detail", font, 16, TextAnchor.MiddleCenter, HudFactory.KeyText);
             detail.supportRichText = true;
             detail.text = "Bir gelişimin üstüne gel.";
-            Place(detail.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(700f, 64f));
+            Place(detail.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(900f, 70f));
 
-            var start = UiFactory.CreateButton(root, "Start", font, 16, 200f, 40f);
-            UiFactory.SetLabel(start, "Maceraya Başla");
-            Place((RectTransform)start.transform, new Vector2(0.5f, 0f), new Vector2(110f, 50f), new Vector2(200f, 40f));
+            var start = MenuWidgets.FramedButton(root, "Start", "Maceraya Başla", font, 16, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(150f, 34f), new Vector2(280f, 46f));
             start.onClick.AddListener(StartAdventure);
-            var back = UiFactory.CreateButton(root, "Back", font, 16, 200f, 40f);
-            UiFactory.SetLabel(back, "Geri");
-            Place((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(-110f, 50f), new Vector2(200f, 40f));
+            var back = MenuWidgets.FramedButton(root, "Back", "Geri", font, 16, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(-150f, 34f), new Vector2(200f, 46f));
             back.onClick.AddListener(Back);
         }
 
@@ -278,10 +282,10 @@ namespace ShardsOfTheRealm.UI
         {
             var bank = HudFactory.Rect(root, "Bank", Vector2.one, new Vector2(-24f, -24f), new Vector2(150f, 36f));
             if (frame != null)
-                HudFactory.Sliced(bank, "Frame", frame);
+                HudFactory.Sliced(bank, "Frame", frame, false, PixelScale);
             var icon = HudFactory.Icon(bank, "Coin", coin, new Vector2(18f, 18f));
             Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(22f, 0f), new Vector2(18f, 18f));
-            bankLabel = HudFactory.Label(bank, "Amount", font, 18, TextAnchor.MiddleRight, GoldText);
+            bankLabel = HudFactory.Label(bank, "Amount", font, 16, TextAnchor.MiddleRight, GoldText);
             Place(bankLabel.rectTransform, new Vector2(1f, 0.5f), new Vector2(-62f, 0f), new Vector2(100f, 30f));
         }
 
@@ -303,27 +307,29 @@ namespace ShardsOfTheRealm.UI
             var rect = HudFactory.Rect(tree, "Node_" + upgrade.id, new Vector2(0.5f, 0.5f), position,
                 new Vector2(NodeWidth, NodeHeight));
             var node = new Node { Upgrade = upgrade, Rect = rect };
-            node.Frame = frame != null ? HudFactory.Sliced(rect, "Frame", frame) : HudFactory.Fill(rect, "Frame", HudFactory.Panel);
+            node.Frame = frame != null ? HudFactory.Sliced(rect, "Frame", frame, false, PixelScale) : HudFactory.Fill(rect, "Frame", HudFactory.Panel);
             node.Frame.raycastTarget = true;
 
+            // Üstten alta: simge, ad, seviye kutucukları, fiyat.
             node.Icon = HudFactory.Icon(rect, "Icon", upgrade.icon, new Vector2(IconSize, IconSize));
-            Place(node.Icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(IconSize, IconSize));
+            Place(node.Icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(IconSize, IconSize));
 
-            node.Name = HudFactory.Label(rect, "Name", font, 11, TextAnchor.MiddleCenter, HudFactory.KeyText);
+            node.Name = HudFactory.Label(rect, "Name", font, 8, TextAnchor.MiddleCenter, HudFactory.KeyText);
             node.Name.text = upgrade.displayName;
-            Place(node.Name.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(NodeWidth - 6f, 18f));
+            node.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(node.Name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(NodeWidth - 12f, 20f));
 
             node.Pips = new Image[upgrade.MaxLevel];
-            const float pip = 7f;
+            const float pip = 8f;
             for (var i = 0; i < node.Pips.Length; i++)
             {
                 node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, Color.gray);
-                Place(node.Pips[i].rectTransform, new Vector2(0.5f, 0f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 3f), 30f), new Vector2(pip, pip));
+                Place(node.Pips[i].rectTransform, new Vector2(0.5f, 1f),
+                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 4f), -104f), new Vector2(pip, pip));
             }
 
-            node.Cost = HudFactory.Label(rect, "Cost", font, 12, TextAnchor.MiddleCenter, CanAfford);
-            Place(node.Cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(NodeWidth - 6f, 16f));
+            node.Cost = HudFactory.Label(rect, "Cost", font, 16, TextAnchor.MiddleCenter, CanAfford);
+            Place(node.Cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(NodeWidth - 8f, 20f));
 
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = node.Frame;

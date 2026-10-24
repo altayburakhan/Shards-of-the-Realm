@@ -19,6 +19,21 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string BackgroundPath = "Assets/_Project/Art/UI/MainMenu/menu_background.png";
         public const string EmblemPath = "Assets/_Project/Art/UI/MainMenu/menu_emblem.png";
+        /// <summary>Soldaki karartmanın yatay gradyanı (64x1; solda koyu, sağda saydam). Yumuşak geçsin diye çift doğrusal.</summary>
+        public const string ShadePath = "Assets/_Project/Art/UI/MainMenu/menu_shade.png";
+
+        private static Sprite LoadShade()
+        {
+            var sprite = SandboxSceneBuilder.LoadSprite(ShadePath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(ShadePath);
+            if (importer != null && importer.filterMode != FilterMode.Bilinear)
+            {
+                importer.filterMode = FilterMode.Bilinear;
+                importer.SaveAndReimport();
+                sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ShadePath);
+            }
+            return sprite;
+        }
 
         public static string ScenePath(string root) => root + "/Scenes/MainMenu.unity";
 
@@ -57,7 +72,10 @@ namespace ShardsOfTheRealm.EditorTools
             canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(SandboxSceneBuilder.ReferenceWidth * 2, SandboxSceneBuilder.ReferenceHeight * 2);
+            // 1280x720: menü düzeni bu ölçüde; piksel çizimler 1080p'de tam 3 kat.
+            scaler.referenceResolution = new Vector2(SandboxSceneBuilder.ReferenceWidth * 4, SandboxSceneBuilder.ReferenceHeight * 4);
+            // Yüksekliğe göre ölçeklenir: pencere 16:9'dan geniş de olsa dar da olsa dikey düzen (düğmeler) hep sığar.
+            scaler.matchWidthOrHeight = 1f;
 
             var menuGo = new GameObject("MainMenuScreen", typeof(RectTransform));
             menuGo.transform.SetParent(canvasGo.transform, false);
@@ -67,7 +85,7 @@ namespace ShardsOfTheRealm.EditorTools
             var menu = menuGo.AddComponent<MainMenuScreen>();
             // PixelLab: alacakaranlıkta diyar manzarası (gökte parçalanan kristal) ve kristal amblemi.
             menu.SetArt(SandboxSceneBuilder.LoadSprite(BackgroundPath), SandboxSceneBuilder.LoadSprite(EmblemPath),
-                HudBuilder.SlotSprite());
+                HudBuilder.SlotSprite(), LoadShade());
             menu.Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
             menu.SetCampScene(CampSceneBuilder.ScenePath(root));
 

@@ -52,20 +52,23 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Ebeveynini dolduran 9-dilimli çizim (tiled: ortası ve kenarları uzamak yerine döşenir).</summary>
-        public static Image Sliced(Transform parent, string name, Sprite sprite, bool tiled = false)
+        public static Image Sliced(Transform parent, string name, Sprite sprite, bool tiled = false, float pixelScale = 1f)
         {
             var image = Fill(parent, name, Color.white);
-            SetSliced(image, sprite, tiled);
+            SetSliced(image, sprite, tiled, pixelScale);
             return image;
         }
 
-        /// <summary>Görüntüyü dilimli çizime çevirir: sprite'ın 1 pikseli = 1 HUD birimi.</summary>
-        public static void SetSliced(Image image, Sprite sprite, bool tiled = false)
+        /// <summary>
+        /// Görüntüyü dilimli çizime çevirir: sprite'ın 1 pikseli = pixelScale HUD birimi (640x360 tuvalde 1, 1280x720
+        /// tuvalde 2: çerçeve ekranda aynı kalınlıkta kalır).
+        /// </summary>
+        public static void SetSliced(Image image, Sprite sprite, bool tiled = false, float pixelScale = 1f)
         {
             image.sprite = sprite;
             image.type = tiled ? Image.Type.Tiled : Image.Type.Sliced;
             if (sprite != null)
-                image.pixelsPerUnitMultiplier = ReferencePixelsPerUnit / sprite.pixelsPerUnit;
+                image.pixelsPerUnitMultiplier = ReferencePixelsPerUnit / sprite.pixelsPerUnit / Mathf.Max(0.01f, pixelScale);
         }
 
         public static Image Icon(Transform parent, string name, Sprite sprite, Vector2 size)

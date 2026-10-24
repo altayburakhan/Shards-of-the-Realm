@@ -32,6 +32,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite backgroundSprite;
         [SerializeField] private Sprite emblemSprite;
         [SerializeField] private Sprite frameSprite;
+        [SerializeField] private Sprite shadeSprite;
 
         private const float MenuLeft = 70f;
         private const float MenuWidth = 400f;
@@ -40,6 +41,8 @@ namespace ShardsOfTheRealm.UI
         private const float ButtonGap = 14f;
         private const float EmblemSize = 192f;
         private const float TitleBob = 4f;
+        /// <summary>Menü 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
+        public const float PixelScale = 2f;
 
         private RectTransform titleGroup;
         private Vector2 titleRest;
@@ -57,12 +60,16 @@ namespace ShardsOfTheRealm.UI
         public string CardLabel(int index) => classCards[index].GetComponentInChildren<Text>(true).text;
 
         /// <summary>Görseller: arka plan manzarası, başlık amblemi (düğmelerde de parlar) ve düğme / pencere çerçevesi.</summary>
-        public void SetArt(Sprite background, Sprite emblem, Sprite frame)
+        public void SetArt(Sprite background, Sprite emblem, Sprite frame, Sprite shade = null)
         {
             backgroundSprite = background;
             emblemSprite = emblem;
             frameSprite = frame;
+            shadeSprite = shade;
         }
+
+        /// <summary>Soldaki karartmanın ekrana oranla genişliği.</summary>
+        public const float ShadeWidth = 0.55f;
 
         public void Bind(string scenePath, Font labelFont = null)
         {
@@ -240,11 +247,10 @@ namespace ShardsOfTheRealm.UI
                 image.color = Color.white;
             }
 
-            var shade = HudFactory.Fill(root, "LeftShade", new Color(0.02f, 0.01f, 0.04f, 0.55f));
-            shade.rectTransform.anchorMax = new Vector2(0.4f, 1f);
-            var fadeEdge = HudFactory.Fill(root, "ShadeEdge", new Color(0.02f, 0.01f, 0.04f, 0.28f));
-            fadeEdge.rectTransform.anchorMin = new Vector2(0.4f, 0f);
-            fadeEdge.rectTransform.anchorMax = new Vector2(0.48f, 1f);
+            // Solda okunurluk için karartma: sol kenarda koyu, sağa doğru yumuşakça kaybolur (keskin kenar yok).
+            var shade = HudFactory.Fill(root, "LeftShade", shadeSprite != null ? Color.white : new Color(0.02f, 0.01f, 0.04f, 0.45f));
+            shade.sprite = shadeSprite;
+            shade.rectTransform.anchorMax = new Vector2(ShadeWidth, 1f);
 
             var ambienceRect = HudFactory.Rect(root, "Ambience", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(ambienceRect);
@@ -264,10 +270,10 @@ namespace ShardsOfTheRealm.UI
                 var emblem = HudFactory.Icon(titleGroup, "Emblem", emblemSprite, Vector2.one * EmblemSize);
                 Place(emblem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 10f), Vector2.one * EmblemSize);
             }
-            var title = HudFactory.Label(titleGroup, "Name", font, 24, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            var title = HudFactory.Label(titleGroup, "Name", font, 32, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
             title.text = "Shards of\nthe Realm";
             title.lineSpacing = 1.3f;
-            Place(title.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(MenuWidth, 70f));
+            Place(title.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(MenuWidth, 96f));
             var outline = title.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
             outline.effectDistance = new Vector2(2f, -2f);
@@ -275,9 +281,11 @@ namespace ShardsOfTheRealm.UI
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
 
-            var subtitle = HudFactory.Label(panel, "Subtitle", font, 8, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.95f));
+            var subtitle = HudFactory.Label(panel, "Subtitle", font, 16, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.95f));
             subtitle.text = "Parşömenleri birleştir, diyarı aş.";
-            Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -300f), new Vector2(MenuWidth, 20f));
+            subtitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            subtitle.lineSpacing = 1.3f;
+            Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -296f), new Vector2(MenuWidth, 44f));
 
             startButton = CreateMenuButton(panel, "Start", "Başla", 0);
             campButton = CreateMenuButton(panel, "Camp", "Kamp", 1);
@@ -287,27 +295,27 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Ortada çerçeveli pencere: sınıf kartları ve Geri.</summary>
         private void BuildClassPanel(RectTransform root)
         {
-            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 400f));
+            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 400f));
             classPanel = panel.gameObject;
             if (frameSprite != null)
-                HudFactory.Sliced(panel, "Frame", frameSprite);
+                HudFactory.Sliced(panel, "Frame", frameSprite, false, PixelScale);
             else
                 HudFactory.Frame(panel);
             var dim = HudFactory.Fill(panel, "Dim", new Color(0.03f, 0.02f, 0.05f, 0.75f), 6f);
             dim.raycastTarget = false;
 
-            var title = HudFactory.Label(panel, "Title", font, 16, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            var title = HudFactory.Label(panel, "Title", font, 24, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
             title.text = "Sınıf seç";
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(600f, 30f));
 
             classCards = new Button[ClassCatalog.All.Length];
-            const float cardWidth = 190f;
+            const float cardWidth = 210f;
             const float cardGap = 24f;
             for (var i = 0; i < classCards.Length; i++)
             {
                 var option = ClassCatalog.All[i];
                 var x = (i - (classCards.Length - 1) / 2f) * (cardWidth + cardGap);
-                var card = CreateFramedButton(panel, "Class_" + option.Id, $"{option.Name}\n\n{option.Description}", 10,
+                var card = CreateFramedButton(panel, "Class_" + option.Id, $"{option.Name}\n\n{option.Description}", 16,
                     new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(cardWidth, 210f));
                 card.interactable = option.Unlocked;
                 if (!option.Unlocked)
@@ -315,7 +323,7 @@ namespace ShardsOfTheRealm.UI
                 classCards[i] = card;
             }
 
-            backButton = CreateFramedButton(panel, "Back", "Geri", 12, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
+            backButton = CreateFramedButton(panel, "Back", "Geri", 16, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
                 new Vector2(160f, 40f));
         }
 
@@ -323,39 +331,10 @@ namespace ShardsOfTheRealm.UI
             CreateFramedButton(panel, name, label, 16, new Vector2(0.5f, 1f),
                 new Vector2(0f, -350f - index * (ButtonHeight + ButtonGap)), new Vector2(ButtonWidth, ButtonHeight));
 
-        /// <summary>Çerçeveli düğme: koyu zemin, ortada yazı, solunda üstüne gelince parlayan kristal (MenuButton).</summary>
         private Button CreateFramedButton(RectTransform parent, string name, string label, int size, Vector2 anchor,
-            Vector2 position, Vector2 dimensions)
-        {
-            var rect = HudFactory.Rect(parent, name, anchor, position, dimensions);
-            var background = HudFactory.Fill(rect, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
-            background.raycastTarget = true;
-            if (frameSprite != null)
-                HudFactory.Sliced(rect, "Frame", frameSprite);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
-            var colors = button.colors;
-            colors.highlightedColor = new Color(1.25f, 1.15f, 1.4f, 1f);
-            colors.pressedColor = new Color(0.8f, 0.75f, 0.9f, 1f);
-            colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.8f);
-            button.colors = colors;
-
-            var text = HudFactory.Label(rect, "Label", font, size, TextAnchor.MiddleCenter, new Color(0.88f, 0.82f, 0.7f));
-            text.text = label;
-            text.rectTransform.offsetMin = new Vector2(10f, 6f);
-            text.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            Graphic marker = null;
-            if (emblemSprite != null && dimensions.y <= ButtonHeight)
-            {
-                var gem = HudFactory.Icon(rect, "Marker", emblemSprite, Vector2.one * 22f);
-                Place(gem.rectTransform, new Vector2(0f, 0.5f), new Vector2(-18f, 0f), Vector2.one * 22f);
-                gem.color = new Color(1f, 1f, 1f, 0f);
-                marker = gem;
-            }
-            rect.gameObject.AddComponent<MenuButton>().Configure(text, marker);
-            return button;
-        }
+            Vector2 position, Vector2 dimensions) =>
+            MenuWidgets.FramedButton(parent, name, label, font, size, frameSprite, emblemSprite, PixelScale, anchor, position,
+                dimensions, dimensions.y <= ButtonHeight);
 
         private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
         {
