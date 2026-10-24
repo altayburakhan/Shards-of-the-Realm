@@ -31,18 +31,22 @@ namespace ShardsOfTheRealm.EditorTools
             public int Tier;
             public string Requires;
             public int RequiresLevel;
+            public string Icon;
         }
+
+        public const string IconFolder = "Assets/_Project/Art/UI/MetaUpgrades/";
+        public const string UpgradeIconFolder = "Assets/_Project/Art/UI/Upgrades/";
 
         private static readonly Spec[] Specs =
         {
             new Spec { Id = Health, Name = "Dayanıklılık", Description = "+{0} azami can", Effect = MetaEffect.MaxHealth,
-                Value = 10f, Costs = new[] { 30, 85, 155, 240, 335 }, Branch = 0 },
+                Value = 10f, Costs = new[] { 30, 85, 155, 240, 335 }, Branch = 0, Icon = UpgradeIconFolder + "upgrade_vitality.png" },
             new Spec { Id = Attack, Name = "Saldırı", Description = "+{0} kılıç hasarı", Effect = MetaEffect.AttackDamage,
-                Value = 1f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1 },
+                Value = 1f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1, Icon = UpgradeIconFolder + "upgrade_strength.png" },
             new Spec { Id = Treasure, Name = "Hazine Avcısı", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
-                Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2 },
+                Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2, Icon = IconFolder + "meta_treasure.png" },
             new Spec { Id = Roll, Name = "Takla Ustası", Description = "Yuvarlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown,
-                Value = -0.2f, Costs = new[] { 45, 125, 235 }, Branch = 3 },
+                Value = -0.2f, Costs = new[] { 45, 125, 235 }, Branch = 3, Icon = UpgradeIconFolder + "upgrade_agility.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)
@@ -65,6 +69,12 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     upgrade.requires = byId[spec.Requires];
                     upgrade.requiresLevel = spec.RequiresLevel;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                // Simge sonradan gelebilir (PixelLab): eksikse her kurulumda yeniden denenir.
+                if (upgrade.icon == null && !string.IsNullOrEmpty(spec.Icon))
+                {
+                    upgrade.icon = AssetDatabase.LoadAssetAtPath<Sprite>(spec.Icon);
                     EditorUtility.SetDirty(upgrade);
                 }
                 if (!catalog.upgrades.Contains(upgrade))

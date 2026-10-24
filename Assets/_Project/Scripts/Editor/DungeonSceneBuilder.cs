@@ -292,8 +292,10 @@ namespace ShardsOfTheRealm.EditorTools
             var endGo = new GameObject("RunEndScreen", typeof(RectTransform));
             endGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)endGo.transform);
-            endGo.AddComponent<RunEndScreen>().Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font,
+            var endScreen = endGo.AddComponent<RunEndScreen>();
+            endScreen.Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font,
                 MainMenuSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
+            endScreen.SetCampScene(CampSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
         }
 
         /// <summary>Parşömen birleştirme penceresinin çizimi (PixelLab: ahşap çerçeve, pirinç köşeler, parşömen zemin).</summary>

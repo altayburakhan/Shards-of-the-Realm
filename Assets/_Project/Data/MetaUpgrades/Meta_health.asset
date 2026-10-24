@@ -22,4 +22,4 @@ MonoBehaviour:
   tier: 0
   requires: {fileID: 0}
   requiresLevel: 3
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5f82b66c5fcb6cc4d99ffa2d68317d95, type: 3}

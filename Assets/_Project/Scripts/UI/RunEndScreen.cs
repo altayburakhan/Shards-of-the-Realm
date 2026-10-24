@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed, altın dökümü (GoldBreakdown: kaynaklar tek tek, kasaya geçen
-    /// sayarak), "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
+    /// sayarak), "Kamp", "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
     /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
     /// </summary>
     public class RunEndScreen : MonoBehaviour
@@ -28,6 +28,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Text gold;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button menuButton;
+        [SerializeField] private Button campButton;
+        [SerializeField] private string campScenePath;
         [SerializeField] private string menuScenePath;
 
         private InputAction restartAction;
@@ -100,6 +102,8 @@ namespace ShardsOfTheRealm.UI
             if (gold != null)
                 gold.text = GoldBreakdown.Text(goldReport, 0f);
             menuButton.gameObject.SetActive(HasMenu);
+            if (campButton != null)
+                campButton.gameObject.SetActive(HasCamp);
             panel.SetActive(true);
             Time.timeScale = 0f;
         }
@@ -115,6 +119,20 @@ namespace ShardsOfTheRealm.UI
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        /// <summary>Kamp sahnesi (kalıcı gelişimler); build ayarlarında varsa "Kamp" düğmesi görünür.</summary>
+        public void SetCampScene(string scenePath) => campScenePath = scenePath;
+
+        public bool HasCamp =>
+            !string.IsNullOrEmpty(campScenePath) && SceneUtility.GetBuildIndexByScenePath(campScenePath) >= 0;
+
+        public void GoToCamp()
+        {
+            if (!HasCamp)
+                return;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(campScenePath);
         }
 
         public void GoToMenu()
@@ -133,6 +151,11 @@ namespace ShardsOfTheRealm.UI
             restartButton.onClick.AddListener(Restart);
             menuButton.onClick.RemoveAllListeners();
             menuButton.onClick.AddListener(GoToMenu);
+            if (campButton != null)
+            {
+                campButton.onClick.RemoveAllListeners();
+                campButton.onClick.AddListener(GoToCamp);
+            }
             Hide();
         }
 
@@ -216,6 +239,8 @@ namespace ShardsOfTheRealm.UI
             gold = UiFactory.CreateText(panel.transform, "Gold", string.Empty, font, 14, 560f, 150f);
             gold.supportRichText = true;
             var buttons = UiFactory.CreateRow(panel.transform, "Buttons", 560f, 40f, 14f);
+            campButton = UiFactory.CreateButton(buttons, "Camp", font, 16, 160f, 40f);
+            UiFactory.SetLabel(campButton, "Kamp");
             restartButton = UiFactory.CreateButton(buttons, "Restart", font, 16, 200f, 40f);
             UiFactory.SetLabel(restartButton, "Tekrar Oyna  (R)");
             menuButton = UiFactory.CreateButton(buttons, "Menu", font, 16, 200f, 40f);

@@ -22,6 +22,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private GameObject classPanel;
         [SerializeField] private Button startButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private Button campButton;
+        [SerializeField] private string campScenePath;
         [SerializeField] private Button backButton;
         [SerializeField] private Button[] classCards = new Button[0];
         [SerializeField] private CanvasGroup fade;
@@ -44,6 +46,25 @@ namespace ShardsOfTheRealm.UI
                 font = labelFont;
             EnsureBuilt();
             ShowMain();
+        }
+
+        /// <summary>Kamp sahnesi (kalıcı gelişimler); build ayarlarında varsa "Kamp" düğmesi görünür.</summary>
+        public void SetCampScene(string scenePath)
+        {
+            campScenePath = scenePath;
+            if (campButton != null)
+                campButton.gameObject.SetActive(HasCamp);
+        }
+
+        public bool HasCamp =>
+            !string.IsNullOrEmpty(campScenePath) && SceneUtility.GetBuildIndexByScenePath(campScenePath) >= 0;
+
+        private IEnumerator FadeOutAndLoadCamp()
+        {
+            IsFading = true;
+            yield return UiFactory.Fade(fade, fade.alpha, 1f, SceneFadeSeconds);
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(campScenePath);
         }
 
         public void ShowMain()
@@ -115,6 +136,16 @@ namespace ShardsOfTheRealm.UI
             startButton.onClick.AddListener(() => FadeTo(ShowClassSelect));
             quitButton.onClick.RemoveAllListeners();
             quitButton.onClick.AddListener(Quit);
+            if (campButton != null)
+            {
+                campButton.onClick.RemoveAllListeners();
+                campButton.onClick.AddListener(() =>
+                {
+                    if (!IsFading && HasCamp)
+                        StartCoroutine(FadeOutAndLoadCamp());
+                });
+                campButton.gameObject.SetActive(HasCamp);
+            }
             backButton.onClick.RemoveAllListeners();
             backButton.onClick.AddListener(() => FadeTo(ShowMain));
             for (var i = 0; i < classCards.Length; i++)
@@ -157,6 +188,8 @@ namespace ShardsOfTheRealm.UI
             UiFactory.CreateText(mainPanel.transform, "Subtitle", "Parşömenleri birleştir, zindanı aş.", font, 14, 560f, 22f);
             startButton = UiFactory.CreateButton(mainPanel.transform, "Start", font, 18, 200f, 40f);
             UiFactory.SetLabel(startButton, "Başla");
+            campButton = UiFactory.CreateButton(mainPanel.transform, "Camp", font, 18, 200f, 40f);
+            UiFactory.SetLabel(campButton, "Kamp");
             quitButton = UiFactory.CreateButton(mainPanel.transform, "Quit", font, 18, 200f, 40f);
             UiFactory.SetLabel(quitButton, "Çıkış");
 
