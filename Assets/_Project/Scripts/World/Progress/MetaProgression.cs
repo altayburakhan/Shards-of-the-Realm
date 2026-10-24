@@ -19,19 +19,23 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private DungeonRun run;
         [SerializeField] private PlayerUpgrades player;
         [SerializeField] private RunGoldKeeper keeper;
-        [SerializeField] private MetaUpgradeCatalog catalog;
+        [Tooltip("Sınıfların ağaçları; oyuncunun sınıfınınki uygulanır.")]
+        [SerializeField] private MetaUpgradeCatalog[] catalogs = new MetaUpgradeCatalog[0];
 
-        public MetaUpgradeCatalog Catalog => catalog;
+        private MetaUpgradeCatalog catalog;
+
+        /// <summary>Oyuncunun sınıfının ağacı.</summary>
+        public MetaUpgradeCatalog Catalog => MetaUpgradeCatalog.ForClass(catalogs, player != null ? player.ClassId : null);
 
         public void Bind(DungeonRun dungeonRun, PlayerUpgrades playerUpgrades, RunGoldKeeper goldKeeper,
-            MetaUpgradeCatalog upgrades)
+            params MetaUpgradeCatalog[] upgrades)
         {
             if (isActiveAndEnabled && run != null)
                 run.RoomStarted -= OnRoomStarted;
             run = dungeonRun;
             player = playerUpgrades;
             keeper = goldKeeper;
-            catalog = upgrades;
+            catalogs = upgrades ?? new MetaUpgradeCatalog[0];
             if (isActiveAndEnabled && run != null)
                 run.RoomStarted += OnRoomStarted;
         }
@@ -81,6 +85,7 @@ namespace ShardsOfTheRealm.World
         {
             // Yalnızca seviyeler okunur: yarıda kalmış run'ı kasaya geçirmek RunGoldKeeper'ın işi.
             var data = ProgressStore.Load();
+            catalog = Catalog;
             if (player != null)
             {
                 player.SetMetaModifiers(Modifiers(catalog, data.LevelOf));

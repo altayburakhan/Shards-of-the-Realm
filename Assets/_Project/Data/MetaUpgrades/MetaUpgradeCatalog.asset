@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d1a4e48d0ca90a4d9f19059abccc37c, type: 3}
   m_Name: MetaUpgradeCatalog
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeCatalog
+  classId: warrior
   upgrades:
   - {fileID: 11400000, guid: 580317237642cd14793202d53b28eca2, type: 2}
   - {fileID: 11400000, guid: 84daf59cd271ce84e80328c456d5f52e, type: 2}

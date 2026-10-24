@@ -45,7 +45,8 @@ namespace ShardsOfTheRealm.UI
         public const float PixelScale = 2f;
         public const int DetailFontSize = 12;
 
-        [SerializeField] private MetaUpgradeCatalog catalog;
+        [Tooltip("Sınıfların ağaçları; seçili sınıfınki gösterilir (ClassCatalog.SelectedClassId).")]
+        [SerializeField] private MetaUpgradeCatalog[] catalogs = new MetaUpgradeCatalog[0];
         [SerializeField] private Sprite background;
         [SerializeField] private Sprite frame;
         [SerializeField] private Sprite coin;
@@ -62,6 +63,8 @@ namespace ShardsOfTheRealm.UI
         private Text detail;
         private RectTransform tree;
         private AudioSource audioSource;
+        private MetaUpgradeCatalog catalog;
+        private CanvasGroup fade;
 
         private class Node
         {
@@ -79,10 +82,10 @@ namespace ShardsOfTheRealm.UI
         public int NodeCount => nodes.Count;
         public string DetailText => detail != null ? detail.text : string.Empty;
 
-        public void Configure(MetaUpgradeCatalog upgrades, Sprite backgroundSprite, Sprite frameSprite, Sprite coinSprite,
+        public void Configure(MetaUpgradeCatalog[] upgrades, Sprite backgroundSprite, Sprite frameSprite, Sprite coinSprite,
             AudioClip sound, Font labelFont)
         {
-            catalog = upgrades;
+            catalogs = upgrades ?? new MetaUpgradeCatalog[0];
             background = backgroundSprite;
             frame = frameSprite;
             coin = coinSprite;
@@ -96,6 +99,16 @@ namespace ShardsOfTheRealm.UI
         {
             adventureScenePath = adventureScene;
             menuScenePath = menuScene;
+        }
+
+        public static string ClassName(string id)
+        {
+            foreach (var option in ClassCatalog.All)
+            {
+                if (option.Id == id)
+                    return option.Name;
+            }
+            return id;
         }
 
         public static NodeState StateOf(MetaUpgradeDefinition upgrade, ProgressData progress)
@@ -171,18 +184,39 @@ namespace ShardsOfTheRealm.UI
 
         public void Back() => Load(menuScenePath);
 
-        private static void Load(string path)
+        public const float SceneFadeSeconds = 0.4f;
+
+        public bool IsLoading { get; private set; }
+
+        /// <summary>Kararıp sahneyi yükler (bir kez).</summary>
+        private void Load(string path)
         {
-            if (string.IsNullOrEmpty(path) || !Application.isPlaying)
+            if (IsLoading || string.IsNullOrEmpty(path) || !Application.isPlaying)
                 return;
+            IsLoading = true;
+            StartCoroutine(FadeOutAndLoad(path));
+        }
+
+        private System.Collections.IEnumerator FadeOutAndLoad(string path)
+        {
+            if (fade != null)
+                yield return UiFactory.Fade(fade, fade.alpha, 1f, SceneFadeSeconds);
             Time.timeScale = 1f;
             SceneManager.LoadScene(path);
+        }
+
+        // Önceki sahne kararıp geldi: siyahtan açılır.
+        private void Start()
+        {
+            if (fade != null && Application.isPlaying)
+                StartCoroutine(UiFactory.Fade(fade, 1f, 0f, SceneFadeSeconds));
         }
 
         private void Awake()
         {
             Time.timeScale = 1f;
             data = ProgressStore.LoadSettled();
+            catalog = MetaUpgradeCatalog.ForClass(catalogs, ClassCatalog.SelectedClassId);
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             Build();
@@ -251,8 +285,8 @@ namespace ShardsOfTheRealm.UI
             shade.raycastTarget = false;
 
             var title = HudFactory.Label(root, "Title", font, 32, TextAnchor.MiddleCenter, GoldText);
-            title.text = "Kamp";
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(400f, 44f));
+            title.text = "Kamp · " + ClassName(ClassCatalog.SelectedClassId);
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(700f, 44f));
 
             BuildBank(root);
 
@@ -298,6 +332,10 @@ namespace ShardsOfTheRealm.UI
             var back = MenuWidgets.FramedButton(root, "Back", "Geri", font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(-150f, 34f), new Vector2(200f, 46f));
             back.onClick.AddListener(Back);
+
+            // En son: her şeyin üstünde; açılışta siyah.
+            fade = UiFactory.CreateFadeOverlay(root);
+            fade.alpha = 1f;
         }
 
         private void BuildBank(RectTransform root)

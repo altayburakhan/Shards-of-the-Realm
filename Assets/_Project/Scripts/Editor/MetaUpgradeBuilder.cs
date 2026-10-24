@@ -98,6 +98,8 @@ namespace ShardsOfTheRealm.EditorTools
                 catalog = ScriptableObject.CreateInstance<MetaUpgradeCatalog>();
                 AssetDatabase.CreateAsset(catalog, CatalogPath(root));
             }
+            // Bu ağaç Savaşçı'nın (diğer sınıflar kendi kataloglarını alacak).
+            catalog.classId = PlayerUpgrades.WarriorClassId;
 
             var byId = new Dictionary<string, MetaUpgradeDefinition>();
             foreach (var spec in Specs)

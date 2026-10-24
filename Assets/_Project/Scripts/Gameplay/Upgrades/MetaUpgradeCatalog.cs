@@ -3,11 +3,26 @@ using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Upgrades
 {
-    /// <summary>Kamp'taki bütün kalıcı gelişimler (yetenek ağacının düğümleri).</summary>
+    /// <summary>Bir sınıfın Kamp'taki bütün kalıcı gelişimleri (yetenek ağacının düğümleri); her sınıfın ağacı ayrı.</summary>
     [CreateAssetMenu(menuName = "Shards/Meta Upgrade Catalog", fileName = "MetaUpgradeCatalog")]
     public class MetaUpgradeCatalog : ScriptableObject
     {
+        [Tooltip("Bu ağacın sınıfı (PlayerUpgrades.WarriorClassId gibi).")]
+        public string classId = PlayerUpgrades.WarriorClassId;
         public List<MetaUpgradeDefinition> upgrades = new List<MetaUpgradeDefinition>();
+
+        /// <summary>Sınıfın kataloğu; yoksa ilki (henüz ağacı olmayan sınıf).</summary>
+        public static MetaUpgradeCatalog ForClass(IReadOnlyList<MetaUpgradeCatalog> catalogs, string id)
+        {
+            if (catalogs == null || catalogs.Count == 0)
+                return null;
+            foreach (var catalog in catalogs)
+            {
+                if (catalog != null && catalog.classId == id)
+                    return catalog;
+            }
+            return catalogs[0];
+        }
 
         public MetaUpgradeDefinition Find(string id) => upgrades.Find(u => u != null && u.id == id);
 

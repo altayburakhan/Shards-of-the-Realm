@@ -204,6 +204,13 @@ namespace ShardsOfTheRealm.UI
             SceneManager.LoadScene(scenePath);
         }
 
+        // Önceki sahne (menü, Kamp) kararıp geldi: siyahtan açılır.
+        private void Start()
+        {
+            if (fade != null && Application.isPlaying)
+                StartCoroutine(UiFactory.Fade(fade, 1f, 0f, SceneFadeSeconds));
+        }
+
         private void Awake()
         {
             EnsureBuilt();

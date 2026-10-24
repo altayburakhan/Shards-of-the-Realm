@@ -47,6 +47,7 @@ namespace ShardsOfTheRealm.UI
         private RectTransform titleGroup;
         private Vector2 titleRest;
         private Shadow titleGlow;
+        [SerializeField] private Text classTitle;
 
         public string GameScenePath => gameScenePath;
         public bool IsMainShown => mainPanel != null && mainPanel.activeSelf;
@@ -91,43 +92,57 @@ namespace ShardsOfTheRealm.UI
         public bool HasCamp =>
             !string.IsNullOrEmpty(campScenePath) && SceneUtility.GetBuildIndexByScenePath(campScenePath) >= 0;
 
-        private IEnumerator FadeOutAndLoadCamp()
-        {
-            IsFading = true;
-            yield return UiFactory.Fade(fade, fade.alpha, 1f, SceneFadeSeconds);
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(campScenePath);
-        }
-
         public void ShowMain()
         {
             mainPanel.SetActive(true);
             classPanel.SetActive(false);
         }
 
-        public void ShowClassSelect()
+        /// <summary>Sınıf seçimi neye açıldı: maceraya (karakter yaratma) mı, Kamp'a mı (her sınıfın ağacı ayrı).</summary>
+        public enum ClassSelectFor
         {
+            Adventure,
+            Camp,
+        }
+
+        public const string AdventureTitle = "Sınıf seç";
+        public const string CampTitle = "Kamp için sınıf seç";
+
+        public ClassSelectFor SelectFor { get; private set; } = ClassSelectFor.Adventure;
+
+        public string ClassTitle => classTitle != null ? classTitle.text : string.Empty;
+
+        public void ShowClassSelect() => ShowClassSelect(ClassSelectFor.Adventure);
+
+        public void ShowClassSelect(ClassSelectFor target)
+        {
+            SelectFor = target;
+            if (classTitle != null)
+                classTitle.text = target == ClassSelectFor.Camp ? CampTitle : AdventureTitle;
             mainPanel.SetActive(false);
             classPanel.SetActive(true);
         }
 
-        /// <summary>Sınıfı seçer ve oyunu başlatır. Kilitli sınıfta hiçbir şey olmaz.</summary>
+        /// <summary>Sınıf seçimi sonrası açılacak sahne: maceraya karakter yaratma, Kamp'a Kamp.</summary>
+        public string SceneAfterClass => SelectFor == ClassSelectFor.Camp ? campScenePath : gameScenePath;
+
+        /// <summary>Sınıfı seçer ve sıradaki sahneyi (karakter yaratma ya da Kamp) açar. Kilitli sınıfta bir şey olmaz.</summary>
         public bool ChooseClass(int index)
         {
             if (index < 0 || index >= ClassCatalog.All.Length || !ClassCatalog.Select(ClassCatalog.All[index].Id))
                 return false;
 
             if (Application.isPlaying)
-                StartCoroutine(FadeOutAndLoad());
+                StartCoroutine(FadeOutAndLoad(SceneAfterClass));
             return true;
         }
 
-        private IEnumerator FadeOutAndLoad()
+        private IEnumerator FadeOutAndLoad(string scenePath)
         {
             IsFading = true;
             yield return UiFactory.Fade(fade, fade.alpha, 1f, SceneFadeSeconds);
             Time.timeScale = 1f;
-            SceneManager.LoadScene(gameScenePath);
+            SceneManager.LoadScene(scenePath);
         }
 
         /// <summary>Kararır, paneli değiştirir, açılır. Kararma sürerken başka geçiş başlamaz.</summary>
@@ -165,16 +180,17 @@ namespace ShardsOfTheRealm.UI
         {
             EnsureBuilt();
             startButton.onClick.RemoveAllListeners();
-            startButton.onClick.AddListener(() => FadeTo(ShowClassSelect));
+            startButton.onClick.AddListener(() => FadeTo(() => ShowClassSelect(ClassSelectFor.Adventure)));
             quitButton.onClick.RemoveAllListeners();
             quitButton.onClick.AddListener(Quit);
             if (campButton != null)
             {
                 campButton.onClick.RemoveAllListeners();
+                // Her sınıfın Kamp'ı ayrı: önce sınıf seçilir.
                 campButton.onClick.AddListener(() =>
                 {
-                    if (!IsFading && HasCamp)
-                        StartCoroutine(FadeOutAndLoadCamp());
+                    if (HasCamp)
+                        FadeTo(() => ShowClassSelect(ClassSelectFor.Camp));
                 });
                 campButton.gameObject.SetActive(HasCamp);
             }
@@ -305,7 +321,8 @@ namespace ShardsOfTheRealm.UI
             dim.raycastTarget = false;
 
             var title = HudFactory.Label(panel, "Title", font, 24, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
-            title.text = "Sınıf seç";
+            title.text = AdventureTitle;
+            classTitle = title;
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(600f, 30f));
 
             classCards = new Button[ClassCatalog.All.Length];
