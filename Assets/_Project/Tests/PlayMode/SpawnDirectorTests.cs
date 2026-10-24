@@ -177,7 +177,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(elite, "Yüksek yoğunlukta en az bir elit düşman çıkmalı");
             Assert.AreNotEqual(EliteElement.None, elite.Element);
             Assert.AreEqual(EnemyElite.ScaleOf(elite.Element), elite.transform.localScale.x, 1e-4f);
-            Assert.AreEqual(30, elite.GetComponent<Health>().Max, "Elit olmak canı artırmaz");
+            var expected = elite.Element == EliteElement.Earth ? Mathf.RoundToInt(30 * EnemyElite.EarthHealthMultiplier) : 30;
+            Assert.AreEqual(expected, elite.GetComponent<Health>().Max, "Yalnızca toprak eliti daha canlı");
         }
 
         [Test]

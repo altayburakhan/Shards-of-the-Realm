@@ -11,10 +11,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// etrafında dönen taşlar (ve gövde hafif taş renginde). Efekt gövdenin arkasında ve önünde döngüyle oynar, ayakları
     /// gövdenin ayaklarına oturur. En arkada element renginde, kenara doğru yumuşakça sönen çok hafif bir parlama nefes
     /// alır gibi atar. Ölünce hepsi kaybolur.
-    /// Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her 0.3 sn'de azami canının %4'ünü yeniler.
+    /// Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her 0.3 sn'de azami canının %4'ünü yeniler; hava eliti
+    /// %35 hızlı yürür (oyuncunun 1.15 katını geçmez) ve %35 sık saldırır (uyarı süresi aynı); toprak eliti 1.6 kat canlıdır ve
+    /// vuruşlardan %30 az hasar alır (süreli hasar azalmaz). Değerleri değişen elit, ortak tanımın kendine özel bir kopyasını
+    /// kullanır.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
-    public class EnemyElite : MonoBehaviour
+    public class EnemyElite : MonoBehaviour, IIncomingDamageFilter
     {
         public const float Scale = 1.12f;
         public const float EarthScale = 1.3f;
@@ -36,6 +39,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Su eliti her RegenTickSeconds'ta azami canının bu kadarını yeniler (vurulsa da durmaz).</summary>
         public const float RegenFraction = 0.04f;
         public const float RegenTickSeconds = 0.3f;
+
+        /// <summary>Hava eliti bu kat hızlı yürür, ama oyuncunun temel hızının AirSpeedCap katını geçmez.</summary>
+        public const float AirSpeedMultiplier = 1.35f;
+        public const float PlayerBaseSpeed = 4f;
+        public const float AirSpeedCap = 1.15f;
+        /// <summary>Hava elitinin saldırı bekleme ve toparlanma süreleri bu katına iner (hazırlık süresi aynı kalır).</summary>
+        public const float AirAttackTimeMultiplier = 0.65f;
+
+        /// <summary>Toprak eliti bu kat canlıdır ve vuruşlardan EarthDamageTaken katı hasar alır (en az 1).</summary>
+        public const float EarthHealthMultiplier = 1.6f;
+        public const float EarthDamageTaken = 0.7f;
 
         /// <summary>Toprak elitinin gövdesine verilen taş tonu.</summary>
         public static readonly Color StoneTint = new Color(0.86f, 0.8f, 0.72f);
@@ -61,6 +75,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private SpriteRenderer frontRenderer;
         private SpriteRenderer glow;
         private Health health;
+        private EnemyDefinition ownDefinition;
         private float regenTimer;
         private float regenCarry;
 
@@ -149,12 +164,71 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void Update() => TickRegen(Time.deltaTime);
 
+        /// <summary>Elementin değiştirdiği değerleri tanıma uygular (hava: hız ve saldırı sıklığı, toprak: can). Değişiklik yaptıysa true.</summary>
+        public static bool ApplyStats(EnemyDefinition definition, EliteElement element)
+        {
+            if (definition == null)
+                return false;
+            switch (element)
+            {
+                case EliteElement.Air:
+                    definition.moveSpeed = Mathf.Min(definition.moveSpeed * AirSpeedMultiplier, PlayerBaseSpeed * AirSpeedCap);
+                    definition.attackCooldown *= AirAttackTimeMultiplier;
+                    definition.attackRecovery *= AirAttackTimeMultiplier;
+                    return true;
+                case EliteElement.Earth:
+                    definition.maxHealth = Mathf.RoundToInt(definition.maxHealth * EarthHealthMultiplier);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Toprak elitine gelen vuruşun hasarı (en az 1; hasarsız vuruş hasarsız kalır).</summary>
+        public static int EarthDamage(int amount) =>
+            amount <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(amount * EarthDamageTaken));
+
+        /// <summary>Toprak eliti vuruşlardan az hasar alır (Health, hasarı düşmeden önce sorar).</summary>
+        public DamageInfo Filter(DamageInfo hit) =>
+            element == EliteElement.Earth ? hit.With(EarthDamage(hit.Amount), hit.Knockback) : hit;
+
+        /// <summary>Değerleri değişen elit, ortak tanımı bozmadan kendine özel kopyayı kullanır.</summary>
+        private void ApplyStats()
+        {
+            var controller = GetComponent<EnemyController>();
+            if (controller.Definition == null)
+                return;
+            var copy = Instantiate(controller.Definition);
+            if (!ApplyStats(copy, element))
+            {
+                DestroyCopy(copy);
+                return;
+            }
+            ownDefinition = copy;
+            controller.SetDefinition(copy);
+        }
+
+        private static void DestroyCopy(UnityEngine.Object copy)
+        {
+            if (Application.isPlaying)
+                Destroy(copy);
+            else
+                DestroyImmediate(copy);
+        }
+
+        private void OnDestroy()
+        {
+            if (ownDefinition != null)
+                DestroyCopy(ownDefinition);
+        }
+
         /// <summary>Düşmanı bu elementin eliti yapar. auraFrames: elementin efekt kareleri (yoksa efekt çizilmez).</summary>
         public void Configure(EliteElement eliteElement, AuraFrames auraFrames)
         {
             element = eliteElement;
             aura = auraFrames;
             transform.localScale *= ScaleOf(element);
+            ApplyStats();
             body = GetComponent<EnemyController>().GetComponentInChildren<SpriteRenderer>();
 
             if (element == EliteElement.Earth)
