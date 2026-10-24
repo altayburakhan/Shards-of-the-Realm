@@ -154,7 +154,11 @@ namespace ShardsOfTheRealm.Tests
                 screen.Show(true);
                 Assert.IsTrue(screen.IsShown);
                 Assert.AreEqual(RunSummary.VictoryTitle, screen.TitleText);
-                StringAssert.Contains($"Seed: {Object.FindAnyObjectByType<DungeonRun>().RunSeed}", screen.BodyText);
+                var run = Object.FindAnyObjectByType<DungeonRun>();
+                Assert.AreEqual($"Seed: {run.RunSeed}", screen.SeedText);
+                Assert.AreEqual(screen.LastSummary.Progress, screen.ProgressText, "Bölüm ayrı, büyük yazıda");
+                Assert.AreEqual("0", screen.KillsText);
+                Assert.AreEqual(screen.LastSummary.Upgrades.Count.ToString(), screen.UpgradesText);
             }
             finally
             {

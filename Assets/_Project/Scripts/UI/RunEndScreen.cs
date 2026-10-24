@@ -11,7 +11,8 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Run bitince (zafer ya da ölüm) açılan ekran: kararan ekranın ortasında PixelLab penceresi; pirinç plakada başlık,
-    /// altında özet (bölüm, düşman, yükseltmeler, seed), sonra altın dökümü: her kaynağın simgeli satırı tek tek açılır
+    /// altında büyük altın yazıyla ulaşılan bölüm, onun altında çerçeveli iki kutu (öldürülen düşman, yükseltme sayısı),
+    /// seed ekranın sol alt köşesinde soluk (hata tekrarı için), sonra altın dökümü: her kaynağın simgeli satırı tek tek açılır
     /// (para sesiyle), ölünce kaybolan altın kırık kalpli kırmızı satırda, en altta para yığınıyla kasaya geçen ve yeni
     /// kasa sayarak dolar (GoldBreakdown). Çerçeveli "Kamp", "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
     /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
@@ -26,7 +27,10 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Font font;
         [SerializeField] private GameObject panel;
         [SerializeField] private Text title;
-        [SerializeField] private Text body;
+        [SerializeField] private Text progress;
+        [SerializeField] private Text killsValue;
+        [SerializeField] private Text upgradesValue;
+        [SerializeField] private Text seedLabel;
         [SerializeField] private Sprite windowSprite;
         [Tooltip("Kaynak satırlarının simgeleri (GoldBreakdown.Rows sırasıyla).")]
         [SerializeField] private Sprite[] sourceIcons = new Sprite[0];
@@ -64,7 +68,10 @@ namespace ShardsOfTheRealm.UI
         public int Kills { get; private set; }
         public RunSummary LastSummary { get; private set; }
         public string TitleText => title != null ? title.text : string.Empty;
-        public string BodyText => body != null ? body.text : string.Empty;
+        public string ProgressText => progress != null ? progress.text : string.Empty;
+        public string KillsText => killsValue != null ? killsValue.text : string.Empty;
+        public string UpgradesText => upgradesValue != null ? upgradesValue.text : string.Empty;
+        public string SeedText => seedLabel != null ? seedLabel.text : string.Empty;
         /// <summary>Dökümün tamamı yazı olarak (testler için).</summary>
         public string GoldText => GoldBreakdown.Text(goldReport, float.MaxValue);
 
@@ -131,7 +138,10 @@ namespace ShardsOfTheRealm.UI
             LastSummary = BuildSummary(victory);
             title.text = LastSummary.Title;
             title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
-            body.text = LastSummary.Body();
+            progress.text = LastSummary.Progress;
+            killsValue.text = LastSummary.Kills.ToString();
+            upgradesValue.text = LastSummary.Upgrades.Count.ToString();
+            seedLabel.text = "Seed: " + LastSummary.Seed;
             // Kasa ölümü / zaferi bu ekrandan önce ya da sonra duymuş olabilir; Settle iki durumda da aynı dökümü verir.
             goldReport = run != null && run.TryGetComponent(out RunGoldKeeper keeper) ? keeper.Settle(victory) : null;
             shownAt = Time.unscaledTime;
@@ -339,10 +349,19 @@ namespace ShardsOfTheRealm.UI
             outline.effectDistance = new Vector2(1f, -1f);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -9f), new Vector2(76f, 18f));
 
-            body = HudFactory.Label(window, "Summary", font, 8, TextAnchor.UpperCenter, new Color(0.85f, 0.82f, 0.9f));
-            body.horizontalOverflow = HorizontalWrapMode.Wrap;
-            body.lineSpacing = 1.4f;
-            Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(InnerWidth + 10f, 48f));
+            // Ulaşılan bölüm: başlığın altında büyük altın yazı.
+            progress = HudFactory.Label(window, "Progress", font, 16, TextAnchor.MiddleCenter, CampScreen.GoldText);
+            progress.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(progress.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(InnerWidth, 18f));
+
+            // İstatistikler: çerçeveli iki kutu, solda ad, sağda değer.
+            killsValue = BuildStat(window, "Kills", "Düşman", -61f);
+            upgradesValue = BuildStat(window, "Upgrades", "Yükseltme", 61f);
+
+            // Seed hata tekrarı içindir: pencerenin dışında, ekranın sol alt köşesinde soluk.
+            seedLabel = HudFactory.Label(dimRect, "Seed", font, 8, TextAnchor.LowerLeft, new Color(1f, 1f, 1f, 0.35f));
+            seedLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(seedLabel.rectTransform, Vector2.zero, new Vector2(8f, 8f), new Vector2(240f, 10f));
 
             var count = GoldBreakdown.Rows.Length + 1;
             rowObjects = new GameObject[count];
@@ -377,6 +396,22 @@ namespace ShardsOfTheRealm.UI
             // Piksel font geniş: düğme yazıları alt satıra kaymasın.
             foreach (var button in new[] { campButton, restartButton, menuButton })
                 button.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
+        }
+
+        /// <summary>Çerçeveli istatistik kutusu: solda soluk ad, sağda beyaz değer (değer yazısını verir).</summary>
+        private Text BuildStat(RectTransform window, string name, string label, float x)
+        {
+            var box = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(x, -64f), new Vector2(114f, 20f));
+            HudFactory.Fill(box, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
+            if (buttonFrame != null)
+                HudFactory.Sliced(box, "Frame", buttonFrame);
+            var text = HudFactory.Label(box, "Label", font, 8, TextAnchor.MiddleLeft, new Color(0.7f, 0.66f, 0.62f));
+            text.text = label;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(80f, 10f));
+            var value = HudFactory.Label(box, "Value", font, 8, TextAnchor.MiddleRight, Color.white);
+            Place(value.rectTransform, new Vector2(1f, 0.5f), new Vector2(-7f, 0f), new Vector2(40f, 10f));
+            return value;
         }
 
         /// <summary>Bir döküm satırı: solda simge ve ad, sağda değer (değeri out ile verir).</summary>
