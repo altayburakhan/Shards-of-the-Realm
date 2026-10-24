@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
@@ -160,6 +161,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     if (toTarget.sqrMagnitude > 0.0001f)
                         aim = toTarget.normalized;
                     ShowTelegraph(Pattern.CurrentAttack);
+                    SfxPlayer.Play(SfxId.BossTelegraph, body.position);
                     TelegraphStarted?.Invoke(Pattern.CurrentAttack);
                     break;
                 case BossEvent.Strike:
@@ -169,6 +171,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossEvent.ChargeStarted:
                     HideTelegraph();
                     chargeHitPlayer = false;
+                    SfxPlayer.Play(AttackSound(BossAttack.Charge), body.position);
                     AttackPerformed?.Invoke(BossAttack.Charge);
                     break;
                 case BossEvent.Pulse:
@@ -282,8 +285,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject));
             }
 
+            SfxPlayer.Play(AttackSound(attack), origin);
             AttackPerformed?.Invoke(attack);
         }
+
+        /// <summary>Saldırının inme sesi: kılıç ve dönme savurma, yere vuruş ve sarsıntı gümleme, hücum kükreme.</summary>
+        public static SfxId AttackSound(BossAttack attack) => attack switch
+        {
+            BossAttack.Slam => SfxId.BossSlam,
+            BossAttack.Stomp => SfxId.BossSlam,
+            BossAttack.Charge => SfxId.BossRoar,
+            _ => SfxId.EnemySwing,
+        };
 
         /// <summary>Dönmenin bir darbesi (çevresine) ya da sarsıntının bir dalgası (önündeki sütuna) iner.</summary>
         private void Pulse(BossAttack attack, int index)
@@ -315,6 +328,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 telegraphStartedAt = Time.time;
             }
 
+            // Her darbe / dalga kendi sesiyle; ilki tam, sonrakiler biraz kısık.
+            SfxPlayer.Play(AttackSound(attack), origin, index == 0 ? 1f : 0.6f);
             if (index == 0)
                 AttackPerformed?.Invoke(attack);
             Pulsed?.Invoke(attack, index);
@@ -364,6 +379,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             {
                 Pattern.EndCharge(Time.time, hitWall: true);
                 body.linearVelocity = Vector2.zero;
+                SfxPlayer.Play(SfxId.BossWallHit, body.position);
                 ChargeEnded?.Invoke(true);
             }
         }
@@ -387,12 +403,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (!Pattern.IsEnraged && current > 0 && current * 2 <= max)
             {
                 Pattern.Enrage();
+                SfxPlayer.Play(SfxId.BossRoar, body.position);
                 Enraged?.Invoke();
             }
         }
 
         private void OnDied()
         {
+            SfxPlayer.Play(SfxId.BossRoar, body.position);
             Pattern.Kill();
             stompWaves.Clear();
             body.linearVelocity = Vector2.zero;

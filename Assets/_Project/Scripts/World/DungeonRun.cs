@@ -553,6 +553,7 @@ namespace ShardsOfTheRealm.World
             if (level.Exit != null)
                 level.Exit.SetLocked(true);
             Boss.GetComponent<Gameplay.Combat.Health>().Died += OnBossDied;
+            SfxPlayer.Play(SfxId.BossRoar);
             BossSpawned?.Invoke(Boss);
         }
 

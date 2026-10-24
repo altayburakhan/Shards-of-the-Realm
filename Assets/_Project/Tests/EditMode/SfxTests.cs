@@ -2,6 +2,7 @@ using NUnit.Framework;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
 using UnityEngine;
 
@@ -62,6 +63,16 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(SfxId.PlayerHurt, Health.DamageSound(Faction.Player, DamageKind.Hit, false));
             Assert.AreEqual(SfxId.PlayerDeath, Health.DamageSound(Faction.Player, DamageKind.Burn, true), "Yanarak ölmek de ölüm sesi");
             Assert.AreEqual(SfxId.None, Health.DamageSound(Faction.Player, DamageKind.Poison, false), "Zehir tıkı ses çıkarmaz");
+            Assert.AreEqual(SfxId.Burn, Health.DamageSound(Faction.Player, DamageKind.Burn, false), "Yanma cızırdar");
+        }
+
+        [Test]
+        public void BossAttacks_HaveTheirOwnSounds()
+        {
+            Assert.AreEqual(SfxId.BossSlam, BossController.AttackSound(BossAttack.Slam));
+            Assert.AreEqual(SfxId.BossSlam, BossController.AttackSound(BossAttack.Stomp));
+            Assert.AreEqual(SfxId.BossRoar, BossController.AttackSound(BossAttack.Charge));
+            Assert.AreEqual(SfxId.EnemySwing, BossController.AttackSound(BossAttack.Slash));
         }
 
         [Test]

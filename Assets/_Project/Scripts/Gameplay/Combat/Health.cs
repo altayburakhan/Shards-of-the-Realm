@@ -109,13 +109,15 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         }
 
         /// <summary>
-        /// Hasar alınca çıkan ses: düşman inler / ölür, oyuncu darbe alır / ölüm çanı. Süreli hasarın (yanma, zehir)
-        /// her tıkı ses çıkarmaz, ama öldürürse ölüm sesi çıkar.
+        /// Hasar alınca çıkan ses: düşman inler / ölür, oyuncu darbe alır / ölüm çanı. Yanma tıkı alev cızırtısı; zehir
+        /// ve kanama tıkları ses çıkarmaz. Süreli hasar öldürürse ölüm sesi çıkar.
         /// </summary>
         public static SfxId DamageSound(Faction faction, DamageKind kind, bool died)
         {
             if (died)
                 return faction == Faction.Player ? SfxId.PlayerDeath : SfxId.EnemyDeath;
+            if (kind == DamageKind.Burn)
+                return SfxId.Burn;
             if (kind != DamageKind.Hit)
                 return SfxId.None;
             return faction == Faction.Player ? SfxId.PlayerHurt : SfxId.EnemyHurt;

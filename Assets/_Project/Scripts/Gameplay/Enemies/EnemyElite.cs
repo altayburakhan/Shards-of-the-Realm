@@ -1,6 +1,7 @@
 using System;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
@@ -158,7 +159,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 var amount = RegenStep(health.Max, health.Current >= health.Max, ref regenCarry);
                 var healed = amount > 0 ? health.Heal(amount) : 0;
                 if (healed > 0)
+                {
+                    SfxPlayer.Play(SfxId.Regen, transform.position);
                     AnyRegenerated?.Invoke(health, healed);
+                }
             }
         }
 
