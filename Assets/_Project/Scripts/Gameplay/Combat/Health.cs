@@ -41,6 +41,27 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
         /// <summary>Kırılınca "öldürme" sayılır mı (öldürmeyle tetiklenen yükseltmeler)? Gizli duvar ve görünmez sandıkta hayır.</summary>
         public bool CountsAsKill { get; set; } = true;
+
+        private SfxId hurtVoice = SfxId.None;
+        private SfxId deathVoice = SfxId.None;
+
+        /// <summary>Türün kendi sesleri (ör. goblin); None ise tarafın genel sesi.</summary>
+        public void SetVoice(SfxId hurt, SfxId death)
+        {
+            hurtVoice = hurt;
+            deathVoice = death;
+        }
+
+        /// <summary>Bu canlının hasar / ölüm sesi: türün sesi varsa o, yoksa tarafın genel sesi (DamageSound).</summary>
+        public SfxId VoiceFor(DamageKind kind, bool died)
+        {
+            var sound = DamageSound(Faction, kind, died);
+            if (sound == SfxId.EnemyDeath && deathVoice != SfxId.None)
+                return deathVoice;
+            if (sound == SfxId.EnemyHurt && hurtVoice != SfxId.None)
+                return hurtVoice;
+            return sound;
+        }
         /// <summary>Vuruşla geri savrulmanın süresi (sn).</summary>
         public float KnockbackSeconds => knockbackDuration;
 
@@ -97,7 +118,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 stagger.Apply(hit.Direction * hit.Knockback, knockbackDuration);
 
             if (dealt > 0 && CountsAsKill)
-                SfxPlayer.Play(DamageSound(Faction, hit.Kind, IsDead), transform.position);
+                SfxPlayer.Play(VoiceFor(hit.Kind, IsDead), transform.position);
             Damaged?.Invoke(hit, dealt);
             AnyDamaged?.Invoke(this, hit, dealt);
             Changed?.Invoke(Current, Max);
@@ -131,7 +152,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
             Pool.TakeDamage(Pool.Current);
             if (CountsAsKill)
-                SfxPlayer.Play(DamageSound(Faction, DamageKind.Hit, true), transform.position);
+                SfxPlayer.Play(VoiceFor(DamageKind.Hit, true), transform.position);
             Changed?.Invoke(Current, Max);
             Died?.Invoke();
         }

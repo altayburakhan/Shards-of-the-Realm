@@ -33,3 +33,5 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  hurtSound: 37
+  deathSound: 38

@@ -68,6 +68,44 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Goblins_HaveGoblinVoices_OthersTheGenericOne()
+        {
+            foreach (var id in new[] { "Goblin", "GoblinArcher" })
+            {
+                var definition = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_Project/Data/Enemies/{id}.asset");
+                Assert.AreEqual(SfxId.GoblinHurt, definition.hurtSound, id);
+                Assert.AreEqual(SfxId.GoblinDeath, definition.deathSound, id);
+            }
+
+            var go = new GameObject("Enemy", typeof(Health));
+            try
+            {
+                var health = go.GetComponent<Health>();
+                health.Configure(10, Faction.Enemy, 0f);
+                Assert.AreEqual(SfxId.EnemyDeath, health.VoiceFor(DamageKind.Hit, true));
+                health.SetVoice(SfxId.GoblinHurt, SfxId.GoblinDeath);
+                Assert.AreEqual(SfxId.GoblinHurt, health.VoiceFor(DamageKind.Hit, false));
+                Assert.AreEqual(SfxId.GoblinDeath, health.VoiceFor(DamageKind.Burn, true));
+                Assert.AreEqual(SfxId.Burn, health.VoiceFor(DamageKind.Burn, false), "Yanma tıkı türden bağımsız");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void UiSounds_AreASingleSteadyClip()
+        {
+            var library = AudioBuilder.GetOrCreateLibrary();
+            foreach (var id in new[] { SfxId.UiHover, SfxId.UiClick, SfxId.UiBack })
+            {
+                Assert.AreEqual(1, library.Find(id).clips.Length, id.ToString());
+                Assert.AreEqual(0f, library.Find(id).pitchJitter, id.ToString());
+            }
+        }
+
+        [Test]
         public void BossAttacks_HaveTheirOwnSounds()
         {
             Assert.AreEqual(SfxId.BossSlam, BossController.AttackSound(BossAttack.Slam));

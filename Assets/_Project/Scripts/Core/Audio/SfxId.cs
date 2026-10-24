@@ -53,5 +53,9 @@ namespace ShardsOfTheRealm.Core.Audio
         Purchase,
         UpgradeChosen,
         Victory,
+
+        // Düşman türlerinin kendi sesleri (EnemyDefinition.hurtSound / deathSound)
+        GoblinHurt,
+        GoblinDeath,
     }
 }

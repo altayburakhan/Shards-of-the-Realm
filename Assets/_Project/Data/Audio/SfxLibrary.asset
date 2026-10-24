@@ -287,27 +287,23 @@ MonoBehaviour:
   - id: 29
     clips:
     - {fileID: 8300000, guid: 63cdb34d2fc73a749b19975567e7cde6, type: 3}
-    - {fileID: 8300000, guid: 80e97e1421659b840bca845b05792ed1, type: 3}
     volume: 0.3
     pitch: 1
-    pitchJitter: 0.05
+    pitchJitter: 0
     minInterval: 0.05
   - id: 30
     clips:
     - {fileID: 8300000, guid: 286fae745fdb8ad4b90cb37c90773f0c, type: 3}
-    - {fileID: 8300000, guid: 2ba3a7cd3cf6e8a479e01f859af09b7b, type: 3}
-    - {fileID: 8300000, guid: 0533699bcc53f144f85e829ceaff7287, type: 3}
-    volume: 0.37388307
+    volume: 0.4207108
     pitch: 1
-    pitchJitter: 0.05
+    pitchJitter: 0
     minInterval: 0.04
   - id: 31
     clips:
     - {fileID: 8300000, guid: 85fb1ba47dd630f46a0b0930029d1e59, type: 3}
-    - {fileID: 8300000, guid: c3f2a63fbdd830842b4c50c4ed5a19c1, type: 3}
-    volume: 0.2465615
+    volume: 0.29076755
     pitch: 1
-    pitchJitter: 0.05
+    pitchJitter: 0
     minInterval: 0.04
   - id: 32
     clips:
@@ -345,4 +341,30 @@ MonoBehaviour:
     volume: 0.29235062
     pitch: 1
     pitchJitter: 0
+    minInterval: 0.04
+  - id: 37
+    clips:
+    - {fileID: 8300000, guid: 14df0a47ee418234390f51cce2896356, type: 3}
+    - {fileID: 8300000, guid: 667e6fa119a503841aa74aeb0d7899ac, type: 3}
+    - {fileID: 8300000, guid: 23d7585cf6389d8408da9111bd1236cd, type: 3}
+    - {fileID: 8300000, guid: fb4f7777d6c78e7408586bad0fae20f9, type: 3}
+    - {fileID: 8300000, guid: 4e14c13574715aa40866456c34360c7c, type: 3}
+    - {fileID: 8300000, guid: 17b407a4eb9540043af2b81117ae5ada, type: 3}
+    - {fileID: 8300000, guid: ea7d06a4ec953324e81db76ea8ccdaf4, type: 3}
+    - {fileID: 8300000, guid: 6c6a2f09cb333404fa1bb6565c5634fa, type: 3}
+    - {fileID: 8300000, guid: 5aa5f045e6536a64ab9039f7382437b9, type: 3}
+    - {fileID: 8300000, guid: 93de4356d0d08804d97f2133dca0cdb4, type: 3}
+    volume: 0.30125982
+    pitch: 1
+    pitchJitter: 0.08
+    minInterval: 0.06
+  - id: 38
+    clips:
+    - {fileID: 8300000, guid: 1c266bc4cca51bb46a4aa63a76343395, type: 3}
+    - {fileID: 8300000, guid: 196d4bee79fe1954ca0df006243587a0, type: 3}
+    - {fileID: 8300000, guid: e4ec882772e34334bb7ff8060fbaed1e, type: 3}
+    - {fileID: 8300000, guid: acfc0013c7859594299fc24456b83920, type: 3}
+    volume: 0.3716133
+    pitch: 1
+    pitchJitter: 0.06
     minInterval: 0.04

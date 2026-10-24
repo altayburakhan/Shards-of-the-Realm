@@ -114,6 +114,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             brain = new EnemyStateMachine(definition.aggroRange, definition.attackRange,
                 definition.attackWindup, definition.attackRecovery, definition.attackCooldown) { Hunting = hunting };
             health.Configure(definition.maxHealth, Faction.Enemy, invulnerabilityAfterHit);
+            health.SetVoice(definition.hurtSound, definition.deathSound);
             if (spriteRenderer != null && definition.sprite != null)
                 spriteRenderer.sprite = definition.sprite;
         }

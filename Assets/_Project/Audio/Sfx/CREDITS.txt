@@ -4,5 +4,6 @@ Ses efektleri (hepsi CC0 / kamu malı, ticari kullanım serbest, atıf zorunlu d
 - artisticdude, "RPG Sound Pack" (opengameart.org/content/rpg-sound-pack)
 - rubberduck, "80 CC0 creature SFX" (opengameart.org/content/80-cc0-creature-sfx)
 - rubberduck, "80 CC0 RPG SFX" (opengameart.org/content/80-cc0-rpg-sfx)
+- artisticdude, "Goblins Sound Pack" (opengameart.org/content/goblins-sound-pack): GoblinHurt, GoblinDeath
 
 Her klasör bir SfxId; içindeki bütün klipler o olayda rastgele çalınır (AudioBuilder kütüphaneyi klasörlerden kurar).

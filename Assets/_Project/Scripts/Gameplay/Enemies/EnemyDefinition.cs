@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
@@ -50,6 +51,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int poisonDamage = 2;
         [Tooltip("Zehir tikleri arası süre.")]
         public float poisonTickSeconds = 0.5f;
+
+        [Header("Ses")]
+        [Tooltip("Hasar alınca çıkardığı ses (goblin cırlaması gibi; genel inleme EnemyHurt).")]
+        public SfxId hurtSound = SfxId.EnemyHurt;
+        [Tooltip("Ölünce çıkardığı ses.")]
+        public SfxId deathSound = SfxId.EnemyDeath;
 
         /// <summary>Anlamsız değerleri düzeltir (negatif can, sıfır menzil vb.).</summary>
         public void Validate()
