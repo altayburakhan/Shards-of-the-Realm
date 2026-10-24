@@ -17,5 +17,7 @@ export_vfx.py        PixelLab VFX "game pack" klibini (behind / front) karelere 
                      -> .../Enemies/<Boss>/Effects/<ad>_<i>.png. Kaynak zip'ler: source/mad_soldier/vfx/, source/minotaur/vfx/
                      (Minotor: whole klibi -> stomp_wave, sarsıntı dalgasının tek patlaması;
                      dönme kasırgası behind -> spin_behind, front -> spin_front).
+                     Elit auraları (goblin çevresinde çizildi): source/elite/vfx/elite_<element>_aura.zip
+                     -> Enemies/Elite/Effects/<element>_behind|front_<i>.png (ateşin yalnızca front klibi var).
 
 Sonra Unity'de sahneleri yeniden kur (SandboxSceneBuilder / DungeonSceneBuilder düşman prefab'larını karelerden kurar).

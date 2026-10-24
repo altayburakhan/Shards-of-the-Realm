@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     /// SpawnPlanner'ın planını sahnede gerçek nesnelere çevirir: düşmanlar, sandıklar, tuzaklar, yerdeki parşömenler.
     /// Ölen düşmanlar şansa bağlı olarak parşömen ve silah/kalkan düşürür (elitler daha sık); ganimet ölüm yerinden
     /// yakındaki bir noktaya savrulur (DropToss).
-    /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar güçlendirilir.
+    /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar elementlerinin efektini alır (EnemyElite).
     /// Gizli odaların kapısına kırılabilir duvar koyar; odadaki nesneler (sandık) duvar kırılana kadar gizli kalır,
     /// kırılınca oda haritada açılır (MapTilePainter.Reveal).
     /// </summary>
@@ -39,10 +39,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private List<EquipmentDefinition> equipmentPool = new List<EquipmentDefinition>();
 
         [Header("Elit düşman")]
-        [SerializeField] private float eliteHealthMultiplier = 2f;
-        [SerializeField] private float eliteDamageMultiplier = 1.5f;
-        [SerializeField] private float eliteScale = 1.2f;
-        [SerializeField] private Color eliteTint = new Color(1f, 0.55f, 0.55f);
+        [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
+        [SerializeField] private List<EnemyElite.AuraFrames> eliteAuras = new List<EnemyElite.AuraFrames>();
 
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<Object> runtimeAssets = new List<Object>();
@@ -68,8 +66,9 @@ namespace ShardsOfTheRealm.World
             lootTable = new List<ScrollDefinition>(scrolls);
         }
         public IReadOnlyList<GameObject> Spawned => spawned;
-        public float EliteHealthMultiplier => eliteHealthMultiplier;
-        public Color EliteTint => eliteTint;
+        public IReadOnlyList<EnemyElite.AuraFrames> EliteAuras => eliteAuras;
+
+        public void SetEliteAuras(IEnumerable<EnemyElite.AuraFrames> auras) => eliteAuras = new List<EnemyElite.AuraFrames>(auras);
         public int EnemyPrefabCount => enemyPrefabs.Length;
         public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
         public bool HasSecretWallPrefab => secretWallPrefab != null;
@@ -176,7 +175,7 @@ namespace ShardsOfTheRealm.World
                 if (navigation != null && instance.TryGetComponent(out EnemyController controller))
                     controller.Navigation = navigation;
                 if (point.Elite)
-                    MakeElite(instance);
+                    MakeElite(instance, point.Element);
                 if (hunting && instance.TryGetComponent(out EnemyController hunter))
                     hunter.Hunt();
             }
@@ -359,29 +358,26 @@ namespace ShardsOfTheRealm.World
             return instance;
         }
 
-        private void MakeElite(GameObject enemy)
+        /// <summary>Test için: bölümdeki yaşayan, elit olmayan düşmanları sırayla dört elementin eliti yapar. Kaç tane yapıldı?</summary>
+        public int MakeAllElite()
         {
-            enemy.name += " (Elit)";
-            enemy.transform.localScale *= eliteScale;
-
-            if (enemy.TryGetComponent(out EnemyController controller) && controller.Definition != null)
+            var made = 0;
+            foreach (var go in spawned)
             {
-                // Ortak tanımı bozmamak için bu düşmana özel bir kopya.
-                var elite = Instantiate(controller.Definition);
-                elite.maxHealth = Mathf.RoundToInt(elite.maxHealth * eliteHealthMultiplier);
-                elite.attackDamage = Mathf.RoundToInt(elite.attackDamage * eliteDamageMultiplier);
-                runtimeAssets.Add(elite);
-                controller.SetDefinition(elite);
+                if (go == null || !go.activeInHierarchy || !go.TryGetComponent(out EnemyController _) ||
+                    go.GetComponent<EnemyElite>() != null || (go.TryGetComponent(out Health health) && health.IsDead))
+                    continue;
+                MakeElite(go, (EliteElement)(1 + made % SpawnPlanner.EliteElementCount));
+                made++;
             }
+            return made;
+        }
 
-            if (enemy.TryGetComponent(out HitFlash flash))
-                flash.SetBaseColor(eliteTint);
-            else
-            {
-                var sprite = enemy.GetComponentInChildren<SpriteRenderer>();
-                if (sprite != null)
-                    sprite.color = eliteTint;
-            }
+        /// <summary>Düşmanı elementli elit yapar: elementinin efekti, biraz büyük boy.</summary>
+        private void MakeElite(GameObject enemy, EliteElement element)
+        {
+            enemy.name += $" (Elit {EnemyElite.NameOf(element)})";
+            enemy.AddComponent<EnemyElite>().Configure(element, eliteAuras.Find(a => a != null && a.element == element));
         }
 
         private static void DestroySpawned(Object obj)

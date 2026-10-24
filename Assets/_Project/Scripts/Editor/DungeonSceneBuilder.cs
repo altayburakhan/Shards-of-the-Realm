@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
@@ -160,6 +161,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
             director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.LootSets());
+            director.SetEliteAuras(EliteAuras());
             LightingBuilder.AddWallTorches(level, root);
             run.SpawnDirector = director;
 
@@ -380,6 +382,27 @@ namespace ShardsOfTheRealm.EditorTools
 
         /// <summary>Deli Asker'in PixelLab efekt kareleri: Enemies/MadSoldier/Effects/&lt;ad&gt;_&lt;i&gt;.png.</summary>
         public static Sprite[] MadSoldierEffectFrames(string name) => EffectFrames(MadSoldierFolder, name);
+
+        public const string EliteEffectsFolder = "Elite";
+        public const float EliteAuraFps = 12f;
+
+        /// <summary>Elit düşmanların element efektleri (PixelLab): Enemies/Elite/Effects/&lt;element&gt;_behind|front_&lt;i&gt;.png.</summary>
+        public static List<EnemyElite.AuraFrames> EliteAuras()
+        {
+            var auras = new List<EnemyElite.AuraFrames>();
+            foreach (var element in new[] { EliteElement.Fire, EliteElement.Water, EliteElement.Air, EliteElement.Earth })
+            {
+                var name = element.ToString().ToLowerInvariant();
+                auras.Add(new EnemyElite.AuraFrames
+                {
+                    element = element,
+                    behind = EffectFrames(EliteEffectsFolder, name + "_behind"),
+                    front = EffectFrames(EliteEffectsFolder, name + "_front"),
+                    fps = EliteAuraFps,
+                });
+            }
+            return auras;
+        }
 
         /// <summary>Bir boss'un PixelLab efekt kareleri: Enemies/&lt;klasör&gt;/Effects/&lt;ad&gt;_&lt;i&gt;.png.</summary>
         public static Sprite[] EffectFrames(string folder, string name)

@@ -20,8 +20,9 @@ namespace ShardsOfTheRealm.Generation
         public Vector2Int Cell;
         /// <summary>Düşman türü sırası (0 = ilk tür). Sahne tarafı kendi listesine göre yorumlar.</summary>
         public int Variant;
-        /// <summary>Güçlendirilmiş düşman (Tehlikeli Gizem).</summary>
-        public bool Elite;
+        /// <summary>Elit düşmanın elementi (elit değilse None).</summary>
+        public EliteElement Element;
+        public bool Elite => Element != EliteElement.None;
         /// <summary>Bir sandığı koruyan düşman (Korunan Hazine).</summary>
         public bool Guard;
         /// <summary>Görünmez, kılıçla açılan sandık (Saklı Zenginlik).</summary>
@@ -67,8 +68,11 @@ namespace ShardsOfTheRealm.Generation
         public const int TrapSafeDistance = 3;
         /// <summary>Normal koşullarda bölümdeki sandık sayısı (gizli oda sandıkları hariç).</summary>
         public const int GuaranteedChests = 1;
+        /// <summary>Her bölümde bir düşmanın elit olma olasılığı.</summary>
+        public const float BaseEliteChance = 0.03f;
         /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
         public const float EliteChance = 0.3f;
+        public const int EliteElementCount = 4;
         public const int MinGroundScrolls = 1;
         public const int MaxGroundScrolls = 2;
         public const int DefaultEnemyVariants = 2;
@@ -109,16 +113,30 @@ namespace ShardsOfTheRealm.Generation
             PlaceSecretChests(map, plan, occupied);
             occupied.UnionWith(secret);
             PlaceChests(map, settings, random, plan, occupied);
-            PlaceEnemies(map, settings, random, plan, occupied, distance, variants, elite);
+            PlaceEnemies(map, settings, random, plan, occupied, distance, variants);
             if (guarded)
-                PlaceGuards(map, random, plan, occupied, distance, variants, elite);
+                PlaceGuards(map, random, plan, occupied, distance, variants);
             PlaceTraps(map, settings, random, plan, occupied, distance);
             // En sonda: önceki yerleşimlerin rastgele akışı değişmesin.
             PlaceScrolls(map, random, plan, occupied, distance);
             if (hiddenChest)
                 PlaceHiddenChest(map, random, plan, occupied, distance);
+            AssignElites(plan, random, elite ? EliteChance : BaseEliteChance);
 
             return plan;
+        }
+
+        /// <summary>Her düşman chance olasılıkla elit olur; elementi dördünden biri (eşit olasılıklı).</summary>
+        private static void AssignElites(SpawnPlan plan, SeededRandom random, float chance)
+        {
+            for (var i = 0; i < plan.Points.Count; i++)
+            {
+                var point = plan.Points[i];
+                if (point.Kind != SpawnKind.Enemy || !random.Chance(chance))
+                    continue;
+                point.Element = (EliteElement)(1 + random.Range(0, EliteElementCount));
+                plan.Points[i] = point;
+            }
         }
 
         /// <summary>Başlangıçtan her hücreye yürüme mesafesi (adım). Ulaşılamayan / duvar: -1.</summary>
@@ -170,7 +188,7 @@ namespace ShardsOfTheRealm.Generation
         }
 
         private static void PlaceEnemies(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,
-            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants, bool elite)
+            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants)
         {
             var target = Mathf.RoundToInt(map.CountWalkable() * settings.enemyDensity / 100f);
             if (target <= 0)
@@ -189,11 +207,11 @@ namespace ShardsOfTheRealm.Generation
 
             random.Shuffle(candidates);
             for (var i = 0; i < candidates.Count && i < target; i++)
-                TryAdd(map, plan, occupied, Enemy(candidates[i], random, variants, elite, false));
+                TryAdd(map, plan, occupied, Enemy(candidates[i], random, variants, false));
         }
 
         private static void PlaceGuards(MapData map, SeededRandom random, SpawnPlan plan,
-            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants, bool elite)
+            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants)
         {
             var chests = new List<SpawnPoint>(plan.OfKind(SpawnKind.Chest));
             foreach (var chest in chests)
@@ -203,7 +221,7 @@ namespace ShardsOfTheRealm.Generation
                     var cell = chest.Cell + offset;
                     if (!map.InBounds(cell) || distance[cell.y * map.Width + cell.x] < SafeDistance)
                         continue;
-                    if (TryAdd(map, plan, occupied, Enemy(cell, random, variants, elite, true)))
+                    if (TryAdd(map, plan, occupied, Enemy(cell, random, variants, true)))
                         break;
                 }
             }
@@ -295,13 +313,12 @@ namespace ShardsOfTheRealm.Generation
                 weights == null || weights.Count == 0 ? random.Range(0, count) : EnemyRoster.PickWeighted(weights, random.NextFloat());
         }
 
-        private static SpawnPoint Enemy(Vector2Int cell, SeededRandom random, VariantPicker variants, bool elite, bool guard) =>
+        private static SpawnPoint Enemy(Vector2Int cell, SeededRandom random, VariantPicker variants, bool guard) =>
             new SpawnPoint
             {
                 Kind = SpawnKind.Enemy,
                 Cell = cell,
                 Variant = variants.Pick(random),
-                Elite = elite && random.Chance(EliteChance),
                 Guard = guard,
             };
 

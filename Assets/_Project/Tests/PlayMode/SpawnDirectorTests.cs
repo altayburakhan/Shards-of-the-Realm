@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Generation;
@@ -161,34 +162,22 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(plan.Points.Count, director.transform.childCount);
         }
 
-        [UnityTest]
-        public IEnumerator EliteEnemies_AreStrongerAndKeepTintAfterHit()
+        [Test]
+        public void EliteEnemies_GetElementAndSize()
         {
             var eliteSynergy = world.Track(ScrollSynergy.Create("elite", "Elit", new[] { "a", "b" }, SynergyFeature.EliteEnemies));
             Spawn(3UL, new GenerationSettings { enemyDensity = 15f }, new[] { eliteSynergy });
 
-            GameObject elite = null;
+            EnemyElite elite = null;
             foreach (var go in director.Spawned)
             {
-                if (go.name.Contains("(Elit)"))
-                {
-                    elite = go;
+                if (go != null && go.TryGetComponent(out elite))
                     break;
-                }
             }
             Assert.IsNotNull(elite, "Yüksek yoğunlukta en az bir elit düşman çıkmalı");
-
-            var health = elite.GetComponent<Health>();
-            Assert.AreEqual(Mathf.RoundToInt(definition.maxHealth * director.EliteHealthMultiplier), health.Max);
-            Assert.AreEqual(30, definition.maxHealth, "Ortak tanım değişmemeli");
-
-            var sprite = elite.GetComponentInChildren<SpriteRenderer>();
-            Assert.AreEqual(director.EliteTint, sprite.color);
-
-            health.TakeDamage(new DamageInfo(1, Vector2.right));
-            yield return TestWorld.WaitPhysics(0.2f);
-            yield return null;
-            Assert.AreEqual(director.EliteTint, sprite.color, "Vurulduktan sonra elit rengi geri gelmeli");
+            Assert.AreNotEqual(EliteElement.None, elite.Element);
+            Assert.AreEqual(EnemyElite.ScaleOf(elite.Element), elite.transform.localScale.x, 1e-4f);
+            Assert.AreEqual(30, elite.GetComponent<Health>().Max, "Elit olmak canı artırmaz");
         }
 
         [Test]
@@ -321,7 +310,7 @@ namespace ShardsOfTheRealm.Tests
         {
             Spawn(3UL, new GenerationSettings { enemyDensity = 15f });
             foreach (var go in director.Spawned)
-                StringAssert.DoesNotContain("(Elit)", go.name);
+                Assert.IsNull(go.GetComponent<EnemyElite>());
         }
 
         [UnityTest]

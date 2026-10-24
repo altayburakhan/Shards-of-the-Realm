@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Generation;
 using UnityEditor;
 using UnityEngine;
@@ -251,21 +252,27 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void EliteEnemies_OnlyWithSynergy()
+        public void EliteEnemies_RareWithoutSynergy_CommonWithIt_AlwaysWithElement()
         {
             var settings = new GenerationSettings { enemyDensity = 10f };
-            var withoutElite = 0;
-            var withElite = 0;
-            for (ulong seed = 0; seed < 20; seed++)
+            int enemies = 0, withoutElite = 0, synergyEnemies = 0, withElite = 0;
+            for (ulong seed = 0; seed < 40; seed++)
             {
                 foreach (var e in Plan(seed, settings).plan.OfKind(SpawnKind.Enemy))
+                {
+                    enemies++;
                     withoutElite += e.Elite ? 1 : 0;
+                }
                 foreach (var e in Plan(seed, settings, new[] { Synergy(SynergyFeature.EliteEnemies) }).plan.OfKind(SpawnKind.Enemy))
+                {
+                    synergyEnemies++;
                     withElite += e.Elite ? 1 : 0;
+                    Assert.AreEqual(e.Elite, e.Element != EliteElement.None);
+                }
             }
 
-            Assert.AreEqual(0, withoutElite);
-            Assert.Greater(withElite, 0);
+            Assert.AreEqual(SpawnPlanner.BaseEliteChance, withoutElite / (float)enemies, 0.02f, "Her bölümde düşük ihtimal");
+            Assert.AreEqual(SpawnPlanner.EliteChance, withElite / (float)synergyEnemies, 0.06f, "Tehlikeli Gizem ihtimali artırır");
         }
 
         [Test]
