@@ -1,6 +1,7 @@
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using TMPro;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -73,6 +74,7 @@ namespace ShardsOfTheRealm.World
 
             var old = item.slot == EquipmentSlot.Weapon ? equipment.Weapon : equipment.Shield;
             equipment.Equip(item);
+            SfxPlayer.Play(SfxId.ItemPickup, transform.position);
             // Eldeki parça (aynısı olsa bile) yere bırakılır; aynı parçayı alınca biri kaybolmasın.
             if (old != null)
             {

@@ -1,5 +1,6 @@
 using System;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -24,6 +25,7 @@ namespace ShardsOfTheRealm.World
                 return;
 
             IsRevealed = true;
+            SfxPlayer.Play(SfxId.SecretReveal, transform.position);
             Revealed?.Invoke(this);
             Destroy(gameObject);
         }

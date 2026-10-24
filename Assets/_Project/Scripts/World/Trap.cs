@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -46,6 +47,7 @@ namespace ShardsOfTheRealm.World
                 return;
             IsBroken = true;
             inside.Clear();
+            SfxPlayer.Play(SfxId.Breakable, transform.position);
             Broken?.Invoke(this);
             gameObject.SetActive(false);
             if (Application.isPlaying)
@@ -84,6 +86,7 @@ namespace ShardsOfTheRealm.World
             }
             spikesUntil = Time.time + spikeSeconds;
 
+            SfxPlayer.Play(SfxId.TrapFire, transform.position);
             Fired?.Invoke(this);
             return true;
         }

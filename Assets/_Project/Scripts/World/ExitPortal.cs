@@ -1,4 +1,5 @@
 using System;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -25,8 +26,11 @@ namespace ShardsOfTheRealm.World
             SetLocked(false);
         }
 
+        /// <summary>Kilitliyken açılırsa (bölüm temizlendi) açılma sesi çalar; kapı uzakta olsa da duyulsun diye konumsuz.</summary>
         public void SetLocked(bool locked)
         {
+            if (IsLocked && !locked)
+                SfxPlayer.Play(SfxId.ExitOpen);
             IsLocked = locked;
             foreach (var renderer in GetComponentsInChildren<Renderer>(true))
                 renderer.enabled = !locked;

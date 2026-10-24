@@ -1,5 +1,6 @@
 using System;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -43,6 +44,7 @@ namespace ShardsOfTheRealm.World
                 spriteRenderer.enabled = true;
             if (sparkle != null)
                 sparkle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            SfxPlayer.Play(SfxId.SecretReveal, transform.position);
             Revealed?.Invoke(this);
             chest.Open();
         }

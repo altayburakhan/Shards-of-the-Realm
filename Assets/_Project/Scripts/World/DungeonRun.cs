@@ -6,6 +6,7 @@ using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -442,6 +443,7 @@ namespace ShardsOfTheRealm.World
             SetPaused(true);
 
             var half = transitionSeconds / 2f;
+            SfxPlayer.Play(SfxId.RoomTransition);
             TransitionStarted?.Invoke(half);
             if (half > 0f)
                 yield return new WaitForSeconds(half);

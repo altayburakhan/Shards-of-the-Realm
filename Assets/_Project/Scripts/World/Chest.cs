@@ -1,4 +1,5 @@
 using System;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -36,6 +37,7 @@ namespace ShardsOfTheRealm.World
             if (spriteRenderer != null && openSprite != null)
                 spriteRenderer.sprite = openSprite;
 
+            SfxPlayer.Play(SfxId.ChestOpen, transform.position);
             Opened?.Invoke(this);
             return true;
         }

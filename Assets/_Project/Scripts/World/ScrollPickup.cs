@@ -1,5 +1,6 @@
 using System;
 using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -44,6 +45,7 @@ namespace ShardsOfTheRealm.World
                 return false;
 
             IsCollected = true;
+            SfxPlayer.Play(SfxId.ScrollPickup, transform.position);
             Collected?.Invoke(this);
             gameObject.SetActive(false);
             return true;

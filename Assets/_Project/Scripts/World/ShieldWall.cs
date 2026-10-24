@@ -4,6 +4,7 @@ using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using TMPro;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -103,6 +104,7 @@ namespace ShardsOfTheRealm.World
 
         private void OnDied()
         {
+            SfxPlayer.Play(SfxId.Breakable, transform.position);
             Broken?.Invoke(this);
             if (owner != null)
                 owner.OnWallBroken(this);

@@ -1,6 +1,7 @@
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Player;
 using TMPro;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -68,6 +69,7 @@ namespace ShardsOfTheRealm.World
                 return;
             var keeper = FindFirstObjectByType<RunGoldKeeper>();
             var secured = keeper != null ? keeper.SecureAll() : 0;
+            SfxPlayer.Play(SfxId.AngelChime, transform.position);
             Talk(secured);
         }
 
