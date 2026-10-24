@@ -297,12 +297,6 @@ namespace ShardsOfTheRealm.UI
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
 
-            var subtitle = HudFactory.Label(panel, "Subtitle", font, 16, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.95f));
-            subtitle.text = "Parşömenleri birleştir, diyarı aş.";
-            subtitle.horizontalOverflow = HorizontalWrapMode.Wrap;
-            subtitle.lineSpacing = 1.3f;
-            Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -296f), new Vector2(MenuWidth, 44f));
-
             startButton = CreateMenuButton(panel, "Start", "Başla", 0);
             campButton = CreateMenuButton(panel, "Camp", "Kamp", 1);
             quitButton = CreateMenuButton(panel, "Quit", "Çıkış", 2);
