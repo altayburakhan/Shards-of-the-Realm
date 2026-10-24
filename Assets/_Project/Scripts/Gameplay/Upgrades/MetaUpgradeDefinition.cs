@@ -59,7 +59,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         /// <summary>Etkinin oransal olup olmadığı (açıklamada yüzde olarak yazılır).</summary>
         public bool IsPercent => effect == MetaEffect.GoldBonus || effect == MetaEffect.DamageReduction ||
-                                 effect == MetaEffect.BossHeal;
+                                 effect == MetaEffect.BossHeal || effect == MetaEffect.ExtraChestOption;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);

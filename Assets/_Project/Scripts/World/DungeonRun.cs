@@ -389,7 +389,7 @@ namespace ShardsOfTheRealm.World
 
             var seed = SeedHash.Combine(RunSeed, UpgradeStream, (ulong)ChestsOpened);
             var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
-                UpgradeRoller.DefaultOfferSize, seed);
+                OfferSize(ExtraOfferChance, seed), seed);
             if (offer.Count > 0)
                 BeginUpgradeOffer(offer);
         }
@@ -580,13 +580,43 @@ namespace ShardsOfTheRealm.World
             Boss = null;
         }
 
-        /// <summary>Boss odasından çıkma ödülü: azami canın %15'i (yukarı yuvarlanır).</summary>
+        /// <summary>Boss odasından çıkma ödülü: azami canın %15'i + Toparlanma (Kamp) bonusu (yukarı yuvarlanır).</summary>
         private void HealPlayerForClear()
         {
             if (level == null || level.Player == null || !level.Player.TryGetComponent(out Gameplay.Combat.Health health))
                 return;
             if (!health.IsDead)
-                health.Heal(Mathf.CeilToInt(health.Max * RoomClearHealFraction));
+                health.Heal(Mathf.CeilToInt(health.Max * (RoomClearHealFraction + BossHealBonus)));
+        }
+
+        /// <summary>Toparlanma (Kamp): boss odasından çıkınca iyileşmeye eklenen oran (0.1 = +%10).</summary>
+        public float BossHealBonus { get; set; }
+
+        /// <summary>Şanslı Sandık (Kamp): sandıkta 4. seçeneğin çıkma olasılığı.</summary>
+        public float ExtraOfferChance { get; set; }
+
+        public static readonly ulong ExtraOfferStream = SeedHash.FromString("extra-offer");
+        public static readonly ulong PreparedStream = SeedHash.FromString("prepared");
+
+        /// <summary>Sandık teklifinin kart sayısı: 3, ExtraOfferChance olasılıkla 4 (aynı seed hep aynı).</summary>
+        public static int OfferSize(float extraChance, ulong seed) =>
+            extraChance > 0f && new SeededRandom(SeedHash.Combine(seed, ExtraOfferStream)).Chance(extraChance)
+                ? UpgradeRoller.MaxOfferSize
+                : UpgradeRoller.DefaultOfferSize;
+
+        /// <summary>Hazırlıklı (Kamp): envantere ganimet tablosundan count rastgele parşömen ekler (run seed'iyle).</summary>
+        public void GrantRandomScrolls(int count)
+        {
+            var pool = spawnDirector != null ? spawnDirector.LootTable : null;
+            if (count <= 0 || pool == null || pool.Count == 0)
+                return;
+            var random = new SeededRandom(SeedHash.Combine(RunSeed, PreparedStream));
+            for (var i = 0; i < count; i++)
+            {
+                var scroll = pool[random.Range(0, pool.Count)];
+                if (scroll != null)
+                    Inventory.Add(scroll);
+            }
         }
 
         private PlayerEquipment PlayerEquipment => playerUpgrades != null ? playerUpgrades.GetComponent<PlayerEquipment>() : null;

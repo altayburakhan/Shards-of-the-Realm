@@ -14,6 +14,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     public static class UpgradeRoller
     {
         public const int DefaultOfferSize = 3;
+        /// <summary>Şanslı Sandık (Kamp) ile sunulabilecek en çok seçenek.</summary>
+        public const int MaxOfferSize = 4;
         /// <summary>Her alınışta çıkma ağırlığı bununla çarpılır (0.75 = her seferinde %25 daha az çıkar).</summary>
         public const float RepeatWeight = 0.75f;
 

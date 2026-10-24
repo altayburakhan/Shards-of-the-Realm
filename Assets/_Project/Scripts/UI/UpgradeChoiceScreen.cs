@@ -17,7 +17,9 @@ namespace ShardsOfTheRealm.UI
     public class UpgradeChoiceScreen : MonoBehaviour
     {
         public const float ReferenceHeight = 360f;
-        public const int CardCount = UpgradeRoller.DefaultOfferSize;
+        public const int CardCount = UpgradeRoller.MaxOfferSize;
+        /// <summary>Üçten fazla kart sunulunca sığsınlar diye bu kadar küçülür.</summary>
+        public const float CrowdedCardScale = 0.78f;
         public const string Title = "Sandıktan bir güç seç";
         public const string Hint = "Oyun seçim yapana kadar duraklatıldı.";
         public static readonly Vector2 CardSize = new Vector2(190f, 270f);
@@ -182,6 +184,7 @@ namespace ShardsOfTheRealm.UI
             Wire();
             offer.Clear();
             offer.AddRange(upgrades);
+            shownCount = Mathf.Clamp(offer.Count, 1, cards.Length);
 
             var player = run != null ? run.PlayerUpgrades : null;
             for (var i = 0; i < cards.Length; i++)
@@ -322,16 +325,25 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        private int shownCount = UpgradeRoller.DefaultOfferSize;
+
+        /// <summary>Kartın boyu: üçten fazla kart sunulunca küçülür.</summary>
+        public static float CardScale(int count) => count > UpgradeRoller.DefaultOfferSize ? CrowdedCardScale : 1f;
+
         private void Lift(int index, bool lifted)
         {
             var rect = (RectTransform)cards[index].transform;
-            rect.anchoredPosition = new Vector2(CardX(index), CardY + (lifted ? HoverLift : 0f));
+            var scale = CardScale(shownCount);
+            rect.localScale = Vector3.one * scale;
+            rect.anchoredPosition = new Vector2(CardX(index, shownCount), CardY + (lifted ? HoverLift : 0f));
         }
 
         /// <summary>Armanın kartın ortasına göre yeri: sağ üst köşe, çerçevenin hemen içi.</summary>
         private static Vector2 EmblemCenter => new Vector2(CardSize.x * 0.5f - 34f, CardSize.y * 0.5f - 34f);
 
-        private static float CardX(int index) => (index - (CardCount - 1) * 0.5f) * (CardSize.x + CardGap);
+        /// <summary>count kart ortalanınca index'inci kartın yatay yeri.</summary>
+        public static float CardX(int index, int count) =>
+            (index - (count - 1) * 0.5f) * (CardSize.x + CardGap) * CardScale(count);
 
         // ---- Arayüz kurulumu: 640x360 referans ekranda, ortaya göre mutlak yerleşim ----
 
@@ -390,7 +402,7 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildCard(RectTransform root, int i)
         {
-            var rect = HudFactory.Rect(root, "Card" + i, new Vector2(0.5f, 0.5f), new Vector2(CardX(i), CardY), CardSize);
+            var rect = HudFactory.Rect(root, "Card" + i, new Vector2(0.5f, 0.5f), new Vector2(CardX(i, UpgradeRoller.DefaultOfferSize), CardY), CardSize);
             var image = rect.gameObject.AddComponent<Image>();
             if (cardSprite != null)
                 HudFactory.SetSliced(image, cardSprite);

@@ -18,6 +18,10 @@ namespace ShardsOfTheRealm.EditorTools
         public const string Attack = "attack";
         public const string Treasure = "treasure";
         public const string Roll = "roll";
+        public const string DamageReduction = "damage_reduction";
+        public const string Recovery = "recovery";
+        public const string Prepared = "prepared";
+        public const string LuckyChest = "lucky_chest";
 
         private struct Spec
         {
@@ -47,6 +51,22 @@ namespace ShardsOfTheRealm.EditorTools
                 Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2, Icon = IconFolder + "meta_treasure.png" },
             new Spec { Id = Roll, Name = "Takla Ustası", Description = "Yuvarlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown,
                 Value = -0.2f, Costs = new[] { 45, 125, 235 }, Branch = 3, Icon = UpgradeIconFolder + "upgrade_agility.png" },
+
+            // Dayanıklılık dalı (Dayanıklılık sv.3).
+            new Spec { Id = DamageReduction, Name = "Hasar Azaltma", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
+                Value = 0.05f, Costs = new[] { 130, 250, 350 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
+                Icon = IconFolder + "meta_damage_reduction.png" },
+            new Spec { Id = Recovery, Name = "Toparlanma", Description = "Boss sonrası +%{0} iyileşme", Effect = MetaEffect.BossHeal,
+                Value = 0.1f, Costs = new[] { 60, 170, 310 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
+                Icon = IconFolder + "meta_recovery.png" },
+
+            // Hazine dalı (Hazine Avcısı sv.3).
+            new Spec { Id = Prepared, Name = "Hazırlıklı", Description = "Run'a +{0} rastgele parşömenle başla", Effect = MetaEffect.StartingScroll,
+                Value = 1f, Costs = new[] { 120, 340 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
+                Icon = IconFolder + "meta_prepared.png" },
+            new Spec { Id = LuckyChest, Name = "Şanslı Sandık", Description = "Sandıkta %{0} şansla 4. seçenek", Effect = MetaEffect.ExtraChestOption,
+                Value = 0.25f, Costs = new[] { 150, 425 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
+                Icon = IconFolder + "meta_lucky_chest.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)

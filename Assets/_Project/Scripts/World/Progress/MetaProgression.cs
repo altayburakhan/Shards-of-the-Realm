@@ -8,7 +8,9 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Run başında kalıcı gelişimleri (Kamp) oyuncuya uygular: azami can, kılıç hasarı, yuvarlanma beklemesi oyuncunun
-    /// değerlerine (PlayerUpgrades "meta" grubu), altın bonusu kasaya (RunGoldKeeper). Can yeni azami cana doldurulur.
+    /// değerlerine (PlayerUpgrades "meta" grubu), altın bonusu kasaya (RunGoldKeeper), hasar azaltma oyuncuya
+    /// (DamageReduction), boss sonrası iyileşme ve sandıkta 4. seçenek run'a, başlangıç parşömenleri envantere.
+    /// Can yeni azami cana doldurulur.
     /// </summary>
     public class MetaProgression : MonoBehaviour
     {
@@ -85,6 +87,21 @@ namespace ShardsOfTheRealm.World
             }
             if (keeper != null)
                 keeper.GoldBonus = Total(catalog, MetaEffect.GoldBonus, data.LevelOf);
+
+            var reduction = Total(catalog, MetaEffect.DamageReduction, data.LevelOf);
+            if (player != null && (reduction > 0f || player.GetComponent<DamageReduction>() != null))
+            {
+                if (!player.TryGetComponent(out DamageReduction armor))
+                    armor = player.gameObject.AddComponent<DamageReduction>();
+                armor.Fraction = reduction;
+            }
+
+            if (run != null)
+            {
+                run.BossHealBonus = Total(catalog, MetaEffect.BossHeal, data.LevelOf);
+                run.ExtraOfferChance = Total(catalog, MetaEffect.ExtraChestOption, data.LevelOf);
+                run.GrantRandomScrolls(Mathf.RoundToInt(Total(catalog, MetaEffect.StartingScroll, data.LevelOf)));
+            }
         }
 
         private void OnEnable()

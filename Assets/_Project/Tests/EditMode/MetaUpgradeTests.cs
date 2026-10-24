@@ -87,6 +87,48 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void DamageReduction_FivePercentSteps_AtLeastOne()
+        {
+            Assert.AreEqual(19, Gameplay.Combat.DamageReduction.Reduce(20, 0.05f));
+            Assert.AreEqual(17, Gameplay.Combat.DamageReduction.Reduce(20, 0.15f));
+            Assert.AreEqual(1, Gameplay.Combat.DamageReduction.Reduce(1, 0.15f), "Vuruş hep en az 1 hasar verir");
+            Assert.AreEqual(0, Gameplay.Combat.DamageReduction.Reduce(0, 0.15f));
+        }
+
+        [Test]
+        public void OfferSize_FourthOptionAtChance()
+        {
+            Assert.AreEqual(3, DungeonRun.OfferSize(0f, 1UL));
+            var four = 0;
+            for (ulong seed = 0; seed < 1000; seed++)
+                four += DungeonRun.OfferSize(0.25f, seed) == 4 ? 1 : 0;
+            Assert.That(four, Is.InRange(200, 300), "~%25");
+            Assert.AreEqual(DungeonRun.OfferSize(0.5f, 7UL), DungeonRun.OfferSize(0.5f, 7UL), "Aynı seed aynı sonuç");
+        }
+
+        [Test]
+        public void Catalog_BranchNodes_RequireTheirBaseAtLevelThree()
+        {
+            var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
+            foreach (var (id, parent) in new[]
+                     {
+                         (MetaUpgradeBuilder.DamageReduction, MetaUpgradeBuilder.Health),
+                         (MetaUpgradeBuilder.Recovery, MetaUpgradeBuilder.Health),
+                         (MetaUpgradeBuilder.Prepared, MetaUpgradeBuilder.Treasure),
+                         (MetaUpgradeBuilder.LuckyChest, MetaUpgradeBuilder.Treasure),
+                     })
+            {
+                var node = catalog.Find(id);
+                Assert.IsNotNull(node, id);
+                Assert.AreEqual(parent, node.requires.id, id);
+                Assert.AreEqual(3, node.requiresLevel, id);
+                Assert.AreEqual(1, node.tier, id);
+                Assert.IsNotNull(node.icon, id + " simgesi");
+            }
+            Assert.AreEqual("Sandıkta %25 şansla 4. seçenek", catalog.Find(MetaUpgradeBuilder.LuckyChest).Describe());
+        }
+
+        [Test]
         public void Catalog_HasFourBaseUpgrades_WithDesignValues()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
