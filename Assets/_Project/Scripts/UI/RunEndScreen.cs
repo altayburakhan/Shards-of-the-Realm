@@ -130,8 +130,7 @@ namespace ShardsOfTheRealm.UI
             EnsureBuilt();
             LastSummary = BuildSummary(victory);
             title.text = LastSummary.Title;
-            // Pirinç plakaya kazınmış gibi koyu: zafer koyu kahve, ölüm koyu kırmızı.
-            title.color = victory ? new Color(0.2f, 0.11f, 0.03f) : new Color(0.45f, 0.07f, 0.05f);
+            title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
             body.text = LastSummary.Body();
             // Kasa ölümü / zaferi bu ekrandan önce ya da sonra duymuş olabilir; Settle iki durumda da aynı dökümü verir.
             goldReport = run != null && run.TryGetComponent(out RunGoldKeeper keeper) ? keeper.Settle(victory) : null;
@@ -331,9 +330,13 @@ namespace ShardsOfTheRealm.UI
             else
                 HudFactory.Frame(window);
 
-            // Başlık üstteki pirinç plakada.
-            title = HudFactory.Label(window, "Title", font, 11, TextAnchor.MiddleCenter, Color.white);
+            // Başlık üstteki pirinç plakada. Piksel font 8'in katlarında keskin.
+            title = HudFactory.Label(window, "Title", font, 8, TextAnchor.MiddleCenter, Color.white);
             title.text = RunSummary.DefeatTitle;
+            // Pirinç plakanın üstünde okunsun: koyu dış çizgi.
+            var outline = title.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.1f, 0.05f, 0.02f);
+            outline.effectDistance = new Vector2(1f, -1f);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -9f), new Vector2(76f, 18f));
 
             body = HudFactory.Label(window, "Summary", font, 8, TextAnchor.UpperCenter, new Color(0.85f, 0.82f, 0.9f));
@@ -366,11 +369,14 @@ namespace ShardsOfTheRealm.UI
             // Düğmeler çerçevenin içinde, alt tahtanın hemen üstünde.
             const float buttonY = 40f;
             campButton = MenuWidgets.FramedButton(window, "Camp", "Kamp", font, 8, buttonFrame, null, 1f,
-                new Vector2(0.5f, 0f), new Vector2(-86f, buttonY), new Vector2(70f, 22f));
+                new Vector2(0.5f, 0f), new Vector2(-92f, buttonY), new Vector2(52f, 22f));
             restartButton = MenuWidgets.FramedButton(window, "Restart", "Tekrar Oyna (R)", font, 8, buttonFrame, null, 1f,
-                new Vector2(0.5f, 0f), new Vector2(0f, buttonY), new Vector2(92f, 22f));
+                new Vector2(0.5f, 0f), new Vector2(0f, buttonY), new Vector2(124f, 22f));
             menuButton = MenuWidgets.FramedButton(window, "Menu", "Ana Menü", font, 8, buttonFrame, null, 1f,
-                new Vector2(0.5f, 0f), new Vector2(86f, buttonY), new Vector2(70f, 22f));
+                new Vector2(0.5f, 0f), new Vector2(102f, buttonY), new Vector2(72f, 22f));
+            // Piksel font geniş: düğme yazıları alt satıra kaymasın.
+            foreach (var button in new[] { campButton, restartButton, menuButton })
+                button.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
         /// <summary>Bir döküm satırı: solda simge ve ad, sağda değer (değeri out ile verir).</summary>

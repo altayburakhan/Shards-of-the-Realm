@@ -310,7 +310,7 @@ namespace ShardsOfTheRealm.EditorTools
             // PixelLab: koyu ahşap, pirinç köşeli pencere ve döküm satırlarının simgeleri.
             endScreen.SetArt(HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder), RunEndIcons(),
                 LoadIcon("lost"), LoadIcon("total"), HudBuilder.SlotSprite(), AssetDatabase.LoadAssetAtPath<AudioClip>(CoinSoundPath));
-            endScreen.Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font,
+            endScreen.Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), HudBuilder.PixelFont(),
                 MainMenuSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
             endScreen.SetCampScene(CampSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
         }
