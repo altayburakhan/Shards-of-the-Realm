@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.EditorTools
     /// </summary>
     public static class LightingBuilder
     {
-        public const float AmbientIntensity = 0.1f;
+        public const float AmbientIntensity = 0.22f;
         /// <summary>Mor taş zindana uyan morumsu "ay ışığı".</summary>
         public static readonly Color AmbientColor = new Color(0.62f, 0.55f, 0.92f);
         /// <summary>Duvarların ötesindeki boşluk: neredeyse siyah, hafif mor (karanlığa karışsın).</summary>
@@ -24,9 +24,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Genel renge çok hafif lavanta tonu.</summary>
         public static readonly Color ColorFilter = new Color(1f, 0.96f, 1.04f);
 
-        public const float TorchIntensity = 1.0f;
-        public const float TorchInnerRadius = 0.6f;
-        public const float TorchOuterRadius = 6f;
+        public const float TorchIntensity = 1.35f;
+        public const float TorchInnerRadius = 1f;
+        public const float TorchOuterRadius = 7.5f;
         /// <summary>0 = sert kenar, 1 = çok yumuşak geçiş.</summary>
         public const float TorchFalloff = 0.75f;
         public static readonly Color TorchColor = new Color(1f, 0.82f, 0.6f);
@@ -147,7 +147,7 @@ namespace ShardsOfTheRealm.EditorTools
             visual.AddComponent<SpriteLoop>().Configure(renderer, frames, WallTorchFps);
 
             // Işık duvarın hemen altında: duvarın içinden değil, odanın içinden yayılsın.
-            var light = AddGlow(torch.transform, "Light", WallTorchColor, 4.5f, 0.9f, new Vector2(0f, -0.6f), true);
+            var light = AddGlow(torch.transform, "Light", WallTorchColor, 5.5f, 1.1f, new Vector2(0f, -0.6f), true);
             light.gameObject.AddComponent<LightFlicker>().Configure(0.12f, 0.05f, 4f);
 
             return SandboxSceneBuilder.SavePrefab(torch, path);
@@ -197,7 +197,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             // Ekran köşeleri kararır, göz ortaya çekilir.
             var vignette = profile.Add<Vignette>();
-            vignette.intensity.Override(0.35f);
+            vignette.intensity.Override(0.28f);
             vignette.smoothness.Override(0.5f);
             vignette.color.Override(VignetteColor);
 
