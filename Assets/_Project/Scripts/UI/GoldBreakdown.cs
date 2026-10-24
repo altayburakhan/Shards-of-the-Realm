@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.UI
         public const string GoldColor = "#FFD45A";
         public const string LostColor = "#FF6A5A";
 
-        private static readonly (GoldSource source, string label)[] Rows =
+        public static readonly (GoldSource source, string label)[] Rows =
         {
             (GoldSource.Enemy, "Düşmanlar"),
             (GoldSource.Elite, "Elitler"),
@@ -23,6 +23,23 @@ namespace ShardsOfTheRealm.UI
             (GoldSource.Room, "Bölümler"),
             (GoldSource.Boss, "Boss"),
         };
+
+        /// <summary>Ekranda açılmış satır sayısı (kaynak satırları, varsa kayıp satırı; toplam en son).</summary>
+        public static int RowsShown(float elapsed) => Mathf.FloorToInt(Mathf.Max(0f, elapsed) / RowSeconds) + 1;
+
+        /// <summary>Kaynak ve kayıp satırlarının sayısı (toplam satırı hariç).</summary>
+        public static int ListedRows(GoldReport report) => Rows.Length + (report != null && report.Lost > 0 ? 1 : 0);
+
+        /// <summary>Toplam satırında o an yazan (kasaya geçen, yeni kasa); satırlar açıldıktan sonra sayarak dolar.</summary>
+        public static (int kept, int bank) CountedTotal(GoldReport report, float elapsed)
+        {
+            if (report == null)
+                return (0, 0);
+            var start = ListedRows(report) * RowSeconds;
+            var t = Mathf.Clamp01((elapsed - start) / CountSeconds);
+            var kept = Mathf.RoundToInt(report.Kept * t);
+            return (kept, report.BankAfter - report.Kept + kept);
+        }
 
         /// <summary>Bütün satırların açılıp sayının dolması için geçen süre.</summary>
         public static float Duration(GoldReport report) =>

@@ -35,6 +35,22 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Rows_OpenOneByOne_TotalCountsAfterThem()
+        {
+            var report = Report(false);
+            Assert.AreEqual(GoldBreakdown.Rows.Length + 1, GoldBreakdown.ListedRows(report), "Ölünce kayıp satırı da var");
+            Assert.AreEqual(GoldBreakdown.Rows.Length, GoldBreakdown.ListedRows(Report(true)));
+            Assert.AreEqual(1, GoldBreakdown.RowsShown(0f));
+            Assert.AreEqual(3, GoldBreakdown.RowsShown(GoldBreakdown.RowSeconds * 2.5f));
+
+            var start = GoldBreakdown.ListedRows(report) * GoldBreakdown.RowSeconds;
+            Assert.AreEqual(0, GoldBreakdown.CountedTotal(report, start).kept, "Satırlar bitmeden sayılmaz");
+            var (kept, bank) = GoldBreakdown.CountedTotal(report, start + GoldBreakdown.CountSeconds);
+            Assert.AreEqual(report.Kept, kept);
+            Assert.AreEqual(report.BankAfter, bank);
+        }
+
+        [Test]
         public void Victory_LosesNothing()
         {
             var done = GoldBreakdown.Text(Report(true), 10f);

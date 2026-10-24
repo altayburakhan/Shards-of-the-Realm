@@ -10,8 +10,10 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed, altın dökümü (GoldBreakdown: kaynaklar tek tek, kasaya geçen
-    /// sayarak), "Kamp", "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
+    /// Run bitince (zafer ya da ölüm) açılan ekran: kararan ekranın ortasında PixelLab penceresi; pirinç plakada başlık,
+    /// altında özet (bölüm, düşman, yükseltmeler, seed), sonra altın dökümü: her kaynağın simgeli satırı tek tek açılır
+    /// (para sesiyle), ölünce kaybolan altın kırık kalpli kırmızı satırda, en altta para yığınıyla kasaya geçen ve yeni
+    /// kasa sayarak dolar (GoldBreakdown). Çerçeveli "Kamp", "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
     /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
     /// </summary>
     public class RunEndScreen : MonoBehaviour
@@ -25,7 +27,18 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private GameObject panel;
         [SerializeField] private Text title;
         [SerializeField] private Text body;
-        [SerializeField] private Text gold;
+        [SerializeField] private Sprite windowSprite;
+        [Tooltip("Kaynak satırlarının simgeleri (GoldBreakdown.Rows sırasıyla).")]
+        [SerializeField] private Sprite[] sourceIcons = new Sprite[0];
+        [SerializeField] private Sprite lostIcon;
+        [SerializeField] private Sprite totalIcon;
+        [SerializeField] private Sprite buttonFrame;
+        [SerializeField] private AudioClip tickSound;
+        [SerializeField] private GameObject[] rowObjects = new GameObject[0];
+        [SerializeField] private Text[] rowValues = new Text[0];
+        [SerializeField] private GameObject totalRow;
+        [SerializeField] private Text totalValue;
+        [SerializeField] private Text bankValue;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button menuButton;
         [SerializeField] private Button campButton;
@@ -35,13 +48,36 @@ namespace ShardsOfTheRealm.UI
         private InputAction restartAction;
         private GoldReport goldReport;
         private float shownAt;
+        private int rowsTicked;
+        private AudioSource audioSource;
+
+        public const float WindowWidth = 330f;
+        public const float WindowHeight = 312f;
+        /// <summary>Pencere görselinin 1 pikseli = 2/3 HUD birimi (1080p'de tam 2 ekran pikseli).</summary>
+        public const float WindowPixelScale = 2f / 3f;
+        /// <summary>Çerçevenin iç kısmının genişliği (yazılar ve satırlar buna sığar).</summary>
+        private const float InnerWidth = 240f;
+        private const float RowTop = -96f;
+        private const float RowStep = 18f;
 
         public bool IsShown => panel != null && panel.activeSelf;
         public int Kills { get; private set; }
         public RunSummary LastSummary { get; private set; }
         public string TitleText => title != null ? title.text : string.Empty;
         public string BodyText => body != null ? body.text : string.Empty;
-        public string GoldText => gold != null ? gold.text : string.Empty;
+        /// <summary>Dökümün tamamı yazı olarak (testler için).</summary>
+        public string GoldText => GoldBreakdown.Text(goldReport, float.MaxValue);
+
+        /// <summary>Görseller: pencere (9 dilimli), kaynak simgeleri, kayıp ve toplam simgesi, düğme çerçevesi, sayma sesi.</summary>
+        public void SetArt(Sprite window, Sprite[] icons, Sprite lost, Sprite total, Sprite frame, AudioClip tick)
+        {
+            windowSprite = window;
+            sourceIcons = icons ?? new Sprite[0];
+            lostIcon = lost;
+            totalIcon = total;
+            buttonFrame = frame;
+            tickSound = tick;
+        }
         public GoldReport GoldReport => goldReport;
         public string MenuScenePath => menuScenePath;
 
@@ -94,13 +130,14 @@ namespace ShardsOfTheRealm.UI
             EnsureBuilt();
             LastSummary = BuildSummary(victory);
             title.text = LastSummary.Title;
-            title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
+            // Pirinç plakaya kazınmış gibi koyu: zafer koyu kahve, ölüm koyu kırmızı.
+            title.color = victory ? new Color(0.2f, 0.11f, 0.03f) : new Color(0.45f, 0.07f, 0.05f);
             body.text = LastSummary.Body();
             // Kasa ölümü / zaferi bu ekrandan önce ya da sonra duymuş olabilir; Settle iki durumda da aynı dökümü verir.
             goldReport = run != null && run.TryGetComponent(out RunGoldKeeper keeper) ? keeper.Settle(victory) : null;
             shownAt = Time.unscaledTime;
-            if (gold != null)
-                gold.text = GoldBreakdown.Text(goldReport, 0f);
+            rowsTicked = 0;
+            FillGold(0f);
             menuButton.gameObject.SetActive(HasMenu);
             if (campButton != null)
                 campButton.gameObject.SetActive(HasCamp);
@@ -147,6 +184,12 @@ namespace ShardsOfTheRealm.UI
         {
             restartAction = GameOverScreen.CreateRestartAction();
             EnsureBuilt();
+            // Satırlar açılırken para sesi.
+            if (!TryGetComponent(out audioSource))
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+            }
             restartButton.onClick.RemoveAllListeners();
             restartButton.onClick.AddListener(Restart);
             menuButton.onClick.RemoveAllListeners();
@@ -178,8 +221,8 @@ namespace ShardsOfTheRealm.UI
             if (!IsShown)
                 return;
             // Oyun durmuş (timeScale 0): döküm gerçek zamanla açılır.
-            if (gold != null && goldReport != null && Time.unscaledTime - shownAt <= GoldBreakdown.Duration(goldReport) + 0.1f)
-                gold.text = GoldBreakdown.Text(goldReport, Time.unscaledTime - shownAt);
+            if (goldReport != null && Time.unscaledTime - shownAt <= GoldBreakdown.Duration(goldReport) + 0.1f)
+                FillGold(Time.unscaledTime - shownAt);
             if (restartAction.WasPressedThisFrame())
                 Restart();
         }
@@ -208,6 +251,42 @@ namespace ShardsOfTheRealm.UI
 
         private void ShowDefeat() => Show(false);
 
+        /// <summary>Altın dökümünü elapsed saniye sonraki hâliyle gösterir; yeni açılan her satırda para sesi.</summary>
+        private void FillGold(float elapsed)
+        {
+            var listed = GoldBreakdown.ListedRows(goldReport);
+            var shown = goldReport != null ? GoldBreakdown.RowsShown(elapsed) : 0;
+            for (var i = 0; i < rowObjects.Length; i++)
+            {
+                var visible = goldReport != null && i < listed && i < shown;
+                if (rowObjects[i] != null)
+                    rowObjects[i].SetActive(visible);
+                if (!visible || i >= rowValues.Length || rowValues[i] == null)
+                    continue;
+                rowValues[i].text = i < GoldBreakdown.Rows.Length
+                    ? "+" + goldReport.EarnedFrom(GoldBreakdown.Rows[i].source)
+                    : "-" + goldReport.Lost;
+            }
+
+            var totalVisible = goldReport != null && shown > listed;
+            if (totalRow != null)
+                totalRow.SetActive(totalVisible);
+            if (totalVisible && totalValue != null)
+            {
+                var (kept, bank) = GoldBreakdown.CountedTotal(goldReport, elapsed);
+                totalValue.text = "+" + kept;
+                bankValue.text = "Kasa: " + bank;
+            }
+
+            var opened = Mathf.Min(shown, listed + 1);
+            if (goldReport != null && opened > rowsTicked)
+            {
+                rowsTicked = opened;
+                if (audioSource != null && tickSound != null && Application.isPlaying)
+                    audioSource.PlayOneShot(tickSound, 0.6f);
+            }
+        }
+
         // Gizli duvar da Health taşır; yalnızca gerçek düşmanlar sayılır.
         private void CountKill(Health victim)
         {
@@ -233,18 +312,90 @@ namespace ShardsOfTheRealm.UI
             if (GetComponent<GraphicRaycaster>() == null)
                 gameObject.AddComponent<GraphicRaycaster>();
 
-            panel = UiFactory.CreatePanel(transform, new Color(0.03f, 0.02f, 0.04f, 0.94f), 14f, new RectOffset(16, 16, 16, 16));
-            title = UiFactory.CreateText(panel.transform, "Title", RunSummary.DefeatTitle, font, 34, 560f, 44f);
-            body = UiFactory.CreateText(panel.transform, "Summary", string.Empty, font, 14, 560f, 80f);
-            gold = UiFactory.CreateText(panel.transform, "Gold", string.Empty, font, 14, 560f, 150f);
-            gold.supportRichText = true;
-            var buttons = UiFactory.CreateRow(panel.transform, "Buttons", 560f, 40f, 14f);
-            campButton = UiFactory.CreateButton(buttons, "Camp", font, 16, 160f, 40f);
-            UiFactory.SetLabel(campButton, "Kamp");
-            restartButton = UiFactory.CreateButton(buttons, "Restart", font, 16, 200f, 40f);
-            UiFactory.SetLabel(restartButton, "Tekrar Oyna  (R)");
-            menuButton = UiFactory.CreateButton(buttons, "Menu", font, 16, 200f, 40f);
-            UiFactory.SetLabel(menuButton, "Ana Menü");
+            BuildWindow();
+        }
+
+        /// <summary>Kararan ekran, ortada pencere: başlık, özet, altın satırları, toplam ve düğmeler.</summary>
+        private void BuildWindow()
+        {
+            var root = (RectTransform)transform;
+            var dimRect = HudFactory.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(dimRect);
+            panel = dimRect.gameObject;
+            var dim = HudFactory.Fill(dimRect, "Dim", new Color(0f, 0f, 0f, 0.72f));
+            dim.raycastTarget = true;
+
+            var window = HudFactory.Rect(dimRect, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(WindowWidth, WindowHeight));
+            if (windowSprite != null)
+                HudFactory.Sliced(window, "Frame", windowSprite, pixelScale: WindowPixelScale);
+            else
+                HudFactory.Frame(window);
+
+            // Başlık üstteki pirinç plakada.
+            title = HudFactory.Label(window, "Title", font, 11, TextAnchor.MiddleCenter, Color.white);
+            title.text = RunSummary.DefeatTitle;
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -9f), new Vector2(76f, 18f));
+
+            body = HudFactory.Label(window, "Summary", font, 8, TextAnchor.UpperCenter, new Color(0.85f, 0.82f, 0.9f));
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.4f;
+            Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(InnerWidth + 10f, 48f));
+
+            var count = GoldBreakdown.Rows.Length + 1;
+            rowObjects = new GameObject[count];
+            rowValues = new Text[count];
+            for (var i = 0; i < count; i++)
+            {
+                var lost = i == GoldBreakdown.Rows.Length;
+                var label = lost ? "Ölüm: kaybolan yarı" : GoldBreakdown.Rows[i].label;
+                var icon = lost ? lostIcon : i < sourceIcons.Length ? sourceIcons[i] : null;
+                var color = lost ? new Color(1f, 0.42f, 0.36f) : CampScreen.GoldText;
+                var row = BuildRow(window, "Row" + i, RowTop - i * RowStep, icon, 16f, label, color, out rowValues[i]);
+                rowObjects[i] = row;
+            }
+
+            var lineY = RowTop - count * RowStep + 4f;
+            var line = HudFactory.Fill(window, "Line", new Color(0.85f, 0.65f, 0.3f, 0.7f));
+            Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, lineY), new Vector2(InnerWidth, 1f));
+
+            totalRow = BuildRow(window, "Total", lineY - 10f, totalIcon, 20f, "Kasaya", CampScreen.GoldText, out totalValue);
+            totalValue.fontSize = 16;
+            bankValue = HudFactory.Label(totalRow.transform, "Bank", font, 8, TextAnchor.MiddleRight, new Color(0.85f, 0.82f, 0.9f));
+            Place(bankValue.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, -18f), new Vector2(160f, 12f));
+
+            // Düğmeler çerçevenin içinde, alt tahtanın hemen üstünde.
+            const float buttonY = 40f;
+            campButton = MenuWidgets.FramedButton(window, "Camp", "Kamp", font, 8, buttonFrame, null, 1f,
+                new Vector2(0.5f, 0f), new Vector2(-86f, buttonY), new Vector2(70f, 22f));
+            restartButton = MenuWidgets.FramedButton(window, "Restart", "Tekrar Oyna (R)", font, 8, buttonFrame, null, 1f,
+                new Vector2(0.5f, 0f), new Vector2(0f, buttonY), new Vector2(92f, 22f));
+            menuButton = MenuWidgets.FramedButton(window, "Menu", "Ana Menü", font, 8, buttonFrame, null, 1f,
+                new Vector2(0.5f, 0f), new Vector2(86f, buttonY), new Vector2(70f, 22f));
+        }
+
+        /// <summary>Bir döküm satırı: solda simge ve ad, sağda değer (değeri out ile verir).</summary>
+        private GameObject BuildRow(RectTransform window, string name, float y, Sprite icon, float iconSize, string label,
+            Color valueColor, out Text value)
+        {
+            var row = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(InnerWidth - 10f, iconSize));
+            if (icon != null)
+            {
+                var image = HudFactory.Icon(row, "Icon", icon, Vector2.one * iconSize);
+                Place(image.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, Vector2.one * iconSize);
+            }
+            var text = HudFactory.Label(row, "Label", font, 8, TextAnchor.MiddleLeft, new Color(0.9f, 0.88f, 0.84f));
+            text.text = label;
+            Place(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(iconSize + 8f, 0f), new Vector2(170f, 12f));
+            value = HudFactory.Label(row, "Value", font, 8, TextAnchor.MiddleRight, valueColor);
+            Place(value.rectTransform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(110f, 20f));
+            return row.gameObject;
+        }
+
+        private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
         }
     }
 }

@@ -208,6 +208,20 @@ namespace ShardsOfTheRealm.EditorTools
 
         public const string GoldIconPath = HudBuilder.HudArtFolder + "icon_gold.png";
 
+        public const string RunEndFolder = "Assets/_Project/Art/UI/RunEnd/";
+        public const string RunEndWindowPath = RunEndFolder + "run_end_window.png";
+        /// <summary>
+        /// Pencerenin 9 dilim kenarı (sol, alt, sağ, üst; piksel): ahşap çerçeve, üstte pirinç plaka. Görsel PixelLab'ın
+        /// 384x288 penceresinden tahta parçaları tekrarlanarak 495x468'e (ekranda 330x312, 2/3 ölçek) genişletildi.
+        /// </summary>
+        public static readonly Vector4 RunEndWindowBorder = new Vector4(51f, 48f, 51f, 53f);
+
+        private static Sprite LoadIcon(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{RunEndFolder}gold_{name}.png");
+
+        /// <summary>Döküm satırlarının simgeleri (GoldBreakdown.Rows sırasıyla: düşman, elit, sandık, bölüm, boss).</summary>
+        private static Sprite[] RunEndIcons() =>
+            new[] { LoadIcon("enemy"), LoadIcon("elite"), LoadIcon("chest"), LoadIcon("room"), LoadIcon("boss") };
+
         /// <summary>Run'ın altını kasaya bağlayan bileşen ve bölüm plakasının altındaki altın sayacı.</summary>
         private static void BuildGold(GameObject canvas, DungeonRun run, GameObject player)
         {
@@ -293,6 +307,9 @@ namespace ShardsOfTheRealm.EditorTools
             endGo.transform.SetParent(canvas.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)endGo.transform);
             var endScreen = endGo.AddComponent<RunEndScreen>();
+            // PixelLab: koyu ahşap, pirinç köşeli pencere ve döküm satırlarının simgeleri.
+            endScreen.SetArt(HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder), RunEndIcons(),
+                LoadIcon("lost"), LoadIcon("total"), HudBuilder.SlotSprite(), AssetDatabase.LoadAssetAtPath<AudioClip>(CoinSoundPath));
             endScreen.Bind(run, player.GetComponent<Health>(), player.GetComponent<PlayerCombat>(), font,
                 MainMenuSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
             endScreen.SetCampScene(CampSceneBuilder.ScenePath(SandboxSceneBuilder.DefaultRoot));
