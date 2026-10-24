@@ -60,5 +60,8 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Kırılabilir eşyalar (fıçı Breakable)
         PotBreak,
+
+        // Çukura düşüş rüzgârı
+        PitFall,
     }
 }

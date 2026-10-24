@@ -68,6 +68,8 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.GoblinDeath, new Tune(0.55f, 1f, 0.06f) },
             { SfxId.Breakable, new Tune(0.7f, 1f, 0.1f) },
             { SfxId.PotBreak, new Tune(0.6f, 0.9f, 0.1f) },
+            // Kılıç savurmasının yavaşlatılmışı: aşağı doğru uzayan bir rüzgâr.
+            { SfxId.PitFall, new Tune(0.7f, 0.5f, 0.04f, 0.2f) },
             { SfxId.UiConfirm, new Tune(0.7f, 1f, 0f) },
             { SfxId.UiError, new Tune(0.6f, 1f, 0f) },
             { SfxId.Victory, new Tune(0.8f, 1f, 0f) },

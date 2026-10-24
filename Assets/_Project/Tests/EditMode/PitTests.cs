@@ -59,6 +59,12 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsTrue(PitHazard.IsOverPit(tilemap, new Vector3(2.9f, 3.1f, 0f)));
                 Assert.IsFalse(PitHazard.IsOverPit(tilemap, new Vector3(3.1f, 3.5f, 0f)), "Kenarın dışı güvenli");
                 Assert.AreEqual(0f, PitFall.ScaleAt(1f));
+                Assert.AreEqual(1f, PitFall.ScaleAt(PitFall.SlipPart), "Kenarda kayarken küçülmez");
+                Assert.Less(PitFall.ScaleAt(0.9f), PitFall.ScaleAt(0.6f));
+                Assert.AreEqual(Color.white, PitFall.TintAt(0f));
+                Assert.Less(PitFall.TintAt(0.8f).r, 0.6f, "Düşerken kararır");
+                Assert.AreEqual(0f, PitFall.TintAt(1f).a, 1e-4f, "Sonunda kaybolur");
+                Assert.AreEqual(PitFall.FallSpin, PitFall.AngleAt(1f), 1e-3f);
             }
             finally
             {
