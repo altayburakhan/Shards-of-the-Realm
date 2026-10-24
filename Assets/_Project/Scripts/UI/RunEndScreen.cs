@@ -10,7 +10,8 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed, "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
+    /// Run bitince (zafer ya da ölüm) açılan ekran: özet, seed, altın dökümü (GoldBreakdown: kaynaklar tek tek, kasaya geçen
+    /// sayarak), "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
     /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
     /// </summary>
     public class RunEndScreen : MonoBehaviour
@@ -24,17 +25,22 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private GameObject panel;
         [SerializeField] private Text title;
         [SerializeField] private Text body;
+        [SerializeField] private Text gold;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button menuButton;
         [SerializeField] private string menuScenePath;
 
         private InputAction restartAction;
+        private GoldReport goldReport;
+        private float shownAt;
 
         public bool IsShown => panel != null && panel.activeSelf;
         public int Kills { get; private set; }
         public RunSummary LastSummary { get; private set; }
         public string TitleText => title != null ? title.text : string.Empty;
         public string BodyText => body != null ? body.text : string.Empty;
+        public string GoldText => gold != null ? gold.text : string.Empty;
+        public GoldReport GoldReport => goldReport;
         public string MenuScenePath => menuScenePath;
 
         /// <summary>Menü sahnesi build ayarlarında varsa "Ana Menü" butonu gösterilir.</summary>
@@ -88,6 +94,11 @@ namespace ShardsOfTheRealm.UI
             title.text = LastSummary.Title;
             title.color = victory ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.45f, 0.4f);
             body.text = LastSummary.Body();
+            // Kasa ölümü / zaferi bu ekrandan önce ya da sonra duymuş olabilir; Settle iki durumda da aynı dökümü verir.
+            goldReport = run != null && run.TryGetComponent(out RunGoldKeeper keeper) ? keeper.Settle(victory) : null;
+            shownAt = Time.unscaledTime;
+            if (gold != null)
+                gold.text = GoldBreakdown.Text(goldReport, 0f);
             menuButton.gameObject.SetActive(HasMenu);
             panel.SetActive(true);
             Time.timeScale = 0f;
@@ -141,7 +152,12 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
-            if (IsShown && restartAction.WasPressedThisFrame())
+            if (!IsShown)
+                return;
+            // Oyun durmuş (timeScale 0): döküm gerçek zamanla açılır.
+            if (gold != null && goldReport != null && Time.unscaledTime - shownAt <= GoldBreakdown.Duration(goldReport) + 0.1f)
+                gold.text = GoldBreakdown.Text(goldReport, Time.unscaledTime - shownAt);
+            if (restartAction.WasPressedThisFrame())
                 Restart();
         }
 
@@ -197,6 +213,8 @@ namespace ShardsOfTheRealm.UI
             panel = UiFactory.CreatePanel(transform, new Color(0.03f, 0.02f, 0.04f, 0.94f), 14f, new RectOffset(16, 16, 16, 16));
             title = UiFactory.CreateText(panel.transform, "Title", RunSummary.DefeatTitle, font, 34, 560f, 44f);
             body = UiFactory.CreateText(panel.transform, "Summary", string.Empty, font, 14, 560f, 80f);
+            gold = UiFactory.CreateText(panel.transform, "Gold", string.Empty, font, 14, 560f, 150f);
+            gold.supportRichText = true;
             var buttons = UiFactory.CreateRow(panel.transform, "Buttons", 560f, 40f, 14f);
             restartButton = UiFactory.CreateButton(buttons, "Restart", font, 16, 200f, 40f);
             UiFactory.SetLabel(restartButton, "Tekrar Oyna  (R)");

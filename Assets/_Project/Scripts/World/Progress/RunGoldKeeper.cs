@@ -25,8 +25,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>Kasadaki altın (bu run'ın altını hariç).</summary>
         public int Bank => Data.bank;
 
-        /// <summary>Son biten run'da kasaya geçen altın.</summary>
-        public int LastBanked { get; private set; }
+        /// <summary>Son biten run'ın altın dökümü (run bitmediyse null).</summary>
+        public GoldReport LastReport { get; private set; }
 
         public bool RunActive => runActive;
 
@@ -46,10 +46,34 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Run'a altın ekler (riskte).</summary>
-        public void Add(int amount)
+        public void Add(int amount, GoldSource source = GoldSource.Enemy)
         {
             if (runActive)
-                Gold.Add(amount);
+                Gold.Add(amount, source);
+        }
+
+        /// <summary>
+        /// Run'ı bitirir: altın kasaya geçer (ölünce güvencedeki + risktekinin yarısı, zaferde hepsi) ve döküm döner.
+        /// Run zaten bittiyse aynı dökümü döner (ölüm ekranı ve kasa aynı anda sorabilir).
+        /// </summary>
+        public GoldReport Settle(bool victory)
+        {
+            if (!runActive)
+                return LastReport;
+            var report = new GoldReport
+            {
+                Victory = victory,
+                Secured = Gold.Secured,
+                AtRisk = Gold.AtRisk,
+                Kept = victory ? Gold.Total : Gold.KeptOnDeath(),
+            };
+            report.Lost = report.Total - report.Kept;
+            for (var i = 0; i < GoldReport.SourceCount; i++)
+                report.Earned[i] = Gold.EarnedFrom((GoldSource)i);
+            EndRun(report.Kept);
+            report.BankAfter = Data.bank;
+            LastReport = report;
+            return report;
         }
 
         /// <summary>Riskteki altını güvenceye alır ve kaydeder (ölüm meleği). Güvenceye geçen miktarı döner.</summary>
@@ -99,7 +123,7 @@ namespace ShardsOfTheRealm.World
         {
             GoldPickup.CollectAll();
             if (!run.IsInBossRoom && run.Progress != null)
-                Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1));
+                Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1), GoldSource.Room);
         }
 
         private void OnRoomStarted(int roomIndex, int totalRooms)
@@ -109,7 +133,7 @@ namespace ShardsOfTheRealm.World
             if (!runActive || roomIndex == 0)
             {
                 if (runActive)
-                    EndRun(Gold.KeptOnDeath());
+                    Settle(false);
                 _ = Data;
                 Gold.Reset();
                 runActive = true;
@@ -125,16 +149,15 @@ namespace ShardsOfTheRealm.World
             ProgressStore.Save(Data);
         }
 
-        private void OnDeath() => EndRun(Gold.KeptOnDeath());
+        private void OnDeath() => Settle(false);
 
-        private void OnVictory() => EndRun(Gold.Total);
+        private void OnVictory() => Settle(true);
 
         private void EndRun(int banked)
         {
             if (!runActive)
                 return;
             runActive = false;
-            LastBanked = banked;
             Data.bank += banked;
             Data.ClearPendingRun();
             ProgressStore.Save(Data);

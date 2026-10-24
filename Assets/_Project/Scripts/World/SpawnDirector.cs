@@ -119,7 +119,7 @@ namespace ShardsOfTheRealm.World
         public static readonly Vector2 GoldTossDistance = new Vector2(0.3f, 0.9f);
 
         /// <summary>Altını paralara bölüp origin'in çevresine savurur (GoldDrops.Coins).</summary>
-        public void DropGold(int amount, Vector3 origin, ulong seed)
+        public void DropGold(int amount, Vector3 origin, ulong seed, GoldSource source)
         {
             if (goldPickupPrefab == null || amount <= 0)
                 return;
@@ -130,7 +130,7 @@ namespace ShardsOfTheRealm.World
                 var distance = Mathf.Lerp(GoldTossDistance.x, GoldTossDistance.y, (i % 4) / 3f);
                 var instance = TossOut(goldPickupPrefab, origin, coinSeed, distance);
                 if (instance.TryGetComponent(out GoldPickup coin))
-                    coin.SetValue(coins[i]);
+                    coin.SetValue(coins[i], source);
             }
         }
 
@@ -220,7 +220,7 @@ namespace ShardsOfTheRealm.World
                             DropScroll(drop, body.position, tossSeed);
                         if (gear != null)
                             DropEquipment(gear, body.position, tossSeed);
-                        DropGold(gold, body.position, tossSeed);
+                        DropGold(gold, body.position, tossSeed, point.Elite ? GoldSource.Elite : GoldSource.Enemy);
                     };
                     enemyCount++;
                 }
@@ -270,7 +270,7 @@ namespace ShardsOfTheRealm.World
         {
             var hidden = chest.GetComponent<HiddenChest>() != null;
             DropGold(GoldDrops.ForChest(hidden), chest.transform.position,
-                SeedHash.Combine(currentMapSeed, GoldDrops.GoldStream, (ulong)++chestGoldDrops));
+                SeedHash.Combine(currentMapSeed, GoldDrops.GoldStream, (ulong)++chestGoldDrops), GoldSource.Chest);
             ChestOpened?.Invoke(chest);
         }
 

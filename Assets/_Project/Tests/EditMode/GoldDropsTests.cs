@@ -38,7 +38,7 @@ namespace ShardsOfTheRealm.Tests
             var coin = go.AddComponent<GoldPickup>();
             coin.SetValue(5);
             var collected = 0;
-            System.Action<int> onCollected = amount => collected += amount;
+            System.Action<int, GoldSource> onCollected = (amount, source) => collected += amount;
             GoldPickup.AnyCollected += onCollected;
 
             try
@@ -68,7 +68,7 @@ namespace ShardsOfTheRealm.Tests
             var b = new GameObject("B").AddComponent<GoldPickup>();
             b.SetValue(5);
             var collected = 0;
-            System.Action<int> onCollected = amount => collected += amount;
+            System.Action<int, GoldSource> onCollected = (amount, source) => collected += amount;
             GoldPickup.AnyCollected += onCollected;
 
             try

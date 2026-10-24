@@ -20,6 +20,7 @@ namespace ShardsOfTheRealm.World
         private static readonly Vector2 SoundPitch = new Vector2(0.95f, 1.15f);
 
         [SerializeField] private int value = 1;
+        [SerializeField] private GoldSource source;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Sprite[] frames = new Sprite[0];
         [SerializeField] private AudioClip collectSound;
@@ -30,10 +31,11 @@ namespace ShardsOfTheRealm.World
         private float speed;
         private float spinOffset;
 
-        /// <summary>Bir para toplandı (değeri).</summary>
-        public static event Action<int> AnyCollected;
+        /// <summary>Bir para (ya da yerdeki paraların hepsi) toplandı: (altın, kaynağı).</summary>
+        public static event Action<int, GoldSource> AnyCollected;
 
         public int Value => value;
+        public GoldSource Source => source;
         public bool IsAttracted => attracted;
 
         public void Configure(SpriteRenderer renderer, Sprite[] spinFrames, AudioClip sound)
@@ -43,9 +45,10 @@ namespace ShardsOfTheRealm.World
             collectSound = sound;
         }
 
-        public void SetValue(int coinValue)
+        public void SetValue(int coinValue, GoldSource goldSource = GoldSource.Enemy)
         {
             value = Mathf.Max(1, coinValue);
+            source = goldSource;
             transform.localScale = Vector3.one * (value >= GoldDrops.BigCoin ? BigCoinScale : 1f);
         }
 
@@ -53,27 +56,31 @@ namespace ShardsOfTheRealm.World
         public static int CollectAll()
         {
             var total = 0;
+            var bySource = new int[GoldReport.SourceCount];
             AudioClip sound = null;
             Vector3 position = default;
             foreach (var coin in FindObjectsByType<GoldPickup>(FindObjectsInactive.Exclude))
             {
                 total += coin.value;
+                bySource[(int)coin.source] += coin.value;
                 sound = coin.collectSound;
                 position = coin.transform.position;
                 coin.Remove();
             }
-            if (total > 0)
+            for (var i = 0; i < bySource.Length; i++)
             {
-                AnyCollected?.Invoke(total);
-                PlaySound(sound, position);
+                if (bySource[i] > 0)
+                    AnyCollected?.Invoke(bySource[i], (GoldSource)i);
             }
+            if (total > 0)
+                PlaySound(sound, position);
             return total;
         }
 
         /// <summary>Toplar: değeri bildirir, ses çalar, yok olur.</summary>
         public void Collect()
         {
-            AnyCollected?.Invoke(value);
+            AnyCollected?.Invoke(value, source);
             PlaySound(collectSound, transform.position);
             Remove();
         }

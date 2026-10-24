@@ -12,6 +12,11 @@ namespace ShardsOfTheRealm.World
         public int AtRisk { get; private set; }
         public int Total => Secured + AtRisk;
 
+        private readonly int[] earned = new int[GoldReport.SourceCount];
+
+        /// <summary>Bu kaynaktan kazanılan altın.</summary>
+        public int EarnedFrom(GoldSource source) => earned[(int)source];
+
         /// <summary>(güvencede, riskte) değişti.</summary>
         public event Action<int, int> Changed;
 
@@ -20,11 +25,12 @@ namespace ShardsOfTheRealm.World
 
         public int KeptOnDeath() => KeptOnDeath(Secured, AtRisk);
 
-        public void Add(int amount)
+        public void Add(int amount, GoldSource source = GoldSource.Enemy)
         {
             if (amount <= 0)
                 return;
             AtRisk += amount;
+            earned[(int)source] += amount;
             Changed?.Invoke(Secured, AtRisk);
         }
 
@@ -44,6 +50,7 @@ namespace ShardsOfTheRealm.World
         {
             Secured = 0;
             AtRisk = 0;
+            System.Array.Clear(earned, 0, earned.Length);
             Changed?.Invoke(Secured, AtRisk);
         }
     }

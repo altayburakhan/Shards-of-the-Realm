@@ -564,7 +564,7 @@ namespace ShardsOfTheRealm.World
             if (spawnDirector != null && Boss != null)
             {
                 spawnDirector.DropBossEquipment(level.CurrentMap, level.Seed, Boss.transform.position);
-                spawnDirector.DropGold(GoldDrops.ForBoss(BossLevel), Boss.transform.position, level.Seed);
+                spawnDirector.DropGold(GoldDrops.ForBoss(BossLevel), Boss.transform.position, level.Seed, GoldSource.Boss);
             }
             BossDefeated?.Invoke();
         }
