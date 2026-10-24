@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.World
     /// Yuvarlanırken çukurun üstünden geçilebilir; yuvarlanma çukurun üstünde biterse düşülür. Uçan düşmanlar düşmez.
     /// </summary>
     [RequireComponent(typeof(Tilemap))]
-    public class PitHazard : MonoBehaviour
+    public class PitHazard : MonoBehaviour, IHazardZone
     {
         private readonly List<Collider2D> inside = new List<Collider2D>();
         private Tilemap tilemap;

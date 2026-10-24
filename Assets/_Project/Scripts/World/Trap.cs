@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     /// Meteorit Kılıç'ın savurması tuzağı kırar (yok olur).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class Trap : MonoBehaviour, IBreakable
+    public class Trap : MonoBehaviour, IBreakable, IHazardZone
     {
         [SerializeField] private int damage = 8;
         [SerializeField] private float rearmSeconds = 1f;

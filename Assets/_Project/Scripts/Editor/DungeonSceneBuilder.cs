@@ -180,6 +180,17 @@ namespace ShardsOfTheRealm.EditorTools
             return scene;
         }
 
+        public const string ExitArrowSpritePath = HudBuilder.HudArtFolder + "hud_exit_arrow.png";
+        private const float ExitArrowSize = 32f;
+
+        /// <summary>Çıkış açılıp ekran dışında kalınca kenarda çıkışı gösteren ok (parşömen ve yükseltme pencerelerinin altında).</summary>
+        private static void BuildExitIndicator(GameObject canvas, DungeonRun run)
+        {
+            var arrow = HudFactory.Icon(canvas.transform, "ExitArrow", HudBuilder.HudSprite(ExitArrowSpritePath),
+                Vector2.one * ExitArrowSize).rectTransform;
+            canvas.AddComponent<ExitIndicator>().Bind(run, arrow);
+        }
+
         private static void BuildRunUi(GameObject canvas, DungeonRun run, GameObject player)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -187,6 +198,7 @@ namespace ShardsOfTheRealm.EditorTools
             var roomLabel = HudBuilder.BuildRoomPlaque(canvas, HudBuilder.PixelFont());
             roomLabel.text = RunHud.FormatRoom(0, run.RoomCount);
             canvas.AddComponent<RunHud>().Bind(run, roomLabel);
+            BuildExitIndicator(canvas, run);
 
             var screenGo = new GameObject("ScrollCombineScreen", typeof(RectTransform));
             screenGo.transform.SetParent(canvas.transform, false);

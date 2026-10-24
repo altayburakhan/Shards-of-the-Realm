@@ -14,6 +14,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Uzaktan saldıran tür (ranged) attackRange içine girince durur ve vuruş yerine ok atar; oyuncuyu görmüyorsa
     /// (duvar arkası) atmaz, yaklaşmaya devam eder.
     /// Oyuncuyu ancak görürse fark eder (LineOfSight); fark edince duvar arkasına geçse de kovalar. Vurulan düşman da fark eder.
+    /// Fark etmemişken boş durmaz, bulunduğu yerin çevresinde yavaşça dolaşır (EnemyWander); duvara, çukura, tuzağa yürümez.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class EnemyController : MonoBehaviour
@@ -35,6 +36,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private float invulnerabilityAfterHit = 0.15f;
 
         private readonly List<Health> hits = new List<Health>();
+        private readonly RaycastHit2D[] wanderHits = new RaycastHit2D[8];
+        private static readonly ContactFilter2D WanderFilter = new ContactFilter2D { useTriggers = true };
         private Rigidbody2D body;
         private Health health;
         private Stagger stagger;
@@ -42,6 +45,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private bool hunting;
         private bool showingStun;
         private EnemyStateMachine brain;
+        private EnemyWander wander;
         private Vector2 attackDirection = Vector2.down;
         private Vector2 facing = Vector2.down;
         private bool seesTarget = true;
@@ -135,6 +139,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 if (player != null)
                     Target = player.transform;
             }
+            wander = new EnemyWander(body.position, UnityEngine.Random.Range(0, int.MaxValue), Time.time);
         }
 
         private void FixedUpdate()
@@ -169,17 +174,28 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 AttackStarted?.Invoke(attackDirection, definition.attackWindup);
             }
 
-            body.linearVelocity = brain.WantsToMove && toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance))
-                ? ChaseDirection(toTarget) * definition.moveSpeed
-                : Vector2.zero;
+            if (brain.State == EnemyState.Idle && previous != EnemyState.Idle)
+                wander?.Restart(body.position, Time.time);
+
+            if (brain.WantsToMove)
+                body.linearVelocity = toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance))
+                    ? ChaseDirection(toTarget) * definition.moveSpeed
+                    : Vector2.zero;
+            else if (brain.State == EnemyState.Idle && wander != null)
+                body.linearVelocity = wander.Tick(Time.time, body.position, CanWander) *
+                                      (definition.moveSpeed * EnemyWander.SpeedFraction);
+            else
+                body.linearVelocity = Vector2.zero;
 
             if (attackLands)
                 PerformAttack();
 
             UpdateFacing(toTarget);
             SetWindupVisual(brain.State == EnemyState.Windup);
-            if (!directional && spriteRenderer != null && Mathf.Abs(toTarget.x) > 0.05f)
-                spriteRenderer.flipX = toTarget.x < 0f;
+            // Dolaşırken yürüdüğü yöne, yoksa oyuncuya bakar.
+            var look = brain.State == EnemyState.Idle ? body.linearVelocity : toTarget;
+            if (!directional && spriteRenderer != null && Mathf.Abs(look.x) > 0.05f)
+                spriteRenderer.flipX = look.x < 0f;
         }
 
         private void LateUpdate()
@@ -199,6 +215,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 flash.SetStunned(stunned);
             if (!stunned && spriteRenderer != null)
                 spriteRenderer.transform.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>Dolaşırken buradan oraya gövdesiyle yürünür mü? (Arada duvar, çukur ya da tuzak yoksa.)</summary>
+        private bool CanWander(Vector2 from, Vector2 to)
+        {
+            var path = to - from;
+            var count = Physics2D.CircleCast(from, definition.colliderRadius, path.normalized, WanderFilter, wanderHits,
+                path.magnitude);
+            for (var i = 0; i < count; i++)
+            {
+                var other = wanderHits[i].collider;
+                if (other.attachedRigidbody == body)
+                    continue;
+                if (LineOfSight.Blocks(other) || other.GetComponentInParent<IHazardZone>() != null)
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>Oyuncuyla arasında duvar yoksa true.</summary>
