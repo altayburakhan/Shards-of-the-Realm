@@ -98,6 +98,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Bu seri numarası Kombo (art arda 3., 6., ...) mu?</summary>
         public static bool IsCombo(int streak) => streak > 0 && streak % ComboLength == 0;
 
+        /// <summary>3. Darbe (Kamp): kombo vuruşuna (serinin her 3. saldırısı) eklenen hasar.</summary>
+        public int ComboBonusDamage { get; set; }
+
         /// <summary>Yeni saldırı seriyi sürdürür mü (önceki saldırıdan beri geçen süre bekleme + pencere içinde mi)?</summary>
         public static bool ContinuesStreak(float sinceLastAttack, float cooldown) => sinceLastAttack <= cooldown + ComboWindow;
 
@@ -214,6 +217,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
             swingCritical = LastHitWasCritical;
             AttackStreak = ContinuesStreak(Time.time - lastAttackTime, AttackCooldownSeconds) ? AttackStreak + 1 : 1;
+            if (IsCombo(AttackStreak))
+                swingDamage += ComboBonusDamage;
             lastAttackTime = Time.time;
             SwingIsCounter = PendingAttackMultiplier > 1f;
             swingExecute = PendingExecute;

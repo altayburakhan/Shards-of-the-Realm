@@ -22,6 +22,9 @@ namespace ShardsOfTheRealm.EditorTools
         public const string Recovery = "recovery";
         public const string Prepared = "prepared";
         public const string LuckyChest = "lucky_chest";
+        public const string ThirdHit = "third_hit";
+        public const string RollGuard = "roll_guard";
+        public const string RollTackle = "roll_tackle";
 
         private struct Spec
         {
@@ -67,6 +70,19 @@ namespace ShardsOfTheRealm.EditorTools
             new Spec { Id = LuckyChest, Name = "Şanslı Sandık", Description = "Sandıkta %{0} şansla 4. seçenek", Effect = MetaEffect.ExtraChestOption,
                 Value = 0.25f, Costs = new[] { 150, 425 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
                 Icon = IconFolder + "meta_lucky_chest.png" },
+
+            // Saldırı dalı (Saldırı sv.3).
+            new Spec { Id = ThirdHit, Name = "3. Darbe", Description = "Kombo vuruşu +{0} hasar", Effect = MetaEffect.ThirdHitDamage,
+                Value = 2f, Costs = new[] { 150, 300, 500 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
+                Icon = IconFolder + "meta_third_hit.png" },
+
+            // Takla dalı (Takla Ustası sv.3).
+            new Spec { Id = RollGuard, Name = "Hasar Görmeme", Description = "Taklada +{0} sn dokunulmazlık", Effect = MetaEffect.DodgeInvulnerability,
+                Value = 0.1f, Costs = new[] { 120, 200, 250 }, Branch = 3, Tier = 1, Requires = Roll, RequiresLevel = 3,
+                Icon = IconFolder + "meta_roll_guard.png" },
+            new Spec { Id = RollTackle, Name = "Takla Hasarı", Description = "Taklada çarptığın düşmana {0} hasar", Effect = MetaEffect.DodgeDamage,
+                Value = 5f, Costs = new[] { 150, 250, 350 }, Branch = 3, Tier = 1, Requires = Roll, RequiresLevel = 3,
+                Icon = IconFolder + "meta_roll_tackle.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)

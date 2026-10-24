@@ -25,6 +25,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Cooldown timer;
         private float startedAt = float.NegativeInfinity;
 
+        /// <summary>Hasar Görmeme (Kamp): yuvarlanmanın dokunulmazlığına eklenen süre (sn).</summary>
+        public float InvulnerableBonus { get; set; }
+
+        /// <summary>Bir yuvarlanmanın toplam dokunulmazlık süresi.</summary>
+        public float InvulnerableSeconds => invulnerableSeconds + Mathf.Max(0f, InvulnerableBonus);
+
         /// <summary>Yuvarlanmanın en kısa bekleme süresi (gelişimler bundan aşağı indiremez).</summary>
         public const float MinCooldown = 0.3f;
 
@@ -67,7 +73,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var aim = combat != null ? combat.Aim : movement.Facing;
             var direction = ChooseDirection(moveInput, aim);
             movement.Dash(direction * speed, duration);
-            health.GrantInvulnerability(invulnerableSeconds);
+            health.GrantInvulnerability(InvulnerableSeconds);
             if (combat != null)
                 combat.SetBlocking(false);
 

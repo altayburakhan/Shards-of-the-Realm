@@ -129,6 +129,41 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Tackle_HitsEachEnemyOncePerDodge()
+        {
+            var player = new GameObject("Player", typeof(Rigidbody2D));
+            player.AddComponent<Gameplay.Combat.Health>();
+            player.AddComponent<Gameplay.Player.PlayerMovement>();
+            player.AddComponent<Gameplay.Player.PlayerDodge>();
+            var tackle = player.AddComponent<Gameplay.Player.DodgeTackle>();
+            tackle.Damage = 10;
+            var enemy = new GameObject("Enemy", typeof(CircleCollider2D));
+            var health = enemy.AddComponent<Gameplay.Combat.Health>();
+            health.Configure(50, Gameplay.Combat.Faction.Enemy, 0f);
+            created.Add(player);
+            created.Add(enemy);
+            Physics2D.SyncTransforms();
+
+            tackle.Begin(Vector2.right, 0.2f);
+            tackle.Strike(Vector2.zero);
+            tackle.Strike(Vector2.zero);
+            Assert.AreEqual(40, health.Current, "Bir yuvarlanmada bir kez");
+            tackle.Begin(Vector2.right, 0.2f);
+            tackle.Strike(Vector2.zero);
+            Assert.AreEqual(30, health.Current, "Yeni yuvarlanmada yeniden");
+        }
+
+        [Test]
+        public void Catalog_AttackAndRollBranches()
+        {
+            var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
+            Assert.AreEqual(MetaUpgradeBuilder.Attack, catalog.Find(MetaUpgradeBuilder.ThirdHit).requires.id);
+            Assert.AreEqual(MetaUpgradeBuilder.Roll, catalog.Find(MetaUpgradeBuilder.RollGuard).requires.id);
+            Assert.AreEqual(MetaUpgradeBuilder.Roll, catalog.Find(MetaUpgradeBuilder.RollTackle).requires.id);
+            Assert.AreEqual("Taklada +0.1 sn dokunulmazlık", catalog.Find(MetaUpgradeBuilder.RollGuard).Describe());
+        }
+
+        [Test]
         public void Catalog_HasFourBaseUpgrades_WithDesignValues()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
 
@@ -9,7 +10,8 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Run başında kalıcı gelişimleri (Kamp) oyuncuya uygular: azami can, kılıç hasarı, yuvarlanma beklemesi oyuncunun
     /// değerlerine (PlayerUpgrades "meta" grubu), altın bonusu kasaya (RunGoldKeeper), hasar azaltma oyuncuya
-    /// (DamageReduction), boss sonrası iyileşme ve sandıkta 4. seçenek run'a, başlangıç parşömenleri envantere.
+    /// (DamageReduction), boss sonrası iyileşme ve sandıkta 4. seçenek run'a, başlangıç parşömenleri envantere; kombo
+    /// hasarı, takla dokunulmazlığı ve takla hasarı (DodgeTackle) oyuncuya.
     /// Can yeni azami cana doldurulur.
     /// </summary>
     public class MetaProgression : MonoBehaviour
@@ -94,6 +96,21 @@ namespace ShardsOfTheRealm.World
                 if (!player.TryGetComponent(out DamageReduction armor))
                     armor = player.gameObject.AddComponent<DamageReduction>();
                 armor.Fraction = reduction;
+            }
+
+            if (player != null)
+            {
+                if (player.TryGetComponent(out PlayerCombat combat))
+                    combat.ComboBonusDamage = Mathf.RoundToInt(Total(catalog, MetaEffect.ThirdHitDamage, data.LevelOf));
+                if (player.TryGetComponent(out PlayerDodge dodge))
+                    dodge.InvulnerableBonus = Total(catalog, MetaEffect.DodgeInvulnerability, data.LevelOf);
+                var tackle = Mathf.RoundToInt(Total(catalog, MetaEffect.DodgeDamage, data.LevelOf));
+                if (tackle > 0 || player.GetComponent<DodgeTackle>() != null)
+                {
+                    if (!player.TryGetComponent(out DodgeTackle tackler))
+                        tackler = player.gameObject.AddComponent<DodgeTackle>();
+                    tackler.Damage = tackle;
+                }
             }
 
             if (run != null)
