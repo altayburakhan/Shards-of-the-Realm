@@ -24,8 +24,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Genel renge çok hafif lavanta tonu.</summary>
         public static readonly Color ColorFilter = new Color(1f, 0.96f, 1.04f);
 
-        public const float TorchIntensity = 1.35f;
-        public const float TorchInnerRadius = 1f;
+        public const float TorchIntensity = 1.1f;
+        public const float TorchInnerRadius = 0.8f;
         public const float TorchOuterRadius = 7.5f;
         /// <summary>0 = sert kenar, 1 = çok yumuşak geçiş.</summary>
         public const float TorchFalloff = 0.75f;
@@ -147,7 +147,7 @@ namespace ShardsOfTheRealm.EditorTools
             visual.AddComponent<SpriteLoop>().Configure(renderer, frames, WallTorchFps);
 
             // Işık duvarın hemen altında: duvarın içinden değil, odanın içinden yayılsın.
-            var light = AddGlow(torch.transform, "Light", WallTorchColor, 5.5f, 1.1f, new Vector2(0f, -0.6f), true);
+            var light = AddGlow(torch.transform, "Light", WallTorchColor, 6f, 1.5f, new Vector2(0f, -0.6f), true);
             light.gameObject.AddComponent<LightFlicker>().Configure(0.12f, 0.05f, 4f);
 
             return SandboxSceneBuilder.SavePrefab(torch, path);

@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public class WallTorches : MonoBehaviour
     {
-        public const int DefaultSpacing = 5;
+        public const int DefaultSpacing = 3;
         public static readonly ulong TorchStream = SeedHash.FromString("torches");
 
         [SerializeField] private DungeonLevel level;
