@@ -9,6 +9,8 @@ namespace ShardsOfTheRealm.World
     /// geçirir. Her bölüm başında ve sahneden çıkılırken run'ın altını "yarıda kalan run" olarak kaydedilir (oyun
     /// kapanırsa bir sonraki açılışta ölüm sayılır). Oyuncu ölünce güvencedeki + riskteki altının yarısı, zaferde hepsi
     /// kasaya geçer.
+    /// Toplanan paralar (GoldPickup) run'a eklenir; bölüm biterken yerde kalan paralar kendiliğinden toplanır ve normal
+    /// bölümü geçmek 2 × bölüm altın verir.
     /// </summary>
     public class RunGoldKeeper : MonoBehaviour
     {
@@ -71,9 +73,11 @@ namespace ShardsOfTheRealm.World
                 run.RoomStarted += OnRoomStarted;
                 run.BossRoomStarted += SavePending;
                 run.RunCompleted += OnVictory;
+                run.TransitionStarted += OnTransitionStarted;
             }
             if (player != null)
                 player.Died += OnDeath;
+            GoldPickup.AnyCollected += Add;
         }
 
         private void Unsubscribe()
@@ -83,9 +87,19 @@ namespace ShardsOfTheRealm.World
                 run.RoomStarted -= OnRoomStarted;
                 run.BossRoomStarted -= SavePending;
                 run.RunCompleted -= OnVictory;
+                run.TransitionStarted -= OnTransitionStarted;
             }
             if (player != null)
                 player.Died -= OnDeath;
+            GoldPickup.AnyCollected -= Add;
+        }
+
+        /// <summary>Bölümden çıkılıyor: yerde kalan paralar toplanır, normal bölüm geçme altını verilir.</summary>
+        private void OnTransitionStarted(float seconds)
+        {
+            GoldPickup.CollectAll();
+            if (!run.IsInBossRoom && run.Progress != null)
+                Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1));
         }
 
         private void OnRoomStarted(int roomIndex, int totalRooms)

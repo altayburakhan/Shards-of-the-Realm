@@ -1,0 +1,152 @@
+using System;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.World
+{
+    /// <summary>
+    /// Yere düşen para: dönerek parlar; savrulması bitince (DropToss) oyuncu MagnetRadius içine girerse ona doğru
+    /// hızlanarak uçar, değince toplanır ("tın" sesi, AnyCollected). 5'lik para biraz büyük. Bölüm biterken yerde kalan
+    /// paralar CollectAll ile kendiliğinden toplanır.
+    /// </summary>
+    public class GoldPickup : MonoBehaviour
+    {
+        public const float MagnetRadius = 2f;
+        public const float CollectRadius = 0.3f;
+        public const float StartSpeed = 3f;
+        public const float Acceleration = 18f;
+        public const float BigCoinScale = 1.4f;
+        private const float SpinFps = 10f;
+        private const float SoundVolume = 0.5f;
+        private static readonly Vector2 SoundPitch = new Vector2(0.95f, 1.15f);
+
+        [SerializeField] private int value = 1;
+        [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private Sprite[] frames = new Sprite[0];
+        [SerializeField] private AudioClip collectSound;
+
+        private Transform player;
+        private DropToss toss;
+        private bool attracted;
+        private float speed;
+        private float spinOffset;
+
+        /// <summary>Bir para toplandı (değeri).</summary>
+        public static event Action<int> AnyCollected;
+
+        public int Value => value;
+        public bool IsAttracted => attracted;
+
+        public void Configure(SpriteRenderer renderer, Sprite[] spinFrames, AudioClip sound)
+        {
+            spriteRenderer = renderer;
+            frames = spinFrames ?? new Sprite[0];
+            collectSound = sound;
+        }
+
+        public void SetValue(int coinValue)
+        {
+            value = Mathf.Max(1, coinValue);
+            transform.localScale = Vector3.one * (value >= GoldDrops.BigCoin ? BigCoinScale : 1f);
+        }
+
+        /// <summary>Yerdeki bütün paraları toplar (bölüm biterken); sesi bir kez çalar. Toplanan altını döner.</summary>
+        public static int CollectAll()
+        {
+            var total = 0;
+            AudioClip sound = null;
+            Vector3 position = default;
+            foreach (var coin in FindObjectsByType<GoldPickup>(FindObjectsInactive.Exclude))
+            {
+                total += coin.value;
+                sound = coin.collectSound;
+                position = coin.transform.position;
+                coin.Remove();
+            }
+            if (total > 0)
+            {
+                AnyCollected?.Invoke(total);
+                PlaySound(sound, position);
+            }
+            return total;
+        }
+
+        /// <summary>Toplar: değeri bildirir, ses çalar, yok olur.</summary>
+        public void Collect()
+        {
+            AnyCollected?.Invoke(value);
+            PlaySound(collectSound, transform.position);
+            Remove();
+        }
+
+        /// <summary>Bir adım: oyuncu yakınsa ona uçar, değince toplanır (Update'ten; testlerde elle çağrılabilir).</summary>
+        public void Step(float deltaTime, Vector2 playerPosition)
+        {
+            if (toss != null && !toss.Landed)
+                return;
+            var toPlayer = playerPosition - (Vector2)transform.position;
+            var distance = toPlayer.magnitude;
+            if (!attracted && distance <= MagnetRadius)
+            {
+                attracted = true;
+                speed = StartSpeed;
+            }
+            if (!attracted)
+                return;
+
+            speed += Acceleration * deltaTime;
+            var move = speed * deltaTime;
+            if (distance <= CollectRadius || move >= distance)
+            {
+                Collect();
+                return;
+            }
+            transform.position += (Vector3)(toPlayer / distance * move);
+        }
+
+        private static void PlaySound(AudioClip clip, Vector3 position)
+        {
+            if (clip == null || !Application.isPlaying)
+                return;
+            var go = new GameObject("CoinSound");
+            go.transform.position = position;
+            var source = go.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.volume = SoundVolume;
+            source.pitch = UnityEngine.Random.Range(SoundPitch.x, SoundPitch.y);
+            source.spatialBlend = 0f;
+            source.Play();
+            Destroy(go, clip.length / source.pitch + 0.1f);
+        }
+
+        private void Remove()
+        {
+            if (Application.isPlaying)
+                Destroy(gameObject);
+            else
+                DestroyImmediate(gameObject);
+        }
+
+        private void Awake()
+        {
+            toss = GetComponent<DropToss>();
+            spinOffset = UnityEngine.Random.value;
+        }
+
+        private void Update()
+        {
+            if (frames.Length > 0 && spriteRenderer != null)
+                spriteRenderer.sprite = frames[(int)((Time.time + spinOffset) * SpinFps) % frames.Length];
+
+            if (player == null)
+            {
+                var found = GameObject.FindWithTag(ExitPortal.PlayerTag);
+                if (found == null)
+                    return;
+                player = found.transform;
+            }
+            if (toss == null)
+                toss = GetComponent<DropToss>();
+            Step(Time.deltaTime, player.position);
+        }
+    }
+}

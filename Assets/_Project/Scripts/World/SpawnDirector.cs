@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// SpawnPlanner'ın planını sahnede gerçek nesnelere çevirir: düşmanlar, sandıklar, tuzaklar, yerdeki parşömenler.
     /// Ölen düşmanlar şansa bağlı olarak parşömen ve silah/kalkan düşürür (elitler daha sık); ganimet ölüm yerinden
-    /// yakındaki bir noktaya savrulur (DropToss).
+    /// yakındaki bir noktaya savrulur (DropToss). Düşmanlar ve açılan sandıklar altın paraları saçar (GoldDrops).
     /// Her yeni bölümde eski bölümün nesnelerini temizler. Elit düşmanlar elementlerinin efektini alır (EnemyElite).
     /// Gizli odaların kapısına kırılabilir duvar koyar; odadaki nesneler (sandık) duvar kırılana kadar gizli kalır,
     /// kırılınca oda haritada açılır (MapTilePainter.Reveal).
@@ -38,6 +38,9 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Düşmanlardan ve bosstan düşebilecek silah ve kalkanlar.")]
         [SerializeField] private List<EquipmentDefinition> equipmentPool = new List<EquipmentDefinition>();
 
+        [Tooltip("Yere düşen para (GoldPickup).")]
+        [SerializeField] private GameObject goldPickupPrefab;
+
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
         [SerializeField] private List<EnemyElite.AuraFrames> eliteAuras = new List<EnemyElite.AuraFrames>();
@@ -45,6 +48,8 @@ namespace ShardsOfTheRealm.World
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<Object> runtimeAssets = new List<Object>();
         private MapData currentMap;
+        private ulong currentMapSeed;
+        private int chestGoldDrops;
 
         public static readonly ulong TossStream = SeedHash.FromString("toss");
         /// <summary>Parşömen ölüm yerine daha yakın düşer; aynı düşmandan çıkan silahla üst üste binmesin.</summary>
@@ -84,6 +89,29 @@ namespace ShardsOfTheRealm.World
         }
 
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
+
+        public void SetGoldPickupPrefab(GameObject prefab) => goldPickupPrefab = prefab;
+
+        public bool HasGoldPickupPrefab => goldPickupPrefab != null;
+
+        /// <summary>Paralar ölüm / açılma yerinin çevresine bu uzaklıklarda savrulur.</summary>
+        public static readonly Vector2 GoldTossDistance = new Vector2(0.3f, 0.9f);
+
+        /// <summary>Altını paralara bölüp origin'in çevresine savurur (GoldDrops.Coins).</summary>
+        public void DropGold(int amount, Vector3 origin, ulong seed)
+        {
+            if (goldPickupPrefab == null || amount <= 0)
+                return;
+            var coins = GoldDrops.Coins(amount);
+            for (var i = 0; i < coins.Count; i++)
+            {
+                var coinSeed = SeedHash.Combine(seed, GoldDrops.GoldStream, (ulong)i);
+                var distance = Mathf.Lerp(GoldTossDistance.x, GoldTossDistance.y, (i % 4) / 3f);
+                var instance = TossOut(goldPickupPrefab, origin, coinSeed, distance);
+                if (instance.TryGetComponent(out GoldPickup coin))
+                    coin.SetValue(coins[i]);
+            }
+        }
 
         public void SetSecretWallPrefab(GameObject prefab) => secretWallPrefab = prefab;
 
@@ -126,6 +154,8 @@ namespace ShardsOfTheRealm.World
         {
             Clear();
             currentMap = map;
+            currentMapSeed = mapSeed;
+            chestGoldDrops = 0;
             var roomSettings = settings?.Clone() ?? new GenerationSettings();
             roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber);
             LastPlan = SpawnPlanner.Plan(map, mapSeed, roomSettings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length),
@@ -158,6 +188,7 @@ namespace ShardsOfTheRealm.World
                     var drop = LootRoller.RollDrop(lootTable, mapSeed, enemyCount, point.Elite);
                     var gear = EquipmentDrops.Roll(equipmentPool, mapSeed, enemyCount, point.Elite);
                     var tossSeed = SeedHash.Combine(mapSeed, TossStream, (ulong)enemyCount);
+                    var gold = GoldDrops.ForEnemy(point.Elite, tossSeed);
                     var body = instance.transform;
                     health.Died += () =>
                     {
@@ -168,6 +199,7 @@ namespace ShardsOfTheRealm.World
                             DropScroll(drop, body.position, tossSeed);
                         if (gear != null)
                             DropEquipment(gear, body.position, tossSeed);
+                        DropGold(gold, body.position, tossSeed);
                     };
                     enemyCount++;
                 }
@@ -213,7 +245,13 @@ namespace ShardsOfTheRealm.World
             Enemies.Reset(0);
         }
 
-        private void OnChestOpened(Chest chest) => ChestOpened?.Invoke(chest);
+        private void OnChestOpened(Chest chest)
+        {
+            var hidden = chest.GetComponent<HiddenChest>() != null;
+            DropGold(GoldDrops.ForChest(hidden), chest.transform.position,
+                SeedHash.Combine(currentMapSeed, GoldDrops.GoldStream, (ulong)++chestGoldDrops));
+            ChestOpened?.Invoke(chest);
+        }
 
         private void SetupPickup(GameObject instance, ScrollDefinition scroll)
         {

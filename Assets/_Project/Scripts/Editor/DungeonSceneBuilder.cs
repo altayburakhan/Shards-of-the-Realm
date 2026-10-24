@@ -56,6 +56,11 @@ namespace ShardsOfTheRealm.EditorTools
         public const string MinotaurFolder = "Minotaur";
         public const string MinotaurPrefix = "minotaur";
         public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
+        public static string GoldPickupPrefabPath(string root) => root + "/Prefabs/GoldPickup.prefab";
+        public const string CoinFramesFolder = "Assets/_Project/Art/Characters/Pickups/";
+        public const int CoinFrameCount = 4;
+        public const string CoinSoundPath = "Assets/_Project/Audio/coin_pickup.wav";
+        public static readonly Color CoinGlowColor = new Color(1f, 0.85f, 0.4f);
         public static string EquipmentPickupPrefabPath(string root) => root + "/Prefabs/EquipmentPickup.prefab";
         public static string ShieldWallPrefabPath(string root) => root + "/Prefabs/ShieldWall.prefab";
         /// <summary>Kenney setinde parşömen olmadığı için aynı tarzda çizilmiş 16x16 görsel.</summary>
@@ -114,6 +119,7 @@ namespace ShardsOfTheRealm.EditorTools
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
             var minotaurPrefab = CreateMinotaurPrefab(MinotaurPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
+            var goldPrefab = CreateGoldPickupPrefab(GoldPickupPrefabPath(root));
             var equipmentPrefab = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
 
             var grid = new GameObject("Grid", typeof(Grid));
@@ -160,6 +166,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetSecretWallPrefab(secretWallPrefab);
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
+            director.SetGoldPickupPrefab(goldPrefab);
             director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.LootSets());
             director.SetEliteAuras(EliteAuras());
             LightingBuilder.AddWallTorches(level, root);
@@ -637,6 +644,24 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sortingOrder = SecretCrackSortingOrder;
 
             return SandboxSceneBuilder.SavePrefab(wall, path);
+        }
+
+        /// <summary>Yere düşen para: 4 karede dönen 11 px para, hafif sarı parıltı, toplanınca "tın" sesi.</summary>
+        private static GameObject CreateGoldPickupPrefab(string path)
+        {
+            var coin = new GameObject("GoldPickup");
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(coin.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 2;
+            var frames = new Sprite[CoinFrameCount];
+            for (var i = 0; i < frames.Length; i++)
+                frames[i] = SandboxSceneBuilder.LoadSprite($"{CoinFramesFolder}coin_{i}.png");
+            renderer.sprite = frames[0];
+
+            coin.AddComponent<GoldPickup>().Configure(renderer, frames, AssetDatabase.LoadAssetAtPath<AudioClip>(CoinSoundPath));
+            LightingBuilder.AddGlow(coin.transform, "Glow", CoinGlowColor, 0.6f, 0.4f, Vector2.zero);
+            return SandboxSceneBuilder.SavePrefab(coin, path);
         }
 
         private static GameObject CreateScrollPickupPrefab(string path)

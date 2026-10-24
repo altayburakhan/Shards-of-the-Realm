@@ -126,6 +126,9 @@ namespace ShardsOfTheRealm.World
         /// <summary>Şu anki boss odası ara boss'un mu?</summary>
         public bool IsInMidBossRoom => IsInBossRoom && bossIsMid;
 
+        /// <summary>Şu anki bossun seviyesi (altın için): ara boss 1, son boss 2.</summary>
+        public int BossLevel => bossIsMid ? 1 : 2;
+
         private bool HasMidBoss => midBossPrefab != null && midBossAfterRoom > 0 && midBossAfterRoom < roomCount;
 
         /// <summary>Bulunulan bölümün çıkışı ara boss'a açılıyor mu?</summary>
@@ -558,7 +561,10 @@ namespace ShardsOfTheRealm.World
             if (level.Exit != null)
                 level.Exit.SetLocked(false);
             if (spawnDirector != null && Boss != null)
+            {
                 spawnDirector.DropBossEquipment(level.CurrentMap, level.Seed, Boss.transform.position);
+                spawnDirector.DropGold(GoldDrops.ForBoss(BossLevel), Boss.transform.position, level.Seed);
+            }
             BossDefeated?.Invoke();
         }
 
