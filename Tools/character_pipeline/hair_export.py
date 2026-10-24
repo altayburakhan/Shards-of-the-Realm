@@ -27,6 +27,20 @@ FRINGES = {('topknot', 'west'): {
     'top': 23,
     # Sütun -> tutamın bittiği satır: üç sivri tutam (23, 27, 32), aralarında kısa kalan yerlerden alın görünür.
     'bottoms': {21: 26, 22: 28, 23: 30, 24: 29, 25: 27, 26: 29, 27: 31, 28: 30, 29: 28, 30: 26, 31: 28, 32: 30, 33: 29},
+    # Alnın önüne taşan kâkül (yüz çizgisi x 20'de dümdüz duruyordu): kafanın yuvarlak üst hattı öne doğru sürer, satır
+    # 23-25'te en öne (x 17) çıkar, iki sivri tutamla öne-aşağı biter. Satır -> (x, ton) listesi; ton 'o' dış çizgi,
+    # 1-4 saç tonları (LEVELS, 4 en açık).
+    'front': {
+        20: [(19, 'o'), (20, 4)],
+        21: [(18, 'o'), (19, 4), (20, 4)],
+        22: [(18, 'o'), (19, 3), (20, 4)],
+        23: [(17, 'o'), (18, 3), (19, 3), (20, 3)],
+        24: [(17, 'o'), (18, 3), (19, 2), (20, 3)],
+        25: [(17, 'o'), (18, 2), (19, 2), (20, 2)],
+        26: [(17, 'o'), (18, 1), (19, 2), (20, 1)],
+        27: [(17, 'o'), (18, 1), (19, 'o'), (20, 1)],
+        28: [(17, 'o'), (20, 'o')],
+    },
 }}
 
 
@@ -178,7 +192,8 @@ def fill_forehead(base, px):
 
 def jag_fringe(px, fringe):
     """Kâkülün alt kenarını sivri tutamlara çevirir: her sütun 'top' satırından kendi bitiş satırına kadar saç, altı
-    açılır (alın görünür); tonlar aşağı doğru koyulaşır, uç en koyu, tutam araları (çevresinden kısa sütunlar) koyu."""
+    açılır (alın görünür); tonlar aşağı doğru koyulaşır, uç en koyu, tutam araları (çevresinden kısa sütunlar) koyu.
+    'front' verilmişse alnın önüne taşan kâkül de çizilir."""
     top, bottoms = fringe['top'], fringe['bottoms']
     for x, bottom in bottoms.items():
         valley = bottom < bottoms.get(x - 1, bottom) and bottom < bottoms.get(x + 1, bottom)
@@ -194,6 +209,9 @@ def jag_fringe(px, fringe):
             if valley and y > top:
                 level = max(0, level - 1)
             px[y][x] = LEVELS[level] + (255,)
+    for y, cells in fringe.get('front', {}).items():
+        for x, tone in cells:
+            px[y][x] = (OUTLINE if tone == 'o' else LEVELS[tone - 1]) + (255,)
 
 
 def export(src, dst, style):
