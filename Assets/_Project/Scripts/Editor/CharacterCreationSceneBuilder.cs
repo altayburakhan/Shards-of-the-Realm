@@ -81,6 +81,7 @@ namespace ShardsOfTheRealm.EditorTools
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             // Menü imleci (ana menüyle aynı).
             CursorBuilder.AddMenuCursor();
+            AudioBuilder.AddPlayer();
             return scene;
         }
 

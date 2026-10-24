@@ -1,0 +1,62 @@
+using NUnit.Framework;
+using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.EditorTools;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class SfxTests
+    {
+        [Test]
+        public void PickClip_NeverRepeatsTheLastOne_AndCoversAll()
+        {
+            Assert.AreEqual(0, SfxPlayer.PickClip(1, 0, 0.7f));
+            var seen = new bool[3];
+            for (var r = 0f; r < 1f; r += 0.05f)
+            {
+                var index = SfxPlayer.PickClip(3, 1, r);
+                Assert.AreNotEqual(1, index, "Bir önceki klip tekrar çalmaz");
+                seen[index] = true;
+                seen[SfxPlayer.PickClip(3, -1, r)] = true;
+            }
+            CollectionAssert.AreEqual(new[] { true, true, true }, seen);
+        }
+
+        [Test]
+        public void Pan_And_DistanceVolume()
+        {
+            Assert.AreEqual(0f, SfxPlayer.Pan(0f, 8f));
+            Assert.AreEqual(-SfxPlayer.MaxPan, SfxPlayer.Pan(-20f, 8f), 1e-4f);
+            Assert.AreEqual(SfxPlayer.MaxPan * 0.5f, SfxPlayer.Pan(4f, 8f), 1e-4f);
+
+            Assert.AreEqual(1f, SfxPlayer.DistanceVolume(0f));
+            Assert.AreEqual(1f, SfxPlayer.DistanceVolume(SfxPlayer.HearRange * 0.5f));
+            Assert.AreEqual(0.5f, SfxPlayer.DistanceVolume(SfxPlayer.HearRange * 1.25f), 1e-4f);
+            Assert.AreEqual(0f, SfxPlayer.DistanceVolume(SfxPlayer.HearRange * 2f));
+            Assert.IsTrue(SfxPlayer.CanPlay(float.NegativeInfinity, 0f, 0.1f));
+            Assert.IsFalse(SfxPlayer.CanPlay(1f, 1.05f, 0.1f), "Aynı ses çok sık çalmaz");
+        }
+
+        [Test]
+        public void Library_HasClipsForEverySound()
+        {
+            var library = AudioBuilder.GetOrCreateLibrary();
+            foreach (SfxId id in System.Enum.GetValues(typeof(SfxId)))
+            {
+                if (id == SfxId.None)
+                    continue;
+                var entry = library.Find(id);
+                Assert.IsNotNull(entry, $"{id} sesi yok");
+                Assert.IsNotEmpty(entry.clips, id.ToString());
+                Assert.That(entry.volume, Is.InRange(0.01f, 1f), id.ToString());
+            }
+        }
+
+        [Test]
+        public void Play_WithoutPlayer_IsSilent()
+        {
+            Assert.DoesNotThrow(() => SfxPlayer.Play(SfxId.SwordSwing));
+            Assert.DoesNotThrow(() => SfxPlayer.Play(SfxId.SwordHit, Vector3.one));
+        }
+    }
+}

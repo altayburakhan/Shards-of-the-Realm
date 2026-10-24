@@ -56,6 +56,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             CursorBuilder.AddMenuCursor();
+            AudioBuilder.AddPlayer();
             return scene;
         }
 

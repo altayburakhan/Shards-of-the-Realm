@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ShardsOfTheRealm.Core.Audio;
+using UnityEditor;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.EditorTools
+{
+    /// <summary>
+    /// Ses kütüphanesi: Assets/_Project/Audio/Sfx altındaki her klasör bir SfxId (adı aynı), içindeki klipler o olayın
+    /// çeşitleri. Kurulurken her olayın kliplerinin ortalama gürlüğü ölçülüp eşitlenir, sonra Tuning tablosundaki
+    /// çarpanla olaylar birbirine göre ayarlanır (adım sesi kısık, boss kükremesi gür). Sesler CC0 (CREDITS.txt).
+    /// </summary>
+    public static class AudioBuilder
+    {
+        public const string SfxFolder = "Assets/_Project/Audio/Sfx";
+        public const string LibraryPath = "Assets/_Project/Data/Audio/SfxLibrary.asset";
+
+        /// <summary>Eşitlenmiş kliplerin hedef gürlüğü (RMS).</summary>
+        private const float TargetRms = 0.1f;
+
+        private struct Tune
+        {
+            public float Volume;
+            public float Pitch;
+            public float Jitter;
+            public float Interval;
+
+            public Tune(float volume, float pitch = 1f, float jitter = 0.08f, float interval = 0.04f)
+            {
+                Volume = volume;
+                Pitch = pitch;
+                Jitter = jitter;
+                Interval = interval;
+            }
+        }
+
+        /// <summary>Olayların birbirine göre ayarı; tabloda olmayan olay Tune(0.8).</summary>
+        private static readonly Dictionary<SfxId, Tune> Tuning = new Dictionary<SfxId, Tune>
+        {
+            { SfxId.SwordSwing, new Tune(0.55f, 1.05f) },
+            { SfxId.SwordHit, new Tune(0.85f) },
+            { SfxId.Block, new Tune(0.8f) },
+            { SfxId.EnemySwing, new Tune(0.45f, 0.85f) },
+            { SfxId.ArrowShoot, new Tune(0.4f, 1.6f, 0.1f) },
+            { SfxId.ArrowImpact, new Tune(0.5f) },
+            { SfxId.EnemyHurt, new Tune(0.5f, 1f, 0.12f, 0.06f) },
+            { SfxId.EnemyDeath, new Tune(0.7f, 1f, 0.1f) },
+            { SfxId.PlayerHurt, new Tune(0.85f) },
+            { SfxId.PlayerDeath, new Tune(0.9f, 0.9f, 0f) },
+            { SfxId.Dodge, new Tune(0.6f, 1.1f) },
+            { SfxId.Footstep, new Tune(0.25f, 1f, 0.1f, 0.15f) },
+            { SfxId.Burn, new Tune(0.35f, 1f, 0.1f, 0.25f) },
+            { SfxId.Regen, new Tune(0.35f, 1.1f, 0.1f, 0.25f) },
+            { SfxId.BossRoar, new Tune(1f, 0.85f, 0.05f, 0.5f) },
+            { SfxId.BossTelegraph, new Tune(0.8f, 0.8f, 0.05f, 0.3f) },
+            { SfxId.BossSlam, new Tune(1f, 0.8f) },
+            { SfxId.BossWallHit, new Tune(0.9f, 0.8f) },
+            { SfxId.UiHover, new Tune(0.3f, 1f, 0.05f, 0.05f) },
+            { SfxId.UiClick, new Tune(0.6f, 1f, 0.05f) },
+            { SfxId.UiBack, new Tune(0.6f, 1f, 0.05f) },
+            { SfxId.UiConfirm, new Tune(0.7f, 1f, 0f) },
+            { SfxId.UiError, new Tune(0.6f, 1f, 0f) },
+            { SfxId.Victory, new Tune(0.8f, 1f, 0f) },
+        };
+
+        /// <summary>Klasörlerden kütüphaneyi kurar ya da günceller.</summary>
+        public static SfxLibrary GetOrCreateLibrary()
+        {
+            var library = AssetDatabase.LoadAssetAtPath<SfxLibrary>(LibraryPath);
+            if (library == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(LibraryPath));
+                library = ScriptableObject.CreateInstance<SfxLibrary>();
+                AssetDatabase.CreateAsset(library, LibraryPath);
+            }
+
+            library.entries.Clear();
+            foreach (SfxId id in Enum.GetValues(typeof(SfxId)))
+            {
+                if (id == SfxId.None)
+                    continue;
+                var clips = LoadClips(id);
+                if (clips.Length == 0)
+                    continue;
+                var tune = Tuning.TryGetValue(id, out var t) ? t : new Tune(0.8f);
+                library.entries.Add(new SfxLibrary.Entry
+                {
+                    id = id,
+                    clips = clips,
+                    volume = Mathf.Clamp01(Loudness(clips) * tune.Volume),
+                    pitch = tune.Pitch,
+                    pitchJitter = tune.Jitter,
+                    minInterval = tune.Interval,
+                });
+            }
+            EditorUtility.SetDirty(library);
+            AssetDatabase.SaveAssets();
+            return library;
+        }
+
+        public static AudioClip[] LoadClips(SfxId id)
+        {
+            var folder = $"{SfxFolder}/{id}";
+            if (!AssetDatabase.IsValidFolder(folder))
+                return new AudioClip[0];
+            return AssetDatabase.FindAssets("t:AudioClip", new[] { folder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .OrderBy(p => p, StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<AudioClip>)
+                .Where(c => c != null)
+                .ToArray();
+        }
+
+        /// <summary>Kliplerin ortalama gürlüğünü hedefe getiren çarpan (ölçülemezse 1).</summary>
+        private static float Loudness(AudioClip[] clips)
+        {
+            var total = 0f;
+            var measured = 0;
+            foreach (var clip in clips)
+            {
+                var rms = Rms(clip);
+                if (rms <= 0f)
+                    continue;
+                total += rms;
+                measured++;
+            }
+            return measured == 0 ? 1f : Mathf.Clamp(TargetRms / (total / measured), 0.1f, 1f);
+        }
+
+        /// <summary>Klibin sesli kısmının gürlüğü (sessiz baş/son sayılmaz).</summary>
+        private static float Rms(AudioClip clip)
+        {
+            if (clip.loadType == AudioClipLoadType.Streaming || !clip.LoadAudioData())
+                return 0f;
+            var data = new float[clip.samples * clip.channels];
+            if (!clip.GetData(data, 0))
+                return 0f;
+            var sum = 0.0;
+            var count = 0;
+            foreach (var sample in data)
+            {
+                if (Mathf.Abs(sample) < 0.01f)
+                    continue;
+                sum += sample * sample;
+                count++;
+            }
+            return count == 0 ? 0f : Mathf.Sqrt((float)(sum / count));
+        }
+
+        /// <summary>Sahneye ses çalıcısını ekler.</summary>
+        public static SfxPlayer AddPlayer()
+        {
+            var player = new GameObject("Sfx").AddComponent<SfxPlayer>();
+            player.Configure(GetOrCreateLibrary());
+            return player;
+        }
+    }
+}

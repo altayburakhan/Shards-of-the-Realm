@@ -1,0 +1,57 @@
+namespace ShardsOfTheRealm.Core.Audio
+{
+    /// <summary>
+    /// Oyundaki ses olayları. Her biri Assets/_Project/Audio/Sfx altında aynı adlı bir klasör; klasördeki klipler o olayda
+    /// rastgele çalınır. Sıra kaydedilmiş varlıklarda sayı olarak durur: yeni olay hep sona eklenir.
+    /// </summary>
+    public enum SfxId
+    {
+        None,
+
+        // Dövüş
+        SwordSwing,
+        SwordHit,
+        Block,
+        ShieldBash,
+        EnemySwing,
+        ArrowShoot,
+        ArrowImpact,
+        EnemyHurt,
+        EnemyDeath,
+
+        // Oyuncu
+        PlayerHurt,
+        PlayerDeath,
+        Dodge,
+        Footstep,
+
+        // Dünya
+        ChestOpen,
+        ItemPickup,
+        ScrollPickup,
+        ExitOpen,
+        RoomTransition,
+        SecretReveal,
+        TrapFire,
+        Breakable,
+        AngelChime,
+
+        // Elit ve boss
+        Burn,
+        Regen,
+        BossRoar,
+        BossTelegraph,
+        BossSlam,
+        BossWallHit,
+
+        // Arayüz
+        UiHover,
+        UiClick,
+        UiBack,
+        UiConfirm,
+        UiError,
+        Purchase,
+        UpgradeChosen,
+        Victory,
+    }
+}
