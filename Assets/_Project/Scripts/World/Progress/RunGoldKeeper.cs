@@ -30,6 +30,20 @@ namespace ShardsOfTheRealm.World
 
         public bool RunActive => runActive;
 
+        /// <summary>Toplanan altına eklenen oran (Hazine Avcısı; 0.2 = %20). Küsurat birikir.</summary>
+        public float GoldBonus { get; set; }
+
+        private float bonusCarry;
+
+        /// <summary>Bonuslu altın: küsurat carry'de birikir (1'lik paralarda da bonus kaybolmaz).</summary>
+        public static int WithBonus(int amount, float bonus, ref float carry)
+        {
+            var exact = amount * (1f + Mathf.Max(0f, bonus)) + carry;
+            var whole = Mathf.FloorToInt(exact + 0.0001f);
+            carry = exact - whole;
+            return whole;
+        }
+
         /// <summary>Kasa değişti (yeni değer).</summary>
         public event Action<int> BankChanged;
 
@@ -48,8 +62,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>Run'a altın ekler (riskte).</summary>
         public void Add(int amount, GoldSource source = GoldSource.Enemy)
         {
-            if (runActive)
-                Gold.Add(amount, source);
+            if (runActive && amount > 0)
+                Gold.Add(WithBonus(amount, GoldBonus, ref bonusCarry), source);
         }
 
         /// <summary>
@@ -136,6 +150,7 @@ namespace ShardsOfTheRealm.World
                     Settle(false);
                 _ = Data;
                 Gold.Reset();
+                bonusCarry = 0f;
                 runActive = true;
             }
             SavePending();

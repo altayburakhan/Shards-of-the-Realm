@@ -56,6 +56,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         BleedLifesteal,
         /// <summary>Usta Savaşçı: Kombo saldırısında ileri atılma mesafesi (birim).</summary>
         ComboDash,
+        /// <summary>Yuvarlanmanın bekleme süresi (sn; Takla Ustası azaltır).</summary>
+        DodgeCooldown,
     }
 
     public enum StatOperation
@@ -137,7 +139,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             var removed = new List<string>();
             foreach (var key in groups.Keys)
             {
-                if (!key.StartsWith("equipment:", StringComparison.Ordinal))
+                // Ekipman ve kalıcı gelişimler (Kamp) kalır.
+                if (!key.StartsWith("equipment:", StringComparison.Ordinal) && key != PlayerUpgrades.MetaGroup)
                     removed.Add(key);
             }
             foreach (var key in removed)

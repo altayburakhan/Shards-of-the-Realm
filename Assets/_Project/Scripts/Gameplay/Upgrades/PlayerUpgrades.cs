@@ -22,6 +22,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         private Health health;
         private PlayerMovement movement;
         private PlayerCombat combat;
+        private PlayerDodge dodge;
         private PlayerStats stats;
 
         public event Action<UpgradeDefinition> UpgradeApplied;
@@ -101,6 +102,16 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             Push();
         }
 
+        /// <summary>Kalıcı gelişimlerin (Kamp) değer grubu: run başında bir kez ayarlanır, cheat temizliğinde silinmez.</summary>
+        public const string MetaGroup = "meta";
+
+        /// <summary>Kalıcı gelişimlerin değer etkisini ayarlar (öncekini değiştirir).</summary>
+        public void SetMetaModifiers(IEnumerable<StatModifier> modifiers)
+        {
+            stats.SetGroup(MetaGroup, modifiers);
+            Push();
+        }
+
         /// <summary>Takılı ekipmanın (silah/kalkan) değer etkisini ayarlar; aynı yuvadaki eski etki kalkar.</summary>
         public void SetEquipmentModifiers(string slot, IEnumerable<StatModifier> modifiers)
         {
@@ -159,6 +170,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             stats.SetBase(PlayerStat.BlockMoveMultiplier, combat.BaseBlockMoveMultiplier);
             stats.SetBase(PlayerStat.BlockArc, combat.BaseBlockArc);
             stats.SetBase(PlayerStat.CleaveFalloff, combat.BaseCleaveFalloff);
+            dodge = GetComponent<PlayerDodge>();
+            if (dodge != null)
+                stats.SetBase(PlayerStat.DodgeCooldown, dodge.CooldownSeconds);
         }
 
         private void Push()
@@ -183,6 +197,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.BlockStunSeconds),
                 stats.Get(PlayerStat.BlockReflectDamage) + stats.Get(PlayerStat.BlockReflectMaxHealth) * health.Max);
             combat.CleaveFalloff = stats.Get(PlayerStat.CleaveFalloff);
+            if (dodge != null)
+                dodge.CooldownSeconds = stats.Get(PlayerStat.DodgeCooldown);
             ApplyFighterEffects();
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));

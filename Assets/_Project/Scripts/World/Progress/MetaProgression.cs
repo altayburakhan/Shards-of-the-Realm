@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.World
+{
+    /// <summary>
+    /// Run başında kalıcı gelişimleri (Kamp) oyuncuya uygular: azami can, kılıç hasarı, yuvarlanma beklemesi oyuncunun
+    /// değerlerine (PlayerUpgrades "meta" grubu), altın bonusu kasaya (RunGoldKeeper). Can yeni azami cana doldurulur.
+    /// </summary>
+    public class MetaProgression : MonoBehaviour
+    {
+        [SerializeField] private DungeonRun run;
+        [SerializeField] private PlayerUpgrades player;
+        [SerializeField] private RunGoldKeeper keeper;
+        [SerializeField] private MetaUpgradeCatalog catalog;
+
+        public MetaUpgradeCatalog Catalog => catalog;
+
+        public void Bind(DungeonRun dungeonRun, PlayerUpgrades playerUpgrades, RunGoldKeeper goldKeeper,
+            MetaUpgradeCatalog upgrades)
+        {
+            if (isActiveAndEnabled && run != null)
+                run.RoomStarted -= OnRoomStarted;
+            run = dungeonRun;
+            player = playerUpgrades;
+            keeper = goldKeeper;
+            catalog = upgrades;
+            if (isActiveAndEnabled && run != null)
+                run.RoomStarted += OnRoomStarted;
+        }
+
+        /// <summary>Gelişim seviyelerinden oyuncu değerlerine eklenecekler.</summary>
+        public static List<StatModifier> Modifiers(MetaUpgradeCatalog upgrades, Func<string, int> levelOf)
+        {
+            var modifiers = new List<StatModifier>();
+            if (upgrades == null)
+                return modifiers;
+            foreach (var upgrade in upgrades.upgrades)
+            {
+                if (upgrade == null)
+                    continue;
+                var value = upgrade.ValueAt(levelOf(upgrade.id));
+                if (Mathf.Approximately(value, 0f))
+                    continue;
+                switch (upgrade.effect)
+                {
+                    case MetaEffect.MaxHealth:
+                        modifiers.Add(new StatModifier(PlayerStat.MaxHealth, StatOperation.Add, value));
+                        break;
+                    case MetaEffect.AttackDamage:
+                        modifiers.Add(new StatModifier(PlayerStat.AttackDamage, StatOperation.Add, value));
+                        break;
+                    case MetaEffect.DodgeCooldown:
+                        modifiers.Add(new StatModifier(PlayerStat.DodgeCooldown, StatOperation.Add, value));
+                        break;
+                }
+            }
+            return modifiers;
+        }
+
+        /// <summary>Bir etkinin bütün gelişimlerden toplam değeri (ör. altın bonusu 0.2 = %20).</summary>
+        public static float Total(MetaUpgradeCatalog upgrades, MetaEffect effect, Func<string, int> levelOf)
+        {
+            var total = 0f;
+            if (upgrades == null)
+                return total;
+            foreach (var upgrade in upgrades.WithEffect(effect))
+                total += upgrade.ValueAt(levelOf(upgrade.id));
+            return total;
+        }
+
+        /// <summary>Kayıttaki seviyeleri oyuncuya ve kasaya uygular.</summary>
+        public void Apply()
+        {
+            // Yalnızca seviyeler okunur: yarıda kalmış run'ı kasaya geçirmek RunGoldKeeper'ın işi.
+            var data = ProgressStore.Load();
+            if (player != null)
+            {
+                player.SetMetaModifiers(Modifiers(catalog, data.LevelOf));
+                if (player.TryGetComponent(out Health health))
+                    health.Heal(health.Max);
+            }
+            if (keeper != null)
+                keeper.GoldBonus = Total(catalog, MetaEffect.GoldBonus, data.LevelOf);
+        }
+
+        private void OnEnable()
+        {
+            if (run != null)
+                run.RoomStarted += OnRoomStarted;
+        }
+
+        private void OnDisable()
+        {
+            if (run != null)
+                run.RoomStarted -= OnRoomStarted;
+        }
+
+        private void OnRoomStarted(int roomIndex, int totalRooms)
+        {
+            if (roomIndex == 0)
+                Apply();
+        }
+    }
+}

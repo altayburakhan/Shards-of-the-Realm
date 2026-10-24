@@ -25,7 +25,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Cooldown timer;
         private float startedAt = float.NegativeInfinity;
 
-        public float CooldownSeconds => cooldown;
+        /// <summary>Yuvarlanmanın en kısa bekleme süresi (gelişimler bundan aşağı indiremez).</summary>
+        public const float MinCooldown = 0.3f;
+
+        /// <summary>Bekleme süresi (sn); değişince yeni süre bir sonraki yuvarlanmadan itibaren geçerli.</summary>
+        public float CooldownSeconds
+        {
+            get => cooldown;
+            set
+            {
+                var clamped = Mathf.Max(MinCooldown, value);
+                if (Mathf.Approximately(clamped, cooldown))
+                    return;
+                cooldown = clamped;
+                timer = null;
+            }
+        }
         public float CooldownRemaining => Timer.Remaining(Time.time);
         public bool IsDodging => Time.time < startedAt + duration;
         public float Duration => duration;

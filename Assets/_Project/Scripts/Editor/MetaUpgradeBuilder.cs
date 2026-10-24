@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using UnityEditor;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.EditorTools
+{
+    /// <summary>
+    /// Kalıcı gelişimlerin (Kamp yetenek ağacı) varlıkları: Data/MetaUpgrades altında. Değerler Altin_ve_Kalici_Gelisim.txt'den;
+    /// varlık zaten varsa dokunulmaz (Inspector'daki ayar korunur), yalnızca eksikler oluşturulur ve kataloğa eklenir.
+    /// </summary>
+    public static class MetaUpgradeBuilder
+    {
+        public static string Folder(string root) => root + "/Data/MetaUpgrades";
+        public static string CatalogPath(string root) => Folder(root) + "/MetaUpgradeCatalog.asset";
+
+        public const string Health = "health";
+        public const string Attack = "attack";
+        public const string Treasure = "treasure";
+        public const string Roll = "roll";
+
+        private struct Spec
+        {
+            public string Id;
+            public string Name;
+            public string Description;
+            public MetaEffect Effect;
+            public float Value;
+            public int[] Costs;
+            public int Branch;
+            public int Tier;
+            public string Requires;
+            public int RequiresLevel;
+        }
+
+        private static readonly Spec[] Specs =
+        {
+            new Spec { Id = Health, Name = "Dayanıklılık", Description = "+{0} azami can", Effect = MetaEffect.MaxHealth,
+                Value = 10f, Costs = new[] { 30, 85, 155, 240, 335 }, Branch = 0 },
+            new Spec { Id = Attack, Name = "Saldırı", Description = "+{0} kılıç hasarı", Effect = MetaEffect.AttackDamage,
+                Value = 1f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1 },
+            new Spec { Id = Treasure, Name = "Hazine Avcısı", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
+                Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2 },
+            new Spec { Id = Roll, Name = "Takla Ustası", Description = "Yuvarlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown,
+                Value = -0.2f, Costs = new[] { 45, 125, 235 }, Branch = 3 },
+        };
+
+        public static MetaUpgradeCatalog GetOrCreateCatalog(string root)
+        {
+            SandboxSceneBuilder.EnsureFolder(Folder(root));
+            var catalog = AssetDatabase.LoadAssetAtPath<MetaUpgradeCatalog>(CatalogPath(root));
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<MetaUpgradeCatalog>();
+                AssetDatabase.CreateAsset(catalog, CatalogPath(root));
+            }
+
+            var byId = new Dictionary<string, MetaUpgradeDefinition>();
+            foreach (var spec in Specs)
+                byId[spec.Id] = GetOrCreate(root, spec);
+            foreach (var spec in Specs)
+            {
+                var upgrade = byId[spec.Id];
+                if (!string.IsNullOrEmpty(spec.Requires) && upgrade.requires == null)
+                {
+                    upgrade.requires = byId[spec.Requires];
+                    upgrade.requiresLevel = spec.RequiresLevel;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (!catalog.upgrades.Contains(upgrade))
+                    catalog.upgrades.Add(upgrade);
+            }
+
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+            return catalog;
+        }
+
+        private static MetaUpgradeDefinition GetOrCreate(string root, Spec spec)
+        {
+            var path = $"{Folder(root)}/Meta_{spec.Id}.asset";
+            var upgrade = AssetDatabase.LoadAssetAtPath<MetaUpgradeDefinition>(path);
+            if (upgrade != null)
+                return upgrade;
+
+            upgrade = ScriptableObject.CreateInstance<MetaUpgradeDefinition>();
+            upgrade.id = spec.Id;
+            upgrade.displayName = spec.Name;
+            upgrade.description = spec.Description;
+            upgrade.effect = spec.Effect;
+            upgrade.valuePerLevel = spec.Value;
+            upgrade.costs = new List<int>(spec.Costs);
+            upgrade.branch = spec.Branch;
+            upgrade.tier = spec.Tier;
+            AssetDatabase.CreateAsset(upgrade, path);
+            return upgrade;
+        }
+    }
+}

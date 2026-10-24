@@ -183,6 +183,9 @@ namespace ShardsOfTheRealm.EditorTools
             director.Navigation = flowField;
 
             BuildRunUi(canvas, run, player);
+            // Kalıcı gelişimler (Kamp) run başında oyuncuya ve kasaya uygulanır.
+            run.gameObject.AddComponent<MetaProgression>().Bind(run, player.GetComponent<PlayerUpgrades>(),
+                run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root));
             BuildLootToast(canvas, run);
             var pixelFont = HudBuilder.PixelFont();
             HudBuilder.BuildScrollCounter(canvas, run, LoadStartingScrolls(), pixelFont);
