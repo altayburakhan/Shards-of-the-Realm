@@ -190,6 +190,17 @@ namespace ShardsOfTheRealm.EditorTools
         public const string PoisonIconPath = HudBuilder.HudArtFolder + "icon_poison.png";
         public const string RegenIconPath = HudBuilder.HudArtFolder + "icon_regen.png";
 
+        public const string GoldIconPath = HudBuilder.HudArtFolder + "icon_gold.png";
+
+        /// <summary>Run'ın altını kasaya bağlayan bileşen ve bölüm plakasının altındaki altın sayacı.</summary>
+        private static void BuildGold(GameObject canvas, DungeonRun run, GameObject player)
+        {
+            var keeper = run.gameObject.AddComponent<RunGoldKeeper>();
+            keeper.Bind(run, player.GetComponent<Health>());
+            var label = HudBuilder.BuildGoldPlaque(canvas, HudBuilder.PixelFont(), HudBuilder.HudSprite(GoldIconPath));
+            canvas.AddComponent<GoldCounter>().Bind(keeper, label);
+        }
+
         public const string ExitArrowSpritePath = HudBuilder.HudArtFolder + "hud_exit_arrow.png";
         private const float ExitArrowSize = 32f;
 
@@ -208,6 +219,7 @@ namespace ShardsOfTheRealm.EditorTools
             var roomLabel = HudBuilder.BuildRoomPlaque(canvas, HudBuilder.PixelFont());
             roomLabel.text = RunHud.FormatRoom(0, run.RoomCount);
             canvas.AddComponent<RunHud>().Bind(run, roomLabel);
+            BuildGold(canvas, run, player);
             BuildExitIndicator(canvas, run);
 
             var screenGo = new GameObject("ScrollCombineScreen", typeof(RectTransform));

@@ -239,6 +239,34 @@ namespace ShardsOfTheRealm.EditorTools
             return label;
         }
 
+        /// <summary>Altın plakası bölüm plakasının bu kadar altında başlar.</summary>
+        private const float GoldPlaqueDrop = 22f;
+        private const float GoldIconSize = 9f;
+
+        /// <summary>Run'ın altını: bölüm plakasının altında, para simgesi ve sayı (riskteki turuncu).</summary>
+        public static Text BuildGoldPlaque(GameObject canvas, Font font, Sprite coin)
+        {
+            var plaque = HudFactory.Rect(canvas.transform, "GoldPlaque", Vector2.one,
+                -new Vector2(PlaqueMargin, PlaqueMargin + GoldPlaqueDrop), Vector2.zero);
+            Float(HudFactory.Sliced(plaque, "Frame", SlotSprite()).rectTransform);
+            var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(6, 7, 4, 3);
+            row.spacing = 3f;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fitter = plaque.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var icon = HudFactory.Icon(plaque, "Coin", coin, Vector2.one * GoldIconSize);
+            var size = icon.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = size.preferredHeight = GoldIconSize;
+            var label = HudFactory.Label(plaque, "Label", font, 8, TextAnchor.MiddleLeft, HudFactory.KeyText);
+            label.supportRichText = true;
+            label.text = "0";
+            return label;
+        }
+
         private const float EquipmentSlotSize = 22f;
         private const float EquipmentSlotGap = 4f;
         private const float EquipmentIconSize = 16f;

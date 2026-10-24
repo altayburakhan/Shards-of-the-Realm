@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.World
+{
+    /// <summary>Bir kalıcı gelişimin alınmış seviyesi.</summary>
+    [Serializable]
+    public class UpgradeLevel
+    {
+        public string id;
+        public int level;
+    }
+
+    /// <summary>
+    /// Run'lar arası kalan her şey: kasadaki altın, kalıcı gelişim seviyeleri ve yarıda kalmış bir run'ın altını
+    /// (oyun kapanırsa bir sonraki açılışta ölüm gibi sayılır).
+    /// </summary>
+    [Serializable]
+    public class ProgressData
+    {
+        public int bank;
+        public List<UpgradeLevel> upgrades = new List<UpgradeLevel>();
+        public bool runPending;
+        public int pendingSecured;
+        public int pendingAtRisk;
+
+        public int LevelOf(string id)
+        {
+            var entry = upgrades.Find(u => u.id == id);
+            return entry != null ? entry.level : 0;
+        }
+
+        public void SetLevel(string id, int level)
+        {
+            var entry = upgrades.Find(u => u.id == id);
+            if (entry == null)
+                upgrades.Add(entry = new UpgradeLevel { id = id });
+            entry.level = Mathf.Max(0, level);
+        }
+
+        /// <summary>Yarıda kalmış run'ın altını ölüm kuralıyla kasaya geçirir. Bir şey geçtiyse true.</summary>
+        public bool SettlePendingRun()
+        {
+            if (!runPending)
+                return false;
+            bank += RunGold.KeptOnDeath(pendingSecured, pendingAtRisk);
+            ClearPendingRun();
+            return true;
+        }
+
+        public void SetPendingRun(int secured, int atRisk)
+        {
+            runPending = true;
+            pendingSecured = Mathf.Max(0, secured);
+            pendingAtRisk = Mathf.Max(0, atRisk);
+        }
+
+        public void ClearPendingRun()
+        {
+            runPending = false;
+            pendingSecured = 0;
+            pendingAtRisk = 0;
+        }
+    }
+
+    /// <summary>
+    /// İlerlemeyi Application.persistentDataPath/progress.json dosyasında tutar. Dosya yoksa ya da bozuksa boş ilerleme
+    /// döner. Testler PathOverride ile başka bir dosya kullanır.
+    /// </summary>
+    public static class ProgressStore
+    {
+        public const string FileName = "progress.json";
+
+        /// <summary>Boş değilse bu dosya kullanılır (testler için).</summary>
+        public static string PathOverride { get; set; }
+
+        public static string FilePath =>
+            string.IsNullOrEmpty(PathOverride) ? Path.Combine(Application.persistentDataPath, FileName) : PathOverride;
+
+        public static ProgressData Load()
+        {
+            try
+            {
+                if (File.Exists(FilePath))
+                    return JsonUtility.FromJson<ProgressData>(File.ReadAllText(FilePath)) ?? new ProgressData();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"İlerleme okunamadı ({FilePath}): {e.Message}");
+            }
+            return new ProgressData();
+        }
+
+        public static void Save(ProgressData data)
+        {
+            try
+            {
+                File.WriteAllText(FilePath, JsonUtility.ToJson(data ?? new ProgressData(), true));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"İlerleme yazılamadı ({FilePath}): {e.Message}");
+            }
+        }
+
+        /// <summary>Kaydı okur; yarıda kalmış bir run varsa ölüm kuralıyla kasaya geçirip kaydeder.</summary>
+        public static ProgressData LoadSettled()
+        {
+            var data = Load();
+            if (data.SettlePendingRun())
+                Save(data);
+            return data;
+        }
+
+        /// <summary>Her şeyi siler: kasa 0, gelişim yok.</summary>
+        public static void Reset()
+        {
+            try
+            {
+                if (File.Exists(FilePath))
+                    File.Delete(FilePath);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"İlerleme silinemedi ({FilePath}): {e.Message}");
+            }
+        }
+    }
+}
