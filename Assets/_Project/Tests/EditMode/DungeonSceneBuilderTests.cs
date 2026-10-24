@@ -120,7 +120,7 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.IsNotNull(Object.FindAnyObjectByType<PlayerHud>());
             Assert.IsNull(Object.FindAnyObjectByType<GameOverScreen>(), "Dungeon'da ölüm ekranı RunEndScreen'in işi");
-            Assert.AreEqual(RunHud.FormatRoom(0, DungeonRun.DefaultRoomCount), Object.FindAnyObjectByType<RunHud>().Text);
+            Assert.AreEqual(RunHud.FormatRoom(0), Object.FindAnyObjectByType<RunHud>().Text);
 
             var fader = Object.FindAnyObjectByType<ScreenFader>();
             Assert.IsNotNull(fader);

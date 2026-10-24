@@ -19,8 +19,8 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void RoomText_Format()
         {
-            Assert.AreEqual("Bölüm 1/8", RunHud.FormatRoom(0, 8));
-            Assert.AreEqual("Bölüm 8/8", RunHud.FormatRoom(7, 8));
+            Assert.AreEqual("Bölüm 1", RunHud.FormatRoom(0));
+            Assert.AreEqual("Bölüm 8", RunHud.FormatRoom(7));
         }
 
         [Test]

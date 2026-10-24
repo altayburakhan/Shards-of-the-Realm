@@ -19,7 +19,8 @@ namespace ShardsOfTheRealm.Tests
             summary.Upgrades.Add("Güç");
 
             Assert.AreEqual(RunSummary.DefeatTitle, summary.Title);
-            StringAssert.Contains("Bölüm 3/8", summary.Body());
+            StringAssert.Contains("Bölüm 3", summary.Body());
+            StringAssert.DoesNotContain("/8", summary.Body(), "Toplam bölüm sayısı yazılmaz");
             StringAssert.Contains("12 düşman", summary.Body());
             StringAssert.Contains("Yükseltmeler: Güç", summary.Body());
             StringAssert.Contains("Seed: 987654321", summary.Body());

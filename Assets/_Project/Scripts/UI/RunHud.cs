@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Sağ üstteki plakada "Bölüm 2/8 · Düşman: 5" (hepsi ölünce "Çıkış açık"), boss odasında "Boss"; run bitince "Zindan tamamlandı!" yazar.
+    /// Sağ üstteki plakada "Bölüm 2 · Düşman: 5" (kaçıncı bölümde olunduğu; toplam bölüm sayısı yazılmaz) (hepsi ölünce "Çıkış açık"), boss odasında "Boss"; run bitince "Zindan tamamlandı!" yazar.
     /// </summary>
     public class RunHud : MonoBehaviour
     {
@@ -19,10 +19,10 @@ namespace ShardsOfTheRealm.UI
 
         public const string ExitOpenText = "Çıkış açık";
 
-        public static string FormatRoom(int roomIndex, int totalRooms) => $"Bölüm {roomIndex + 1}/{totalRooms}";
+        public static string FormatRoom(int roomIndex) => $"Bölüm {roomIndex + 1}";
 
-        public static string FormatRoom(int roomIndex, int totalRooms, int enemiesRemaining) =>
-            FormatRoom(roomIndex, totalRooms) + " · " + (enemiesRemaining > 0 ? $"Düşman: {enemiesRemaining}" : ExitOpenText);
+        public static string FormatRoom(int roomIndex, int enemiesRemaining) =>
+            FormatRoom(roomIndex) + " · " + (enemiesRemaining > 0 ? $"Düşman: {enemiesRemaining}" : ExitOpenText);
 
         public void Bind(DungeonRun dungeonRun, Text text)
         {
@@ -69,13 +69,13 @@ namespace ShardsOfTheRealm.UI
         private void ShowRoom(int roomIndex, int totalRooms)
         {
             if (label != null)
-                label.text = FormatRoom(roomIndex, totalRooms, run.EnemiesRemaining);
+                label.text = FormatRoom(roomIndex, run.EnemiesRemaining);
         }
 
         private void ShowEnemies(int remaining)
         {
             if (label != null && run.Progress != null && !run.IsInBossRoom && !run.IsRunOver)
-                label.text = FormatRoom(run.Progress.RoomIndex, run.Progress.TotalRooms, remaining);
+                label.text = FormatRoom(run.Progress.RoomIndex, remaining);
         }
 
         private void ShowBoss()

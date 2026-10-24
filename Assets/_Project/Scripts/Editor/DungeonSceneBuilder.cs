@@ -247,7 +247,7 @@ namespace ShardsOfTheRealm.EditorTools
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var roomLabel = HudBuilder.BuildRoomPlaque(canvas, HudBuilder.PixelFont());
-            roomLabel.text = RunHud.FormatRoom(0, run.RoomCount);
+            roomLabel.text = RunHud.FormatRoom(0);
             canvas.AddComponent<RunHud>().Bind(run, roomLabel);
             BuildGold(canvas, run, player);
             BuildExitIndicator(canvas, run);

@@ -55,7 +55,7 @@ namespace ShardsOfTheRealm.UI
             return text.ToString();
         }
 
-        public string Progress => BossReached ? "Boss odası" : $"Bölüm {RoomNumber}/{TotalRooms}";
+        public string Progress => BossReached ? "Boss odası" : $"Bölüm {RoomNumber}";
 
         public string Body() =>
             $"{Progress}   ·   {Kills} düşman\n" +

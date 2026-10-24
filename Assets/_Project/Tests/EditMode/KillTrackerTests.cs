@@ -27,8 +27,8 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Hud_ShowsRemainingEnemiesOrExitOpen()
         {
-            Assert.AreEqual("Bölüm 2/8 · Düşman: 5", RunHud.FormatRoom(1, 8, 5));
-            Assert.AreEqual("Bölüm 2/8 · " + RunHud.ExitOpenText, RunHud.FormatRoom(1, 8, 0));
+            Assert.AreEqual("Bölüm 2 · Düşman: 5", RunHud.FormatRoom(1, 5));
+            Assert.AreEqual("Bölüm 2 · " + RunHud.ExitOpenText, RunHud.FormatRoom(1, 0));
         }
     }
 }

@@ -160,6 +160,10 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>Panelin dizilimine katılmayan parça (ejderha, can oluğu, açıklama kutusu).</summary>
+        /// <summary>Plakanın içi koyu ve dolu: çerçevenin içinden duvarlar görünüp yazının üstüne binmesin.</summary>
+        private static void PlaqueBackground(RectTransform plaque) =>
+            Float(HudFactory.Fill(plaque, "Background", new Color(0.06f, 0.04f, 0.09f, 0.92f), 2f).rectTransform);
+
         private static void Float(RectTransform rect) => rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 
         /// <summary>Panelin dizilimine kendi boyuyla katılır.</summary>
@@ -227,6 +231,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var plaque = HudFactory.Rect(canvas.transform, "RoomPlaque", Vector2.one, -Vector2.one * PlaqueMargin, Vector2.zero);
             // Çerçeve ayrı çocukta (panelin zemini gibi), yoksa plaka boyunu sprite'tan alırdı.
+            PlaqueBackground(plaque);
             Float(HudFactory.Sliced(plaque, "Frame", SlotSprite()).rectTransform);
             var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(7, 7, 4, 3);
@@ -248,6 +253,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var plaque = HudFactory.Rect(canvas.transform, "GoldPlaque", Vector2.one,
                 -new Vector2(PlaqueMargin, PlaqueMargin + GoldPlaqueDrop), Vector2.zero);
+            PlaqueBackground(plaque);
             Float(HudFactory.Sliced(plaque, "Frame", SlotSprite()).rectTransform);
             var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(6, 7, 4, 3);
