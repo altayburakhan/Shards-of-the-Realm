@@ -1,9 +1,15 @@
-Ses efektleri (hepsi CC0 / kamu malı, ticari kullanım serbest, atıf zorunlu değil):
+Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf zorunlu değil):
 
 - Kenney (www.kenney.nl): Impact Sounds, RPG Audio, Interface Sounds, UI Audio
 - artisticdude, "RPG Sound Pack" (opengameart.org/content/rpg-sound-pack)
 - rubberduck, "80 CC0 creature SFX" (opengameart.org/content/80-cc0-creature-sfx)
 - rubberduck, "80 CC0 RPG SFX" (opengameart.org/content/80-cc0-rpg-sfx)
-- artisticdude, "Goblins Sound Pack" (opengameart.org/content/goblins-sound-pack): GoblinHurt, GoblinDeath
+
+Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
+yazılmalı. Kısaltılıp sonları yumuşatıldı.
+
+- Little Robot Sound Factory (www.littlerobotsoundfactory.com), "Fantasy Sound Effects Library"
+  (opengameart.org/content/fantasy-sound-effects-library): GoblinHurt, GoblinDeath/goblindeath_2
+- spookymodem, "Goblin Death" (opengameart.org/content/goblin-death): GoblinDeath/goblindeath_1
 
 Her klasör bir SfxId; içindeki bütün klipler o olayda rastgele çalınır (AudioBuilder kütüphaneyi klasörlerden kurar).

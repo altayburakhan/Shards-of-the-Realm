@@ -63,9 +63,9 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },
             { SfxId.UiBack, new Tune(0.6f, 1f, 0f) },
-            // Goblin kayıtları çok gür ve keskin: eşitlemeden sonra da ayrıca kısık.
-            { SfxId.GoblinHurt, new Tune(0.25f, 1f, 0.08f, 0.08f) },
-            { SfxId.GoblinDeath, new Tune(0.35f, 1f, 0.06f) },
+            // Goblin sesleri (Little Robot Sound Factory, spookymodem; CC-BY): kısa kırpıldı, inleme orta, ölüm biraz gür.
+            { SfxId.GoblinHurt, new Tune(0.4f, 1f, 0.1f, 0.1f) },
+            { SfxId.GoblinDeath, new Tune(0.55f, 1f, 0.06f) },
             { SfxId.UiConfirm, new Tune(0.7f, 1f, 0f) },
             { SfxId.UiError, new Tune(0.6f, 1f, 0f) },
             { SfxId.Victory, new Tune(0.8f, 1f, 0f) },
