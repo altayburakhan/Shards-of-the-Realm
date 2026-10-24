@@ -79,14 +79,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         }
 
         /// <summary>
-        /// Süreli hasar (ör. kanama): vuruş sonrası dokunulmazlığa takılmaz ve dokunulmazlık vermez, savurmaz.
+        /// Süreli hasar (ör. kanama, zehir, yanma): vuruş sonrası dokunulmazlığa takılmaz ve dokunulmazlık vermez, savurmaz.
         /// Ölüyse 0.
         /// </summary>
-        public int TakeDamageOverTime(int amount, GameObject source)
+        public int TakeDamageOverTime(int amount, GameObject source, DamageKind kind = DamageKind.Hit)
         {
             if (IsDead)
                 return 0;
-            var hit = new DamageInfo(amount, Vector2.zero, 0f, source);
+            var hit = new DamageInfo(amount, Vector2.zero, 0f, source, false, kind);
             return Report(hit, Pool.TakeDamage(hit.Amount));
         }
 

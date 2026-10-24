@@ -3,7 +3,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Combat
 {
     /// <summary>
-    /// Hasar alınca sprite'ı kısa süre renklendirir. Sersemken sprite mavimsi-gri, zehirliyken yeşilimsi görünür.
+    /// Hasar alınca sprite'ı kısa süre renklendirir. Sersemken sprite mavimsi-gri, yanarken turuncumsu, zehirliyken yeşilimsi
+    /// görünür.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class HitFlash : MonoBehaviour
@@ -16,17 +17,21 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private const float StunBlend = 0.6f;
         public static readonly Color PoisonColor = new Color(0.45f, 0.95f, 0.35f);
         private const float PoisonBlend = 0.5f;
+        public static readonly Color BurnColor = new Color(1f, 0.55f, 0.2f);
+        private const float BurnBlend = 0.45f;
 
         private Health health;
         private Color baseColor;
         private float flashUntil = float.NegativeInfinity;
         private bool stunned;
         private bool poisoned;
+        private bool burning;
 
         public bool IsFlashing => Time.time < flashUntil;
 
-        /// <summary>Şu an gösterilmesi gereken normal renk (sersemse mavimsi, zehirliyse yeşilimsi).</summary>
+        /// <summary>Şu an gösterilmesi gereken normal renk (sersemse mavimsi, yanıyorsa turuncumsu, zehirliyse yeşilimsi).</summary>
         public Color RestingColor => stunned ? Color.Lerp(baseColor, StunColor, StunBlend)
+            : burning ? Color.Lerp(baseColor, BurnColor, BurnBlend)
             : poisoned ? Color.Lerp(baseColor, PoisonColor, PoisonBlend)
             : baseColor;
 
@@ -46,6 +51,12 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public void SetPoisoned(bool value)
         {
             poisoned = value;
+            ShowResting();
+        }
+
+        public void SetBurning(bool value)
+        {
+            burning = value;
             ShowResting();
         }
 

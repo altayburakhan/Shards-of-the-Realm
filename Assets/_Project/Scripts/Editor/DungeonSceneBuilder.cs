@@ -174,13 +174,21 @@ namespace ShardsOfTheRealm.EditorTools
             var pixelFont = HudBuilder.PixelFont();
             HudBuilder.BuildScrollCounter(canvas, run, LoadStartingScrolls(), pixelFont);
             HudBuilder.BuildUpgradeIcons(canvas, player.GetComponent<PlayerUpgrades>(), pixelFont);
-            new GameObject("DamageNumbers").AddComponent<DamageNumbers>().Bind(DamageFontBuilder.GetOrCreate(root));
+            var damageNumbers = new GameObject("DamageNumbers").AddComponent<DamageNumbers>();
+            damageNumbers.Bind(DamageFontBuilder.GetOrCreate(root));
+            damageNumbers.SetIcons(HudBuilder.HudSprite(BurnIconPath), HudBuilder.HudSprite(PoisonIconPath),
+                HudBuilder.HudSprite(RegenIconPath));
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
 
             return scene;
         }
+
+        /// <summary>Yanma ve zehir hasar yazılarının, su elitinin can yazısının yanındaki simgeler (7x9 piksel).</summary>
+        public const string BurnIconPath = HudBuilder.HudArtFolder + "icon_burn.png";
+        public const string PoisonIconPath = HudBuilder.HudArtFolder + "icon_poison.png";
+        public const string RegenIconPath = HudBuilder.HudArtFolder + "icon_regen.png";
 
         public const string ExitArrowSpritePath = HudBuilder.HudArtFolder + "hud_exit_arrow.png";
         private const float ExitArrowSize = 32f;

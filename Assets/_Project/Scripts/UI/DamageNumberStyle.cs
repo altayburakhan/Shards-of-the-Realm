@@ -1,9 +1,11 @@
+using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Hasar yazısının görünüşü ve hareketi (saf hesap). Renk hasara göre yeşil → sarı → kırmızı; kritik hep kırmızı.
+    /// Hasar yazısının görünüşü ve hareketi (saf hesap). Renk hasara göre yeşil → sarı → kırmızı; kritik hep kırmızı;
+    /// yanma turuncu, zehir yeşil (yanlarında simgeleri).
     /// Hareket: küçükten büyüyerek "pop" eder, yana kayarak yukarı sıçrar, yavaşlayıp düşer ve solar.
     /// </summary>
     public static class DamageNumberStyle
@@ -18,12 +20,31 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color Yellow = new Color(1f, 0.9f, 0.2f);
         public static readonly Color Red = new Color(1f, 0.25f, 0.2f);
         public static readonly Color CritColor = new Color(1f, 0.1f, 0.15f);
+        public static readonly Color BurnColor = new Color(1f, 0.55f, 0.15f);
+        public static readonly Color PoisonColor = new Color(0.45f, 0.95f, 0.35f);
+        /// <summary>Can yenileme yazısı ("+2", yanında su damlası).</summary>
+        public static readonly Color HealColor = new Color(0.4f, 1f, 0.55f);
+
+        public static string HealText(int amount) => "+" + amount;
 
         private const float JumpSpeed = 2.6f;
         private const float Gravity = 5f;
         private const float PopSeconds = 0.12f;
         private const float PopOvershoot = 1.35f;
         private const float FadeFrom = 0.6f;
+
+        /// <summary>Süreli hasarlar (yanma, zehir) kendi renginde, simgeli yazılır.</summary>
+        public static bool HasIcon(DamageKind kind) => kind == DamageKind.Burn || kind == DamageKind.Poison;
+
+        public static Color ColorFor(int amount, bool critical, DamageKind kind)
+        {
+            switch (kind)
+            {
+                case DamageKind.Burn: return BurnColor;
+                case DamageKind.Poison: return PoisonColor;
+                default: return ColorFor(amount, critical);
+            }
+        }
 
         public static Color ColorFor(int amount, bool critical)
         {

@@ -11,6 +11,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// etrafında dönen taşlar (ve gövde hafif taş renginde). Efekt gövdenin arkasında ve önünde döngüyle oynar, ayakları
     /// gövdenin ayaklarına oturur. En arkada element renginde, kenara doğru yumuşakça sönen çok hafif bir parlama nefes
     /// alır gibi atar. Ölünce hepsi kaybolur.
+    /// Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her 0.3 sn'de azami canının %4'ünü yeniler.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     public class EnemyElite : MonoBehaviour
@@ -26,6 +27,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public static readonly Vector2 GlowAlpha = new Vector2(0.14f, 0.2f);
         private const int GlowTextureSize = 64;
         private static Sprite glowSprite;
+
+        /// <summary>Ateş elitinin bloklanmayan vuruşu (ok dahil) oyuncuyu bu kadar saniye yakar.</summary>
+        public const float BurnSeconds = 2f;
+        public const int BurnDamage = 1;
+        public const float BurnTickSeconds = 0.3f;
+
+        /// <summary>Su eliti her RegenTickSeconds'ta azami canının bu kadarını yeniler (vurulsa da durmaz).</summary>
+        public const float RegenFraction = 0.04f;
+        public const float RegenTickSeconds = 0.3f;
 
         /// <summary>Toprak elitinin gövdesine verilen taş tonu.</summary>
         public static readonly Color StoneTint = new Color(0.86f, 0.8f, 0.72f);
@@ -51,12 +61,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private SpriteRenderer frontRenderer;
         private SpriteRenderer glow;
         private Health health;
+        private float regenTimer;
+        private float regenCarry;
 
         public EliteElement Element => element;
         public bool AuraVisible => auraRoot != null && auraRoot.gameObject.activeSelf;
         public SpriteRenderer Behind => behindRenderer;
         public SpriteRenderer Front => frontRenderer;
         public SpriteRenderer Glow => glow;
+
+        /// <summary>Bir su eliti can yeniledi: (kim, yenilenen can). Hasar yazıları "+N" gösterir.</summary>
+        public static event Action<Health, int> AnyRegenerated;
 
         public static Color ColorOf(EliteElement element)
         {
@@ -94,6 +109,45 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Döngüde t anında oynayan kare (frameCount kare, fps hızında).</summary>
         public static int FrameAt(float time, float fps, int frameCount) =>
             frameCount <= 0 ? 0 : (int)Mathf.Repeat(Mathf.Floor(time * fps), frameCount);
+
+        /// <summary>
+        /// Bir yenilenme tikinde eklenecek tam can: azami canın RegenFraction'ı, küsurat carry'de birikir (30 canlıda tik başına
+        /// 1.2: beş tikte altı can). Can doluysa birikmez.
+        /// </summary>
+        public static int RegenStep(int maxHealth, bool full, ref float carry)
+        {
+            if (full)
+            {
+                carry = 0f;
+                return 0;
+            }
+            carry += maxHealth * RegenFraction;
+            var whole = Mathf.FloorToInt(carry + 0.0001f);
+            carry -= whole;
+            return whole;
+        }
+
+        /// <summary>Su eliti canını yeniler (Update'ten; testlerde elle çağrılabilir).</summary>
+        public void TickRegen(float deltaTime)
+        {
+            if (element != EliteElement.Water)
+                return;
+            if (health == null)
+                health = GetComponent<Health>();
+            if (health == null || health.IsDead)
+                return;
+            regenTimer += deltaTime;
+            while (regenTimer >= RegenTickSeconds - 0.0001f)
+            {
+                regenTimer -= RegenTickSeconds;
+                var amount = RegenStep(health.Max, health.Current >= health.Max, ref regenCarry);
+                var healed = amount > 0 ? health.Heal(amount) : 0;
+                if (healed > 0)
+                    AnyRegenerated?.Invoke(health, healed);
+            }
+        }
+
+        private void Update() => TickRegen(Time.deltaTime);
 
         /// <summary>Düşmanı bu elementin eliti yapar. auraFrames: elementin efekt kareleri (yoksa efekt çizilmez).</summary>
         public void Configure(EliteElement eliteElement, AuraFrames auraFrames)

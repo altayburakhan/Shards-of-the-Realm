@@ -54,7 +54,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             {
                 tickTimer -= TickSeconds;
                 // Kanama savurmaz ve dokunulmazlık süresine takılmaz (kılıç vuruşlarını da engellemez).
-                var dealt = health.TakeDamageOverTime(DamagePerStack * Stacks, source);
+                var dealt = health.TakeDamageOverTime(DamagePerStack * Stacks, source, DamageKind.Bleed);
                 if (dealt > 0)
                     Bled?.Invoke(dealt);
             }

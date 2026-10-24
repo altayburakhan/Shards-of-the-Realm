@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.World;
 using TMPro;
 using UnityEngine;
@@ -7,7 +8,9 @@ using UnityEngine;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Düşmanlar hasar alınca tepelerinde piksel fontlu, konturlu, zıplayan hasar yazısı çıkarır.
+    /// Düşmanlar hasar alınca tepelerinde piksel fontlu, konturlu, zıplayan hasar yazısı çıkarır. Yanma ve zehir hasarı
+    /// kimde olursa (oyuncu dahil) kendi renginde ve yanında simgesiyle çıkar. Su eliti can yeniledikçe yeşil "+N" ve su
+    /// damlası çıkar.
     /// Yazılar havuzdan kullanılır (her vuruşta yeni nesne yaratılmaz).
     /// </summary>
     public class DamageNumbers : MonoBehaviour
@@ -18,9 +21,16 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private int sortingOrder = 50;
         [Tooltip("Yazıların yana kayma hızı aralığı (birim/sn).")]
         [SerializeField] private float maxDrift = 0.8f;
+        [SerializeField] private Sprite burnIcon;
+        [SerializeField] private Sprite poisonIcon;
+        [SerializeField] private Sprite regenIcon;
+        [Tooltip("Simgenin yüksekliği (birim) ve yazıyla arası.")]
+        [SerializeField] private float iconHeight = 0.3f;
+        [SerializeField] private float iconGap = 0.05f;
 
         private readonly List<Entry> active = new List<Entry>();
         private readonly Stack<TextMeshPro> pool = new Stack<TextMeshPro>();
+        private readonly Dictionary<TextMeshPro, SpriteRenderer> icons = new Dictionary<TextMeshPro, SpriteRenderer>();
 
         private struct Entry
         {
@@ -31,6 +41,7 @@ namespace ShardsOfTheRealm.UI
             public float Time;
             public bool Critical;
             public Color Color;
+            public SpriteRenderer Icon;
         }
 
         public TMP_FontAsset Font => font;
@@ -38,23 +49,56 @@ namespace ShardsOfTheRealm.UI
 
         public void Bind(TMP_FontAsset fontAsset) => font = fontAsset;
 
-        private void OnEnable() => Health.AnyDamaged += OnAnyDamaged;
+        public void SetIcons(Sprite burn, Sprite poison, Sprite regen)
+        {
+            burnIcon = burn;
+            poisonIcon = poison;
+            regenIcon = regen;
+        }
 
-        private void OnDisable() => Health.AnyDamaged -= OnAnyDamaged;
+        private Sprite IconFor(DamageKind kind) =>
+            kind == DamageKind.Burn ? burnIcon : kind == DamageKind.Poison ? poisonIcon : null;
+
+        private void OnEnable()
+        {
+            Health.AnyDamaged += OnAnyDamaged;
+            EnemyElite.AnyRegenerated += OnAnyRegenerated;
+        }
+
+        private void OnDisable()
+        {
+            Health.AnyDamaged -= OnAnyDamaged;
+            EnemyElite.AnyRegenerated -= OnAnyRegenerated;
+        }
+
+        private void OnAnyRegenerated(Health target, int healed) => ShowHeal(HeadOf(target), healed);
 
         private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
         {
-            if (dealt > 0 && target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null &&
-                target.GetComponent<HiddenChest>() == null)
+            if (dealt <= 0)
+                return;
+            if (DamageNumberStyle.HasIcon(hit.Kind))
+                Show(HeadOf(target), dealt, false, hit.Kind);
+            else if (target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null &&
+                     target.GetComponent<HiddenChest>() == null)
                 Show(HeadOf(target), DamageNumberStyle.ShownAmount(hit.Amount, dealt), hit.IsCritical);
         }
 
-        /// <summary>Verilen noktada bir hasar yazısı başlatır.</summary>
-        public void Show(Vector3 position, int amount, bool critical)
+        /// <summary>Verilen noktada bir hasar yazısı başlatır (yanma ve zehirde yanında simgesi).</summary>
+        public void Show(Vector3 position, int amount, bool critical, DamageKind kind = DamageKind.Hit) =>
+            Show(position, DamageNumberStyle.TextFor(amount, critical), DamageNumberStyle.ColorFor(amount, critical, kind),
+                critical, IconFor(kind));
+
+        /// <summary>Yeşil "+N" can yazısı, yanında su damlası.</summary>
+        public void ShowHeal(Vector3 position, int amount) =>
+            Show(position, DamageNumberStyle.HealText(amount), DamageNumberStyle.HealColor, false, regenIcon);
+
+        private void Show(Vector3 position, string label, Color color, bool critical, Sprite iconSprite)
         {
             var text = pool.Count > 0 ? pool.Pop() : CreateText();
             text.gameObject.SetActive(true);
-            text.text = DamageNumberStyle.TextFor(amount, critical);
+            text.text = label;
+            var icon = PlaceIcon(text, iconSprite);
 
             var entry = new Entry
             {
@@ -63,7 +107,8 @@ namespace ShardsOfTheRealm.UI
                 Drift = Random.Range(-maxDrift, maxDrift),
                 Scale = DamageNumberStyle.BaseScale(critical),
                 Critical = critical,
-                Color = DamageNumberStyle.ColorFor(amount, critical),
+                Color = color,
+                Icon = icon,
             };
             Apply(entry);
             active.Add(entry);
@@ -99,6 +144,25 @@ namespace ShardsOfTheRealm.UI
             var color = entry.Color;
             color.a = DamageNumberStyle.Alpha(entry.Time);
             entry.Text.color = color;
+            if (entry.Icon != null)
+                entry.Icon.color = new Color(1f, 1f, 1f, color.a);
+        }
+
+        /// <summary>Simgeyi yazının sağına koyar; simge yoksa gizler. Gösterilen simgeyi döner.</summary>
+        private SpriteRenderer PlaceIcon(TextMeshPro text, Sprite sprite)
+        {
+            var icon = icons[text];
+            icon.enabled = sprite != null;
+            if (sprite == null)
+                return null;
+
+            icon.sprite = sprite;
+            var size = sprite.bounds.size;
+            var scale = size.y > 0f ? iconHeight / size.y : 1f;
+            icon.transform.localScale = Vector3.one * scale;
+            var width = text.GetPreferredValues(text.text).x;
+            icon.transform.localPosition = new Vector3(width * 0.5f + iconGap + size.x * scale * 0.5f, 0f, 0f);
+            return icon;
         }
 
         private TextMeshPro CreateText()
@@ -113,6 +177,12 @@ namespace ShardsOfTheRealm.UI
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.sortingOrder = sortingOrder;
             text.rectTransform.sizeDelta = new Vector2(4f, 1f);
+
+            var icon = new GameObject("Icon").AddComponent<SpriteRenderer>();
+            icon.transform.SetParent(go.transform, false);
+            icon.sortingOrder = sortingOrder;
+            icon.enabled = false;
+            icons[text] = icon;
             return text;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -14,6 +15,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Uzaktan saldıran tür (ranged) attackRange içine girince durur ve vuruş yerine ok atar; oyuncuyu görmüyorsa
     /// (duvar arkası) atmaz, yaklaşmaya devam eder.
     /// Oyuncuyu ancak görürse fark eder (LineOfSight); fark edince duvar arkasına geçse de kovalar. Vurulan düşman da fark eder.
+    /// Bloklanmayan vuruşu (ok dahil) zehirler (tanımı zehirliyse) ve yakar (ateş elitiyse).
     /// Fark etmemişken boş durmaz, bulunduğu yerin çevresinde yavaşça dolaşır (EnemyWander); duvara, çukura, tuzağa yürümez.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
@@ -276,8 +278,25 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 var blocked = target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(attackDirection);
                 var dealt = target.TakeDamage(new DamageInfo(definition.attackDamage, attackDirection, definition.attackKnockback, gameObject));
                 if (dealt > 0 && !blocked)
-                    Poisons(target);
+                    ApplyHitEffects(target);
             }
+        }
+
+        /// <summary>Bloklanmayan bir vuruşun ardından: tanımı zehirliyse zehirler, ateş elitiyse yakar.</summary>
+        public void ApplyHitEffects(Health target)
+        {
+            Poisons(target);
+            Burns(target);
+        }
+
+        /// <summary>Ateş elitiyse vurulanı yakar (EnemyElite.Burn* değerleriyle).</summary>
+        public void Burns(Health target)
+        {
+            if (target == null || target.IsDead || !TryGetComponent(out EnemyElite elite) || elite.Element != EliteElement.Fire)
+                return;
+            if (!target.TryGetComponent(out Burn burn))
+                burn = target.gameObject.AddComponent<Burn>();
+            burn.Apply(EnemyElite.BurnSeconds, EnemyElite.BurnDamage, EnemyElite.BurnTickSeconds, gameObject);
         }
 
         /// <summary>Tanımı zehirliyse vurulanı zehirler (ör. yarasa ısırığı).</summary>
@@ -296,9 +315,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 return;
             var origin = body.position + attackDirection * MuzzleDistance;
             var arrow = Instantiate(definition.projectile, origin, Quaternion.identity);
-            if (arrow.TryGetComponent(out Projectile projectile))
-                projectile.Launch(attackDirection, definition.projectileSpeed, definition.attackDamage,
-                    definition.attackKnockback, Faction.Player, gameObject);
+            if (!arrow.TryGetComponent(out Projectile projectile))
+                return;
+            var direction = attackDirection;
+            projectile.Struck += (target, dealt) =>
+            {
+                // Ok inene kadar okçu ölmüş olabilir; kalkanla bloklanan ok yakmaz.
+                if (this != null && dealt > 0 && !(target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(direction)))
+                    ApplyHitEffects(target);
+            };
+            projectile.Launch(attackDirection, definition.projectileSpeed, definition.attackDamage,
+                definition.attackKnockback, Faction.Player, gameObject);
         }
 
         private void SetWindupVisual(bool active)

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Combat
@@ -6,6 +7,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     /// Düz giden mermi (ör. okçu goblinin oku): verilen yönde sabit hızla uçar, görseli uçuş yönüne döner.
     /// Hedef taraftan bir canlıya değerse hasar verir ve yok olur; duvara (canı olmayan katı collider) çarpınca
     /// ya da menzili bitince de yok olur. Kendi tarafındaki canlıların ve tetikleyicilerin içinden geçer.
+    /// İsabet edince Struck ile kime ve ne kadar vurduğunu bildirir (ör. ateş elitinin oku yakar).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
     public class Projectile : MonoBehaviour
@@ -24,6 +26,9 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public Vector2 Direction => direction;
         public int Damage => damage;
         public bool IsLaunched { get; private set; }
+
+        /// <summary>Bir canlıya isabet etti: (vurulan, düşülen hasar).</summary>
+        public event Action<Health, int> Struck;
 
         public void Launch(Vector2 newDirection, float newSpeed, int newDamage, float newKnockback, Faction target, GameObject owner)
         {
@@ -71,7 +76,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             {
                 if (health.Faction != targetFaction || health.IsDead)
                     return false;
-                health.TakeDamage(new DamageInfo(damage, direction, knockback, source));
+                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source));
+                Struck?.Invoke(health, dealt);
                 Vanish();
                 return true;
             }

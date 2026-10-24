@@ -8,6 +8,15 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         Enemy,
     }
 
+    /// <summary>Hasarın türü: hasar yazısı süreli hasarları (zehir, yanma) kendi renginde ve simgesiyle gösterir.</summary>
+    public enum DamageKind
+    {
+        Hit,
+        Bleed,
+        Poison,
+        Burn,
+    }
+
     /// <summary>
     /// Bir vuruşun bilgisi. Direction: saldırandan hedefe doğru (hedefin savrulacağı yön).
     /// </summary>
@@ -19,16 +28,19 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public readonly GameObject Source;
         /// <summary>Kritik vuruş (hasar yazısı kırmızı ve büyük çıkar).</summary>
         public readonly bool IsCritical;
+        public readonly DamageKind Kind;
 
-        public DamageInfo(int amount, Vector2 direction, float knockback = 0f, GameObject source = null, bool critical = false)
+        public DamageInfo(int amount, Vector2 direction, float knockback = 0f, GameObject source = null, bool critical = false,
+            DamageKind kind = DamageKind.Hit)
         {
             IsCritical = critical;
+            Kind = kind;
             Amount = Mathf.Max(0, amount);
             Direction = direction.sqrMagnitude > 0f ? direction.normalized : Vector2.zero;
             Knockback = Mathf.Max(0f, knockback);
             Source = source;
         }
 
-        public DamageInfo With(int amount, float knockback) => new DamageInfo(amount, Direction, knockback, Source, IsCritical);
+        public DamageInfo With(int amount, float knockback) => new DamageInfo(amount, Direction, knockback, Source, IsCritical, Kind);
     }
 }
