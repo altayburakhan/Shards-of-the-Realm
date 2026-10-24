@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
@@ -243,6 +244,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             swingSweptT = 0f;
             swingHits.Clear();
             LastHitCount = 0;
+            SfxPlayer.Play(SfxId.SwordSwing);
             HitBladeAt(0f);
             Attacked?.Invoke(AttackStreak);
             return true;
@@ -274,6 +276,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return hit;
 
             RespondToBlock(hit);
+            SfxPlayer.Play(SfxId.Block);
             Blocked?.Invoke(hit);
             return MeleeMath.ApplyBlock(hit, Aim, BlockReduction, BlockArc);
         }
@@ -407,6 +410,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (swingExecute && target.GetComponent<Enemies.BossController>() == null)
                 damage = Mathf.Max(damage, target.Current);
             var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
+            if (wasAlive && dealt > 0)
+                SfxPlayer.Play(SfxId.SwordHit, target.transform.position);
             if (wasAlive)
                 HitLanded?.Invoke(target, direction.normalized, knockback, dealt);
             if (wasAlive && target.IsDead && target.CountsAsKill)

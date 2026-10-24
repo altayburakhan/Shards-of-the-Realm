@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using UnityEngine;
@@ -89,6 +90,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var origin = (Vector2)transform.position;
             MeleeHitScanner.FindTargets(origin, bashAim, reach, arc, Faction.Enemy, targets);
+            if (targets.Count > 0)
+                SfxPlayer.Play(SfxId.ShieldBash, origin);
             foreach (var target in targets)
             {
                 var direction = ((Vector2)target.transform.position - origin).normalized;

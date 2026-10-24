@@ -1,4 +1,5 @@
 using System;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Combat
@@ -85,6 +86,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             // Canı olmayan katı şey: duvar, sütun, dikilmiş kalkan.
             if (other.isTrigger)
                 return false;
+            SfxPlayer.Play(SfxId.ArrowImpact, transform.position);
             Vanish();
             return true;
         }

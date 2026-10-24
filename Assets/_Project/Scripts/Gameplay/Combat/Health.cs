@@ -1,4 +1,5 @@
 using System;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Combat
@@ -95,6 +96,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             if (!IsDead && hit.Knockback > 0f && TryGetComponent(out Stagger stagger))
                 stagger.Apply(hit.Direction * hit.Knockback, knockbackDuration);
 
+            if (dealt > 0 && CountsAsKill)
+                SfxPlayer.Play(DamageSound(Faction, hit.Kind, IsDead), transform.position);
             Damaged?.Invoke(hit, dealt);
             AnyDamaged?.Invoke(this, hit, dealt);
             Changed?.Invoke(Current, Max);
@@ -105,6 +108,19 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             return dealt;
         }
 
+        /// <summary>
+        /// Hasar alınca çıkan ses: düşman inler / ölür, oyuncu darbe alır / ölüm çanı. Süreli hasarın (yanma, zehir)
+        /// her tıkı ses çıkarmaz, ama öldürürse ölüm sesi çıkar.
+        /// </summary>
+        public static SfxId DamageSound(Faction faction, DamageKind kind, bool died)
+        {
+            if (died)
+                return faction == Faction.Player ? SfxId.PlayerDeath : SfxId.EnemyDeath;
+            if (kind != DamageKind.Hit)
+                return SfxId.None;
+            return faction == Faction.Player ? SfxId.PlayerHurt : SfxId.EnemyHurt;
+        }
+
         /// <summary>Dokunulmazlığa bakmadan anında öldürür (ör. çukura düşmek). Zaten ölüyse bir şey yapmaz.</summary>
         public void Kill()
         {
@@ -112,6 +128,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 return;
 
             Pool.TakeDamage(Pool.Current);
+            if (CountsAsKill)
+                SfxPlayer.Play(DamageSound(Faction, DamageKind.Hit, true), transform.position);
             Changed?.Invoke(Current, Max);
             Died?.Invoke();
         }

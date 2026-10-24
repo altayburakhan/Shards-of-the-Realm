@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -270,6 +271,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 return;
             }
 
+            SfxPlayer.Play(SfxId.EnemySwing, body.position);
             MeleeHitScanner.FindTargets(body.position, attackDirection, definition.attackRange + AttackReachBonus,
                 AttackArc, Faction.Player, hits);
 
@@ -315,6 +317,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 return;
             var origin = body.position + attackDirection * MuzzleDistance;
             var arrow = Instantiate(definition.projectile, origin, Quaternion.identity);
+            SfxPlayer.Play(SfxId.ArrowShoot, origin);
             if (!arrow.TryGetComponent(out Projectile projectile))
                 return;
             var direction = attackDirection;

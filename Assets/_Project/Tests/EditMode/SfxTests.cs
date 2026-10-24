@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Tests
@@ -50,6 +51,16 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsNotEmpty(entry.clips, id.ToString());
                 Assert.That(entry.volume, Is.InRange(0.01f, 1f), id.ToString());
             }
+        }
+
+        [Test]
+        public void DamageSound_HurtAndDeath_DotTicksSilent()
+        {
+            Assert.AreEqual(SfxId.EnemyHurt, Health.DamageSound(Faction.Enemy, DamageKind.Hit, false));
+            Assert.AreEqual(SfxId.EnemyDeath, Health.DamageSound(Faction.Enemy, DamageKind.Hit, true));
+            Assert.AreEqual(SfxId.PlayerHurt, Health.DamageSound(Faction.Player, DamageKind.Hit, false));
+            Assert.AreEqual(SfxId.PlayerDeath, Health.DamageSound(Faction.Player, DamageKind.Burn, true), "Yanarak ölmek de ölüm sesi");
+            Assert.AreEqual(SfxId.None, Health.DamageSound(Faction.Player, DamageKind.Poison, false), "Zehir tıkı ses çıkarmaz");
         }
 
         [Test]
