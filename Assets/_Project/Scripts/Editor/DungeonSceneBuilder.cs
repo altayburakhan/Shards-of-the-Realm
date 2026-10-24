@@ -303,6 +303,14 @@ namespace ShardsOfTheRealm.EditorTools
             fader.Bind(run);
             fader.FadeInOnStart = MainMenuScreen.SceneFadeSeconds;
 
+            // Ayarlar (sol üst düğme / Esc): ses ayarları ve Pes Et; HUD'un üstünde, run sonu ekranının altında.
+            var settingsGo = new GameObject("SettingsMenu", typeof(RectTransform));
+            settingsGo.transform.SetParent(canvas.transform, false);
+            SandboxSceneBuilder.Stretch((RectTransform)settingsGo.transform);
+            settingsGo.AddComponent<SettingsMenu>().Bind(player.GetComponent<Health>(),
+                player.GetComponent<PlayerInputReader>(), HudBuilder.PixelFont(),
+                HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder), HudBuilder.SlotSprite());
+
             // Zafer / ölüm ekranı: kendi alt Canvas'ı ile kararmanın da üstünde çizilir.
             var endGo = new GameObject("RunEndScreen", typeof(RectTransform));
             endGo.transform.SetParent(canvas.transform, false);

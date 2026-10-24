@@ -72,9 +72,25 @@ namespace ShardsOfTheRealm.Core.Audio
 
         public static bool CanPlay(float lastTime, float now, float minInterval) => now - lastTime >= minInterval;
 
+        /// <summary>Düşman sesi mi (ayarlardaki "Düşman Sesi" kısar): düşmanların sesleri, savurması, oku, boss.</summary>
+        public static bool IsEnemySound(SfxId id) => id switch
+        {
+            SfxId.EnemySwing or SfxId.ArrowShoot or SfxId.EnemyHurt or SfxId.EnemyDeath or SfxId.GoblinHurt
+                or SfxId.GoblinDeath or SfxId.Regen or SfxId.BossRoar or SfxId.BossTelegraph or SfxId.BossSlam
+                or SfxId.BossWallHit => true,
+            _ => false,
+        };
+
+        /// <summary>Ayarlardaki grup ses düzeyi: düşman sesleri ya da efektler.</summary>
+        public static float GroupVolume(SfxId id) => IsEnemySound(id) ? AudioPrefs.Enemies : AudioPrefs.Effects;
+
         private void OnEnable() => instance = this;
 
-        private void Start() => EnsureListener();
+        private void Start()
+        {
+            EnsureListener();
+            AudioPrefs.Apply();
+        }
 
         /// <summary>Sahnede kulak yoksa ana kameraya (yoksa bu nesneye) ekler; eklediğini döner.</summary>
         public AudioListener EnsureListener()
@@ -128,7 +144,7 @@ namespace ShardsOfTheRealm.Core.Audio
                 return;
 
             var pan = 0f;
-            var volume = entry.volume * volumeScale * masterVolume;
+            var volume = entry.volume * volumeScale * masterVolume * GroupVolume(id);
             var camera = Camera.main;
             if (position.HasValue && camera != null)
             {

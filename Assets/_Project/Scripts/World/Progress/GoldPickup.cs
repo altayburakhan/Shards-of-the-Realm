@@ -1,4 +1,5 @@
 using System;
+using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -118,7 +119,7 @@ namespace ShardsOfTheRealm.World
             go.transform.position = position;
             var source = go.AddComponent<AudioSource>();
             source.clip = clip;
-            source.volume = SoundVolume;
+            source.volume = SoundVolume * AudioPrefs.Effects;
             source.pitch = UnityEngine.Random.Range(SoundPitch.x, SoundPitch.y);
             source.spatialBlend = 0f;
             source.Play();

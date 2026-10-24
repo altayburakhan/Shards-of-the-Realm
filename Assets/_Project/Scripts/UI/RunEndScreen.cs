@@ -296,7 +296,7 @@ namespace ShardsOfTheRealm.UI
             {
                 rowsTicked = opened;
                 if (audioSource != null && tickSound != null && Application.isPlaying)
-                    audioSource.PlayOneShot(tickSound, 0.6f);
+                    audioSource.PlayOneShot(tickSound, 0.6f * AudioPrefs.Effects);
             }
         }
 

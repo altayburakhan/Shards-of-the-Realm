@@ -179,7 +179,7 @@ namespace ShardsOfTheRealm.UI
             if (node != null)
                 node.PunchedAt = Time.unscaledTime;
             if (audioSource != null && buySound != null)
-                audioSource.PlayOneShot(buySound);
+                audioSource.PlayOneShot(buySound, AudioPrefs.Effects);
             Refresh();
             if (detail != null)
                 detail.text = Detail(upgrade, data);
