@@ -17,6 +17,9 @@ namespace ShardsOfTheRealm.EditorTools
     /// </summary>
     public static class MainMenuSceneBuilder
     {
+        public const string BackgroundPath = "Assets/_Project/Art/UI/MainMenu/menu_background.png";
+        public const string EmblemPath = "Assets/_Project/Art/UI/MainMenu/menu_emblem.png";
+
         public static string ScenePath(string root) => root + "/Scenes/MainMenu.unity";
 
         [MenuItem("Tools/Shards/Create Main Menu Scene")]
@@ -59,9 +62,12 @@ namespace ShardsOfTheRealm.EditorTools
             var menuGo = new GameObject("MainMenuScreen", typeof(RectTransform));
             menuGo.transform.SetParent(canvasGo.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)menuGo.transform);
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = HudBuilder.PixelFont();
             // Sınıf seçilince karakter yaratma ekranı açılır; oradan zindana geçilir.
             var menu = menuGo.AddComponent<MainMenuScreen>();
+            // PixelLab: alacakaranlıkta diyar manzarası (gökte parçalanan kristal) ve kristal amblemi.
+            menu.SetArt(SandboxSceneBuilder.LoadSprite(BackgroundPath), SandboxSceneBuilder.LoadSprite(EmblemPath),
+                HudBuilder.SlotSprite());
             menu.Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
             menu.SetCampScene(CampSceneBuilder.ScenePath(root));
 

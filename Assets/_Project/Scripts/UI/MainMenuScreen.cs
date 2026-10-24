@@ -7,7 +7,9 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Ana menü: "Başla" / "Çıkış". Başla sınıf seçimini açar; açık bir sınıfa tıklayınca oyun sahnesi yüklenir.
+    /// Ana menü: "Başla" / "Kamp" / "Çıkış". Başla sınıf seçimini açar; açık bir sınıfa tıklayınca oyun sahnesi yüklenir.
+    /// Arkada yavaşça yakınlaşıp kayan fantastik manzara, süzülen kristal kırıntıları, ateş böcekleri ve sis (MenuAmbience);
+    /// solda süzülen amblem ve başlık, üstüne gelince canlanan çerçeveli düğmeler (MenuButton).
     /// Arayüzünü kendisi kurar; buton tıklamaları Awake'te bağlanır. Ekran geçişleri kısa bir kararmayla yapılır.
     /// </summary>
     public class MainMenuScreen : MonoBehaviour
@@ -27,6 +29,21 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Button backButton;
         [SerializeField] private Button[] classCards = new Button[0];
         [SerializeField] private CanvasGroup fade;
+        [SerializeField] private Sprite backgroundSprite;
+        [SerializeField] private Sprite emblemSprite;
+        [SerializeField] private Sprite frameSprite;
+
+        private const float MenuLeft = 70f;
+        private const float MenuWidth = 400f;
+        private const float ButtonWidth = 260f;
+        private const float ButtonHeight = 46f;
+        private const float ButtonGap = 14f;
+        private const float EmblemSize = 192f;
+        private const float TitleBob = 4f;
+
+        private RectTransform titleGroup;
+        private Vector2 titleRest;
+        private Shadow titleGlow;
 
         public string GameScenePath => gameScenePath;
         public bool IsMainShown => mainPanel != null && mainPanel.activeSelf;
@@ -38,6 +55,14 @@ namespace ShardsOfTheRealm.UI
         public bool IsCardClickable(int index) => classCards[index].interactable;
 
         public string CardLabel(int index) => classCards[index].GetComponentInChildren<Text>(true).text;
+
+        /// <summary>Görseller: arka plan manzarası, başlık amblemi (düğmelerde de parlar) ve düğme / pencere çerçevesi.</summary>
+        public void SetArt(Sprite background, Sprite emblem, Sprite frame)
+        {
+            backgroundSprite = background;
+            emblemSprite = emblem;
+            frameSprite = frame;
+        }
 
         public void Bind(string scenePath, Font labelFont = null)
         {
@@ -167,6 +192,20 @@ namespace ShardsOfTheRealm.UI
             IsFading = false;
         }
 
+        // Başlık hafifçe süzülür, yazının parıltısı nefes alır.
+        private void Update()
+        {
+            var time = Time.unscaledTime;
+            if (titleGroup != null)
+                titleGroup.anchoredPosition = titleRest + new Vector2(0f, Mathf.Sin(time * 0.9f) * TitleBob);
+            if (titleGlow != null)
+            {
+                var color = titleGlow.effectColor;
+                color.a = 0.35f + 0.25f * Mathf.Sin(time * 1.6f);
+                titleGlow.effectColor = color;
+            }
+        }
+
         private void EnsureBuilt()
         {
             if (mainPanel != null)
@@ -179,37 +218,150 @@ namespace ShardsOfTheRealm.UI
 
             if (font == null)
                 font = UiFactory.DefaultFont();
+            var root = (RectTransform)transform;
 
-            var background = new Color(0.05f, 0.04f, 0.06f, 1f);
-
-            mainPanel = UiFactory.CreatePanel(transform, background, 14f, new RectOffset(16, 16, 16, 16));
-            mainPanel.name = "MainPanel";
-            UiFactory.CreateText(mainPanel.transform, "Title", GameTitle, font, 36, 560f, 48f).color = new Color(1f, 0.85f, 0.4f);
-            UiFactory.CreateText(mainPanel.transform, "Subtitle", "Parşömenleri birleştir, zindanı aş.", font, 14, 560f, 22f);
-            startButton = UiFactory.CreateButton(mainPanel.transform, "Start", font, 18, 200f, 40f);
-            UiFactory.SetLabel(startButton, "Başla");
-            campButton = UiFactory.CreateButton(mainPanel.transform, "Camp", font, 18, 200f, 40f);
-            UiFactory.SetLabel(campButton, "Kamp");
-            quitButton = UiFactory.CreateButton(mainPanel.transform, "Quit", font, 18, 200f, 40f);
-            UiFactory.SetLabel(quitButton, "Çıkış");
-
-            classPanel = UiFactory.CreatePanel(transform, background, 14f, new RectOffset(16, 16, 16, 16));
-            classPanel.name = "ClassPanel";
-            UiFactory.CreateText(classPanel.transform, "Title", "Sınıf seç", font, 24, 560f, 32f);
-            var row = UiFactory.CreateRow(classPanel.transform, "Classes", 600f, 150f, 14f);
-            classCards = new Button[ClassCatalog.All.Length];
-            for (var i = 0; i < classCards.Length; i++)
-            {
-                var option = ClassCatalog.All[i];
-                classCards[i] = UiFactory.CreateButton(row, "Class_" + option.Id, font, 15, 170f, 150f);
-                UiFactory.SetLabel(classCards[i], $"{option.Name}\n\n{option.Description}");
-                classCards[i].interactable = option.Unlocked;
-            }
-            backButton = UiFactory.CreateButton(classPanel.transform, "Back", font, 15, 140f, 34f);
-            UiFactory.SetLabel(backButton, "Geri");
+            BuildBackdrop(root);
+            BuildMainPanel(root);
+            BuildClassPanel(root);
 
             // En son eklenir ki panellerin üstünde çizilsin.
             fade = UiFactory.CreateFadeOverlay(transform);
+        }
+
+        /// <summary>Manzara (yavaşça yakınlaşıp kayar), solda okunurluk için karartma, parçacıklar ve sis.</summary>
+        private void BuildBackdrop(RectTransform root)
+        {
+            var backdrop = HudFactory.Rect(root, "Backdrop", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(backdrop);
+            var image = HudFactory.Fill(backdrop, "Background", new Color(0.05f, 0.04f, 0.08f, 1f));
+            if (backgroundSprite != null)
+            {
+                image.sprite = backgroundSprite;
+                image.color = Color.white;
+            }
+
+            var shade = HudFactory.Fill(root, "LeftShade", new Color(0.02f, 0.01f, 0.04f, 0.55f));
+            shade.rectTransform.anchorMax = new Vector2(0.4f, 1f);
+            var fadeEdge = HudFactory.Fill(root, "ShadeEdge", new Color(0.02f, 0.01f, 0.04f, 0.28f));
+            fadeEdge.rectTransform.anchorMin = new Vector2(0.4f, 0f);
+            fadeEdge.rectTransform.anchorMax = new Vector2(0.48f, 1f);
+
+            var ambienceRect = HudFactory.Rect(root, "Ambience", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(ambienceRect);
+            ambienceRect.gameObject.AddComponent<MenuAmbience>().Bind(backdrop);
+        }
+
+        /// <summary>Solda amblem, başlık, alt yazı ve düğmeler.</summary>
+        private void BuildMainPanel(RectTransform root)
+        {
+            var panel = HudFactory.Rect(root, "MainPanel", new Vector2(0f, 0.5f), new Vector2(MenuLeft, 0f), new Vector2(MenuWidth, 600f));
+            mainPanel = panel.gameObject;
+
+            titleGroup = HudFactory.Rect(panel, "Title", new Vector2(0.5f, 1f), new Vector2(0f, 10f), new Vector2(MenuWidth, 300f));
+            titleRest = titleGroup.anchoredPosition;
+            if (emblemSprite != null)
+            {
+                var emblem = HudFactory.Icon(titleGroup, "Emblem", emblemSprite, Vector2.one * EmblemSize);
+                Place(emblem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 10f), Vector2.one * EmblemSize);
+            }
+            var title = HudFactory.Label(titleGroup, "Name", font, 24, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            title.text = "Shards of\nthe Realm";
+            title.lineSpacing = 1.3f;
+            Place(title.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(MenuWidth, 70f));
+            var outline = title.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            titleGlow = title.gameObject.AddComponent<Shadow>();
+            titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
+            titleGlow.effectDistance = new Vector2(0f, -4f);
+
+            var subtitle = HudFactory.Label(panel, "Subtitle", font, 8, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.95f));
+            subtitle.text = "Parşömenleri birleştir, diyarı aş.";
+            Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -300f), new Vector2(MenuWidth, 20f));
+
+            startButton = CreateMenuButton(panel, "Start", "Başla", 0);
+            campButton = CreateMenuButton(panel, "Camp", "Kamp", 1);
+            quitButton = CreateMenuButton(panel, "Quit", "Çıkış", 2);
+        }
+
+        /// <summary>Ortada çerçeveli pencere: sınıf kartları ve Geri.</summary>
+        private void BuildClassPanel(RectTransform root)
+        {
+            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 400f));
+            classPanel = panel.gameObject;
+            if (frameSprite != null)
+                HudFactory.Sliced(panel, "Frame", frameSprite);
+            else
+                HudFactory.Frame(panel);
+            var dim = HudFactory.Fill(panel, "Dim", new Color(0.03f, 0.02f, 0.05f, 0.75f), 6f);
+            dim.raycastTarget = false;
+
+            var title = HudFactory.Label(panel, "Title", font, 16, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            title.text = "Sınıf seç";
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(600f, 30f));
+
+            classCards = new Button[ClassCatalog.All.Length];
+            const float cardWidth = 190f;
+            const float cardGap = 24f;
+            for (var i = 0; i < classCards.Length; i++)
+            {
+                var option = ClassCatalog.All[i];
+                var x = (i - (classCards.Length - 1) / 2f) * (cardWidth + cardGap);
+                var card = CreateFramedButton(panel, "Class_" + option.Id, $"{option.Name}\n\n{option.Description}", 10,
+                    new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(cardWidth, 210f));
+                card.interactable = option.Unlocked;
+                if (!option.Unlocked)
+                    card.GetComponentInChildren<Text>().color = new Color(0.55f, 0.5f, 0.5f);
+                classCards[i] = card;
+            }
+
+            backButton = CreateFramedButton(panel, "Back", "Geri", 12, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
+                new Vector2(160f, 40f));
+        }
+
+        private Button CreateMenuButton(RectTransform panel, string name, string label, int index) =>
+            CreateFramedButton(panel, name, label, 16, new Vector2(0.5f, 1f),
+                new Vector2(0f, -350f - index * (ButtonHeight + ButtonGap)), new Vector2(ButtonWidth, ButtonHeight));
+
+        /// <summary>Çerçeveli düğme: koyu zemin, ortada yazı, solunda üstüne gelince parlayan kristal (MenuButton).</summary>
+        private Button CreateFramedButton(RectTransform parent, string name, string label, int size, Vector2 anchor,
+            Vector2 position, Vector2 dimensions)
+        {
+            var rect = HudFactory.Rect(parent, name, anchor, position, dimensions);
+            var background = HudFactory.Fill(rect, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
+            background.raycastTarget = true;
+            if (frameSprite != null)
+                HudFactory.Sliced(rect, "Frame", frameSprite);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.25f, 1.15f, 1.4f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.9f, 1f);
+            colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.8f);
+            button.colors = colors;
+
+            var text = HudFactory.Label(rect, "Label", font, size, TextAnchor.MiddleCenter, new Color(0.88f, 0.82f, 0.7f));
+            text.text = label;
+            text.rectTransform.offsetMin = new Vector2(10f, 6f);
+            text.rectTransform.offsetMax = new Vector2(-10f, -6f);
+
+            Graphic marker = null;
+            if (emblemSprite != null && dimensions.y <= ButtonHeight)
+            {
+                var gem = HudFactory.Icon(rect, "Marker", emblemSprite, Vector2.one * 22f);
+                Place(gem.rectTransform, new Vector2(0f, 0.5f), new Vector2(-18f, 0f), Vector2.one * 22f);
+                gem.color = new Color(1f, 1f, 1f, 0f);
+                marker = gem;
+            }
+            rect.gameObject.AddComponent<MenuButton>().Configure(text, marker);
+            return button;
+        }
+
+        private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
         }
     }
 }
