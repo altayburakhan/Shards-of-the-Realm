@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.UI
     /// her dalın temeli altta, ön koşullu düğümler üstte, aralarında çizgi. Düğümde simge, ad, seviye kutucukları ve fiyat;
     /// kilitli düğüm soluk, alınamayanın fiyatı kırmızı, son seviyedeki "MAKS". Üstüne gelince altta etkisi ("+20 → +30
     /// azami can") ve fiyatı ya da kilidi yazar; tıklayınca alınır (ses, kısa parıltı), kasa düşer, kaydedilir.
-    /// [Maceraya Başla] zindanı, [Geri] ana menüyü açar.
+    /// [Maceraya Başla] karakter yaratma ekranını, [Geri] ana menüyü açar.
     /// </summary>
     public class CampScreen : MonoBehaviour
     {
@@ -50,7 +50,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite coin;
         [SerializeField] private AudioClip buySound;
         [SerializeField] private Font font;
-        [SerializeField] private string dungeonScenePath;
+        [Tooltip("Maceraya Başla'nın açtığı sahne (karakter yaratma).")]
+        [SerializeField] private string adventureScenePath;
         [SerializeField] private string menuScenePath;
 
         private readonly List<Node> nodes = new List<Node>();
@@ -88,9 +89,11 @@ namespace ShardsOfTheRealm.UI
             font = labelFont;
         }
 
-        public void Bind(string dungeonScene, string menuScene)
+        public string AdventureScenePath => adventureScenePath;
+
+        public void Bind(string adventureScene, string menuScene)
         {
-            dungeonScenePath = dungeonScene;
+            adventureScenePath = adventureScene;
             menuScenePath = menuScene;
         }
 
@@ -154,7 +157,7 @@ namespace ShardsOfTheRealm.UI
             return true;
         }
 
-        public void StartAdventure() => Load(dungeonScenePath);
+        public void StartAdventure() => Load(adventureScenePath);
 
         public void Back() => Load(menuScenePath);
 

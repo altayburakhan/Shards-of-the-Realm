@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
     /// Kamp sahnesi: zindan girişinde kamp ateşi (PixelLab arka planı) üstünde kalıcı gelişimlerin yetenek ağacı (CampScreen).
-    /// Ana menüden ve run sonu ekranından açılır; "Maceraya Başla" zindanı yükler.
+    /// Ana menüden ve run sonu ekranından açılır; "Maceraya Başla" karakter yaratma ekranını açar.
     /// </summary>
     public static class CampSceneBuilder
     {
@@ -50,7 +50,8 @@ namespace ShardsOfTheRealm.EditorTools
                 AssetDatabase.LoadAssetAtPath<Sprite>(BackgroundPath) != null ? SandboxSceneBuilder.LoadSprite(BackgroundPath) : null,
                 HudBuilder.SlotSprite(), HudBuilder.HudSprite(DungeonSceneBuilder.GoldIconPath),
                 AssetDatabase.LoadAssetAtPath<AudioClip>(DungeonSceneBuilder.CoinSoundPath), HudBuilder.PixelFont());
-            screen.Bind(DungeonSceneBuilder.ScenePath(root), MainMenuSceneBuilder.ScenePath(root));
+            // "Maceraya Başla" karakter yaratma ekranını açar (oradan zindana geçilir).
+            screen.Bind(CharacterCreationSceneBuilder.ScenePath(root), MainMenuSceneBuilder.ScenePath(root));
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             CursorBuilder.AddMenuCursor();

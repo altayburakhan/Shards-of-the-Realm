@@ -40,6 +40,15 @@ namespace ShardsOfTheRealm.EditorTools
             return cursor;
         }
 
-        public static SceneCursor AddMenuCursor() => Add(LoadCursor(MenuCursorPath), MenuHotspot);
+        /// <summary>Tıklama animasyonunun kareleri: basılı (eldiven bastırır) ve bırakış (parmak ucunda kıvılcım).</summary>
+        public const string MenuPressedPath = "Assets/_Project/Art/UI/Cursors/cursor_menu_pressed.png";
+        public const string MenuReleasedPath = "Assets/_Project/Art/UI/Cursors/cursor_menu_release.png";
+
+        public static SceneCursor AddMenuCursor()
+        {
+            var cursor = Add(LoadCursor(MenuCursorPath), MenuHotspot);
+            cursor.Configure(cursor.Texture, MenuHotspot, LoadCursor(MenuPressedPath), LoadCursor(MenuReleasedPath));
+            return cursor;
+        }
     }
 }
