@@ -12,12 +12,18 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private static readonly RaycastHit2D[] Hits = new RaycastHit2D[16];
         private static readonly ContactFilter2D SolidOnly = new ContactFilter2D { useTriggers = false };
 
-        public static bool IsClear(Vector2 from, Vector2 to)
+        public static bool IsClear(Vector2 from, Vector2 to) => IsClear(from, to, null);
+
+        /// <summary>Arada engel yoksa true; target'ın kendi çarpıştırıcıları engel sayılmaz (ör. kılıçla vurulan gizli duvar).</summary>
+        public static bool IsClear(Vector2 from, Vector2 to, Transform target)
         {
             var count = Physics2D.Linecast(from, to, SolidOnly, Hits);
             for (var i = 0; i < count; i++)
             {
-                if (Blocks(Hits[i].collider))
+                var collider = Hits[i].collider;
+                if (target != null && collider != null && collider.transform.IsChildOf(target))
+                    continue;
+                if (Blocks(collider))
                     return false;
             }
             return true;

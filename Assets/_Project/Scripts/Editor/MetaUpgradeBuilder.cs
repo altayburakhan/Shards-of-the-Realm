@@ -23,6 +23,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string Prepared = "prepared";
         public const string LuckyChest = "lucky_chest";
         public const string ThirdHit = "third_hit";
+        public const string WallStrike = "wall_strike";
         public const string RollGuard = "roll_guard";
         public const string RollTackle = "roll_tackle";
 
@@ -75,6 +76,9 @@ namespace ShardsOfTheRealm.EditorTools
             new Spec { Id = ThirdHit, Name = "3. Darbe", Description = "Kombo vuruşu +{0} hasar", Effect = MetaEffect.ThirdHitDamage,
                 Value = 2f, Costs = new[] { 150, 300, 500 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
                 Icon = IconFolder + "meta_third_hit.png" },
+            new Spec { Id = WallStrike, Name = "Duvar Arkası", Description = "Kılıç duvarların arkasına ulaşır", Effect = MetaEffect.AttackThroughWalls,
+                Value = 1f, Costs = new[] { 450 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
+                Icon = IconFolder + "meta_wall_strike.png" },
 
             // Takla dalı (Takla Ustası sv.3).
             new Spec { Id = RollGuard, Name = "Hasar Görmeme", Description = "Taklada +{0} sn dokunulmazlık", Effect = MetaEffect.DodgeInvulnerability,

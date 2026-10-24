@@ -101,7 +101,10 @@ namespace ShardsOfTheRealm.World
             if (player != null)
             {
                 if (player.TryGetComponent(out PlayerCombat combat))
+                {
                     combat.ComboBonusDamage = Mathf.RoundToInt(Total(catalog, MetaEffect.ThirdHitDamage, data.LevelOf));
+                    combat.AttackThroughWalls = Total(catalog, MetaEffect.AttackThroughWalls, data.LevelOf) > 0f;
+                }
                 if (player.TryGetComponent(out PlayerDodge dodge))
                     dodge.InvulnerableBonus = Total(catalog, MetaEffect.DodgeInvulnerability, data.LevelOf);
                 var tackle = Mathf.RoundToInt(Total(catalog, MetaEffect.DodgeDamage, data.LevelOf));

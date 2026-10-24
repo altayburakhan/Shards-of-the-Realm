@@ -101,6 +101,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>3. Darbe (Kamp): kombo vuruşuna (serinin her 3. saldırısı) eklenen hasar.</summary>
         public int ComboBonusDamage { get; set; }
 
+        /// <summary>Duvar Arkası Saldırma (Kamp): açıksa kılıç duvarların arkasındaki düşmana da vurur; kapalıyken duvar engeller.</summary>
+        public bool AttackThroughWalls { get; set; }
+
+        /// <summary>Kılıç bu hedefe ulaşır mı: arada duvar (katı, sabit engel) yoksa ya da duvar arkasına vurulabiliyorsa.</summary>
+        public bool CanReach(Vector2 origin, Health target)
+        {
+            if (AttackThroughWalls || target == null)
+                return true;
+            var collider = target.GetComponentInChildren<Collider2D>();
+            var point = collider != null ? collider.ClosestPoint(origin) : (Vector2)target.transform.position;
+            return LineOfSight.IsClear(origin, point, target.transform);
+        }
+
         /// <summary>Yeni saldırı seriyi sürdürür mü (önceki saldırıdan beri geçen süre bekleme + pencere içinde mi)?</summary>
         public static bool ContinuesStreak(float sinceLastAttack, float cooldown) => sinceLastAttack <= cooldown + ComboWindow;
 
@@ -371,7 +384,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MeleeHitScanner.FindTargetsInBox(center, new Vector2(length, bladeWidth), angle, Faction.Enemy, bladeHits);
             foreach (var target in bladeHits)
             {
-                if (swingHits.Contains(target))
+                if (swingHits.Contains(target) || !CanReach(origin, target))
                     continue;
                 swingHits.Add(target);
                 ApplyHit(target, origin, CleaveDamage(swingDamage, LastHitCount, CleaveFalloff), Knockback, 0f, swingCritical);
