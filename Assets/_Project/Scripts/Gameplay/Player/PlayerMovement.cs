@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
@@ -9,11 +10,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// SetMoveInput ile klavye, gamepad veya testler besleyebilir.
     /// Karakter yürüdüğü yöne (WASD) bakar (FacingDirection); saldırı/kalkan sırasında kısa süre fareye döner.
     /// diagonalFacing kapatılırsa yalnızca 4 ana yön kullanılır (çaprazda yan görünüş).
+    /// Yürürken her StepDistance yolda bir ayak sesi; yürümeye başlayınca ilk adım yarım yolda gelir.
     /// Yön resimleri ayrı çizildiği için hareket sprite'ı aynalamaz (yukarı/aşağıda ellerin yerini EquipmentRig aynalar).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
     {
+        /// <summary>İki ayak sesi arası yol (birim).</summary>
+        public const float StepDistance = 0.85f;
+
         [SerializeField] private float moveSpeed = 4f;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [Tooltip("Açıksa 8 yöne bakar; kapalıysa yalnızca aşağı/sol/yukarı/sağ (çaprazda yan görünüş).")]
@@ -28,6 +33,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private float faceOverrideUntil = float.NegativeInfinity;
         private int faceOverride = Facing8.South;
         private int walkFacing = Facing8.South;
+        private float stepTravel = StepDistance * 0.5f;
 
         public Vector2 Facing { get; private set; } = Vector2.down;
 
@@ -112,6 +118,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return;
 
             body.linearVelocity = MovementMath.ComputeVelocity(moveInput, moveSpeed * speedMultiplier);
+            if (Step(ref stepTravel, body.linearVelocity.magnitude * Time.fixedDeltaTime))
+                SfxPlayer.Play(SfxId.Footstep);
+        }
+
+        /// <summary>
+        /// Adım sayacı: yürünen yolu biriktirir, bir adım dolunca true. Durunca sayaç yarıya döner (yeniden yürüyünce
+        /// ilk adım çabuk gelsin).
+        /// </summary>
+        public static bool Step(ref float travelled, float distance)
+        {
+            if (distance <= 0.0001f)
+            {
+                travelled = StepDistance * 0.5f;
+                return false;
+            }
+            travelled += distance;
+            if (travelled < StepDistance)
+                return false;
+            travelled -= StepDistance;
+            return true;
         }
     }
 }

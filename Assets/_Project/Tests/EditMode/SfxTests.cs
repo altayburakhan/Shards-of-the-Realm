@@ -2,6 +2,7 @@ using NUnit.Framework;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Player;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Tests
@@ -61,6 +62,23 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(SfxId.PlayerHurt, Health.DamageSound(Faction.Player, DamageKind.Hit, false));
             Assert.AreEqual(SfxId.PlayerDeath, Health.DamageSound(Faction.Player, DamageKind.Burn, true), "Yanarak ölmek de ölüm sesi");
             Assert.AreEqual(SfxId.None, Health.DamageSound(Faction.Player, DamageKind.Poison, false), "Zehir tıkı ses çıkarmaz");
+        }
+
+        [Test]
+        public void Footsteps_EveryStepDistance_FirstStepComesEarly()
+        {
+            var travelled = PlayerMovement.StepDistance * 0.5f;
+            var steps = 0;
+            for (var i = 0; i < 100; i++)
+            {
+                if (PlayerMovement.Step(ref travelled, PlayerMovement.StepDistance * 0.11f))
+                    steps++;
+                if (i == 4)
+                    Assert.AreEqual(1, steps, "İlk adım yarım yolda");
+            }
+            Assert.AreEqual(11, steps);
+            Assert.IsFalse(PlayerMovement.Step(ref travelled, 0f), "Dururken adım yok");
+            Assert.AreEqual(PlayerMovement.StepDistance * 0.5f, travelled, 1e-5f);
         }
 
         [Test]

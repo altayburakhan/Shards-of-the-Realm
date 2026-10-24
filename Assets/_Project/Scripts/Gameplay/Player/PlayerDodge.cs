@@ -1,5 +1,6 @@
 using System;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
 using UnityEngine;
 
@@ -78,6 +79,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 combat.SetBlocking(false);
 
             startedAt = Time.time;
+            SfxPlayer.Play(SfxId.Dodge);
             Dodged?.Invoke(direction, duration);
             return true;
         }
