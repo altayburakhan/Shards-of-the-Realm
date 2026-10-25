@@ -47,21 +47,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void ContentsInOrder_SkillsThenEquipment_NoDividers_AndPanelFitsThem()
+        public void OnlySkills_NoEquipmentOrScrolls_NoDividers_AndPanelFitsThem()
         {
             var skills = panel.Find("SkillBar");
-            var equipment = panel.Find("EquipmentPanel");
-            Assert.Less(skills.GetSiblingIndex(), equipment.GetSiblingIndex());
+            Assert.IsNull(panel.Find("EquipmentPanel"), "Eldeki kılıç/kalkan HUD'da yok (envanter ekranında olacak)");
+            Assert.IsNull(panel.Find("ScrollCounter"), "Parşömenler HUD'da yok");
             Assert.IsNull(panel.Find("Divider"), "Ayraç yok");
             Assert.AreEqual(SkillBar.SlotCount, skills.GetComponent<SkillBar>().BuiltSlots);
-            Assert.Greater(panel.sizeDelta.x, SkillBar.Size.x + ((RectTransform)equipment).sizeDelta.x, "Boyu içindekilere göre");
+            Assert.IsNotNull(panel.Find("SkillBar/Slot_Özel"), "Özel yetenek kutusu");
+            Assert.IsFalse(panel.Find("SkillBar/Slot_Özel/Icon").GetComponent<Image>().enabled, "Yetenek yokken boş (beyaz kare yok)");
+            Assert.Greater(panel.sizeDelta.x, SkillBar.Size.x, "Boyu içindekilere göre");
             Assert.Greater(panel.sizeDelta.y, SkillBar.Size.y);
         }
 
         [Test]
         public void Panel_IsWideAndLow()
         {
-            Assert.Greater(panel.sizeDelta.x, 3.5f * panel.sizeDelta.y, "Yayvan (parşömenler olmadan da)");
+            Assert.Greater(panel.sizeDelta.x, 3f * panel.sizeDelta.y, "Yayvan (yalnızca yeteneklerle de)");
             Assert.LessOrEqual(panel.sizeDelta.y - SkillBar.Size.y, 20f, "Üstten basık");
         }
 

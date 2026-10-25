@@ -196,7 +196,7 @@ namespace ShardsOfTheRealm.EditorTools
                 run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root));
             BuildLootToast(canvas, run);
             var pixelFont = HudBuilder.PixelFont();
-            HudBuilder.BuildScrollCounter(canvas, run, LoadStartingScrolls(), pixelFont);
+            // Parşömenler HUD'da gösterilmez (ileride ayrı bir düğmeyle açılacak).
             HudBuilder.BuildUpgradeIcons(canvas, player.GetComponent<PlayerUpgrades>(), pixelFont);
             var damageNumbers = new GameObject("DamageNumbers").AddComponent<DamageNumbers>();
             damageNumbers.Bind(DamageFontBuilder.GetOrCreate(root));

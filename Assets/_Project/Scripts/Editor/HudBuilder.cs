@@ -15,7 +15,8 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Oyun içi HUD'u kurar. Yükseltmeler (bufflar) sol üstte; geri kalan her şey alt ortadaki tek panelde: altın
     /// kabartma çerçeveli ahşap bir şerit, iki ucunda dışa bakan ejderha başları, üst kenarında can oluğu, içinde
-    /// soldan sağa parşömenler, yetenekler ve ekipman; fare simgelerin üstüne gelince üstte açıklaması açılır.
+    /// yetenekler (LMB, RMB, SPC, Z); fare simgelerin üstüne gelince üstte açıklaması açılır. Parşömenler ve eldeki
+    /// kılıç/kalkan HUD'da yok (parşömen düğmesi ve envanter ekranı gelecek; ScrollCounter ve EquipmentPanel onlar için).
     /// Bölüm plakası sağ üstte. Çizimler Art/UI/Hud'da (Tools/ui_art/hud_art.py),
     /// 1 piksel = 1 HUD birimi; yazılar piksel font (Press Start 2P) ile.
     /// </summary>
@@ -86,7 +87,6 @@ namespace ShardsOfTheRealm.EditorTools
             var panel = BuildPanel(canvas, font);
             BuildHealthBar(panel, health, font);
             BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
-            BuildEquipmentPanel(panel, health.GetComponent<PlayerEquipment>());
             // Açıklama kutusu her şeyin üstünde çizilsin.
             Tooltip(panel).transform.SetAsLastSibling();
             Relayout(panel);
@@ -207,6 +207,8 @@ namespace ShardsOfTheRealm.EditorTools
                 SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.SwordSpritePath),
                 SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.ShieldSpritePath),
                 SandboxSceneBuilder.LoadSprite(DodgeIconPath),
+                // Özel yetenek: kılıç ve kalkanın yetenekleri gelince simgesi olacak.
+                null,
             }, SlotSprite(), Tooltip(panel));
             Fit(root);
             return bar;

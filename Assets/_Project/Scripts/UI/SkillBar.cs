@@ -6,16 +6,17 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma. Her kutu bronz çerçeveli, ikonu içinde,
+    /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma ve Özel (kılıç ve kalkanın özel yeteneği; şimdilik
+    /// boş, Z tuşu). Her kutu bronz çerçeveli, ikonu içinde,
     /// tuşu altında; bekleme süresinde koyu katman yukarıdan aşağı boşalır ve kalan saniye yazar. Kullanılırken kutu parlar.
     /// Fare kutunun üstüne gelince yeteneğin ne yaptığı ve güncel değerleri (hasar, blok, bekleme) yazar.
     /// </summary>
     public class SkillBar : MonoBehaviour, IHudTipSource
     {
-        public const int SlotCount = 3;
-        public const int Sword = 0, Shield = 1, Dodge = 2;
-        public static readonly string[] Keys = { "LMB", "RMB", "SPC" };
-        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma" };
+        public const int SlotCount = 4;
+        public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3;
+        public static readonly string[] Keys = { "LMB", "RMB", "SPC", "Z" };
+        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel" };
 
         public const float SlotSize = 20f;
         // Tuş yazıları (LMB, 8 px font = 24 birim) birbirine değmesin.
@@ -31,6 +32,7 @@ namespace ShardsOfTheRealm.UI
 
         [SerializeField] private PlayerCombat combat;
         [SerializeField] private PlayerDodge dodge;
+        [SerializeField] private PlayerInputReader input;
         [SerializeField] private RectTransform[] overlays = new RectTransform[0];
         [SerializeField] private Text[] timers = new Text[0];
         [SerializeField] private Image[] borders = new Image[0];
@@ -59,6 +61,7 @@ namespace ShardsOfTheRealm.UI
         {
             combat = playerCombat;
             dodge = playerDodge;
+            input = playerCombat != null ? playerCombat.GetComponent<PlayerInputReader>() : null;
             Build(font, icons, frame, tooltip);
         }
 
@@ -76,6 +79,8 @@ namespace ShardsOfTheRealm.UI
                 case Dodge:
                     return HudTooltip.Format(Names[Dodge], "Boşluk: hareket yönüne takla\nkısa bir an hasar almaz" + (dodge == null ? string.Empty :
                         $"\nBekleme {Number(dodge.CooldownSeconds)} sn"));
+                case Special:
+                    return HudTooltip.Format(Names[Special], "Z: kılıç ve kalkanın özel yeteneği\n(henüz yok)");
                 default:
                     return string.Empty;
             }
@@ -106,7 +111,8 @@ namespace ShardsOfTheRealm.UI
                 borders[i].raycastTarget = true;
                 slot.gameObject.AddComponent<HudHoverTip>().Bind(tooltip, this, i);
                 var sprite = icons != null && i < icons.Length ? icons[i] : null;
-                HudFactory.Icon(slot, "Icon", sprite, new Vector2(IconSize, IconSize));
+                // Simgesi olmayan kutu (Özel, yetenek yokken) boş görünür; beyaz kare çizilmez.
+                HudFactory.Icon(slot, "Icon", sprite, new Vector2(IconSize, IconSize)).enabled = sprite != null;
 
                 var overlay = HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, FrameInset);
                 overlays[i] = overlay.rectTransform;
@@ -138,6 +144,8 @@ namespace ShardsOfTheRealm.UI
                 Show(Dodge, dodge.CooldownRemaining, dodge.CooldownSeconds);
                 SetActive(Dodge, dodge.IsDodging);
             }
+            if (input != null)
+                SetActive(Special, input.IsSpecialPressed);
         }
 
         private void Show(int slot, float remaining, float total)

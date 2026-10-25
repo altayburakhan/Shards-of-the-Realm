@@ -53,10 +53,22 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void SkillBar_HasSwordShieldDodge_AndStunWobbleIsBounded()
+        public void SkillBar_HasSwordShieldDodgeSpecial_AndStunWobbleIsBounded()
         {
-            Assert.AreEqual(3, SkillBar.SlotCount);
+            Assert.AreEqual(4, SkillBar.SlotCount);
+            Assert.AreEqual("LMB", SkillBar.Keys[SkillBar.Sword]);
+            Assert.AreEqual("RMB", SkillBar.Keys[SkillBar.Shield]);
             Assert.AreEqual("SPC", SkillBar.Keys[SkillBar.Dodge]);
+            Assert.AreEqual("Z", SkillBar.Keys[SkillBar.Special]);
+            var special = ShardsOfTheRealm.Gameplay.Player.PlayerInputReader.CreateSpecialAction();
+            try
+            {
+                Assert.IsTrue(special.bindings.Count > 0 && special.bindings[0].path == "<Keyboard>/z", "Varsayılan özel tuş Z");
+            }
+            finally
+            {
+                special.Dispose();
+            }
             for (var t = 0f; t < 1f; t += 0.05f)
                 Assert.LessOrEqual(Mathf.Abs(ShardsOfTheRealm.Gameplay.Enemies.EnemyController.StunWobble(t)), 12f);
         }

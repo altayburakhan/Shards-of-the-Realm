@@ -445,7 +445,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Hud_HasHealthBarSkillsScrollsAndUpgrades()
+        public void Hud_HasHealthBarSkillsAndUpgrades_NoScrollsOrEquipment()
         {
             var hud = Object.FindAnyObjectByType<PlayerHud>();
             Assert.IsTrue(hud.HasBar);
@@ -453,13 +453,11 @@ namespace ShardsOfTheRealm.Tests
 
             Assert.AreEqual(SkillBar.SlotCount, Object.FindAnyObjectByType<SkillBar>().BuiltSlots);
 
-            var counter = Object.FindAnyObjectByType<ScrollCounter>();
-            Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, counter.TypeCount);
-            Assert.AreEqual(ScrollCounter.FormatCount(0), counter.CountText(0), "Run başlamadan envanter boş");
-            Assert.AreEqual(HudBuilder.HudPanelName, counter.transform.parent.name, "Parşömenler tek panelde");
-            Assert.Less(counter.transform.GetSiblingIndex(), counter.transform.parent.Find("SkillBar").GetSiblingIndex(), "Panelin en solunda");
-            Assert.Greater(counter.transform.GetSiblingIndex(), counter.transform.parent.Find("Background").GetSiblingIndex(), "Ahşabın önünde");
-            var plaqueLabel = counter.transform.parent.parent.Find("RoomPlaque/Label").GetComponent<UnityEngine.UI.Text>();
+            Assert.IsNull(Object.FindAnyObjectByType<ScrollCounter>(), "Parşömenler HUD'da yok (ayrı düğme gelecek)");
+            Assert.IsNull(Object.FindAnyObjectByType<EquipmentPanel>(), "Eldeki kılıç/kalkan HUD'da yok (envanter ekranı gelecek)");
+            var hudPanel = Object.FindAnyObjectByType<SkillBar>().transform.parent;
+            Assert.AreEqual(HudBuilder.HudPanelName, hudPanel.name);
+            var plaqueLabel = hudPanel.parent.Find("RoomPlaque/Label").GetComponent<UnityEngine.UI.Text>();
             Assert.AreEqual(Object.FindAnyObjectByType<RunHud>().Text, plaqueLabel.text, "Bölüm yazısı sağ üstteki plakada");
 
             var icons = Object.FindAnyObjectByType<UpgradeIcons>();
