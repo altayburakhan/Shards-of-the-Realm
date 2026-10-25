@@ -15,13 +15,13 @@ namespace ShardsOfTheRealm.Generation
         public const float MaxWander = 0.8f;
 
         [Tooltip("Harita genişliği (hücre); büyük odalar birbirine binmeden sığsın")]
-        public int width = 56;
+        public int width = 70;
 
         [Tooltip("Harita yüksekliği (hücre)")]
-        public int height = 36;
+        public int height = 44;
 
         [Tooltip("Ana yolun kalınlığı (1-3 hücre)")]
-        public int mainPathWidth = 2;
+        public int mainPathWidth = 3;
 
         [Tooltip("Ana yolun yukarı/aşağı sapma olasılığı. 0 = düz, 0.8 = çok kıvrımlı")]
         [Range(0f, MaxWander)]
@@ -31,8 +31,8 @@ namespace ShardsOfTheRealm.Generation
         [Tooltip("Ana yol boyunca açılan oda sayısı (odalar birbirine binmez)")]
         public int roomCount = 4;
         [Tooltip("Oda kenarı (hücre); kamera ~20x11 hücre görür")]
-        public int roomMinSize = 7;
-        public int roomMaxSize = 10;
+        public int roomMinSize = 9;
+        public int roomMaxSize = 13;
 
         [Header("Yan dallar")]
         [Tooltip("Ana yoldan ayrılan çıkmaz koridor sayısı (ortalarından çıkan ikinci kollar hariç)")]
@@ -45,13 +45,13 @@ namespace ShardsOfTheRealm.Generation
 
         [Header("Yerleşim (Faz 6'da kullanılacak)")]
         [Tooltip("Her 100 yürünebilir hücre başına düşman sayısı")]
-        public float enemyDensity = 6f;
+        public float enemyDensity = 3.5f;
         [Tooltip("Her bölümde 1 sandık kesin; bu, 2. sandığın çıkma olasılığı (Hazine parşömeni, Altın parçalar artırır)")]
         [Range(0f, 1f)]
         public float chestChance = 0f;
         [Tooltip("Koridor hücresi başına tuzak olasılığı")]
         [Range(0f, 1f)]
-        public float trapChance = 0.05f;
+        public float trapChance = 0.035f;
         [Tooltip("Çıkmaz uçta gizli geçit olasılığı")]
         [Range(0f, 1f)]
         public float secretChance = 0f;

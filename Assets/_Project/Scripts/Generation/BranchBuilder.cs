@@ -23,7 +23,9 @@ namespace ShardsOfTheRealm.Generation
     public static class BranchBuilder
     {
         public const int EndRoomMinSize = 3;
-        public const int EndRoomMaxSize = 5;
+        public const int EndRoomMaxSize = 6;
+        /// <summary>Dal koridorunun kalınlığı: izin her hücresi sağına ve yukarısına doğru Width x Width blok oyar.</summary>
+        public const int Width = 2;
         /// <summary>Dalın ortasından ikinci kol çıkma olasılığı.</summary>
         public const float ForkChance = 0.75f;
         /// <summary>İkinci kol çıkabilmesi için dalın en az uzunluğu.</summary>
@@ -141,6 +143,7 @@ namespace ShardsOfTheRealm.Generation
                 pos += direction;
 
             var exit = pos;
+            var outward = direction;
             for (var step = 0; step < length; step++)
             {
                 if (step > 0 && !random.Chance(KeepDirectionChance))
@@ -152,14 +155,18 @@ namespace ShardsOfTheRealm.Generation
                 var moved = false;
                 foreach (var option in options)
                 {
+                    // İkinci adım da dümdüz uzaklaşır: blok, çıktığı koridorun kenarına yaslanıp onu boylamaz.
+                    if (step == 1 && option != outward)
+                        continue;
                     var next = pos + option;
                     // İlk adım ana yola bitişiktir; sonrakiler hiçbir açık alana değmemeli.
-                    if (step == 0 ? IsCarvable(map, next) : IsFree(map, next, pos, previous, planned))
+                    if (step == 0 ? IsBlockCarvable(map, next) : IsFree(map, next, pos, previous, planned))
                     {
                         pos = next;
                         direction = option;
                         trail.Add(pos);
-                        planned.Add(pos);
+                        foreach (var cell in Block(pos))
+                            planned.Add(cell);
                         moved = true;
                         break;
                     }
@@ -174,19 +181,32 @@ namespace ShardsOfTheRealm.Generation
             IsInsideMargin(map, cell) && map.Get(cell) == CellType.Wall;
 
         /// <summary>
-        /// Hücre kaya ve 8 komşusundan geldiği hücre ile ondan önceki hücre (dönüşte köşegen komşu olur) dışında hiçbiri
-        /// açık ya da planlanmış değil: dal ne başka alana ne de kendine değer.
+        /// Hücrenin bloğu kaya ve bloğun çevresinde hiçbir hücre açık ya da planlanmış değil: dal ne başka alana ne de
+        /// kendine değer. Geldiği hücrenin bloğu ve onun bir hücrelik çevresi ile ondan önceki hücrenin bloğu sayılmaz:
+        /// o çevre, geldiği blok konurken zaten denetlendi (ilk adımda çıkılan koridor da oradadır).
         /// </summary>
         private static bool IsFree(MapData map, Vector2Int cell, Vector2Int from, Vector2Int previous, HashSet<Vector2Int> planned)
         {
-            if (!IsCarvable(map, cell) || planned.Contains(cell))
-                return false;
-            for (var dy = -1; dy <= 1; dy++)
+            var own = new HashSet<Vector2Int>(Block(from));
+            own.UnionWith(Block(previous));
+            var block = new HashSet<Vector2Int>(Block(cell));
+            // Sağa/yukarı adımda blok bir öncekiyle üst üste biner; o hücreler sayılmaz.
+            foreach (var c in block)
             {
-                for (var dx = -1; dx <= 1; dx++)
+                if (!own.Contains(c) && (!IsCarvable(map, c) || planned.Contains(c)))
+                    return false;
+            }
+            var checkedBefore = new HashSet<Vector2Int>(own);
+            foreach (var c in Block(from))
+                for (var dy = -1; dy <= 1; dy++)
+                    for (var dx = -1; dx <= 1; dx++)
+                        checkedBefore.Add(new Vector2Int(c.x + dx, c.y + dy));
+            for (var dy = -1; dy <= Width; dy++)
+            {
+                for (var dx = -1; dx <= Width; dx++)
                 {
                     var n = new Vector2Int(cell.x + dx, cell.y + dy);
-                    if (n == cell || n == from || n == previous)
+                    if (block.Contains(n) || checkedBefore.Contains(n))
                         continue;
                     if (map.IsWalkable(n) || planned.Contains(n))
                         return false;
@@ -197,8 +217,38 @@ namespace ShardsOfTheRealm.Generation
 
         private static void Carve(MapData map, List<Vector2Int> trail)
         {
+            foreach (var cell in BlockCells(trail))
+            {
+                if (map.Get(cell) == CellType.Wall)
+                    map.Set(cell, CellType.Corridor);
+            }
+        }
+
+        /// <summary>İzin bir hücresinin oyduğu blok (hücre sol alt köşesi).</summary>
+        private static IEnumerable<Vector2Int> Block(Vector2Int cell)
+        {
+            for (var y = 0; y < Width; y++)
+                for (var x = 0; x < Width; x++)
+                    yield return new Vector2Int(cell.x + x, cell.y + y);
+        }
+
+        private static HashSet<Vector2Int> BlockCells(IEnumerable<Vector2Int> trail)
+        {
+            var cells = new HashSet<Vector2Int>();
             foreach (var cell in trail)
-                map.Set(cell, CellType.Corridor);
+                cells.UnionWith(Block(cell));
+            return cells;
+        }
+
+        /// <summary>Bloğun her hücresi ya oyulabilir kaya ya da zaten açık (ana yola bitişik ilk adım).</summary>
+        private static bool IsBlockCarvable(MapData map, Vector2Int cell)
+        {
+            foreach (var c in Block(cell))
+            {
+                if (!IsInsideMargin(map, c) || (map.Get(c) != CellType.Wall && !map.IsWalkable(c)))
+                    return false;
+            }
+            return IsCarvable(map, cell);
         }
 
         /// <summary>Dal ucuna küçük oda; oda (ve 1 hücre çevresi) dalın kendi izi dışında açık alana değiyorsa konmaz.</summary>
@@ -208,7 +258,7 @@ namespace ShardsOfTheRealm.Generation
                 return null;
 
             var end = trail[trail.Count - 1];
-            var own = new HashSet<Vector2Int>(trail);
+            var own = BlockCells(trail);
             var width = random.Range(EndRoomMinSize, EndRoomMaxSize + 1);
             var height = random.Range(EndRoomMinSize, EndRoomMaxSize + 1);
             // Önce istenen boyut, sığmazsa en küçüğü denenir.

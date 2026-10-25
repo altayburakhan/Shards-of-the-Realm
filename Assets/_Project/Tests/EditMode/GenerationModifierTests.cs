@@ -27,7 +27,7 @@ namespace ShardsOfTheRealm.Tests
                 var settings = new GenerationSettings();
                 var before = Snapshot(settings);
                 // Hiçbir varsayılana eşit olmayan bir değer.
-                GenerationParameters.Set(settings, parameter, 13f);
+                GenerationParameters.Set(settings, parameter, 17f);
                 var after = Snapshot(settings);
 
                 var changed = 0;

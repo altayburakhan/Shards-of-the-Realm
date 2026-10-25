@@ -38,7 +38,7 @@ namespace ShardsOfTheRealm.World
 
         public const float FaceDecorChance = 0.2f;
         public const float WallPropChance = 0.25f;
-        public const float OpenPropChance = 0.03f;
+        public const float OpenPropChance = 0.018f;
         private const int FaceDecorSalt = 10, PropSalt = 20;
 
         public static bool IsOpen(MapData map, Vector2Int cell) => map.Get(cell) != CellType.Wall;

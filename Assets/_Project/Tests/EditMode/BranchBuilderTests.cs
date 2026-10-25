@@ -58,7 +58,7 @@ namespace ShardsOfTheRealm.Tests
                         if (!map.IsWalkable(cell) || bare.IsWalkable(cell))
                             continue;
                         added++;
-                        // Ana yola değen dal hücreleri yalnızca dalın ilk hücresi olabilir.
+                        // Ana yola değen dal hücreleri yalnızca dalın ilk bloğu olabilir.
                         foreach (var n in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                         {
                             if (bare.IsWalkable(cell + n))
@@ -70,7 +70,7 @@ namespace ShardsOfTheRealm.Tests
                     }
                 }
                 Assert.Greater(added, 0, $"seed {seed}");
-                Assert.LessOrEqual(touching, branches.Count, $"seed {seed}: dal ana yola yalnızca çıktığı yerde değer\n{map.ToAscii()}");
+                Assert.LessOrEqual(touching, branches.Count * BranchBuilder.Width * BranchBuilder.Width, $"seed {seed}: dal ana yola yalnızca çıktığı yerde değer\n{map.ToAscii()}");
             }
         }
 

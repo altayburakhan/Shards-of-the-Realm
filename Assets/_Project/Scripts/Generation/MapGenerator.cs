@@ -24,8 +24,9 @@ namespace ShardsOfTheRealm.Generation
         /// Algoritma değişip aynı seed farklı harita üretmeye başlarsa bu sayı artırılır.
         /// 1: yalnızca ana yol. 2: odalar ve yan dallar eklendi. 3: odalarda çukurlar. 4: büyük, birbirine binmeyen odalar.
         /// 5: boş kayaya uzanan, hiçbir alana değmeyen, ikinci kola ayrılan dallar.
+        /// 6: daha geniş harita: 2 hücrelik dallar, 3 hücrelik ana yol, büyük odalar.
         /// </summary>
-        public const ulong GeneratorVersion = 5;
+        public const ulong GeneratorVersion = 6;
 
         public const int MaxAttempts = 8;
 
