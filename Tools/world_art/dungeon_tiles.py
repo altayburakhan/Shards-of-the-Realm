@@ -1,5 +1,6 @@
 # Klasik zindan seti (bolum 1-24): PixelLab ciktilarini (source/dungeon) oyunun karo parcalarina cevirir. 32 piksel = 1 karo.
-#   floor/f0..f15.png  : 32x32 zemin (create_tiles_pro, top-down). Hafifce koyulastirilir.
+#   zemin              : dungeon_floor.py'nin kesintisiz tas dosemesi, 32x32 parcalara bolunur (floor_XX_YY: sutun, satir;
+#                        satir 0 en ustte). Oyunda hucre (x, y) parcayi (x mod n, n-1 - y mod n) alir: karo siniri gorunmez.
 #   wall/w0..w15.png   : 32x64 tuval, tugla yuz 10-53. satirlarda (44 px, ustte acik kenar). Oyunda yuz 2 karo (64 px):
 #                        ustteki 20 satir duvar ustu dolgusuyla doldurulur, sonra ust/alt yarilara bolunur.
 #   props/*.png        : susler, oldugu gibi kopyalanir.
@@ -9,7 +10,9 @@
 import os, sys, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'character_pipeline'))
+sys.path.insert(0, HERE)
 from png import read_png, write_png
+import dungeon_floor
 
 SRC = os.path.join(HERE, 'source', 'dungeon')
 T = 32
@@ -21,17 +24,8 @@ TOP_SPECK = (31, 32, 39, 255)    # ustteki ufak tas lekeleri
 RIM = (104, 108, 118, 255)       # kenar cizgisi
 RIM_INNER = (58, 60, 69, 255)    # cizginin ic yanindaki yumusak gecis
 RIM_DARK = (12, 12, 16, 255)     # cizginin disindaki ince karanlik
-FLOOR_SHADE = 0.72               # zemin koyulasir (duvarla ayni tonda kalsin, isik zaten az)
-FLOOR_GREY = 0.35                # zeminin mavimsi tonu bu oranda griye cekilir
+FLOOR_SEED = 7
 N, E, S, W = 1, 2, 4, 8
-
-
-def shade(px, k, grey=0.0):
-    def one(r, g, b, a):
-        l = (r + g + b) / 3
-        r, g, b = (c + (l - c) * grey for c in (r, g, b))
-        return (int(r * k), int(g * k), int(b * k), a)
-    return [[one(*c) for c in row] for row in px]
 
 
 def top_fill(rows, seed):
@@ -81,9 +75,12 @@ def single_face():
 
 def main(out):
     os.makedirs(out, exist_ok=True)
-    for i in range(16):
-        w, h, px = read_png(os.path.join(SRC, 'floor', f'f{i}.png'))
-        write_png(os.path.join(out, f'floor_{i:02}.png'), w, h, shade(px, FLOOR_SHADE, FLOOR_GREY))
+    floor = dungeon_floor.build(FLOOR_SEED)
+    n = dungeon_floor.SIZE // T
+    for row in range(n):
+        for col in range(n):
+            part = [r[col * T:(col + 1) * T] for r in floor[row * T:(row + 1) * T]]
+            write_png(os.path.join(out, f'floor_{col:02}_{row:02}.png'), T, T, part)
     for i in range(16):
         upper, lower = face(i)
         write_png(os.path.join(out, f'face_{i:02}_upper.png'), T, T, upper)

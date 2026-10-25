@@ -29,6 +29,12 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Çukur (zeminin üstüne ayrı katmana çizilir); boşsa çukur görünmez")]
         public TileBase pit;
 
+        [Tooltip("Kesintisiz zemin dokusunun parçaları (floorAtlasSize x floorAtlasSize, satır satır, üst satır önce). " +
+                 "Doluysa oda, koridor ve kapı zemini hücrenin yerine göre buradan seçilir: karo sınırı görünmez.")]
+        public TileBase[] floorAtlas;
+
+        [Min(0)] public int floorAtlasSize;
+
         [Header("Ayrıntı (isteğe bağlı)")]
         [Tooltip("Zeminde ara sıra çıkan çatlaklı/taşlı kareler")]
         public TileBase[] floorDetails;
@@ -68,6 +74,18 @@ namespace ShardsOfTheRealm.World
 
         public bool IsComplete => floor != null && wall != null;
 
+        private bool HasFloorAtlas =>
+            floorAtlasSize > 0 && floorAtlas != null && floorAtlas.Length == floorAtlasSize * floorAtlasSize;
+
+        /// <summary>Hücrenin zemin dokusu parçası: komşu hücreler dokuda da komşu, n hücrede bir tekrar eder.</summary>
+        public TileBase AtlasAt(Vector2Int cell)
+        {
+            var n = floorAtlasSize;
+            var col = ((cell.x % n) + n) % n;
+            var row = n - 1 - ((cell.y % n) + n) % n;
+            return floorAtlas[row * n + col];
+        }
+
         /// <summary>Hücrenin zemin tile'ı (çukurun altı da zemin). Duvar için null.</summary>
         public TileBase FloorFor(CellType type)
         {
@@ -89,6 +107,8 @@ namespace ShardsOfTheRealm.World
         public TileBase FloorAt(CellType type, Vector2Int cell)
         {
             var tile = FloorFor(type);
+            if (tile != null && HasFloorAtlas)
+                return AtlasAt(cell);
             if (tile == null || floorDetails == null || floorDetails.Length == 0)
                 return tile;
             if (DungeonTiling.Noise(cell, DetailSalt) >= floorDetailChance)

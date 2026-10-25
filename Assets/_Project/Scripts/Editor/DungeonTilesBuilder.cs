@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
     /// Klasik zindan setini (bölüm 1-24; Art/Biomes/Dungeon, Tools/world_art/dungeon_tiles.py ile PixelLab çıktısından,
-    /// 32 piksel = 1 karo) tile setine bağlar: çoğunlukla düz taş döşeme, arada çatlaklı/yosunlu/ızgaralı/lekeli döşeme;
+    /// 32 piksel = 1 karo) tile setine bağlar: kesintisiz taş döşeme (12x12 parçalık doku, karo sınırı görünmez);
     /// 2 sıralık tuğla duvar yüzü (bazıları zincirli, pencereli, sancaklı, çatlak); kenarı otomatik çizgili koyu duvar üstü;
     /// oda ortasına iskelet ve kan lekesi, üst duvarın dibine kafes ve zincirli iskelet.
     /// </summary>
@@ -15,20 +15,15 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string ArtFolder = "Assets/_Project/Art/Biomes/Dungeon/";
 
-        public const int PlainFloor = 0;
-        /// <summary>
-        /// Düz döşemenin çeşitleri (tek büyük taş, başka derz) sık; süslüler (çatlak, yosun, moloz, leke) bir kez, ızgara
-        /// (8, 9) yalnızca biri ve o da seyrek.
-        /// </summary>
-        public static readonly int[] FloorDetails = { 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15 };
-        public const float FloorDetailChance = 0.4f;
+        /// <summary>Zemin dokusu kaç parça (kenar); Tools/world_art/dungeon_floor.py SIZE / 32.</summary>
+        public const int FloorAtlasSize = 12;
         public const int PlainFace = 0;
         /// <summary>Süslü 2 sıralık yüzler: düz çeşit, çatlak, yosun, zincir, pencere, sancak, oyuk, su lekesi.</summary>
         public static readonly int[] FaceDecor = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
         public static readonly string[] OpenProps = { "skeleton", "blood" };
         public static readonly string[] WallDecor = { "cage", "cage_skeleton", "chained_skeleton" };
 
-        public static string FloorPath(int i) => $"{ArtFolder}floor_{i:00}.png";
+        public static string FloorPath(int col, int row) => $"{ArtFolder}floor_{col:00}_{row:00}.png";
         public static string FacePath(int i, bool upper) => $"{ArtFolder}face_{i:00}_{(upper ? "upper" : "lower")}.png";
         public static string WallTopPath(int mask) => $"{ArtFolder}wall_top_{mask:00}.png";
         public static string PropPath(string name) => $"{ArtFolder}prop_{name}.png";
@@ -47,13 +42,21 @@ namespace ShardsOfTheRealm.EditorTools
             var folder = SandboxSceneBuilder.TilesFolder(SandboxSceneBuilder.DefaultRoot) + "/Dungeon";
             SandboxSceneBuilder.EnsureFolder(folder);
 
-            set.floor = MakeTile(folder, "Floor_00", FloorPath(PlainFloor), Tile.ColliderType.None);
+            set.floorAtlasSize = FloorAtlasSize;
+            set.floorAtlas = new TileBase[FloorAtlasSize * FloorAtlasSize];
+            for (var row = 0; row < FloorAtlasSize; row++)
+            {
+                for (var col = 0; col < FloorAtlasSize; col++)
+                {
+                    set.floorAtlas[row * FloorAtlasSize + col] = MakeTile(folder, $"Floor_{col:00}_{row:00}",
+                        FloorPath(col, row), Tile.ColliderType.None);
+                }
+            }
+            set.floor = set.floorAtlas[0];
             set.corridor = null;
             set.door = null;
-            set.floorDetails = new TileBase[FloorDetails.Length];
-            for (var i = 0; i < FloorDetails.Length; i++)
-                set.floorDetails[i] = MakeTile(folder, $"Floor_{FloorDetails[i]:00}", FloorPath(FloorDetails[i]), Tile.ColliderType.None);
-            set.floorDetailChance = FloorDetailChance;
+            // Doku zaten çeşitli; çatlak, yosun ve toprak içinde.
+            set.floorDetails = new TileBase[0];
 
             set.wallFaceLower = new TileBase[] { FaceTile(folder, PlainFace, false) };
             set.wallFaceUpper = new TileBase[] { FaceTile(folder, PlainFace, true) };

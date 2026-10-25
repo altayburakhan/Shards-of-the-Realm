@@ -44,6 +44,7 @@ namespace ShardsOfTheRealm.Tests
             var set = AssetDatabase.LoadAssetAtPath<MapTileSet>(DungeonSceneBuilder.TileSetPath);
             var tiles = new System.Collections.Generic.List<Object> { set.floor, set.wall, set.wallFaceSingle, set.pit };
             tiles.AddRange(set.floorDetails);
+            tiles.AddRange(set.floorAtlas);
             tiles.AddRange(set.wallFaceLower);
             tiles.AddRange(set.wallFaceUpper);
             tiles.AddRange(set.wallTops);
@@ -57,6 +58,20 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsNotNull(tile);
                 StringAssert.DoesNotStartWith(TestRoot, AssetDatabase.GetAssetPath(tile));
             }
+        }
+
+        [Test]
+        public void Floor_IsOneSeamlessTexture_RepeatingEveryAtlasSize()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<MapTileSet>(DungeonSceneBuilder.TileSetPath);
+            var n = set.floorAtlasSize;
+            Assert.AreEqual(DungeonTilesBuilder.FloorAtlasSize, n);
+            Assert.AreEqual(n * n, set.floorAtlas.Length);
+            var here = set.FloorAt(CellType.Floor, new Vector2Int(3, 5));
+            Assert.AreSame(here, set.FloorAt(CellType.Corridor, new Vector2Int(3 + n, 5 - n)), "n hücrede bir tekrar");
+            Assert.AreNotSame(here, set.FloorAt(CellType.Floor, new Vector2Int(4, 5)), "Komşu hücre dokunun komşu parçası");
+            Assert.AreSame(set.floorAtlas[(n - 1) * n], set.FloorAt(CellType.Floor, new Vector2Int(0, 0)),
+                "Hücre (0,0) dokunun sol alt parçası (doku satırları üstten sayılır)");
         }
 
         [Test]
