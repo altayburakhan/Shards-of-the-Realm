@@ -65,7 +65,8 @@ namespace ShardsOfTheRealm.Tests
             var so = new SerializedObject(panel);
             var upgradeCount = AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { DungeonSceneBuilder.UpgradeFolder }).Length;
             Assert.AreEqual(upgradeCount, so.FindProperty("upgrades").arraySize, "Bütün yükseltmeler");
-            Assert.AreEqual(8, so.FindProperty("equipment").arraySize, "4 kılıç, 4 kalkan");
+            var equipmentCount = AssetDatabase.FindAssets("t:EquipmentDefinition", new[] { EquipmentBuilder.Folder }).Length;
+            Assert.AreEqual(equipmentCount, so.FindProperty("equipment").arraySize, "Bütün kılıç ve kalkanlar (yeniler de)");
             Assert.IsNotNull(so.FindProperty("trapPrefab").objectReferenceValue, "Tuzak (Meteorit Kılıç için)");
             Assert.GreaterOrEqual(so.FindProperty("enemyPrefabs").arraySize, 3, "İskelet, Goblin ve boss");
             Assert.AreEqual(string.Empty, ((UpgradeDefinition)so.FindProperty("upgrades").GetArrayElementAtIndex(0).objectReferenceValue).subclass,
@@ -111,6 +112,22 @@ namespace ShardsOfTheRealm.Tests
             panel.ClearWorld();
             Assert.IsTrue(health.IsDead, "Düşmanlar ölür");
             Assert.IsTrue(trap == null, "Tuzak kalkar");
+        }
+
+        [Test]
+        public void Equip_UsesTheSelectedTier_AndPropsCanBePlaced()
+        {
+            var frost = AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath("frost_sword"));
+            CollectionAssert.Contains(panel.Equipment, frost, "Yeni eşyalar menüde");
+            panel.SelectedTier = EquipmentTier.Purple;
+            panel.Equip(frost);
+            var equipment = player.GetComponent<PlayerEquipment>();
+            Assert.AreSame(frost, equipment.Weapon);
+            Assert.AreEqual(EquipmentTier.Purple, equipment.WeaponTier);
+
+            Assert.AreEqual(4, panel.PropPrefabs.Count, "Fıçılar, küp ve testi");
+            var prop = panel.Spawn(panel.PropPrefabs[0]);
+            Assert.IsNotNull(prop.GetComponent<ShardsOfTheRealm.World.BreakableProp>());
         }
 
         [Test]

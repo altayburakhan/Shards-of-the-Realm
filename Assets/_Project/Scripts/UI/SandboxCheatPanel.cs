@@ -10,8 +10,9 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Sandbox'ta her özelliği denemek için hile paneli (yalnızca editörde ve geliştirme build'inde). F1 açar/kapatır.
-    /// Yükseltmeler (tıklayınca sonraki tier, "Son" ile son tier), ekipman takma, düşman/tuzak koyma, düşmanları
-    /// öldürme, can doldurma, ölümsüzlük ve yükseltmeleri sıfırlama. Fare panelin üstündeyken oyuncu saldırmaz.
+    /// Yükseltmeler (tıklayınca sonraki tier, "Son" ile son tier), ekipman takma (seçilen eşya tieriyle), düşman/tuzak
+    /// ve kırılabilir eşya koyma, düşmanları öldürme, can doldurma, ölümsüzlük ve yükseltmeleri sıfırlama. Fare panelin
+    /// üstündeyken oyuncu saldırmaz. Yeni eşya, düşman ve nesneler buraya da eklenir (denenebilsin).
     /// </summary>
     public class SandboxCheatPanel : MonoBehaviour
     {
@@ -20,6 +21,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private EquipmentDefinition[] equipment = new EquipmentDefinition[0];
         [SerializeField] private GameObject[] enemyPrefabs = new GameObject[0];
         [SerializeField] private GameObject trapPrefab;
+        [Tooltip("Kırılabilir fıçı/küp/testi (BreakableProp).")]
+        [SerializeField] private GameObject[] propPrefabs = new GameObject[0];
+        [SerializeField] private EquipmentTier selectedTier = EquipmentTier.White;
         [Tooltip("Düşman ve tuzağın oyuncunun nişan yönünde konacağı uzaklık (birim).")]
         [SerializeField] private float spawnDistance = 2f;
         [SerializeField] private bool open;
@@ -37,6 +41,17 @@ namespace ShardsOfTheRealm.UI
         public bool IsOpen => open;
         public bool GodMode { get; set; }
         public IReadOnlyList<GameObject> Spawned => spawned;
+        public IReadOnlyList<EquipmentDefinition> Equipment => equipment;
+        public IReadOnlyList<GameObject> PropPrefabs => propPrefabs;
+
+        /// <summary>Ekipman düğmelerinin takacağı tier.</summary>
+        public EquipmentTier SelectedTier
+        {
+            get => selectedTier;
+            set => selectedTier = value;
+        }
+
+        public void SetProps(GameObject[] props) => propPrefabs = props ?? new GameObject[0];
 
         public static bool IsEnabled => RunDebugKeys.IsEnabled;
 
@@ -73,10 +88,11 @@ namespace ShardsOfTheRealm.UI
                 icons.Refresh();
         }
 
+        /// <summary>Parçayı seçili tierle takar.</summary>
         public void Equip(EquipmentDefinition item)
         {
             if (player != null && player.TryGetComponent(out PlayerEquipment playerEquipment))
-                playerEquipment.Equip(item);
+                playerEquipment.Equip(item, selectedTier);
         }
 
         public void Heal()
@@ -221,6 +237,17 @@ namespace ShardsOfTheRealm.UI
             var playerEquipment = player != null ? player.GetComponent<PlayerEquipment>() : null;
             var bonus = playerEquipment != null ? playerEquipment.ChestChanceBonus : 0f;
             GUILayout.Label($"<b>Ekipman</b>  (sandık olasılığı +%{bonus * 100f:0})", Rich());
+            GUILayout.Label("— Takılacak tier");
+            GUILayout.BeginHorizontal();
+            for (var t = 0; t < EquipmentTiers.Count; t++)
+            {
+                var tier = (EquipmentTier)t;
+                var name = EquipmentTiers.NameOf(tier);
+                var label = EquipmentTiers.Colored(tier == selectedTier ? "[" + name + "]" : name, tier);
+                if (GUILayout.Button(label, RichButton()))
+                    selectedTier = tier;
+            }
+            GUILayout.EndHorizontal();
             foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield })
             {
                 GUILayout.Label(slot == EquipmentSlot.Weapon ? "— Kılıç" : "— Kalkan");
@@ -235,7 +262,11 @@ namespace ShardsOfTheRealm.UI
                     var item = items[i];
                     var worn = playerEquipment != null &&
                                (playerEquipment.Weapon == item || playerEquipment.Shield == item);
-                    if (GUILayout.Button(worn ? "[" + Short(item) + "]" : Short(item)))
+                    // Takılı olan köşeli parantezli, kendi tierinin renginde.
+                    var label = worn
+                        ? EquipmentTiers.Colored("[" + Short(item) + "]", playerEquipment.TierOf(item.slot))
+                        : Short(item);
+                    if (GUILayout.Button(label, RichButton()))
                         Equip(item);
                 });
             }
@@ -255,6 +286,19 @@ namespace ShardsOfTheRealm.UI
             {
                 if (GUILayout.Button(prefabs[i].name))
                     Spawn(prefabs[i]);
+            });
+            var props = new List<GameObject>();
+            foreach (var prefab in propPrefabs)
+            {
+                if (prefab != null)
+                    props.Add(prefab);
+            }
+            if (props.Count > 0)
+                GUILayout.Label("— Kırılabilir eşya");
+            ButtonGrid(props.Count, EnemyColumns, i =>
+            {
+                if (GUILayout.Button(props[i].name.Replace("Breakable_", "")))
+                    Spawn(props[i]);
             });
             GUILayout.BeginHorizontal();
             GUI.enabled = trapPrefab != null;
@@ -292,6 +336,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         private static GUIStyle Rich() => new GUIStyle(GUI.skin.label) { richText = true };
+
+        private static GUIStyle RichButton() => new GUIStyle(GUI.skin.button) { richText = true };
 
         private void OnDisable()
         {

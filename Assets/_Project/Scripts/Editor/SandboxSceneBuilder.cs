@@ -241,12 +241,9 @@ namespace ShardsOfTheRealm.EditorTools
                 .OrderBy(u => string.IsNullOrEmpty(u.subclass) ? "" : u.subclass)
                 .ThenBy(u => u.displayName)
                 .ToArray();
-            var equipment = new[]
-                {
-                    EquipmentBuilder.StartingWeaponId, "iron_sword", "gold_sword", "meteorite_sword",
-                    EquipmentBuilder.StartingShieldId, "iron_shield", "gold_shield", "meteorite_shield",
-                }
-                .Select(id => AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id)))
+            // Başlangıç takımı ve düşebilen bütün parçalar (yeni eşya eklenince kendiliğinden burada da görünür).
+            var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
+            var equipment = new[] { startWeapon, startShield }.Concat(EquipmentBuilder.LootSets())
                 .Where(e => e != null)
                 .ToArray();
             var bosses = new[] { DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }
@@ -257,6 +254,10 @@ namespace ShardsOfTheRealm.EditorTools
 
             var panel = new GameObject("CheatPanel").AddComponent<SandboxCheatPanel>();
             panel.Configure(player.GetComponent<PlayerUpgrades>(), upgrades, equipment, enemyPrefabs, trap);
+            panel.SetProps(new[] { "barrel_a", "barrel_b", "pot", "jug" }
+                .Select(name => AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.BreakablePrefabPath(root, name)))
+                .Where(p => p != null)
+                .ToArray());
             return panel;
         }
 
