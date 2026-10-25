@@ -18,10 +18,11 @@ namespace ShardsOfTheRealm.UI
         public static readonly string[] Keys = { "LMB", "RMB", "SPC", "Z" };
         public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel" };
 
-        public const float SlotSize = 20f;
-        // Tuş yazıları (LMB, 8 px font = 24 birim) birbirine değmesin.
-        private const float Gap = 9f;
-        private const float IconSize = 16f;
+        // Şerit eski genişliğinde (parşömenler ve ekipman varkenki gibi) dursun diye kutular büyük; 16 px simgeler
+        // tam 2 kat (32) çizilir, pikseller keskin kalır.
+        public const float SlotSize = 38f;
+        private const float Gap = 26f;
+        private const float IconSize = 32f;
         private const float KeyHeight = 10f;
         // Bekleme katmanı çerçevenin içinde kalsın.
         private const float FrameInset = 3f;
