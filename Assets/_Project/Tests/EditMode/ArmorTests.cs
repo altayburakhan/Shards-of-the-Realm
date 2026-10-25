@@ -13,10 +13,12 @@ namespace ShardsOfTheRealm.Tests
         private static EquipmentDefinition Chainmail() =>
             AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath("chainmail"));
 
-        [Test]
-        public void Chainmail_HasALayerForEveryNonRollFrame_Readable()
+        [TestCase("gambeson")]
+        [TestCase("leather_cuirass")]
+        [TestCase("chainmail")]
+        public void Armor_HasALayerForEveryNonRollFrame_Readable(string id)
         {
-            var armor = Chainmail();
+            var armor = AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id));
             Assert.IsNotNull(armor);
             Assert.AreEqual(EquipmentSlot.Armor, armor.slot);
             Assert.IsTrue(armor.IsValid);

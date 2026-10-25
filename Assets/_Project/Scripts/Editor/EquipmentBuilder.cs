@@ -135,6 +135,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static EquipmentDefinition[] Armors() => new[]
         {
+            Armor("gambeson", "Gambeson"),
+            Armor("leather_cuirass", "Deri Zırh"),
             Armor("chainmail", "Zincir Zırh"),
         };
 
