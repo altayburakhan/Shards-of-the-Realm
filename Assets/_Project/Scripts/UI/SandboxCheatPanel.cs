@@ -3,6 +3,8 @@ using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
+using ShardsOfTheRealm.Generation;
+using ShardsOfTheRealm.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -53,6 +55,28 @@ namespace ShardsOfTheRealm.UI
         }
 
         public void SetProps(GameObject[] props) => propPrefabs = props ?? new GameObject[0];
+
+        private GameObject scrollPickupPrefab;
+        private ScrollDefinition[] scrollTypes = new ScrollDefinition[0];
+
+        public IReadOnlyList<ScrollDefinition> ScrollTypes => scrollTypes;
+
+        /// <summary>Dünya bölümünde her parşömen türünü yere bırakan düğmeler (yerdeki görünüşü denemek için).</summary>
+        public void SetScrolls(GameObject pickupPrefab, ScrollDefinition[] scrolls)
+        {
+            scrollPickupPrefab = pickupPrefab;
+            scrollTypes = scrolls ?? new ScrollDefinition[0];
+        }
+
+        /// <summary>Parşömeni nişan yönüne yere bırakır (türünün simgesi ve renginde).</summary>
+        public ScrollPickup DropScroll(ScrollDefinition scroll)
+        {
+            var instance = Spawn(scrollPickupPrefab);
+            if (instance == null || !instance.TryGetComponent(out ScrollPickup pickup))
+                return null;
+            pickup.Show(scroll);
+            return pickup;
+        }
 
         public static bool IsEnabled => RunDebugKeys.IsEnabled;
 
@@ -304,6 +328,15 @@ namespace ShardsOfTheRealm.UI
                 if (GUILayout.Button(props[i].name.Replace("Breakable_", "")))
                     Spawn(props[i]);
             });
+            if (scrollPickupPrefab != null && scrollTypes.Length > 0)
+            {
+                GUILayout.Label("— Parşömen");
+                ButtonGrid(scrollTypes.Length, EnemyColumns, i =>
+                {
+                    if (scrollTypes[i] != null && GUILayout.Button(scrollTypes[i].displayName))
+                        DropScroll(scrollTypes[i]);
+                });
+            }
             GUILayout.BeginHorizontal();
             GUI.enabled = trapPrefab != null;
             if (GUILayout.Button("Tuzak koy"))

@@ -295,8 +295,7 @@ namespace ShardsOfTheRealm.World
                 instance.SetActive(false);
                 return;
             }
-            pickup.Scroll = scroll;
-            pickup.Tint(ScrollPalette.PickupTint(scroll.id));
+            pickup.Show(scroll);
             pickup.Collected += OnPickupCollected;
         }
 

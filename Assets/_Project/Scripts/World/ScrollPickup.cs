@@ -9,7 +9,7 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Yerde duran parşömen. Oyuncu üstünden geçince bir kez alınır (Collected) ve kaybolur.
     /// Düşmandan düşerken (DropToss) yere inene kadar alınamaz.
-    /// Görseli dikkat çeksin diye hafifçe yukarı aşağı süzülür.
+    /// Görseli türün simgesidir (birleştirme ekranındakiyle aynı) ve dikkat çeksin diye hafifçe yukarı aşağı süzülür.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class ScrollPickup : MonoBehaviour
@@ -27,16 +27,35 @@ namespace ShardsOfTheRealm.World
 
         public void Configure(Transform visualChild) => visual = visualChild;
 
-        /// <summary>Parşömen türünün rengi (HUD sayacıyla aynı); parıltısı da o renkte.</summary>
-        public void Tint(Color color)
+        /// <summary>
+        /// Parşömeni türüyle gösterir: görsel türün simgesi (ScrollDefinition.icon, birleştirme ekranındakiyle aynı),
+        /// parıltı türün renginde (HUD sayacıyla aynı). Simgesi yoksa genel parşömen o renge boyanır.
+        /// </summary>
+        public void Show(ScrollDefinition scroll)
         {
+            Scroll = scroll;
+            var color = ScrollPalette.PickupTint(scroll != null ? scroll.id : null);
             var renderer = GetComponentInChildren<SpriteRenderer>(true);
             if (renderer != null)
-                renderer.color = color;
+            {
+                var icon = scroll != null ? scroll.icon : null;
+                if (icon != null)
+                {
+                    renderer.sprite = icon;
+                    renderer.color = Color.white;
+                    // Simge arayüz için çizildi (32 piksel = 2 karo); yerde 1 karo boyunda.
+                    renderer.transform.localScale = Vector3.one * (IconWorldSize / Mathf.Max(icon.bounds.size.x, icon.bounds.size.y));
+                }
+                else
+                    renderer.color = color;
+            }
             var glow = GetComponentInChildren<Light2D>(true);
             if (glow != null)
                 glow.color = color;
         }
+
+        /// <summary>Yerdeki simgenin boyu (birim = karo).</summary>
+        public const float IconWorldSize = 1f;
 
         /// <summary>Alınmadıysa alır ve true döner.</summary>
         public bool Collect()

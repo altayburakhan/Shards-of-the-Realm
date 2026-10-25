@@ -259,6 +259,8 @@ namespace ShardsOfTheRealm.EditorTools
                 .Select(name => AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.BreakablePrefabPath(root, name)))
                 .Where(p => p != null)
                 .ToArray());
+            panel.SetScrolls(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(root)),
+                DungeonSceneBuilder.LoadStartingScrolls().ToArray());
             return panel;
         }
 
