@@ -908,7 +908,7 @@ namespace ShardsOfTheRealm.EditorTools
             prompt.text = "[E]";
 
             pickupGo.AddComponent<DropToss>();
-            pickupGo.AddComponent<EquipmentPickup>().Configure(renderer, prompt);
+            pickupGo.AddComponent<EquipmentPickup>().Configure(renderer, prompt, LightingBuilder.SilhouetteMaterial());
             LightingBuilder.AddGlow(pickupGo.transform, "Glow", new Color(1f, 0.92f, 0.75f), 1.1f, 0.7f, Vector2.zero);
             promptGo.SetActive(false);
             return SandboxSceneBuilder.SavePrefab(pickupGo, path);

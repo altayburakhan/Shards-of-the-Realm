@@ -26,9 +26,16 @@ namespace ShardsOfTheRealm.EditorTools
         public static string AssetPath(string id) => $"{Folder}/{id}.asset";
 
         /// <summary>Tahta kılıç ve tahta kalkan: başlangıç ekipmanı, ek değer vermez.</summary>
+        /// <remarks>Tahta parçalarda tier aurası yok.</remarks>
         public static (EquipmentDefinition weapon, EquipmentDefinition shield) StartingSet() =>
-            (Weapon(StartingWeaponId, "Tahta Kılıç", new Vector2(4f, 25f)),
-             Shield(StartingShieldId, "Tahta Kalkan"));
+            (WithoutTierGlow(Weapon(StartingWeaponId, "Tahta Kılıç", new Vector2(4f, 25f))),
+             WithoutTierGlow(Shield(StartingShieldId, "Tahta Kalkan")));
+
+        public static EquipmentDefinition WithoutTierGlow(EquipmentDefinition item)
+        {
+            item.tierGlow = false;
+            return Save(item);
+        }
 
         /// <summary>Altın Kılıç ve Altın Kalkan: sonraki bölümlerde sandık çıkma olasılığına ekleme.</summary>
         public const float GoldChestChanceBonus = 0.05f;

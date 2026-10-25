@@ -29,6 +29,7 @@ MonoBehaviour:
     value: 0.1
   ability: 0
   chestChanceBonus: 0.05
+  tierGlow: 1
   tiers:
   - modifiers: []
   - modifiers: []

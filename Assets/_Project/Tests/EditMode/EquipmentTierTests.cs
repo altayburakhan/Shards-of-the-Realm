@@ -66,6 +66,41 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void TierGlow_FromGreenUp_NotOnWhiteOrWooden()
+        {
+            var iron = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>("Assets/_Project/Data/Equipment/iron_sword.asset");
+            var wooden = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>("Assets/_Project/Data/Equipment/wooden_sword.asset");
+            Assert.IsFalse(TierGlow.Shows(iron, EquipmentTier.White), "Beyazda aura yok");
+            Assert.IsTrue(TierGlow.Shows(iron, EquipmentTier.Green));
+            Assert.IsTrue(TierGlow.Shows(iron, EquipmentTier.Orange));
+            Assert.IsFalse(TierGlow.Shows(wooden, EquipmentTier.Orange), "Tahtada aura yok");
+
+            var go = new GameObject("Pickup", typeof(BoxCollider2D));
+            var iconGo = new GameObject("Icon", typeof(SpriteRenderer));
+            iconGo.transform.SetParent(go.transform, false);
+            try
+            {
+                var pickup = go.AddComponent<EquipmentPickup>();
+                pickup.Configure(iconGo.GetComponent<SpriteRenderer>(), null);
+                pickup.SetItem(iron, EquipmentTier.Blue);
+                var glow = iconGo.GetComponent<TierGlow>();
+                Assert.IsTrue(glow.IsShown);
+                Assert.AreEqual(EquipmentTiers.ColorOf(EquipmentTier.Blue), glow.GlowColor);
+                var layers = iconGo.GetComponentsInChildren<SpriteRenderer>();
+                Assert.AreEqual(1 + TierGlow.Layers.Length, layers.Length, "İki katman aura");
+                Assert.Less(layers[1].sortingOrder, iconGo.GetComponent<SpriteRenderer>().sortingOrder, "Eşyanın arkasında");
+
+                pickup.SetItem(iron, EquipmentTier.White);
+                Assert.IsFalse(glow.IsShown);
+                Assert.IsFalse(layers[1].enabled);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Pickup_ShowsTierColor_AndSwapKeepsEachTier()
         {
             var iron = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>("Assets/_Project/Data/Equipment/iron_sword.asset");

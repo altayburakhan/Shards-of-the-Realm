@@ -26,6 +26,7 @@ MonoBehaviour:
   modifiers: []
   ability: 0
   chestChanceBonus: 0
+  tierGlow: 0
   tiers:
   - modifiers: []
   - modifiers: []

@@ -469,7 +469,9 @@ namespace ShardsOfTheRealm.EditorTools
             rig.Apply();
             // Inspector'dan kılıç/kalkan ince ayarı (asset'te durur, oyuncu yeniden kurulunca silinmez).
             player.AddComponent<EquipmentTuning>().Configure(EquipmentTuningEditor.GetOrCreateAsset());
-            player.AddComponent<PlayerEquipment>().Configure(startWeapon, startShield);
+            var playerEquipment = player.AddComponent<PlayerEquipment>();
+            playerEquipment.Configure(startWeapon, startShield);
+            playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
             return rig;
         }
 

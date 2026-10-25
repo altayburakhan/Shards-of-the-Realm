@@ -47,6 +47,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public EquipmentAbility ability = EquipmentAbility.None;
         [Tooltip("Takılıyken sonraki bölümlerde sandık çıkma olasılığına ekleme (0.05 = +%5).")]
         public float chestChanceBonus;
+        [Tooltip("Yeşil ve üstü tierde etrafında tier renginde aura olur mu (tahta eşyalarda kapalı).")]
+        public bool tierGlow = true;
         [Tooltip("Beş tierin (beyaz, yeşil, mavi, mor, turuncu) bu eşyaya kattıkları; sırası EquipmentTier.")]
         public EquipmentTierData[] tiers = NewTiers();
 

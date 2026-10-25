@@ -23,6 +23,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private EquipmentTier tier;
         [SerializeField] private SpriteRenderer icon;
         [SerializeField] private TextMeshPro prompt;
+        [Tooltip("Tier aurasının malzemesi (silüet).")]
+        [SerializeField] private Material tierGlowMaterial;
         [SerializeField] private float bobHeight = 0.06f;
         [SerializeField] private float bobSpeed = 3f;
 
@@ -39,10 +41,11 @@ namespace ShardsOfTheRealm.World
             ? string.Format(PromptFormat, EquipmentTiers.Colored(item.displayName, tier))
             : string.Empty;
 
-        public void Configure(SpriteRenderer iconRenderer, TextMeshPro promptText)
+        public void Configure(SpriteRenderer iconRenderer, TextMeshPro promptText, Material glowMaterial = null)
         {
             icon = iconRenderer;
             prompt = promptText;
+            tierGlowMaterial = glowMaterial;
         }
 
         /// <summary>Yerdeki parçayı ve tierini ayarlar (görsel ve yazı).</summary>
@@ -51,7 +54,11 @@ namespace ShardsOfTheRealm.World
             item = equipment;
             tier = equipmentTier;
             if (icon != null)
+            {
                 icon.sprite = IconOf(equipment);
+                var glow = TierGlow.On(icon, tierGlowMaterial);
+                glow.Show(equipment, equipmentTier);
+            }
             if (prompt != null)
                 prompt.text = PromptText;
         }

@@ -15,6 +15,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     {
         [SerializeField] private EquipmentDefinition startingWeapon;
         [SerializeField] private EquipmentDefinition startingShield;
+        [Tooltip("Tier aurasının malzemesi (silüet).")]
+        [SerializeField] private Material tierGlowMaterial;
 
         private EquipmentRig rig;
         private PlayerUpgrades upgrades;
@@ -40,6 +42,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         /// <summary>Kalkan elden bırakıldı (ör. yere duvar olarak dikildi); kalkan takılınca biter. Bu sürede blok yok.</summary>
         public bool ShieldRemoved { get; private set; }
+
+        public void SetTierGlowMaterial(Material material) => tierGlowMaterial = material;
 
         public void Configure(EquipmentDefinition weapon, EquipmentDefinition shield)
         {
@@ -85,6 +89,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 ShieldRemoved = false;
                 rig.SetShield(item.shieldViews);
             }
+
+            // Tier aurası: yeşilden itibaren eşyanın çevresinde tier renginde.
+            var glow = TierGlow.On(item.slot == EquipmentSlot.Weapon ? rig.Weapon : rig.Shield, tierGlowMaterial);
+            if (glow != null)
+                glow.Show(item, tier);
 
             if (upgrades != null && upgrades.Stats != null)
                 upgrades.SetEquipmentModifiers(item.slot.ToString(), item.ModifiersFor(tier));
