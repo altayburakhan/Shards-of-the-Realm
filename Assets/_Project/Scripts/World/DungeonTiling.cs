@@ -22,10 +22,12 @@ namespace ShardsOfTheRealm.World
     public enum PropSpot
     {
         None,
-        /// <summary>Üst duvarın dibi (fıçı, küp...).</summary>
+        /// <summary>Üst duvarın dibi: kırılabilir fıçı, küp... (SpawnDirector koyar).</summary>
         AgainstWall,
-        /// <summary>Odanın ortası, etrafı tamamen zemin (moloz, kurukafa).</summary>
+        /// <summary>Odanın ortası, etrafı tamamen zemin (iskelet, kan lekesi).</summary>
         Open,
+        /// <summary>Üst duvarın dibi, kırılmayan süs: kafes, zincirli iskelet (karo olarak çizilir).</summary>
+        WallDecor,
     }
 
     /// <summary>
@@ -38,8 +40,10 @@ namespace ShardsOfTheRealm.World
 
         public const float FaceDecorChance = 0.2f;
         public const float WallPropChance = 0.25f;
+        /// <summary>Duvar dibi yerlerinden kaçının kırılabilir eşya yerine kafes/iskelet gibi süs olduğu.</summary>
+        public const float WallDecorShare = 0.3f;
         public const float OpenPropChance = 0.018f;
-        private const int FaceDecorSalt = 10, PropSalt = 20;
+        private const int FaceDecorSalt = 10, PropSalt = 20, WallDecorSalt = 21;
 
         public static bool IsOpen(MapData map, Vector2Int cell) => map.Get(cell) != CellType.Wall;
 
@@ -116,7 +120,11 @@ namespace ShardsOfTheRealm.World
             }
 
             if (map.Get(cell + Vector2Int.up) == CellType.Wall)
-                return Wins(cell, WallPropChance) ? PropSpot.AgainstWall : PropSpot.None;
+            {
+                if (!Wins(cell, WallPropChance))
+                    return PropSpot.None;
+                return Noise(cell, WallDecorSalt) < WallDecorShare ? PropSpot.WallDecor : PropSpot.AgainstWall;
+            }
             return allFloor && Wins(cell, OpenPropChance) ? PropSpot.Open : PropSpot.None;
         }
 

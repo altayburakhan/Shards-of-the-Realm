@@ -17,10 +17,10 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const float AmbientIntensity = 0.22f;
         /// <summary>Mor taş zindana uyan morumsu "ay ışığı".</summary>
-        public static readonly Color AmbientColor = new Color(0.62f, 0.55f, 0.92f);
+        public static readonly Color AmbientColor = new Color(0.68f, 0.66f, 0.8f);
         /// <summary>Duvarların ötesindeki boşluk: neredeyse siyah, hafif mor (karanlığa karışsın).</summary>
-        public static readonly Color VoidColor = new Color(0.035f, 0.025f, 0.045f);
-        public static readonly Color VignetteColor = new Color(0.06f, 0.02f, 0.08f);
+        public static readonly Color VoidColor = new Color(0.03f, 0.03f, 0.035f);
+        public static readonly Color VignetteColor = new Color(0.04f, 0.03f, 0.05f);
         /// <summary>Genel renge çok hafif lavanta tonu.</summary>
         public static readonly Color ColorFilter = new Color(1f, 0.96f, 1.04f);
 

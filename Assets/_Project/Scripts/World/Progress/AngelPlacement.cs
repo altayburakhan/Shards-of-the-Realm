@@ -75,11 +75,12 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>
         /// Odanın kenarı mı: oda zemini, en az bir yanı duvar, çevresinde koridor / kapı / çukur yok (geçit ağzını
-        /// tıkamasın) ve kırılabilir eşyanın yeri değil (DungeonTiling.PropSpotAt).
+        /// tıkamasın) ve duvar dibi eşyasının (kırılabilir ya da süs) yeri değil (DungeonTiling.PropSpotAt).
         /// </summary>
         public static bool IsWallSide(MapData map, Vector2Int cell)
         {
-            if (map.Get(cell) != CellType.Floor || DungeonTiling.PropSpotAt(map, cell) == PropSpot.AgainstWall)
+            var spot = DungeonTiling.PropSpotAt(map, cell);
+            if (map.Get(cell) != CellType.Floor || spot == PropSpot.AgainstWall || spot == PropSpot.WallDecor)
                 return false;
             var touchesWall = false;
             foreach (var offset in Neighbors8)

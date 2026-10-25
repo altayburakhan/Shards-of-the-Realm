@@ -685,7 +685,7 @@ namespace ShardsOfTheRealm.EditorTools
 
         private static GameObject[] CreateBreakablePrefabs(string root)
         {
-            var rubble = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.PropPath("rubble"));
+            var rubble = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.BreakablePropPath("rubble"));
             var litMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitSpriteMaterialPath);
             var prefabs = new GameObject[Breakables.Length];
             for (var i = 0; i < Breakables.Length; i++)
@@ -700,7 +700,7 @@ namespace ShardsOfTheRealm.EditorTools
                 var spriteGo = new GameObject("Sprite");
                 spriteGo.transform.SetParent(prop.transform, false);
                 var renderer = spriteGo.AddComponent<SpriteRenderer>();
-                renderer.sprite = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.PropPath(name));
+                renderer.sprite = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.BreakablePropPath(name));
                 // Eskiden süs katmanındaki karoydu: aynı katta çizilir.
                 renderer.sortingOrder = 2;
 

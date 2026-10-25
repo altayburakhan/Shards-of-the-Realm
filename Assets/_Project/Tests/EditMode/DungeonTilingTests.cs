@@ -178,7 +178,7 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Props_AppearInGeneratedMaps_BothKinds()
         {
-            int wall = 0, open = 0;
+            int wall = 0, open = 0, decor = 0;
             for (ulong seed = 0; seed < 20; seed++)
             {
                 var map = MapGenerator.Generate(seed, null);
@@ -189,12 +189,15 @@ namespace ShardsOfTheRealm.Tests
                         var spot = DungeonTiling.PropSpotAt(map, new Vector2Int(x, y));
                         if (spot == PropSpot.AgainstWall) wall++;
                         else if (spot == PropSpot.Open) open++;
+                        else if (spot == PropSpot.WallDecor) decor++;
                     }
                 }
             }
             Assert.Greater(wall, 20);
             Assert.Greater(open, 5);
-            Assert.Greater(wall, open, "Eşyaların çoğu duvar dibinde");
+            Assert.Greater(decor, 5, "Duvar diplerinin bir kısmında kafes/iskelet");
+            Assert.Greater(wall, decor, "Duvar diplerinin çoğu kırılabilir eşya");
+            Assert.Greater(wall + decor, open, "Eşyaların çoğu duvar dibinde");
         }
 
         [Test]
@@ -247,6 +250,7 @@ namespace ShardsOfTheRealm.Tests
             prop = ScriptableObject.CreateInstance<Tile>();
             set.wallProps = new TileBase[] { prop };
             set.openProps = new TileBase[] { prop };
+            set.wallDecor = new TileBase[] { prop };
             decorMap = CreateTilemap("Decor");
 
             painter = root.AddComponent<MapTilePainter>();

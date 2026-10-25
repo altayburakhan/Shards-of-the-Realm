@@ -57,8 +57,11 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Üst duvarın dibine konan eşyalar (fıçı, küp...)")]
         public TileBase[] wallProps;
 
-        [Tooltip("Oda ortasına arada bir konan eşyalar (moloz, kurukafa)")]
+        [Tooltip("Oda ortasına arada bir konan eşyalar (iskelet, kan lekesi)")]
         public TileBase[] openProps;
+
+        [Tooltip("Üst duvarın dibine konan, kırılmayan süsler (kafes, zincirli iskelet)")]
+        public TileBase[] wallDecor;
 
         private bool HasFaceDecor =>
             faceDecorUpper != null && faceDecorLower != null && faceDecorLower.Length > 0 && faceDecorUpper.Length == faceDecorLower.Length;
@@ -137,6 +140,8 @@ namespace ShardsOfTheRealm.World
                     return DungeonTiling.Pick(wallProps, cell, PropPickSalt);
                 case PropSpot.Open:
                     return DungeonTiling.Pick(openProps, cell, PropPickSalt);
+                case PropSpot.WallDecor:
+                    return DungeonTiling.Pick(wallDecor, cell, PropPickSalt);
                 default:
                     return null;
             }

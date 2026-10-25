@@ -51,6 +51,7 @@ namespace ShardsOfTheRealm.Tests
             tiles.AddRange(set.faceDecorLower);
             tiles.AddRange(set.wallProps);
             tiles.AddRange(set.openProps);
+            tiles.AddRange(set.wallDecor);
             foreach (var tile in tiles)
             {
                 Assert.IsNotNull(tile);
@@ -62,7 +63,8 @@ namespace ShardsOfTheRealm.Tests
         public void DecorLayer_IsWired_WallPropsAreBreakableObjectsNow()
         {
             Assert.IsNotNull(level.Painter.DecorTilemap);
-            Assert.IsNotEmpty(level.Painter.TileSet.openProps, "Oda ortasındaki moloz ve kurukafa hâlâ karo");
+            Assert.IsNotEmpty(level.Painter.TileSet.openProps, "Oda ortasındaki iskelet ve kan lekesi karo");
+            Assert.IsNotEmpty(level.Painter.TileSet.wallDecor, "Duvar dibindeki kafes ve zincirli iskelet karo");
             Assert.IsEmpty(level.Painter.TileSet.wallProps, "Fıçı ve küpler kırılabilir nesne (BreakableProp)");
         }
 

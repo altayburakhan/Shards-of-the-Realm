@@ -45,5 +45,15 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(TextureImporterCompression.Uncompressed, importer.textureCompression);
             Assert.IsFalse(importer.mipmapEnabled);
         }
+
+        [Test]
+        public void PixelsPerUnit_ByFolder_CharactersAndBiomesAreFiner()
+        {
+            Assert.AreEqual(PixelArtTextureImporter.PixelsPerUnit, PixelArtTextureImporter.PixelsPerUnitFor("Assets/_Project/Art/UI/x.png"));
+            Assert.AreEqual(PixelArtTextureImporter.CharacterPixelsPerUnit,
+                PixelArtTextureImporter.PixelsPerUnitFor("Assets/_Project/Art/Characters/Body/x.png"));
+            Assert.AreEqual(PixelArtTextureImporter.BiomePixelsPerUnit,
+                PixelArtTextureImporter.PixelsPerUnitFor("Assets/_Project/Art/Biomes/Dungeon/floor_00.png"));
+        }
     }
 }

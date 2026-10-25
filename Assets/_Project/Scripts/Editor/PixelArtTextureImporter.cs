@@ -16,10 +16,19 @@ namespace ShardsOfTheRealm.EditorTools
         public const string CharactersRoot = ArtRoot + "Characters/";
         public const float CharacterPixelsPerUnit = 52f;
 
-        public static float PixelsPerUnitFor(string assetPath) =>
-            assetPath.Replace('\\', '/').StartsWith(CharactersRoot, System.StringComparison.OrdinalIgnoreCase)
-                ? CharacterPixelsPerUnit
-                : PixelsPerUnit;
+        /// <summary>Biyom karoları (PixelLab, 32x32) daha ayrıntılı: 32 piksel = 1 birim (karo).</summary>
+        public const string BiomesRoot = ArtRoot + "Biomes/";
+        public const float BiomePixelsPerUnit = 32f;
+
+        public static float PixelsPerUnitFor(string assetPath)
+        {
+            var path = assetPath.Replace('\\', '/');
+            if (path.StartsWith(CharactersRoot, System.StringComparison.OrdinalIgnoreCase))
+                return CharacterPixelsPerUnit;
+            if (path.StartsWith(BiomesRoot, System.StringComparison.OrdinalIgnoreCase))
+                return BiomePixelsPerUnit;
+            return PixelsPerUnit;
+        }
 
         public static bool AppliesTo(string assetPath)
         {

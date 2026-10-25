@@ -6,37 +6,36 @@ using UnityEngine.Tilemaps;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Mor taş zindan setini (Art/ThirdParty/DungeonTileset, 16x16 karelere bölünmüş) tile setine bağlar:
-    /// düz zemin + ara sıra çatlaklı zemin, 2 sıralık tuğla duvar yüzü (bazıları sancaklı/pencereli),
-    /// kenarları otomatik seçilen duvar üstü, zemine fıçı/küp/moloz gibi süsler.
-    /// Kare adı dt_SS_RR: SS sütun, RR satır (sol üstten).
+    /// Klasik zindan setini (bölüm 1-24; Art/Biomes/Dungeon, Tools/world_art/dungeon_tiles.py ile PixelLab çıktısından,
+    /// 32 piksel = 1 karo) tile setine bağlar: çoğunlukla düz taş döşeme, arada çatlaklı/yosunlu/ızgaralı/lekeli döşeme;
+    /// 2 sıralık tuğla duvar yüzü (bazıları zincirli, pencereli, sancaklı, çatlak); kenarı otomatik çizgili koyu duvar üstü;
+    /// oda ortasına iskelet ve kan lekesi, üst duvarın dibine kafes ve zincirli iskelet.
     /// </summary>
     public static class DungeonTilesBuilder
     {
-        public const string TilesFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/";
-        public const string WallTopFolder = "Assets/_Project/Art/Generated/WallTop/";
+        public const string ArtFolder = "Assets/_Project/Art/Biomes/Dungeon/";
 
-        public static readonly Vector2Int PlainFloor = new Vector2Int(1, 0);
-        public static readonly Vector2Int[] FloorDetails =
-        {
-            new Vector2Int(0, 9), new Vector2Int(2, 9), new Vector2Int(0, 10), new Vector2Int(3, 10),
-            new Vector2Int(0, 11), new Vector2Int(2, 11), new Vector2Int(7, 11), new Vector2Int(8, 11),
-        };
-        public static readonly Vector2Int[] FaceLower = { new Vector2Int(0, 2), new Vector2Int(1, 2) };
-        public static readonly Vector2Int[] FaceUpper = { new Vector2Int(0, 1), new Vector2Int(1, 1) };
-        public static readonly Vector2Int FaceSingle = new Vector2Int(0, 1);
-        /// <summary>Süslü 2 sıralık yüzler: sütun c için üst (c,3), alt (c,4). Kırmızı/mavi sancak, parmaklıklı ve kemerli pencere.</summary>
-        public static readonly int[] FaceDecorColumns = { 0, 1, 4, 5, 6 };
-        public const int FaceDecorUpperRow = 3, FaceDecorLowerRow = 4;
+        public const int PlainFloor = 0;
+        /// <summary>
+        /// Düz döşemenin çeşitleri (tek büyük taş, başka derz) sık; süslüler (çatlak, yosun, moloz, leke) bir kez, ızgara
+        /// (8, 9) yalnızca biri ve o da seyrek.
+        /// </summary>
+        public static readonly int[] FloorDetails = { 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15 };
+        public const float FloorDetailChance = 0.4f;
+        public const int PlainFace = 0;
+        /// <summary>Süslü 2 sıralık yüzler: düz çeşit, çatlak, yosun, zincir, pencere, sancak, oyuk, su lekesi.</summary>
+        public static readonly int[] FaceDecor = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+        public static readonly string[] OpenProps = { "skeleton", "blood" };
+        public static readonly string[] WallDecor = { "cage", "cage_skeleton", "chained_skeleton" };
 
-        /// <summary>Setten tek tek kesilmiş eşyalar (ızgaraya oturmuyorlar).</summary>
-        public const string PropsFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Props/";
-        public static readonly string[] WallProps = { "barrel_a", "barrel_b", "pot", "jug" };
-        public static readonly string[] OpenProps = { "rubble", "skull" };
+        public static string FloorPath(int i) => $"{ArtFolder}floor_{i:00}.png";
+        public static string FacePath(int i, bool upper) => $"{ArtFolder}face_{i:00}_{(upper ? "upper" : "lower")}.png";
+        public static string WallTopPath(int mask) => $"{ArtFolder}wall_top_{mask:00}.png";
+        public static string PropPath(string name) => $"{ArtFolder}prop_{name}.png";
 
-        public static string SpritePath(Vector2Int tile) => $"{TilesFolder}dt_{tile.x:00}_{tile.y:00}.png";
-        public static string WallTopPath(int mask) => $"{WallTopFolder}wall_top_{mask:00}.png";
-        public static string PropPath(string name) => $"{PropsFolder}{name}.png";
+        /// <summary>Kırılabilir fıçı/küp/testi ve molozu eski setten (16 piksel = 1 karo).</summary>
+        public const string BreakablePropsFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Props/";
+        public static string BreakablePropPath(string name) => $"{BreakablePropsFolder}{name}.png";
 
         /// <summary>
         /// Tile asset'lerini (Assets/_Project/Art/Tiles/Dungeon) oluşturur ve sete yazar.
@@ -48,64 +47,75 @@ namespace ShardsOfTheRealm.EditorTools
             var folder = SandboxSceneBuilder.TilesFolder(SandboxSceneBuilder.DefaultRoot) + "/Dungeon";
             SandboxSceneBuilder.EnsureFolder(folder);
 
-            set.floor = FloorTile(folder, PlainFloor);
+            set.floor = MakeTile(folder, "Floor_00", FloorPath(PlainFloor), Tile.ColliderType.None);
             set.corridor = null;
             set.door = null;
             set.floorDetails = new TileBase[FloorDetails.Length];
             for (var i = 0; i < FloorDetails.Length; i++)
-                set.floorDetails[i] = FloorTile(folder, FloorDetails[i]);
+                set.floorDetails[i] = MakeTile(folder, $"Floor_{FloorDetails[i]:00}", FloorPath(FloorDetails[i]), Tile.ColliderType.None);
+            set.floorDetailChance = FloorDetailChance;
 
-            set.wallFaceLower = WallTiles(folder, FaceLower);
-            set.wallFaceUpper = WallTiles(folder, FaceUpper);
-            set.wallFaceSingle = WallTile(folder, FaceSingle);
+            set.wallFaceLower = new TileBase[] { FaceTile(folder, PlainFace, false) };
+            set.wallFaceUpper = new TileBase[] { FaceTile(folder, PlainFace, true) };
+            set.wallFaceSingle = MakeTile(folder, "Face_Single", $"{ArtFolder}face_single.png", Tile.ColliderType.Grid);
 
-            set.faceDecorUpper = new TileBase[FaceDecorColumns.Length];
-            set.faceDecorLower = new TileBase[FaceDecorColumns.Length];
-            for (var i = 0; i < FaceDecorColumns.Length; i++)
+            set.faceDecorUpper = new TileBase[FaceDecor.Length];
+            set.faceDecorLower = new TileBase[FaceDecor.Length];
+            for (var i = 0; i < FaceDecor.Length; i++)
             {
-                set.faceDecorUpper[i] = WallTile(folder, new Vector2Int(FaceDecorColumns[i], FaceDecorUpperRow));
-                set.faceDecorLower[i] = WallTile(folder, new Vector2Int(FaceDecorColumns[i], FaceDecorLowerRow));
+                set.faceDecorUpper[i] = FaceTile(folder, FaceDecor[i], true);
+                set.faceDecorLower[i] = FaceTile(folder, FaceDecor[i], false);
             }
-            // Duvar dibi eşyaları artık karo değil, kırılabilir nesne (BreakableProp; SpawnDirector koyar).
+            // Duvar dibi eşyaları karo değil, kırılabilir nesne (BreakableProp; SpawnDirector koyar).
             set.wallProps = new TileBase[0];
             set.openProps = PropTiles(folder, OpenProps);
+            set.wallDecor = PropTiles(folder, WallDecor);
 
             set.wallTops = new TileBase[MapTileSet.WallTopCount];
             for (var mask = 0; mask < MapTileSet.WallTopCount; mask++)
-            {
-                set.wallTops[mask] = SandboxSceneBuilder.GetOrCreateTile($"{folder}/WallTop_{mask:00}.asset",
-                    SandboxSceneBuilder.LoadSprite(WallTopPath(mask)), Tile.ColliderType.Grid);
-            }
+                set.wallTops[mask] = MakeTile(folder, $"WallTop_{mask:00}", WallTopPath(mask), Tile.ColliderType.Grid);
 
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssetIfDirty(set);
         }
 
-        private static Tile FloorTile(string folder, Vector2Int tile) =>
-            SandboxSceneBuilder.GetOrCreateTile($"{folder}/Floor_{tile.x:00}_{tile.y:00}.asset",
-                SandboxSceneBuilder.LoadSprite(SpritePath(tile)), Tile.ColliderType.None);
+        private static Tile MakeTile(string folder, string name, string spritePath, Tile.ColliderType collider) =>
+            SandboxSceneBuilder.GetOrCreateTile($"{folder}/{name}.asset", SandboxSceneBuilder.LoadSprite(spritePath), collider);
 
-        private static Tile WallTile(string folder, Vector2Int tile) =>
-            SandboxSceneBuilder.GetOrCreateTile($"{folder}/Wall_{tile.x:00}_{tile.y:00}.asset",
-                SandboxSceneBuilder.LoadSprite(SpritePath(tile)), Tile.ColliderType.Grid);
+        private static Tile FaceTile(string folder, int index, bool upper) =>
+            MakeTile(folder, $"Face_{index:00}_{(upper ? "Upper" : "Lower")}", FacePath(index, upper), Tile.ColliderType.Grid);
 
+        /// <summary>
+        /// Süsler karodan büyük olabilir (kafes 40x56): resmin alt kenarı hücrenin alt kenarına oturur, yukarı taşar.
+        /// </summary>
         private static TileBase[] PropTiles(string folder, string[] names)
         {
             var result = new TileBase[names.Length];
             for (var i = 0; i < names.Length; i++)
             {
-                result[i] = SandboxSceneBuilder.GetOrCreateTile($"{folder}/Prop_{names[i]}.asset",
-                    SandboxSceneBuilder.LoadSprite(PropPath(names[i])), Tile.ColliderType.None);
+                var path = PropPath(names[i]);
+                StandOnCellBottom(path);
+                result[i] = MakeTile(folder, $"Prop_{names[i]}", path, Tile.ColliderType.None);
             }
             return result;
         }
 
-        private static TileBase[] WallTiles(string folder, Vector2Int[] tiles)
+        private static void StandOnCellBottom(string path)
         {
-            var result = new TileBase[tiles.Length];
-            for (var i = 0; i < tiles.Length; i++)
-                result[i] = WallTile(folder, tiles[i]);
-            return result;
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (importer == null || texture == null)
+                return;
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            var halfCell = PixelArtTextureImporter.BiomePixelsPerUnit / 2f;
+            var pivot = new Vector2(0.5f, Mathf.Min(0.5f, halfCell / texture.height));
+            if (settings.spriteAlignment == (int)SpriteAlignment.Custom && settings.spritePivot == pivot)
+                return;
+            settings.spriteAlignment = (int)SpriteAlignment.Custom;
+            settings.spritePivot = pivot;
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
         }
     }
 }
