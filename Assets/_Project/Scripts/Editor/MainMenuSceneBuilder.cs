@@ -19,6 +19,8 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string BackgroundPath = "Assets/_Project/Art/UI/MainMenu/menu_background.png";
         public const string EmblemPath = "Assets/_Project/Art/UI/MainMenu/menu_emblem.png";
+        /// <summary>Ayarlar düğmesinin çarkı (Tools/ui_art/gear_icon.py).</summary>
+        public const string GearPath = "Assets/_Project/Art/UI/MainMenu/menu_gear.png";
         /// <summary>Soldaki karartmanın yatay gradyanı (64x1; solda koyu, sağda saydam). Yumuşak geçsin diye çift doğrusal.</summary>
         public const string ShadePath = "Assets/_Project/Art/UI/MainMenu/menu_shade.png";
 
@@ -88,6 +90,14 @@ namespace ShardsOfTheRealm.EditorTools
                 HudBuilder.SlotSprite(), LoadShade());
             menu.Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
             menu.SetCampScene(CampSceneBuilder.ScenePath(root));
+
+            // Sağ üstte çark: ses ayarları (Esc menüsünün penceresiyle aynı çerçeve). Kararma yine en üstte kalsın.
+            var settingsGo = new GameObject("MenuSettings", typeof(RectTransform));
+            settingsGo.transform.SetParent(menuGo.transform, false);
+            settingsGo.AddComponent<MenuSettings>().Bind(font, SandboxSceneBuilder.LoadSprite(GearPath),
+                HudBuilder.HudSprite(DungeonSceneBuilder.RunEndWindowPath, DungeonSceneBuilder.RunEndWindowBorder),
+                HudBuilder.SlotSprite());
+            menuGo.transform.Find("Fade").SetAsLastSibling();
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             // Menü imleci (karakter yaratmayla aynı).

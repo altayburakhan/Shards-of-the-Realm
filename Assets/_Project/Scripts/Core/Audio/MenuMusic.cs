@@ -4,7 +4,7 @@ namespace ShardsOfTheRealm.Core.Audio
 {
     /// <summary>
     /// Sahnenin arka plan müziği (ana menü): açılınca klibi döngüde çalar, sesi FadeInSeconds içinde sıfırdan yavaşça
-    /// açılır. Gerçek zamanla işler (oyun dursa da). Ana ses (AudioPrefs.Master, AudioListener) bunu da kısar.
+    /// açılır. Gerçek zamanla işler (oyun dursa da). Müzik ayarı (AudioPrefs.Music) ve ana ses (AudioListener) kısar.
     /// </summary>
     public class MenuMusic : MonoBehaviour
     {
@@ -46,7 +46,7 @@ namespace ShardsOfTheRealm.Core.Audio
         private void Update()
         {
             if (source != null)
-                source.volume = FadeVolume(Time.unscaledTime - startTime, volume);
+                source.volume = FadeVolume(Time.unscaledTime - startTime, volume * AudioPrefs.Music);
         }
     }
 }

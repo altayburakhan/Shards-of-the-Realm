@@ -50,5 +50,64 @@ namespace ShardsOfTheRealm.UI
             rect.gameObject.AddComponent<MenuButton>().Configure(text, glow);
             return button;
         }
+
+        /// <summary>
+        /// Ses ayarı satırı (Esc menüsü, ana menü): üstte ad ve yüzde, altında kaydırıcı (çubuk, altın dolgu, tutamak).
+        /// scale: tuvalin piksel ölçeği (640x360'ta 1, 1280x720 menülerde 2). Yüzde yazısını ShowPercent günceller.
+        /// </summary>
+        public static Slider VolumeSlider(RectTransform window, string name, string label, Font font, float y, float scale = 1f)
+        {
+            var fontSize = Mathf.RoundToInt(8f * scale);
+            var row = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(170f, 24f) * scale);
+            var text = HudFactory.Label(row, "Label", font, fontSize, TextAnchor.MiddleLeft, new Color(0.9f, 0.88f, 0.84f));
+            text.text = label;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(text.rectTransform, new Vector2(0f, 1f), Vector2.zero, new Vector2(120f, 10f) * scale);
+            var percent = HudFactory.Label(row, "Percent", font, fontSize, TextAnchor.MiddleRight, CampScreen.GoldText);
+            Place(percent.rectTransform, new Vector2(1f, 1f), Vector2.zero, new Vector2(50f, 10f) * scale);
+
+            var sliderRect = HudFactory.Rect(row, "Slider", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(170f, 10f) * scale);
+            var track = HudFactory.Fill(sliderRect, "Track", new Color(0.12f, 0.09f, 0.1f, 1f));
+            Place(track.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 4f) * scale);
+            track.raycastTarget = true;
+
+            var fillArea = HudFactory.Rect(sliderRect, "FillArea", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 4f) * scale);
+            var fill = HudFactory.Fill(fillArea, "Fill", new Color(0.95f, 0.72f, 0.3f, 1f));
+            fill.rectTransform.sizeDelta = Vector2.zero;
+
+            var handleArea = HudFactory.Rect(sliderRect, "HandleArea", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(164f, 10f) * scale);
+            var handle = HudFactory.Fill(handleArea, "Handle", new Color(1f, 0.9f, 0.6f, 1f));
+            handle.rectTransform.anchorMin = new Vector2(0f, 0f);
+            handle.rectTransform.anchorMax = new Vector2(0f, 1f);
+            handle.rectTransform.sizeDelta = new Vector2(6f * scale, 0f);
+            handle.raycastTarget = true;
+
+            var slider = sliderRect.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+            // Kaydırıcı satırın içinde: Percent yazısını kardeşi olarak bulur (ShowPercent).
+            sliderRect.SetParent(row, false);
+            return slider;
+        }
+
+        /// <summary>VolumeSlider satırının yüzde yazısını kaydırıcının değerine getirir.</summary>
+        public static void ShowPercent(Slider slider)
+        {
+            var percent = slider.transform.parent.Find("Percent");
+            if (percent != null && percent.TryGetComponent(out Text text))
+                text.text = Mathf.RoundToInt(slider.value * 100f) + "%";
+        }
+
+        private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
     }
 }

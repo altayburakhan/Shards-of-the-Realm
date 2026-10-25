@@ -152,9 +152,9 @@ namespace ShardsOfTheRealm.UI
             masterSlider.SetValueWithoutNotify(AudioPrefs.Master);
             effectsSlider.SetValueWithoutNotify(AudioPrefs.Effects);
             enemiesSlider.SetValueWithoutNotify(AudioPrefs.Enemies);
-            UpdatePercent(masterSlider);
-            UpdatePercent(effectsSlider);
-            UpdatePercent(enemiesSlider);
+            MenuWidgets.ShowPercent(masterSlider);
+            MenuWidgets.ShowPercent(effectsSlider);
+            MenuWidgets.ShowPercent(enemiesSlider);
         }
 
         private void Awake()
@@ -195,15 +195,8 @@ namespace ShardsOfTheRealm.UI
             slider.onValueChanged.AddListener(v =>
             {
                 save(v);
-                UpdatePercent(slider);
+                MenuWidgets.ShowPercent(slider);
             });
-        }
-
-        private static void UpdatePercent(Slider slider)
-        {
-            var percent = slider.transform.parent.Find("Percent");
-            if (percent != null && percent.TryGetComponent(out Text text))
-                text.text = Mathf.RoundToInt(slider.value * 100f) + "%";
         }
 
         private void SetMainMenuLabel()
@@ -244,9 +237,9 @@ namespace ShardsOfTheRealm.UI
 
             var settings = Window(dimRect, "SettingsWindow", SettingsLabel, new Vector2(SettingsWidth, SettingsHeight));
             settingsWindow = settings.gameObject;
-            masterSlider = BuildSliderRow(settings, "Master", "Ana Ses", RowTop);
-            effectsSlider = BuildSliderRow(settings, "Effects", "Efekt Sesi", RowTop - RowStep);
-            enemiesSlider = BuildSliderRow(settings, "Enemies", "Düşman Sesi", RowTop - RowStep * 2f);
+            masterSlider = MenuWidgets.VolumeSlider(settings, "Master", "Ana Ses", font, RowTop);
+            effectsSlider = MenuWidgets.VolumeSlider(settings, "Effects", "Efekt Sesi", font, RowTop - RowStep);
+            enemiesSlider = MenuWidgets.VolumeSlider(settings, "Enemies", "Düşman Sesi", font, RowTop - RowStep * 2f);
             backButton = MenuWidgets.FramedButton(settings, "Back", "Geri", font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(84f, ButtonHeight));
             NoWrap(backButton);
@@ -282,46 +275,6 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(0.5f, 1f), new Vector2(0f, -FirstButtonTop - index * ButtonStep), new Vector2(ButtonWidth, ButtonHeight));
             NoWrap(button);
             return button;
-        }
-
-        /// <summary>Bir ayar satırı: üstte ad ve yüzde, altında kaydırıcı (çubuk, altın dolgu, tutamak).</summary>
-        private Slider BuildSliderRow(RectTransform window, string name, string label, float y)
-        {
-            var row = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(170f, 24f));
-            var text = HudFactory.Label(row, "Label", font, 8, TextAnchor.MiddleLeft, new Color(0.9f, 0.88f, 0.84f));
-            text.text = label;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            Place(text.rectTransform, new Vector2(0f, 1f), Vector2.zero, new Vector2(120f, 10f));
-            var percent = HudFactory.Label(row, "Percent", font, 8, TextAnchor.MiddleRight, CampScreen.GoldText);
-            Place(percent.rectTransform, new Vector2(1f, 1f), Vector2.zero, new Vector2(50f, 10f));
-
-            var sliderRect = HudFactory.Rect(row, "Slider", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(170f, 10f));
-            var track = HudFactory.Fill(sliderRect, "Track", new Color(0.12f, 0.09f, 0.1f, 1f));
-            Place(track.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 4f));
-            track.raycastTarget = true;
-
-            var fillArea = HudFactory.Rect(sliderRect, "FillArea", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 4f));
-            var fill = HudFactory.Fill(fillArea, "Fill", new Color(0.95f, 0.72f, 0.3f, 1f));
-            fill.rectTransform.sizeDelta = Vector2.zero;
-
-            var handleArea = HudFactory.Rect(sliderRect, "HandleArea", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(164f, 10f));
-            var handle = HudFactory.Fill(handleArea, "Handle", new Color(1f, 0.9f, 0.6f, 1f));
-            handle.rectTransform.anchorMin = new Vector2(0f, 0f);
-            handle.rectTransform.anchorMax = new Vector2(0f, 1f);
-            handle.rectTransform.sizeDelta = new Vector2(6f, 0f);
-            handle.raycastTarget = true;
-
-            var slider = sliderRect.gameObject.AddComponent<Slider>();
-            slider.fillRect = fill.rectTransform;
-            slider.handleRect = handle.rectTransform;
-            slider.targetGraphic = handle;
-            slider.direction = Slider.Direction.LeftToRight;
-            slider.minValue = 0f;
-            slider.maxValue = 1f;
-            slider.value = 1f;
-            // Kaydırıcı satırın içinde: Percent yazısını kardeşi olarak bulur (UpdatePercent).
-            sliderRect.SetParent(row, false);
-            return slider;
         }
 
         private static void NoWrap(Button button) =>

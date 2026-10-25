@@ -11,6 +11,7 @@ namespace ShardsOfTheRealm.Core.Audio
         public const string MasterKey = "audio.master";
         public const string EffectsKey = "audio.effects";
         public const string EnemiesKey = "audio.enemies";
+        public const string MusicKey = "audio.music";
         public const float Default = 1f;
 
         public static float Master
@@ -33,6 +34,13 @@ namespace ShardsOfTheRealm.Core.Audio
         {
             get => Get(EnemiesKey);
             set => Set(EnemiesKey, value);
+        }
+
+        /// <summary>Arka plan müziği (MenuMusic).</summary>
+        public static float Music
+        {
+            get => Get(MusicKey);
+            set => Set(MusicKey, value);
         }
 
         /// <summary>Kayıtlı ana sesi dinleyiciye uygular (sahne açılınca).</summary>
