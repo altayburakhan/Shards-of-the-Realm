@@ -454,6 +454,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(SkillBar.SlotCount, Object.FindAnyObjectByType<SkillBar>().BuiltSlots);
 
             Assert.IsNull(Object.FindAnyObjectByType<ScrollCounter>(), "Parşömenler HUD'da yok (ayrı düğme gelecek)");
+            Assert.IsNotNull(Object.FindAnyObjectByType<PauseMenu>(), "Esc menüsü (Oyuna Dön, Ayarlar, Ana Menüye Dön)");
             Assert.IsNull(Object.FindAnyObjectByType<EquipmentPanel>(), "Eldeki kılıç/kalkan HUD'da yok (envanter ekranı gelecek)");
             var hudPanel = Object.FindAnyObjectByType<SkillBar>().transform.parent;
             Assert.AreEqual(HudBuilder.HudPanelName, hudPanel.name);
