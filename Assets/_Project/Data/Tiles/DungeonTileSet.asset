@@ -556,6 +556,20 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 11400000, guid: b69caa0e63fe43c44a78e80b2efaf43b, type: 2}
+  rockFill: {fileID: 11400000, guid: 17fd5d7716cdeeb4b94a3da52b29f55b, type: 2}
+  cornerTrims:
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 0050476e07a61be41a15489de3a2c1ed, type: 2}
+  - {fileID: 11400000, guid: 545767475f3dec54e92fd895e74d1d14, type: 2}
+  - {fileID: 11400000, guid: ab2eb935445d535478e9d0765667ebba, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 8d96804a8b0cae446bc0fcdae802bb81, type: 2}
+  - {fileID: 11400000, guid: 0f7b46e509a20354aa641c999cf342f2, type: 2}
+  - {fileID: 11400000, guid: 20fc94ec5a3b7b54bb2b75f3874c112b, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: a713365c5afd7924f917c906c5f8179e, type: 2}
+  - {fileID: 11400000, guid: 3c25ac94584937a4a8900b025f71d86f, type: 2}
+  - {fileID: 11400000, guid: 54dfbdd8fcff12f418418ae8a76d97d1, type: 2}
   faceDecorUpper:
   - {fileID: 11400000, guid: 39f57e96760b97f48a4384ded3038474, type: 2}
   - {fileID: 11400000, guid: 95f734d7131e74f44bd456560cf5611f, type: 2}

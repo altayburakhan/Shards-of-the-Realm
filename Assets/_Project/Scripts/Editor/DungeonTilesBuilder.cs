@@ -9,7 +9,8 @@ namespace ShardsOfTheRealm.EditorTools
     /// Klasik zindan setini (bölüm 1-24; Art/Biomes/Dungeon, Tools/world_art/dungeon_tiles.py ile PixelLab çıktısından,
     /// 32 piksel = 1 karo) tile setine bağlar: kesintisiz taş döşeme (12x12 parçalık doku, karo sınırı görünmez);
     /// 2 sıralık tuğla duvar yüzü (bazıları zincirli, pencereli, sancaklı, çatlak; alt kenarı kırık); kenarı kırık taş gibi
-    /// girintili çıkıntılı (yalnızca zemine bakan kenarlar; kayaya bakanlar düz), çizgili koyu duvar üstü (3 çeşit, girintide alttaki zemin görünür);
+    /// girintili çıkıntılı (yalnızca zemine bakan kenarlar), çizgili koyu duvar üstü (3 çeşit, girintide alttaki zemin görünür);
+    /// derindeki kaya ve harita dışı da kaya, zeminin iç köşelerinde yuvarlak kaya dolgusu;
     /// oda ortasına iskelet ve kan lekesi, üst duvarın dibine kafes ve zincirli iskelet.
     /// </summary>
     public static class DungeonTilesBuilder
@@ -86,6 +87,18 @@ namespace ShardsOfTheRealm.EditorTools
 
             // Kenarlar girintili çizilir; girintide alttaki zemin görünür.
             set.floorUnderWalls = true;
+            // Derindeki kaya da kaya (iki duvar arası boşluk kalmaz); çarpışmasız, oraya zaten ulaşılamaz.
+            set.rockFill = MakeTile(folder, "RockFill", $"{ArtFolder}rock_fill.png", Tile.ColliderType.None);
+            // Zeminin içbükey alt köşelerine yuvarlak kaya; sıra çeşit * 4 + köşeler, 0'lar boş.
+            set.cornerTrims = new TileBase[DungeonTiling.CornerCombos * WallTopVariants];
+            for (var variant = 0; variant < WallTopVariants; variant++)
+            {
+                for (var corners = 1; corners < DungeonTiling.CornerCombos; corners++)
+                {
+                    set.cornerTrims[variant * DungeonTiling.CornerCombos + corners] = MakeTile(folder,
+                        $"CornerTrim_{corners}_{variant}", $"{ArtFolder}corner_trim_{corners}_{variant}.png", Tile.ColliderType.None);
+                }
+            }
             // Sıra: (çeşit * 8 + açık kenarlar) * 16 + maske. Açık kenarı maskede olmayan bileşim boş kalır (oluşmaz).
             set.wallTops = new TileBase[MapTileSet.WallTopCount * DungeonTiling.OpenEdgeCombos * WallTopVariants];
             for (var variant = 0; variant < WallTopVariants; variant++)

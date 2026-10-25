@@ -21,6 +21,7 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private MapTileSet tileSet;
         [SerializeField] private Tilemap pitTilemap;
         [SerializeField] private Tilemap decorTilemap;
+        [SerializeField] private Tilemap trimTilemap;
 
         public Tilemap FloorTilemap => floorTilemap;
         public Tilemap PitTilemap => pitTilemap;
@@ -45,6 +46,9 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Süs eşyaları katmanı (çarpışmasız; fıçı, kurukafa...). Boşsa süs çizilmez.</summary>
         public void SetDecorTilemap(Tilemap decor) => decorTilemap = decor;
+
+        /// <summary>Zemin köşelerindeki kaya dolgusu katmanı (çarpışmasız, zeminin üstünde). Boşsa çizilmez.</summary>
+        public void SetTrimTilemap(Tilemap trim) => trimTilemap = trim;
 
         /// <summary>Önceki haritayı siler ve yenisini çizer; gizli odalar kapalı (kaya) çizilir.</summary>
         public void Paint(MapData map)
@@ -89,20 +93,27 @@ namespace ShardsOfTheRealm.World
 
             Clear();
 
-            // Bir sıra fazlası: en üst odanın tuğla yüzünün üst sırası haritanın dışına taşabilir.
-            var rows = map.Height + 1;
-            var count = map.Width * rows;
+            // Bir sıra fazlası: en üst odanın tuğla yüzünün üst sırası haritanın dışına taşabilir. Derindeki kaya
+            // çiziliyorsa harita dışına da kenar payı kadar kaya (kamera kenarda boşluk görmesin).
+            var solidRock = tileSet.rockFill != null;
+            var margin = solidRock ? MapTileSet.RockMargin : 0;
+            var width = map.Width + 2 * margin;
+            var rows = map.Height + 1 + 2 * margin;
+            var count = width * rows;
             var positions = new Vector3Int[count];
             var floorTiles = new TileBase[count];
             var wallTiles = new TileBase[count];
             var pitTiles = new TileBase[count];
             var decorTiles = new TileBase[count];
+            var trimTiles = new TileBase[count];
 
-            for (var y = 0; y < rows; y++)
+            for (var row = 0; row < rows; row++)
             {
-                for (var x = 0; x < map.Width; x++)
+                for (var column = 0; column < width; column++)
                 {
-                    var i = y * map.Width + x;
+                    var i = row * width + column;
+                    var x = column - margin;
+                    var y = row - margin;
                     var cell = new Vector2Int(x, y);
                     var type = map.Get(cell);
                     positions[i] = new Vector3Int(x, y, 0);
@@ -111,15 +122,18 @@ namespace ShardsOfTheRealm.World
                     {
                         floorTiles[i] = tileSet.FloorAt(type, cell);
                         decorTiles[i] = tileSet.PropFor(DungeonTiling.PropSpotAt(map, cell), cell);
+                        trimTiles[i] = tileSet.CornerTrimFor(DungeonTiling.ConcaveCorners(map, cell), cell);
                     }
                     else
                     {
                         var piece = DungeonTiling.PieceAt(map, cell);
-                        var mask = piece == WallPiece.Top ? DungeonTiling.TopMask(map, cell) : 0;
+                        var mask = piece == WallPiece.Top ? DungeonTiling.TopMask(map, cell, solidRock) : 0;
                         var decorated = piece == WallPiece.FaceLower ? DungeonTiling.IsFaceDecorated(map, cell)
                             : piece == WallPiece.FaceUpper && DungeonTiling.IsFaceDecorated(map, cell + Vector2Int.down);
                         var open = piece == WallPiece.Top ? DungeonTiling.OpenEdges(map, cell) : 0;
-                        wallTiles[i] = tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell), decorated, open);
+                        wallTiles[i] = piece == WallPiece.None && solidRock
+                            ? tileSet.rockFill
+                            : tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell), decorated, open);
                         if (tileSet.floorUnderWalls && wallTiles[i] != null && !hidden.Contains(cell) && TouchesOpen(map, cell))
                             floorTiles[i] = tileSet.UnderWallFloor(cell);
                     }
@@ -143,6 +157,11 @@ namespace ShardsOfTheRealm.World
                 decorTilemap.SetTiles(positions, decorTiles);
                 decorTilemap.CompressBounds();
             }
+            if (trimTilemap != null)
+            {
+                trimTilemap.SetTiles(positions, trimTiles);
+                trimTilemap.CompressBounds();
+            }
         }
 
         public void Clear()
@@ -155,6 +174,8 @@ namespace ShardsOfTheRealm.World
                 pitTilemap.ClearAllTiles();
             if (decorTilemap != null)
                 decorTilemap.ClearAllTiles();
+            if (trimTilemap != null)
+                trimTilemap.ClearAllTiles();
         }
 
         /// <summary>Harita hücresinin dünya koordinatındaki merkezi (oyuncu/düşman yerleştirmek için).</summary>

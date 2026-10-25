@@ -73,15 +73,40 @@ namespace ShardsOfTheRealm.World
         /// Duvar üstünün hangi kenarlarına çizgi çekileceği: komşusu duvar üstü olmayan her kenar
         /// (açık zemin, tuğla yüz ya da karanlık). Bitler: North, East, South, West.
         /// </summary>
-        public static int TopMask(MapData map, Vector2Int cell)
+        /// <param name="solidRock">Derindeki kaya da kaya gibi çiziliyorsa (MapTileSet.rockFill) ona bakan kenar çizgisizdir.</param>
+        public static int TopMask(MapData map, Vector2Int cell, bool solidRock = false)
         {
             var mask = 0;
-            if (PieceAt(map, cell + Vector2Int.up) != WallPiece.Top) mask |= North;
-            if (PieceAt(map, cell + Vector2Int.right) != WallPiece.Top) mask |= East;
-            if (PieceAt(map, cell + Vector2Int.down) != WallPiece.Top) mask |= South;
-            if (PieceAt(map, cell + Vector2Int.left) != WallPiece.Top) mask |= West;
+            if (!IsRockLike(map, cell + Vector2Int.up, solidRock)) mask |= North;
+            if (!IsRockLike(map, cell + Vector2Int.right, solidRock)) mask |= East;
+            if (!IsRockLike(map, cell + Vector2Int.down, solidRock)) mask |= South;
+            if (!IsRockLike(map, cell + Vector2Int.left, solidRock)) mask |= West;
             return mask;
         }
+
+        private static bool IsRockLike(MapData map, Vector2Int cell, bool solidRock)
+        {
+            var piece = PieceAt(map, cell);
+            // Tuğla yüzün üst sırasının üstü de koyu kaya dolgusu: yanındaki duvar üstüyle arasına çizgi çekilmez.
+            return piece == WallPiece.Top
+                || (solidRock && (piece == WallPiece.FaceUpper || (piece == WallPiece.None && !IsOpen(map, cell))));
+        }
+
+        /// <summary>
+        /// Zemin hücresinin içbükey alt köşeleri: solu ve altı (CornerSouthWest) ya da sağı ve altı (CornerSouthEast) duvar.
+        /// Bu köşelere yuvarlak kaya dolgusu konur (MapTileSet.cornerTrims); üst köşelerde tuğla yüz olduğu için konmaz.
+        /// </summary>
+        public static int ConcaveCorners(MapData map, Vector2Int cell)
+        {
+            if (!IsOpen(map, cell) || IsOpen(map, cell + Vector2Int.down))
+                return 0;
+            var corners = 0;
+            if (!IsOpen(map, cell + Vector2Int.left)) corners |= CornerSouthWest;
+            if (!IsOpen(map, cell + Vector2Int.right)) corners |= CornerSouthEast;
+            return corners;
+        }
+
+        public const int CornerSouthWest = 1, CornerSouthEast = 2, CornerCombos = 4;
 
         /// <summary>
         /// Duvar üstünün açık alana (zemin, koridor, çukur) bakan kenarları: OpenNorth, OpenEast, OpenWest. Bu kenarlar

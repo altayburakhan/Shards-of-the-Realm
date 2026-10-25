@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     public class MapTileSet : ScriptableObject
     {
         public const int WallTopCount = 16;
-        private const int DetailSalt = 1, DetailPickSalt = 2, FaceSalt = 3, DecorSalt = 4, PropPickSalt = 5, TopVariantSalt = 6;
+        private const int DetailSalt = 1, DetailPickSalt = 2, FaceSalt = 3, DecorSalt = 4, PropPickSalt = 5, TopVariantSalt = 6, TrimSalt = 7;
 
         [Tooltip("Oda zemini (zorunlu)")]
         public TileBase floor;
@@ -58,6 +58,15 @@ namespace ShardsOfTheRealm.World
                  "16 * 8 * çeşit, sıra (çeşit * 8 + açık kenarlar) * 16 + maske (açık kenarlar girintili; olmayan bileşim boş)")]
         public TileBase[] wallTops;
 
+        [Tooltip("Derindeki kaya (açık alana değmeyen duvar): boşsa çizilmez (karanlık). Doluysa her yer kaya, harita " +
+                 "dışına da RockMargin kadar; çarpışmasız (zaten ulaşılamaz).")]
+        public TileBase rockFill;
+
+        [Tooltip("Zeminin içbükey alt köşelerine yuvarlak kaya dolgusu; sıra çeşit * 4 + köşeler (1 sol alt, 2 sağ alt), 0'lar boş")]
+        public TileBase[] cornerTrims;
+
+        public const int RockMargin = 16;
+
         [Header("Süsler (isteğe bağlı)")]
         [Tooltip("Süslü tuğla yüz, üst sıra (sancak, pencere...); faceDecorLower ile aynı sırada eşleşir")]
         public TileBase[] faceDecorUpper;
@@ -78,6 +87,15 @@ namespace ShardsOfTheRealm.World
             faceDecorUpper != null && faceDecorLower != null && faceDecorLower.Length > 0 && faceDecorUpper.Length == faceDecorLower.Length;
 
         public bool IsComplete => floor != null && wall != null;
+
+        /// <summary>Zemin hücresinin köşe dolgusu (DungeonTiling.ConcaveCorners); yoksa null.</summary>
+        public TileBase CornerTrimFor(int corners, Vector2Int cell)
+        {
+            if (corners == 0 || cornerTrims == null || cornerTrims.Length < DungeonTiling.CornerCombos)
+                return null;
+            var variants = cornerTrims.Length / DungeonTiling.CornerCombos;
+            return cornerTrims[DungeonTiling.PickIndex(variants, cell, TrimSalt) * DungeonTiling.CornerCombos + corners];
+        }
 
         private bool HasEdgeVariants =>
             wallTops != null && wallTops.Length > 0 && wallTops.Length % (WallTopCount * DungeonTiling.OpenEdgeCombos) == 0;

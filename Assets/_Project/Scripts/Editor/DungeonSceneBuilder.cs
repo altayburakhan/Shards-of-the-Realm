@@ -137,6 +137,7 @@ namespace ShardsOfTheRealm.EditorTools
             painter.SetPitTilemap(BuildPits(grid.transform, tileSet));
             // Süsler duvarın üstüne biraz taşar (fıçının kapağı), o yüzden duvardan sonra çizilir.
             painter.SetDecorTilemap(SandboxSceneBuilder.CreateTilemap(grid.transform, "Decor", 2));
+            painter.SetTrimTilemap(SandboxSceneBuilder.CreateTilemap(grid.transform, "CornerTrim", 1));
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             var exit = (GameObject)PrefabUtility.InstantiatePrefab(exitPrefab, scene);
