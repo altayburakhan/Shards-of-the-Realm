@@ -7,8 +7,10 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Ölüm meleğinin hangi bölümde ve nerede durduğu. Her normal bölümde Chance ihtimalle çıkar; üst üste
-    /// GuaranteeEvery - 1 bölümde çıkmadıysa sıradakinde kesin çıkar (her 3 bölümde en az bir). Yeri: girişten orta
-    /// uzaklıkta, etrafı açık bir zemin hücresi (giriş, çıkış, gizli oda ve plandaki nesnelerin hücreleri hariç).
+    /// GuaranteeEvery - 1 bölümde çıkmadıysa sıradakinde kesin çıkar (her 3 bölümde en az bir). Yeri: oyuncunun ve
+    /// düşmanların yolunu kesmesin diye odanın kenarında, duvar dibinde bir zemin hücresi (koridor, kapı ve çukur
+    /// ağzında değil; kırılabilir eşyaların, giriş, çıkış, gizli oda ve plandaki nesnelerin hücrelerinde değil),
+    /// girişten orta uzaklıkta. Duvar dibinde yer yoksa girişten orta uzaklıkta herhangi bir duvar dibi.
     /// </summary>
     public static class AngelPlacement
     {
@@ -55,7 +57,7 @@ namespace ShardsOfTheRealm.World
                 {
                     var cell = new Vector2Int(x, y);
                     var steps = distance[y * map.Width + x];
-                    if (steps < 0 || !map.IsInterior(cell) || blocked.Contains(cell) || !IsOpen(map, cell))
+                    if (steps < 0 || !map.IsInterior(cell) || blocked.Contains(cell) || !IsWallSide(map, cell))
                         continue;
                     fallback.Add(cell);
                     var share = farthest > 0 ? steps / (float)farthest : 0f;
@@ -71,18 +73,27 @@ namespace ShardsOfTheRealm.World
             return pool[random.Range(0, pool.Count)];
         }
 
-        /// <summary>Hücre ve sekiz komşusu yürünebilir mi (melek dar koridora, duvar dibine konmaz).</summary>
-        private static bool IsOpen(MapData map, Vector2Int cell)
+        /// <summary>
+        /// Odanın kenarı mı: oda zemini, en az bir yanı duvar, çevresinde koridor / kapı / çukur yok (geçit ağzını
+        /// tıkamasın) ve kırılabilir eşyanın yeri değil (DungeonTiling.PropSpotAt).
+        /// </summary>
+        public static bool IsWallSide(MapData map, Vector2Int cell)
         {
-            if (!map.IsWalkable(cell))
+            if (map.Get(cell) != CellType.Floor || DungeonTiling.PropSpotAt(map, cell) == PropSpot.AgainstWall)
                 return false;
+            var touchesWall = false;
             foreach (var offset in Neighbors8)
             {
                 var next = cell + offset;
-                if (!map.InBounds(next) || !map.IsWalkable(next))
+                if (!map.InBounds(next))
                     return false;
+                var type = map.Get(next);
+                if (type == CellType.Corridor || type == CellType.Door || type == CellType.Pit)
+                    return false;
+                if (type == CellType.Wall && (offset.x == 0 || offset.y == 0))
+                    touchesWall = true;
             }
-            return true;
+            return touchesWall;
         }
     }
 }

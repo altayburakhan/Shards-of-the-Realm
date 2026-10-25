@@ -31,7 +31,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void PickCell_OpenFloor_AwayFromStartExitAndPlan()
+        public void PickCell_RoomEdgeByAWall_AwayFromStartExitPlanAndProps()
         {
             for (ulong seed = 0; seed < 20; seed++)
             {
@@ -46,9 +46,13 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreNotEqual(map.Exit, c);
                 foreach (var point in plan.Points)
                     Assert.AreNotEqual(point.Cell, c, "Düşman, sandık ya da tuzakla aynı hücrede durmaz");
-                for (var dx = -1; dx <= 1; dx++)
-                    for (var dy = -1; dy <= 1; dy++)
-                        Assert.IsTrue(map.IsWalkable(c + new Vector2Int(dx, dy)), "Etrafı açık");
+                Assert.AreEqual(CellType.Floor, map.Get(c), "Koridorda değil, odada");
+                Assert.IsTrue(AngelPlacement.IsWallSide(map, c), "Odanın kenarında, duvar dibinde");
+                var nearWall = false;
+                foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                    nearWall |= map.Get(c + d) == CellType.Wall;
+                Assert.IsTrue(nearWall, "Bir yanı duvar");
+                Assert.AreNotEqual(PropSpot.AgainstWall, DungeonTiling.PropSpotAt(map, c), "Fıçının yerinde durmaz");
                 Assert.AreEqual(c, AngelPlacement.PickCell(map, plan, seed), "Aynı seed aynı yer");
             }
         }
