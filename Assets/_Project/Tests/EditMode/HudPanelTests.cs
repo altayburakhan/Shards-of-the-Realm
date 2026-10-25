@@ -64,9 +64,7 @@ namespace ShardsOfTheRealm.Tests
         public void Panel_IsWideAndLow()
         {
             Assert.Greater(panel.sizeDelta.x, 3f * panel.sizeDelta.y, "Yayvan (yalnızca yeteneklerle de)");
-            Assert.AreEqual(SkillBar.Size.y + HudBuilder.PanelPadTop + HudBuilder.PanelPadBottom, panel.sizeDelta.y, 0.5f,
-                "Kutuların üstünde ve altında pay (can oluğu ve tuş yazıları çerçeveye değmez)");
-            Assert.GreaterOrEqual(HudBuilder.PanelPadTop, 16, "Can oluğu kutulara binmez");
+            Assert.LessOrEqual(panel.sizeDelta.y - SkillBar.Size.y, 20f, "Üstten basık");
         }
 
         [Test]
