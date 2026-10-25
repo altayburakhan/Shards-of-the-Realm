@@ -22,13 +22,16 @@ namespace ShardsOfTheRealm.UI
         public const string SettingsLabel = "Ayarlar";
         public const string MainMenuLabel = "Ana Menüye Dön";
         public const string ConfirmLabel = "Emin misin?";
-        private const float MenuWidth = 196f;
-        private const float MenuHeight = 150f;
+        // Pencere düğmeleri geniş bir payla sarar (çerçeve düğmelere sıkışık durmasın).
+        private const float MenuWidth = 260f;
+        private const float MenuHeight = 200f;
+        // Başlık plakasının altındaki alanda düğme yığını dikeyde ortalı.
+        private const float MenuTitleSpace = 30f;
         private const float SettingsWidth = 250f;
         private const float SettingsHeight = 196f;
-        private const float ButtonWidth = 146f;
+        private const float ButtonWidth = 160f;
         private const float ButtonHeight = 22f;
-        private const float ButtonStep = 30f;
+        private const float ButtonStep = 36f;
         private const float RowTop = -48f;
         private const float RowStep = 28f;
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
@@ -268,11 +271,15 @@ namespace ShardsOfTheRealm.UI
             return window;
         }
 
+        private const int MenuButtonCount = 3;
+        private static float FirstButtonTop =>
+            MenuTitleSpace + (MenuHeight - MenuTitleSpace - ((MenuButtonCount - 1) * ButtonStep + ButtonHeight)) / 2f;
+
         /// <summary>Menünün index'inci düğmesi (yukarıdan aşağı, ortalı).</summary>
         private Button MenuButton(RectTransform window, string name, string label, int index)
         {
             var button = MenuWidgets.FramedButton(window, name, label, font, 8, buttonFrame, null, 1f,
-                new Vector2(0.5f, 1f), new Vector2(0f, -46f - index * ButtonStep), new Vector2(ButtonWidth, ButtonHeight));
+                new Vector2(0.5f, 1f), new Vector2(0f, -FirstButtonTop - index * ButtonStep), new Vector2(ButtonWidth, ButtonHeight));
             NoWrap(button);
             return button;
         }
