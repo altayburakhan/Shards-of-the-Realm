@@ -356,10 +356,10 @@ namespace ShardsOfTheRealm.Tests
                 body.sprite = front.body;
                 rig.Apply();
                 var pivot = go.transform.Find("WeaponPivot");
-                Assert.AreEqual((Vector3)sockets.ToLocal(front.weapon), pivot.localPosition, "Kılıç sağ elde");
+                Assert.AreEqual(RigExpectation.WeaponPivot(go, sockets, front), pivot.localPosition, "Kılıç sağ elde (+ ince ayar)");
                 Assert.IsTrue(rig.Weapon.enabled);
                 Assert.Greater(rig.Weapon.sortingOrder, body.sortingOrder, "Önden bakışta kılıç önde");
-                Assert.AreEqual("wooden_shield_south", rig.Shield.sprite.name);
+                Assert.AreEqual(RigExpectation.ShieldSprite(go, "wooden_shield", front), rig.Shield.sprite.name);
 
                 body.sprite = FrameOf(sockets, "body_attack_south-west_2").body;
                 rig.Apply();

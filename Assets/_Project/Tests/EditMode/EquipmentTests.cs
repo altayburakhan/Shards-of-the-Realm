@@ -90,7 +90,10 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreSame(Load("gold_sword"), equipment.Weapon);
 
                 equipment.Equip(Load("iron_shield"));
-                Assert.AreEqual("iron_shield_south", rig.Shield.sprite.name, "Önden bakışta demir kalkanın ön yüzü");
+                var sockets = AssetDatabase.LoadAssetAtPath<CharacterSockets>(CharacterSocketsBuilder.AssetPath);
+                Assert.IsTrue(sockets.TryGet(body.sprite, out var frame));
+                Assert.AreEqual(RigExpectation.ShieldSprite(go, "iron_shield", frame), rig.Shield.sprite.name,
+                    "Önden bakışta demir kalkanın (ince ayardaki) yüzü");
                 Assert.AreSame(Load("iron_shield"), equipment.Shield);
             }
             finally
