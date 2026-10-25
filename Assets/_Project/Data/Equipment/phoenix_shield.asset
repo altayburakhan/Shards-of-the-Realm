@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: phoenix_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: phoenix_shield
+  displayName: "Anka Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 6c3fa9dc873c5d84883c4aeff3d47b90, type: 3}
+  - {fileID: 21300000, guid: d743ddebba8892b4abcc2a20dca69f20, type: 3}
+  - {fileID: 21300000, guid: b4cf23b9f0bcf2245a5b8b1f18f313f2, type: 3}
+  - {fileID: 21300000, guid: 88144e11b7bc6e347a750f25bcfaba57, type: 3}
+  - {fileID: 21300000, guid: 9efd1547df5f0824d872e029fecaa780, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

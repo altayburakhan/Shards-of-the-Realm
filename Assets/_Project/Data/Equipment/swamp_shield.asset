@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: swamp_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: swamp_shield
+  displayName: "Batakl\u0131k Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: f853708dad7cb2c4482948394460743e, type: 3}
+  - {fileID: 21300000, guid: be8b4ee873db663489333866f20ca269, type: 3}
+  - {fileID: 21300000, guid: 0fcab23898f11584dbb782f28675c7cf, type: 3}
+  - {fileID: 21300000, guid: fcd93ff3ffdbcf4428cff1afc022b313, type: 3}
+  - {fileID: 21300000, guid: 09fdbe3d7a6cfcc4f8d290ac79fbf879, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

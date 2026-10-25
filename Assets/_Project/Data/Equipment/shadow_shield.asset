@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: shadow_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: shadow_shield
+  displayName: "G\xF6lge Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 92a2342a69d13484593e5ab84b8f5a54, type: 3}
+  - {fileID: 21300000, guid: fae65be713c7b17459a97ad0fc4eab5f, type: 3}
+  - {fileID: 21300000, guid: 601ce9c65b373b549869d7df32db262a, type: 3}
+  - {fileID: 21300000, guid: 62a29f399b090fc40a92458787e36cbd, type: 3}
+  - {fileID: 21300000, guid: 50fc72f8137cb3f4e88e5481d2394468, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

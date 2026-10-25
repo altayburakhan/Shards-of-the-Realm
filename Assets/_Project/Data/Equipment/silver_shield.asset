@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: silver_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: silver_shield
+  displayName: "G\xFCm\xFC\u015F Kalkan"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 5845e4d88899ea74ba863d8b62eaead0, type: 3}
+  - {fileID: 21300000, guid: 74d05ee6e49bc094e80d76a623ed2614, type: 3}
+  - {fileID: 21300000, guid: 690a345d41b13b947b597d7bfd949e67, type: 3}
+  - {fileID: 21300000, guid: 1088f12ae9fa2ae4a8da9b00dde5bd1d, type: 3}
+  - {fileID: 21300000, guid: d4c38bba9cc64aa4da141f065de5abac, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

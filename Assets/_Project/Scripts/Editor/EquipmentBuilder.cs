@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEditor;
@@ -55,7 +56,52 @@ namespace ShardsOfTheRealm.EditorTools
             Shield("frost_shield", "Buz Kalkanı"),
             Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)),
             Shield("vine_shield", "Sarmaşık Kalkanı"),
+        }.Concat(CandidateSets()).ToArray();
+
+        /// <summary>
+        /// Ekipman adaylarından (PixelLab Onizleme/ekipman_adaylari, f_6 ve f_12-f_63; çift kılıç, tek kalkan) eklenen
+        /// takımlar: anahtar (id öneki), kılıcın ve kalkanın adı (görünüşüne göre geçici), kılıcın tutma pikseli.
+        /// Değerleri, yetenekleri ve tierleri sonra belirlenecek.
+        /// </summary>
+        public static readonly (string key, string sword, string shield, Vector2 grip)[] Candidates =
+        {
+            ("shadow", "Gölge Kılıcı", "Gölge Kalkanı", new Vector2(6.0f, 26.0f)), // f_6, f_7
+            ("magma", "Magma Kılıcı", "Magma Kalkanı", new Vector2(7.5f, 25.0f)), // f_12, f_13
+            ("void", "Hiçlik Kılıcı", "Hiçlik Kalkanı", new Vector2(7.0f, 26.5f)), // f_14, f_15
+            ("silver", "Gümüş Kılıç", "Gümüş Kalkan", new Vector2(8.0f, 26.5f)), // f_16, f_17
+            ("bronze", "Bronz Kılıç", "Bronz Kalkan", new Vector2(5.0f, 26.5f)), // f_18, f_19
+            ("elven", "Elf Kılıcı", "Elf Kalkanı", new Vector2(7.0f, 26.5f)), // f_20, f_21
+            ("bone", "Kemik Kılıç", "Kemik Kalkan", new Vector2(6.5f, 26.5f)), // f_22, f_23
+            ("storm", "Şimşek Kılıcı", "Şimşek Kalkanı", new Vector2(7.0f, 26.5f)), // f_24, f_25
+            ("blood", "Kan Kılıcı", "Kan Kalkanı", new Vector2(9.0f, 27.0f)), // f_26, f_27
+            ("rusted", "Paslı Kılıç", "Paslı Kalkan", new Vector2(6.0f, 26.0f)), // f_28, f_29
+            ("star", "Yıldız Kılıcı", "Yıldız Kalkanı", new Vector2(5.0f, 26.0f)), // f_30, f_31
+            ("brass", "Pirinç Kılıç", "Pirinç Kalkan", new Vector2(5.0f, 26.5f)), // f_32, f_33
+            ("holy", "Kutsal Kılıç", "Kutsal Kalkan", new Vector2(9.0f, 26.5f)), // f_34, f_35
+            ("sea", "Deniz Kılıcı", "Deniz Kalkanı", new Vector2(7.0f, 27.5f)), // f_36, f_37
+            ("ember", "Kor Kılıcı", "Kor Kalkanı", new Vector2(7.0f, 26.5f)), // f_38, f_39
+            ("swamp", "Bataklık Kılıcı", "Bataklık Kalkanı", new Vector2(8.0f, 27.0f)), // f_40, f_41
+            ("ancient", "Kadim Kılıç", "Kadim Kalkan", new Vector2(7.0f, 26.5f)), // f_42, f_43
+            ("crystal", "Kristal Kılıç", "Kristal Kalkan", new Vector2(6.0f, 27.0f)), // f_44, f_45
+            ("ghost", "Hayalet Kılıcı", "Hayalet Kalkanı", new Vector2(8.0f, 27.0f)), // f_46, f_47
+            ("thorn", "Diken Kılıcı", "Diken Kalkanı", new Vector2(6.5f, 26.5f)), // f_48, f_49
+            ("phoenix", "Anka Kılıcı", "Anka Kalkanı", new Vector2(7.0f, 27.0f)), // f_50, f_51
+            ("dwarven", "Cüce Kılıcı", "Cüce Kalkanı", new Vector2(8.0f, 27.0f)), // f_52, f_53
+            ("cursed", "Lanetli Kılıç", "Lanetli Kalkan", new Vector2(7.0f, 27.0f)), // f_54, f_55
+            ("knight", "Şövalye Kılıcı", "Şövalye Kalkanı", new Vector2(6.5f, 27.0f)), // f_56, f_57
+            ("amethyst", "Ametist Kılıç", "Ametist Kalkan", new Vector2(8.0f, 26.5f)), // f_58, f_59
+            ("ash", "Kül Kılıcı", "Kül Kalkanı", new Vector2(7.0f, 26.5f)), // f_60, f_61
+            ("arcane", "Büyü Kılıcı", "Büyü Kalkanı", new Vector2(6.0f, 27.0f)), // f_62, f_63
         };
+
+        private static IEnumerable<EquipmentDefinition> CandidateSets()
+        {
+            foreach (var (key, sword, shield, grip) in Candidates)
+            {
+                yield return Weapon(key + "_sword", sword, grip);
+                yield return Shield(key + "_shield", shield);
+            }
+        }
 
         public static EquipmentDefinition Weapon(string id, string displayName, Vector2 gripPixel, params StatModifier[] defaults)
         {

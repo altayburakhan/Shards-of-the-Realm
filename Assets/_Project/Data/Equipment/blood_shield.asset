@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: blood_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: blood_shield
+  displayName: "Kan Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 768909495c3c33545b6f08e978b70d42, type: 3}
+  - {fileID: 21300000, guid: 9187eb33a244c094798b386093733446, type: 3}
+  - {fileID: 21300000, guid: cda5616158211034691365a488525e5f, type: 3}
+  - {fileID: 21300000, guid: 21de280b9c8e0ca4c9898e6e5cc626ce, type: 3}
+  - {fileID: 21300000, guid: b2a0f7b4743dc6f40a0be460363a1cde, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

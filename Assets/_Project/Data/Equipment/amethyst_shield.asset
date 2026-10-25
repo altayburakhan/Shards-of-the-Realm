@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: amethyst_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: amethyst_shield
+  displayName: Ametist Kalkan
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: f01c9bd5121705243a582e4d64882bcb, type: 3}
+  - {fileID: 21300000, guid: 654368b416f92ff4aa490ecdd4037ea1, type: 3}
+  - {fileID: 21300000, guid: 5f9ccd34b5c7f3c4eaeb4d6a20b5d022, type: 3}
+  - {fileID: 21300000, guid: 3bbac6203a0afa24f9bb4523d3a8d62a, type: 3}
+  - {fileID: 21300000, guid: 82bbcf5f975d5db4ea7ed10eb9bcfb66, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

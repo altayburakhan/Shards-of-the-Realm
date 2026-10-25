@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: crystal_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: crystal_shield
+  displayName: Kristal Kalkan
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: e9237a4f92522214582b35fd67c66a1c, type: 3}
+  - {fileID: 21300000, guid: 0d17cda6ec939da46a251701498f5b82, type: 3}
+  - {fileID: 21300000, guid: 4c15bc8f998ff2046bbf1dd40436c965, type: 3}
+  - {fileID: 21300000, guid: ab4f7b5a688b8954e897c2a765fb6ecc, type: 3}
+  - {fileID: 21300000, guid: a8cfed73bfdde2d4e8d58abd5bae0f96, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

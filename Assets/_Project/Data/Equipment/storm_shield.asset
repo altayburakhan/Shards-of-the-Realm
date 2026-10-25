@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: storm_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: storm_shield
+  displayName: "\u015Eim\u015Fek Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 0782680f44cf0e24e9dcd32633be6be0, type: 3}
+  - {fileID: 21300000, guid: d205a0a2b8da8d94aab82919c9dd1246, type: 3}
+  - {fileID: 21300000, guid: fd317eca6c40db249931175e69261061, type: 3}
+  - {fileID: 21300000, guid: b9d78d00ed7f3b549aa82897147ea04b, type: 3}
+  - {fileID: 21300000, guid: 1f5cc1fb42b2fac4ab121421ddfb54db, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

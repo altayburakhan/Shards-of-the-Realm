@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: dwarven_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: dwarven_shield
+  displayName: "C\xFCce Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: fdd2cdafc4165714eb9da8d52b64bc19, type: 3}
+  - {fileID: 21300000, guid: 1ec855692db20dc418efde70586ab9b9, type: 3}
+  - {fileID: 21300000, guid: 597e85a882966b347ba5afcc02efea1f, type: 3}
+  - {fileID: 21300000, guid: 57f48e3a8eb20074586edaf401cb8a1a, type: 3}
+  - {fileID: 21300000, guid: 1fe1630480306264d911522c3e12f42c, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

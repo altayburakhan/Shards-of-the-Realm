@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: bronze_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: bronze_shield
+  displayName: Bronz Kalkan
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: 303acf578d9a7b145b0750da7cabdce8, type: 3}
+  - {fileID: 21300000, guid: f2f4d8b30b80d574885687b94378323a, type: 3}
+  - {fileID: 21300000, guid: 822af1f93354af441bf600ae83123723, type: 3}
+  - {fileID: 21300000, guid: 97dc7508f01cde44990c9c24b305dbb7, type: 3}
+  - {fileID: 21300000, guid: b8f7ca821b611464ca4a88a34b6b65ca, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

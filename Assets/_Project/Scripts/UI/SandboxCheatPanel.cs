@@ -31,7 +31,8 @@ namespace ShardsOfTheRealm.UI
         private const float Width = 300f;
         /// <summary>Bir satırdaki düğme sayısı: panel taşmasın (bosslarla 6 düşman tek satıra sığmıyordu).</summary>
         public const int EnemyColumns = 3;
-        public const int EquipmentColumns = 2;
+        /// <summary>Kılıç ve kalkan düğmeleri (her birinden 30'dan fazla var) üç sütunda.</summary>
+        public const int EquipmentColumns = 3;
         private const float ReferenceHeight = 540f;
         private readonly List<GameObject> spawned = new List<GameObject>();
         private Vector2 scroll;
