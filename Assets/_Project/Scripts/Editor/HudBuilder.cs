@@ -45,6 +45,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const float PanelScale = 2f / 3f;
         // Bölümler arası mesafe (şerit yayvan dursun).
         private const float PanelSpacing = 16f;
+        // Şeridin iç payı (kutular büyüdü, çerçeve onları rahat sarsın).
+        public const int PanelPadSide = 34, PanelPadTop = 20, PanelPadBottom = 16;
         // Ejderhanın düz kesik ensesi şeridin dış çizgisine biner; ensenin gerisinde yalnızca boynuz ucu kalır
         // (çizimde kesik kenar soldan 4 piksel içeride), o da şeridin üstüne uzanır.
         private const float DragonOverlap = 5f;
@@ -106,8 +108,8 @@ namespace ShardsOfTheRealm.EditorTools
             Float(background.rectTransform);
 
             var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            // Yanlarda geniş, üstte dar: şerit yayvan ve basık.
-            row.padding = new RectOffset(22, 22, 10, 9);
+            // Kutuların çevresinde pay: üstte can oluğu, altta tuş yazıları çerçeveye değmesin; yanlarda daha geniş.
+            row.padding = new RectOffset(PanelPadSide, PanelPadSide, PanelPadTop, PanelPadBottom);
             row.spacing = PanelSpacing;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = true;
