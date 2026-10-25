@@ -4,6 +4,9 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - artisticdude, "RPG Sound Pack" (opengameart.org/content/rpg-sound-pack)
 - rubberduck, "80 CC0 creature SFX" (opengameart.org/content/80-cc0-creature-sfx)
 - rubberduck, "80 CC0 RPG SFX" (opengameart.org/content/80-cc0-rpg-sfx)
+- İskelet sesleri (SkeletonHurt, SkeletonDeath) üç paketten kesilip birleştirildi: Darsycho, "Zombie moans"
+  (opengameart.org/content/zombie-moans); congusbongus, "Bones rattle" (opengameart.org/content/bones-rattle);
+  Zane Little Music, "Deep Bone Crack/Break SFX" (opengameart.org/content/deep-bone-crackbreak-sfx)
 
 Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
 yazılmalı. Kısaltılıp sonları yumuşatıldı.

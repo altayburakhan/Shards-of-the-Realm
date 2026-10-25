@@ -76,7 +76,7 @@ namespace ShardsOfTheRealm.Core.Audio
         public static bool IsEnemySound(SfxId id) => id switch
         {
             SfxId.EnemySwing or SfxId.ArrowShoot or SfxId.EnemyHurt or SfxId.EnemyDeath or SfxId.GoblinHurt
-                or SfxId.GoblinDeath or SfxId.Regen or SfxId.BossRoar or SfxId.BossTelegraph or SfxId.BossSlam
+                or SfxId.GoblinDeath or SfxId.SkeletonHurt or SfxId.SkeletonDeath or SfxId.Regen or SfxId.BossRoar or SfxId.BossTelegraph or SfxId.BossSlam
                 or SfxId.BossWallHit => true,
             _ => false,
         };

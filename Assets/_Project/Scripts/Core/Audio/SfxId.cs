@@ -63,5 +63,9 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Çukura düşüş rüzgârı
         PitFall,
+
+        // İskelet: zombi inlemesi ve kemik takırtısı (EnemyDefinition.hurtSound / deathSound)
+        SkeletonHurt,
+        SkeletonDeath,
     }
 }

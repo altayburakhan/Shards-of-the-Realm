@@ -70,6 +70,9 @@ namespace ShardsOfTheRealm.EditorTools
             // Goblin sesleri (Little Robot Sound Factory, spookymodem; CC-BY): kısa kırpıldı, inleme orta, ölüm biraz gür.
             { SfxId.GoblinHurt, new Tune(0.4f, 1f, 0.1f, 0.1f) },
             { SfxId.GoblinDeath, new Tune(0.55f, 1f, 0.06f) },
+            // İskelet: kısa inleme + takırtı; ölümde uzun inleme, kemik kırılması ve dağılan kemikler.
+            { SfxId.SkeletonHurt, new Tune(0.45f, 1f, 0.1f, 0.1f) },
+            { SfxId.SkeletonDeath, new Tune(0.6f, 1f, 0.06f) },
             { SfxId.Breakable, new Tune(0.7f, 1f, 0.1f) },
             { SfxId.PotBreak, new Tune(0.6f, 0.9f, 0.1f) },
             // Kılıç savurmasının yavaşlatılmışı: aşağı doğru uzayan bir rüzgâr.

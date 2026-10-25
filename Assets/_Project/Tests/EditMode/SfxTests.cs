@@ -76,6 +76,10 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(SfxId.GoblinHurt, definition.hurtSound, id);
                 Assert.AreEqual(SfxId.GoblinDeath, definition.deathSound, id);
             }
+            var skeleton = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Data/Enemies/Skeleton.asset");
+            Assert.AreEqual(SfxId.SkeletonHurt, skeleton.hurtSound, "iskelet inler ve takırdar");
+            Assert.AreEqual(SfxId.SkeletonDeath, skeleton.deathSound);
+            Assert.IsTrue(SfxPlayer.IsEnemySound(SfxId.SkeletonDeath), "Düşman Sesi ayarı kısar");
 
             var go = new GameObject("Enemy", typeof(Health));
             try
