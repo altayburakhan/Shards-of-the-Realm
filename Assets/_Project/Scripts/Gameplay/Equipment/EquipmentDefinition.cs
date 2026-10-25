@@ -8,6 +8,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     {
         Weapon,
         Shield,
+        /// <summary>Gövdeye giyilen zırh: gövdenin her karesine o karenin zırh katmanı yapıştırılır (CharacterLook).</summary>
+        Armor,
     }
 
     /// <summary>Parçanın kazandırdığı yetenek (değerlerin dışında).</summary>
@@ -41,6 +43,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public Vector2 gripPixel;
         [Tooltip("Kalkan görünüşleri: ön, ön çapraz, yan, arka çapraz, arka.")]
         public Sprite[] shieldViews = new Sprite[0];
+        [Tooltip("Zırh: gövde karelerinin zırh katmanları (adları gövde karesiyle aynı, ör. body_idle_south_0).")]
+        public Sprite[] armorFrames = new Sprite[0];
+        [Tooltip("Zırh: yerde ve menüde görünen resmi.")]
+        public Sprite armorIcon;
         [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
         public List<StatModifier> modifiers = new List<StatModifier>();
         [Tooltip("Takılıyken kazandırdığı yetenek.")]
@@ -79,7 +85,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             return new Vector2(size.x / 2f - (gripPixel.x + 0.5f), (gripPixel.y + 0.5f) - size.y / 2f) / sprite.pixelsPerUnit;
         }
 
-        public bool IsValid =>
-            slot == EquipmentSlot.Weapon ? weaponSprite != null : shieldViews != null && shieldViews.Length == ShieldViewCount;
+        public bool IsValid => slot switch
+        {
+            EquipmentSlot.Weapon => weaponSprite != null,
+            EquipmentSlot.Shield => shieldViews != null && shieldViews.Length == ShieldViewCount,
+            _ => armorFrames != null && armorFrames.Length > 0,
+        };
     }
 }

@@ -9,7 +9,8 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
     /// boyanmış kopyasıyla değiştirilir (ilk gösterildiğinde bir kez boyanır; ışıklı malzeme aynen çalışır). Saç ayrı bir
     /// katmandır: her karede o karenin saç yerine (HairAnchors: yön, orta nokta, açı) oturur, seçilen saç rengine boyanır,
     /// gövdeyle aynı rengi alır (isabet / sersemleme renklenmesi saça da geçer). Kel seçildiyse ya da kafa görünmüyorsa
-    /// saç gizlenir. Animasyon kareyi Update'te değiştirdiği için bu iş LateUpdate'te yapılır.
+    /// saç gizlenir. Zırh giyiliyse her karenin üstüne o karenin zırh katmanı (aynı adlı sprite) yapıştırılır; ten ve
+    /// göz orijinal kareden gelir. Animasyon kareyi Update'te değiştirdiği için bu iş LateUpdate'te yapılır.
     /// </summary>
     public class CharacterLook : MonoBehaviour
     {
@@ -31,9 +32,35 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
         private Sprite[] styleSprites;
         private readonly List<Color32> from = new List<Color32>();
         private readonly List<Color32> to = new List<Color32>();
+        private readonly Dictionary<string, Sprite> armor = new Dictionary<string, Sprite>();
 
         public CharacterAppearance Appearance => appearance;
+        public bool HasArmor => armor.Count > 0;
+
+        /// <summary>Zırh katmanlarını takar (adı gövde karesiyle aynı olanlar); boş liste zırhı çıkarır.</summary>
+        public void SetArmor(IEnumerable<Sprite> frames)
+        {
+            armor.Clear();
+            if (frames != null)
+            {
+                foreach (var frame in frames)
+                {
+                    if (frame != null)
+                        armor[frame.name] = frame;
+                }
+            }
+            Refresh();
+        }
+
+        /// <summary>Gövde karesinin zırh katmanı (yoksa null).</summary>
+        public Sprite ArmorFor(Sprite frame)
+        {
+            if (frame == null || bodyColors == null)
+                return null;
+            return armor.TryGetValue(bodyColors.SourceOf(frame).name, out var layer) ? layer : null;
+        }
         public SpriteRenderer Hair => hair;
+        public SpriteRenderer Body => body;
         public bool HairVisible => hair != null && hair.enabled;
 
         /// <summary>Saçın bu yöndeki ince ayarı (piksel): önden/arkadan ya da yandan bakış alanı.</summary>
@@ -82,8 +109,14 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
             if (body == null || bodyColors == null)
                 return;
             var frame = body.sprite;
-            if (frame != null && !bodyColors.IsCopy(frame))
-                body.sprite = bodyColors.Get(frame);
+            if (frame != null)
+            {
+                var source = bodyColors.SourceOf(frame);
+                var wanted = bodyColors.Get(source, ArmorFor(source));
+                if (wanted != frame)
+                    body.sprite = wanted;
+                frame = source;
+            }
             PlaceHair(frame);
         }
 

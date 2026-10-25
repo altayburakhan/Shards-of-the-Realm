@@ -40,3 +40,6 @@ Sıra: mirror_east.py -> runattack_body.py (attack ve block; ~m yönler dahil) -
 Birim başına piksel Unity'de PixelArtTextureImporter.CharacterPixelsPerUnit'tedir (soketler de onu kullanır).
 equip_art.py        PixelLab'den seçilen silah/kalkan adaylarını kırpar, kılıcın tutma noktasını bulur,
                     kalkanın önden görünüşünden çapraz/yan/arka görünüşleri türetir.
+armor_frames.py     Zırh katmanı: transfer_outfit ile zırh giydirilmiş kaynak karelerden gövdenin bütün karelerinin
+                    zırh katmanını çıkarır (doğu ve koşarken-saldırı kareleri mirror_east.py / runattack_body.py ile;
+                    ikisi de VARIANTS ortam değişkeniyle başka bir ~m klasörü alabilir). Takla karelerinde zırh yok.

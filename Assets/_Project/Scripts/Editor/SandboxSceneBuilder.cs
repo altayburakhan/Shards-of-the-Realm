@@ -244,6 +244,7 @@ namespace ShardsOfTheRealm.EditorTools
             // Başlangıç takımı ve düşebilen bütün parçalar (yeni eşya eklenince kendiliğinden burada da görünür).
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
             var equipment = new[] { startWeapon, startShield }.Concat(EquipmentBuilder.LootSets())
+                .Concat(EquipmentBuilder.Armors())
                 .Where(e => e != null)
                 .ToArray();
             var bosses = new[] { DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }

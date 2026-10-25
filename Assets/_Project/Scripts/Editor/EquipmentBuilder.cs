@@ -19,6 +19,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string WeaponArtFolder = "Assets/_Project/Art/Characters/Weapons/";
         public const string ShieldArtFolder = "Assets/_Project/Art/Characters/Shields/";
         public static readonly string[] ShieldViewNames = { "south", "south-west", "west", "north-west", "north" };
+        /// <summary>Zırh katmanları: Art/Characters/Armor/{id}/body_*.png (gövde kareleriyle aynı adlar), simge {id}_icon.png.</summary>
+        public const string ArmorArtFolder = "Assets/_Project/Art/Characters/Armor/";
 
         public const string StartingWeaponId = "wooden_sword";
         public const string StartingShieldId = "wooden_shield";
@@ -124,6 +126,32 @@ namespace ShardsOfTheRealm.EditorTools
             item.shieldViews = new Sprite[ShieldViewNames.Length];
             for (var i = 0; i < ShieldViewNames.Length; i++)
                 item.shieldViews[i] = SandboxSceneBuilder.LoadSprite($"{ShieldArtFolder}{id}_{ShieldViewNames[i]}.png");
+            return Save(item);
+        }
+
+        /// <summary>
+        /// Zırhlar (Tools/character_pipeline/armor_frames.py ile PixelLab transfer_outfit çıktısından). Şimdilik yalnız
+        /// Sandbox'ta denenir, düşmez; değerleri sonra belirlenecek.
+        /// </summary>
+        public static EquipmentDefinition[] Armors() => new[]
+        {
+            Armor("chainmail", "Zincir Zırh"),
+        };
+
+        public static EquipmentDefinition Armor(string id, string displayName, params StatModifier[] defaults)
+        {
+            var item = GetOrCreate(id, displayName, EquipmentSlot.Armor, defaults);
+            var folder = ArmorArtFolder + id;
+            // Katman oyunda gövde karesine yapıştırılır: doku okunabilir olmalı.
+            HairAnchorsBuilder.EnsureReadable(folder + "/");
+            item.armorFrames = AssetDatabase.FindAssets("t:Sprite", new[] { folder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .OrderBy(p => p, System.StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<Sprite>)
+                .Where(s => s != null)
+                .ToArray();
+            item.armorIcon = SandboxSceneBuilder.LoadSprite($"{ArmorArtFolder}{id}_icon.png");
+            item.tierGlow = false;
             return Save(item);
         }
 

@@ -18,6 +18,8 @@ MonoBehaviour:
   weaponSprite: {fileID: 21300000, guid: b07f70e7fe9e68b42b5d7441a6a60a14, type: 3}
   gripPixel: {x: 5, y: 26}
   shieldViews: []
+  armorFrames: []
+  armorIcon: {fileID: 0}
   modifiers: []
   ability: 0
   chestChanceBonus: 0

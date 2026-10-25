@@ -70,6 +70,8 @@ namespace ShardsOfTheRealm.World
                 return null;
             if (equipment.slot == EquipmentSlot.Weapon)
                 return equipment.weaponSprite;
+            if (equipment.slot == EquipmentSlot.Armor)
+                return equipment.armorIcon;
             return equipment.shieldViews != null && equipment.shieldViews.Length > 0 ? equipment.shieldViews[0] : null;
         }
 
@@ -85,7 +87,7 @@ namespace ShardsOfTheRealm.World
             if (!CanInteract || player == null || !player.TryGetComponent(out PlayerEquipment equipment))
                 return;
 
-            var old = item.slot == EquipmentSlot.Weapon ? equipment.Weapon : equipment.Shield;
+            var old = equipment.ItemIn(item.slot);
             var oldTier = equipment.TierOf(item.slot);
             equipment.Equip(item, tier);
             SfxPlayer.Play(SfxId.ItemPickup, transform.position);

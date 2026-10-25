@@ -6,12 +6,13 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
     /// <summary>
     /// Sprite'ın renkleri değiştirilmiş kopyası (ten, göz, saç rengi). Kopya bir kez üretilir ve saklanır; kaynağın adı,
     /// pivotu ve birim başına pikseli korunur (ışıklı malzemeyle çizilmeye devam eder). Kaynak doku okunabilir olmalı.
+    /// İsteğe bağlı bir üst katman (zırh) boyamadan sonra üstüne yapıştırılır; kopya kaynak ve katman çiftine göre saklanır.
     /// </summary>
     public class SpriteRecolor
     {
         private readonly Dictionary<Color32, Color32> map = new Dictionary<Color32, Color32>(new Color32Comparer());
-        private readonly Dictionary<Sprite, Sprite> copies = new Dictionary<Sprite, Sprite>();
-        private readonly HashSet<Sprite> produced = new HashSet<Sprite>();
+        private readonly Dictionary<(Sprite, Sprite), Sprite> copies = new Dictionary<(Sprite, Sprite), Sprite>();
+        private readonly Dictionary<Sprite, Sprite> sourceOf = new Dictionary<Sprite, Sprite>();
 
         public SpriteRecolor(IReadOnlyList<Color32> from, IReadOnlyList<Color32> to)
         {
@@ -22,22 +23,32 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
         public int CopyCount => copies.Count;
 
         /// <summary>Bu nesnenin ürettiği bir kopya mı (yeniden boyanmasın).</summary>
-        public bool IsCopy(Sprite sprite) => sprite != null && produced.Contains(sprite);
+        public bool IsCopy(Sprite sprite) => sprite != null && sourceOf.ContainsKey(sprite);
 
-        public Sprite Get(Sprite source)
+        /// <summary>Kopyanın kaynağı (kopya değilse kendisi).</summary>
+        public Sprite SourceOf(Sprite sprite) =>
+            sprite != null && sourceOf.TryGetValue(sprite, out var source) ? source : sprite;
+
+        /// <summary>Kaynağın boyanmış (ve varsa overlay yapıştırılmış) kopyası.</summary>
+        public Sprite Get(Sprite source, Sprite overlay = null)
         {
-            if (source == null || map.Count == 0 || IsCopy(source))
+            source = SourceOf(source);
+            if (source == null || (map.Count == 0 && overlay == null))
                 return source;
-            if (copies.TryGetValue(source, out var copy))
+            if (copies.TryGetValue((source, overlay), out var copy))
                 return copy;
-            copy = Recolor(source, map);
-            copies[source] = copy;
-            produced.Add(copy);
+            copy = Recolor(source, map, overlay);
+            copies[(source, overlay)] = copy;
+            if (copy != source)
+                sourceOf[copy] = source;
             return copy;
         }
 
-        /// <summary>Kaynağın dokusundaki eşleşen pikselleri değiştirip yeni bir sprite yapar (okunamazsa kaynağı döner).</summary>
-        public static Sprite Recolor(Sprite source, IReadOnlyDictionary<Color32, Color32> map)
+        /// <summary>
+        /// Kaynağın dokusundaki eşleşen pikselleri değiştirip yeni bir sprite yapar (okunamazsa kaynağı döner).
+        /// overlay verilirse (aynı boyda, okunabilir) dolu pikselleri en üste yapıştırılır.
+        /// </summary>
+        public static Sprite Recolor(Sprite source, IReadOnlyDictionary<Color32, Color32> map, Sprite overlay = null)
         {
             var texture = source.texture;
             if (!texture.isReadable)
@@ -52,6 +63,9 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
                 if (map.TryGetValue(key, out var to))
                     pixels[i] = new Color32(to.r, to.g, to.b, p.a);
             }
+            if (overlay != null && overlay.texture.isReadable && overlay.texture.width == texture.width &&
+                overlay.texture.height == texture.height)
+                PasteOver(pixels, overlay.texture.GetPixels32());
             var copy = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
@@ -65,6 +79,16 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
             var sprite = Sprite.Create(copy, rect, pivot, source.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             sprite.name = source.name;
             return sprite;
+        }
+
+        /// <summary>Üst katmanın dolu (yarıdan opak) piksellerini alttakilerin yerine koyar.</summary>
+        public static void PasteOver(Color32[] pixels, Color32[] top)
+        {
+            for (var i = 0; i < pixels.Length && i < top.Length; i++)
+            {
+                if (top[i].a >= 128)
+                    pixels[i] = top[i];
+            }
         }
 
         private class Color32Comparer : IEqualityComparer<Color32>

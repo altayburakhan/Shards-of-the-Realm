@@ -192,12 +192,14 @@ namespace ShardsOfTheRealm.Tests
             effects.UpdateStars(0f);
             Assert.IsFalse(effects.AreStarsVisible);
             var pattern = boss.Pattern;
-            pattern.Tick(0f, 10f, true);
-            pattern.Tick(boss.Tuning.maxChaseSeconds, 10f, true);
-            pattern.Tick(boss.Tuning.maxChaseSeconds + boss.Tuning.chargeTelegraph + 0.01f, 10f, true);
-            pattern.EndCharge(5f, hitWall: true);
+            // Düzen Time.time ile kurulur (editörde açık kalma süresi): zamanlar ona göre.
+            var t0 = Time.time;
+            pattern.Tick(t0, 10f, true);
+            pattern.Tick(t0 + boss.Tuning.maxChaseSeconds, 10f, true);
+            pattern.Tick(t0 + boss.Tuning.maxChaseSeconds + boss.Tuning.chargeTelegraph + 0.01f, 10f, true);
+            pattern.EndCharge(t0 + 5f, hitWall: true);
             Assert.AreEqual(BossState.Stunned, boss.State);
-            effects.UpdateStars(5f);
+            effects.UpdateStars(t0 + 5f);
             Assert.IsTrue(effects.AreStarsVisible, "sersemken yıldızlar görünür");
 
             Object.DestroyImmediate(texture);

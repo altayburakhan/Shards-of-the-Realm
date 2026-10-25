@@ -4,7 +4,8 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__)); from png import *
 # Bekleme ve koşu kareleri eller boş olduğundan doğrudan batı karelerinin aynasıdır (bunlara dokunulmaz).
 # Kullanım: mirror_east.py <Body klasörü>
 B = sys.argv[1]
-V = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'variants')
+# VARIANTS ortam değişkeni başka bir ~m klasörü verir (ör. zırhlı kareler için).
+V = os.environ.get('VARIANTS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'variants')
 EAST = {'west': 'east', 'south-west': 'south-east', 'north-west': 'north-east'}
 n = 0
 for anim in ('attack', 'block', 'bash'):

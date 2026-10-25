@@ -249,9 +249,9 @@ namespace ShardsOfTheRealm.UI
                     selectedTier = tier;
             }
             GUILayout.EndHorizontal();
-            foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield })
+            foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor })
             {
-                GUILayout.Label(slot == EquipmentSlot.Weapon ? "— Kılıç" : "— Kalkan");
+                GUILayout.Label(slot == EquipmentSlot.Weapon ? "— Kılıç" : slot == EquipmentSlot.Shield ? "— Kalkan" : "— Zırh");
                 var items = new List<EquipmentDefinition>();
                 foreach (var item in equipment)
                 {
@@ -262,7 +262,7 @@ namespace ShardsOfTheRealm.UI
                 {
                     var item = items[i];
                     var worn = playerEquipment != null &&
-                               (playerEquipment.Weapon == item || playerEquipment.Shield == item);
+                               playerEquipment.ItemIn(item.slot) == item;
                     // Takılı olan köşeli parantezli, kendi tierinin renginde.
                     var label = worn
                         ? EquipmentTiers.Colored("[" + Short(item) + "]", playerEquipment.TierOf(item.slot))
@@ -270,6 +270,9 @@ namespace ShardsOfTheRealm.UI
                     if (GUILayout.Button(label, RichButton()))
                         Equip(item);
                 });
+                if (slot == EquipmentSlot.Armor && playerEquipment != null && playerEquipment.Armor != null &&
+                    GUILayout.Button("Zırhı çıkar (deri kıyafet)"))
+                    playerEquipment.UnequipArmor();
             }
         }
 

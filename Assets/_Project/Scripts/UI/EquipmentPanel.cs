@@ -66,7 +66,7 @@ namespace ShardsOfTheRealm.UI
         }
 
         public EquipmentDefinition Item(EquipmentSlot slot) =>
-            equipment == null ? null : slot == EquipmentSlot.Weapon ? equipment.Weapon : equipment.Shield;
+            equipment == null ? null : equipment.ItemIn(slot);
 
         /// <summary>
         /// Parçanın açıklaması: adı (renkli), tieri (kendi renginde), değer eklemeleri (tierinkiler dahil), yeteneği ve

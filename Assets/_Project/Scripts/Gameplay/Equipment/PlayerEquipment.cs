@@ -25,8 +25,23 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public EquipmentDefinition Shield { get; private set; }
         public EquipmentTier WeaponTier { get; private set; }
         public EquipmentTier ShieldTier { get; private set; }
+        /// <summary>Giyilen zırh (yoksa null: deri kıyafet).</summary>
+        public EquipmentDefinition Armor { get; private set; }
+        public EquipmentTier ArmorTier { get; private set; }
 
-        public EquipmentTier TierOf(EquipmentSlot slot) => slot == EquipmentSlot.Weapon ? WeaponTier : ShieldTier;
+        public EquipmentTier TierOf(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Weapon => WeaponTier,
+            EquipmentSlot.Shield => ShieldTier,
+            _ => ArmorTier,
+        };
+
+        public EquipmentDefinition ItemIn(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Weapon => Weapon,
+            EquipmentSlot.Shield => Shield,
+            _ => Armor,
+        };
 
         public event Action<EquipmentDefinition> Equipped;
         public event Action<EquipmentSlot> Unequipped;
@@ -82,22 +97,47 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 WeaponTier = tier;
                 rig.SetWeapon(item.weaponSprite, EquipmentDefinition.GripOffset(item.weaponSprite, item.gripPixel));
             }
-            else
+            else if (item.slot == EquipmentSlot.Shield)
             {
                 Shield = item;
                 ShieldTier = tier;
                 ShieldRemoved = false;
                 rig.SetShield(item.shieldViews);
             }
+            else
+            {
+                Armor = item;
+                ArmorTier = tier;
+                if (TryGetComponent(out Appearance.CharacterLook look))
+                    look.SetArmor(item.armorFrames);
+            }
 
-            // Tier aurası: yeşilden itibaren eşyanın çevresinde tier renginde.
-            var glow = TierGlow.On(item.slot == EquipmentSlot.Weapon ? rig.Weapon : rig.Shield, tierGlowMaterial);
-            if (glow != null)
-                glow.Show(item, tier);
+            // Tier aurası: yeşilden itibaren eşyanın çevresinde tier renginde (zırhta yok).
+            if (item.slot != EquipmentSlot.Armor)
+            {
+                var glow = TierGlow.On(item.slot == EquipmentSlot.Weapon ? rig.Weapon : rig.Shield, tierGlowMaterial);
+                if (glow != null)
+                    glow.Show(item, tier);
+            }
 
             if (upgrades != null && upgrades.Stats != null)
                 upgrades.SetEquipmentModifiers(item.slot.ToString(), item.ModifiersFor(tier));
             Equipped?.Invoke(item);
+        }
+
+        /// <summary>Zırhı çıkarır: gövde deri kıyafete döner, zırhın değerleri kalkar.</summary>
+        public void UnequipArmor()
+        {
+            if (Armor == null)
+                return;
+            Armor = null;
+            if (TryGetComponent(out Appearance.CharacterLook look))
+                look.SetArmor(null);
+            if (upgrades == null)
+                upgrades = GetComponent<PlayerUpgrades>();
+            if (upgrades != null && upgrades.Stats != null)
+                upgrades.SetEquipmentModifiers(EquipmentSlot.Armor.ToString(), System.Array.Empty<StatModifier>());
+            Unequipped?.Invoke(EquipmentSlot.Armor);
         }
 
         /// <summary>Kalkanı elden bırakır (ör. yere duvar olarak dikilince): görsel ve değerleri kalkar, blok yapılamaz.</summary>

@@ -9,7 +9,8 @@ PREFIX={'attack':'runattack','block':'runblock'}[UPPER]
 SKIN={(0xfb,0xe0,0xc8),(0xf2,0xb9,0x94),(0xd9,0x8b,0x6c),(0xa8,0x5a,0x4a),(0xc9,0x73,0x4f)}
 OUT=(0x1a,0x12,0x20)
 CUT=54; REST_TOP=13
-VARIANTS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'variants')
+# VARIANTS ortam değişkeni başka bir ~m klasörü verir (ör. zırhlı kareler için).
+VARIANTS=os.environ.get('VARIANTS') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'variants')
 EAST={'west~m':'east','south-west~m':'south-east','north-west~m':'north-east'}
 def load(a,d,i):
     if a=='run': d=d.split('~')[0]
