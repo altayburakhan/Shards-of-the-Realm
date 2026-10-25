@@ -39,6 +39,16 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void PitTile_IsTheBiomeArt_OneCellWide()
+        {
+            var tile = UnityEditor.AssetDatabase.LoadAssetAtPath<Tile>("Assets/_Project/Art/Tiles/Pit.asset");
+            Assert.AreEqual(ShardsOfTheRealm.EditorTools.DungeonSceneBuilder.PitSpritePath,
+                UnityEditor.AssetDatabase.GetAssetPath(tile.sprite), "zeminle aynı setten çukur");
+            Assert.AreEqual(1f, tile.sprite.bounds.size.x, 1e-4f, "bir hücre (32 piksel = 1 birim)");
+            Assert.AreEqual(Tile.ColliderType.Grid, tile.colliderType, "düşme alanı bütün hücre");
+        }
+
+        [Test]
         public void NoPits_WhenChanceIsZero()
         {
             var map = MapGenerator.Generate(5UL, new GenerationSettings { pitChance = 0f });

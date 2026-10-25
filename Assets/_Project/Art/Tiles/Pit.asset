@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: Pit
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: 7513452596426829204, guid: 2096fa7b53f18b8419436f82cf1427f0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a172d801b000eb44689d83bb4b5ed495, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
