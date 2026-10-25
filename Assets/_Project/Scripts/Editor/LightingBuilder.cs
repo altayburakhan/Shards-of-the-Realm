@@ -32,12 +32,14 @@ namespace ShardsOfTheRealm.EditorTools
         public static readonly Color TorchColor = new Color(1f, 0.82f, 0.6f);
         public const float ShadowIntensity = 0.9f;
 
-        /// <summary>Duvardaki alevli ocak, 5 kare (16x32: tuğla yüzün iki sırasını kaplar).</summary>
-        public const string WallTorchFramesFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Animated/";
+        /// <summary>
+        /// Duvar meşalesi, 5 kare (32x64, saydam: tuğla yüzün iki sırasının üstüne biner; Tools/world_art/wall_torch.py).
+        /// </summary>
+        public const string WallTorchFramesFolder = "Assets/_Project/Art/Biomes/Dungeon/";
         public const int WallTorchFrameCount = 5;
         public const float WallTorchFps = 10f;
 
-        public static string WallTorchFramePath(int index) => $"{WallTorchFramesFolder}brazier_{index}.png";
+        public static string WallTorchFramePath(int index) => $"{WallTorchFramesFolder}torch_{index}.png";
         public static readonly Color WallTorchColor = new Color(1f, 0.65f, 0.35f);
         public static readonly Color ChestGlowColor = new Color(1f, 0.85f, 0.45f);
         public static readonly Color ExitGlowColor = new Color(0.45f, 0.85f, 1f);
@@ -128,8 +130,8 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// Duvardaki alevli ocak: tuğla yüzün iki sırasını kaplayan animasyonlu görsel ve altındaki zemini aydınlatan titreyen ışık.
-        /// Görsel tuğla içerdiği için ışıktan etkilenir (karanlıkta parlamasın); alevi kendi ışığı aydınlatır.
+        /// Duvar meşalesi: tuğla yüzün üstüne binen animasyonlu görsel ve altındaki zemini aydınlatan titreyen ışık.
+        /// Görsel ışıktan etkilenir (demir ve tahta karanlıkta parlamasın); alevi kendi ışığı aydınlatır.
         /// </summary>
         public static GameObject CreateWallTorchPrefab(string path)
         {
