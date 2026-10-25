@@ -93,6 +93,7 @@ namespace ShardsOfTheRealm.EditorTools
             // Menü imleci (karakter yaratmayla aynı).
             CursorBuilder.AddMenuCursor();
             AudioBuilder.AddPlayer();
+            AudioBuilder.AddMusic(AudioBuilder.MenuMusicPath);
             return scene;
         }
 

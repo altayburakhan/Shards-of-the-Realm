@@ -18,6 +18,10 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string SfxFolder = "Assets/_Project/Audio/Sfx";
         public const string LibraryPath = "Assets/_Project/Data/Audio/SfxLibrary.asset";
+        /// <summary>Ana menü müziği: Matthew Pablo, "Soliloquy" (CC-BY 3.0, Audio/Music/CREDITS.txt).</summary>
+        public const string MenuMusicPath = "Assets/_Project/Audio/Music/soliloquy.mp3";
+        /// <summary>Müzik efektlerin altında kalsın.</summary>
+        public const float MenuMusicVolume = 0.5f;
 
         /// <summary>Eşitlenmiş kliplerin hedef gürlüğü (RMS).</summary>
         private const float TargetRms = 0.1f;
@@ -168,6 +172,24 @@ namespace ShardsOfTheRealm.EditorTools
             // Kulak kameraya sahnede kurulurken eklenir (Start'taki yedek eklemeye kalmasın).
             player.EnsureListener();
             return player;
+        }
+
+        /// <summary>Sahneye arka plan müziği ekler; uzun klip diye bellekte açılmadan akıtılarak çalınsın.</summary>
+        public static MenuMusic AddMusic(string clipPath, float volume = MenuMusicVolume)
+        {
+            if (AssetImporter.GetAtPath(clipPath) is AudioImporter importer)
+            {
+                var settings = importer.defaultSampleSettings;
+                if (settings.loadType != AudioClipLoadType.Streaming)
+                {
+                    settings.loadType = AudioClipLoadType.Streaming;
+                    importer.defaultSampleSettings = settings;
+                    importer.SaveAndReimport();
+                }
+            }
+            var music = new GameObject("Music").AddComponent<MenuMusic>();
+            music.Configure(AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath), volume);
+            return music;
         }
     }
 }

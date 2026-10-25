@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
@@ -49,6 +50,19 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains("Yakında", menu.CardLabel(1));
             Assert.IsFalse(menu.ChooseClass(1), "Kilitli sınıf oyunu başlatmamalı");
             Assert.IsTrue(menu.ChooseClass(0));
+        }
+
+        [Test]
+        public void BuiltMenu_PlaysMusic_FadingIn()
+        {
+            MainMenuSceneBuilder.Build(TestRoot);
+            var music = Object.FindAnyObjectByType<MenuMusic>();
+            Assert.IsNotNull(music?.Clip, "ana menüde müzik");
+            Assert.AreEqual(AudioClipLoadType.Streaming, music.Clip.loadType, "uzun klip akıtılarak çalınmalı");
+
+            Assert.AreEqual(0f, MenuMusic.FadeVolume(0f, 0.5f));
+            Assert.AreEqual(0.25f, MenuMusic.FadeVolume(MenuMusic.FadeInSeconds * 0.5f, 0.5f), 1e-5f);
+            Assert.AreEqual(0.5f, MenuMusic.FadeVolume(MenuMusic.FadeInSeconds * 10f, 0.5f));
         }
     }
 }
