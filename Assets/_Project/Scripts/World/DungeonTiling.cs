@@ -84,6 +84,21 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>
+        /// Duvar üstünün açık alana (zemin, koridor, çukur) bakan kenarları: OpenNorth, OpenEast, OpenWest. Bu kenarlar
+        /// kırık taş gibi girintili çizilir; kayaya bakanlar düz kalır. Güney sayılmaz (duvar üstünün altı açık olmaz).
+        /// </summary>
+        public static int OpenEdges(MapData map, Vector2Int cell)
+        {
+            var open = 0;
+            if (IsOpen(map, cell + Vector2Int.up)) open |= OpenNorth;
+            if (IsOpen(map, cell + Vector2Int.right)) open |= OpenEast;
+            if (IsOpen(map, cell + Vector2Int.left)) open |= OpenWest;
+            return open;
+        }
+
+        public const int OpenNorth = 1, OpenEast = 2, OpenWest = 4, OpenEdgeCombos = 8;
+
+        /// <summary>
         /// Bu alt tuğla yüzün (ve üstündeki sıranın) süslü olup olmadığı: sancak, pencere, çatlak.
         /// Yalnızca 2 sıralık yüzlerde; soldaki hücre zar atışını kazandıysa bu hücre süslenmez (yan yana süs olmaz).
         /// </summary>

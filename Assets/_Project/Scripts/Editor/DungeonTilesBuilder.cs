@@ -8,7 +8,8 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Klasik zindan setini (bölüm 1-24; Art/Biomes/Dungeon, Tools/world_art/dungeon_tiles.py ile PixelLab çıktısından,
     /// 32 piksel = 1 karo) tile setine bağlar: kesintisiz taş döşeme (12x12 parçalık doku, karo sınırı görünmez);
-    /// 2 sıralık tuğla duvar yüzü (bazıları zincirli, pencereli, sancaklı, çatlak); kenarı otomatik çizgili koyu duvar üstü;
+    /// 2 sıralık tuğla duvar yüzü (bazıları zincirli, pencereli, sancaklı, çatlak; alt kenarı kırık); kenarı kırık taş gibi
+    /// girintili çıkıntılı (yalnızca zemine bakan kenarlar; kayaya bakanlar düz), çizgili koyu duvar üstü (3 çeşit, girintide alttaki zemin görünür);
     /// oda ortasına iskelet ve kan lekesi, üst duvarın dibine kafes ve zincirli iskelet.
     /// </summary>
     public static class DungeonTilesBuilder
@@ -25,7 +26,16 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static string FloorPath(int col, int row) => $"{ArtFolder}floor_{col:00}_{row:00}.png";
         public static string FacePath(int i, bool upper) => $"{ArtFolder}face_{i:00}_{(upper ? "upper" : "lower")}.png";
-        public static string WallTopPath(int mask) => $"{ArtFolder}wall_top_{mask:00}.png";
+        /// <summary>Duvar üstünün her kenar biçimi için kaç çeşit (kırık kenarlar farklı); Tools/world_art/dungeon_tiles.py TOP_VARIANTS.</summary>
+        public const int WallTopVariants = 3;
+
+        public static string WallTopPath(int mask, int open, int variant) => $"{ArtFolder}wall_top_{mask:00}_{open}_{variant}.png";
+
+        /// <summary>Açık kenar ancak çizgili (komşusu duvar üstü olmayan) bir kenar olabilir.</summary>
+        public static bool IsPossible(int mask, int open) =>
+            ((open & DungeonTiling.OpenNorth) == 0 || (mask & DungeonTiling.North) != 0)
+            && ((open & DungeonTiling.OpenEast) == 0 || (mask & DungeonTiling.East) != 0)
+            && ((open & DungeonTiling.OpenWest) == 0 || (mask & DungeonTiling.West) != 0);
         public static string PropPath(string name) => $"{ArtFolder}prop_{name}.png";
 
         /// <summary>Kırılabilir fıçı/küp/testi ve molozu eski setten (16 piksel = 1 karo).</summary>
@@ -74,9 +84,24 @@ namespace ShardsOfTheRealm.EditorTools
             set.openProps = PropTiles(folder, OpenProps);
             set.wallDecor = PropTiles(folder, WallDecor);
 
-            set.wallTops = new TileBase[MapTileSet.WallTopCount];
-            for (var mask = 0; mask < MapTileSet.WallTopCount; mask++)
-                set.wallTops[mask] = MakeTile(folder, $"WallTop_{mask:00}", WallTopPath(mask), Tile.ColliderType.Grid);
+            // Kenarlar girintili çizilir; girintide alttaki zemin görünür.
+            set.floorUnderWalls = true;
+            // Sıra: (çeşit * 8 + açık kenarlar) * 16 + maske. Açık kenarı maskede olmayan bileşim boş kalır (oluşmaz).
+            set.wallTops = new TileBase[MapTileSet.WallTopCount * DungeonTiling.OpenEdgeCombos * WallTopVariants];
+            for (var variant = 0; variant < WallTopVariants; variant++)
+            {
+                for (var open = 0; open < DungeonTiling.OpenEdgeCombos; open++)
+                {
+                    for (var mask = 0; mask < MapTileSet.WallTopCount; mask++)
+                    {
+                        if (!IsPossible(mask, open))
+                            continue;
+                        set.wallTops[(variant * DungeonTiling.OpenEdgeCombos + open) * MapTileSet.WallTopCount + mask] =
+                            MakeTile(folder, $"WallTop_{mask:00}_{open}_{variant}", WallTopPath(mask, open, variant),
+                                Tile.ColliderType.Grid);
+                    }
+                }
+            }
 
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssetIfDirty(set);

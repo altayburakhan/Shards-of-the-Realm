@@ -47,7 +47,10 @@ namespace ShardsOfTheRealm.Tests
             tiles.AddRange(set.floorAtlas);
             tiles.AddRange(set.wallFaceLower);
             tiles.AddRange(set.wallFaceUpper);
-            tiles.AddRange(set.wallTops);
+            // Kenar çeşitli duvar üstünde oluşmayan bileşimler (kayaya bakan kenar açık sayılamaz) bilerek boş.
+            foreach (var top in set.wallTops)
+                if (top != null)
+                    tiles.Add(top);
             tiles.AddRange(set.faceDecorUpper);
             tiles.AddRange(set.faceDecorLower);
             tiles.AddRange(set.wallProps);

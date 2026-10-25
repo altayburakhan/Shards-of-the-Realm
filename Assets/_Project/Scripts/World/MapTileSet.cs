@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     public class MapTileSet : ScriptableObject
     {
         public const int WallTopCount = 16;
-        private const int DetailSalt = 1, DetailPickSalt = 2, FaceSalt = 3, DecorSalt = 4, PropPickSalt = 5;
+        private const int DetailSalt = 1, DetailPickSalt = 2, FaceSalt = 3, DecorSalt = 4, PropPickSalt = 5, TopVariantSalt = 6;
 
         [Tooltip("Oda zemini (zorunlu)")]
         public TileBase floor;
@@ -35,6 +35,10 @@ namespace ShardsOfTheRealm.World
 
         [Min(0)] public int floorAtlasSize;
 
+        [Tooltip("Açık alana komşu duvarların altına da zemin döşenir: duvar kenarları girintili çizilebilir, " +
+                 "girintide zemin görünür (açılmamış gizli oda hariç).")]
+        public bool floorUnderWalls;
+
         [Header("Ayrıntı (isteğe bağlı)")]
         [Tooltip("Zeminde ara sıra çıkan çatlaklı/taşlı kareler")]
         public TileBase[] floorDetails;
@@ -50,7 +54,8 @@ namespace ShardsOfTheRealm.World
         [Tooltip("İnce duvar: tek sıralık yüz")]
         public TileBase wallFaceSingle;
 
-        [Tooltip("Duvar üstü, 16 çeşit; sıra = çizgili kenarlar (1 Kuzey, 2 Doğu, 4 Güney, 8 Batı)")]
+        [Tooltip("Duvar üstü, 16 çeşit; maske = çizgili kenarlar (1 Kuzey, 2 Doğu, 4 Güney, 8 Batı). Ya da kenar çeşitli: " +
+                 "16 * 8 * çeşit, sıra (çeşit * 8 + açık kenarlar) * 16 + maske (açık kenarlar girintili; olmayan bileşim boş)")]
         public TileBase[] wallTops;
 
         [Header("Süsler (isteğe bağlı)")]
@@ -74,6 +79,9 @@ namespace ShardsOfTheRealm.World
 
         public bool IsComplete => floor != null && wall != null;
 
+        private bool HasEdgeVariants =>
+            wallTops != null && wallTops.Length > 0 && wallTops.Length % (WallTopCount * DungeonTiling.OpenEdgeCombos) == 0;
+
         private bool HasFloorAtlas =>
             floorAtlasSize > 0 && floorAtlas != null && floorAtlas.Length == floorAtlasSize * floorAtlasSize;
 
@@ -85,6 +93,9 @@ namespace ShardsOfTheRealm.World
             var row = n - 1 - ((cell.y % n) + n) % n;
             return floorAtlas[row * n + col];
         }
+
+        /// <summary>Duvarın altındaki zemin (floorUnderWalls): komşu zeminle aynı doku.</summary>
+        public TileBase UnderWallFloor(Vector2Int cell) => HasFloorAtlas ? AtlasAt(cell) : floor;
 
         /// <summary>Hücrenin zemin tile'ı (çukurun altı da zemin). Duvar için null.</summary>
         public TileBase FloorFor(CellType type)
@@ -120,14 +131,25 @@ namespace ShardsOfTheRealm.World
         /// Duvar parçasının tile'ı. Ayrıntılı parça yoksa kenar duvarlara düz wall, kayaya hiçbir şey.
         /// faceDecorated: bu yüz süslü mü (bkz. DungeonTiling.IsFaceDecorated); üst ve alt sıra aynı süsü seçer.
         /// </summary>
-        public TileBase WallFor(WallPiece piece, int topMask, Vector2Int cell, bool isEdgeWall, bool faceDecorated = false)
+        /// <param name="openEdges">Duvar üstünün açık alana bakan kenarları (DungeonTiling.OpenEdges); wallTops kenar
+        /// çeşitli ise (16 * 8 * çeşit) bunlar girintili, diğerleri düz çizilir.</param>
+        public TileBase WallFor(WallPiece piece, int topMask, Vector2Int cell, bool isEdgeWall, bool faceDecorated = false,
+            int openEdges = 0)
         {
             TileBase tile = null;
             switch (piece)
             {
                 case WallPiece.Top:
-                    if (wallTops != null && wallTops.Length == WallTopCount)
-                        tile = wallTops[topMask & (WallTopCount - 1)];
+                    // Kenar çeşitli set: sıra (çeşit * 8 + açık kenarlar) * 16 + maske; çeşit hücreye göre seçilir.
+                    var mask = topMask & (WallTopCount - 1);
+                    if (HasEdgeVariants)
+                    {
+                        var perVariant = WallTopCount * DungeonTiling.OpenEdgeCombos;
+                        var variant = DungeonTiling.PickIndex(wallTops.Length / perVariant, cell, TopVariantSalt);
+                        tile = wallTops[(variant * DungeonTiling.OpenEdgeCombos + (openEdges & 7)) * WallTopCount + mask];
+                    }
+                    else if (wallTops != null && wallTops.Length == WallTopCount)
+                        tile = wallTops[mask];
                     break;
                 case WallPiece.FaceLower:
                     tile = faceDecorated && HasFaceDecor

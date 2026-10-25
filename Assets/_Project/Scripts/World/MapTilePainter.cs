@@ -70,6 +70,15 @@ namespace ShardsOfTheRealm.World
                 Draw();
         }
 
+        private static bool TouchesOpen(MapData map, Vector2Int cell)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+                for (var dx = -1; dx <= 1; dx++)
+                    if ((dx != 0 || dy != 0) && DungeonTiling.IsOpen(map, new Vector2Int(cell.x + dx, cell.y + dy)))
+                        return true;
+            return false;
+        }
+
         private void Draw()
         {
             var map = hidden.Count == 0 ? source : source.WithWalls(hidden);
@@ -109,7 +118,10 @@ namespace ShardsOfTheRealm.World
                         var mask = piece == WallPiece.Top ? DungeonTiling.TopMask(map, cell) : 0;
                         var decorated = piece == WallPiece.FaceLower ? DungeonTiling.IsFaceDecorated(map, cell)
                             : piece == WallPiece.FaceUpper && DungeonTiling.IsFaceDecorated(map, cell + Vector2Int.down);
-                        wallTiles[i] = tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell), decorated);
+                        var open = piece == WallPiece.Top ? DungeonTiling.OpenEdges(map, cell) : 0;
+                        wallTiles[i] = tileSet.WallFor(piece, mask, cell, map.IsEdgeWall(cell), decorated, open);
+                        if (tileSet.floorUnderWalls && wallTiles[i] != null && !hidden.Contains(cell) && TouchesOpen(map, cell))
+                            floorTiles[i] = tileSet.UnderWallFloor(cell);
                     }
                     if (type == CellType.Pit)
                         pitTiles[i] = tileSet.pit;
