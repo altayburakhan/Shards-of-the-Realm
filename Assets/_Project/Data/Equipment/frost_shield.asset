@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: frost_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: frost_shield
+  displayName: "Buz Kalkan\u0131"
+  slot: 1
+  weaponSprite: {fileID: 0}
+  gripPixel: {x: 0, y: 0}
+  shieldViews:
+  - {fileID: 21300000, guid: c288c802bbdfe69408af2b8f29a65e76, type: 3}
+  - {fileID: 21300000, guid: 8a326844b87dee24dacf3f614ec3b0dc, type: 3}
+  - {fileID: 21300000, guid: 5083628f717059f44be1d72bf15d9afd, type: 3}
+  - {fileID: 21300000, guid: 780a590a71b83a2429be6749a3977766, type: 3}
+  - {fileID: 21300000, guid: bcac456a3419b2044a40b8cf4b3d37f5, type: 3}
+  modifiers: []
+  ability: 0
+  chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

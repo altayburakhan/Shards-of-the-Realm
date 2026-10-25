@@ -50,6 +50,11 @@ namespace ShardsOfTheRealm.EditorTools
             WithAbility(Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f)), EquipmentAbility.BreakTraps),
             WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
                 EquipmentAbility.PlaceableWall),
+            // Buz ve sarmaşık takımları: değerleri ve yetenekleri sonra belirlenecek.
+            Weapon("frost_sword", "Buz Kılıcı", new Vector2(7f, 25f)),
+            Shield("frost_shield", "Buz Kalkanı"),
+            Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)),
+            Shield("vine_shield", "Sarmaşık Kalkanı"),
         };
 
         public static EquipmentDefinition Weapon(string id, string displayName, Vector2 gripPixel, params StatModifier[] defaults)
