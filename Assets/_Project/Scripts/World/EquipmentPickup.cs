@@ -20,6 +20,7 @@ namespace ShardsOfTheRealm.World
         public const float SwapHopSeconds = 0.3f;
 
         [SerializeField] private EquipmentDefinition item;
+        [SerializeField] private EquipmentTier tier;
         [SerializeField] private SpriteRenderer icon;
         [SerializeField] private TextMeshPro prompt;
         [SerializeField] private float bobHeight = 0.06f;
@@ -28,11 +29,15 @@ namespace ShardsOfTheRealm.World
         private DropToss toss;
 
         public EquipmentDefinition Item => item;
+        public EquipmentTier Tier => tier;
         public bool IsFocused { get; private set; }
         public bool CanInteract => item != null && isActiveAndEnabled && IsLanded;
         private bool IsLanded => toss != null || TryGetComponent(out toss) ? toss.Landed : true;
         public Vector2 Position => transform.position;
-        public string PromptText => item != null ? string.Format(PromptFormat, item.displayName) : string.Empty;
+        /// <summary>"[E] Al: Demir Kılıç", eşyanın adı tier renginde.</summary>
+        public string PromptText => item != null
+            ? string.Format(PromptFormat, EquipmentTiers.Colored(item.displayName, tier))
+            : string.Empty;
 
         public void Configure(SpriteRenderer iconRenderer, TextMeshPro promptText)
         {
@@ -40,10 +45,11 @@ namespace ShardsOfTheRealm.World
             prompt = promptText;
         }
 
-        /// <summary>Yerdeki parçayı ayarlar (görsel ve yazı).</summary>
-        public void SetItem(EquipmentDefinition equipment)
+        /// <summary>Yerdeki parçayı ve tierini ayarlar (görsel ve yazı).</summary>
+        public void SetItem(EquipmentDefinition equipment, EquipmentTier equipmentTier = EquipmentTier.White)
         {
             item = equipment;
+            tier = equipmentTier;
             if (icon != null)
                 icon.sprite = IconOf(equipment);
             if (prompt != null)
@@ -73,12 +79,13 @@ namespace ShardsOfTheRealm.World
                 return;
 
             var old = item.slot == EquipmentSlot.Weapon ? equipment.Weapon : equipment.Shield;
-            equipment.Equip(item);
+            var oldTier = equipment.TierOf(item.slot);
+            equipment.Equip(item, tier);
             SfxPlayer.Play(SfxId.ItemPickup, transform.position);
             // Eldeki parça (aynısı olsa bile) yere bırakılır; aynı parçayı alınca biri kaybolmasın.
             if (old != null)
             {
-                SetItem(old);
+                SetItem(old, oldTier);
                 SetFocused(false);
                 var position = transform.position;
                 Toss().Begin(position, position, SwapHopSeconds, SwapHopHeight);
@@ -102,7 +109,7 @@ namespace ShardsOfTheRealm.World
         {
             GetComponent<Collider2D>().isTrigger = true;
             TryGetComponent(out toss);
-            SetItem(item);
+            SetItem(item, tier);
             SetFocused(false);
         }
 

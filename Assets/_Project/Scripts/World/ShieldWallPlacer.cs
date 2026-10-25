@@ -63,7 +63,7 @@ namespace ShardsOfTheRealm.World
             var instance = Instantiate(wallPrefab, position, Quaternion.identity);
             Adopt(instance);
             Wall = instance.GetComponent<ShieldWall>();
-            Wall.Place(Equipment.Shield, this);
+            Wall.Place(Equipment.Shield, Equipment.ShieldTier, this);
             Equipment.UnequipShield();
             return true;
         }
@@ -74,8 +74,8 @@ namespace ShardsOfTheRealm.World
             if (wall == null || wall.Item == null)
                 return;
             if (Equipment.Shield != null)
-                Drop(Equipment.Shield, wall.transform.position);
-            Equipment.Equip(wall.Item);
+                Drop(Equipment.Shield, Equipment.ShieldTier, wall.transform.position);
+            Equipment.Equip(wall.Item, wall.ItemTier);
             Remove(wall);
         }
 
@@ -84,7 +84,7 @@ namespace ShardsOfTheRealm.World
         {
             if (wall == null)
                 return;
-            Drop(wall.Item, wall.transform.position);
+            Drop(wall.Item, wall.ItemTier, wall.transform.position);
             Remove(wall);
         }
 
@@ -94,7 +94,7 @@ namespace ShardsOfTheRealm.World
             if (Wall == null)
                 return;
             if (Equipment.Shield == null && Wall.Item != null)
-                Equipment.Equip(Wall.Item);
+                Equipment.Equip(Wall.Item, Wall.ItemTier);
             Remove(Wall);
         }
 
@@ -124,14 +124,14 @@ namespace ShardsOfTheRealm.World
             return false;
         }
 
-        private void Drop(EquipmentDefinition item, Vector3 position)
+        private void Drop(EquipmentDefinition item, EquipmentTier tier, Vector3 position)
         {
             if (item == null || pickupPrefab == null)
                 return;
             var instance = Instantiate(pickupPrefab, position, Quaternion.identity);
             Adopt(instance);
             if (instance.TryGetComponent(out EquipmentPickup pickup))
-                pickup.SetItem(item);
+                pickup.SetItem(item, tier);
         }
 
         private void Remove(ShieldWall wall)

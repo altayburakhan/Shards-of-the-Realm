@@ -21,3 +21,9 @@ MonoBehaviour:
   modifiers: []
   ability: 2
   chestChanceBonus: 0
+  tiers:
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []
+  - modifiers: []

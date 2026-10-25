@@ -8,6 +8,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// <summary>
     /// Oyuncunun taktığı silah ve kalkan. Equip ile takılan parçanın görseli ele oturur (EquipmentRig) ve
     /// değerleri oyuncuya işlenir; aynı yuvadaki eski parçanın etkisi kalkar. Oyun başında başlangıç ekipmanı takılır.
+    /// Her parça bir tierle takılır (EquipmentTier; başlangıç ekipmanı beyaz); tierin eklemeleri de işlenir.
     /// </summary>
     [RequireComponent(typeof(EquipmentRig))]
     public class PlayerEquipment : MonoBehaviour
@@ -20,6 +21,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public EquipmentDefinition Weapon { get; private set; }
         public EquipmentDefinition Shield { get; private set; }
+        public EquipmentTier WeaponTier { get; private set; }
+        public EquipmentTier ShieldTier { get; private set; }
+
+        public EquipmentTier TierOf(EquipmentSlot slot) => slot == EquipmentSlot.Weapon ? WeaponTier : ShieldTier;
 
         public event Action<EquipmentDefinition> Equipped;
         public event Action<EquipmentSlot> Unequipped;
@@ -57,8 +62,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Equip(startingShield);
         }
 
-        /// <summary>Parçayı kendi yuvasına takar; görsel ve değerler güncellenir.</summary>
-        public void Equip(EquipmentDefinition item)
+        /// <summary>Parçayı verilen tierle kendi yuvasına takar; görsel ve değerler güncellenir.</summary>
+        public void Equip(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
         {
             if (item == null || !item.IsValid)
                 return;
@@ -70,17 +75,19 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (item.slot == EquipmentSlot.Weapon)
             {
                 Weapon = item;
+                WeaponTier = tier;
                 rig.SetWeapon(item.weaponSprite, EquipmentDefinition.GripOffset(item.weaponSprite, item.gripPixel));
             }
             else
             {
                 Shield = item;
+                ShieldTier = tier;
                 ShieldRemoved = false;
                 rig.SetShield(item.shieldViews);
             }
 
             if (upgrades != null && upgrades.Stats != null)
-                upgrades.SetEquipmentModifiers(item.slot.ToString(), item.modifiers);
+                upgrades.SetEquipmentModifiers(item.slot.ToString(), item.ModifiersFor(tier));
             Equipped?.Invoke(item);
         }
 

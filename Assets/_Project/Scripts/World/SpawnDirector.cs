@@ -142,6 +142,9 @@ namespace ShardsOfTheRealm.World
 
         public int BreakablePrefabCount => breakablePrefabs != null ? breakablePrefabs.Length : 0;
 
+        /// <summary>İleride Kamp'tan gelecek iyi tier şansı (EquipmentTierOdds.Roll luck); şimdilik 0.</summary>
+        public float TierLuck { get; set; }
+
         public void SetHiddenChestPrefab(GameObject prefab) => hiddenChestPrefab = prefab;
 
         public PlayerFlowField Navigation
@@ -225,7 +228,8 @@ namespace ShardsOfTheRealm.World
                         if (drop != null)
                             DropScroll(drop, body.position, tossSeed);
                         if (gear != null)
-                            DropEquipment(gear, body.position, tossSeed);
+                            DropEquipment(gear, body.position, tossSeed,
+                                EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
                         DropGold(gold, body.position, tossSeed, point.Elite ? GoldSource.Elite : GoldSource.Enemy);
                     };
                     enemyCount++;
@@ -305,14 +309,15 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Silah/kalkanı ölüm yerinden yakındaki yürünebilir bir noktaya savurur.</summary>
-        public EquipmentPickup DropEquipment(EquipmentDefinition item, Vector3 position, ulong tossSeed)
+        public EquipmentPickup DropEquipment(EquipmentDefinition item, Vector3 position, ulong tossSeed,
+            EquipmentTier tier = EquipmentTier.White)
         {
             if (equipmentPickupPrefab == null || item == null)
                 return null;
             var instance = TossOut(equipmentPickupPrefab, position, tossSeed, EquipmentTossDistance);
             if (!instance.TryGetComponent(out EquipmentPickup pickup))
                 return null;
-            pickup.SetItem(item);
+            pickup.SetItem(item, tier);
             return pickup;
         }
 
@@ -320,7 +325,8 @@ namespace ShardsOfTheRealm.World
         public EquipmentPickup DropBossEquipment(MapData map, ulong seed, Vector3 position)
         {
             currentMap = map;
-            return DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream));
+            return DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream),
+                EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck));
         }
 
         private GameObject TossOut(GameObject prefab, Vector3 origin, ulong tossSeed, float distance)

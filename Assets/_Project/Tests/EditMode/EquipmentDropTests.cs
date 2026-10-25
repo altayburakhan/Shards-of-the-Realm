@@ -148,7 +148,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(pickup.IsFocused);
             var prompt = pickup.GetComponentInChildren<TMPro.TextMeshPro>(true);
             Assert.IsTrue(prompt.gameObject.activeSelf, "Yaklaşınca ipucu görünür");
-            Assert.AreEqual("[E] Al: Demir Kalkan", prompt.text);
+            Assert.AreEqual("[E] Al: " + ShardsOfTheRealm.Gameplay.Equipment.EquipmentTiers.Colored("Demir Kalkan", ShardsOfTheRealm.Gameplay.Equipment.EquipmentTier.White), prompt.text);
 
             pickup.transform.position = player.transform.position + new Vector3(3f, 0f, 0f);
             Physics2D.SyncTransforms();

@@ -32,12 +32,15 @@ namespace ShardsOfTheRealm.World
         private ShieldWallPlacer owner;
 
         public EquipmentDefinition Item { get; private set; }
+        public EquipmentTier ItemTier { get; private set; }
         public Health Health => health != null ? health : health = GetComponent<Health>();
         public int ContactDamage => contactDamage;
         public bool IsFocused { get; private set; }
         public bool CanInteract => Item != null && isActiveAndEnabled && !Health.IsDead;
         public Vector2 Position => transform.position;
-        public string PromptText => Item != null ? string.Format(EquipmentPickup.PromptFormat, Item.displayName) : string.Empty;
+        public string PromptText => Item != null
+            ? string.Format(EquipmentPickup.PromptFormat, EquipmentTiers.Colored(Item.displayName, ItemTier))
+            : string.Empty;
 
         public event Action<ShieldWall> Broken;
 
@@ -49,9 +52,10 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Duvara dönüşen kalkanı ve sahibini ayarlar; görünüş göktaşı barikatı.</summary>
-        public void Place(EquipmentDefinition item, ShieldWallPlacer placer)
+        public void Place(EquipmentDefinition item, EquipmentTier tier, ShieldWallPlacer placer)
         {
             Item = item;
+            ItemTier = tier;
             owner = placer;
             if (icon != null)
                 icon.sprite = wallSprite != null ? wallSprite : EquipmentPickup.IconOf(item);

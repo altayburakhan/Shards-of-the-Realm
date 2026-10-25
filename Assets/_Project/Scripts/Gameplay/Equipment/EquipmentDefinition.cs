@@ -47,6 +47,26 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public EquipmentAbility ability = EquipmentAbility.None;
         [Tooltip("Takılıyken sonraki bölümlerde sandık çıkma olasılığına ekleme (0.05 = +%5).")]
         public float chestChanceBonus;
+        [Tooltip("Beş tierin (beyaz, yeşil, mavi, mor, turuncu) bu eşyaya kattıkları; sırası EquipmentTier.")]
+        public EquipmentTierData[] tiers = NewTiers();
+
+        public static EquipmentTierData[] NewTiers()
+        {
+            var list = new EquipmentTierData[EquipmentTiers.Count];
+            for (var i = 0; i < list.Length; i++)
+                list[i] = new EquipmentTierData();
+            return list;
+        }
+
+        /// <summary>Bu tierdeki eşyanın oyuncuya kattıkları: temel değerler ve tierin eklemeleri.</summary>
+        public List<StatModifier> ModifiersFor(EquipmentTier tier)
+        {
+            var result = new List<StatModifier>(modifiers);
+            var index = (int)tier;
+            if (tiers != null && index >= 0 && index < tiers.Length && tiers[index] != null)
+                result.AddRange(tiers[index].modifiers);
+            return result;
+        }
 
         /// <summary>Silah görselinin ortasının tutma noktasına göre konumu (birim): kabza pivotta olsun diye görsel kaydırılır.</summary>
         public static Vector2 GripOffset(Sprite sprite, Vector2 gripPixel)

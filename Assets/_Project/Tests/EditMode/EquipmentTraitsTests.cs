@@ -143,7 +143,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNull(equipment.Shield, "Kalkan elden çıkar");
             Assert.IsFalse(combat.CanBlock, "Kalkansız blok yok");
             Assert.IsFalse(placer.TryPlace(), "Aynı anda tek duvar");
-            Assert.AreEqual("[E] Al: Meteorit Kalkan", wall.PromptText);
+            Assert.AreEqual("[E] Al: " + ShardsOfTheRealm.Gameplay.Equipment.EquipmentTiers.Colored("Meteorit Kalkan", ShardsOfTheRealm.Gameplay.Equipment.EquipmentTier.White), wall.PromptText);
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(DungeonSceneBuilder.MeteoriteWallSpritePath), wall.Icon.sprite,
                 "Göktaşı barikatı görünür, yerdeki kalkan simgesi değil");
 

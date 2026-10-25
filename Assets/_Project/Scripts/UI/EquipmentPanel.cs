@@ -56,7 +56,7 @@ namespace ShardsOfTheRealm.UI
             if (tooltip == null || item == null || icon == null)
                 return;
             // Kutunun (ikonun ebeveyni) hizasında.
-            tooltip.Show(Describe(item), (RectTransform)icon.transform.parent);
+            tooltip.Show(Describe(item, equipment.TierOf(slot)), (RectTransform)icon.transform.parent);
         }
 
         public void HideTooltip()
@@ -68,13 +68,16 @@ namespace ShardsOfTheRealm.UI
         public EquipmentDefinition Item(EquipmentSlot slot) =>
             equipment == null ? null : slot == EquipmentSlot.Weapon ? equipment.Weapon : equipment.Shield;
 
-        /// <summary>Parçanın açıklaması: adı (renkli), değer eklemeleri, yeteneği ve sandık bonusu; yoksa "Ek özelliği yok".</summary>
-        public static string Describe(EquipmentDefinition item)
+        /// <summary>
+        /// Parçanın açıklaması: adı (renkli), tieri (kendi renginde), değer eklemeleri (tierinkiler dahil), yeteneği ve
+        /// sandık bonusu; yoksa "Ek özelliği yok".
+        /// </summary>
+        public static string Describe(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
         {
             if (item == null)
                 return string.Empty;
-            var lines = new List<string>();
-            foreach (var modifier in item.modifiers)
+            var lines = new List<string> { EquipmentTiers.Colored(EquipmentTiers.NameOf(tier) + " tier", tier) };
+            foreach (var modifier in item.ModifiersFor(tier))
             {
                 var line = DescribeModifier(modifier);
                 if (!string.IsNullOrEmpty(line))
@@ -85,7 +88,7 @@ namespace ShardsOfTheRealm.UI
                 lines.Add(ability);
             if (item.chestChanceBonus > 0f)
                 lines.Add($"2. sandık şansı +%{Percent(item.chestChanceBonus)}");
-            if (lines.Count == 0)
+            if (lines.Count == 1)
                 lines.Add("Ek özelliği yok");
             return HudTooltip.Format(item.displayName, string.Join("\n", lines));
         }
