@@ -78,6 +78,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Walls_UseTheSeamlessRockMaterial()
+        {
+            var renderer = level.Painter.WallTilemap.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>();
+            Assert.AreEqual(DungeonTilesBuilder.RockShaderName, renderer.sharedMaterial.shader.name);
+            Assert.IsNotNull(renderer.sharedMaterial.GetTexture("_RockTex"), "Kaya dokusu bağlı");
+            Assert.IsNotNull(level.Painter.TileSet.rockFill, "Derindeki kaya da çizilir");
+        }
+
+        [Test]
         public void DecorLayer_IsWired_WallPropsAreBreakableObjectsNow()
         {
             Assert.IsNotNull(level.Painter.DecorTilemap);

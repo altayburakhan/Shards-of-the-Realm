@@ -39,6 +39,36 @@ namespace ShardsOfTheRealm.EditorTools
             && ((open & DungeonTiling.OpenWest) == 0 || (mask & DungeonTiling.West) != 0);
         public static string PropPath(string name) => $"{ArtFolder}prop_{name}.png";
 
+        /// <summary>Kesintisiz kaya dokusu (Tools/world_art/dungeon_rock.py) ve onu duvar karolarına uygulayan malzeme.</summary>
+        public const string RockTexturePath = ArtFolder + "rock.png";
+        public const string RockMaterialPath = "Assets/_Project/Art/Shaders/RockFill.mat";
+        public const string RockShaderName = "Shards/RockFill";
+        /// <summary>Kaya dokusu kaç birimde (karoda) bir tekrar eder: 384 piksel / 32.</summary>
+        public const float RockSize = 12f;
+
+        /// <summary>Duvar ve köşe dolgusu katmanlarının malzemesi: anahtar renkli pikseller kaya dokusundan boyanır.</summary>
+        public static Material RockMaterial()
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(RockTexturePath);
+            if (importer != null && importer.wrapMode != TextureWrapMode.Repeat)
+            {
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.SaveAndReimport();
+            }
+            var material = AssetDatabase.LoadAssetAtPath<Material>(RockMaterialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find(RockShaderName));
+                AssetDatabase.CreateAsset(material, RockMaterialPath);
+            }
+            material.shader = Shader.Find(RockShaderName);
+            material.SetTexture("_RockTex", AssetDatabase.LoadAssetAtPath<Texture2D>(RockTexturePath));
+            material.SetFloat("_RockSize", RockSize);
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            return material;
+        }
+
         /// <summary>Kırılabilir fıçı/küp/testi ve molozu eski setten (16 piksel = 1 karo).</summary>
         public const string BreakablePropsFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Props/";
         public static string BreakablePropPath(string name) => $"{BreakablePropsFolder}{name}.png";

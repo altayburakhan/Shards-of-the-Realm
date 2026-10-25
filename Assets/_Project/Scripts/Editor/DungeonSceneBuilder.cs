@@ -131,13 +131,18 @@ namespace ShardsOfTheRealm.EditorTools
             var grid = new GameObject("Grid", typeof(Grid));
             var floor = SandboxSceneBuilder.CreateTilemap(grid.transform, "Floor", 0);
             var walls = SandboxSceneBuilder.CreateTilemap(grid.transform, "Walls", 1);
+            // Duvar karolarındaki kaya pikselleri tek bir kesintisiz kaya dokusundan boyanır (RockFill shader'ı).
+            var rockMaterial = DungeonTilesBuilder.RockMaterial();
+            walls.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>().sharedMaterial = rockMaterial;
             SandboxSceneBuilder.AddWallCollider(walls);
             var painter = grid.AddComponent<MapTilePainter>();
             painter.Configure(floor, walls, tileSet);
             painter.SetPitTilemap(BuildPits(grid.transform, tileSet));
             // Süsler duvarın üstüne biraz taşar (fıçının kapağı), o yüzden duvardan sonra çizilir.
             painter.SetDecorTilemap(SandboxSceneBuilder.CreateTilemap(grid.transform, "Decor", 2));
-            painter.SetTrimTilemap(SandboxSceneBuilder.CreateTilemap(grid.transform, "CornerTrim", 1));
+            var trim = SandboxSceneBuilder.CreateTilemap(grid.transform, "CornerTrim", 1);
+            trim.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>().sharedMaterial = rockMaterial;
+            painter.SetTrimTilemap(trim);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             var exit = (GameObject)PrefabUtility.InstantiatePrefab(exitPrefab, scene);

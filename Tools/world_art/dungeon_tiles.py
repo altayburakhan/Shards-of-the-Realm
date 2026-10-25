@@ -17,15 +17,18 @@ sys.path.insert(0, os.path.join(HERE, '..', 'character_pipeline'))
 sys.path.insert(0, HERE)
 from png import read_png, write_png
 import dungeon_floor
+import dungeon_rock
 
 SRC = os.path.join(HERE, 'source', 'dungeon')
 T = 32
 FACE_TOP, FACE_BOTTOM = 10, 54   # kaynak tuvalde tugla yuzun satirlari (54 haric)
 FILL_ROWS = 2 * T - (FACE_BOTTOM - FACE_TOP)
 
-TOP = (24, 25, 31, 255)          # duvar ustu
-TOP_SPECK = (31, 32, 39, 255)    # ustteki ufak tas lekeleri
-TOP_DARK = (18, 18, 23, 255)     # kayadaki ufak catlak ve oyuklar
+# Duvar ustu, derin kaya, yuzun ust dolgusu ve kose dolgulari bu anahtar renkle cizilir: oyunda RockFill shader'i bu
+# pikselleri dunya konumuna gore rock.png'den (dungeon_rock.py) boyar, karo siniri gorunmez.
+KEY = (255, 0, 255, 255)
+ROCK_SEED = 11
+FACE_LIP_MIN, FACE_LIP_MAX, FACE_LIP_END = 0, 7, 2   # tugla yuzun ustune sarkan kaya sacagi (piksel)
 RIM = (104, 108, 118, 255)       # kenar cizgisi
 RIM_INNER = (58, 60, 69, 255)    # cizginin ic yanindaki yumusak gecis
 RIM_DARK = (12, 12, 16, 255)     # cizginin disindaki ince karanlik
@@ -39,27 +42,9 @@ TRIM_R = 15                              # zemin ic kosesine konan kaya dolgusun
 PEBBLE = (78, 80, 88, 255)               # girintiye dusmus kucuk tas
 
 
-def top_fill(rows, seed):
-    # Kaya dokusu: acik benekler (bazen 2 piksel), koyu oyuklar ve ara sira kisa catlak. Rastgele oldugu icin
-    # yan yana karolar arasinda desen tekrari ya da cizgi olusmaz.
-    rnd = random.Random(seed)
-    px = [[TOP] * T for _ in range(rows)]
-    for _ in range(rows * T // 22):
-        x, y = rnd.randrange(T), rnd.randrange(rows)
-        px[y][x] = TOP_SPECK
-        if rnd.random() < 0.3 and x + 1 < T:
-            px[y][x + 1] = TOP_SPECK
-    for _ in range(rows * T // 60):
-        x, y = rnd.randrange(T), rnd.randrange(rows)
-        px[y][x] = TOP_DARK
-    if rnd.random() < 0.35:
-        x, y = rnd.randrange(3, T - 3), rnd.randrange(rows)
-        for _ in range(rnd.randint(3, 6)):
-            if 0 <= x < T and 0 <= y < rows:
-                px[y][x] = TOP_DARK
-            x += rnd.choice((-1, 1))
-            y += rnd.choice((0, 1))
-    return px
+def top_fill(rows, seed=0):
+    # Kaya: anahtar renk (doku oyunda shader'dan gelir).
+    return [[KEY] * T for _ in range(rows)]
 
 
 def profile(rnd, lo, hi, end):
@@ -168,14 +153,30 @@ def broken_bottom(rows, seed):
 def face(index):
     w, h, src = read_png(os.path.join(SRC, 'wall', f'w{index}.png'))
     assert (w, h) == (T, 2 * T), (index, w, h)
-    rows = top_fill(FILL_ROWS, 2000 + index) + [list(r) for r in src[FACE_TOP:FACE_BOTTOM]]
+    rows = top_fill(FILL_ROWS) + [list(r) for r in src[FACE_TOP:FACE_BOTTOM]]
+    rock_lip(rows, FILL_ROWS, 2000 + index)
     return rows[:T], broken_bottom(rows[T:], 3000 + index)
+
+
+def rock_lip(rows, top, seed):
+    # Tugla yuzun ust kenari duz degil: kaya, duzensiz bir sacak gibi yuzun ustune sarkar; sacagin alt kenari acik
+    # cizgili, altina yuze koyu golge duser. Karo uclarinda derinlik hep FACE_LIP_END: komsu yuzler kesintisiz.
+    d = profile(random.Random(seed), FACE_LIP_MIN, FACE_LIP_MAX, FACE_LIP_END)
+    for x in range(T):
+        edge = top + d[x]
+        for y in range(top, edge):
+            rows[y][x] = KEY
+        rows[edge][x] = RIM
+        if edge + 1 < len(rows):
+            rows[edge + 1][x] = RIM_DARK
 
 
 def single_face():
     # Tek siralik ince duvar: acik kenar + tuglanin alt 30 satiri.
     _, _, src = read_png(os.path.join(SRC, 'wall', 'w0.png'))
     rows = [list(r) for r in src[FACE_TOP:FACE_TOP + 2]] + [list(r) for r in src[FACE_BOTTOM - (T - 2):FACE_BOTTOM]]
+    rows[0] = list(KEY for _ in range(T))
+    rock_lip(rows, 1, 2999)
     return broken_bottom(rows, 3999)
 
 
@@ -192,7 +193,8 @@ def main(out):
         write_png(os.path.join(out, f'face_{i:02}_upper.png'), T, T, upper)
         write_png(os.path.join(out, f'face_{i:02}_lower.png'), T, T, lower)
     write_png(os.path.join(out, 'face_single.png'), T, T, single_face())
-    write_png(os.path.join(out, 'rock_fill.png'), T, T, top_fill(T, 999))
+    write_png(os.path.join(out, 'rock.png'), dungeon_floor.SIZE, dungeon_floor.SIZE, dungeon_rock.build(ROCK_SEED))
+    write_png(os.path.join(out, 'rock_fill.png'), T, T, top_fill(T))
     for variant in range(TOP_VARIANTS):
         for corners in (1, 2, 3):
             write_png(os.path.join(out, f'corner_trim_{corners}_{variant}.png'), T, T, corner_trim(corners, variant))
