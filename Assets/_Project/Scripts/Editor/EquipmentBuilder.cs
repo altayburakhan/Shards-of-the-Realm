@@ -54,9 +54,10 @@ namespace ShardsOfTheRealm.EditorTools
                 StatModifier.Add(PlayerStat.AttackRange, 0.2f)), IronSwordTiers()),
             WithTiers(WithAbility(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
                 EquipmentAbility.ShieldBash), IronShieldTiers()),
-            WithChestBonus(Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f)), GoldChestChanceBonus),
-            WithChestBonus(Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
-                GoldChestChanceBonus),
+            WithTiers(WithChestBonus(Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f)), GoldChestChanceBonus),
+                GoldTiers()),
+            WithTiers(WithChestBonus(Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
+                GoldChestChanceBonus), GoldTiers()),
             WithAbility(Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f)), EquipmentAbility.BreakTraps),
             WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
                 EquipmentAbility.PlaceableWall),
@@ -104,6 +105,17 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
             Tier(Mods(MaxHealth(100f)), Effect(EquipmentEffect.BashStunSeconds, 4f), Effect(EquipmentEffect.BashDamage, 60f),
                 Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
+        };
+
+        /// <summary>Altın Kılıç ve Altın Kalkan (ikisi aynı): sandık şansı, bölüm sonu altını, takımda parşömen.</summary>
+        public static TierValues[] GoldTiers() => new[]
+        {
+            Tier(Mods(), Effect(EquipmentEffect.ChestChance, 0.02f)),
+            Tier(Mods(), Effect(EquipmentEffect.ChestChance, 0.03f), Effect(EquipmentEffect.RoomGold, 2f)),
+            Tier(Mods(), Effect(EquipmentEffect.ChestChance, 0.05f), Effect(EquipmentEffect.RoomGold, 3f),
+                Effect(EquipmentEffect.SetScrollsPerRoom, 1f)),
+            Tier(Mods(), Effect(EquipmentEffect.ChestChance, 0.10f), Effect(EquipmentEffect.RoomGold, 5f),
+                Effect(EquipmentEffect.SetScrollsPerRoom, 2f)),
         };
 
         /// <summary>

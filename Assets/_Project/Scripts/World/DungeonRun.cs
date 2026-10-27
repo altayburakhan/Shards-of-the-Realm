@@ -420,6 +420,7 @@ namespace ShardsOfTheRealm.World
         {
             if (IsTransitioning || IsAwaitingScrollChoice || Progress == null || IsRunOver)
                 return;
+            GrantSetScrolls();
 
             // Son bölümün ve ara boss'tan önceki bölümün çıkışında parşömen sorulmaz (sonraki oda boss arenası).
             // Seçim ekranı yoksa (dinleyen kimse yoksa) beklemek oyunu kilitler; sade bölüme geçilir.
@@ -619,6 +620,30 @@ namespace ShardsOfTheRealm.World
                 var scroll = pool[random.Range(0, pool.Count)];
                 if (scroll != null)
                     Inventory.Add(scroll);
+            }
+        }
+
+        public static readonly ulong SetScrollStream = SeedHash.FromString("set-scrolls");
+
+        /// <summary>
+        /// Altın takım: normal bölümün çıkışında takım bonusu kadar rastgele parşömen envantere eklenir (bölüm seed'iyle);
+        /// seçim ekranından önce, eldekilerle birleştirilebilsin diye.
+        /// </summary>
+        private void GrantSetScrolls()
+        {
+            var equipment = PlayerEquipment;
+            var pool = spawnDirector != null ? spawnDirector.LootTable : null;
+            if (IsInBossRoom || equipment == null || pool == null || pool.Count == 0 || level == null)
+                return;
+            var count = Mathf.RoundToInt(equipment.SetEffect(EquipmentEffect.SetScrollsPerRoom));
+            var random = new SeededRandom(SeedHash.Combine(level.Seed, SetScrollStream));
+            for (var i = 0; i < count; i++)
+            {
+                var scroll = pool[random.Range(0, pool.Count)];
+                if (scroll == null)
+                    continue;
+                Inventory.Add(scroll);
+                LootGained?.Invoke(scroll);
             }
         }
 

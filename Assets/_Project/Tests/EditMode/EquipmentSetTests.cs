@@ -116,5 +116,32 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains("Kalkan vuruşu +60 hasar", text);
             StringAssert.Contains("Takım bonusu: alınan hasar -10", text);
         }
+
+        [Test]
+        public void Gold_ChestChanceRoomGoldAndSetScrolls()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            equipment.Equip(Load("gold_sword"), EquipmentTier.Green);
+            equipment.Equip(Load("wooden_shield"));
+            Assert.AreEqual(0.07f, equipment.ChestChanceBonus, 0.0001f, "Temel %5 + yeşil %2");
+            Assert.AreEqual(0f, equipment.Effect(EquipmentEffect.RoomGold));
+
+            equipment.Equip(Load("gold_sword"), EquipmentTier.Orange);
+            Assert.AreEqual(0f, equipment.SetEffect(EquipmentEffect.SetScrollsPerRoom), "Altın Kalkan yoksa parşömen yok");
+            equipment.Equip(Load("gold_shield"), EquipmentTier.Blue);
+            Assert.AreEqual(0.15f + 0.08f, equipment.ChestChanceBonus, 0.0001f);
+            Assert.AreEqual(7f, equipment.Effect(EquipmentEffect.RoomGold), "Turuncu 5 + mavi 2 altın");
+            Assert.AreEqual(2f, equipment.SetEffect(EquipmentEffect.SetScrollsPerRoom));
+        }
+
+        [Test]
+        public void GoldTooltip_ShowsTotalChestChanceAndRoomGold()
+        {
+            var text = EquipmentPanel.Describe(Load("gold_shield"), EquipmentTier.Purple);
+            StringAssert.Contains("2. sandık şansı +%10", text);
+            StringAssert.Contains("Bölüm sonunda +3 altın", text);
+            StringAssert.Contains("Takım bonusu: her bölüm sonunda 1 rastgele parşömen", text);
+        }
     }
 }

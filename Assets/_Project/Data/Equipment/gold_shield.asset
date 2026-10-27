@@ -37,10 +37,28 @@ MonoBehaviour:
   - modifiers: []
     effects: []
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 0
+      value: 0.02
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 0
+      value: 0.03
+    - effect: 1
+      value: 2
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 0
+      value: 0.05
+    - effect: 1
+      value: 3
+    - effect: 2
+      value: 1
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 0
+      value: 0.1
+    - effect: 1
+      value: 5
+    - effect: 2
+      value: 2

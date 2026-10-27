@@ -137,8 +137,14 @@ namespace ShardsOfTheRealm.World
         {
             GoldPickup.CollectAll();
             if (!run.IsInBossRoom && run.Progress != null)
-                Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1), GoldSource.Room);
+                Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1) + EquipmentRoomGold, GoldSource.Room);
         }
+
+        /// <summary>Takılı eşyaların bölüm sonu altını (Altın Kılıç/Kalkan, mavi tierden itibaren).</summary>
+        public int EquipmentRoomGold =>
+            player != null && player.TryGetComponent(out Gameplay.Equipment.PlayerEquipment equipment)
+                ? Mathf.RoundToInt(equipment.Effect(Gameplay.Equipment.EquipmentEffect.RoomGold))
+                : 0;
 
         private void OnRoomStarted(int roomIndex, int totalRooms)
         {
