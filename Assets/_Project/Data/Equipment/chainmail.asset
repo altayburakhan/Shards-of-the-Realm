@@ -437,12 +437,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 273f00f227ac9ed4a9bb6da9de72dcb7, type: 3}
   armorIcon: {fileID: 21300000, guid: 04d858d4a0f962b429ff50baea86bb00, type: 3}
   modifiers: []
+  effects: []
   ability: 0
   chestChanceBonus: 0
   tierGlow: 0
   tiers:
   - modifiers: []
+    effects: []
   - modifiers: []
+    effects: []
   - modifiers: []
+    effects: []
   - modifiers: []
+    effects: []
   - modifiers: []
+    effects: []
