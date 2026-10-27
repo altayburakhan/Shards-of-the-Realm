@@ -6,6 +6,7 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
+using ShardsOfTheRealm.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -142,6 +143,80 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains("2. sandık şansı +%10", text);
             StringAssert.Contains("Bölüm sonunda +3 altın", text);
             StringAssert.Contains("Takım bonusu: her bölüm sonunda 1 rastgele parşömen", text);
+        }
+
+        private Health Dummy(Vector2 position)
+        {
+            var go = new GameObject("Dummy", typeof(CircleCollider2D));
+            created.Add(go);
+            go.transform.position = position;
+            return go.AddComponent<Health>();
+        }
+
+        private Trap TrapAt(Vector2 position)
+        {
+            var go = new GameObject("Trap", typeof(BoxCollider2D));
+            created.Add(go);
+            go.transform.position = position;
+            return go.AddComponent<Trap>();
+        }
+
+        [Test]
+        public void MeteoriteSword_BrokenTrapExplodes_FromBlueTier()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            var center = new Vector2(500f, 503f);
+            var near = Dummy(center + new Vector2(1.5f, 0f));
+            var far = Dummy(center + new Vector2(3f, 0f));
+            Physics2D.SyncTransforms();
+
+            equipment.Equip(Load("meteorite_sword"), EquipmentTier.Green);
+            Assert.AreEqual(0, effects.TrapBlast(center), "Yeşilde patlama yok");
+
+            equipment.Equip(Load("meteorite_sword"), EquipmentTier.Blue);
+            Assert.AreEqual(1, effects.TrapBlast(center));
+            Assert.AreEqual(near.Max - 2, near.Current, "Mavi: 2 birimde 2 hasar");
+            Assert.AreEqual(far.Max, far.Current, "Menzil dışı hasar almaz");
+        }
+
+        [Test]
+        public void MeteoriteSword_Orange_ChainsToNearbyTraps()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            var center = new Vector2(500f, 506f);
+            var second = TrapAt(center + new Vector2(4f, 0f));
+            var third = TrapAt(center + new Vector2(8f, 0f));
+            Physics2D.SyncTransforms();
+
+            equipment.Equip(Load("meteorite_sword"), EquipmentTier.Purple);
+            Assert.AreEqual(1, effects.TrapBlast(center), "Morda zincirleme yok");
+            Assert.IsFalse(second.IsBroken);
+
+            equipment.Equip(Load("meteorite_sword"), EquipmentTier.Orange);
+            Assert.AreEqual(3, effects.TrapBlast(center), "Patlayan tuzak menzilindeki tuzağı da patlatır");
+            Assert.IsTrue(second.IsBroken);
+            Assert.IsTrue(third.IsBroken);
+        }
+
+        [Test]
+        public void MeteoriteSet_TrapBreakBoostsDamage_OnlyWithShield()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            equipment.Equip(Load("meteorite_sword"), EquipmentTier.Purple);
+            equipment.Equip(Load("wooden_shield"));
+            effects.OnTrapBroken(new Vector2(500f, 520f));
+            Assert.IsFalse(effects.IsBoosted(EquipmentEffects.TrapBoostKey));
+
+            equipment.Equip(Load("meteorite_shield"));
+            Assert.AreEqual(0.2f, equipment.SetEffect(EquipmentEffect.SetTrapBreakDamageBoost), 0.0001f);
+            effects.OnTrapBroken(new Vector2(500f, 520f));
+            Assert.IsTrue(effects.IsBoosted(EquipmentEffects.TrapBoostKey));
         }
     }
 }

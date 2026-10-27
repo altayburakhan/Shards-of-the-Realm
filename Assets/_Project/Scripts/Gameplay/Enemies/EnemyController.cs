@@ -72,6 +72,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public bool IsStunned => stagger != null && stagger.IsStunned;
 
+        /// <summary>Yürüme hızı: tanımdaki hız, yavaşken (Chill) azalır.</summary>
+        public float MoveSpeed => definition.moveSpeed * Chill.SpeedFactorOf(this);
+
         /// <summary>Oyuncunun yerini hep bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
         public bool IsHunting => hunting;
 
@@ -183,11 +186,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             if (brain.WantsToMove)
                 body.linearVelocity = toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance))
-                    ? ChaseDirection(toTarget) * definition.moveSpeed
+                    ? ChaseDirection(toTarget) * MoveSpeed
                     : Vector2.zero;
             else if (brain.State == EnemyState.Idle && wander != null)
                 body.linearVelocity = wander.Tick(Time.time, body.position, CanWander) *
-                                      (definition.moveSpeed * EnemyWander.SpeedFraction);
+                                      (MoveSpeed * EnemyWander.SpeedFraction);
             else
                 body.linearVelocity = Vector2.zero;
 

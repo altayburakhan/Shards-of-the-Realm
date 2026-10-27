@@ -58,7 +58,8 @@ namespace ShardsOfTheRealm.EditorTools
                 GoldTiers()),
             WithTiers(WithChestBonus(Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
                 GoldChestChanceBonus), GoldTiers()),
-            WithAbility(Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f)), EquipmentAbility.BreakTraps),
+            WithTiers(WithAbility(Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f)), EquipmentAbility.BreakTraps),
+                MeteoriteSwordTiers()),
             WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
                 EquipmentAbility.PlaceableWall),
             // Buz ve sarmaşık takımları: değerleri ve yetenekleri sonra belirlenecek.
@@ -116,6 +117,20 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetScrollsPerRoom, 1f)),
             Tier(Mods(), Effect(EquipmentEffect.ChestChance, 0.10f), Effect(EquipmentEffect.RoomGold, 5f),
                 Effect(EquipmentEffect.SetScrollsPerRoom, 2f)),
+        };
+
+        /// <summary>
+        /// Meteorit Kılıç: kırdığı tuzak maviden itibaren patlar (mavi 2 birim 2 hasar, mor 5 birim 10 hasar, turuncu 20
+        /// hasar ve zincirleme); takımda tuzak kırınca 3 sn %20 / %30 fazla hasar.
+        /// </summary>
+        public static TierValues[] MeteoriteSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(2f))),
+            Tier(Mods(Damage(5f)), Effect(EquipmentEffect.TrapBlastRadius, 2f), Effect(EquipmentEffect.TrapBlastDamage, 2f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 10f),
+                Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.2f)),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 20f),
+                Effect(EquipmentEffect.TrapBlastChain, 1f), Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.3f)),
         };
 
         /// <summary>

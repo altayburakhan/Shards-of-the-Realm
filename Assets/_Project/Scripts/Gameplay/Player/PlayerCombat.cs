@@ -85,6 +85,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public event System.Action<Health> Killed;
         /// <summary>Kılıç bir düşmana indi (hedef, savrulma yönü, itme kuvveti, verilen hasar).</summary>
         public event System.Action<Health, Vector2, float, int> HitLanded;
+        /// <summary>Kılıç bir tuzağı kırdı (tuzağın yeri; Meteorit Kılıç'ın patlaması dinler).</summary>
+        public event System.Action<Vector2> BrokeTrap;
         /// <summary>Saldırı yapıldı; değer art arda kaçıncı saldırı olduğu (Kombo: 3.).</summary>
         public event System.Action<int> Attacked;
 
@@ -398,7 +400,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 MeleeHitScanner.FindBreakablesInBox(center, new Vector2(length, bladeWidth), angle, bladeBreaks);
                 foreach (var breakable in bladeBreaks)
+                {
                     breakable.Break();
+                    if (breakable is Component component && component != null)
+                        BrokeTrap?.Invoke(component.transform.position);
+                }
             }
         }
 

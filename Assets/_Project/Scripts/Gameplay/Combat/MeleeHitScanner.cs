@@ -13,6 +13,12 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         void Break();
     }
 
+    /// <summary>Patlamaya tepki veren nesne (ör. turuncu Meteorit Kalkan duvarı): true dönerse kendisi de patlar.</summary>
+    public interface IBlastReactive
+    {
+        bool ReactToBlast();
+    }
+
     public static class MeleeHitScanner
     {
         private static readonly Collider2D[] Buffer = new Collider2D[32];

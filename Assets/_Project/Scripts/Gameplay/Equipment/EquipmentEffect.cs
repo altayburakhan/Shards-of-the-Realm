@@ -21,6 +21,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BashDamage,
         /// <summary>Kalkan vuruşunun ek sersemletmesi (sn).</summary>
         BashStunSeconds,
+        /// <summary>Kılıcın kırdığı tuzak patlar: çevresindeki düşmanlara bu kadar hasar.</summary>
+        TrapBlastDamage,
+        /// <summary>Tuzak patlamasının yarıçapı (birim).</summary>
+        TrapBlastRadius,
+        /// <summary>1 ise patlama yakındaki tuzakları da patlatır (zincirleme).</summary>
+        TrapBlastChain,
+        /// <summary>Takım: kılıç tuzak kırınca 3 sn bu oranda fazla hasar (0.2 = %20).</summary>
+        SetTrapBreakDamageBoost,
+        /// <summary>Yere dikilen duvarın çevresindeki düşmanların yavaşlaması (0.4 = %40).</summary>
+        WallSlow,
+        /// <summary>Duvarın çevresinde yavaşlatan alanın genişliği (birim).</summary>
+        WallSlowRadius,
+        /// <summary>Duvarın genişliği (birim; 0 ise tek barikat).</summary>
+        WallWidth,
+        /// <summary>1 ise duvar kılıcın tuzak patlamasıyla patlar (kalkan ele döner).</summary>
+        WallExplodes,
+        /// <summary>Takım: duvar dikilince 3 sn bu oranda fazla hasar (0.2 = %20).</summary>
+        SetWallDamageBoost,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

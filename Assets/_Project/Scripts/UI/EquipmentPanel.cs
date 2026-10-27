@@ -137,6 +137,17 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetFlatDamageReduction: return $"alınan hasar -{Number(value)}";
                 case EquipmentEffect.BashDamage: return $"Kalkan vuruşu +{Number(value)} hasar";
                 case EquipmentEffect.BashStunSeconds: return $"Kalkan vuruşu +{Number(value)} sn sersemletir";
+                case EquipmentEffect.TrapBlastDamage: return $"Kırılan tuzak patlar: {Number(value)} hasar";
+                case EquipmentEffect.TrapBlastRadius: return $"Patlama {Number(value)} birim çevreye yayılır";
+                case EquipmentEffect.TrapBlastChain: return "Patlama yakındaki tuzakları da patlatır (zincirleme)";
+                case EquipmentEffect.SetTrapBreakDamageBoost:
+                    return $"tuzak kırınca {Number(EquipmentEffects.BoostSeconds)} sn %{Percent(value)} fazla hasar";
+                case EquipmentEffect.WallSlow: return $"Duvarın çevresindeki düşmanlar %{Percent(value)} yavaşlar";
+                case EquipmentEffect.WallSlowRadius: return $"Yavaşlatma alanı duvardan {Number(value)} birim";
+                case EquipmentEffect.WallWidth: return $"Duvar {Number(value)} birimlik set olur";
+                case EquipmentEffect.WallExplodes: return "Duvar, Meteorit Kılıç'ın patlamasıyla patlar";
+                case EquipmentEffect.SetWallDamageBoost:
+                    return $"duvar dikince {Number(EquipmentEffects.BoostSeconds)} sn %{Percent(value)} fazla hasar";
                 default: return null;
             }
         }
