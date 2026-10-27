@@ -94,7 +94,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var iron = EquipmentPanel.Describe(Load("iron_sword"));
             StringAssert.Contains("Hasar +3", iron);
-            StringAssert.Contains("Menzil +0.1 birim", iron);
+            StringAssert.Contains("Menzil +0.2 birim", iron);
             StringAssert.Contains("Blok +%5", EquipmentPanel.Describe(Load("iron_shield")));
             StringAssert.Contains("Kalkan vuruşu", EquipmentPanel.Describe(Load("iron_shield")));
             StringAssert.Contains("2. sandık şansı +%5", EquipmentPanel.Describe(Load("gold_sword")));

@@ -37,8 +37,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private bool hitDone;
         private Vector2 bashAim;
 
-        public int Damage => damage;
-        public float StunSeconds => stunSeconds;
+        /// <summary>Vuruşun hasarı: temel + kalkanın tieriyle gelen ek hasar.</summary>
+        public int Damage => damage + Mathf.RoundToInt(Bonus(EquipmentEffect.BashDamage));
+        /// <summary>Sersemletme süresi: temel + kalkanın tieriyle gelen ek süre.</summary>
+        public float StunSeconds => stunSeconds + Bonus(EquipmentEffect.BashStunSeconds);
         public float Duration => duration;
         public float Reach => reach;
         public bool IsBashing => elapsed >= 0f && elapsed < duration;
@@ -49,6 +51,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public event System.Action<Vector2> Bashed;
         /// <summary>Kalkan vuruşu bir düşmana indi (hedef, verilen hasar).</summary>
         public event System.Action<Health, int> HitLanded;
+
+        private float Bonus(EquipmentEffect effect)
+        {
+            if (equipment == null)
+                equipment = GetComponent<PlayerEquipment>();
+            return equipment != null ? equipment.Effect(effect) : 0f;
+        }
 
         /// <summary>Takılı kalkan bu yeteneği veriyor mu?</summary>
         public bool IsAvailable => equipment != null && equipment.HasAbility(EquipmentAbility.ShieldBash);
@@ -92,13 +101,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MeleeHitScanner.FindTargets(origin, bashAim, reach, arc, Faction.Enemy, targets);
             if (targets.Count > 0)
                 SfxPlayer.Play(SfxId.ShieldBash, origin);
+            var bashDamage = Damage;
+            var bashStun = StunSeconds;
             foreach (var target in targets)
             {
                 var direction = ((Vector2)target.transform.position - origin).normalized;
-                var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject));
+                var dealt = target.TakeDamage(new DamageInfo(bashDamage, direction, knockback, gameObject));
                 HitLanded?.Invoke(target, dealt);
-                if (stunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
-                    stagger.Apply(direction * knockback, 0.15f, stunSeconds);
+                if (bashStun > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                    stagger.Apply(direction * knockback, 0.15f, bashStun);
             }
         }
 

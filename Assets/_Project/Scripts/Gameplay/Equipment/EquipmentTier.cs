@@ -18,12 +18,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         Orange,
     }
 
-    /// <summary>Bir tierin eşyaya kattıkları (içerik sonra doldurulacak; şimdilik boş).</summary>
+    /// <summary>Bir tierin eşyaya kattıkları: temel değerlere ve temel etkilere eklenenler.</summary>
     [Serializable]
     public class EquipmentTierData
     {
         [Tooltip("Bu tierde eşyanın temel değerlerine eklenenler.")]
         public List<StatModifier> modifiers = new List<StatModifier>();
+        [Tooltip("Bu tierde eşyanın temel etkilerine eklenenler (ör. kalkan vuruşu hasarı, takım bonusu).")]
+        public List<EquipmentEffectValue> effects = new List<EquipmentEffectValue>();
     }
 
     /// <summary>Tierlerin adı ve rengi (yerdeki yazı, açıklama kutusu).</summary>

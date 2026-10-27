@@ -1,0 +1,43 @@
+using System;
+
+namespace ShardsOfTheRealm.Gameplay.Equipment
+{
+    /// <summary>
+    /// Eşyanın oyuncu değerlerinin (PlayerStat) dışındaki etkileri: değeri eşyanın temelinden ve tierinden toplanır.
+    /// "Set" ile başlayanlar takım bonusudur: kılıç ve kalkan aynı takımdansa geçerli olur, iki parçadaki değerin büyüğü
+    /// alınır. Asset'lerde sayı olarak saklanır: yenileri sona eklenir.
+    /// </summary>
+    public enum EquipmentEffect
+    {
+        /// <summary>Sonraki bölümlerde sandık olasılığına ekleme (0.02 = +%2).</summary>
+        ChestChance,
+        /// <summary>Normal bölüm bitince verilen ek altın.</summary>
+        RoomGold,
+        /// <summary>Takım: normal bölüm bitince envantere eklenen rastgele parşömen sayısı.</summary>
+        SetScrollsPerRoom,
+        /// <summary>Takım: gelen her vuruşun hasarından düşülen sabit miktar (en az 1 kalır).</summary>
+        SetFlatDamageReduction,
+        /// <summary>Kalkan vuruşuna ek hasar.</summary>
+        BashDamage,
+        /// <summary>Kalkan vuruşunun ek sersemletmesi (sn).</summary>
+        BashStunSeconds,
+    }
+
+    /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
+    [Serializable]
+    public struct EquipmentEffectValue
+    {
+        public EquipmentEffect effect;
+        public float value;
+
+        public EquipmentEffectValue(EquipmentEffect effect, float value)
+        {
+            this.effect = effect;
+            this.value = value;
+        }
+
+        /// <summary>Takım bonusu mu (kılıç ve kalkan aynı takımdansa geçerli)?</summary>
+        public static bool IsSetBonus(EquipmentEffect effect) =>
+            effect.ToString().StartsWith("Set", StringComparison.Ordinal);
+    }
+}

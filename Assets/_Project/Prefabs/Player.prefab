@@ -216,6 +216,7 @@ GameObject:
   - component: {fileID: 4464549729940091930}
   - component: {fileID: 4460758488915808415}
   - component: {fileID: 8777938596756549173}
+  - component: {fileID: 5447535594459710768}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1180,6 +1181,18 @@ MonoBehaviour:
   pickupPrefab: {fileID: 4371936641840744656, guid: 2df02ec1596255147935082a8ad37a41, type: 3}
   distance: 0.75
   clearance: {x: 0.8, y: 0.3}
+--- !u!114 &5447535594459710768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021eadeaf41aa474099ac5dc896f1bf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentEffects
 --- !u!1 &3574950401101333302
 GameObject:
   m_ObjectHideFlags: 0

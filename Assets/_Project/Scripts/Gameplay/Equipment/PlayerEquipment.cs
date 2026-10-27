@@ -53,7 +53,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         /// <summary>Takılı parçaların sandık olasılığı eklemelerinin toplamı (üretimde sandık şansına eklenir).</summary>
         public float ChestChanceBonus =>
-            (Weapon != null ? Weapon.chestChanceBonus : 0f) + (Shield != null ? Shield.chestChanceBonus : 0f);
+            (Weapon != null ? Weapon.chestChanceBonus : 0f) + (Shield != null ? Shield.chestChanceBonus : 0f) +
+            Effect(EquipmentEffect.ChestChance);
+
+        /// <summary>Kılıç ve kalkan aynı takımdan mı (ör. Demir Kılıç ve Demir Kalkan)?</summary>
+        public bool HasFullSet => Weapon != null && Shield != null && Weapon.SetKey == Shield.SetKey;
+
+        /// <summary>Takılı kılıç ve kalkanın bu etkideki değerlerinin toplamı (tierleriyle).</summary>
+        public float Effect(EquipmentEffect effect) =>
+            (Weapon != null ? Weapon.EffectValue(effect, WeaponTier) : 0f) +
+            (Shield != null ? Shield.EffectValue(effect, ShieldTier) : 0f);
+
+        /// <summary>Takım bonusu: kılıç ve kalkan aynı takımdansa iki parçadaki değerin büyüğü, değilse 0.</summary>
+        public float SetEffect(EquipmentEffect effect) =>
+            HasFullSet ? Mathf.Max(Weapon.EffectValue(effect, WeaponTier), Shield.EffectValue(effect, ShieldTier)) : 0f;
 
         /// <summary>Kalkan elden bırakıldı (ör. yere duvar olarak dikildi); kalkan takılınca biter. Bu sürede blok yok.</summary>
         public bool ShieldRemoved { get; private set; }
@@ -68,6 +81,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         private void Awake()
         {
+            // Eşya etkilerini uygulayan bileşen (eski prefab'larda yoksa eklenir).
+            if (!TryGetComponent(out EquipmentEffects _))
+                gameObject.AddComponent<EquipmentEffects>();
             rig = GetComponent<EquipmentRig>();
             upgrades = GetComponent<PlayerUpgrades>();
         }

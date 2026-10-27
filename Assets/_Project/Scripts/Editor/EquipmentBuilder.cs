@@ -50,10 +50,10 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static EquipmentDefinition[] LootSets() => new[]
         {
-            Weapon("iron_sword", "Demir Kılıç", new Vector2(5f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 3f),
-                StatModifier.Add(PlayerStat.AttackRange, 0.1f)),
-            WithAbility(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
-                EquipmentAbility.ShieldBash),
+            WithTiers(Weapon("iron_sword", "Demir Kılıç", new Vector2(5f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 3f),
+                StatModifier.Add(PlayerStat.AttackRange, 0.2f)), IronSwordTiers()),
+            WithTiers(WithAbility(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
+                EquipmentAbility.ShieldBash), IronShieldTiers()),
             WithChestBonus(Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f)), GoldChestChanceBonus),
             WithChestBonus(Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
                 GoldChestChanceBonus),
@@ -66,6 +66,68 @@ namespace ShardsOfTheRealm.EditorTools
             Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)),
             Shield("vine_shield", "Sarmaşık Kalkanı"),
         }.Concat(CandidateSets()).ToArray();
+
+        /// <summary>Bir tierin eklemeleri (yeşil, mavi, mor, turuncu sırasıyla verilir; beyaz boş).</summary>
+        public readonly struct TierValues
+        {
+            public readonly StatModifier[] Modifiers;
+            public readonly EquipmentEffectValue[] Effects;
+
+            public TierValues(StatModifier[] modifiers, params EquipmentEffectValue[] effects)
+            {
+                Modifiers = modifiers ?? new StatModifier[0];
+                Effects = effects ?? new EquipmentEffectValue[0];
+            }
+        }
+
+        private static StatModifier Damage(float value) => StatModifier.Add(PlayerStat.AttackDamage, value);
+        private static StatModifier MaxHealth(float value) => StatModifier.Add(PlayerStat.MaxHealth, value);
+        private static EquipmentEffectValue Effect(EquipmentEffect effect, float value) => new EquipmentEffectValue(effect, value);
+        private static TierValues Tier(StatModifier[] modifiers, params EquipmentEffectValue[] effects) =>
+            new TierValues(modifiers, effects);
+        private static StatModifier[] Mods(params StatModifier[] modifiers) => modifiers;
+
+        // Ekipman_Listesi.txt: tierlerin değerleri temel değerlere eklenir; takım bonusu iki parçada aynıdır.
+        public static TierValues[] IronSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(5f))),
+            Tier(Mods(Damage(12f))),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
+            Tier(Mods(Damage(40f)), Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
+        };
+
+        public static TierValues[] IronShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(8f)), Effect(EquipmentEffect.BashStunSeconds, 0.5f), Effect(EquipmentEffect.BashDamage, 5f)),
+            Tier(Mods(MaxHealth(15f)), Effect(EquipmentEffect.BashStunSeconds, 1f), Effect(EquipmentEffect.BashDamage, 20f)),
+            Tier(Mods(MaxHealth(50f)), Effect(EquipmentEffect.BashStunSeconds, 2f), Effect(EquipmentEffect.BashDamage, 40f),
+                Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
+            Tier(Mods(MaxHealth(100f)), Effect(EquipmentEffect.BashStunSeconds, 4f), Effect(EquipmentEffect.BashDamage, 60f),
+                Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
+        };
+
+        /// <summary>
+        /// Tierlerin eklemelerini yazar (yeşilden turuncuya). Tierleri zaten doluysa dokunmaz (Inspector'daki dengeleme
+        /// korunur); force ile üzerine yazar.
+        /// </summary>
+        public static EquipmentDefinition WithTiers(EquipmentDefinition item, TierValues[] values, bool force = false)
+        {
+            if (item.tiers == null || item.tiers.Length != EquipmentTiers.Count)
+                item.tiers = EquipmentDefinition.NewTiers();
+            if (!force && HasTierValues(item))
+                return item;
+            for (var i = 0; i < item.tiers.Length; i++)
+            {
+                var tier = item.tiers[i] ??= new EquipmentTierData();
+                var source = i == 0 || i - 1 >= values.Length ? new TierValues(null) : values[i - 1];
+                tier.modifiers = new List<StatModifier>(source.Modifiers);
+                tier.effects = new List<EquipmentEffectValue>(source.Effects);
+            }
+            return Save(item);
+        }
+
+        private static bool HasTierValues(EquipmentDefinition item) =>
+            item.tiers.Any(t => t != null && ((t.modifiers != null && t.modifiers.Count > 0) || (t.effects != null && t.effects.Count > 0)));
 
         /// <summary>
         /// Ekipman adaylarından (PixelLab Onizleme/ekipman_adaylari, f_6 ve f_12-f_63; çift kılıç, tek kalkan) eklenen

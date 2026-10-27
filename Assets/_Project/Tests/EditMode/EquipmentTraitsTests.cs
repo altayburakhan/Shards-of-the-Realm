@@ -66,7 +66,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var iron = Load("iron_sword");
             Assert.AreEqual(3f, Modifier(iron, PlayerStat.AttackDamage), "Demir Kılıç +3 hasar");
-            Assert.AreEqual(0.1f, Modifier(iron, PlayerStat.AttackRange), 0.0001f, "Demir Kılıç menzili 1.2");
+            Assert.AreEqual(0.2f, Modifier(iron, PlayerStat.AttackRange), 0.0001f, "Demir Kılıç menzili +0.2");
             Assert.AreEqual(0f, Modifier(Load("gold_sword"), PlayerStat.AttackDamage));
             Assert.AreEqual(0f, Modifier(Load("meteorite_sword"), PlayerStat.AttackDamage));
             Assert.AreEqual(EquipmentAbility.BreakTraps, Load("meteorite_sword").ability);

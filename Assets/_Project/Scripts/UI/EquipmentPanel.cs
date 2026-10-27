@@ -86,8 +86,20 @@ namespace ShardsOfTheRealm.UI
             var ability = DescribeAbility(item.ability);
             if (!string.IsNullOrEmpty(ability))
                 lines.Add(ability);
-            if (item.chestChanceBonus > 0f)
-                lines.Add($"2. sandık şansı +%{Percent(item.chestChanceBonus)}");
+            var chest = item.chestChanceBonus + item.EffectValue(EquipmentEffect.ChestChance, tier);
+            if (chest > 0f)
+                lines.Add($"2. sandık şansı +%{Percent(chest)}");
+            // Takım bonusları en sonda.
+            var setLines = new List<string>();
+            foreach (EquipmentEffect effect in System.Enum.GetValues(typeof(EquipmentEffect)))
+            {
+                var line = DescribeEffect(effect, item.EffectValue(effect, tier));
+                if (string.IsNullOrEmpty(line))
+                    continue;
+                (EquipmentEffectValue.IsSetBonus(effect) ? setLines : lines).Add(line);
+            }
+            foreach (var line in setLines)
+                lines.Add("Takım bonusu: " + line);
             if (lines.Count == 1)
                 lines.Add("Ek özelliği yok");
             return HudTooltip.Format(item.displayName, string.Join("\n", lines));
@@ -106,8 +118,26 @@ namespace ShardsOfTheRealm.UI
                     return add ? $"Blok +%{Percent(modifier.value)}" : null;
                 case PlayerStat.AttackSpeed:
                     return add ? null : $"Saldırı hızı +%{Percent(modifier.value - 1f)}";
+                case PlayerStat.MaxHealth:
+                    return add ? $"Azami can +{Number(modifier.value)}" : $"Azami can +%{Percent(modifier.value - 1f)}";
                 default:
                     return null;
+            }
+        }
+
+        /// <summary>Etkinin açıklaması (değer 0 ise ya da sandık şansıysa null: sandık şansı ayrı satırda).</summary>
+        public static string DescribeEffect(EquipmentEffect effect, float value)
+        {
+            if (value <= 0f)
+                return null;
+            switch (effect)
+            {
+                case EquipmentEffect.RoomGold: return $"Bölüm sonunda +{Number(value)} altın";
+                case EquipmentEffect.SetScrollsPerRoom: return $"her bölüm sonunda {Number(value)} rastgele parşömen";
+                case EquipmentEffect.SetFlatDamageReduction: return $"alınan hasar -{Number(value)}";
+                case EquipmentEffect.BashDamage: return $"Kalkan vuruşu +{Number(value)} hasar";
+                case EquipmentEffect.BashStunSeconds: return $"Kalkan vuruşu +{Number(value)} sn sersemletir";
+                default: return null;
             }
         }
 

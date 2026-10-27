@@ -26,13 +26,35 @@ MonoBehaviour:
     value: 3
   - stat: 8
     operation: 0
-    value: 0.1
+    value: 0.2
+  effects: []
   ability: 0
   chestChanceBonus: 0
   tierGlow: 1
   tiers:
   - modifiers: []
-  - modifiers: []
-  - modifiers: []
-  - modifiers: []
-  - modifiers: []
+    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 5
+    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 12
+    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 22
+    effects:
+    - effect: 3
+      value: 6
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 40
+    effects:
+    - effect: 3
+      value: 10

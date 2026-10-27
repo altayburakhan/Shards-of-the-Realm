@@ -49,6 +49,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public Sprite armorIcon;
         [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
         public List<StatModifier> modifiers = new List<StatModifier>();
+        [Tooltip("Değerlerin dışındaki etkileri (tier eklemeleri bunlara toplanır).")]
+        public List<EquipmentEffectValue> effects = new List<EquipmentEffectValue>();
         [Tooltip("Takılıyken kazandırdığı yetenek.")]
         public EquipmentAbility ability = EquipmentAbility.None;
         [Tooltip("Takılıyken sonraki bölümlerde sandık çıkma olasılığına ekleme (0.05 = +%5).")]
@@ -74,6 +76,45 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (tiers != null && index >= 0 && index < tiers.Length && tiers[index] != null)
                 result.AddRange(tiers[index].modifiers);
             return result;
+        }
+
+        /// <summary>Bu tierde etkinin değeri: temel değer + tierin eklemesi (yoksa 0).</summary>
+        public float EffectValue(EquipmentEffect effect, EquipmentTier tier)
+        {
+            var total = Sum(effects, effect);
+            var index = (int)tier;
+            if (tiers != null && index >= 0 && index < tiers.Length && tiers[index] != null)
+                total += Sum(tiers[index].effects, effect);
+            return total;
+        }
+
+        private static float Sum(List<EquipmentEffectValue> list, EquipmentEffect effect)
+        {
+            var total = 0f;
+            if (list == null)
+                return total;
+            foreach (var entry in list)
+            {
+                if (entry.effect == effect)
+                    total += entry.value;
+            }
+            return total;
+        }
+
+        /// <summary>Takımın adı: id'nin kılıç/kalkan eki atılmış hali (iron_sword ve iron_shield: "iron").</summary>
+        public string SetKey
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(id))
+                    return string.Empty;
+                foreach (var suffix in new[] { "_sword", "_shield" })
+                {
+                    if (id.EndsWith(suffix, System.StringComparison.Ordinal))
+                        return id.Substring(0, id.Length - suffix.Length);
+                }
+                return id;
+            }
         }
 
         /// <summary>Silah görselinin ortasının tutma noktasına göre konumu (birim): kabza pivotta olsun diye görsel kaydırılır.</summary>

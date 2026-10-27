@@ -475,6 +475,8 @@ namespace ShardsOfTheRealm.EditorTools
             var playerEquipment = player.AddComponent<PlayerEquipment>();
             playerEquipment.Configure(startWeapon, startShield);
             playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
+            // Eşyaların tier ve takım etkileri (ör. Demir takımın hasar azaltması).
+            player.AddComponent<EquipmentEffects>();
             return rig;
         }
 
