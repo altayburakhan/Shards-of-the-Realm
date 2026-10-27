@@ -158,7 +158,7 @@ namespace ShardsOfTheRealm.UI
             {
                 case EquipmentAbility.ShieldBash: return "Kalkan vuruşu: sağ tık basılıyken sol tık";
                 case EquipmentAbility.BreakTraps: return "Kılıcın değdiği tuzakları kırar";
-                case EquipmentAbility.PlaceableWall: return "E: yere duvar olarak dikilir, E ile geri alınır";
+                case EquipmentAbility.PlaceableWall: return "R: yere duvar olarak dikilir, R ile geri alınır";
                 default: return null;
             }
         }

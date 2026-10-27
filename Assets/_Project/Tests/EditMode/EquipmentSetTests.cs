@@ -23,6 +23,10 @@ namespace ShardsOfTheRealm.Tests
         [TearDown]
         public void Cleanup()
         {
+            foreach (var wall in Object.FindObjectsByType<ShieldWall>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(wall.gameObject);
+            foreach (var pickup in Object.FindObjectsByType<EquipmentPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(pickup.gameObject);
             foreach (var obj in created)
             {
                 if (obj != null)
@@ -217,6 +221,78 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0.2f, equipment.SetEffect(EquipmentEffect.SetTrapBreakDamageBoost), 0.0001f);
             effects.OnTrapBroken(new Vector2(500f, 520f));
             Assert.IsTrue(effects.IsBoosted(EquipmentEffects.TrapBoostKey));
+        }
+
+        [Test]
+        public void MeteoriteShield_PurpleAndOrange_PlaceWideWallAcrossTheAim()
+        {
+            var player = Player();
+            player.GetComponent<PlayerCombat>().SetAim(Vector2.right);
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var placer = player.GetComponent<ShieldWallPlacer>();
+            Physics2D.SyncTransforms();
+
+            equipment.Equip(Load("meteorite_shield"), EquipmentTier.Blue);
+            Assert.IsTrue(placer.UseSpecial(), "R dikiyor");
+            Assert.AreEqual(ShieldWallPlacer.WallSize.x, placer.Wall.Width, 0.001f, "Mavi tek barikat");
+            Assert.IsTrue(placer.UseSpecial(), "R geri alıyor");
+            Assert.IsNull(placer.Wall);
+            Assert.AreEqual("meteorite_shield", equipment.Shield.id);
+
+            equipment.Equip(Load("meteorite_shield"), EquipmentTier.Orange);
+            Assert.IsTrue(placer.TryPlace());
+            var wall = placer.Wall;
+            Assert.AreEqual(4f, wall.Width, 0.001f);
+            Assert.IsTrue(wall.Vertical, "Sağa nişanda set dikey");
+            Assert.Greater(wall.SegmentCount, 1);
+            Assert.AreEqual(new Vector2(ShieldWallPlacer.WallSize.x, 4f), wall.GetComponent<BoxCollider2D>().size);
+        }
+
+        [Test]
+        public void MeteoriteShield_WallSlowsNearbyEnemies_FromBlue()
+        {
+            var player = Player();
+            player.GetComponent<PlayerCombat>().SetAim(Vector2.up);
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var placer = player.GetComponent<ShieldWallPlacer>();
+            Physics2D.SyncTransforms();
+
+            equipment.Equip(Load("meteorite_shield"), EquipmentTier.Green);
+            Assert.IsTrue(placer.TryPlace());
+            var near = Dummy((Vector2)placer.Wall.transform.position + new Vector2(0f, 0.9f));
+            Physics2D.SyncTransforms();
+            Assert.AreEqual(0, placer.Wall.SlowNearby(), "Yeşilde yavaşlatma yok");
+            placer.UseSpecial();
+
+            equipment.Equip(Load("meteorite_shield"), EquipmentTier.Blue);
+            Assert.IsTrue(placer.TryPlace());
+            Physics2D.SyncTransforms();
+            Assert.AreEqual(1, placer.Wall.SlowNearby());
+            Assert.AreEqual(0.6f, near.GetComponent<Chill>().SpeedFactor, 0.001f, "Mavi %40");
+        }
+
+        [Test]
+        public void MeteoriteShield_Orange_ExplodesWithSwordBlast_AndReturnsToHand()
+        {
+            var player = Player();
+            player.GetComponent<PlayerCombat>().SetAim(Vector2.up);
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var placer = player.GetComponent<ShieldWallPlacer>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            Physics2D.SyncTransforms();
+
+            equipment.Equip(Load("meteorite_sword"), EquipmentTier.Blue);
+            equipment.Equip(Load("meteorite_shield"), EquipmentTier.Orange);
+            Assert.IsTrue(placer.TryPlace());
+            Assert.IsTrue(effects.IsBoosted(EquipmentEffects.WallBoostKey), "Takım: duvar dikince hasar artar");
+            Assert.IsNull(equipment.Shield);
+            Physics2D.SyncTransforms();
+
+            var blasts = effects.TrapBlast((Vector2)placer.Wall.transform.position + Vector2.up);
+            Assert.AreEqual(2, blasts, "Tuzak ve duvar patlar");
+            Assert.IsNull(placer.Wall);
+            Assert.AreEqual("meteorite_shield", equipment.Shield.id, "Kalkan ele döner");
+            Assert.AreEqual(EquipmentTier.Orange, equipment.ShieldTier);
         }
     }
 }

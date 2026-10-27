@@ -23,6 +23,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction aimStickAction;
         private InputAction interactAction;
         private InputAction specialAction;
+        private InputAction shieldSpecialAction;
         private Camera cachedCamera;
 
         /// <summary>
@@ -30,6 +31,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Sersemken ya da savaş kapalıyken gelmez.
         /// </summary>
         public event System.Action SpecialPressed;
+
+        /// <summary>Kalkan yeteneği tuşuna (R) basıldı (ör. Meteorit Kalkan duvarı). Sersemken gelmez.</summary>
+        public event System.Action ShieldSpecialPressed;
 
         /// <summary>Özel tuş basılı mı (HUD kutusu parlar).</summary>
         public bool IsSpecialPressed => specialAction != null && specialAction.enabled && specialAction.IsPressed();
@@ -74,6 +78,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Özel yetenek (kılıç/kalkanın yeteneği); varsayılan Z.</summary>
         public static InputAction CreateSpecialAction() =>
             CreateButton("Special", "<Keyboard>/z", "<Gamepad>/rightShoulder");
+
+        /// <summary>Kalkanın yeteneği (ör. duvar dikmek); varsayılan R.</summary>
+        public static InputAction CreateShieldSpecialAction() =>
+            CreateButton("ShieldSpecial", "<Keyboard>/r", "<Gamepad>/leftShoulder");
 
         public static InputAction CreateAimStickAction()
         {
@@ -122,6 +130,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             blockAction = CreateBlockAction();
             aimStickAction = CreateAimStickAction();
             specialAction = CreateSpecialAction();
+            shieldSpecialAction = CreateShieldSpecialAction();
         }
 
         private void OnEnable()
@@ -133,6 +142,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodgeAction.Enable();
             interactAction.Enable();
             specialAction.Enable();
+            shieldSpecialAction.Enable();
         }
 
         private void OnDisable()
@@ -144,6 +154,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodgeAction.Disable();
             interactAction.Disable();
             specialAction.Disable();
+            shieldSpecialAction.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
             if (movement != null)
                 movement.SetMoveInput(Vector2.zero);
@@ -160,6 +171,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodgeAction.Dispose();
             interactAction.Dispose();
             specialAction.Dispose();
+            shieldSpecialAction.Dispose();
         }
 
         private void Update()
@@ -199,6 +211,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 dodge.TryDodge(move);
             if (specialAction.WasPressedThisFrame())
                 SpecialPressed?.Invoke();
+            if (shieldSpecialAction.WasPressedThisFrame())
+                ShieldSpecialPressed?.Invoke();
         }
 
         private Vector2? MouseWorldPosition()

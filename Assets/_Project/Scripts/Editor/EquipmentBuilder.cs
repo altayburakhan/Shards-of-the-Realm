@@ -46,7 +46,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// Düşmanlardan düşebilecek takımlar (Silah_Bilgileri.txt; değerler Inspector'dan dengelenir):
         /// Demir Kılıç +3 hasar ve +0.1 menzil (1.2); Altın Kılıç sandık şansı +%5; Meteorit Kılıç tuzak kırar.
         /// Kalkanlar +%5 / +%10 / +%15 blok; Demir Kalkan kalkan vuruşu, Altın Kalkan sandık şansı +%5,
-        /// Meteorit Kalkan yere duvar olarak dikilir.
+        /// Meteorit Kalkan R ile yere duvar olarak dikilir.
         /// </summary>
         public static EquipmentDefinition[] LootSets() => new[]
         {
@@ -60,8 +60,8 @@ namespace ShardsOfTheRealm.EditorTools
                 GoldChestChanceBonus), GoldTiers()),
             WithTiers(WithAbility(Weapon("meteorite_sword", "Meteorit Kılıç", new Vector2(7f, 25f)), EquipmentAbility.BreakTraps),
                 MeteoriteSwordTiers()),
-            WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
-                EquipmentAbility.PlaceableWall),
+            WithTiers(WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
+                EquipmentAbility.PlaceableWall), MeteoriteShieldTiers()),
             // Buz ve sarmaşık takımları: değerleri ve yetenekleri sonra belirlenecek.
             Weapon("frost_sword", "Buz Kılıcı", new Vector2(7f, 25f)),
             Shield("frost_shield", "Buz Kalkanı"),
@@ -131,6 +131,21 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.2f)),
             Tier(Mods(Damage(20f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 20f),
                 Effect(EquipmentEffect.TrapBlastChain, 1f), Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.3f)),
+        };
+
+        /// <summary>
+        /// Meteorit Kalkan: azami can; maviden itibaren duvarın 1 birim çevresi %40 / %50 / %60 yavaşlar, morda 2, turuncuda 4
+        /// birimlik set, turuncuda kılıcın patlamasıyla patlar; takımda duvar dikince 3 sn %20 fazla hasar.
+        /// </summary>
+        public static TierValues[] MeteoriteShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(5f))),
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.WallSlow, 0.4f), Effect(EquipmentEffect.WallSlowRadius, 1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.WallSlow, 0.5f), Effect(EquipmentEffect.WallSlowRadius, 1f),
+                Effect(EquipmentEffect.WallWidth, 2f), Effect(EquipmentEffect.SetWallDamageBoost, 0.2f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.WallSlow, 0.6f), Effect(EquipmentEffect.WallSlowRadius, 1f),
+                Effect(EquipmentEffect.WallWidth, 4f), Effect(EquipmentEffect.WallExplodes, 1f),
+                Effect(EquipmentEffect.SetWallDamageBoost, 0.2f)),
         };
 
         /// <summary>

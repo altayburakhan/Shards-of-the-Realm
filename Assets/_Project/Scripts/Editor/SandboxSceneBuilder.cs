@@ -548,7 +548,7 @@ namespace ShardsOfTheRealm.EditorTools
                 body, rig.Weapon, handLight.gameObject, PixelArtTextureImporter.CharacterPixelsPerUnit);
             player.AddComponent<SentinelMasteryVisuals>().Configure(LightingBuilder.UnlitMaterial(), LightingBuilder.SilhouetteMaterial(),
                 LoadSprite(GuardShieldSpritePath), body, rig.Shield, PixelArtTextureImporter.CharacterPixelsPerUnit);
-            // Meteorit Kalkan duvarı: E ile önüne dikilir, yanına gelip E ile geri alınır.
+            // Meteorit Kalkan duvarı: R ile önüne dikilir, R ile (ya da yanına gelip E ile) geri alınır.
             var root = path.Substring(0, path.IndexOf("/Prefabs/", StringComparison.Ordinal));
             player.AddComponent<ShieldWallPlacer>().Configure(
                 DungeonSceneBuilder.CreateShieldWallPrefab(root, DungeonSceneBuilder.ShieldWallPrefabPath(root)),

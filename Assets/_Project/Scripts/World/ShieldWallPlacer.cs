@@ -5,13 +5,14 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Meteorit Kalkan'ı yere duvar olarak diker: yakında alınacak bir şey yokken etkileşim tuşu (E), kalkanı nişan
-    /// yönünde oyuncunun önüne göktaşı barikatı olarak diker; kalkan elden çıkar (blok ve kalkan vuruşu
-    /// yapılamaz). Duvarın yanına gelip E ile geri alınır; elde başka kalkan varsa o kalkan yere bırakılır. Duvar
-    /// yıkılırsa kalkan yere düşer. Bölüm değişirken duvar sökülür, kalkan (el boşsa) oyuncuya döner.
+    /// Meteorit Kalkan'ı yere duvar olarak diker: kalkan yeteneği tuşu (R), kalkanı nişan yönünde oyuncunun önüne
+    /// göktaşı barikatı olarak diker; kalkan elden çıkar (blok ve kalkan vuruşu yapılamaz). R ile (ya da yanına gelip E
+    /// ile) geri alınır; elde başka kalkan varsa o kalkan yere bırakılır. Duvar yıkılırsa kalkan yere düşer. Bölüm
+    /// değişirken duvar sökülür, kalkan (el boşsa) oyuncuya döner. Mor ve turuncu kalkan geniş set olur (nişana dik);
+    /// yer dar gelirse sığdığı kadar.
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
-    public class ShieldWallPlacer : MonoBehaviour, IInteractFallback
+    public class ShieldWallPlacer : MonoBehaviour
     {
         [SerializeField] private GameObject wallPrefab;
         [SerializeField] private GameObject pickupPrefab;
@@ -24,6 +25,7 @@ namespace ShardsOfTheRealm.World
         private PlayerEquipment equipment;
         private PlayerCombat combat;
         private PlayerMovement movement;
+        private PlayerInputReader input;
 
         /// <summary>Barikatın taban (çarpışma) boyutu, birim.</summary>
         public static readonly Vector2 WallSize = new Vector2(0.8f, 0.3f);
@@ -48,24 +50,70 @@ namespace ShardsOfTheRealm.World
         public static Vector2 PlacePosition(Vector2 origin, Vector2 aim, float distance) =>
             origin + (aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down) * distance;
 
-        public bool TryUse() => TryPlace();
+        /// <summary>Kalkan yeteneği tuşu (R): duvar yoksa diker, varsa geri alır.</summary>
+        public bool UseSpecial()
+        {
+            if (Wall != null)
+            {
+                Retrieve(Wall);
+                return true;
+            }
+            return TryPlace();
+        }
 
-        /// <summary>Kalkanı önüne duvar olarak diker; yer doluysa (duvar, başka nesne) dikmez.</summary>
+        /// <summary>Takılı kalkanın tieriyle duvarın genişliği (birim; tek barikattan dar olamaz).</summary>
+        public float DesiredWidth => Equipment.Shield != null
+            ? Mathf.Max(WallSize.x, Equipment.Shield.EffectValue(EquipmentEffect.WallWidth, Equipment.ShieldTier))
+            : WallSize.x;
+
+        /// <summary>Set nişana dik dizilir: nişan yataysa dikey set.</summary>
+        public static bool IsVertical(Vector2 aim) => Mathf.Abs(aim.x) > Mathf.Abs(aim.y);
+
+        /// <summary>Kalkanı önüne duvar olarak diker; yer doluysa (duvar, başka nesne) dikmez, set sığmazsa daraltır.</summary>
         public bool TryPlace()
         {
             if (!CanPlace)
                 return false;
             var aim = Aim;
-            var position = PlacePosition(transform.position, aim, distance);
-            if (IsBlocked(position))
+            var vertical = IsVertical(aim) && DesiredWidth > WallSize.x;
+            // Dikey set daha kalın: oyuncuya değmesin diye biraz daha ileride.
+            var position = PlacePosition(transform.position, aim, distance + (vertical ? 0.2f : 0f));
+            var width = FitWidth(position, DesiredWidth, vertical);
+            if (width <= 0f)
                 return false;
 
             var instance = Instantiate(wallPrefab, position, Quaternion.identity);
             Adopt(instance);
             Wall = instance.GetComponent<ShieldWall>();
-            Wall.Place(Equipment.Shield, Equipment.ShieldTier, this);
+            Wall.Place(Equipment.Shield, Equipment.ShieldTier, this, width, vertical);
+            // Takım bonusu kalkan elden çıkmadan (takım tamken).
+            if (TryGetComponent(out EquipmentEffects effects))
+                effects.OnWallPlaced();
             Equipment.UnequipShield();
             return true;
+        }
+
+        /// <summary>Yerin aldığı en geniş set (yarım birim adımlarla daraltılır); tek barikat da sığmazsa 0.</summary>
+        private float FitWidth(Vector2 position, float desired, bool vertical)
+        {
+            for (var width = desired; width > WallSize.x; width -= 0.5f)
+            {
+                if (!IsBlocked(position, ShieldWall.FootprintOf(width, vertical)))
+                    return width;
+            }
+            return IsBlocked(position, clearance) ? 0f : WallSize.x;
+        }
+
+        /// <summary>Duvar tuzak patlamasıyla patladı: kalkan ele döner (elde başka kalkan varsa yere düşer).</summary>
+        public void Detonate(ShieldWall wall)
+        {
+            if (wall == null)
+                return;
+            if (Equipment.Shield == null && wall.Item != null)
+                Equipment.Equip(wall.Item, wall.ItemTier);
+            else
+                Drop(wall.Item, wall.ItemTier, wall.transform.position);
+            Remove(wall);
         }
 
         /// <summary>Duvarı geri alır: elde kalkan varsa o yere bırakılır, duvarın kalkanı takılır.</summary>
@@ -112,10 +160,10 @@ namespace ShardsOfTheRealm.World
             }
         }
 
-        private bool IsBlocked(Vector2 position)
+        private bool IsBlocked(Vector2 position, Vector2 size)
         {
             var filter = new ContactFilter2D { useTriggers = false };
-            var count = Physics2D.OverlapBox(position, clearance, 0f, filter, Hits);
+            var count = Physics2D.OverlapBox(position, size, 0f, filter, Hits);
             for (var i = 0; i < count; i++)
             {
                 if (Hits[i] != null && !Hits[i].transform.IsChildOf(transform))
@@ -123,6 +171,21 @@ namespace ShardsOfTheRealm.World
             }
             return false;
         }
+
+        private void OnEnable()
+        {
+            input = GetComponent<PlayerInputReader>();
+            if (input != null)
+                input.ShieldSpecialPressed += OnShieldSpecial;
+        }
+
+        private void OnDisable()
+        {
+            if (input != null)
+                input.ShieldSpecialPressed -= OnShieldSpecial;
+        }
+
+        private void OnShieldSpecial() => UseSpecial();
 
         private void Drop(EquipmentDefinition item, EquipmentTier tier, Vector3 position)
         {
