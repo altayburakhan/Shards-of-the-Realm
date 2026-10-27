@@ -485,3 +485,11 @@ MonoBehaviour:
     pitch: 1
     pitchJitter: 0.08
     minInterval: 0.04
+  - id: 55
+    clips:
+    - {fileID: 8300000, guid: f0e4c881aeabaff46bca87f5828352ce, type: 3}
+    - {fileID: 8300000, guid: b6437ebf56668f4418a614de372795e4, type: 3}
+    volume: 0.67204714
+    pitch: 1
+    pitchJitter: 0.08
+    minInterval: 0.04

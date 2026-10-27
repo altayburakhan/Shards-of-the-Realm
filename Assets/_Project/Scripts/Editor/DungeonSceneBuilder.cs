@@ -114,9 +114,10 @@ namespace ShardsOfTheRealm.EditorTools
 
             SandboxSceneBuilder.EnsureFolder(root + "/Prefabs");
             SandboxSceneBuilder.EnsureFolder(root + "/Scenes");
+            // Düşmanlar önce: oyuncunun yoldaş iskeletleri düşman iskeletinden türetilir.
+            var enemyPrefabs = SandboxSceneBuilder.CreateEnemyPrefabs(root);
             var playerPrefab = SandboxSceneBuilder.CreatePlayerPrefab(SandboxSceneBuilder.PrefabPath(root));
             var exitPrefab = CreateExitPrefab(ExitPrefabPath(root));
-            var enemyPrefabs = SandboxSceneBuilder.CreateEnemyPrefabs(root);
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
             var hiddenChestPrefab = CreateHiddenChestPrefab(HiddenChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));

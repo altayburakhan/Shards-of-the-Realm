@@ -175,6 +175,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         HighHealthBlockPenalty,
         /// <summary>Can %30'un altındayken alınan hasar bu oranda azalır.</summary>
         LowHealthDamageReduction,
+        /// <summary>1 ise Z normal iskelet yoldaş çağırır (can 2x, hasar 0.5x oyuncunun hasarı).</summary>
+        SummonSkeleton,
+        /// <summary>1 ise Z okçu iskelet yoldaş çağırır (can 1x, hasar 0.5x).</summary>
+        SummonArcher,
+        /// <summary>1 ise Z dev iskelet yoldaş çağırır (can 3x, hasar 1x).</summary>
+        SummonGiant,
+        /// <summary>İskelet yoldaşların saldırı hızı bu oranda artar.</summary>
+        CompanionAttackSpeed,
+        /// <summary>Takım: iskelet yoldaşların saldırı hızı toplamda bu oranda artar (kalkanınkinin yerine, büyüğü).</summary>
+        SetCompanionAttackSpeed,
+        /// <summary>Takım: iskelet yoldaşların canı bu oranda artar.</summary>
+        SetCompanionHealth,
+        /// <summary>Öldürülen düşman bu olasılıkla ufak iskelet yoldaşa döner (can bölüm x2, hasar bölüm).</summary>
+        CorpseSkeletonChance,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

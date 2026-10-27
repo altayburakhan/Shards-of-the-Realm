@@ -144,6 +144,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             ElfDash,
             StormSurge,
             BloodWave,
+            SummonSkeletons,
         }
 
         public SwordSpecial Special =>
@@ -154,6 +155,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.ElfDashDistance) > 0f ? SwordSpecial.ElfDash :
             Equipment.Effect(EquipmentEffect.StormSurgeSeconds) > 0f ? SwordSpecial.StormSurge :
             Equipment.Effect(EquipmentEffect.BloodWaveDamage) > 0f ? SwordSpecial.BloodWave :
+            Equipment.Effect(EquipmentEffect.SummonSkeleton) > 0f || Equipment.Effect(EquipmentEffect.SummonArcher) > 0f ||
+            Equipment.Effect(EquipmentEffect.SummonGiant) > 0f ? SwordSpecial.SummonSkeletons :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -168,6 +171,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.ElfDash => ElfDashCooldown,
             SwordSpecial.StormSurge => StormSurgeCooldown,
             SwordSpecial.BloodWave => BloodWaveCooldown,
+            SwordSpecial.SummonSkeletons => SummonCooldown,
             _ => 0f,
         };
 
@@ -213,6 +217,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Kan dalgası: önüne {Equipment.Effect(EquipmentEffect.BloodWaveDamage):0} hasar,\nhasarın " +
                                $"%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.BloodWaveHeal) * 100f)} kadarı can olur";
                         break;
+                    case SwordSpecial.SummonSkeletons:
+                        text = "İskelet çağır: " + string.Join(", ", System.Linq.Enumerable.Select(SummonKinds(), CompanionName)) +
+                               "\nölene kadar kalır, Z ölenleri yeniden çağırır";
+                        break;
                     default:
                         return null;
                 }
@@ -250,6 +258,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.BloodWave:
                     BloodWave(transform.position, aim);
+                    break;
+                case SwordSpecial.SummonSkeletons:
+                    SummonSkeletons();
                     break;
             }
             return true;
@@ -439,6 +450,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 ownHealth.Damaged += BronzeOnHurt;
             if (Dodge != null)
                 Dodge.Dodged += OnDodged;
+            Health.AnyDamaged += BoneOnAnyDamage;
             input = GetComponent<PlayerInputReader>();
             if (input != null)
             {
@@ -467,6 +479,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 ownHealth.Damaged -= BronzeOnHurt;
             if (Dodge != null)
                 Dodge.Dodged -= OnDodged;
+            Health.AnyDamaged -= BoneOnAnyDamage;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
@@ -490,6 +503,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             UpdateMagmaSet();
             UpdateElfSet();
             UpdateBloodBlock();
+            UpdateCompanions();
             TickBloodDrain();
             TickFireAura();
             CloseDueRifts();

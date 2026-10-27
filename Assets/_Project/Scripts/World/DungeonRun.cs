@@ -663,6 +663,7 @@ namespace ShardsOfTheRealm.World
             if (spawnDirector == null)
                 return;
             spawnDirector.RoomNumber = Progress != null ? Progress.DisplayRoomNumber : 1;
+            Gameplay.Equipment.EquipmentEffects.RoomNumber = spawnDirector.RoomNumber;
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
 
             // Ölüm meleği: her 3 normal bölümde en az bir kez.

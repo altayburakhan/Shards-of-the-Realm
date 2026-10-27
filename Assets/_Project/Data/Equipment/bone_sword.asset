@@ -29,10 +29,34 @@ MonoBehaviour:
   - modifiers: []
     effects: []
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 83
+      value: 1
+    - effect: 87
+      value: 0.3
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 84
+      value: 1
+    - effect: 87
+      value: 0.4
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 83
+      value: 1
+    - effect: 84
+      value: 1
+    - effect: 87
+      value: 0.6
   - modifiers: []
-    effects: []
+    effects:
+    - effect: 83
+      value: 1
+    - effect: 84
+      value: 1
+    - effect: 85
+      value: 1
+    - effect: 87
+      value: 1
+    - effect: 88
+      value: 1

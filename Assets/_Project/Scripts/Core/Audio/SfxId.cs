@@ -93,5 +93,8 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Kan Kılıcı'nın Z kan dalgası
         BloodWave,
+
+        // Kemik takımı: iskelet yoldaş çağırma
+        SkeletonSummon,
     }
 }

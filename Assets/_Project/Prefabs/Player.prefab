@@ -1058,6 +1058,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7f803ade574b0eb4fb161a93c95f4a24, type: 3}
   - {fileID: 21300000, guid: bae2e3b0550cb684e8d7ae24fcea1f3a, type: 3}
   - {fileID: 21300000, guid: 39440956dafbcf343943ed9f3fc51bf6, type: 3}
+  skeletonPrefab: {fileID: 1308636641092333715, guid: dc77320fb00cae3498a4f05b558e00de, type: 3}
+  archerDefinition: {fileID: 11400000, guid: 979973fc57b444842b48487665feb7c2, type: 2}
+  summonFrames:
+  - {fileID: 21300000, guid: 32e796ef4b5364443b3242ab53960273, type: 3}
+  - {fileID: 21300000, guid: 302149e806897744eab75ed3e19ca47c, type: 3}
+  - {fileID: 21300000, guid: 856c48143b6138d4e80cfbbac6d6e039, type: 3}
+  - {fileID: 21300000, guid: e92b92952f78d1b428c8378cc3a3bf1d, type: 3}
+  - {fileID: 21300000, guid: 706651e6e36149441a63660a0d5646b0, type: 3}
+  - {fileID: 21300000, guid: 1789db075a557514181d577f21c67345, type: 3}
+  - {fileID: 21300000, guid: 37f9a6740e28ac640ac452b7b0de3298, type: 3}
+  - {fileID: 21300000, guid: 9e9b8e2fca093a74f839afdea5f9a1fb, type: 3}
+  - {fileID: 21300000, guid: dd59745836fc55c428c365358f093a8a, type: 3}
+  - {fileID: 21300000, guid: eea23c6d42c791644830c0b8040f1ddf, type: 3}
   elfDashFrames:
   - {fileID: 21300000, guid: a075109aa23b6e14e83c4de53b7b5075, type: 3}
   - {fileID: 21300000, guid: 70a854e97d0027a40923c9f5fe0834c6, type: 3}
@@ -1682,7 +1695,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043268168
+    rid: 7104565377043268220
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1728,7 +1741,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043268168
+    - rid: 7104565377043268220
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

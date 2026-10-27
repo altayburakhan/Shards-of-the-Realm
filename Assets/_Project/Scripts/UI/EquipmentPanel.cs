@@ -234,6 +234,14 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.LowHealthBlockBonus: return $"Can %50'nin altındayken blok +%{Percent(value)}";
                 case EquipmentEffect.HighHealthBlockPenalty: return $"Can %50'nin üstündeyken blok -%{Percent(value)}";
                 case EquipmentEffect.LowHealthDamageReduction: return $"Can %30'un altındayken alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.SummonSkeleton: return "Z: iskelet yoldaş çağırır (can 2x, hasar 0.5x senin hasarın)";
+                case EquipmentEffect.SummonArcher: return "Z: okçu iskelet yoldaş çağırır (can 1x, hasar 0.5x)";
+                case EquipmentEffect.SummonGiant: return "Z: dev iskelet yoldaş çağırır (can 3x, hasar 1x)";
+                case EquipmentEffect.CompanionAttackSpeed: return $"İskelet yoldaşların saldırı hızı +%{Percent(value)}";
+                case EquipmentEffect.SetCompanionAttackSpeed: return $"iskeletlerin saldırı hızı toplamda +%{Percent(value)}";
+                case EquipmentEffect.SetCompanionHealth: return $"iskeletlerin canı +%{Percent(value)}";
+                case EquipmentEffect.CorpseSkeletonChance:
+                    return $"Öldürülen düşman %{Percent(value)} ihtimalle ufak iskelet yoldaşa döner (can bölüm x2, hasar bölüm)";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

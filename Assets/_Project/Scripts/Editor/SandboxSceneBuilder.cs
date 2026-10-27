@@ -199,9 +199,9 @@ namespace ShardsOfTheRealm.EditorTools
 
             var floorTile = GetOrCreateTile(TilesFolder(root) + "/Floor.asset", LoadSprite(FloorSpritePath), Tile.ColliderType.None);
             var wallTile = GetOrCreateTile(TilesFolder(root) + "/Wall.asset", LoadSprite(WallSpritePath), Tile.ColliderType.Grid);
-            var playerPrefab = CreatePlayerPrefab(PrefabPath(root));
-
+            // Düşmanlar önce: oyuncunun yoldaş iskeletleri düşman iskeletinden türetilir.
             var created = CreateEnemyPrefabs(root);
+            var playerPrefab = CreatePlayerPrefab(PrefabPath(root));
             var enemyPrefabs = EnemyTypes.Select((type, i) => (type.id, created[i])).ToArray();
 
             BuildRoom(floorTile, wallTile);
@@ -358,6 +358,38 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         public static string ArrowPrefabPath(string root) => $"{root}/Prefabs/Enemies/Arrow.prefab";
+
+        public const string SkeletonArcherId = "SkeletonArcher";
+
+        /// <summary>
+        /// Kemik Kılıcı'nın yoldaşları: düşman iskeleti prefab'ı ve okçu iskeletin tanımı (iskeletin görünüşü, Okçu Goblin'in
+        /// atışı; can ve hasar çağrılırken oyuncunun hasarından). Düşman prefab'ları henüz yoksa yoldaş olmaz.
+        /// </summary>
+        private static void ConfigureCompanions(EquipmentEffects effects, string root)
+        {
+            var skeleton = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(root, SkeletonId));
+            var skeletonDefinition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDefinitionPath(root, SkeletonId));
+            var archer = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, SkeletonArcherId), SkeletonArcherId, d =>
+            {
+                d.displayName = "Okçu İskelet";
+                d.maxHealth = 20;
+                d.moveSpeed = 1.8f;
+                d.aggroRange = 8f;
+                d.attackRange = 5f;
+                d.attackDamage = 8;
+                d.attackWindup = 0.6f;
+                d.attackRecovery = 0.4f;
+                d.attackCooldown = 1.6f;
+                d.attackKnockback = 2f;
+                d.ranged = true;
+                d.projectileSpeed = 8f;
+            });
+            archer.sprite = skeletonDefinition != null ? skeletonDefinition.sprite : null;
+            archer.projectile = AssetDatabase.LoadAssetAtPath<GameObject>(ArrowPrefabPath(root));
+            EditorUtility.SetDirty(archer);
+            AssetDatabase.SaveAssetIfDirty(archer);
+            effects.SetBoneCompanions(skeleton, archer, EffectFrames("SkeletonSummon", "summon"));
+        }
 
         /// <summary>Okçu goblinin oku: tetikleyici küçük daire, kinematik gövde, uçuş yönüne dönen görsel.</summary>
         internal static GameObject CreateArrowPrefab(string path)
@@ -551,6 +583,7 @@ namespace ShardsOfTheRealm.EditorTools
             driver.SetBash(BodyFrames("bash"));
             driver.SetRoll(BodyFrames("roll"));
             var rig = AddEquipment(player, body);
+            ConfigureCompanions(player.GetComponent<EquipmentEffects>(), path.Substring(0, path.IndexOf("/Prefabs/", StringComparison.Ordinal)));
             AddLook(player, body);
             AddSwingTrail(player);
             // Son tier efektleri (kırmızı iz, elde parlama, aura, rüzgâr): yükseltme alınınca açılır.

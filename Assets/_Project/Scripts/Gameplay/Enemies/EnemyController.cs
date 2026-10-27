@@ -18,6 +18,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Oyuncuyu ancak görürse fark eder (LineOfSight); fark edince duvar arkasına geçse de kovalar. Vurulan düşman da fark eder.
     /// Bloklanmayan vuruşu (ok dahil) zehirler (tanımı zehirliyse) ve yakar (ateş elitiyse).
     /// Fark etmemişken boş durmaz, bulunduğu yerin çevresinde yavaşça dolaşır (EnemyWander); duvara, çukura, tuzağa yürümez.
+    /// Düşmanlar oyuncuyla yoldaşlardan (Allies) kendilerine en yakın olana saldırır.
+    /// Yoldaş (MakeAlly; ör. Kemik Kılıcı'nın iskeleti) oyuncunun tarafındadır: en yakın düşmana saldırır, düşman yoksa
+    /// oyuncuyu izler; ondan çok uzaklaşırsa (ör. yeni bölüm) yanına ışınlanır.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class EnemyController : MonoBehaviour
@@ -33,6 +36,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const float RangedHoldFraction = 0.85f;
         /// <summary>Ok, gövdenin ortasından bu kadar önde doğar.</summary>
         private const float MuzzleDistance = 0.35f;
+        /// <summary>Hedef bu sıklıkla yeniden seçilir (sn).</summary>
+        private const float RetargetSeconds = 0.25f;
+        /// <summary>Yoldaş bu kadar birim içindeki düşmanı görür; oyuncuya bu kadar yaklaşınca durur; bundan uzaksa yanına ışınlanır.</summary>
+        public const float AllyAggroRange = 8f;
+        public const float AllyFollowDistance = 1.6f;
+        public const float AllyLeashDistance = 12f;
+
+        /// <summary>Oyuncunun tarafındaki yoldaşlar (düşmanlar bunlara da saldırır).</summary>
+        public static readonly List<EnemyController> Allies = new List<EnemyController>();
 
         [SerializeField] private EnemyDefinition definition;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -53,11 +65,65 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Vector2 facing = Vector2.down;
         private bool seesTarget = true;
         private bool directional;
+        private Faction hostile = Faction.Player;
+        private Transform owner;
+        private int damageOverride = -1;
+        private float attackSpeed = 1f;
+        private float nextRetarget;
+        private readonly List<Health> nearby = new List<Health>();
 
         /// <summary>Saldırı hazırlığı başladı: (saldırı yönü, hazırlık süresi sn).</summary>
         public event Action<Vector2, float> AttackStarted;
 
         public EnemyDefinition Definition => definition;
+
+        /// <summary>Oyuncunun tarafında mı (yoldaş)?</summary>
+        public bool IsAlly => hostile == Faction.Enemy;
+
+        /// <summary>Saldırısının hasarı: yoldaşta verilen, düşmanda tanımdaki.</summary>
+        public int AttackDamage => damageOverride >= 0 ? damageOverride : definition.attackDamage;
+
+        /// <summary>Saldırı hızı çarpanı (yoldaşta; hazırlık, toparlanma ve bekleme bununla bölünür).</summary>
+        public float AttackSpeed => attackSpeed;
+
+        /// <summary>
+        /// Yoldaş yapar: oyuncunun tarafına geçer (düşmanlar ona da saldırır, oyuncunun vuruşları ona değmez), owner'ı izler,
+        /// en yakın düşmana saldırır. Can ve hasar verilir.
+        /// </summary>
+        public void MakeAlly(Transform ownerTransform, int maxHealth, int damage, float speed = 1f, Color? tint = null)
+        {
+            if (body == null)
+                Awake();
+            owner = ownerTransform;
+            hostile = Faction.Enemy;
+            damageOverride = Mathf.Max(0, damage);
+            health.Configure(Mathf.Max(1, maxHealth), Faction.Player, invulnerabilityAfterHit);
+            health.CountsAsKill = false;
+            Hunt();
+            SetAttackSpeed(speed);
+            if (tint.HasValue)
+            {
+                if (spriteRenderer != null)
+                    spriteRenderer.color = tint.Value;
+                if (flash != null)
+                    flash.SetBaseColor(tint.Value);
+            }
+            if (!Allies.Contains(this))
+                Allies.Add(this);
+        }
+
+        /// <summary>Saldırı hızını değiştirir (yoldaşın kalkanla artan hızı).</summary>
+        public void SetAttackSpeed(float speed)
+        {
+            speed = Mathf.Max(0.1f, speed);
+            if (Mathf.Approximately(speed, attackSpeed) && brain != null)
+                return;
+            attackSpeed = speed;
+            if (definition == null)
+                return;
+            brain = new EnemyStateMachine(definition.aggroRange, definition.attackRange, definition.attackWindup / speed,
+                definition.attackRecovery / speed, definition.attackCooldown / speed) { Hunting = hunting };
+        }
         public EnemyState State => brain?.State ?? EnemyState.Idle;
         public Transform Target { get; set; }
 
@@ -128,6 +194,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             GetComponent<Health>().Damaged += OnDamaged;
         }
 
+        private void OnDestroy() => Allies.Remove(this);
+
         private void OnDisable()
         {
             GetComponent<Health>().Died -= OnDied;
@@ -160,6 +228,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 SetWindupVisual(false);
                 return;
             }
+
+            if (Time.time >= nextRetarget)
+            {
+                nextRetarget = Time.time + RetargetSeconds;
+                ChooseTarget();
+            }
+            if (IsAlly && FollowOwner())
+                return;
 
             var hasTarget = Target != null && !(Target.TryGetComponent(out Health targetHealth) && targetHealth.IsDead);
             var toTarget = hasTarget ? (Vector2)Target.position - body.position : Vector2.zero;
@@ -203,6 +279,77 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var look = brain.State == EnemyState.Idle ? body.linearVelocity : toTarget;
             if (!directional && spriteRenderer != null && Mathf.Abs(look.x) > 0.05f)
                 spriteRenderer.flipX = look.x < 0f;
+        }
+
+        /// <summary>
+        /// Yoldaş: en yakın canlı düşman (AllyAggroRange içinde). Düşman: oyuncu ya da yoldaşlardan en yakını.
+        /// </summary>
+        public void ChooseTarget()
+        {
+            if (body == null)
+                return;
+            var position = body.position;
+            if (IsAlly)
+            {
+                MeleeHitScanner.FindTargets(position, Vector2.right, AllyAggroRange, 360f, Faction.Enemy, nearby);
+                Transform best = null;
+                var bestDistance = float.MaxValue;
+                foreach (var candidate in nearby)
+                {
+                    var distance = Vector2.Distance(candidate.transform.position, position);
+                    if (!candidate.IsDead && distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        best = candidate.transform;
+                    }
+                }
+                Target = best;
+                return;
+            }
+            if (Allies.Count == 0)
+                return;
+            if (Target == null || !Target.CompareTag("Player"))
+            {
+                var player = GameObject.FindWithTag("Player");
+                if (player != null)
+                    Target = player.transform;
+            }
+            var chosen = Target;
+            var chosenDistance = chosen != null ? Vector2.Distance(chosen.position, position) : float.MaxValue;
+            foreach (var ally in Allies)
+            {
+                if (ally == null || ally.health == null || ally.health.IsDead)
+                    continue;
+                var distance = Vector2.Distance(ally.body.position, position);
+                if (distance < chosenDistance)
+                {
+                    chosenDistance = distance;
+                    chosen = ally.transform;
+                }
+            }
+            Target = chosen;
+        }
+
+        /// <summary>Yoldaşın hedefi yoksa sahibini izler (true); çok uzaklaşmışsa yanına ışınlanır.</summary>
+        private bool FollowOwner()
+        {
+            if (Target != null || owner == null)
+                return false;
+            var toOwner = (Vector2)owner.position - body.position;
+            if (toOwner.magnitude > AllyLeashDistance)
+            {
+                var near = (Vector2)owner.position + UnityEngine.Random.insideUnitCircle.normalized * 0.8f;
+                body.position = near;
+                transform.position = near;
+                toOwner = (Vector2)owner.position - near;
+            }
+            brain.Interrupt(Time.time);
+            body.linearVelocity = toOwner.magnitude > AllyFollowDistance ? toOwner.normalized * MoveSpeed : Vector2.zero;
+            UpdateFacing(toOwner);
+            SetWindupVisual(false);
+            if (!directional && spriteRenderer != null && Mathf.Abs(body.linearVelocity.x) > 0.05f)
+                spriteRenderer.flipX = body.linearVelocity.x < 0f;
+            return true;
         }
 
         private void LateUpdate()
@@ -278,12 +425,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             SfxPlayer.Play(SfxId.EnemySwing, body.position);
             MeleeHitScanner.FindTargets(body.position, attackDirection, definition.attackRange + AttackReachBonus,
-                AttackArc, Faction.Player, hits);
+                AttackArc, hostile, hits);
 
             foreach (var target in hits)
             {
                 var blocked = target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(attackDirection);
-                var dealt = target.TakeDamage(new DamageInfo(definition.attackDamage, attackDirection, definition.attackKnockback, gameObject));
+                var dealt = target.TakeDamage(new DamageInfo(AttackDamage, attackDirection, definition.attackKnockback, gameObject));
                 if (dealt > 0 && !blocked)
                     ApplyHitEffects(target);
             }
@@ -332,8 +479,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 if (this != null && dealt > 0 && !(target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(direction)))
                     ApplyHitEffects(target);
             };
-            projectile.Launch(attackDirection, definition.projectileSpeed, definition.attackDamage,
-                definition.attackKnockback, Faction.Player, gameObject);
+            projectile.Launch(attackDirection, definition.projectileSpeed, AttackDamage,
+                definition.attackKnockback, hostile, gameObject);
         }
 
         private void SetWindupVisual(bool active)

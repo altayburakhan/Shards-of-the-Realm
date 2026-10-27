@@ -108,6 +108,10 @@ namespace ShardsOfTheRealm.EditorTools
                         Effect(EquipmentEffect.BloodDrain, 1f)), BloodSwordTiers());
                 case "blood_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockHealLowHealth, 0.05f)), BloodShieldTiers());
+                case "bone_sword":
+                    return WithTiers(item, BoneSwordTiers());
+                case "bone_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.CorpseSkeletonChance, 0.05f)), BoneShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -232,6 +236,28 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.20f),
                 Effect(EquipmentEffect.LowHealthDamageReduction, 0.15f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.5f),
                 Effect(EquipmentEffect.SetLowHealthReduction, 0.20f)),
+        };
+
+        // Kemik: takım bonusu yeşilden itibaren (yoldaşların saldırı hızı toplamda; turuncuda canı da).
+        public static TierValues[] BoneSwordTiers() => new[]
+        {
+            Tier(Mods(), Effect(EquipmentEffect.SummonSkeleton, 1f), Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.30f)),
+            Tier(Mods(), Effect(EquipmentEffect.SummonArcher, 1f), Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.40f)),
+            Tier(Mods(), Effect(EquipmentEffect.SummonSkeleton, 1f), Effect(EquipmentEffect.SummonArcher, 1f),
+                Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.60f)),
+            Tier(Mods(), Effect(EquipmentEffect.SummonSkeleton, 1f), Effect(EquipmentEffect.SummonArcher, 1f),
+                Effect(EquipmentEffect.SummonGiant, 1f), Effect(EquipmentEffect.SetCompanionAttackSpeed, 1f),
+                Effect(EquipmentEffect.SetCompanionHealth, 1f)),
+        };
+
+        public static TierValues[] BoneShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.15f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.25f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.40f),
+                Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.60f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.50f),
+                Effect(EquipmentEffect.SetCompanionAttackSpeed, 1f), Effect(EquipmentEffect.SetCompanionHealth, 1f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).
