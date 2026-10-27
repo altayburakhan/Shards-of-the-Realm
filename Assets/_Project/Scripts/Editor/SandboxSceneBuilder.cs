@@ -224,6 +224,9 @@ namespace ShardsOfTheRealm.EditorTools
             LightingBuilder.AddTorch(player);
             LightingBuilder.BuildPostProcessing(MainCamera(), root);
             BuildUi(player.GetComponent<Health>());
+            // HUD simgelerinin açıklaması fareyle açılır: fare olayları için (yeni Input System uyumlu).
+            new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
+                typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
             BuildCheatPanel(root, player, created);
 
             return scene;

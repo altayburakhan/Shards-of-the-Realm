@@ -79,6 +79,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void HasEventSystem_SoHudTipsOpenOnHover()
+        {
+            var events = Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>();
+            Assert.IsNotNull(events, "Fare HUD simgesinin üstüne gelince açıklama için EventSystem gerekli");
+            Assert.IsNotNull(events.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>());
+        }
+
+        [Test]
         public void PlayerPrefab_IsSaved()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(TestRoot));
