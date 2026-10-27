@@ -47,6 +47,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private bool wasSwinging;
         private int comboIndex;
         private float lastAttackEnd = float.NegativeInfinity;
+        // Kalkan vuruşundan sonra kalkan duruşu kalkık kareden sürer (yeniden inip kalkmasın).
+        private bool resumeRaised;
 
         public int ComboIndex => comboIndex;
 
@@ -76,7 +78,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             Face(aim, seconds);
             var frames = FramesFor(bashByDirection, bash, CurrentDirection(aim));
             if (frames.Length > 0 && seconds > 0f)
+            {
                 animator.PlayOnce(frames, frames.Length / seconds);
+                resumeRaised = true;
+            }
         }
 
         /// <summary>Takla kareleri (8 yön).</summary>
@@ -174,6 +179,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             if (swinging && !wasSwinging)
             {
+                resumeRaised = false;
                 comboIndex = ContinuesCombo(now, lastAttackEnd, comboWindow) ? comboIndex + 1 : 0;
                 Face(aim, attackSeconds);
                 var direction = CurrentDirection(aim);
@@ -192,10 +198,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (animator.IsHolding)
                     animator.SetClipFrames(frames, moving);
                 else
-                    animator.Hold(frames, blockFps, freezeOnLast: true, movingFrames: moving);
+                    animator.Hold(frames, blockFps, freezeOnLast: true, movingFrames: moving, startOnLast: resumeRaised);
+                resumeRaised = false;
             }
             else if (!blocking)
             {
+                if (!animator.IsPlayingClip)
+                    resumeRaised = false;
                 animator.StopHold();
             }
 

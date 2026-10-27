@@ -53,5 +53,15 @@ for i in range(4):
             e['wx'],e['wy'],e['wa'],e['wf']=round(e['sx']+dx,1),round(e['sy']+dy,1),ang,False
         e['wv']=True
         e['sf']=False
+# sol-aşağı vuruş: kalkan duruşunda kalkan ekranın solunda (öndeki kolda) kalkık; vuruş çiziminde kalkan eli ekranın
+# sağında kalıyordu ve vuruş başlarken kalkan öbür yana sıçrıyordu. Kalkan duruşunun son karesindeki yerinden nişan
+# yönüne (sol-aşağı) itilir; kılıç kalkanın arkasında (kalkan duruşundaki gibi).
+SW_BASH_PUSH=[(0,0),(-1,1),(-3,3),(-1,1)]
+held=by['body_block_south-west_3']
+for i,(dx,dy) in enumerate(SW_BASH_PUSH):
+    e=by[f'body_bash_south-west_{i}']
+    e['sx'],e['sy']=round(held['sx']+dx,1),round(held['sy']+dy,1)
+    e['sf'],e['view'],e['flip']=held['sf'],held['view'],held['flip']
+    e['wf']=False
 json.dump({'frameCenter':42,'frames':frames},open(out,'w'),indent=1)
 print(len(frames))

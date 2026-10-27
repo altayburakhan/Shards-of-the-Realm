@@ -117,8 +117,10 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// StopHold çağrılana kadar klibi oynatır. freezeOnLast: bir kez oynayıp son karede durur (ör. kalkan kalkar ve öyle kalır);
         /// değilse döngüde döner. Aynı klip zaten tutuluyorsa baştan başlatmaz.
         /// movingFrames verilirse (bkz. PlayOnce) gövde koşarken bunlar gösterilir: üst gövde klipte, bacaklar koşuda.
+        /// startOnLast: son kareden başlar (ör. kalkan vuruşundan sonra kalkan yeniden kalkmasın, kalkık kalsın).
         /// </summary>
-        public void Hold(Sprite[] frames, float fps, bool freezeOnLast = false, Sprite[] movingFrames = null)
+        public void Hold(Sprite[] frames, float fps, bool freezeOnLast = false, Sprite[] movingFrames = null,
+            bool startOnLast = false)
         {
             if (frames == null || frames.Length == 0 || (clip == frames && clipLoops))
                 return;
@@ -130,8 +132,8 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             clipFps = fps;
             clipLoops = true;
             clipFreezes = freezeOnLast;
-            clipPhase = 0f;
-            Show(clip, 0);
+            clipPhase = startOnLast ? frames.Length - 1 : 0f;
+            Show(clip, ClipIndex());
         }
 
         /// <summary>Süren klibin karelerini (ör. başka yön) değiştirir; kaldığı kareden devam eder.</summary>

@@ -79,7 +79,10 @@ namespace ShardsOfTheRealm.Tests
                     frames.Add($"body_run_{dir}_{i}");
                 }
                 frames.Add($"body_attack_{dir}_0");     // hazırlık: kılıç henüz kılıç tarafında
-                frames.Add($"body_bash_{dir}_0");       // kalkan göğse çekilir, kılıç bekleme elinde
+                // Kalkan göğse çekilir, kılıç bekleme elinde. Sol-aşağı vuruş kalkan duruşundan sürer (orada kalkan öndeki
+                // kolda, ekranın solunda): kalkan öbür yana sıçramasın diye kural dışı.
+                if (dir != "south-west")
+                    frames.Add($"body_bash_{dir}_0");
                 foreach (var name in frames)
                 {
                     var f = FrameOf(sockets, name);

@@ -123,5 +123,49 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(animator.IsHolding, "Bir kez oynar, sonra kalkan duruşuna döner");
             Assert.AreEqual("body_bash_west_0", animator.Target.sprite.name);
         }
+
+        [Test]
+        public void AfterBash_ShieldStaysRaised_InsteadOfLiftingAgain()
+        {
+            var driver = player.GetComponent<PlayerAnimationDriver>();
+            var animator = player.GetComponent<SpriteFrameAnimator>();
+            driver.PlayBash(Vector2.left, bash.Duration);
+            animator.Tick(bash.Duration + 0.2f, 0f);
+            Assert.IsFalse(animator.IsPlayingClip, "Vuruş bitti");
+
+            driver.Tick(false, true, 10f, 0.35f, Vector2.left);
+            Assert.AreEqual("body_block_west_3", animator.Target.sprite.name, "Kalkan kalkık kareden sürer");
+
+            animator.StopHold();
+            driver.Tick(false, false, 11f, 0.35f, Vector2.left);
+            driver.Tick(false, true, 12f, 0.35f, Vector2.left);
+            Assert.AreEqual("body_block_west_0", animator.Target.sprite.name, "Yeni kalkan duruşu baştan kalkar");
+        }
+
+        [Test]
+        public void BashSockets_StartWhereTheRaisedShieldIs()
+        {
+            var sockets = AssetDatabase.LoadAssetAtPath<CharacterSockets>(CharacterSocketsBuilder.AssetPath);
+            SocketFrame Frame(string name)
+            {
+                foreach (var f in sockets.Frames)
+                    if (f.body != null && f.body.name == name)
+                        return f;
+                Assert.Fail(name);
+                return default;
+            }
+            // Sol-aşağıda kalkan duruşu ekranın solunda: vuruş öbür yana sıçramaz, sola-aşağı itilir.
+            var held = Frame("body_block_south-west_3");
+            for (var i = 0; i < 4; i++)
+            {
+                var hit = Frame($"body_bash_south-west_{i}");
+                Assert.Less(Vector2.Distance(held.shield, hit.shield), 5f, $"sol-aşağı {i}");
+                Assert.AreEqual(held.shieldView, hit.shieldView);
+            }
+            Assert.Less(Frame("body_bash_south-west_2").shield.x, held.shield.x, "Vuruş anında sola itilmiş");
+            // Sırtı dönükken ilk karede de kalkan başın yanında (kalkık duruşa yakın).
+            Assert.Less(Vector2.Distance(Frame("body_block_north_3").shield, Frame("body_bash_north_0").shield), 5f);
+            Assert.Less(Vector2.Distance(Frame("body_bash_north-east_1").shield, Frame("body_bash_north-east_0").shield), 5f);
+        }
     }
 }

@@ -836,9 +836,9 @@ MonoBehaviour:
     pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
-    weaponFront: 1
+    weaponFront: 0
     weaponVisible: 1
-    shield: {x: 56.2, y: 47.3}
+    shield: {x: 24.2, y: 44.7}
     shieldFront: 1
     shieldView: 1
     shieldFlip: 0
@@ -848,9 +848,9 @@ MonoBehaviour:
     pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
-    weaponFront: 1
+    weaponFront: 0
     weaponVisible: 1
-    shield: {x: 45, y: 54}
+    shield: {x: 23.2, y: 45.7}
     shieldFront: 1
     shieldView: 1
     shieldFlip: 0
@@ -860,9 +860,9 @@ MonoBehaviour:
     pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
-    weaponFront: 1
+    weaponFront: 0
     weaponVisible: 1
-    shield: {x: 42, y: 56}
+    shield: {x: 21.2, y: 47.7}
     shieldFront: 1
     shieldView: 1
     shieldFlip: 0
@@ -872,9 +872,9 @@ MonoBehaviour:
     pose: 4
     weapon: {x: 29.4, y: 53.8}
     weaponAngle: 118
-    weaponFront: 1
+    weaponFront: 0
     weaponVisible: 1
-    shield: {x: 52.4, y: 47.1}
+    shield: {x: 23.2, y: 45.7}
     shieldFront: 1
     shieldView: 1
     shieldFlip: 0
@@ -2710,7 +2710,7 @@ MonoBehaviour:
     weaponAngle: 62
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 27.1, y: 46.4}
+    shield: {x: 23, y: 38}
     shieldFront: 0
     shieldView: 4
     shieldFlip: 1
@@ -4582,7 +4582,7 @@ MonoBehaviour:
     weaponAngle: 62
     weaponFront: 0
     weaponVisible: 1
-    shield: {x: 28.4, y: 47.1}
+    shield: {x: 48, y: 36}
     shieldFront: 0
     shieldView: 3
     shieldFlip: 1
