@@ -89,6 +89,22 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         FireAura,
         /// <summary>Takım: yanan düşmanlar her yanma tıkında azami canlarının bu oranı kadar ek hasar alır (en az 1).</summary>
         SetBurnMaxHealthDamage,
+        /// <summary>Her bu kadar isabetli savurmada vurulan düşmanın üstünde hiçlik yarığı açılır (0 = yok).</summary>
+        RiftEveryHits,
+        /// <summary>Yarığın düşmanları çektiği yarıçap (birim).</summary>
+        RiftRadius,
+        /// <summary>Yarık kapanırken çevresine bu kadar hasar verir.</summary>
+        RiftCloseDamage,
+        /// <summary>Z: imlece doğru bu kadar birim ışınlanma (0 = yetenek yok).</summary>
+        VoidStepDistance,
+        /// <summary>Takım: yarığın çektiği düşman başına 10 sn süren geçici kalkan puanı.</summary>
+        SetShieldPerPull,
+        /// <summary>Her bu kadar başarılı blokta çevredeki düşmanlar oyuncuya çekilir (0 = yok).</summary>
+        BlockPullEvery,
+        /// <summary>Blok çekişinin yarıçapı (birim).</summary>
+        BlockPullRadius,
+        /// <summary>Blok çekişinin süresi (sn).</summary>
+        BlockPullSeconds,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

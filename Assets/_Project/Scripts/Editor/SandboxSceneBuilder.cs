@@ -484,6 +484,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetVineFrames(EffectFrames("VineLash", "vinelash"), EffectFrames("RootVines", "rootvines"));
             effects.SetMagmaFrames(EffectFrames("MagmaSpray", "magmaspray"), EffectFrames("FireAura", "fireaura_behind"),
                 EffectFrames("FireAura", "fireaura_front"));
+            effects.SetVoidFrames(EffectFrames("VoidRift", "voidrift"), EffectFrames("VoidStep", "voidstep"));
             return rig;
         }
 

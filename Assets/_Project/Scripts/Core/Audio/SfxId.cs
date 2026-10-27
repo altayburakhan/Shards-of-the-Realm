@@ -78,5 +78,9 @@ namespace ShardsOfTheRealm.Core.Audio
         // Magma takımı: Z'nin magma püskürtmesi ve R'nin alev halkası
         MagmaSpray,
         FireAura,
+
+        // Hiçlik takımı: yarık (ve kalkanın çekişi), Z'nin ışınlanması
+        VoidRift,
+        VoidStep,
     }
 }

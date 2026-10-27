@@ -85,6 +85,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (slowed > 0f && hit.Source != null && Chill.IsSlowedNow(hit.Source.GetComponentInParent<Health>()))
                 amount = ReduceFraction(amount, slowed);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
+            // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
+            amount = AbsorbWithShieldPoints(amount);
             return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
         }
 
@@ -99,6 +101,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VineOnHit(target);
             ShadowOnHit();
             MagmaOnHit(target);
+            VoidOnHit(target);
         }
 
         /// <summary>
@@ -108,6 +111,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public void OnBlocked(DamageInfo hit)
         {
             ShadowOnBlock();
+            VoidOnBlock();
             if (hit.Source == null)
                 return;
             var attacker = hit.Source.GetComponentInParent<Health>();
@@ -128,12 +132,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             IceWave,
             VineLash,
             MagmaSpray,
+            VoidStep,
         }
 
         public SwordSpecial Special =>
             Equipment.Effect(EquipmentEffect.IceWaveSeconds) > 0f ? SwordSpecial.IceWave :
             Equipment.Effect(EquipmentEffect.VineLashSeconds) > 0f ? SwordSpecial.VineLash :
             Equipment.Effect(EquipmentEffect.MagmaSprayDamage) > 0f ? SwordSpecial.MagmaSpray :
+            Equipment.Effect(EquipmentEffect.VoidStepDistance) > 0f ? SwordSpecial.VoidStep :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -144,6 +150,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.IceWave => IceWaveCooldown,
             SwordSpecial.VineLash => VineLashCooldown,
             SwordSpecial.MagmaSpray => MagmaSprayCooldown,
+            SwordSpecial.VoidStep => VoidStepCooldown,
             _ => 0f,
         };
 
@@ -173,6 +180,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         if (Equipment.Effect(EquipmentEffect.MagmaSprayExtends) > 0f)
                             text += "\nyananın süresine eklenir";
                         break;
+                    case SwordSpecial.VoidStep:
+                        text = $"Işınlanma: imlece doğru {Equipment.Effect(EquipmentEffect.VoidStepDistance):0.#} birim\n" +
+                               "(duvarın önünde durur)";
+                        break;
                     default:
                         return null;
                 }
@@ -198,6 +209,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.MagmaSpray:
                     MagmaSpray(transform.position, aim);
+                    break;
+                case SwordSpecial.VoidStep:
+                    VoidStep(aim);
                     break;
             }
             return true;
@@ -380,6 +394,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.BrokeTrap += OnTrapBroken;
                 Combat.HitLanded += OnHitLanded;
                 Combat.Blocked += OnBlocked;
+                Combat.Attacked += VoidOnAttack;
             }
             input = GetComponent<PlayerInputReader>();
             if (input != null)
@@ -396,6 +411,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.BrokeTrap -= OnTrapBroken;
                 Combat.HitLanded -= OnHitLanded;
                 Combat.Blocked -= OnBlocked;
+                Combat.Attacked -= VoidOnAttack;
             }
             if (input != null)
             {
@@ -415,6 +431,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             UpdateMagmaSet();
             TickFireAura();
+            CloseDueRifts();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();

@@ -86,10 +86,37 @@ namespace ShardsOfTheRealm.EditorTools
                 case "magma_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockBurnSeconds, 2f),
                         Effect(EquipmentEffect.BlockBurnDamage, 1f)), MagmaShieldTiers());
+                case "void_sword":
+                    return WithTiers(item, VoidSwordTiers());
+                case "void_shield":
+                    return WithTiers(item, VoidShieldTiers());
                 default:
                     return item;
             }
         }
+
+        public static TierValues[] VoidSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 1f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 2f),
+                Effect(EquipmentEffect.VoidStepDistance, 5f), Effect(EquipmentEffect.SetShieldPerPull, 3f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RiftEveryHits, 4f), Effect(EquipmentEffect.RiftRadius, 2f),
+                Effect(EquipmentEffect.RiftCloseDamage, 15f), Effect(EquipmentEffect.VoidStepDistance, 5f),
+                Effect(EquipmentEffect.SetShieldPerPull, 5f)),
+        };
+
+        public static TierValues[] VoidShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 2f),
+                Effect(EquipmentEffect.BlockPullSeconds, 2f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 3f),
+                Effect(EquipmentEffect.BlockPullSeconds, 3f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 3f),
+                Effect(EquipmentEffect.BlockPullSeconds, 4f), Effect(EquipmentEffect.SetShieldPerPull, 3f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockPullEvery, 2f), Effect(EquipmentEffect.BlockPullRadius, 3f),
+                Effect(EquipmentEffect.BlockPullSeconds, 4f), Effect(EquipmentEffect.SetShieldPerPull, 5f)),
+        };
 
         public static TierValues[] ShadowSwordTiers() => new[]
         {

@@ -181,6 +181,15 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockBurnDamage: return $"Blok yanması saniyede {Number(value)} hasar";
                 case EquipmentEffect.FireAura:
                     return $"R: {Number(EquipmentEffects.FireAuraSeconds)} sn etrafını alev sarar, yakındaki düşmanlar yanar";
+                case EquipmentEffect.RiftEveryHits: return $"Her {Number(value)}. isabetli vuruşta hedefte hiçlik yarığı açılır";
+                case EquipmentEffect.RiftRadius: return $"Yarık {Number(value)} birim içindeki düşmanları çeker";
+                case EquipmentEffect.RiftCloseDamage: return $"Yarık kapanırken çevresine {Number(value)} hasar verir";
+                case EquipmentEffect.VoidStepDistance: return $"Z: imlece doğru {Number(value)} birim ışınlanma";
+                case EquipmentEffect.SetShieldPerPull:
+                    return $"yarığın çektiği düşman başına {Number(EquipmentEffects.ShieldPointSeconds)} sn {Number(value)} geçici kalkan";
+                case EquipmentEffect.BlockPullEvery: return $"Her {Number(value)} başarılı blokta çevredeki düşmanları kendine çekersin";
+                case EquipmentEffect.BlockPullRadius: return $"Çekiş {Number(value)} birim çevreye uzanır";
+                case EquipmentEffect.BlockPullSeconds: return $"Çekiş {Number(value)} sn sürer";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
                 default: return null;
