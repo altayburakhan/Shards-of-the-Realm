@@ -62,13 +62,12 @@ namespace ShardsOfTheRealm.EditorTools
                 MeteoriteSwordTiers()),
             WithTiers(WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
                 EquipmentAbility.PlaceableWall), MeteoriteShieldTiers()),
-            // Sarmaşık takımı: değerleri ve yetenekleri sonra belirlenecek.
             WithTiers(WithEffects(Weapon("frost_sword", "Buz Kılıcı", new Vector2(7f, 25f)),
                 Effect(EquipmentEffect.HitSlow, 0.2f), Effect(EquipmentEffect.HitSlowSeconds, 2f)), FrostSwordTiers()),
             WithTiers(WithEffects(Shield("frost_shield", "Buz Kalkanı"),
                 Effect(EquipmentEffect.BlockFrost, 1f), Effect(EquipmentEffect.FreezeSeconds, 1f)), FrostShieldTiers()),
-            Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)),
-            Shield("vine_shield", "Sarmaşık Kalkanı"),
+            WithTiers(Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)), VineSwordTiers()),
+            WithTiers(Shield("vine_shield", "Sarmaşık Kalkanı"), VineShieldTiers()),
         }.Concat(CandidateSets()).ToArray();
 
         /// <summary>Bir tierin eklemeleri (yeşil, mavi, mor, turuncu sırasıyla verilir; beyaz boş).</summary>
@@ -176,6 +175,26 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetSlowedDamageReduction, 0.05f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FreezeSeconds, 7f), Effect(EquipmentEffect.ThawDamage, 80f),
                 Effect(EquipmentEffect.SetSlowedDamageReduction, 0.10f)),
+        };
+
+        public static TierValues[] VineSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(3f))),
+            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.HitRootChance, 0.15f), Effect(EquipmentEffect.HitRootSeconds, 0.4f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitRootChance, 0.20f), Effect(EquipmentEffect.HitRootSeconds, 0.5f),
+                Effect(EquipmentEffect.VineLashSeconds, 1f), Effect(EquipmentEffect.SetHealPerRoot, 1f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitRootChance, 0.40f), Effect(EquipmentEffect.HitRootSeconds, 0.8f),
+                Effect(EquipmentEffect.VineLashSeconds, 2f), Effect(EquipmentEffect.SetHealPerRoot, 2f)),
+        };
+
+        public static TierValues[] VineShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockRootChance, 0.25f), Effect(EquipmentEffect.BlockRootSeconds, 0.5f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockRootChance, 0.50f), Effect(EquipmentEffect.BlockRootSeconds, 1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockRootChance, 0.75f), Effect(EquipmentEffect.BlockRootSeconds, 2f),
+                Effect(EquipmentEffect.SetHealPerRoot, 1f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockRootChance, 0.90f), Effect(EquipmentEffect.BlockRootSeconds, 3f),
+                Effect(EquipmentEffect.SetHealPerRoot, 3f)),
         };
 
         /// <summary>Temel etkileri yazar; zaten varsa dokunmaz (Inspector'daki dengeleme korunur).</summary>

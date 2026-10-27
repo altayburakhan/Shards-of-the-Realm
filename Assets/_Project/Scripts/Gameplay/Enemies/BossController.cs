@@ -188,7 +188,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             body.linearVelocity = Pattern.State switch
             {
-                BossState.Chase or BossState.Spinning when toTarget.sqrMagnitude > 0.0001f => toTarget.normalized * moveSpeed * Chill.SpeedFactorOf(this),
+                BossState.Chase or BossState.Spinning when toTarget.sqrMagnitude > 0.0001f => toTarget.normalized * moveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this),
                 BossState.Charging => aim * chargeSpeed,
                 _ => Vector2.zero,
             };

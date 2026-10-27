@@ -15,9 +15,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// tuzak kırmak ve duvar dikmek kısa süre hasarı artırır.
     /// Buz Kılıcı vurduğunu yavaşlatır; mordan itibaren Z ile önüne buz dalgası gönderir (turuncuda zaten yavaş olanlar
     /// donar). Buz Kalkanı'yla başarılı blok saldırana buzlanma işler. Buz takımında yavaşlamış düşmanların vuruşu azalır.
+    /// Diğer takımlar kendi dosyalarında (EquipmentEffects.&lt;Takım&gt;.cs). Z takılı kılıcın, R takılı kalkanın yeteneğidir.
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
-    public class EquipmentEffects : MonoBehaviour, IIncomingDamageFilter
+    public partial class EquipmentEffects : MonoBehaviour, IIncomingDamageFilter
     {
         /// <summary>Takım bonusunun hasar artışı bu kadar sürer (sn).</summary>
         public const float BoostSeconds = 3f;
@@ -46,6 +47,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private PlayerUpgrades upgrades;
         private PlayerInputReader input;
         private float specialReadyAt = float.NegativeInfinity;
+
+        /// <summary>Olasılıklı etkilerin zarı (0..1); testler sabit değer verebilir.</summary>
+        public System.Func<float> Roll = () => Random.value;
 
         private PlayerEquipment Equipment => equipment != null ? equipment : equipment = GetComponent<PlayerEquipment>();
 
@@ -83,7 +87,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
         }
 
-        /// <summary>Kılıç bir düşmana indi: Buz Kılıcı yavaşlatır.</summary>
+        /// <summary>Kılıç bir düşmana indi: Buz Kılıcı yavaşlatır, Sarmaşık Kılıcı sabitleyebilir.</summary>
         public void OnSwordHit(Health target, int dealt)
         {
             if (dealt <= 0 || target == null)
@@ -91,24 +95,46 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var slow = Equipment.Effect(EquipmentEffect.HitSlow);
             if (slow > 0f)
                 Chill.Apply(target, slow, Equipment.Effect(EquipmentEffect.HitSlowSeconds));
+            VineOnHit(target);
         }
 
-        /// <summary>Başarılı blok: Buz Kalkanı saldırana bir buzlanma yükü işler (3 yük dondurur).</summary>
+        /// <summary>Başarılı blok: Buz Kalkanı saldırana bir buzlanma yükü işler (3 yük dondurur); Sarmaşık Kalkanı sabitleyebilir.</summary>
         public void OnBlocked(DamageInfo hit)
         {
-            if (Equipment.Effect(EquipmentEffect.BlockFrost) <= 0f || hit.Source == null)
+            if (hit.Source == null)
                 return;
             var attacker = hit.Source.GetComponentInParent<Health>();
             if (attacker == null || attacker.IsDead || attacker.Faction == Faction.Player)
                 return;
-            Chill.On(attacker).AddFrost(Equipment.Effect(EquipmentEffect.FreezeSeconds),
-                Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
+            if (Equipment.Effect(EquipmentEffect.BlockFrost) > 0f)
+                Chill.On(attacker).AddFrost(Equipment.Effect(EquipmentEffect.FreezeSeconds),
+                    Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
+            VineOnBlock(attacker);
         }
 
-        /// <summary>Takılı kılıcın Z yeteneği var mı (Buz Kılıcı mordan itibaren)?</summary>
-        public bool HasSpecial => Equipment.Effect(EquipmentEffect.IceWaveSeconds) > 0f;
+        /// <summary>Takılı kılıcın Z yeteneği.</summary>
+        public enum SwordSpecial
+        {
+            None,
+            IceWave,
+            VineLash,
+        }
 
-        public float SpecialCooldownSeconds => HasSpecial ? IceWaveCooldown : 0f;
+        public SwordSpecial Special =>
+            Equipment.Effect(EquipmentEffect.IceWaveSeconds) > 0f ? SwordSpecial.IceWave :
+            Equipment.Effect(EquipmentEffect.VineLashSeconds) > 0f ? SwordSpecial.VineLash :
+            SwordSpecial.None;
+
+        /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
+        public bool HasSpecial => Special != SwordSpecial.None;
+
+        public float SpecialCooldownSeconds => Special switch
+        {
+            SwordSpecial.IceWave => IceWaveCooldown,
+            SwordSpecial.VineLash => VineLashCooldown,
+            _ => 0f,
+        };
+
         public float SpecialCooldownRemaining => Mathf.Max(0f, specialReadyAt - Time.time);
 
         /// <summary>Z yeteneğinin açıklaması (HUD); yoksa null.</summary>
@@ -116,24 +142,43 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             get
             {
-                var seconds = Equipment.Effect(EquipmentEffect.IceWaveSeconds);
-                if (seconds <= 0f)
-                    return null;
-                var text = $"Buz dalgası: önündeki düşmanları {seconds:0.#} sn %{Mathf.RoundToInt(IceWaveSlow * 100f)} yavaşlatır";
-                if (Equipment.Effect(EquipmentEffect.IceWaveFreezes) > 0f)
-                    text += "\nzaten yavaş olanlar donar";
-                return text + $"\nBekleme {IceWaveCooldown:0.#} sn";
+                string text;
+                switch (Special)
+                {
+                    case SwordSpecial.IceWave:
+                        text = $"Buz dalgası: önündeki düşmanları {Equipment.Effect(EquipmentEffect.IceWaveSeconds):0.#} sn " +
+                               $"%{Mathf.RoundToInt(IceWaveSlow * 100f)} yavaşlatır";
+                        if (Equipment.Effect(EquipmentEffect.IceWaveFreezes) > 0f)
+                            text += "\nzaten yavaş olanlar donar";
+                        break;
+                    case SwordSpecial.VineLash:
+                        text = $"Sarmaşık: imlece doğru {VineLashRange:0.#} birim uzanır,\nisabet edenleri " +
+                               $"{Equipment.Effect(EquipmentEffect.VineLashSeconds):0.#} sn sabitler";
+                        break;
+                    default:
+                        return null;
+                }
+                return text + $"\nBekleme {SpecialCooldownSeconds:0.#} sn";
             }
         }
 
         /// <summary>Z: yetenek varsa ve bekleme bittiyse kullanır.</summary>
         public bool TrySpecial()
         {
-            if (!HasSpecial || Time.time < specialReadyAt)
+            var special = Special;
+            if (special == SwordSpecial.None || Time.time < specialReadyAt)
                 return false;
-            specialReadyAt = Time.time + IceWaveCooldown;
+            specialReadyAt = Time.time + SpecialCooldownSeconds;
             var aim = Combat != null ? Combat.Aim : Vector2.down;
-            IceWave(transform.position, aim);
+            switch (special)
+            {
+                case SwordSpecial.IceWave:
+                    IceWave(transform.position, aim);
+                    break;
+                case SwordSpecial.VineLash:
+                    VineLash(transform.position, aim);
+                    break;
+            }
             return true;
         }
 
@@ -258,6 +303,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         private void OnEnable()
         {
+            ShareStatusVisuals();
             if (Combat != null)
             {
                 Combat.BrokeTrap += OnTrapBroken;

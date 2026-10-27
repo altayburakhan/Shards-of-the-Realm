@@ -159,6 +159,13 @@ namespace ShardsOfTheRealm.UI
                            $"{Gameplay.Combat.Chill.FrostStacksToFreeze}'ü dondurur; boss donmaz, 2 sn %30 daha yavaşlar)";
                 case EquipmentEffect.FreezeSeconds: return $"Donma {Number(value)} sn sürer";
                 case EquipmentEffect.ThawDamage: return $"Donan düşman çözülürken {Number(value)} hasar alır";
+                case EquipmentEffect.HitRootChance: return $"Vuruş %{Percent(value)} ihtimalle düşmanı sabitler";
+                case EquipmentEffect.HitRootSeconds: return $"Sabitleme {Number(value)} sn sürer";
+                case EquipmentEffect.VineLashSeconds:
+                    return $"Z: imlece doğru sarmaşık, isabet edenleri {Number(value)} sn sabitler";
+                case EquipmentEffect.SetHealPerRoot: return $"sabitlenen düşman başına +{Number(value)} can";
+                case EquipmentEffect.BlockRootChance: return $"Bloklanan düşman %{Percent(value)} ihtimalle sabitlenir";
+                case EquipmentEffect.BlockRootSeconds: return $"Blok sabitlemesi {Number(value)} sn sürer";
                 default: return null;
             }
         }

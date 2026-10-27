@@ -70,5 +70,9 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Buz Kılıcı'nın Z yeteneği: buz dalgası
         IceWave,
+
+        // Sarmaşık takımı: Z'nin sarmaşığı ve sabitlenen düşmana sarılan kökler
+        VineLash,
+        Root,
     }
 }

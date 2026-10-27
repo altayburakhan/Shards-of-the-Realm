@@ -27,6 +27,8 @@ namespace ShardsOfTheRealm.Tests
                 Object.DestroyImmediate(wall.gameObject);
             foreach (var pickup in Object.FindObjectsByType<EquipmentPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Object.DestroyImmediate(pickup.gameObject);
+            foreach (var flipbook in Object.FindObjectsByType<EffectFlipbook>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(flipbook.gameObject);
             foreach (var obj in created)
             {
                 if (obj != null)
@@ -356,6 +358,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(EquipmentEffects.IceWaveRange, frame.rect.width / 2f / frame.pixelsPerUnit, 0.3f,
                 "Dalga menzile kadar uzanır (çapa ortada)");
 
+            foreach (var old in Object.FindObjectsByType<EffectFlipbook>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(old.gameObject);
             player.GetComponent<PlayerEquipment>().Equip(Load("frost_sword"), EquipmentTier.Purple);
             effects.IceWave(new Vector2(500f, 540f), Vector2.up);
             var flipbook = Object.FindAnyObjectByType<EffectFlipbook>();

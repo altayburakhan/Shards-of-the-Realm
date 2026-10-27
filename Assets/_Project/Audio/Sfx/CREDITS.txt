@@ -9,6 +9,9 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
   Zane Little Music, "Deep Bone Crack/Break SFX" (opengameart.org/content/deep-bone-crackbreak-sfx)
 - Buz dalgası (IceWave): artisticdude, "Freeze Spell" (opengameart.org/content/freeze-spell-0); baştaki sessizlik
   kırpıldı, sonu yumuşatıldı
+- Sarmaşık (VineLash): artisticdude, "Swishes Sound Pack" (opengameart.org/node/4693) savrulmasının ardından
+  AntumDeluge, "Thwack Sounds" (opengameart.org/content/thwack-sounds) şaklaması; tek kanala indirilip birleştirildi
+- Sabitleme (Root): AntumDeluge, "Thwack Sounds" (thwack-04, thwack-09)
 
 Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
 yazılmalı. Kısaltılıp sonları yumuşatıldı.

@@ -1047,6 +1047,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 021eadeaf41aa474099ac5dc896f1bf9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentEffects
+  vineLashFrames:
+  - {fileID: 21300000, guid: c31e24928adb58b44aa5d5738309f5a7, type: 3}
+  - {fileID: 21300000, guid: b822081e8396419499c6bbb8c0bf643d, type: 3}
+  - {fileID: 21300000, guid: 24e3cd1c8da234d4dbcd8a025ddf059f, type: 3}
+  - {fileID: 21300000, guid: 8328831e20024a546b9c28333967bee7, type: 3}
+  - {fileID: 21300000, guid: 3c9a37e7918271747bf010ec15943962, type: 3}
+  - {fileID: 21300000, guid: b750488d6db08474d8a541ca27d98987, type: 3}
+  - {fileID: 21300000, guid: ba7eaae17cc7a6f44a39cc5f5ef2dc09, type: 3}
+  - {fileID: 21300000, guid: da752f90c80fbe744bc99c15a33a74ec, type: 3}
+  - {fileID: 21300000, guid: 797ff9aba97d4e446aeac749a73f73e0, type: 3}
+  - {fileID: 21300000, guid: 039173de59daae2469a183133cac8392, type: 3}
+  rootVineFrames:
+  - {fileID: 21300000, guid: 9e65d29637b63894ca539ab89c9d03b5, type: 3}
+  - {fileID: 21300000, guid: 3be0708858cd28d46a3d0e56c52f7e30, type: 3}
+  - {fileID: 21300000, guid: bfccb0ad2ace2bb46baf581fb5ca2824, type: 3}
+  - {fileID: 21300000, guid: d6a0322893969d34eb5bc9d5ac34f3cf, type: 3}
+  - {fileID: 21300000, guid: 97a966ae194618f478e318caaae0dc03, type: 3}
+  - {fileID: 21300000, guid: b1354cd88880db741806c9bc64487faf, type: 3}
+  - {fileID: 21300000, guid: 2a474dcc19c14a446b336bd05b3c7351, type: 3}
+  - {fileID: 21300000, guid: 5b112e5d59660ab47ad2b1bfbb1d0b08, type: 3}
   effectMaterial: {fileID: 0}
   iceWaveFrames:
   - {fileID: 21300000, guid: d44f6b696dc587b4b8106ca5029b228a, type: 3}
@@ -1564,7 +1584,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043267832
+    rid: 7104565377043267884
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1610,7 +1630,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043267832
+    - rid: 7104565377043267884
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

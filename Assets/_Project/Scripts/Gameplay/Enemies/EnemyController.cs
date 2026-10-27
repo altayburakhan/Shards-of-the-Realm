@@ -73,7 +73,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public bool IsStunned => stagger != null && stagger.IsStunned;
 
         /// <summary>Yürüme hızı: tanımdaki hız, yavaşken (Chill) azalır.</summary>
-        public float MoveSpeed => definition.moveSpeed * Chill.SpeedFactorOf(this);
+        public float MoveSpeed => definition.moveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this);
 
         /// <summary>Oyuncunun yerini hep bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
         public bool IsHunting => hunting;

@@ -55,6 +55,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         FreezeSeconds,
         /// <summary>Donan düşman çözülürken aldığı hasar.</summary>
         ThawDamage,
+        /// <summary>Kılıç vuruşunun düşmanı sabitleme olasılığı (0.15 = %15).</summary>
+        HitRootChance,
+        /// <summary>Kılıç vuruşunun sabitleme süresi (sn).</summary>
+        HitRootSeconds,
+        /// <summary>Z: imlece doğru sarmaşık; isabet edenler bu kadar sn sabitlenir (0 = yetenek yok).</summary>
+        VineLashSeconds,
+        /// <summary>Takım: sabitlenen düşman başına yenilenen can.</summary>
+        SetHealPerRoot,
+        /// <summary>Bloklanan saldırganı sabitleme olasılığı.</summary>
+        BlockRootChance,
+        /// <summary>Blok sabitlemesinin süresi (sn).</summary>
+        BlockRootSeconds,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
