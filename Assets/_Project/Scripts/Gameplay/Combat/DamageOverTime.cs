@@ -18,6 +18,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
         public int DamagePerTick { get; private set; }
         public bool IsActive => remaining > 0f && DamagePerTick > 0;
+        public float Remaining => IsActive ? remaining : 0f;
 
         protected abstract DamageKind Kind { get; }
 
@@ -41,6 +42,24 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             Tint(true);
         }
 
+        /// <summary>Sürüyorsa süreye seconds ekler (hasarı güçlü olanı tutar); sürmüyorsa Apply gibi başlatır.</summary>
+        public void Extend(float seconds, int damagePerTick, float interval, GameObject from)
+        {
+            if (!IsActive)
+            {
+                Apply(seconds, damagePerTick, interval, from);
+                return;
+            }
+            if (seconds <= 0f)
+                return;
+            remaining += seconds;
+            DamagePerTick = Mathf.Max(DamagePerTick, damagePerTick);
+            source = from;
+        }
+
+        /// <summary>Bir tıkın hasarı (türler ekleme yapabilir, ör. yanmada azami canın bir oranı).</summary>
+        protected virtual int TickDamage(Health target) => DamagePerTick;
+
         /// <summary>Zamanı ilerletir (Update'ten; testlerde elle çağrılabilir).</summary>
         public void Tick(float deltaTime)
         {
@@ -56,7 +75,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             while (tickTimer >= tickSeconds - 0.0001f && !health.IsDead)
             {
                 tickTimer -= tickSeconds;
-                health.TakeDamageOverTime(DamagePerTick, source, Kind);
+                health.TakeDamageOverTime(TickDamage(health), source, Kind);
             }
             if (remaining <= 0f || health.IsDead)
             {

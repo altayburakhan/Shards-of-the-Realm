@@ -73,6 +73,22 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockCritChance,
         /// <summary>Takım: kritik vuruş başına yenilenen can.</summary>
         SetHealPerCrit,
+        /// <summary>Kılıç vuruşu düşmanı bu kadar sn yakar.</summary>
+        HitBurnSeconds,
+        /// <summary>Kılıcın yakmasının saniyedeki hasarı.</summary>
+        HitBurnDamage,
+        /// <summary>Z: önüne koni şeklinde magma; isabet edenlere bu kadar hasar (0 = yetenek yok).</summary>
+        MagmaSprayDamage,
+        /// <summary>1 ise magma, zaten yanan düşmanın kalan yanma süresine ekler.</summary>
+        MagmaSprayExtends,
+        /// <summary>Bloklanan saldırgan bu kadar sn yanar.</summary>
+        BlockBurnSeconds,
+        /// <summary>Blok yakmasının saniyedeki hasarı.</summary>
+        BlockBurnDamage,
+        /// <summary>1 ise R: etrafı alevle sarar (alev halkası).</summary>
+        FireAura,
+        /// <summary>Takım: yanan düşmanlar her yanma tıkında azami canlarının bu oranı kadar ek hasar alır (en az 1).</summary>
+        SetBurnMaxHealthDamage,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

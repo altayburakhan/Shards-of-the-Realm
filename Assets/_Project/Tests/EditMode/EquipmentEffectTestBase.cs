@@ -20,6 +20,7 @@ namespace ShardsOfTheRealm.Tests
         [TearDown]
         public void CleanupCreated()
         {
+            Burn.EnemyMaxHealthBonus = 0f;
             foreach (var flipbook in Object.FindObjectsByType<EffectFlipbook>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Object.DestroyImmediate(flipbook.gameObject);
             foreach (var obj in created)

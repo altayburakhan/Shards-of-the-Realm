@@ -74,5 +74,9 @@ namespace ShardsOfTheRealm.Core.Audio
         // Sarmaşık takımı: Z'nin sarmaşığı ve sabitlenen düşmana sarılan kökler
         VineLash,
         Root,
+
+        // Magma takımı: Z'nin magma püskürtmesi ve R'nin alev halkası
+        MagmaSpray,
+        FireAura,
     }
 }

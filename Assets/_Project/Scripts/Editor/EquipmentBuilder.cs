@@ -80,6 +80,12 @@ namespace ShardsOfTheRealm.EditorTools
                         Effect(EquipmentEffect.CritDamageBonus, 0.5f)), ShadowSwordTiers());
                 case "shadow_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockCritChance, 0.05f)), ShadowShieldTiers());
+                case "magma_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.HitBurnSeconds, 2f),
+                        Effect(EquipmentEffect.HitBurnDamage, 2f)), MagmaSwordTiers());
+                case "magma_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockBurnSeconds, 2f),
+                        Effect(EquipmentEffect.BlockBurnDamage, 1f)), MagmaShieldTiers());
                 default:
                     return item;
             }
@@ -93,6 +99,27 @@ namespace ShardsOfTheRealm.EditorTools
             // Turuncu: kritik ×2 (temelin ×1.5'i) -> genel ×2'nin üstüne temel +0.5 ve tier +0.5.
             Tier(Mods(Damage(30f), Crit(0.15f)), Effect(EquipmentEffect.CritDamageBonus, 0.5f),
                 Effect(EquipmentEffect.SetHealPerCrit, 2f)),
+        };
+
+        // Magma: yanma süresi temel 2 sn; maviden itibaren +1 (3 sn).
+        public static TierValues[] MagmaSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.HitBurnSeconds, 1f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 15f),
+                Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.02f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 20f),
+                Effect(EquipmentEffect.MagmaSprayExtends, 1f), Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.03f)),
+        };
+
+        public static TierValues[] MagmaShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
+                Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.02f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
+                Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.03f)),
         };
 
         public static TierValues[] ShadowShieldTiers() => new[]

@@ -9,8 +9,8 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma, Özel (kılıcın Z yeteneği, ör. Buz Kılıcı'nın buz
-    /// dalgası; yoksa boş) ve Kalkan Özel (kalkanın R yeteneği, ör. Meteorit Kalkan'ın duvarı; duvar dikiliyken kutu
-    /// parlar). Kılıç ve Kalkan kutularında eldeki parçaların simgesi durur; fare üstüne gelince parçanın adı tier
+    /// dalgası; yoksa boş) ve Kalkan Özel (kalkanın R yeteneği, ör. Meteorit Kalkan'ın duvarı, Magma Kalkanı'nın alev halkası;
+    /// duvar dikiliyken ya da yetenek sürerken kutu parlar, beklemesi kutuda görünür). Kılıç ve Kalkan kutularında eldeki parçaların simgesi durur; fare üstüne gelince parçanın adı tier
     /// renginde, altında özellikleri ve yeteneğin değerleri yazar. Her kutu bronz çerçeveli, ikonu içinde,
     /// tuşu altında; bekleme süresinde koyu katman yukarıdan aşağı boşalır ve kalan saniye yazar. Kullanılırken kutu parlar.
     /// Fare kutunun üstüne gelince yeteneğin ne yaptığı ve güncel değerleri (hasar, blok, bekleme) yazar.
@@ -111,6 +111,9 @@ namespace ShardsOfTheRealm.UI
 
         private string ShieldSpecialText()
         {
+            var special = Effects != null ? Effects.ShieldSpecialDescription : null;
+            if (special != null)
+                return "R: " + special;
             if (WallPlacer != null && WallPlacer.Wall != null)
                 return "R: dikili duvarı geri alır\n(kalkan ele döner)";
             if (WallPlacer != null && WallPlacer.CanPlace)
@@ -183,8 +186,17 @@ namespace ShardsOfTheRealm.UI
                 SetActive(Special, input.IsSpecialPressed);
             if (Effects != null)
                 Show(Special, Effects.SpecialCooldownRemaining, Effects.SpecialCooldownSeconds);
-            if (WallPlacer != null)
-                SetActive(ShieldSpecial, WallPlacer.Wall != null);
+            if (Effects != null && Effects.HasShieldSpecial)
+            {
+                Show(ShieldSpecial, Effects.ShieldSpecialCooldownRemaining, Effects.ShieldSpecialCooldownSeconds);
+                SetActive(ShieldSpecial, Effects.IsShieldSpecialActive);
+            }
+            else
+            {
+                Show(ShieldSpecial, 0f, 0f);
+                if (WallPlacer != null)
+                    SetActive(ShieldSpecial, WallPlacer.Wall != null);
+            }
         }
 
         private ShieldWallPlacer WallPlacer =>

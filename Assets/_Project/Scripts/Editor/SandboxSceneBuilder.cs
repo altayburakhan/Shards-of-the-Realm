@@ -482,6 +482,8 @@ namespace ShardsOfTheRealm.EditorTools
             var effects = player.AddComponent<EquipmentEffects>();
             effects.SetIceWaveFrames(EffectFrames("IceWave", "icewave"));
             effects.SetVineFrames(EffectFrames("VineLash", "vinelash"), EffectFrames("RootVines", "rootvines"));
+            effects.SetMagmaFrames(EffectFrames("MagmaSpray", "magmaspray"), EffectFrames("FireAura", "fireaura_behind"),
+                EffectFrames("FireAura", "fireaura_front"));
             return rig;
         }
 

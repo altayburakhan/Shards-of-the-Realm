@@ -47,6 +47,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private PlayerUpgrades upgrades;
         private PlayerInputReader input;
         private float specialReadyAt = float.NegativeInfinity;
+        private float shieldSpecialReadyAt = float.NegativeInfinity;
 
         /// <summary>Olasılıklı etkilerin zarı (0..1); testler sabit değer verebilir.</summary>
         public System.Func<float> Roll = () => Random.value;
@@ -97,6 +98,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Chill.Apply(target, slow, Equipment.Effect(EquipmentEffect.HitSlowSeconds));
             VineOnHit(target);
             ShadowOnHit();
+            MagmaOnHit(target);
         }
 
         /// <summary>
@@ -115,6 +117,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Chill.On(attacker).AddFrost(Equipment.Effect(EquipmentEffect.FreezeSeconds),
                     Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
             VineOnBlock(attacker);
+            MagmaOnBlock(attacker);
         }
 
 
@@ -124,11 +127,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             None,
             IceWave,
             VineLash,
+            MagmaSpray,
         }
 
         public SwordSpecial Special =>
             Equipment.Effect(EquipmentEffect.IceWaveSeconds) > 0f ? SwordSpecial.IceWave :
             Equipment.Effect(EquipmentEffect.VineLashSeconds) > 0f ? SwordSpecial.VineLash :
+            Equipment.Effect(EquipmentEffect.MagmaSprayDamage) > 0f ? SwordSpecial.MagmaSpray :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -138,6 +143,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             SwordSpecial.IceWave => IceWaveCooldown,
             SwordSpecial.VineLash => VineLashCooldown,
+            SwordSpecial.MagmaSpray => MagmaSprayCooldown,
             _ => 0f,
         };
 
@@ -160,6 +166,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     case SwordSpecial.VineLash:
                         text = $"Sarmaşık: imlece doğru {VineLashRange:0.#} birim uzanır,\nisabet edenleri " +
                                $"{Equipment.Effect(EquipmentEffect.VineLashSeconds):0.#} sn sabitler";
+                        break;
+                    case SwordSpecial.MagmaSpray:
+                        text = $"Magma: önüne koni şeklinde magma, {Equipment.Effect(EquipmentEffect.MagmaSprayDamage):0} hasar " +
+                               $"ve {MagmaSprayBurnSeconds:0} sn yanma";
+                        if (Equipment.Effect(EquipmentEffect.MagmaSprayExtends) > 0f)
+                            text += "\nyananın süresine eklenir";
                         break;
                     default:
                         return null;
@@ -184,7 +196,53 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case SwordSpecial.VineLash:
                     VineLash(transform.position, aim);
                     break;
+                case SwordSpecial.MagmaSpray:
+                    MagmaSpray(transform.position, aim);
+                    break;
             }
+            return true;
+        }
+
+        /// <summary>Takılı kalkanın R yeteneği (Meteorit Kalkan'ın duvarı ShieldWallPlacer'da).</summary>
+        public enum ShieldSpecial
+        {
+            None,
+            FireAura,
+        }
+
+        public ShieldSpecial ShieldAbility =>
+            Equipment.Effect(EquipmentEffect.FireAura) > 0f ? ShieldSpecial.FireAura : ShieldSpecial.None;
+
+        public bool HasShieldSpecial => ShieldAbility != ShieldSpecial.None;
+
+        public float ShieldSpecialCooldownSeconds => ShieldAbility switch
+        {
+            ShieldSpecial.FireAura => FireAuraCooldown,
+            _ => 0f,
+        };
+
+        public float ShieldSpecialCooldownRemaining => Mathf.Max(0f, shieldSpecialReadyAt - Time.time);
+
+        /// <summary>R yeteneği şu an sürüyor mu (HUD kutusu parlar)?</summary>
+        public bool IsShieldSpecialActive => IsFireAuraActive;
+
+        /// <summary>R yeteneğinin açıklaması (HUD); yoksa null.</summary>
+        public string ShieldSpecialDescription => ShieldAbility switch
+        {
+            ShieldSpecial.FireAura => $"Alev halkası: {FireAuraSeconds:0} sn etrafını alev sarar,\n{FireAuraRadius:0.#} birim " +
+                                      $"içindeki düşmanlar her saniye yanar\nBekleme {FireAuraCooldown:0} sn",
+            _ => null,
+        };
+
+        /// <summary>R: kalkanın yeteneği varsa ve bekleme bittiyse kullanır.</summary>
+        public bool TryShieldSpecial()
+        {
+            var special = ShieldAbility;
+            if (special == ShieldSpecial.None || Time.time < shieldSpecialReadyAt)
+                return false;
+            shieldSpecialReadyAt = Time.time + ShieldSpecialCooldownSeconds;
+            if (special == ShieldSpecial.FireAura)
+                StartFireAura();
             return true;
         }
 
@@ -325,7 +383,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
             input = GetComponent<PlayerInputReader>();
             if (input != null)
+            {
                 input.SpecialPressed += OnSpecialPressed;
+                input.ShieldSpecialPressed += OnShieldSpecialPressed;
+            }
         }
 
         private void OnDisable()
@@ -337,15 +398,23 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Blocked -= OnBlocked;
             }
             if (input != null)
+            {
                 input.SpecialPressed -= OnSpecialPressed;
+                input.ShieldSpecialPressed -= OnShieldSpecialPressed;
+            }
+            Burn.EnemyMaxHealthBonus = 0f;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
 
         private void OnSpecialPressed() => TrySpecial();
 
+        private void OnShieldSpecialPressed() => TryShieldSpecial();
+
         private void Update()
         {
+            UpdateMagmaSet();
+            TickFireAura();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();

@@ -12,6 +12,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - Sarmaşık (VineLash): artisticdude, "Swishes Sound Pack" (opengameart.org/node/4693) savrulmasının ardından
   AntumDeluge, "Thwack Sounds" (opengameart.org/content/thwack-sounds) şaklaması; tek kanala indirilip birleştirildi
 - Sabitleme (Root): AntumDeluge, "Thwack Sounds" (thwack-04, thwack-09)
+- Magma (MagmaSpray, Fire Staff 1 ve 3) ve alev halkası (FireAura, Fire Staff 18): LEGIT Audio, "Fire Staff Sound
+  Effects" (opengameart.org/content/fire-staff-sound-effects); kısaltıldı, 48 kHz tek kanala indirildi
 
 Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
 yazılmalı. Kısaltılıp sonları yumuşatıldı.

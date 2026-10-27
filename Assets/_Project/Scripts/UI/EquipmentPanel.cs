@@ -172,6 +172,17 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockCritChance:
                     return $"Bloktan sonra {Number(EquipmentEffects.BlockCritSeconds)} sn kritik ihtimali +%{Percent(value)}";
                 case EquipmentEffect.SetHealPerCrit: return $"kritik vuruş başına +{Number(value)} can";
+                case EquipmentEffect.HitBurnSeconds: return $"Vurduğun düşman {Number(value)} sn yanar";
+                case EquipmentEffect.HitBurnDamage: return $"Yanma saniyede {Number(value)} hasar";
+                case EquipmentEffect.MagmaSprayDamage:
+                    return $"Z: önüne koni şeklinde magma, {Number(value)} hasar ve {Number(EquipmentEffects.MagmaSprayBurnSeconds)} sn yanma";
+                case EquipmentEffect.MagmaSprayExtends: return "Magma, yanan düşmanın kalan süresine eklenir";
+                case EquipmentEffect.BlockBurnSeconds: return $"Bloklanan düşman {Number(value)} sn yanar";
+                case EquipmentEffect.BlockBurnDamage: return $"Blok yanması saniyede {Number(value)} hasar";
+                case EquipmentEffect.FireAura:
+                    return $"R: {Number(EquipmentEffects.FireAuraSeconds)} sn etrafını alev sarar, yakındaki düşmanlar yanar";
+                case EquipmentEffect.SetBurnMaxHealthDamage:
+                    return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
                 default: return null;
             }
         }
