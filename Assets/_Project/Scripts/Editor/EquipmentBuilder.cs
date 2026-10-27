@@ -62,9 +62,11 @@ namespace ShardsOfTheRealm.EditorTools
                 MeteoriteSwordTiers()),
             WithTiers(WithAbility(Shield("meteorite_shield", "Meteorit Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.15f)),
                 EquipmentAbility.PlaceableWall), MeteoriteShieldTiers()),
-            // Buz ve sarmaşık takımları: değerleri ve yetenekleri sonra belirlenecek.
-            Weapon("frost_sword", "Buz Kılıcı", new Vector2(7f, 25f)),
-            Shield("frost_shield", "Buz Kalkanı"),
+            // Sarmaşık takımı: değerleri ve yetenekleri sonra belirlenecek.
+            WithTiers(WithEffects(Weapon("frost_sword", "Buz Kılıcı", new Vector2(7f, 25f)),
+                Effect(EquipmentEffect.HitSlow, 0.2f), Effect(EquipmentEffect.HitSlowSeconds, 2f)), FrostSwordTiers()),
+            WithTiers(WithEffects(Shield("frost_shield", "Buz Kalkanı"),
+                Effect(EquipmentEffect.BlockFrost, 1f), Effect(EquipmentEffect.FreezeSeconds, 1f)), FrostShieldTiers()),
             Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)),
             Shield("vine_shield", "Sarmaşık Kalkanı"),
         }.Concat(CandidateSets()).ToArray();
@@ -147,6 +149,43 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.WallWidth, 4f), Effect(EquipmentEffect.WallExplodes, 1f),
                 Effect(EquipmentEffect.SetWallDamageBoost, 0.2f)),
         };
+
+        /// <summary>
+        /// Buz Kılıcı: vurduğunu 2 sn %20 (maviden itibaren %35) yavaşlatır; mordan itibaren Z buz dalgası (mor 1 sn,
+        /// turuncu 3 sn ve yavaş olanları dondurur); takımda yavaşlamış düşmanlardan alınan hasar %5 / %10 azalır.
+        /// </summary>
+        public static TierValues[] FrostSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.HitSlow, 0.15f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.HitSlow, 0.15f), Effect(EquipmentEffect.IceWaveSeconds, 1f),
+                Effect(EquipmentEffect.SetSlowedDamageReduction, 0.05f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitSlow, 0.15f), Effect(EquipmentEffect.IceWaveSeconds, 3f),
+                Effect(EquipmentEffect.IceWaveFreezes, 1f), Effect(EquipmentEffect.SetSlowedDamageReduction, 0.10f)),
+        };
+
+        /// <summary>
+        /// Buz Kalkanı: blok buzlanma işler, 3 yük dondurur (1 sn; mavi 2, mor 4, turuncu 8 sn); mor ve turuncuda çözülürken
+        /// 50 / 80 hasar; takım bonusu kılıçla aynı.
+        /// </summary>
+        public static TierValues[] FrostShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FreezeSeconds, 1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FreezeSeconds, 3f), Effect(EquipmentEffect.ThawDamage, 50f),
+                Effect(EquipmentEffect.SetSlowedDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FreezeSeconds, 7f), Effect(EquipmentEffect.ThawDamage, 80f),
+                Effect(EquipmentEffect.SetSlowedDamageReduction, 0.10f)),
+        };
+
+        /// <summary>Temel etkileri yazar; zaten varsa dokunmaz (Inspector'daki dengeleme korunur).</summary>
+        public static EquipmentDefinition WithEffects(EquipmentDefinition item, params EquipmentEffectValue[] effects)
+        {
+            if (item.effects != null && item.effects.Count > 0)
+                return item;
+            item.effects = new List<EquipmentEffectValue>(effects);
+            return Save(item);
+        }
 
         /// <summary>
         /// Tierlerin eklemelerini yazar (yeşilden turuncuya). Tierleri zaten doluysa dokunmaz (Inspector'daki dengeleme

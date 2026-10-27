@@ -13,6 +13,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// Meteorit Kılıç'ın kırdığı tuzak (maviden itibaren) patlar ve çevresindeki düşmanlara vurur; turuncuda patlama yakındaki
     /// tuzakları da patlatır (zincirleme), patlatılabilen duvar (turuncu Meteorit Kalkan) da patlar. Meteorit takımında
     /// tuzak kırmak ve duvar dikmek kısa süre hasarı artırır.
+    /// Buz Kılıcı vurduğunu yavaşlatır; mordan itibaren Z ile önüne buz dalgası gönderir (turuncuda zaten yavaş olanlar
+    /// donar). Buz Kalkanı'yla başarılı blok saldırana buzlanma işler. Buz takımında yavaşlamış düşmanların vuruşu azalır.
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
     public class EquipmentEffects : MonoBehaviour, IIncomingDamageFilter
@@ -23,6 +25,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const float BlastKnockback = 3f;
         public const string TrapBoostKey = "meteorite-trap";
         public const string WallBoostKey = "meteorite-wall";
+        /// <summary>Buz dalgası: menzil (birim), açı (derece), yavaşlatma ve bekleme süresi (sn).</summary>
+        public const float IceWaveRange = 3f;
+        public const float IceWaveArc = 90f;
+        public const float IceWaveSlow = 0.5f;
+        public const float IceWaveCooldown = 8f;
 
         [Tooltip("Efektlerin malzemesi (ışıktan etkilenmeyen sprite malzemesi; boşsa kılıç izininki).")]
         [SerializeField] private Material effectMaterial;
@@ -34,6 +41,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private PlayerEquipment equipment;
         private PlayerCombat combat;
         private PlayerUpgrades upgrades;
+        private PlayerInputReader input;
+        private float specialReadyAt = float.NegativeInfinity;
 
         private PlayerEquipment Equipment => equipment != null ? equipment : equipment = GetComponent<PlayerEquipment>();
 
@@ -53,10 +62,94 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public static int ReduceFlat(int amount, float flat) =>
             amount <= 0 || flat <= 0f ? amount : Mathf.Max(1, amount - Mathf.RoundToInt(flat));
 
+        /// <summary>Hasar oranla azalır; en az 1 kalır (hasarsız vuruş hasarsız kalır).</summary>
+        public static int ReduceFraction(int amount, float fraction) =>
+            amount <= 0 || fraction <= 0f ? amount : Mathf.Max(1, Mathf.RoundToInt(amount * (1f - Mathf.Clamp01(fraction))));
+
         public DamageInfo Filter(DamageInfo hit)
         {
-            var flat = Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction);
-            return flat > 0f ? hit.With(ReduceFlat(hit.Amount, flat), hit.Knockback) : hit;
+            var amount = hit.Amount;
+            var slowed = Equipment.SetEffect(EquipmentEffect.SetSlowedDamageReduction);
+            if (slowed > 0f && hit.Source != null && Chill.IsSlowedNow(hit.Source.GetComponentInParent<Health>()))
+                amount = ReduceFraction(amount, slowed);
+            amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
+            return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
+        }
+
+        /// <summary>Kılıç bir düşmana indi: Buz Kılıcı yavaşlatır.</summary>
+        public void OnSwordHit(Health target, int dealt)
+        {
+            if (dealt <= 0 || target == null)
+                return;
+            var slow = Equipment.Effect(EquipmentEffect.HitSlow);
+            if (slow > 0f)
+                Chill.Apply(target, slow, Equipment.Effect(EquipmentEffect.HitSlowSeconds));
+        }
+
+        /// <summary>Başarılı blok: Buz Kalkanı saldırana bir buzlanma yükü işler (3 yük dondurur).</summary>
+        public void OnBlocked(DamageInfo hit)
+        {
+            if (Equipment.Effect(EquipmentEffect.BlockFrost) <= 0f || hit.Source == null)
+                return;
+            var attacker = hit.Source.GetComponentInParent<Health>();
+            if (attacker == null || attacker.IsDead || attacker.Faction == Faction.Player)
+                return;
+            Chill.On(attacker).AddFrost(Equipment.Effect(EquipmentEffect.FreezeSeconds),
+                Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
+        }
+
+        /// <summary>Takılı kılıcın Z yeteneği var mı (Buz Kılıcı mordan itibaren)?</summary>
+        public bool HasSpecial => Equipment.Effect(EquipmentEffect.IceWaveSeconds) > 0f;
+
+        public float SpecialCooldownSeconds => HasSpecial ? IceWaveCooldown : 0f;
+        public float SpecialCooldownRemaining => Mathf.Max(0f, specialReadyAt - Time.time);
+
+        /// <summary>Z yeteneğinin açıklaması (HUD); yoksa null.</summary>
+        public string SpecialDescription
+        {
+            get
+            {
+                var seconds = Equipment.Effect(EquipmentEffect.IceWaveSeconds);
+                if (seconds <= 0f)
+                    return null;
+                var text = $"Buz dalgası: önündeki düşmanları {seconds:0.#} sn %{Mathf.RoundToInt(IceWaveSlow * 100f)} yavaşlatır";
+                if (Equipment.Effect(EquipmentEffect.IceWaveFreezes) > 0f)
+                    text += "\nzaten yavaş olanlar donar";
+                return text + $"\nBekleme {IceWaveCooldown:0.#} sn";
+            }
+        }
+
+        /// <summary>Z: yetenek varsa ve bekleme bittiyse kullanır.</summary>
+        public bool TrySpecial()
+        {
+            if (!HasSpecial || Time.time < specialReadyAt)
+                return false;
+            specialReadyAt = Time.time + IceWaveCooldown;
+            var aim = Combat != null ? Combat.Aim : Vector2.down;
+            IceWave(transform.position, aim);
+            return true;
+        }
+
+        /// <summary>
+        /// Buz dalgası: önündeki konide düşmanlar IceWaveSeconds boyunca yavaşlar; turuncuda zaten yavaş olanlar aynı süre
+        /// donar. İsabet sayısını döner.
+        /// </summary>
+        public int IceWave(Vector2 origin, Vector2 aim)
+        {
+            var seconds = Equipment.Effect(EquipmentEffect.IceWaveSeconds);
+            if (seconds <= 0f)
+                return 0;
+            var freezes = Equipment.Effect(EquipmentEffect.IceWaveFreezes) > 0f;
+            MeleeHitScanner.FindTargets(origin, aim, IceWaveRange, IceWaveArc, Faction.Enemy, targets);
+            foreach (var target in targets)
+            {
+                if (freezes && Chill.IsSlowedNow(target))
+                    Chill.On(target).Freeze(seconds, 0, gameObject);
+                Chill.Apply(target, IceWaveSlow, seconds);
+            }
+            SfxPlayer.Play(SfxId.SwordSwing, origin);
+            EquipmentVfx.Cone(origin, aim, IceWaveRange, IceWaveArc, EquipmentVfx.FrostColor, EffectMaterial);
+            return targets.Count;
         }
 
         /// <summary>Hasar artışı süreni (anahtar başına; yenisi süreyi yeniler).</summary>
@@ -155,14 +248,31 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private void OnEnable()
         {
             if (Combat != null)
+            {
                 Combat.BrokeTrap += OnTrapBroken;
+                Combat.HitLanded += OnHitLanded;
+                Combat.Blocked += OnBlocked;
+            }
+            input = GetComponent<PlayerInputReader>();
+            if (input != null)
+                input.SpecialPressed += OnSpecialPressed;
         }
 
         private void OnDisable()
         {
             if (Combat != null)
+            {
                 Combat.BrokeTrap -= OnTrapBroken;
+                Combat.HitLanded -= OnHitLanded;
+                Combat.Blocked -= OnBlocked;
+            }
+            if (input != null)
+                input.SpecialPressed -= OnSpecialPressed;
         }
+
+        private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
+
+        private void OnSpecialPressed() => TrySpecial();
 
         private void Update()
         {

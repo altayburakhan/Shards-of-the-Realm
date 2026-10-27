@@ -39,6 +39,22 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         WallExplodes,
         /// <summary>Takım: duvar dikilince 3 sn bu oranda fazla hasar (0.2 = %20).</summary>
         SetWallDamageBoost,
+        /// <summary>Kılıçtan hasar alan düşman bu oranda yavaşlar (0.2 = %20).</summary>
+        HitSlow,
+        /// <summary>Kılıcın yavaşlatmasının süresi (sn).</summary>
+        HitSlowSeconds,
+        /// <summary>Z: önüne buz dalgası; isabet edenler bu kadar sn yavaşlar (0 = yetenek yok).</summary>
+        IceWaveSeconds,
+        /// <summary>1 ise buz dalgası zaten yavaş olanları aynı süre dondurur.</summary>
+        IceWaveFreezes,
+        /// <summary>Takım: yavaşlamış düşmanlardan alınan hasar bu oranda azalır (0.05 = %5).</summary>
+        SetSlowedDamageReduction,
+        /// <summary>1 ise başarılı blok saldırana bir buzlanma yükü işler (Chill.AddFrost).</summary>
+        BlockFrost,
+        /// <summary>Buzlanmayla donma süresi (sn).</summary>
+        FreezeSeconds,
+        /// <summary>Donan düşman çözülürken aldığı hasar.</summary>
+        ThawDamage,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

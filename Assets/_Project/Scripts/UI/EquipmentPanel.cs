@@ -148,6 +148,17 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.WallExplodes: return "Duvar, Meteorit Kılıç'ın patlamasıyla patlar";
                 case EquipmentEffect.SetWallDamageBoost:
                     return $"duvar dikince {Number(EquipmentEffects.BoostSeconds)} sn %{Percent(value)} fazla hasar";
+                case EquipmentEffect.HitSlow: return $"Vurduğun düşman %{Percent(value)} yavaşlar";
+                case EquipmentEffect.HitSlowSeconds: return $"Yavaşlatma {Number(value)} sn sürer";
+                case EquipmentEffect.IceWaveSeconds:
+                    return $"Z: önüne buz dalgası, {Number(value)} sn %{Percent(EquipmentEffects.IceWaveSlow)} yavaşlatır";
+                case EquipmentEffect.IceWaveFreezes: return "Buz dalgası zaten yavaş olanları dondurur";
+                case EquipmentEffect.SetSlowedDamageReduction: return $"yavaşlamış düşmanlardan alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.BlockFrost:
+                    return $"Blok saldırana buzlanma işler (her biri %{Percent(Gameplay.Combat.Chill.FrostSlowPerStack)} yavaşlatır, " +
+                           $"{Gameplay.Combat.Chill.FrostStacksToFreeze}'ü dondurur; boss donmaz, 2 sn %30 daha yavaşlar)";
+                case EquipmentEffect.FreezeSeconds: return $"Donma {Number(value)} sn sürer";
+                case EquipmentEffect.ThawDamage: return $"Donan düşman çözülürken {Number(value)} hasar alır";
                 default: return null;
             }
         }

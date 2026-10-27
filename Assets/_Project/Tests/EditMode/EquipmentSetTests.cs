@@ -294,5 +294,111 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual("meteorite_shield", equipment.Shield.id, "Kalkan ele döner");
             Assert.AreEqual(EquipmentTier.Orange, equipment.ShieldTier);
         }
+
+        private Health StaggerDummy(Vector2 position)
+        {
+            var health = Dummy(position);
+            health.gameObject.AddComponent<Rigidbody2D>().gravityScale = 0f;
+            health.gameObject.AddComponent<Stagger>();
+            return health;
+        }
+
+        [Test]
+        public void FrostSword_SlowsWhatItHits_MoreFromBlue()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            var target = Dummy(new Vector2(500f, 530f));
+
+            equipment.Equip(Load("frost_sword"), EquipmentTier.Green);
+            effects.OnSwordHit(target, 5);
+            Assert.AreEqual(0.2f, target.GetComponent<Chill>().Slow, 0.001f);
+
+            var other = Dummy(new Vector2(505f, 530f));
+            equipment.Equip(Load("frost_sword"), EquipmentTier.Blue);
+            effects.OnSwordHit(other, 5);
+            Assert.AreEqual(0.35f, other.GetComponent<Chill>().Slow, 0.001f);
+            Assert.IsFalse(effects.HasSpecial, "Z yeteneği mordan itibaren");
+        }
+
+        [Test]
+        public void FrostSword_IceWave_SlowsCone_OrangeFreezesAlreadySlowed()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            var origin = new Vector2(500f, 540f);
+            var ahead = StaggerDummy(origin + new Vector2(1.5f, 0f));
+            var behind = StaggerDummy(origin + new Vector2(-1.5f, 0f));
+            Physics2D.SyncTransforms();
+
+            equipment.Equip(Load("frost_sword"), EquipmentTier.Purple);
+            Assert.IsTrue(effects.HasSpecial);
+            Assert.AreEqual(1, effects.IceWave(origin, Vector2.right), "Yalnız önündeki");
+            Assert.AreEqual(0.5f, ahead.GetComponent<Chill>().Slow, 0.001f);
+            Assert.IsFalse(ahead.GetComponent<Chill>().IsFrozen, "Morda dondurmaz");
+            Assert.IsNull(behind.GetComponent<Chill>());
+
+            equipment.Equip(Load("frost_sword"), EquipmentTier.Orange);
+            effects.IceWave(origin, Vector2.right);
+            Assert.IsTrue(ahead.GetComponent<Chill>().IsFrozen, "Zaten yavaş olan donar");
+            Assert.IsTrue(ahead.GetComponent<Stagger>().IsStunned);
+        }
+
+        [Test]
+        public void FrostShield_ThreeBlockedHitsFreeze_ThawDamagesFromPurple()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            var attacker = StaggerDummy(new Vector2(500f, 550f));
+            var blocked = new DamageInfo(10, Vector2.left, 0f, attacker.gameObject);
+
+            equipment.Equip(Load("frost_shield"), EquipmentTier.Purple);
+            effects.OnBlocked(blocked);
+            var chill = attacker.GetComponent<Chill>();
+            Assert.AreEqual(1, chill.FrostStacks);
+            Assert.AreEqual(0.2f, chill.Slow, 0.001f);
+            effects.OnBlocked(blocked);
+            Assert.AreEqual(0.4f, chill.Slow, 0.001f);
+            effects.OnBlocked(blocked);
+            Assert.IsTrue(chill.IsFrozen, "3. yük dondurur");
+            Assert.AreEqual(0, chill.FrostStacks);
+
+            chill.EndFreezeNow();
+            chill.Tick();
+            Assert.AreEqual(attacker.Max - 50, attacker.Current, "Mor: çözülürken 50 hasar");
+        }
+
+        [Test]
+        public void FrostShield_TargetsWithoutStagger_ResistFreeze_SlowMoreInstead()
+        {
+            var boss = Dummy(new Vector2(500f, 560f));
+            var chill = Chill.On(boss);
+            chill.AddFrost(1f);
+            chill.AddFrost(1f);
+            Assert.IsTrue(chill.AddFrost(1f));
+            Assert.IsFalse(chill.IsFrozen, "Boss donmaz");
+            Assert.AreEqual(0.7f, chill.Slow, 0.001f, "Onun yerine %30 daha yavaşlar");
+        }
+
+        [Test]
+        public void FrostSet_SlowedEnemiesHitLess()
+        {
+            var player = Player();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var effects = player.GetComponent<EquipmentEffects>();
+            var attacker = Dummy(new Vector2(500f, 570f));
+            var hit = new DamageInfo(40, Vector2.left, 0f, attacker.gameObject);
+
+            equipment.Equip(Load("frost_sword"), EquipmentTier.Orange);
+            equipment.Equip(Load("frost_shield"), EquipmentTier.White);
+            Assert.AreEqual(40, effects.Filter(hit).Amount, "Yavaş değilse azalmaz");
+            Chill.Apply(attacker, 0.2f, 5f);
+            Assert.AreEqual(36, effects.Filter(hit).Amount, "Turuncu: %10");
+            equipment.Equip(Load("wooden_shield"));
+            Assert.AreEqual(40, effects.Filter(hit).Amount, "Takım yoksa yok");
+        }
     }
 }

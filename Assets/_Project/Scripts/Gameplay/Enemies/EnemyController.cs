@@ -210,7 +210,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var stunned = IsStunned && brain != null && brain.State != EnemyState.Dead;
             if (stunned != showingStun)
                 ShowStun(stunned);
-            if (stunned && spriteRenderer != null)
+            // Donan düşman sallanmaz, kaskatı durur.
+            if (stunned && spriteRenderer != null && !Chill.IsFrozenNow(this))
                 spriteRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, StunWobble(Time.time));
         }
 
