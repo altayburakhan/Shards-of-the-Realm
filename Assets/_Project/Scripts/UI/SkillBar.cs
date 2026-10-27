@@ -1,22 +1,24 @@
 using System.Globalization;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.World;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma ve Özel (kılıcın Z yeteneği, ör. Buz Kılıcı'nın buz
-    /// dalgası; yoksa boş). Her kutu bronz çerçeveli, ikonu içinde,
+    /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma, Özel (kılıcın Z yeteneği, ör. Buz Kılıcı'nın buz
+    /// dalgası; yoksa boş) ve Kalkan Özel (kalkanın R yeteneği, ör. Meteorit Kalkan'ın duvarı; duvar dikiliyken kutu
+    /// parlar). Her kutu bronz çerçeveli, ikonu içinde,
     /// tuşu altında; bekleme süresinde koyu katman yukarıdan aşağı boşalır ve kalan saniye yazar. Kullanılırken kutu parlar.
     /// Fare kutunun üstüne gelince yeteneğin ne yaptığı ve güncel değerleri (hasar, blok, bekleme) yazar.
     /// </summary>
     public class SkillBar : MonoBehaviour, IHudTipSource
     {
-        public const int SlotCount = 4;
-        public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3;
-        public static readonly string[] Keys = { "LMB", "RMB", "SPC", "Z" };
-        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel" };
+        public const int SlotCount = 5;
+        public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3, ShieldSpecial = 4;
+        public static readonly string[] Keys = { "LMB", "RMB", "SPC", "Z", "R" };
+        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel", "Kalkan Özel" };
 
         // Şerit eski genişliğinde (parşömenler ve ekipman varkenki gibi) dursun diye kutular büyük; 16 px simgeler
         // tam 2 kat (32) çizilir, pikseller keskin kalır.
@@ -35,6 +37,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private PlayerDodge dodge;
         [SerializeField] private PlayerInputReader input;
         private Gameplay.Equipment.EquipmentEffects effects;
+        private ShieldWallPlacer wallPlacer;
         [SerializeField] private RectTransform[] overlays = new RectTransform[0];
         [SerializeField] private Text[] timers = new Text[0];
         [SerializeField] private Image[] borders = new Image[0];
@@ -85,10 +88,21 @@ namespace ShardsOfTheRealm.UI
                     var special = Effects != null ? Effects.SpecialDescription : null;
                     return HudTooltip.Format(Names[Special], special != null
                         ? "Z: " + special
-                        : "Z: kılıç ve kalkanın özel yeteneği\n(takılı eşyada yok)");
+                        : "Z: kılıcın özel yeteneği\n(takılı eşyada yok)");
+                case ShieldSpecial:
+                    return HudTooltip.Format(Names[ShieldSpecial], ShieldSpecialText());
                 default:
                     return string.Empty;
             }
+        }
+
+        private string ShieldSpecialText()
+        {
+            if (WallPlacer != null && WallPlacer.Wall != null)
+                return "R: dikili duvarı geri alır\n(kalkan ele döner)";
+            if (WallPlacer != null && WallPlacer.CanPlace)
+                return $"R: kalkanı önüne duvar olarak diker\nGenişlik {Number(WallPlacer.DesiredWidth)} birim";
+            return "R: kalkanın özel yeteneği\n(takılı eşyada yok)";
         }
 
         private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
@@ -153,7 +167,12 @@ namespace ShardsOfTheRealm.UI
                 SetActive(Special, input.IsSpecialPressed);
             if (Effects != null)
                 Show(Special, Effects.SpecialCooldownRemaining, Effects.SpecialCooldownSeconds);
+            if (WallPlacer != null)
+                SetActive(ShieldSpecial, WallPlacer.Wall != null);
         }
+
+        private ShieldWallPlacer WallPlacer =>
+            wallPlacer != null || combat == null ? wallPlacer : wallPlacer = combat.GetComponent<ShieldWallPlacer>();
 
         private Gameplay.Equipment.EquipmentEffects Effects =>
             effects != null || combat == null ? effects : effects = combat.GetComponent<Gameplay.Equipment.EquipmentEffects>();

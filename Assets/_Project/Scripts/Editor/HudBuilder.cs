@@ -209,6 +209,8 @@ namespace ShardsOfTheRealm.EditorTools
                 SandboxSceneBuilder.LoadSprite(DodgeIconPath),
                 // Özel yetenek: kılıç ve kalkanın yetenekleri gelince simgesi olacak.
                 null,
+                // Kalkan özel (R): simgesiz.
+                null,
             }, SlotSprite(), Tooltip(panel));
             Fit(root);
             return bar;

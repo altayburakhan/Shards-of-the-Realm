@@ -55,6 +55,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNull(panel.Find("Divider"), "Ayraç yok");
             Assert.AreEqual(SkillBar.SlotCount, skills.GetComponent<SkillBar>().BuiltSlots);
             Assert.IsNotNull(panel.Find("SkillBar/Slot_Özel"), "Özel yetenek kutusu");
+            Assert.IsNotNull(panel.Find("SkillBar/Slot_Kalkan Özel"), "Kalkan özel (R) kutusu");
             Assert.IsFalse(panel.Find("SkillBar/Slot_Özel/Icon").GetComponent<Image>().enabled, "Yetenek yokken boş (beyaz kare yok)");
             Assert.Greater(panel.sizeDelta.x, SkillBar.Size.x, "Boyu içindekilere göre");
             Assert.Greater(panel.sizeDelta.y, SkillBar.Size.y);
@@ -96,6 +97,7 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains($"Hasar {combat.AttackDamage:0.##}", bar.TipFor(SkillBar.Sword));
             StringAssert.Contains($"-%{Mathf.RoundToInt(combat.BlockReduction * 100f)}", bar.TipFor(SkillBar.Shield));
             StringAssert.Contains("Bekleme", bar.TipFor(SkillBar.Dodge));
+            StringAssert.Contains("\nR: ", bar.TipFor(SkillBar.ShieldSpecial));
             Assert.AreEqual(string.Empty, bar.TipFor(99));
         }
 
