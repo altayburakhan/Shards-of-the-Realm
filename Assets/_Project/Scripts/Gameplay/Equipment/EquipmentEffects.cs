@@ -135,6 +135,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VineLash,
             MagmaSpray,
             VoidStep,
+            ElfDash,
         }
 
         public SwordSpecial Special =>
@@ -142,6 +143,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.VineLashSeconds) > 0f ? SwordSpecial.VineLash :
             Equipment.Effect(EquipmentEffect.MagmaSprayDamage) > 0f ? SwordSpecial.MagmaSpray :
             Equipment.Effect(EquipmentEffect.VoidStepDistance) > 0f ? SwordSpecial.VoidStep :
+            Equipment.Effect(EquipmentEffect.ElfDashDistance) > 0f ? SwordSpecial.ElfDash :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -153,6 +155,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.VineLash => VineLashCooldown,
             SwordSpecial.MagmaSpray => MagmaSprayCooldown,
             SwordSpecial.VoidStep => VoidStepCooldown,
+            SwordSpecial.ElfDash => ElfDashCooldown,
             _ => 0f,
         };
 
@@ -186,6 +189,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Işınlanma: imlece doğru {Equipment.Effect(EquipmentEffect.VoidStepDistance):0.#} birim\n" +
                                "(duvarın önünde durur)";
                         break;
+                    case SwordSpecial.ElfDash:
+                        text = $"Atılma: imlece doğru {Equipment.Effect(EquipmentEffect.ElfDashDistance):0.#} birim atılır,\n" +
+                               $"yoldaki düşmanlara {Equipment.Effect(EquipmentEffect.ElfDashDamage):0} hasar";
+                        break;
                     default:
                         return null;
                 }
@@ -214,6 +221,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.VoidStep:
                     VoidStep(aim);
+                    break;
+                case SwordSpecial.ElfDash:
+                    ElfDash(aim);
                     break;
             }
             return true;
@@ -401,6 +411,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged += BronzeOnHurt;
+            if (Dodge != null)
+                Dodge.Dodged += OnDodged;
             input = GetComponent<PlayerInputReader>();
             if (input != null)
             {
@@ -427,6 +439,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Burn.EnemyMaxHealthBonus = 0f;
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged -= BronzeOnHurt;
+            if (Dodge != null)
+                Dodge.Dodged -= OnDodged;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
@@ -448,6 +462,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private void Update()
         {
             UpdateMagmaSet();
+            UpdateElfSet();
             TickFireAura();
             CloseDueRifts();
             if (boostEnds.Count == 0)

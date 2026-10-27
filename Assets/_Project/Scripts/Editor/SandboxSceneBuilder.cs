@@ -485,6 +485,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetMagmaFrames(EffectFrames("MagmaSpray", "magmaspray"), EffectFrames("FireAura", "fireaura_behind"),
                 EffectFrames("FireAura", "fireaura_front"));
             effects.SetVoidFrames(EffectFrames("VoidRift", "voidrift"), EffectFrames("VoidStep", "voidstep"));
+            effects.SetElfFrames(EffectFrames("ElfDash", "elfdash"));
             return rig;
         }
 

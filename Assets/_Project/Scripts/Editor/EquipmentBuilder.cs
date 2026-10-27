@@ -94,6 +94,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, BronzeSwordTiers());
                 case "bronze_shield":
                     return WithTiers(item, BronzeShieldTiers());
+                case "elven_sword":
+                    return WithTiers(WithModifiers(item, StatModifier.Multiply(PlayerStat.AttackSpeed, 1.02f)), ElvenSwordTiers());
+                case "elven_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ExtraDodgeCharges, 1f)), ElvenShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -134,6 +138,31 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDamageReductionPerStack, 1f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.HurtDamageReduction, 0.20f),
                 Effect(EquipmentEffect.SetDamageReductionPerStack, 2f)),
+        };
+
+        private static StatModifier AttackSpeed(float fraction) => StatModifier.Multiply(PlayerStat.AttackSpeed, 1f + fraction);
+        private static StatModifier MoveSpeed(float fraction) => StatModifier.Multiply(PlayerStat.MoveSpeed, 1f + fraction);
+
+        public static TierValues[] ElvenSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f), AttackSpeed(0.08f))),
+            Tier(Mods(Damage(16f), AttackSpeed(0.20f)), Effect(EquipmentEffect.ElfDashDistance, 3f),
+                Effect(EquipmentEffect.ElfDashDamage, 10f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
+                Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
+            Tier(Mods(Damage(28f), AttackSpeed(0.30f)), Effect(EquipmentEffect.ElfDashDistance, 4.5f),
+                Effect(EquipmentEffect.ElfDashDamage, 20f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.25f),
+                Effect(EquipmentEffect.SetDashSpeedSeconds, 3f)),
+        };
+
+        public static TierValues[] ElvenShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f), MoveSpeed(0.01f))),
+            Tier(Mods(MaxHealth(20f), MoveSpeed(0.03f))),
+            Tier(Mods(MaxHealth(30f), MoveSpeed(0.05f)), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
+                Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
+            Tier(Mods(MaxHealth(80f), MoveSpeed(0.10f)), Effect(EquipmentEffect.SetDashSpeedBoost, 0.25f),
+                Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

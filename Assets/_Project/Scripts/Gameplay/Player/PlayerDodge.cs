@@ -10,6 +10,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Yuvarlanma: kısa, hızlı bir atılma; sürerken hasar alınmaz. Hareket ediliyorsa o yöne,
     /// duruluyorsa nişana (fareye) doğru. Bekleme süresi vardır. Yuvarlanırken takla animasyonu oynar
     /// (PlayerAnimationDriver, Dodged olayıyla); takla karelerinde kılıç ve kalkan görünmez (soketleri yok).
+    /// Fazladan hak varsa (Elf Kalkanı) art arda o kadar takla atılır; harcanan haklar sırayla bekleme süresinde dolar.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement), typeof(Health))]
     public class PlayerDodge : MonoBehaviour
@@ -23,8 +24,23 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerMovement movement;
         private PlayerCombat combat;
         private Health health;
-        private Cooldown timer;
+        private readonly System.Collections.Generic.List<float> refills = new System.Collections.Generic.List<float>();
         private float startedAt = float.NegativeInfinity;
+
+        /// <summary>Fazladan takla hakkı (Elf Kalkanı; EquipmentEffects ayarlar).</summary>
+        public int ExtraCharges { get; set; }
+
+        public int MaxCharges => 1 + Mathf.Max(0, ExtraCharges);
+
+        /// <summary>Şu an kullanılabilen takla hakkı.</summary>
+        public int Charges
+        {
+            get
+            {
+                Refill();
+                return Mathf.Max(0, MaxCharges - refills.Count);
+            }
+        }
 
         /// <summary>Hasar Görmeme (Kamp): yuvarlanmanın dokunulmazlığına eklenen süre (sn).</summary>
         public float InvulnerableBonus { get; set; }
@@ -45,17 +61,21 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (Mathf.Approximately(clamped, cooldown))
                     return;
                 cooldown = clamped;
-                timer = null;
             }
         }
-        public float CooldownRemaining => Timer.Remaining(Time.time);
+        /// <summary>Hak kaldıysa 0; yoksa ilk hakkın dolmasına kalan süre.</summary>
+        public float CooldownRemaining => Charges > 0 ? 0f : Mathf.Max(0f, refills[0] - Time.time);
         public bool IsDodging => Time.time < startedAt + duration;
         public float Duration => duration;
 
         /// <summary>Yuvarlanma başladı: yön ve süre (sn).</summary>
         public event Action<Vector2, float> Dodged;
 
-        private Cooldown Timer => timer ??= new Cooldown(cooldown);
+        private void Refill()
+        {
+            while (refills.Count > 0 && Time.time >= refills[0])
+                refills.RemoveAt(0);
+        }
 
         /// <summary>Yuvarlanma yönü: hareket girişi varsa o, yoksa nişan.</summary>
         public static Vector2 ChooseDirection(Vector2 moveInput, Vector2 aim)
@@ -68,8 +88,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Bekleme süresi dolduysa yuvarlanır ve true döner.</summary>
         public bool TryDodge(Vector2 moveInput)
         {
-            if (IsDodging || !Timer.TryUse(Time.time))
+            if (IsDodging || Charges <= 0)
                 return false;
+            // Haklar sırayla dolar: yenisi öncekinin dolmasından sonra başlar.
+            refills.Add((refills.Count > 0 ? refills[refills.Count - 1] : Time.time) + cooldown);
 
             var aim = combat != null ? combat.Aim : movement.Facing;
             var direction = ChooseDirection(moveInput, aim);

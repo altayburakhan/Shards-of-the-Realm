@@ -82,5 +82,8 @@ namespace ShardsOfTheRealm.Core.Audio
         // Hiçlik takımı: yarık (ve kalkanın çekişi), Z'nin ışınlanması
         VoidRift,
         VoidStep,
+
+        // Elf Kılıcı'nın Z atılması
+        ElfDash,
     }
 }

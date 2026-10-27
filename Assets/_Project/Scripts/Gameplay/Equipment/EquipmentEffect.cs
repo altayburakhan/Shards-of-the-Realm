@@ -121,6 +121,16 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetDamageReductionPerStack,
         /// <summary>Hasar aldıktan sonra 2 sn alınan hasar bu oranda azalır.</summary>
         HurtDamageReduction,
+        /// <summary>Z: imlece doğru atılma mesafesi (birim; 0 = yetenek yok).</summary>
+        ElfDashDistance,
+        /// <summary>Atılmanın yol üzerindeki düşmanlara hasarı.</summary>
+        ElfDashDamage,
+        /// <summary>Takım: herhangi bir atılmadan (takla, Z) sonra hareket hızı bu oranda artar.</summary>
+        SetDashSpeedBoost,
+        /// <summary>Takım: atılma sonrası hızlanmanın süresi (sn).</summary>
+        SetDashSpeedSeconds,
+        /// <summary>Fazladan takla hakkı.</summary>
+        ExtraDodgeCharges,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

@@ -120,6 +120,8 @@ namespace ShardsOfTheRealm.UI
                     return add ? null : $"Saldırı hızı +%{Percent(modifier.value - 1f)}";
                 case PlayerStat.MaxHealth:
                     return add ? $"Azami can +{Number(modifier.value)}" : $"Azami can +%{Percent(modifier.value - 1f)}";
+                case PlayerStat.MoveSpeed:
+                    return add ? null : $"Hareket hızı +%{Percent(modifier.value - 1f)}";
                 case PlayerStat.CritChance:
                     return add ? $"Kritik ihtimali +%{Percent(modifier.value)}" : null;
                 default:
@@ -200,6 +202,11 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetDamageReductionPerStack: return $"Savaş Yükü başına alınan hasar -{Number(value)}";
                 case EquipmentEffect.HurtDamageReduction:
                     return $"Hasar aldıktan sonra {Number(EquipmentEffects.HurtReductionSeconds)} sn alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.ElfDashDistance: return $"Z: imlece doğru {Number(value)} birim atılma";
+                case EquipmentEffect.ElfDashDamage: return $"Atılma yoldaki düşmanlara {Number(value)} hasar verir";
+                case EquipmentEffect.SetDashSpeedBoost: return $"atılma ve takladan sonra hareket hızı +%{Percent(value)}";
+                case EquipmentEffect.SetDashSpeedSeconds: return $"hızlanma {Number(value)} sn sürer";
+                case EquipmentEffect.ExtraDodgeCharges: return $"+{Number(value)} takla hakkı";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
                 default: return null;

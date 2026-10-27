@@ -163,16 +163,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (distance <= 0f)
                 return origin;
             var direction = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
-            var reach = distance;
-            var count = Physics2D.CircleCast(origin, VoidStepRadius, direction, SolidOnly, StepHits, distance);
-            for (var i = 0; i < count; i++)
-            {
-                var collider = StepHits[i].collider;
-                if (collider == null || collider.transform.IsChildOf(transform) || !LineOfSight.Blocks(collider))
-                    continue;
-                reach = Mathf.Min(reach, Mathf.Max(0f, StepHits[i].distance - 0.05f));
-            }
-            var destination = origin + direction * reach;
+            var destination = origin + direction * ClearDistance(origin, direction, distance);
             if (voidStepFrames.Length > 0)
                 EffectFlipbook.Play(voidStepFrames, origin, 0f, VoidStepFps, EffectMaterial, EquipmentVfx.SortingOrder);
             if (TryGetComponent(out Rigidbody2D body))
@@ -182,6 +173,21 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 EffectFlipbook.Play(voidStepFrames, destination, 0f, VoidStepFps, EffectMaterial, EquipmentVfx.SortingOrder);
             SfxPlayer.Play(SfxId.VoidStep, destination);
             return destination;
+        }
+
+        /// <summary>Oyuncunun direction yönünde duvara (katı, sabit engel) çarpmadan gidebileceği mesafe (en fazla distance).</summary>
+        private float ClearDistance(Vector2 origin, Vector2 direction, float distance)
+        {
+            var reach = distance;
+            var count = Physics2D.CircleCast(origin, VoidStepRadius, direction, SolidOnly, StepHits, distance);
+            for (var i = 0; i < count; i++)
+            {
+                var collider = StepHits[i].collider;
+                if (collider == null || collider.transform.IsChildOf(transform) || !LineOfSight.Blocks(collider))
+                    continue;
+                reach = Mathf.Min(reach, Mathf.Max(0f, StepHits[i].distance - 0.05f));
+            }
+            return reach;
         }
 
         /// <summary>Hiçlik Kalkanı: her N başarılı blokta çevredeki düşmanlar bir süre oyuncuya çekilir. Çekilen sayısını döner.</summary>
