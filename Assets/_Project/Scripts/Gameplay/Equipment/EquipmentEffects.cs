@@ -87,6 +87,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = SilverFilter(hit, amount);
             amount = BronzeFilter(amount);
             amount = StormFilter(hit, amount);
+            amount = BloodFilter(amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -106,6 +107,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             MagmaOnHit(target);
             VoidOnHit(target);
             StormOnHit(target, dealt);
+            BloodOnHit(dealt);
         }
 
         /// <summary>
@@ -117,6 +119,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             ShadowOnBlock();
             VoidOnBlock();
             StormOnBlock();
+            BloodOnBlock();
             if (hit.Source == null)
                 return;
             var attacker = hit.Source.GetComponentInParent<Health>();
@@ -140,6 +143,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VoidStep,
             ElfDash,
             StormSurge,
+            BloodWave,
         }
 
         public SwordSpecial Special =>
@@ -149,6 +153,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.VoidStepDistance) > 0f ? SwordSpecial.VoidStep :
             Equipment.Effect(EquipmentEffect.ElfDashDistance) > 0f ? SwordSpecial.ElfDash :
             Equipment.Effect(EquipmentEffect.StormSurgeSeconds) > 0f ? SwordSpecial.StormSurge :
+            Equipment.Effect(EquipmentEffect.BloodWaveDamage) > 0f ? SwordSpecial.BloodWave :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -162,6 +167,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.VoidStep => VoidStepCooldown,
             SwordSpecial.ElfDash => ElfDashCooldown,
             SwordSpecial.StormSurge => StormSurgeCooldown,
+            SwordSpecial.BloodWave => BloodWaveCooldown,
             _ => 0f,
         };
 
@@ -203,6 +209,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Fırtına: {Equipment.Effect(EquipmentEffect.StormSurgeSeconds):0} sn yıldırım olasılıkları " +
                                $"+%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.StormSurgeBonus) * 100f)}";
                         break;
+                    case SwordSpecial.BloodWave:
+                        text = $"Kan dalgası: önüne {Equipment.Effect(EquipmentEffect.BloodWaveDamage):0} hasar,\nhasarın " +
+                               $"%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.BloodWaveHeal) * 100f)} kadarı can olur";
+                        break;
                     default:
                         return null;
                 }
@@ -237,6 +247,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.StormSurge:
                     StormSurge();
+                    break;
+                case SwordSpecial.BloodWave:
+                    BloodWave(transform.position, aim);
                     break;
             }
             return true;
@@ -476,6 +489,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             UpdateMagmaSet();
             UpdateElfSet();
+            UpdateBloodBlock();
+            TickBloodDrain();
             TickFireAura();
             CloseDueRifts();
             if (boostEnds.Count == 0)

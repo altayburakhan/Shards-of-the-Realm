@@ -74,6 +74,7 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.LightningChain, new Tune(0.55f, 1f, 0.1f, 0.08f) },
             { SfxId.LightningStrike, new Tune(0.7f, 1f, 0.1f, 0.08f) },
             { SfxId.StormSurge, new Tune(0.7f) },
+            { SfxId.BloodWave, new Tune(0.75f) },
             // Arayüz sesleri hep aynı tınlasın: tek klip, perde oynamaz.
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },

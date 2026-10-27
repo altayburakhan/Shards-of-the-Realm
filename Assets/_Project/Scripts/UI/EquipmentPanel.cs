@@ -221,8 +221,21 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockLightningBonus: return $"Her blok yıldırım hasarını %{Percent(value)} artırır";
                 case EquipmentEffect.BlockLightningSeconds: return $"Blok yükleri {Number(value)} sn sürer";
                 case EquipmentEffect.BlockLightningStacks: return $"En fazla {Number(value)} yük birikir";
+                case EquipmentEffect.Lifesteal: return $"Vuruş hasarının %{Percent(value)} kadarı can olur (eksik canın her %5'i +%1)";
+                case EquipmentEffect.BloodDrain:
+                    return $"Düşmana {Number(EquipmentEffects.BloodDrainDelay)} sn vurmazsan saniyede azami canın " +
+                           $"%{Percent(EquipmentEffects.BloodDrainFraction)} kadarı gider (öldürebilir!)";
+                case EquipmentEffect.BloodWaveDamage: return $"Z: öne kan dalgası, {Number(value)} hasar";
+                case EquipmentEffect.BloodWaveHeal: return $"Kan dalgasının hasarının %{Percent(value)} kadarı can olur";
+                case EquipmentEffect.SetLowHealthThreshold: return $"can %{Percent(value)} altındayken";
+                case EquipmentEffect.SetLowHealthReduction: return $"düşük canda alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.BlockHealLowHealth:
+                    return $"Can %50'nin altındayken blok kayıp canın %{Percent(value)} kadarını geri verir";
+                case EquipmentEffect.LowHealthBlockBonus: return $"Can %50'nin altındayken blok +%{Percent(value)}";
+                case EquipmentEffect.HighHealthBlockPenalty: return $"Can %50'nin üstündeyken blok -%{Percent(value)}";
+                case EquipmentEffect.LowHealthDamageReduction: return $"Can %30'un altındayken alınan hasar -%{Percent(value)}";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
-                    return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
+                    return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;
             }
         }

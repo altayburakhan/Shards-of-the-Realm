@@ -90,5 +90,8 @@ namespace ShardsOfTheRealm.Core.Audio
         LightningChain,
         LightningStrike,
         StormSurge,
+
+        // Kan Kılıcı'nın Z kan dalgası
+        BloodWave,
     }
 }

@@ -155,6 +155,26 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockLightningSeconds,
         /// <summary>En fazla blok yükü.</summary>
         BlockLightningStacks,
+        /// <summary>Kılıç vuruşunun hasarının bu oranı can olarak geri gelir (eksik canın her %5'i +%1).</summary>
+        Lifesteal,
+        /// <summary>1 ise düşmana vurmadan 2 sn geçince her saniye azami canın %2'si (en az 2) gider (yakında düşman varken).</summary>
+        BloodDrain,
+        /// <summary>Z: öne kan dalgası, isabet edenlere bu kadar hasar (0 = yetenek yok).</summary>
+        BloodWaveDamage,
+        /// <summary>Kan dalgasının verdiği hasarın bu oranı can olarak geri gelir.</summary>
+        BloodWaveHeal,
+        /// <summary>Takım: can bu oranın altındayken alınan hasar azalır.</summary>
+        SetLowHealthThreshold,
+        /// <summary>Takım: düşük canda alınan hasarın azalma oranı.</summary>
+        SetLowHealthReduction,
+        /// <summary>Can %50'nin altındayken bloklanan saldırı kayıp canın bu oranını geri kazandırır.</summary>
+        BlockHealLowHealth,
+        /// <summary>Can %50'nin altındayken blok bu kadar artar.</summary>
+        LowHealthBlockBonus,
+        /// <summary>Can %50'nin üstündeyken blok bu kadar azalır.</summary>
+        HighHealthBlockPenalty,
+        /// <summary>Can %30'un altındayken alınan hasar bu oranda azalır.</summary>
+        LowHealthDamageReduction,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

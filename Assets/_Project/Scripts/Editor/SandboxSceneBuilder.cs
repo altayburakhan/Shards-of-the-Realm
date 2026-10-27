@@ -488,6 +488,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetElfFrames(EffectFrames("ElfDash", "elfdash"));
             effects.SetStormFrames(EffectFrames("Lightning", "chain"), EffectFrames("Lightning", "strike"),
                 EffectFrames("Lightning", "surge"));
+            effects.SetBloodFrames(EffectFrames("BloodWave", "bloodwave"));
             return rig;
         }
 

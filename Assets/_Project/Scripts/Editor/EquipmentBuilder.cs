@@ -103,6 +103,11 @@ namespace ShardsOfTheRealm.EditorTools
                         Effect(EquipmentEffect.ChainLightningTargets, 5f)), StormSwordTiers());
                 case "storm_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.LightningResistance, 0.5f)), StormShieldTiers());
+                case "blood_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.Lifesteal, 0.05f),
+                        Effect(EquipmentEffect.BloodDrain, 1f)), BloodSwordTiers());
+                case "blood_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockHealLowHealth, 0.05f)), BloodShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -199,6 +204,34 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockLightningBonus, 0.05f),
                 Effect(EquipmentEffect.BlockLightningSeconds, 5f), Effect(EquipmentEffect.BlockLightningStacks, 6f),
                 Effect(EquipmentEffect.SetChainLinkSeconds, 5f)),
+        };
+
+        // Kan: can çalma temel %5'in üstüne +%3 / +%7 / +%10.
+        public static TierValues[] BloodSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.Lifesteal, 0.03f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.Lifesteal, 0.07f), Effect(EquipmentEffect.BloodWaveDamage, 20f),
+                Effect(EquipmentEffect.BloodWaveHeal, 0.10f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.3f),
+                Effect(EquipmentEffect.SetLowHealthReduction, 0.10f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.Lifesteal, 0.10f), Effect(EquipmentEffect.BloodWaveDamage, 35f),
+                Effect(EquipmentEffect.BloodWaveHeal, 0.15f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.5f),
+                Effect(EquipmentEffect.SetLowHealthReduction, 0.20f)),
+        };
+
+        // Kan Kalkanı: listede yeşil ve mavide %50 üstünde blok cezası var; mor ve turuncuda yok.
+        public static TierValues[] BloodShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.05f),
+                Effect(EquipmentEffect.HighHealthBlockPenalty, 0.10f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.10f),
+                Effect(EquipmentEffect.HighHealthBlockPenalty, 0.20f), Effect(EquipmentEffect.LowHealthDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.15f),
+                Effect(EquipmentEffect.LowHealthDamageReduction, 0.10f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.3f),
+                Effect(EquipmentEffect.SetLowHealthReduction, 0.10f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.20f),
+                Effect(EquipmentEffect.LowHealthDamageReduction, 0.15f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.5f),
+                Effect(EquipmentEffect.SetLowHealthReduction, 0.20f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).
