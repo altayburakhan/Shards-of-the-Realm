@@ -190,6 +190,10 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockPullEvery: return $"Her {Number(value)} başarılı blokta çevredeki düşmanları kendine çekersin";
                 case EquipmentEffect.BlockPullRadius: return $"Çekiş {Number(value)} birim çevreye uzanır";
                 case EquipmentEffect.BlockPullSeconds: return $"Çekiş {Number(value)} sn sürer";
+                case EquipmentEffect.FullHealthDamageBonus: return $"Tam canlı düşmanlara %{Percent(value)} ek hasar";
+                case EquipmentEffect.FullHealthDamageReduction: return $"Tam canlı düşmanlardan alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.SetFullHealthKillInvulnerable:
+                    return $"tam canlı düşmanı öldürünce {Number(value)} sn hasar almazsın";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
                 default: return null;

@@ -105,6 +105,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockPullRadius,
         /// <summary>Blok çekişinin süresi (sn).</summary>
         BlockPullSeconds,
+        /// <summary>Tam canlı düşmana kılıcın ek hasarı (0.1 = %10).</summary>
+        FullHealthDamageBonus,
+        /// <summary>Tam canlı düşmanlardan alınan hasar bu oranda azalır.</summary>
+        FullHealthDamageReduction,
+        /// <summary>Takım: tam canlı düşmanı (tek vuruşta) öldürünce bu kadar sn hasar almazsın.</summary>
+        SetFullHealthKillInvulnerable,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

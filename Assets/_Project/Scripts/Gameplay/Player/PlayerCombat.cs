@@ -419,6 +419,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Karşı Saldırı Tier 3: boss olmayan düşman tek vuruşta ölür.
             if (swingExecute && target.GetComponent<Enemies.BossController>() == null)
                 damage = Mathf.Max(damage, target.Current);
+            foreach (var modifier in GetComponents<IOutgoingDamageModifier>())
+                damage = modifier.ModifyOutgoing(target, damage);
             var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
             if (wasAlive && dealt > 0)
                 SfxPlayer.Play(SfxId.SwordHit, target.transform.position);

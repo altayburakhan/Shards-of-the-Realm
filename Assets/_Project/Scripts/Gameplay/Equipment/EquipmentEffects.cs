@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// Diğer takımlar kendi dosyalarında (EquipmentEffects.&lt;Takım&gt;.cs). Z takılı kılıcın, R takılı kalkanın yeteneğidir.
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
-    public partial class EquipmentEffects : MonoBehaviour, IIncomingDamageFilter
+    public partial class EquipmentEffects : MonoBehaviour, IIncomingDamageFilter, IOutgoingDamageModifier
     {
         /// <summary>Takım bonusunun hasar artışı bu kadar sürer (sn).</summary>
         public const float BoostSeconds = 3f;
@@ -84,6 +84,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var slowed = Equipment.SetEffect(EquipmentEffect.SetSlowedDamageReduction);
             if (slowed > 0f && hit.Source != null && Chill.IsSlowedNow(hit.Source.GetComponentInParent<Health>()))
                 amount = ReduceFraction(amount, slowed);
+            amount = SilverFilter(hit, amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -395,6 +396,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.HitLanded += OnHitLanded;
                 Combat.Blocked += OnBlocked;
                 Combat.Attacked += VoidOnAttack;
+                Combat.Killed += SilverOnKill;
             }
             input = GetComponent<PlayerInputReader>();
             if (input != null)
@@ -412,6 +414,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.HitLanded -= OnHitLanded;
                 Combat.Blocked -= OnBlocked;
                 Combat.Attacked -= VoidOnAttack;
+                Combat.Killed -= SilverOnKill;
             }
             if (input != null)
             {

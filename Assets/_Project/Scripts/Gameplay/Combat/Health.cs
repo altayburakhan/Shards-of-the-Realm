@@ -13,6 +13,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     }
 
     /// <summary>
+    /// Saldıranın vuruşunun hasarını hedefe ulaşmadan değiştirebilen bileşenler (ör. Gümüş Kılıç'ın tam canlıya ek hasarı).
+    /// </summary>
+    public interface IOutgoingDamageModifier
+    {
+        int ModifyOutgoing(Health target, int damage);
+    }
+
+    /// <summary>
     /// Oyuncu ve düşmanların ortak can bileşeni: hasar, kısa dokunulmazlık, savrulma ve ölüm.
     /// </summary>
     public class Health : MonoBehaviour

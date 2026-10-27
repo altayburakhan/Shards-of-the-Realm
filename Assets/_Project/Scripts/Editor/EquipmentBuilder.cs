@@ -90,6 +90,11 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, VoidSwordTiers());
                 case "void_shield":
                     return WithTiers(item, VoidShieldTiers());
+                case "silver_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
+                case "silver_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageReduction, 0.05f)),
+                        SilverShieldTiers());
                 default:
                     return item;
             }
@@ -104,6 +109,27 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RiftEveryHits, 4f), Effect(EquipmentEffect.RiftRadius, 2f),
                 Effect(EquipmentEffect.RiftCloseDamage, 15f), Effect(EquipmentEffect.VoidStepDistance, 5f),
                 Effect(EquipmentEffect.SetShieldPerPull, 5f)),
+        };
+
+        // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).
+        public static TierValues[] SilverSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.05f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f),
+                Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 1f)),
+            Tier(Mods(Damage(40f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.40f),
+                Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 2f)),
+        };
+
+        public static TierValues[] SilverShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.10f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.15f),
+                Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 1f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.20f),
+                Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 2f)),
         };
 
         public static TierValues[] VoidShieldTiers() => new[]
