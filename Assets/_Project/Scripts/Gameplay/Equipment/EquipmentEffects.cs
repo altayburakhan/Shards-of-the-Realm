@@ -30,9 +30,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const float IceWaveArc = 90f;
         public const float IceWaveSlow = 0.5f;
         public const float IceWaveCooldown = 8f;
+        public const float IceWaveFps = 16f;
 
         [Tooltip("Efektlerin malzemesi (ışıktan etkilenmeyen sprite malzemesi; boşsa kılıç izininki).")]
         [SerializeField] private Material effectMaterial;
+        [Tooltip("Buz dalgasının kareleri (PixelLab; sağa doğru, çapa ortada, 52 piksel = 1 birim: menzile denk).")]
+        [SerializeField] private Sprite[] iceWaveFrames = new Sprite[0];
 
         private static readonly Collider2D[] Hits = new Collider2D[32];
         private readonly List<Health> targets = new List<Health>();
@@ -47,6 +50,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private PlayerEquipment Equipment => equipment != null ? equipment : equipment = GetComponent<PlayerEquipment>();
 
         public void SetEffectMaterial(Material material) => effectMaterial = material;
+
+        public void SetIceWaveFrames(Sprite[] frames) => iceWaveFrames = frames ?? new Sprite[0];
+
+        public Sprite[] IceWaveFrames => iceWaveFrames;
 
         public Material EffectMaterial
         {
@@ -147,8 +154,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     Chill.On(target).Freeze(seconds, 0, gameObject);
                 Chill.Apply(target, IceWaveSlow, seconds);
             }
-            SfxPlayer.Play(SfxId.SwordSwing, origin);
-            EquipmentVfx.Cone(origin, aim, IceWaveRange, IceWaveArc, EquipmentVfx.FrostColor, EffectMaterial);
+            SfxPlayer.Play(SfxId.IceWave, origin);
+            if (iceWaveFrames.Length > 0)
+                EffectFlipbook.Play(iceWaveFrames, origin, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg, IceWaveFps,
+                    EffectMaterial, EquipmentVfx.SortingOrder);
+            else
+                EquipmentVfx.Cone(origin, aim, IceWaveRange, IceWaveArc, EquipmentVfx.FrostColor, EffectMaterial);
             return targets.Count;
         }
 

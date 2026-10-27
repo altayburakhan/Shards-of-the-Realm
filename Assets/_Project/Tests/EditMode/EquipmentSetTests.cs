@@ -347,6 +347,33 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void IceWave_PlaysItsAnimationTowardTheAim_ThenEnds()
+        {
+            var player = Player();
+            var effects = player.GetComponent<EquipmentEffects>();
+            Assert.Greater(effects.IceWaveFrames.Length, 1, "Oyuncuda buz dalgası kareleri");
+            var frame = effects.IceWaveFrames[0];
+            Assert.AreEqual(EquipmentEffects.IceWaveRange, frame.rect.width / 2f / frame.pixelsPerUnit, 0.3f,
+                "Dalga menzile kadar uzanır (çapa ortada)");
+
+            player.GetComponent<PlayerEquipment>().Equip(Load("frost_sword"), EquipmentTier.Purple);
+            effects.IceWave(new Vector2(500f, 540f), Vector2.up);
+            var flipbook = Object.FindAnyObjectByType<EffectFlipbook>();
+            Assert.IsNotNull(flipbook, "Kare efekti oynar");
+            try
+            {
+                Assert.AreEqual(90f, flipbook.transform.eulerAngles.z, 0.01f, "Nişana dönük (yukarı)");
+                Assert.AreSame(frame, flipbook.GetComponent<SpriteRenderer>().sprite);
+                flipbook.Tick(effects.IceWaveFrames.Length / EquipmentEffects.IceWaveFps + 0.01f);
+                Assert.IsTrue(flipbook.IsDone);
+            }
+            finally
+            {
+                Object.DestroyImmediate(flipbook.gameObject);
+            }
+        }
+
+        [Test]
         public void FrostShield_ThreeBlockedHitsFreeze_ThawDamagesFromPurple()
         {
             var player = Player();

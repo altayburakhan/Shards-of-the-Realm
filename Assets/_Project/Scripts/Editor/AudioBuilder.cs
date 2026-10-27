@@ -63,6 +63,7 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.BossTelegraph, new Tune(0.8f, 0.8f, 0.05f, 0.3f) },
             { SfxId.BossSlam, new Tune(1f, 0.8f) },
             { SfxId.BossWallHit, new Tune(0.9f, 0.8f) },
+            { SfxId.IceWave, new Tune(0.75f) },
             // Arayüz sesleri hep aynı tınlasın: tek klip, perde oynamaz.
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },

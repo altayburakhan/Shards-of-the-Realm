@@ -479,7 +479,7 @@ namespace ShardsOfTheRealm.EditorTools
             playerEquipment.Configure(startWeapon, startShield);
             playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
             // Eşyaların tier ve takım etkileri (ör. Demir takımın hasar azaltması).
-            player.AddComponent<EquipmentEffects>();
+            player.AddComponent<EquipmentEffects>().SetIceWaveFrames(IceWaveFrames());
             return rig;
         }
 
@@ -674,6 +674,21 @@ namespace ShardsOfTheRealm.EditorTools
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        public const string IceWaveFolder = "Assets/_Project/Art/Characters/Effects/IceWave/";
+
+        /// <summary>Buz Kılıcı'nın buz dalgası kareleri (icewave_0..).</summary>
+        public static Sprite[] IceWaveFrames()
+        {
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (var i = 0; ; i++)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{IceWaveFolder}icewave_{i}.png");
+                if (sprite == null)
+                    return frames.ToArray();
+                frames.Add(sprite);
+            }
         }
 
         internal static Sprite LoadSprite(string path)

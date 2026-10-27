@@ -67,5 +67,8 @@ namespace ShardsOfTheRealm.Core.Audio
         // İskelet: zombi inlemesi ve kemik takırtısı (EnemyDefinition.hurtSound / deathSound)
         SkeletonHurt,
         SkeletonDeath,
+
+        // Buz Kılıcı'nın Z yeteneği: buz dalgası
+        IceWave,
     }
 }

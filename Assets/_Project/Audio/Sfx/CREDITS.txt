@@ -7,6 +7,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - İskelet sesleri (SkeletonHurt, SkeletonDeath) üç paketten kesilip birleştirildi: Darsycho, "Zombie moans"
   (opengameart.org/content/zombie-moans); congusbongus, "Bones rattle" (opengameart.org/content/bones-rattle);
   Zane Little Music, "Deep Bone Crack/Break SFX" (opengameart.org/content/deep-bone-crackbreak-sfx)
+- Buz dalgası (IceWave): artisticdude, "Freeze Spell" (opengameart.org/content/freeze-spell-0); baştaki sessizlik
+  kırpıldı, sonu yumuşatıldı
 
 Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
 yazılmalı. Kısaltılıp sonları yumuşatıldı.
