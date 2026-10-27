@@ -90,6 +90,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, VoidSwordTiers());
                 case "void_shield":
                     return WithTiers(item, VoidShieldTiers());
+                case "bronze_sword":
+                    return WithTiers(item, BronzeSwordTiers());
+                case "bronze_shield":
+                    return WithTiers(item, BronzeShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -109,6 +113,27 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RiftEveryHits, 4f), Effect(EquipmentEffect.RiftRadius, 2f),
                 Effect(EquipmentEffect.RiftCloseDamage, 15f), Effect(EquipmentEffect.VoidStepDistance, 5f),
                 Effect(EquipmentEffect.SetShieldPerPull, 5f)),
+        };
+
+        public static TierValues[] BronzeSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(3f))),
+            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.WarStackDamage, 1f), Effect(EquipmentEffect.WarStackMax, 5f),
+                Effect(EquipmentEffect.WarStackSeconds, 2f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.WarStackDamage, 2f), Effect(EquipmentEffect.WarStackMax, 5f),
+                Effect(EquipmentEffect.WarStackSeconds, 2f), Effect(EquipmentEffect.SetDamageReductionPerStack, 1f)),
+            Tier(Mods(Damage(25f)), Effect(EquipmentEffect.WarStackDamage, 3f), Effect(EquipmentEffect.WarStackMax, 7f),
+                Effect(EquipmentEffect.WarStackSeconds, 3f), Effect(EquipmentEffect.SetDamageReductionPerStack, 2f)),
+        };
+
+        public static TierValues[] BronzeShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.HurtDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.HurtDamageReduction, 0.15f),
+                Effect(EquipmentEffect.SetDamageReductionPerStack, 1f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.HurtDamageReduction, 0.20f),
+                Effect(EquipmentEffect.SetDamageReductionPerStack, 2f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

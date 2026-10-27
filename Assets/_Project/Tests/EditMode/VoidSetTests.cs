@@ -11,8 +11,7 @@ namespace ShardsOfTheRealm.Tests
     {
         private static void Swing(EquipmentEffects effects, Health target)
         {
-            typeof(EquipmentEffects).GetMethod("VoidOnAttack",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(effects, new object[] { 1 });
+            effects.OnAttacked(1);
             effects.OnSwordHit(target, 5);
         }
 

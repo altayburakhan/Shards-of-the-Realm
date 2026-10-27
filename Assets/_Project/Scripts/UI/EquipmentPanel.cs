@@ -194,6 +194,12 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.FullHealthDamageReduction: return $"Tam canlı düşmanlardan alınan hasar -%{Percent(value)}";
                 case EquipmentEffect.SetFullHealthKillInvulnerable:
                     return $"tam canlı düşmanı öldürünce {Number(value)} sn hasar almazsın";
+                case EquipmentEffect.WarStackDamage: return $"Art arda her saldırı Savaş Yükü verir: yük başına +{Number(value)} hasar";
+                case EquipmentEffect.WarStackMax: return $"En fazla {Number(value)} yük";
+                case EquipmentEffect.WarStackSeconds: return $"Yükler son saldırıdan {Number(value)} sn sonra sıfırlanır";
+                case EquipmentEffect.SetDamageReductionPerStack: return $"Savaş Yükü başına alınan hasar -{Number(value)}";
+                case EquipmentEffect.HurtDamageReduction:
+                    return $"Hasar aldıktan sonra {Number(EquipmentEffects.HurtReductionSeconds)} sn alınan hasar -%{Percent(value)}";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
                 default: return null;

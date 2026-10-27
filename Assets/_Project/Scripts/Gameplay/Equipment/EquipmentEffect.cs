@@ -111,6 +111,16 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         FullHealthDamageReduction,
         /// <summary>Takım: tam canlı düşmanı (tek vuruşta) öldürünce bu kadar sn hasar almazsın.</summary>
         SetFullHealthKillInvulnerable,
+        /// <summary>Savaş Yükü başına kılıç hasarı (0 = yük yok).</summary>
+        WarStackDamage,
+        /// <summary>En fazla Savaş Yükü.</summary>
+        WarStackMax,
+        /// <summary>Son saldırıdan bu kadar sn sonra yükler sıfırlanır.</summary>
+        WarStackSeconds,
+        /// <summary>Takım: Savaş Yükü başına alınan hasardan düşülen.</summary>
+        SetDamageReductionPerStack,
+        /// <summary>Hasar aldıktan sonra 2 sn alınan hasar bu oranda azalır.</summary>
+        HurtDamageReduction,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

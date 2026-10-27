@@ -85,6 +85,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (slowed > 0f && hit.Source != null && Chill.IsSlowedNow(hit.Source.GetComponentInParent<Health>()))
                 amount = ReduceFraction(amount, slowed);
             amount = SilverFilter(hit, amount);
+            amount = BronzeFilter(amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -395,9 +396,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.BrokeTrap += OnTrapBroken;
                 Combat.HitLanded += OnHitLanded;
                 Combat.Blocked += OnBlocked;
-                Combat.Attacked += VoidOnAttack;
+                Combat.Attacked += OnAttacked;
                 Combat.Killed += SilverOnKill;
             }
+            if (TryGetComponent(out Health ownHealth))
+                ownHealth.Damaged += BronzeOnHurt;
             input = GetComponent<PlayerInputReader>();
             if (input != null)
             {
@@ -413,7 +416,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.BrokeTrap -= OnTrapBroken;
                 Combat.HitLanded -= OnHitLanded;
                 Combat.Blocked -= OnBlocked;
-                Combat.Attacked -= VoidOnAttack;
+                Combat.Attacked -= OnAttacked;
                 Combat.Killed -= SilverOnKill;
             }
             if (input != null)
@@ -422,9 +425,21 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 input.ShieldSpecialPressed -= OnShieldSpecialPressed;
             }
             Burn.EnemyMaxHealthBonus = 0f;
+            if (TryGetComponent(out Health ownHealth))
+                ownHealth.Damaged -= BronzeOnHurt;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
+
+        /// <summary>Yeni kılıç savurması (Hiçlik yarığının sayacı, Bronz'un Savaş Yükü).</summary>
+        public void OnAttacked(int streak)
+        {
+            VoidOnAttack(streak);
+            BronzeOnAttack();
+        }
+
+        /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
+        public int ModifyOutgoing(Health target, int damage) => SilverOutgoing(target, BronzeOutgoing(damage));
 
         private void OnSpecialPressed() => TrySpecial();
 

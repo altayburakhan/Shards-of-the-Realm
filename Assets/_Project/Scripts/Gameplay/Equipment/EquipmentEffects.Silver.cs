@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public static bool IsAtFullHealth(Health target) => target != null && !target.IsDead && target.Current >= target.Max;
 
         /// <summary>Kılıç vuruşu: tam canlı düşmana ek hasar (PlayerCombat her hedef için çağırır).</summary>
-        public int ModifyOutgoing(Health target, int damage)
+        private int SilverOutgoing(Health target, int damage)
         {
             fullHealthTarget = IsAtFullHealth(target) ? target : null;
             var bonus = Equipment.Effect(EquipmentEffect.FullHealthDamageBonus);
