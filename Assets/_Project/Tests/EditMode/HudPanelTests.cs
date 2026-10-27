@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.UI;
 using UnityEditor;
@@ -87,6 +88,32 @@ namespace ShardsOfTheRealm.Tests
 
             tooltip.Hide();
             Assert.IsFalse(tooltip.IsShown);
+        }
+
+        [Test]
+        public void SwordAndShieldSlots_ShowHeldItems_TipNamesItInTierColor()
+        {
+            var bar = panel.Find("SkillBar").GetComponent<SkillBar>();
+            var equipment = player.GetComponent<PlayerEquipment>();
+            var iron = AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath("iron_sword"));
+            equipment.Equip(iron, EquipmentTier.Orange);
+            bar.RefreshItems();
+
+            var swordIcon = panel.Find("SkillBar/Slot_Kılıç/Icon").GetComponent<Image>();
+            Assert.AreSame(World.EquipmentPickup.IconOf(iron), swordIcon.sprite, "Eldeki kılıcın simgesi");
+            Assert.AreSame(World.EquipmentPickup.IconOf(equipment.Shield),
+                panel.Find("SkillBar/Slot_Kalkan/Icon").GetComponent<Image>().sprite, "Eldeki kalkanın simgesi");
+
+            var tip = bar.TipFor(SkillBar.Sword);
+            var orange = ColorUtility.ToHtmlStringRGB(EquipmentTiers.ColorOf(EquipmentTier.Orange));
+            StringAssert.StartsWith($"<color=#{orange}>{iron.displayName}</color>", tip, "Adı tier renginde");
+            StringAssert.Contains(EquipmentPanel.DescribeEffect(EquipmentEffect.SetFlatDamageReduction,
+                iron.EffectValue(EquipmentEffect.SetFlatDamageReduction, EquipmentTier.Orange)), tip, "Altında özellikleri");
+            StringAssert.Contains("Sol tık", tip, "Yeteneği de");
+
+            equipment.UnequipShield();
+            bar.RefreshItems();
+            Assert.IsFalse(panel.Find("SkillBar/Slot_Kalkan/Icon").GetComponent<Image>().enabled, "Kalkan yokken boş");
         }
 
         [Test]

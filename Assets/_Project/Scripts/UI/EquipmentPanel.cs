@@ -69,7 +69,7 @@ namespace ShardsOfTheRealm.UI
             equipment == null ? null : equipment.ItemIn(slot);
 
         /// <summary>
-        /// Parçanın açıklaması: adı (renkli), tieri (kendi renginde), değer eklemeleri (tierinkiler dahil), yeteneği ve
+        /// Parçanın açıklaması: adı (tier renginde), tieri (kendi renginde), değer eklemeleri (tierinkiler dahil), yeteneği ve
         /// sandık bonusu; yoksa "Ek özelliği yok".
         /// </summary>
         public static string Describe(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
@@ -102,7 +102,7 @@ namespace ShardsOfTheRealm.UI
                 lines.Add("Takım bonusu: " + line);
             if (lines.Count == 1)
                 lines.Add("Ek özelliği yok");
-            return HudTooltip.Format(item.displayName, string.Join("\n", lines));
+            return HudTooltip.Format(item.displayName, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
         }
 
         public static string DescribeModifier(StatModifier modifier)

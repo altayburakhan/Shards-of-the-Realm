@@ -18,9 +18,12 @@ namespace ShardsOfTheRealm.UI
         public string Text => label != null ? label.text : string.Empty;
 
         /// <summary>Renkli başlık satırı ve altında açıklama.</summary>
-        public static string Format(string title, string body)
+        public static string Format(string title, string body) => Format(title, body, TitleColor);
+
+        /// <summary>Başlığı verilen renkte (ör. eşyanın adı tier renginde).</summary>
+        public static string Format(string title, string body, Color titleColor)
         {
-            var head = $"<color=#{ColorUtility.ToHtmlStringRGB(TitleColor)}>{title}</color>";
+            var head = $"<color=#{ColorUtility.ToHtmlStringRGB(titleColor)}>{title}</color>";
             return string.IsNullOrEmpty(body) ? head : head + "\n" + body;
         }
 

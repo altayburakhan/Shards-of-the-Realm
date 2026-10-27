@@ -1,4 +1,5 @@
 using System.Globalization;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -9,7 +10,8 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma, Özel (kılıcın Z yeteneği, ör. Buz Kılıcı'nın buz
     /// dalgası; yoksa boş) ve Kalkan Özel (kalkanın R yeteneği, ör. Meteorit Kalkan'ın duvarı; duvar dikiliyken kutu
-    /// parlar). Her kutu bronz çerçeveli, ikonu içinde,
+    /// parlar). Kılıç ve Kalkan kutularında eldeki parçaların simgesi durur; fare üstüne gelince parçanın adı tier
+    /// renginde, altında özellikleri ve yeteneğin değerleri yazar. Her kutu bronz çerçeveli, ikonu içinde,
     /// tuşu altında; bekleme süresinde koyu katman yukarıdan aşağı boşalır ve kalan saniye yazar. Kullanılırken kutu parlar.
     /// Fare kutunun üstüne gelince yeteneğin ne yaptığı ve güncel değerleri (hasar, blok, bekleme) yazar.
     /// </summary>
@@ -36,11 +38,13 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private PlayerCombat combat;
         [SerializeField] private PlayerDodge dodge;
         [SerializeField] private PlayerInputReader input;
-        private Gameplay.Equipment.EquipmentEffects effects;
+        private EquipmentEffects effects;
+        private PlayerEquipment equipment;
         private ShieldWallPlacer wallPlacer;
         [SerializeField] private RectTransform[] overlays = new RectTransform[0];
         [SerializeField] private Text[] timers = new Text[0];
         [SerializeField] private Image[] borders = new Image[0];
+        [SerializeField] private Image[] icons = new Image[0];
 
         public int BuiltSlots => overlays.Length;
 
@@ -76,10 +80,10 @@ namespace ShardsOfTheRealm.UI
             switch (index)
             {
                 case Sword:
-                    return HudTooltip.Format(Names[Sword], "Sol tık: nişana savurur" + (combat == null ? string.Empty :
+                    return WithItem(EquipmentSlot.Weapon, Names[Sword], "Sol tık: nişana savurur" + (combat == null ? string.Empty :
                         $"\nHasar {Number(combat.AttackDamage)}\nBekleme {Number(combat.AttackCooldownSeconds)} sn"));
                 case Shield:
-                    return HudTooltip.Format(Names[Shield], "Sağ tık basılı:\nönden gelen vuruşu bloklar" + (combat == null ? string.Empty :
+                    return WithItem(EquipmentSlot.Shield, Names[Shield], "Sağ tık basılı:\nönden gelen vuruşu bloklar" + (combat == null ? string.Empty :
                         $"\nBloklanan hasar -%{Mathf.RoundToInt(combat.BlockReduction * 100f)}"));
                 case Dodge:
                     return HudTooltip.Format(Names[Dodge], "Boşluk: hareket yönüne takla\nkısa bir an hasar almaz" + (dodge == null ? string.Empty :
@@ -94,6 +98,15 @@ namespace ShardsOfTheRealm.UI
                 default:
                     return string.Empty;
             }
+        }
+
+        /// <summary>Eldeki parçanın açıklaması (adı tier renginde, özellikleri), altında yeteneğin değerleri; el boşsa yalnız yetenek.</summary>
+        private string WithItem(EquipmentSlot slot, string name, string skill)
+        {
+            var item = Equipment != null ? Equipment.ItemIn(slot) : null;
+            return item == null
+                ? HudTooltip.Format(name, skill)
+                : EquipmentPanel.Describe(item, Equipment.TierOf(slot)) + "\n" + skill;
         }
 
         private string ShieldSpecialText()
@@ -115,6 +128,7 @@ namespace ShardsOfTheRealm.UI
             overlays = new RectTransform[SlotCount];
             timers = new Text[SlotCount];
             borders = new Image[SlotCount];
+            this.icons = new Image[SlotCount];
             var width = Size.x;
             ((RectTransform)transform).sizeDelta = Size;
 
@@ -131,7 +145,8 @@ namespace ShardsOfTheRealm.UI
                 slot.gameObject.AddComponent<HudHoverTip>().Bind(tooltip, this, i);
                 var sprite = icons != null && i < icons.Length ? icons[i] : null;
                 // Simgesi olmayan kutu (Özel, yetenek yokken) boş görünür; beyaz kare çizilmez.
-                HudFactory.Icon(slot, "Icon", sprite, new Vector2(IconSize, IconSize)).enabled = sprite != null;
+                this.icons[i] = HudFactory.Icon(slot, "Icon", sprite, new Vector2(IconSize, IconSize));
+                this.icons[i].enabled = sprite != null;
 
                 var overlay = HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, FrameInset);
                 overlays[i] = overlay.rectTransform;
@@ -152,6 +167,7 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
+            RefreshItems();
             if (combat != null)
             {
                 Show(Sword, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
@@ -174,8 +190,31 @@ namespace ShardsOfTheRealm.UI
         private ShieldWallPlacer WallPlacer =>
             wallPlacer != null || combat == null ? wallPlacer : wallPlacer = combat.GetComponent<ShieldWallPlacer>();
 
-        private Gameplay.Equipment.EquipmentEffects Effects =>
-            effects != null || combat == null ? effects : effects = combat.GetComponent<Gameplay.Equipment.EquipmentEffects>();
+        private EquipmentEffects Effects =>
+            effects != null || combat == null ? effects : effects = combat.GetComponent<EquipmentEffects>();
+
+        private PlayerEquipment Equipment =>
+            equipment != null || combat == null ? equipment : equipment = combat.GetComponent<PlayerEquipment>();
+
+        /// <summary>Kılıç ve Kalkan kutularına eldeki parçaların simgesi (her kare; testlerde elle).</summary>
+        public void RefreshItems()
+        {
+            if (Equipment == null)
+                return;
+            ShowItem(Sword, Equipment.Weapon);
+            ShowItem(Shield, Equipment.Shield);
+        }
+
+        /// <summary>Kutuda eldeki parçanın simgesi (kalkan duvar olarak yerdeyse boş).</summary>
+        private void ShowItem(int slot, EquipmentDefinition item)
+        {
+            if (slot >= icons.Length || icons[slot] == null)
+                return;
+            var sprite = EquipmentPickup.IconOf(item);
+            if (icons[slot].sprite != sprite)
+                icons[slot].sprite = sprite;
+            icons[slot].enabled = sprite != null;
+        }
 
         private void Show(int slot, float remaining, float total)
         {
