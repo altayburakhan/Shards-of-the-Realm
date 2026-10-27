@@ -131,6 +131,30 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetDashSpeedSeconds,
         /// <summary>Fazladan takla hakkı.</summary>
         ExtraDodgeCharges,
+        /// <summary>Kılıç vuruşunun zincirleme yıldırım olasılığı (vuruşun yarısı kadar hasar düşmanlar arasında atlar).</summary>
+        ChainLightningChance,
+        /// <summary>Zincirleme yıldırımın en fazla kaç düşman arasında atladığı (vurulan dahil).</summary>
+        ChainLightningTargets,
+        /// <summary>Kılıç vuruşunun hedefe yıldırım düşürme olasılığı.</summary>
+        LightningStrikeChance,
+        /// <summary>Düşen yıldırımın ek hasarı (yakındakilere yarısı).</summary>
+        LightningStrikeDamage,
+        /// <summary>Düşen yıldırımın sıçradığı yakındaki düşman sayısı.</summary>
+        LightningStrikeJumps,
+        /// <summary>Z: iki yıldırım olasılığı süre boyunca bu kadar artar (0 = yetenek yok).</summary>
+        StormSurgeBonus,
+        /// <summary>Z'nin süresi (sn).</summary>
+        StormSurgeSeconds,
+        /// <summary>Takım: zincirleme yıldırımın bağladığı düşmanlar bu kadar sn bağlı kalır; birine verilen hasar hepsine.</summary>
+        SetChainLinkSeconds,
+        /// <summary>Gelen yıldırım hasarı bu oranda azalır.</summary>
+        LightningResistance,
+        /// <summary>Her başarılı blok yıldırım hasarını bu oranda artırır (yük başına).</summary>
+        BlockLightningBonus,
+        /// <summary>Blok yüklerinin süresi (sn; yeni blok yeniler).</summary>
+        BlockLightningSeconds,
+        /// <summary>En fazla blok yükü.</summary>
+        BlockLightningStacks,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

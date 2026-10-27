@@ -98,6 +98,11 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(WithModifiers(item, StatModifier.Multiply(PlayerStat.AttackSpeed, 1.02f)), ElvenSwordTiers());
                 case "elven_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.ExtraDodgeCharges, 1f)), ElvenShieldTiers());
+                case "storm_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ChainLightningChance, 0.10f),
+                        Effect(EquipmentEffect.ChainLightningTargets, 5f)), StormSwordTiers());
+                case "storm_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.LightningResistance, 0.5f)), StormShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -163,6 +168,37 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
             Tier(Mods(MaxHealth(80f), MoveSpeed(0.10f)), Effect(EquipmentEffect.SetDashSpeedBoost, 0.25f),
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
+        };
+
+        // Şimşek: her tierde olasılıklar bir öncekinin üstüne %10 artar (temel zincir %10 -> %20 / %30 / %40).
+        public static TierValues[] StormSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.ChainLightningChance, 0.10f),
+                Effect(EquipmentEffect.LightningStrikeChance, 0.15f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
+                Effect(EquipmentEffect.LightningStrikeJumps, 2f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.ChainLightningChance, 0.20f),
+                Effect(EquipmentEffect.LightningStrikeChance, 0.25f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
+                Effect(EquipmentEffect.LightningStrikeJumps, 3f), Effect(EquipmentEffect.StormSurgeBonus, 0.20f),
+                Effect(EquipmentEffect.StormSurgeSeconds, 6f), Effect(EquipmentEffect.SetChainLinkSeconds, 3f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ChainLightningChance, 0.30f),
+                Effect(EquipmentEffect.LightningStrikeChance, 0.35f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
+                Effect(EquipmentEffect.LightningStrikeJumps, 5f), Effect(EquipmentEffect.StormSurgeBonus, 0.30f),
+                Effect(EquipmentEffect.StormSurgeSeconds, 10f), Effect(EquipmentEffect.SetChainLinkSeconds, 5f)),
+        };
+
+        public static TierValues[] StormShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockLightningBonus, 0.02f),
+                Effect(EquipmentEffect.BlockLightningSeconds, 2f), Effect(EquipmentEffect.BlockLightningStacks, 3f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockLightningBonus, 0.04f),
+                Effect(EquipmentEffect.BlockLightningSeconds, 3f), Effect(EquipmentEffect.BlockLightningStacks, 3f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockLightningBonus, 0.05f),
+                Effect(EquipmentEffect.BlockLightningSeconds, 4f), Effect(EquipmentEffect.BlockLightningStacks, 5f),
+                Effect(EquipmentEffect.SetChainLinkSeconds, 3f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockLightningBonus, 0.05f),
+                Effect(EquipmentEffect.BlockLightningSeconds, 5f), Effect(EquipmentEffect.BlockLightningStacks, 6f),
+                Effect(EquipmentEffect.SetChainLinkSeconds, 5f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

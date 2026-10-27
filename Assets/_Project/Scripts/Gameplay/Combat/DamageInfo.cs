@@ -15,6 +15,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         Bleed,
         Poison,
         Burn,
+        /// <summary>Yıldırım (Şimşek takımı): zincirleme ve düşen yıldırım, bağlı düşmanlara yayılan hasar.</summary>
+        Lightning,
     }
 
     /// <summary>

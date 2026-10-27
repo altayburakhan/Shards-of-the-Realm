@@ -86,6 +86,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 amount = ReduceFraction(amount, slowed);
             amount = SilverFilter(hit, amount);
             amount = BronzeFilter(amount);
+            amount = StormFilter(hit, amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -104,6 +105,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             ShadowOnHit();
             MagmaOnHit(target);
             VoidOnHit(target);
+            StormOnHit(target, dealt);
         }
 
         /// <summary>
@@ -114,6 +116,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             ShadowOnBlock();
             VoidOnBlock();
+            StormOnBlock();
             if (hit.Source == null)
                 return;
             var attacker = hit.Source.GetComponentInParent<Health>();
@@ -136,6 +139,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             MagmaSpray,
             VoidStep,
             ElfDash,
+            StormSurge,
         }
 
         public SwordSpecial Special =>
@@ -144,6 +148,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.MagmaSprayDamage) > 0f ? SwordSpecial.MagmaSpray :
             Equipment.Effect(EquipmentEffect.VoidStepDistance) > 0f ? SwordSpecial.VoidStep :
             Equipment.Effect(EquipmentEffect.ElfDashDistance) > 0f ? SwordSpecial.ElfDash :
+            Equipment.Effect(EquipmentEffect.StormSurgeSeconds) > 0f ? SwordSpecial.StormSurge :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -156,6 +161,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.MagmaSpray => MagmaSprayCooldown,
             SwordSpecial.VoidStep => VoidStepCooldown,
             SwordSpecial.ElfDash => ElfDashCooldown,
+            SwordSpecial.StormSurge => StormSurgeCooldown,
             _ => 0f,
         };
 
@@ -193,6 +199,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Atılma: imlece doğru {Equipment.Effect(EquipmentEffect.ElfDashDistance):0.#} birim atılır,\n" +
                                $"yoldaki düşmanlara {Equipment.Effect(EquipmentEffect.ElfDashDamage):0} hasar";
                         break;
+                    case SwordSpecial.StormSurge:
+                        text = $"Fırtına: {Equipment.Effect(EquipmentEffect.StormSurgeSeconds):0} sn yıldırım olasılıkları " +
+                               $"+%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.StormSurgeBonus) * 100f)}";
+                        break;
                     default:
                         return null;
                 }
@@ -224,6 +234,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.ElfDash:
                     ElfDash(aim);
+                    break;
+                case SwordSpecial.StormSurge:
+                    StormSurge();
                     break;
             }
             return true;

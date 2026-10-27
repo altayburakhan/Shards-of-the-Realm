@@ -85,5 +85,10 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Elf Kılıcı'nın Z atılması
         ElfDash,
+
+        // Şimşek takımı: zincirleme yıldırım, düşen yıldırım, Z fırtınası
+        LightningChain,
+        LightningStrike,
+        StormSurge,
     }
 }

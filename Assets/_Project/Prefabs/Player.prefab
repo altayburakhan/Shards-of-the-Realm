@@ -1084,6 +1084,35 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e6b548826aaa09b458bd93ceaeded99f, type: 3}
   - {fileID: 21300000, guid: 93a5142e928789749be7ab04c774f4a7, type: 3}
   - {fileID: 21300000, guid: 8dfb0b3b2f185604f97d0fb41f3c7db8, type: 3}
+  chainFrames:
+  - {fileID: 21300000, guid: 7a6ee433399ca4d4abc44c984ffaeb60, type: 3}
+  - {fileID: 21300000, guid: f8707d88af878d74f816339057edede4, type: 3}
+  - {fileID: 21300000, guid: b53efebdcfb1cb544a4c6d8ddbbcf2e3, type: 3}
+  - {fileID: 21300000, guid: 7a5edc1ee5282b345b2c950f4995f1f7, type: 3}
+  - {fileID: 21300000, guid: a1f2492579e655f4ba3d4b670a236593, type: 3}
+  strikeFrames:
+  - {fileID: 21300000, guid: 1a606c457b39e7d4798ea7d5cd794261, type: 3}
+  - {fileID: 21300000, guid: 7b4ee31e121a1854595b789aad144277, type: 3}
+  - {fileID: 21300000, guid: bb1d9927dd946754d97faa9b11253c17, type: 3}
+  - {fileID: 21300000, guid: f6833cafa454af3408e960b9ba3103df, type: 3}
+  - {fileID: 21300000, guid: f986311d366ce77458eb68c65ccd3325, type: 3}
+  - {fileID: 21300000, guid: 67b22956051f38e4092bf62752061631, type: 3}
+  - {fileID: 21300000, guid: 7fb8aa8429d63984482543a38234e1b5, type: 3}
+  - {fileID: 21300000, guid: f9ceeffef5be8fd4e95ecb8145fe533f, type: 3}
+  - {fileID: 21300000, guid: 8bb3dc3a63e18b449a434a845f2f432f, type: 3}
+  surgeFrames:
+  - {fileID: 21300000, guid: f106f1ed2d1e596449e92095fc92e613, type: 3}
+  - {fileID: 21300000, guid: 419445d7266a4b74c86b03929d216eb4, type: 3}
+  - {fileID: 21300000, guid: a6219d913a5c0a449942c970ffc3cdb0, type: 3}
+  - {fileID: 21300000, guid: 1e985abba11385a429fddb1cb86289fb, type: 3}
+  - {fileID: 21300000, guid: d73923cf8d49f0049ada77ffa13d5e36, type: 3}
+  - {fileID: 21300000, guid: bd7c7541f8ceb994e8dc2fc8db186862, type: 3}
+  - {fileID: 21300000, guid: d36af80334fcf324dbd6f65235b46490, type: 3}
+  - {fileID: 21300000, guid: 671fb738d0405fc44a02a77e670331b6, type: 3}
+  - {fileID: 21300000, guid: 40acbef1c6b1a2c45ab7e3945e610a79, type: 3}
+  - {fileID: 21300000, guid: 34c56563623dcaf4a84b7aff59b27b78, type: 3}
+  - {fileID: 21300000, guid: 12f9da65cc4db5b4994d726e99347bc5, type: 3}
+  - {fileID: 21300000, guid: b5c2efebd424a2245a918656e37aeb4a, type: 3}
   vineLashFrames:
   - {fileID: 21300000, guid: c31e24928adb58b44aa5d5738309f5a7, type: 3}
   - {fileID: 21300000, guid: b822081e8396419499c6bbb8c0bf643d, type: 3}
@@ -1642,7 +1671,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043268064
+    rid: 7104565377043268116
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1688,7 +1717,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043268064
+    - rid: 7104565377043268116
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

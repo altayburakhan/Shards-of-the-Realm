@@ -13,6 +13,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
   AntumDeluge, "Thwack Sounds" (opengameart.org/content/thwack-sounds) şaklaması; tek kanala indirilip birleştirildi
 - Sabitleme (Root): AntumDeluge, "Thwack Sounds" (thwack-04, thwack-09)
 - Elf atılması (ElfDash): artisticdude, "Swishes Sound Pack" (swish-3, swish-5); tek kanala indirildi
+- Şimşek takımı (LightningChain: hit, LightningStrike: groundhit, StormSurge: powerup): faxcorp, "Electricity Game
+  Sound Pack" (opengameart.org/node/150369); kısaltıldı, tek kanala indirildi
 - Magma (MagmaSpray, Fire Staff 1 ve 3) ve alev halkası (FireAura, Fire Staff 18): LEGIT Audio, "Fire Staff Sound
   Effects" (opengameart.org/content/fire-staff-sound-effects); kısaltıldı, 48 kHz tek kanala indirildi
 - Işınlanma (VoidStep) ve hiçlik yarığı (VoidRift, 0.7 hızda kalınlaştırıldı): Ogrebane, "Teleport Spell"

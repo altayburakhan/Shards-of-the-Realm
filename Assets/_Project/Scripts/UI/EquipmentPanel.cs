@@ -207,6 +207,20 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetDashSpeedBoost: return $"atılma ve takladan sonra hareket hızı +%{Percent(value)}";
                 case EquipmentEffect.SetDashSpeedSeconds: return $"hızlanma {Number(value)} sn sürer";
                 case EquipmentEffect.ExtraDodgeCharges: return $"+{Number(value)} takla hakkı";
+                case EquipmentEffect.ChainLightningChance:
+                    return $"Vuruş %{Percent(value)} ihtimalle zincirleme yıldırım: vuruşun yarısı kadar hasar";
+                case EquipmentEffect.ChainLightningTargets: return $"Zincir en fazla {Number(value)} düşman arasında atlar";
+                case EquipmentEffect.LightningStrikeChance: return $"Vuruş %{Percent(value)} ihtimalle hedefe yıldırım düşürür";
+                case EquipmentEffect.LightningStrikeDamage: return $"Düşen yıldırım {Number(value)} ek hasar, yakındakilere yarısı";
+                case EquipmentEffect.LightningStrikeJumps: return $"Düşen yıldırım {Number(value)} düşmana sıçrar";
+                case EquipmentEffect.StormSurgeBonus: return $"Z: yıldırım ihtimalleri +%{Percent(value)}";
+                case EquipmentEffect.StormSurgeSeconds: return $"Fırtına {Number(value)} sn sürer";
+                case EquipmentEffect.SetChainLinkSeconds:
+                    return $"zincirin bağladığı düşmanlar {Number(value)} sn bağlı kalır, birine verilen hasar hepsine";
+                case EquipmentEffect.LightningResistance: return $"Yıldırım direnci %{Percent(value)}";
+                case EquipmentEffect.BlockLightningBonus: return $"Her blok yıldırım hasarını %{Percent(value)} artırır";
+                case EquipmentEffect.BlockLightningSeconds: return $"Blok yükleri {Number(value)} sn sürer";
+                case EquipmentEffect.BlockLightningStacks: return $"En fazla {Number(value)} yük birikir";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)}'i kadar ek hasar alır";
                 default: return null;
