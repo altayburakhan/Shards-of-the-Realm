@@ -67,6 +67,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockRootChance,
         /// <summary>Blok sabitlemesinin süresi (sn).</summary>
         BlockRootSeconds,
+        /// <summary>Kritik vuruşun çarpanına ekleme (genel ×2'nin üstüne; 0.5 = ×2.5).</summary>
+        CritDamageBonus,
+        /// <summary>Başarılı bloktan sonra 1 sn bu kadar kritik ihtimali (0.05 = +%5).</summary>
+        BlockCritChance,
+        /// <summary>Takım: kritik vuruş başına yenilenen can.</summary>
+        SetHealPerCrit,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

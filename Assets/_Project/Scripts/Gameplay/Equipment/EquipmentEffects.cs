@@ -96,11 +96,16 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (slow > 0f)
                 Chill.Apply(target, slow, Equipment.Effect(EquipmentEffect.HitSlowSeconds));
             VineOnHit(target);
+            ShadowOnHit();
         }
 
-        /// <summary>Başarılı blok: Buz Kalkanı saldırana bir buzlanma yükü işler (3 yük dondurur); Sarmaşık Kalkanı sabitleyebilir.</summary>
+        /// <summary>
+        /// Başarılı blok: Gölge Kalkanı kısa süre kritik ihtimali verir; Buz Kalkanı saldırana bir buzlanma yükü işler
+        /// (3 yük dondurur); Sarmaşık Kalkanı sabitleyebilir.
+        /// </summary>
         public void OnBlocked(DamageInfo hit)
         {
+            ShadowOnBlock();
             if (hit.Source == null)
                 return;
             var attacker = hit.Source.GetComponentInParent<Health>();
@@ -111,6 +116,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
             VineOnBlock(attacker);
         }
+
 
         /// <summary>Takılı kılıcın Z yeteneği.</summary>
         public enum SwordSpecial
@@ -214,11 +220,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>seconds boyunca kılıç hasarı fraction oranında artar (0.2 = %20).</summary>
         public void Boost(string key, float fraction, float seconds)
         {
-            if (fraction <= 0f || seconds <= 0f)
+            if (fraction > 0f)
+                TemporaryStat(key, StatModifier.Multiply(PlayerStat.AttackDamage, 1f + fraction), seconds);
+        }
+
+        /// <summary>seconds boyunca oyuncu değerine geçici ekleme (anahtar başına; yenisi süreyi ve değeri yeniler).</summary>
+        public void TemporaryStat(string key, StatModifier modifier, float seconds)
+        {
+            if (seconds <= 0f)
                 return;
             boostEnds[key] = Time.time + seconds;
             if (Upgrades != null && Upgrades.Stats != null)
-                Upgrades.SetTemporaryModifiers(key, new[] { StatModifier.Multiply(PlayerStat.AttackDamage, 1f + fraction) });
+                Upgrades.SetTemporaryModifiers(key, new[] { modifier });
         }
 
         /// <summary>Meteorit takımı: duvar dikildi (kalkan elden çıkmadan önce çağrılır: takım o an tam).</summary>

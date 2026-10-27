@@ -120,6 +120,8 @@ namespace ShardsOfTheRealm.UI
                     return add ? null : $"Saldırı hızı +%{Percent(modifier.value - 1f)}";
                 case PlayerStat.MaxHealth:
                     return add ? $"Azami can +{Number(modifier.value)}" : $"Azami can +%{Percent(modifier.value - 1f)}";
+                case PlayerStat.CritChance:
+                    return add ? $"Kritik ihtimali +%{Percent(modifier.value)}" : null;
                 default:
                     return null;
             }
@@ -166,6 +168,10 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetHealPerRoot: return $"sabitlenen düşman başına +{Number(value)} can";
                 case EquipmentEffect.BlockRootChance: return $"Bloklanan düşman %{Percent(value)} ihtimalle sabitlenir";
                 case EquipmentEffect.BlockRootSeconds: return $"Blok sabitlemesi {Number(value)} sn sürer";
+                case EquipmentEffect.CritDamageBonus: return $"Kritik hasar +{Number(value)}x";
+                case EquipmentEffect.BlockCritChance:
+                    return $"Bloktan sonra {Number(EquipmentEffects.BlockCritSeconds)} sn kritik ihtimali +%{Percent(value)}";
+                case EquipmentEffect.SetHealPerCrit: return $"kritik vuruş başına +{Number(value)} can";
                 default: return null;
             }
         }

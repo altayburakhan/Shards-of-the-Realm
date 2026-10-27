@@ -68,7 +68,43 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.BlockFrost, 1f), Effect(EquipmentEffect.FreezeSeconds, 1f)), FrostShieldTiers()),
             WithTiers(Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)), VineSwordTiers()),
             WithTiers(Shield("vine_shield", "Sarmaşık Kalkanı"), VineShieldTiers()),
-        }.Concat(CandidateSets()).ToArray();
+        }.Concat(CandidateSets().Select(Configure)).ToArray();
+
+        /// <summary>Adaylardan listeye (Ekipman_Listesi.txt) geçmiş takımların temel değerleri ve tierleri.</summary>
+        private static EquipmentDefinition Configure(EquipmentDefinition item)
+        {
+            switch (item.id)
+            {
+                case "shadow_sword":
+                    return WithTiers(WithEffects(WithModifiers(item, StatModifier.Add(PlayerStat.CritChance, 0.05f)),
+                        Effect(EquipmentEffect.CritDamageBonus, 0.5f)), ShadowSwordTiers());
+                case "shadow_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockCritChance, 0.05f)), ShadowShieldTiers());
+                default:
+                    return item;
+            }
+        }
+
+        public static TierValues[] ShadowSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f), Crit(0.05f))),
+            Tier(Mods(Damage(18f), Crit(0.10f)), Effect(EquipmentEffect.SetHealPerCrit, 1f)),
+            // Turuncu: kritik ×2 (temelin ×1.5'i) -> genel ×2'nin üstüne temel +0.5 ve tier +0.5.
+            Tier(Mods(Damage(30f), Crit(0.15f)), Effect(EquipmentEffect.CritDamageBonus, 0.5f),
+                Effect(EquipmentEffect.SetHealPerCrit, 2f)),
+        };
+
+        public static TierValues[] ShadowShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            // Bloktan sonraki kritik ihtimali temel %5'e eklenir: %10 / %20 / %40.
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockCritChance, 0.05f), Effect(EquipmentEffect.CritDamageBonus, 0.05f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockCritChance, 0.15f), Effect(EquipmentEffect.CritDamageBonus, 0.15f),
+                Effect(EquipmentEffect.SetHealPerCrit, 1f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockCritChance, 0.35f), Effect(EquipmentEffect.CritDamageBonus, 0.25f),
+                Effect(EquipmentEffect.SetHealPerCrit, 2f)),
+        };
 
         /// <summary>Bir tierin eklemeleri (yeşil, mavi, mor, turuncu sırasıyla verilir; beyaz boş).</summary>
         public readonly struct TierValues
@@ -85,6 +121,7 @@ namespace ShardsOfTheRealm.EditorTools
 
         private static StatModifier Damage(float value) => StatModifier.Add(PlayerStat.AttackDamage, value);
         private static StatModifier MaxHealth(float value) => StatModifier.Add(PlayerStat.MaxHealth, value);
+        private static StatModifier Crit(float value) => StatModifier.Add(PlayerStat.CritChance, value);
         private static EquipmentEffectValue Effect(EquipmentEffect effect, float value) => new EquipmentEffectValue(effect, value);
         private static TierValues Tier(StatModifier[] modifiers, params EquipmentEffectValue[] effects) =>
             new TierValues(modifiers, effects);
@@ -196,6 +233,15 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockRootChance, 0.90f), Effect(EquipmentEffect.BlockRootSeconds, 3f),
                 Effect(EquipmentEffect.SetHealPerRoot, 3f)),
         };
+
+        /// <summary>Temel değer eklemelerini yazar; zaten varsa dokunmaz (Inspector'daki dengeleme korunur).</summary>
+        public static EquipmentDefinition WithModifiers(EquipmentDefinition item, params StatModifier[] modifiers)
+        {
+            if (item.modifiers != null && item.modifiers.Count > 0)
+                return item;
+            item.modifiers = new List<StatModifier>(modifiers);
+            return Save(item);
+        }
 
         /// <summary>Temel etkileri yazar; zaten varsa dokunmaz (Inspector'daki dengeleme korunur).</summary>
         public static EquipmentDefinition WithEffects(EquipmentDefinition item, params EquipmentEffectValue[] effects)

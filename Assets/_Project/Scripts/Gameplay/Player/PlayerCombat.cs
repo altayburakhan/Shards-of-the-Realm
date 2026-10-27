@@ -171,6 +171,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float AttackDamage => effectiveDamage >= 0f ? effectiveDamage : attackDamage;
         public float BlockReduction => effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction;
         public float CritChance => critChance;
+
+        /// <summary>Kritik vuruşun çarpanı: genel ×2 ve eşyalardan ekleme (Gölge takımı).</summary>
+        public float CritDamageMultiplier =>
+            CritMultiplier + (Equipment != null ? Equipment.Effect(EquipmentEffect.CritDamageBonus) : 0f);
         public float AttackCooldownSeconds => AttackTimer.Duration;
         public bool LastHitWasCritical { get; private set; }
 
@@ -230,7 +234,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             ShowSwing();
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
-            swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritMultiplier : 1f));
+            swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritDamageMultiplier : 1f));
             swingCritical = LastHitWasCritical;
             AttackStreak = ContinuesStreak(Time.time - lastAttackTime, AttackCooldownSeconds) ? AttackStreak + 1 : 1;
             if (IsCombo(AttackStreak))
