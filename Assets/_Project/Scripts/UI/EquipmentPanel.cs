@@ -310,6 +310,9 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
                 case EquipmentEffect.DiseaseSlow:
                     return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
+                case EquipmentEffect.IgnoreArmor: return "Düşmanın zırhını ve kalkanını yoksayar";
+                case EquipmentEffect.ArmorFraction: return $"Zırh: gelen hasar -%{Percent(value)}";
+                case EquipmentEffect.SetBossDamageBonus: return $"bosslara verilen bütün hasar +%{Percent(value)}";
                 case EquipmentEffect.AncientSwordSeconds: return $"Her {Number(value)} sn Kadim Enerji: sonraki saldırı güçlenir";
                 case EquipmentEffect.AncientBonusDamage: return $"Güçlendirilmiş saldırı {Number(value)} ek hasar";
                 case EquipmentEffect.AncientSplashDamage: return $"Güçlendirilmiş saldırı yakındakilere {Number(value)} hasar yayar";

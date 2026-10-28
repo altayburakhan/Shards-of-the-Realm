@@ -91,6 +91,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = RustFilter(hit, amount);
             amount = HolyFilter(hit, amount);
             amount = AncientFilter(amount);
+            amount = ReduceFraction(amount, Equipment.Effect(EquipmentEffect.ArmorFraction));
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -482,6 +483,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private void OnEnable()
         {
             ShareStatusVisuals();
+            Health.IncomingAmplifier = CrystalAmplify;
             if (Combat != null)
             {
                 Combat.BrokeTrap += OnTrapBroken;
@@ -513,6 +515,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         private void OnDisable()
         {
+            if (Health.IncomingAmplifier?.Target == (object)this)
+                Health.IncomingAmplifier = null;
             if (Combat != null)
             {
                 Combat.BrokeTrap -= OnTrapBroken;

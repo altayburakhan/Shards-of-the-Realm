@@ -315,6 +315,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         AncientShieldSpeed,
         /// <summary>Kalkanın hızlanmasının süresi (sn).</summary>
         AncientShieldSpeedSeconds,
+        /// <summary>Kılıç vuruşları düşmanın zırhını ve kalkanını yoksayar (ör. toprak elitinin taş zırhı).</summary>
+        IgnoreArmor,
+        /// <summary>Gelen vuruşların hasarı bu oranda azalır (zırh, en az 1).</summary>
+        ArmorFraction,
+        /// <summary>Takım: bosslara verilen bütün hasar bu oranda artar.</summary>
+        SetBossDamageBonus,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

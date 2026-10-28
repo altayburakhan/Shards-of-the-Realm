@@ -23,6 +23,7 @@ namespace ShardsOfTheRealm.Tests
             Burn.EnemyMaxHealthBonus = 0f;
             EquipmentEffects.ClearLinks();
             Burn.FireVulnerability = null;
+            Health.IncomingAmplifier = null;
             foreach (var flipbook in Object.FindObjectsByType<EffectFlipbook>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Object.DestroyImmediate(flipbook.gameObject);
             foreach (var obj in created)

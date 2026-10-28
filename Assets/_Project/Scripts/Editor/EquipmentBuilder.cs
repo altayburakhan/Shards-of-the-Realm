@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "crystal_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.IgnoreArmor, 1f)), CrystalSwordTiers());
+                case "crystal_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ArmorFraction, 0.10f)), CrystalShieldTiers());
                 case "ancient_sword":
                     return WithTiers(item, AncientSwordTiers());
                 case "ancient_shield":
@@ -460,6 +464,22 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        public static TierValues[] CrystalSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f))),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.15f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.25f)),
+        };
+
+        public static TierValues[] CrystalShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f))),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.15f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.25f)),
         };
 
         // Kadim: turuncu kılıçta hız listede yazmıyor, mordaki sürer.

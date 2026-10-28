@@ -7,6 +7,11 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     /// <summary>
     /// Gelen hasarı Health'e ulaşmadan değiştirebilen bileşenler (ör. kalkan bloğu).
     /// </summary>
+    /// <summary>Zırh ya da kalkan sayılan hasar süzgeci: zırhı yoksayan vuruşlar (Kristal Kılıç) bunu atlar.</summary>
+    public interface IArmorFilter : IIncomingDamageFilter
+    {
+    }
+
     public interface IIncomingDamageFilter
     {
         DamageInfo Filter(DamageInfo hit);
@@ -46,6 +51,11 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public bool IsDead => Pool.IsDead;
         public Faction Faction => faction;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        /// <summary>Alınan her hasara (vuruş ve süreli) son olarak uygulanır (ör. Kristal takımında bosslara fazla hasar).</summary>
+        public static Func<Health, int, int> IncomingAmplifier;
+
+        private int Amplify(int amount) => IncomingAmplifier != null && amount > 0 ? IncomingAmplifier(this, amount) : amount;
 
         private float hazardImmuneUntil = float.NegativeInfinity;
 
@@ -109,8 +119,15 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 return 0;
 
             foreach (var filter in GetComponents<IIncomingDamageFilter>())
+            {
+                if (hit.IgnoresArmor && filter is IArmorFilter)
+                    continue;
                 hit = filter.Filter(hit);
+            }
 
+            var amplified = Amplify(hit.Amount);
+            if (amplified != hit.Amount)
+                hit = hit.With(amplified, hit.Knockback);
             var dealt = Pool.TakeDamage(hit.Amount);
             invulnerableUntil = Time.time + invulnerabilityAfterHit;
             return Report(hit, dealt);
@@ -124,7 +141,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         {
             if (IsDead)
                 return 0;
-            var hit = new DamageInfo(amount, Vector2.zero, 0f, source, false, kind);
+            var hit = new DamageInfo(Amplify(amount), Vector2.zero, 0f, source, false, kind);
             return Report(hit, Pool.TakeDamage(hit.Amount));
         }
 

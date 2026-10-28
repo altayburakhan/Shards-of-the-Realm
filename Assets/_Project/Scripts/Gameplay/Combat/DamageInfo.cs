@@ -33,10 +33,13 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Kritik vuruş (hasar yazısı kırmızı ve büyük çıkar).</summary>
         public readonly bool IsCritical;
         public readonly DamageKind Kind;
+        /// <summary>Zırhı ve kalkanı yoksayar (Kristal Kılıç): hedefin IArmorFilter'ları atlanır.</summary>
+        public readonly bool IgnoresArmor;
 
         public DamageInfo(int amount, Vector2 direction, float knockback = 0f, GameObject source = null, bool critical = false,
-            DamageKind kind = DamageKind.Hit)
+            DamageKind kind = DamageKind.Hit, bool ignoresArmor = false)
         {
+            IgnoresArmor = ignoresArmor;
             IsCritical = critical;
             Kind = kind;
             Amount = Mathf.Max(0, amount);
@@ -45,6 +48,6 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             Source = source;
         }
 
-        public DamageInfo With(int amount, float knockback) => new DamageInfo(amount, Direction, knockback, Source, IsCritical, Kind);
+        public DamageInfo With(int amount, float knockback) => new DamageInfo(amount, Direction, knockback, Source, IsCritical, Kind, IgnoresArmor);
     }
 }

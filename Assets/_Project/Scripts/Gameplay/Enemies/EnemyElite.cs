@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// kullanır.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
-    public class EnemyElite : MonoBehaviour, IIncomingDamageFilter
+    public class EnemyElite : MonoBehaviour, IArmorFilter
     {
         public const float Scale = 1.12f;
         public const float EarthScale = 1.3f;

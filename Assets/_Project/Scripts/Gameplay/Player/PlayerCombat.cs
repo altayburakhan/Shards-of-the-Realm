@@ -421,7 +421,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 damage = Mathf.Max(damage, target.Current);
             foreach (var modifier in GetComponents<IOutgoingDamageModifier>())
                 damage = modifier.ModifyOutgoing(target, damage);
-            var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical));
+            var ignoresArmor = Equipment != null && Equipment.Effect(EquipmentEffect.IgnoreArmor) > 0f;
+            var dealt = target.TakeDamage(new DamageInfo(damage, direction, knockback, gameObject, critical, DamageKind.Hit,
+                ignoresArmor));
             if (wasAlive && dealt > 0)
                 SfxPlayer.Play(SfxId.SwordHit, target.transform.position);
             if (wasAlive)

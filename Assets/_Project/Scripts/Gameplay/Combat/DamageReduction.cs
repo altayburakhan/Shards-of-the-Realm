@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     /// hasarsız kalır). Süreli hasara (zehir, yanma) dokunmaz.
     /// </summary>
     [RequireComponent(typeof(Health))]
-    public class DamageReduction : MonoBehaviour, IIncomingDamageFilter
+    public class DamageReduction : MonoBehaviour, IArmorFilter
     {
         [SerializeField, Range(0f, 0.9f)] private float fraction;
 
