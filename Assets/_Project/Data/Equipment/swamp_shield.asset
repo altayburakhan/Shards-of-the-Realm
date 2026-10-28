@@ -33,11 +33,43 @@ MonoBehaviour:
   tiers:
   - modifiers: []
     effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 10
+    effects:
+    - effect: 142
+      value: 2
+    - effect: 143
+      value: 0.4
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 20
+    effects:
+    - effect: 142
+      value: 4
+    - effect: 143
+      value: 0.5
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 30
+    effects:
+    - effect: 142
+      value: 5
+    - effect: 143
+      value: 0.6
+    - effect: 141
+      value: 0.15
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 80
+    effects:
+    - effect: 142
+      value: 6
+    - effect: 143
+      value: 0.8
+    - effect: 141
+      value: 0.25

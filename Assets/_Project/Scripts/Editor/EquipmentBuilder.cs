@@ -139,6 +139,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.EmberBurstDamage, 6f)), EmberSwordTiers());
                 case "ember_shield":
                     return WithTiers(item, EmberShieldTiers());
+                case "swamp_sword":
+                    return WithTiers(item, SwampSwordTiers());
+                case "swamp_shield":
+                    return WithTiers(item, SwampShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -428,6 +432,30 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetEmberBoost, 0.10f), Effect(EquipmentEffect.SetEmberBoostSeconds, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.EmberRetaliateMax, 5f), Effect(EquipmentEffect.EmberFireVulnerability, 0.20f),
                 Effect(EquipmentEffect.SetEmberBoost, 0.20f), Effect(EquipmentEffect.SetEmberBoostSeconds, 4f)),
+        };
+
+        public static TierValues[] SwampSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.DiseaseSeconds, 3f), Effect(EquipmentEffect.DiseaseDamage, 1f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.DiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseDamage, 2f),
+                Effect(EquipmentEffect.DiseaseSpreadTargets, 1f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.DiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseDamage, 3f),
+                Effect(EquipmentEffect.DiseaseSpreadTargets, 99f), Effect(EquipmentEffect.DiseaseSpreadRadius, 3f),
+                Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseDamage, 4f),
+                Effect(EquipmentEffect.DiseaseSpreadTargets, 99f), Effect(EquipmentEffect.DiseaseSpreadRadius, 5f),
+                Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Bataklık Kalkanı: mor ve turuncuda azami can listede yazmıyor; diğer kalkanlar gibi +30 / +80.
+        public static TierValues[] SwampShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 2f), Effect(EquipmentEffect.DiseaseSlow, 0.40f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseSlow, 0.50f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseSlow, 0.60f),
+                Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
+                Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

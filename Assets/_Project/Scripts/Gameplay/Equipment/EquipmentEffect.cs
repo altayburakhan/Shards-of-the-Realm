@@ -283,6 +283,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         EmberRetaliateMax,
         /// <summary>Köz yükü başına düşmanın ateş direnci bu oranda düşer (ateş hasarı artar).</summary>
         EmberFireVulnerability,
+        /// <summary>Kılıç vuruşu bu kadar sn Bataklık Hastalığı bulaştırır.</summary>
+        DiseaseSeconds,
+        /// <summary>Hastalığın saniyedeki zehir hasarı.</summary>
+        DiseaseDamage,
+        /// <summary>Hasta düşman ölünce hastalık bu kadar düşmana bulaşır.</summary>
+        DiseaseSpreadTargets,
+        /// <summary>Hastalığın ölen düşmandan bulaşabildiği mesafe (birim).</summary>
+        DiseaseSpreadRadius,
+        /// <summary>Takım: hastalıklı düşmanlara verilen hasar bu oranda artar (en az 1).</summary>
+        SetDiseasedDamageBonus,
+        /// <summary>Başarılı blok saldırana bu kadar sn hastalık ve bir yük işler.</summary>
+        BlockDiseaseSeconds,
+        /// <summary>3 hastalık yükü biriktiren düşman bu oranda yavaşlar.</summary>
+        DiseaseSlow,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

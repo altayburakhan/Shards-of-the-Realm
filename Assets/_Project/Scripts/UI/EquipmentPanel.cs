@@ -300,6 +300,16 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetEmberBoostSeconds: return $"hasar artışı {Number(value)} sn sürer";
                 case EquipmentEffect.EmberRetaliateMax: return $"Hasar alınca vurana köz yükü bırakılır (en fazla {Number(value)})";
                 case EquipmentEffect.EmberFireVulnerability: return $"Köz yükü başına düşmanın ateş direnci -%{Percent(value)}";
+                case EquipmentEffect.DiseaseSeconds: return $"Saldırı {Number(value)} sn Bataklık Hastalığı bulaştırır";
+                case EquipmentEffect.DiseaseDamage: return $"Hastalık saniyede {Number(value)} zehir hasarı";
+                case EquipmentEffect.DiseaseSpreadTargets:
+                    return value >= 99f ? "Hasta düşman ölünce hastalık çevresindeki düşmanlara bulaşır"
+                        : $"Hasta düşman ölünce hastalık yakındaki {Number(value)} düşmana bulaşır";
+                case EquipmentEffect.DiseaseSpreadRadius: return $"Bulaşma {Number(value)} birim çevreye";
+                case EquipmentEffect.SetDiseasedDamageBonus: return $"hastalıklı düşmanlara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
+                case EquipmentEffect.DiseaseSlow:
+                    return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

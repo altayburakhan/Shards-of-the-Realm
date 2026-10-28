@@ -115,6 +115,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             BrassOnHit(target, dealt);
             SeaOnHit(target);
             EmberOnHit(target);
+            SwampOnHit(target);
         }
 
         /// <summary>
@@ -139,6 +140,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VineOnBlock(attacker);
             HolyOnBlock(hit, attacker);
             SeaOnBlock(attacker);
+            SwampOnBlock(attacker);
             MagmaOnBlock(attacker);
         }
 
@@ -554,7 +556,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
         public int ModifyOutgoing(Health target, int damage) =>
-            SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage)));
+            SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage))));
 
         private void OnHolyKill(Health target) => HolyOnKill(target);
 
