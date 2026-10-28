@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private const float StunBlend = 0.6f;
         public static readonly Color PoisonColor = new Color(0.45f, 0.95f, 0.35f);
         private const float PoisonBlend = 0.5f;
+        public static readonly Color RotColor = new Color(0.55f, 0.5f, 0.25f);
+        private const float RotBlend = 0.5f;
         public static readonly Color BurnColor = new Color(1f, 0.55f, 0.2f);
         private const float BurnBlend = 0.45f;
         public static readonly Color ChillColor = new Color(0.55f, 0.85f, 1f);
@@ -29,6 +31,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private bool poisoned;
         private bool burning;
         private bool chilled;
+        private bool rotting;
 
         public bool IsFlashing => Time.time < flashUntil;
 
@@ -37,6 +40,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             : burning ? Color.Lerp(baseColor, BurnColor, BurnBlend)
             : poisoned ? Color.Lerp(baseColor, PoisonColor, PoisonBlend)
             : chilled ? Color.Lerp(baseColor, ChillColor, ChillBlend)
+            : rotting ? Color.Lerp(baseColor, RotColor, RotBlend)
             : baseColor;
 
         /// <summary>Yanıp sönmeden sonra dönülecek renk (ör. elit düşmanın kırmızımsı rengi).</summary>
@@ -61,6 +65,12 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public void SetBurning(bool value)
         {
             burning = value;
+            ShowResting();
+        }
+
+        public void SetRotting(bool value)
+        {
+            rotting = value;
             ShowResting();
         }
 

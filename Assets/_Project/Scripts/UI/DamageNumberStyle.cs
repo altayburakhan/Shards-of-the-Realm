@@ -23,6 +23,7 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color BurnColor = new Color(1f, 0.55f, 0.15f);
         public static readonly Color PoisonColor = new Color(0.45f, 0.95f, 0.35f);
         public static readonly Color LightningColor = new Color(0.65f, 0.85f, 1f);
+        public static readonly Color RotColor = new Color(0.7f, 0.65f, 0.3f);
         /// <summary>Can yenileme yazısı ("+2", yanında su damlası).</summary>
         public static readonly Color HealColor = new Color(0.4f, 1f, 0.55f);
 
@@ -44,6 +45,7 @@ namespace ShardsOfTheRealm.UI
                 case DamageKind.Burn: return BurnColor;
                 case DamageKind.Poison: return PoisonColor;
                 case DamageKind.Lightning: return LightningColor;
+                case DamageKind.Rot: return RotColor;
                 default: return ColorFor(amount, critical);
             }
         }

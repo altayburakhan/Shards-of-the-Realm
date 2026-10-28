@@ -189,6 +189,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetCompanionHealth,
         /// <summary>Öldürülen düşman bu olasılıkla ufak iskelet yoldaşa döner (can bölüm x2, hasar bölüm).</summary>
         CorpseSkeletonChance,
+        /// <summary>Kılıç vuruşu bu kadar sn çürüme bulaştırır.</summary>
+        RotSeconds,
+        /// <summary>Çürümenin saniyedeki hasarı.</summary>
+        RotDamage,
+        /// <summary>Çürümüş düşman ölünce çürüme yakındaki bu kadar düşmana bulaşır.</summary>
+        RotSpreadTargets,
+        /// <summary>Çürümüş düşmanlardan alınan hasar bu oranda azalır.</summary>
+        RotDamageReduction,
+        /// <summary>Takım: çürümüş düşmanlardan alınan hasar bu oranda daha azalır.</summary>
+        SetRotDamageReduction,
+        /// <summary>Çürümüş düşmanı öldürünce kısa süre bütün hasar bu oranda azalır.</summary>
+        RotKillReduction,
+        /// <summary>Çürümüş düşman öldürmenin hasar azaltmasının süresi (sn).</summary>
+        RotKillReductionSeconds,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

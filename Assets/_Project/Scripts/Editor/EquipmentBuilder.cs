@@ -112,6 +112,11 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, BoneSwordTiers());
                 case "bone_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.CorpseSkeletonChance, 0.05f)), BoneShieldTiers());
+                case "rusted_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 1f)),
+                        RustedSwordTiers());
+                case "rusted_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.RotDamageReduction, 0.05f)), RustedShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -258,6 +263,31 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.60f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.50f),
                 Effect(EquipmentEffect.SetCompanionAttackSpeed, 1f), Effect(EquipmentEffect.SetCompanionHealth, 1f)),
+        };
+
+        // Paslı: çürüme temel 2 sn, saniyede 1; tier değerleri temelin üstüne (listede toplam).
+        public static TierValues[] RustedSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.RotSeconds, 1f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 1f),
+                Effect(EquipmentEffect.RotSpreadTargets, 1f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.RotSeconds, 3f), Effect(EquipmentEffect.RotDamage, 2f),
+                Effect(EquipmentEffect.RotSpreadTargets, 1f), Effect(EquipmentEffect.SetRotDamageReduction, 0.10f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RotSeconds, 4f), Effect(EquipmentEffect.RotDamage, 3f),
+                Effect(EquipmentEffect.RotSpreadTargets, 99f), Effect(EquipmentEffect.SetRotDamageReduction, 0.20f)),
+        };
+
+        public static TierValues[] RustedShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.RotDamageReduction, 0.03f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.RotDamageReduction, 0.05f),
+                Effect(EquipmentEffect.RotKillReduction, 0.05f), Effect(EquipmentEffect.RotKillReductionSeconds, 3f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.RotDamageReduction, 0.10f),
+                Effect(EquipmentEffect.RotKillReduction, 0.10f), Effect(EquipmentEffect.RotKillReductionSeconds, 3f),
+                Effect(EquipmentEffect.SetRotDamageReduction, 0.10f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.RotDamageReduction, 0.15f),
+                Effect(EquipmentEffect.RotKillReduction, 0.15f), Effect(EquipmentEffect.RotKillReductionSeconds, 4f),
+                Effect(EquipmentEffect.SetRotDamageReduction, 0.20f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

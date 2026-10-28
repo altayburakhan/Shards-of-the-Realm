@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         Burn,
         /// <summary>Yıldırım (Şimşek takımı): zincirleme ve düşen yıldırım, bağlı düşmanlara yayılan hasar.</summary>
         Lightning,
+        /// <summary>Çürüme (Paslı takımı).</summary>
+        Rot,
     }
 
     /// <summary>

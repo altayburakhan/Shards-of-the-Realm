@@ -242,6 +242,15 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetCompanionHealth: return $"iskeletlerin canı +%{Percent(value)}";
                 case EquipmentEffect.CorpseSkeletonChance:
                     return $"Öldürülen düşman %{Percent(value)} ihtimalle ufak iskelet yoldaşa döner (can bölüm x2, hasar bölüm)";
+                case EquipmentEffect.RotSeconds: return $"Vuruş {Number(value)} sn çürüme bulaştırır";
+                case EquipmentEffect.RotDamage: return $"Çürüme saniyede {Number(value)} hasar";
+                case EquipmentEffect.RotSpreadTargets:
+                    return value >= 99f ? "Çürümüş düşman ölünce çürüme yakındaki düşmanlara bulaşır"
+                        : $"Çürümüş düşman ölünce çürüme yakındaki {Number(value)} düşmana bulaşır";
+                case EquipmentEffect.RotDamageReduction: return $"Çürümüş düşmanlardan alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.SetRotDamageReduction: return $"çürümüş düşmanlardan alınan hasar -%{Percent(value)} daha";
+                case EquipmentEffect.RotKillReduction: return $"Çürümüş düşmanı öldürünce kısa süre alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.RotKillReductionSeconds: return $"Bu azaltma {Number(value)} sn sürer";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

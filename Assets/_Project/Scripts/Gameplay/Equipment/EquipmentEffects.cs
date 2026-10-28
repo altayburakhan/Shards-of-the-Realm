@@ -88,6 +88,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = BronzeFilter(amount);
             amount = StormFilter(hit, amount);
             amount = BloodFilter(amount);
+            amount = RustFilter(hit, amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -108,6 +109,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VoidOnHit(target);
             StormOnHit(target, dealt);
             BloodOnHit(dealt);
+            RustOnHit(target);
         }
 
         /// <summary>
@@ -445,6 +447,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Blocked += OnBlocked;
                 Combat.Attacked += OnAttacked;
                 Combat.Killed += SilverOnKill;
+                Combat.Killed += RustOnKill;
             }
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged += BronzeOnHurt;
@@ -468,6 +471,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Blocked -= OnBlocked;
                 Combat.Attacked -= OnAttacked;
                 Combat.Killed -= SilverOnKill;
+                Combat.Killed -= RustOnKill;
             }
             if (input != null)
             {

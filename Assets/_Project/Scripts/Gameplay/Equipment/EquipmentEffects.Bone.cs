@@ -178,6 +178,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             if (target == null || !target.IsDead || dealt <= 0 || target.Faction != Faction.Enemy)
                 return;
+            SpreadRot(target);
             OnEnemyDied(target.transform.position);
         }
 
