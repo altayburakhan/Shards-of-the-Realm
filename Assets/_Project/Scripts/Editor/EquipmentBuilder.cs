@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "amethyst_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.FlyingDamageBonus, 0.20f)), AmethystSwordTiers());
+                case "amethyst_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.FlyingDamageReduction, 0.20f)), AmethystShieldTiers());
                 case "phoenix_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.PhoenixFlameMax, 6f),
                         Effect(EquipmentEffect.PhoenixBlastDamage, 15f), Effect(EquipmentEffect.PhoenixRevive, 1f)),
@@ -496,6 +500,27 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Ametist: tier değerleri tabana eklenir (morda uçanlara %20 + %20); yavaşlık morda ve turuncuda mavideki gibi.
+        public static TierValues[] AmethystSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.FlyingSlow, 0.25f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 2f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 4f),
+                Effect(EquipmentEffect.FlyingDamageBonus, 0.20f), Effect(EquipmentEffect.SetFlyingDamageReduction, 0.50f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 6f),
+                Effect(EquipmentEffect.FlyingDamageBonus, 0.30f), Effect(EquipmentEffect.SetFlyingDamageReduction, 0.60f)),
+        };
+
+        public static TierValues[] AmethystShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.FlyingFlatReduction, 2f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FlyingFlatReduction, 4f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FlyingFlatReduction, 8f), Effect(EquipmentEffect.PowerOrbChance, 0.05f),
+                Effect(EquipmentEffect.SetFlyingDamageReduction, 0.50f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FlyingFlatReduction, 10f), Effect(EquipmentEffect.PowerOrbChance, 0.08f),
+                Effect(EquipmentEffect.SetFlyingDamageReduction, 0.60f)),
         };
 
         // Anka (efsane): tier değerleri tabana eklenir; listedeki patlama hasarları toplamdır (yeşil 20 = 15 + 5).

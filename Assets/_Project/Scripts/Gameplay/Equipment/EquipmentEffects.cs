@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
@@ -91,6 +92,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = RustFilter(hit, amount);
             amount = HolyFilter(hit, amount);
             amount = AncientFilter(amount);
+            amount = AmethystFilter(hit, amount);
             amount = CursedFilter(amount);
             amount = ReduceFraction(amount, Equipment.Effect(EquipmentEffect.ArmorFraction));
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
@@ -571,6 +573,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             ShareStatusVisuals();
             Health.IncomingAmplifier = CrystalAmplify;
+            EnemyController.SpeedModifier = AmethystSpeedFactor;
+            BonusGoldFor = AmethystBonusGold;
             if (Combat != null)
             {
                 Combat.BrokeTrap += OnTrapBroken;
@@ -596,6 +600,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Health.AnyDamaged += BoneOnAnyDamage;
             Health.AnyDamaged += CursedOnAnyDamage;
             Health.AnyDamaged += PhoenixOnAnyDamage;
+            Health.AnyDamaged += AmethystOnAnyDamage;
             input = GetComponent<PlayerInputReader>();
             if (input != null)
             {
@@ -608,6 +613,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             if (Health.IncomingAmplifier?.Target == (object)this)
                 Health.IncomingAmplifier = null;
+            if (EnemyController.SpeedModifier?.Target == (object)this)
+                EnemyController.SpeedModifier = null;
+            if (BonusGoldFor?.Target == (object)this)
+                BonusGoldFor = null;
             if (Combat != null)
             {
                 Combat.BrokeTrap -= OnTrapBroken;
@@ -643,6 +652,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Health.AnyDamaged -= BoneOnAnyDamage;
             Health.AnyDamaged -= CursedOnAnyDamage;
             Health.AnyDamaged -= PhoenixOnAnyDamage;
+            Health.AnyDamaged -= AmethystOnAnyDamage;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
@@ -663,7 +673,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public int ModifyOutgoing(Health target, int damage) =>
             DwarvenOutgoing(target,
                 ThornOutgoing(target, SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target,
-                    BronzeOutgoing(CursedOutgoing(damage)))))));
+                    BronzeOutgoing(CursedOutgoing(AmethystOutgoing(target, damage))))))));
 
         private void OnHolyKill(Health target) => HolyOnKill(target);
 

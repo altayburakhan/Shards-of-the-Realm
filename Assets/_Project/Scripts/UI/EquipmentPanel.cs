@@ -326,6 +326,15 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
                 case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
                 case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.FlyingDamageBonus: return $"Uçan yaratıklara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.FlyingSlow: return $"Bütün uçan yaratıklar %{Percent(value)} yavaş (uzaklık fark etmez)";
+                case EquipmentEffect.FlyingExtraGold: return $"Uçan yaratıklar fazladan {Number(value)} altın düşürür";
+                case EquipmentEffect.FlyingDamageReduction: return $"Uçan yaratıklardan alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.FlyingFlatReduction: return $"Uçan yaratıkların hasarı -{Number(value)} (uzaklık fark etmez)";
+                case EquipmentEffect.PowerOrbChance:
+                    return $"Uçan yaratıklar %{Percent(value)} olasılıkla güç küresi düşürür " +
+                           $"({Number(EquipmentEffects.PowerOrbSeconds)} sn rastgele güçlenme)";
+                case EquipmentEffect.SetFlyingDamageReduction: return $"uçan yaratıkların hasarı -%{Percent(value)}";
                 case EquipmentEffect.PhoenixFlameMax:
                     return $"İsabet eden her saldırı 1 Alev (en fazla {Number(value)}); dolunca sonraki saldırı patlar";
                 case EquipmentEffect.PhoenixBlastDamage: return $"Alev patlaması {Number(value)} ateş hasarı (ana hedef ve çevresi)";

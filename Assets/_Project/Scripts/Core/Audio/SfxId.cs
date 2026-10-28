@@ -132,5 +132,8 @@ namespace ShardsOfTheRealm.Core.Audio
         PhoenixBlast,
         PhoenixRebirth,
         AshReflect,
+
+        // Ametist Kalkanı: güç küresinin alınması
+        PowerOrb,
     }
 }

@@ -405,6 +405,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         AshReflectFraction,
         /// <summary>Harcanan her Kül Enerjisi yansımayı bu oranda güçlendirir.</summary>
         AshReflectEnergyBonus,
+        /// <summary>Uçan yaratıklara verilen kılıç hasarı bu oranda artar.</summary>
+        FlyingDamageBonus,
+        /// <summary>Bütün uçan yaratıklar (uzaklık fark etmez) bu oranda yavaşlar.</summary>
+        FlyingSlow,
+        /// <summary>Ölen uçan yaratık bu kadar fazladan altın düşürür.</summary>
+        FlyingExtraGold,
+        /// <summary>Uçan yaratıklardan gelen hasar bu oranda azalır.</summary>
+        FlyingDamageReduction,
+        /// <summary>Uçan yaratıklardan gelen hasar bu kadar azalır (en az 1).</summary>
+        FlyingFlatReduction,
+        /// <summary>Ölen uçan yaratığın güç küresi düşürme olasılığı.</summary>
+        PowerOrbChance,
+        /// <summary>Takım: uçan yaratıkların hasarı bu oranda azalır.</summary>
+        SetFlyingDamageReduction,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

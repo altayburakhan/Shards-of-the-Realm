@@ -154,8 +154,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public bool IsStunned => stagger != null && stagger.IsStunned;
 
+        /// <summary>Bütün düşmanların hızına uygulanan çarpan (ör. Ametist Kılıç uçanları yavaşlatır); oyuncunun eşyası ayarlar.</summary>
+        public static Func<EnemyController, float> SpeedModifier;
+
         /// <summary>Yürüme hızı: tanımdaki hız, yavaşken (Chill) azalır.</summary>
-        public float MoveSpeed => definition.moveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this);
+        public float MoveSpeed => definition.moveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this) *
+                                  (SpeedModifier != null ? SpeedModifier(this) : 1f);
 
         /// <summary>Oyuncunun yerini hep bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
         public bool IsHunting => hunting;

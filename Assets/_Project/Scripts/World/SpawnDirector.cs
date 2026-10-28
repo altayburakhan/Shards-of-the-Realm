@@ -230,7 +230,8 @@ namespace ShardsOfTheRealm.World
                         if (gear != null)
                             DropEquipment(gear, body.position, tossSeed,
                                 EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
-                        DropGold(gold, body.position, tossSeed, point.Elite ? GoldSource.Elite : GoldSource.Enemy);
+                        var bonus = Gameplay.Equipment.EquipmentEffects.BonusGoldFor?.Invoke(health) ?? 0;
+                        DropGold(gold + bonus, body.position, tossSeed, point.Elite ? GoldSource.Elite : GoldSource.Enemy);
                     };
                     enemyCount++;
                 }

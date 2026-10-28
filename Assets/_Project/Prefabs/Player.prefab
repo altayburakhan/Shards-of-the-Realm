@@ -1047,6 +1047,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 021eadeaf41aa474099ac5dc896f1bf9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentEffects
+  powerOrbFrames:
+  - {fileID: 21300000, guid: 848e35eab869d6548be06cde7d694e53, type: 3}
+  - {fileID: 21300000, guid: 70ee15fcaa76aa641872d30bd4f11fa0, type: 3}
+  - {fileID: 21300000, guid: 46049058801f7e343b25e172af69fe04, type: 3}
+  - {fileID: 21300000, guid: 402e1fccace5954478150fb12268f513, type: 3}
+  - {fileID: 21300000, guid: 932b5465c96387746b1d646c821b99b1, type: 3}
+  - {fileID: 21300000, guid: a25c05598327e784aa599b7a65dbf116, type: 3}
+  - {fileID: 21300000, guid: 3b612cc4beaf9c54899ec6c7ba815673, type: 3}
+  - {fileID: 21300000, guid: cb23889858c58a642abbb6a36e0030f5, type: 3}
+  - {fileID: 21300000, guid: fe12615c3e14e7549827494ef1c2501e, type: 3}
+  - {fileID: 21300000, guid: 064f1ae3d9447004a855246c42c06d17, type: 3}
+  - {fileID: 21300000, guid: 0c2631931d35bec4e9d0c50e4c70d8bb, type: 3}
+  - {fileID: 21300000, guid: 17764b920aaba7c45b5a97856a3dc7b2, type: 3}
+  - {fileID: 21300000, guid: c76407002d69b6d49b5d8e27d50b6ef7, type: 3}
+  - {fileID: 21300000, guid: 076d9e9c4aa9a1e4faab983248c84f36, type: 3}
+  - {fileID: 21300000, guid: d532390cfaf7dc44d8802b83cbd8a038, type: 3}
+  - {fileID: 21300000, guid: e7eb47d5d09bf6549b8298bade78e2b1, type: 3}
+  - {fileID: 21300000, guid: 4ba6929a2d088ce4c9a7eba995e7a6c5, type: 3}
+  - {fileID: 21300000, guid: 20820f479e175a649854170fd9533b58, type: 3}
+  - {fileID: 21300000, guid: aaa1a4e0f8e5885468009bebb4db4b4e, type: 3}
+  - {fileID: 21300000, guid: 7d8fb65c7a609d04abe8211571eac1b7, type: 3}
+  - {fileID: 21300000, guid: 0357c4f9ff6f27d46ace288df3594548, type: 3}
+  - {fileID: 21300000, guid: 9ba48890e2d3c4d40adeb37cb79c2d32, type: 3}
+  - {fileID: 21300000, guid: dbcb1dcbcda846245af5ceccbdf5ef8d, type: 3}
+  - {fileID: 21300000, guid: b87869296a7c77841932b3474caec77b, type: 3}
   bloodWaveFrames:
   - {fileID: 21300000, guid: 1e05233508b2075448181a2135827232, type: 3}
   - {fileID: 21300000, guid: c0cca8c414a2c2846877d1439a0056c4, type: 3}
@@ -1858,7 +1883,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565387325604024
+    rid: 7104565387325604076
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1904,7 +1929,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565387325604024
+    - rid: 7104565387325604076
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
