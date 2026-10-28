@@ -283,6 +283,15 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.UndeadHitSpeed: return $"Ölümsüz vurunca hareket hızı +%{Percent(value)}";
                 case EquipmentEffect.UndeadHitSpeedSeconds: return $"Hızlanma {Number(value)} sn sürer";
                 case EquipmentEffect.UndeadBlockHeal: return "Bloklanan ölümsüz saldırısı hasarı kadar iyileştirir";
+                case EquipmentEffect.WaterStackMax:
+                    return $"Her saldırı 1 Su Yükü, {Number(value)} yükte sonraki saldırı Su Yenilemesi başlatır";
+                case EquipmentEffect.WaterBurstDamage: return $"Yükler dolunca saldırı {Number(value)} ek hasar verir";
+                case EquipmentEffect.WaterRegenPerSecond: return $"Su Yenilemesi saniyede {Number(value)} can";
+                case EquipmentEffect.WaterRegenSeconds: return $"Su Yenilemesi {Number(value)} sn sürer";
+                case EquipmentEffect.WaterJetDamage:
+                    return $"Z: imleç yönünde delip geçen su jeti, {Number(value)} hasar, her isabet Su Yenilemesi";
+                case EquipmentEffect.SetWaterRegenSeconds: return $"Su Yenilemesi {Number(value)} sn uzar";
+                case EquipmentEffect.BlockPushDistance: return $"Bloklanan saldırgan {Number(value)} birim geri itilir";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

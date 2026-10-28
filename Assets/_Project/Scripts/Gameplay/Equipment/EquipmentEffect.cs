@@ -255,6 +255,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         UndeadHitSpeedSeconds,
         /// <summary>1 ise bloklanan ölümsüz saldırısı vuruşun hasarı kadar iyileştirir.</summary>
         UndeadBlockHeal,
+        /// <summary>Su Yükü: her saldırı bir yük; bu kadar yükte sonraki saldırı Su Yenilemesi tetikler (0 = yok).</summary>
+        WaterStackMax,
+        /// <summary>Yükler dolunca saldırının ek hasarı.</summary>
+        WaterBurstDamage,
+        /// <summary>Su Yenilemesi: saniyede bu kadar can.</summary>
+        WaterRegenPerSecond,
+        /// <summary>Su Yenilemesinin süresi (sn).</summary>
+        WaterRegenSeconds,
+        /// <summary>Z: imleç yönünde delip geçen su jeti, bu kadar hasar (0 = yetenek yok).</summary>
+        WaterJetDamage,
+        /// <summary>Takım: Su Yenilemesinin süresi bu kadar uzar (sn).</summary>
+        SetWaterRegenSeconds,
+        /// <summary>Başarılı blok saldıranı bu kadar birim geri iter.</summary>
+        BlockPushDistance,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

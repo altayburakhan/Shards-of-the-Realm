@@ -131,6 +131,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.HolyBlade, 1f)), HolySwordTiers());
                 case "holy_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.UndeadDamageReduction, 0.10f)), HolyShieldTiers());
+                case "sea_sword":
+                    return WithTiers(item, SeaSwordTiers());
+                case "sea_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockPushDistance, 1f)), SeaShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -375,6 +379,29 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.20f), Effect(EquipmentEffect.UndeadHitSpeed, 0.15f),
                 Effect(EquipmentEffect.UndeadHitSpeedSeconds, 3f), Effect(EquipmentEffect.UndeadBlockHeal, 1f),
                 Effect(EquipmentEffect.SetUndeadDamageReduction, 1f)),
+        };
+
+        // Deniz: Su Yükü yeşilde 8, mavide 6, morda ve turuncuda 5.
+        public static TierValues[] SeaSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.WaterStackMax, 8f), Effect(EquipmentEffect.WaterRegenPerSecond, 1f),
+                Effect(EquipmentEffect.WaterRegenSeconds, 3f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.WaterStackMax, 6f), Effect(EquipmentEffect.WaterBurstDamage, 8f),
+                Effect(EquipmentEffect.WaterRegenPerSecond, 1f), Effect(EquipmentEffect.WaterRegenSeconds, 5f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 15f),
+                Effect(EquipmentEffect.WaterRegenPerSecond, 2f), Effect(EquipmentEffect.WaterRegenSeconds, 5f),
+                Effect(EquipmentEffect.WaterJetDamage, 25f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
+            Tier(Mods(Damage(25f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 30f),
+                Effect(EquipmentEffect.WaterRegenPerSecond, 4f), Effect(EquipmentEffect.WaterRegenSeconds, 6f),
+                Effect(EquipmentEffect.WaterJetDamage, 40f), Effect(EquipmentEffect.SetWaterRegenSeconds, 3f)),
+        };
+
+        public static TierValues[] SeaShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockPushDistance, 1f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockPushDistance, 2f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockPushDistance, 3f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockPushDistance, 4f), Effect(EquipmentEffect.SetWaterRegenSeconds, 3f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

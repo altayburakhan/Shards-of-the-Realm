@@ -1120,6 +1120,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e6b548826aaa09b458bd93ceaeded99f, type: 3}
   - {fileID: 21300000, guid: 93a5142e928789749be7ab04c774f4a7, type: 3}
   - {fileID: 21300000, guid: 8dfb0b3b2f185604f97d0fb41f3c7db8, type: 3}
+  waterJetFrames:
+  - {fileID: 21300000, guid: 91b9bc32d3b377546b1e5e329193feb8, type: 3}
+  - {fileID: 21300000, guid: 436f0daba3e05c1499058ed0c46c4090, type: 3}
+  - {fileID: 21300000, guid: cbfeb26c9407b0140abceeecf7eb3a71, type: 3}
+  - {fileID: 21300000, guid: a299c570fbf41d245a4ff547288c81d0, type: 3}
+  - {fileID: 21300000, guid: ad7874a522483a5429107ee706a52206, type: 3}
+  - {fileID: 21300000, guid: 7999c307820352347bdcf7802cbec4be, type: 3}
+  - {fileID: 21300000, guid: 31cf781159b8a864fbce7a8fa9148d79, type: 3}
+  - {fileID: 21300000, guid: 440a8ddbbbb0ba34ca1b1e519f3827d8, type: 3}
+  - {fileID: 21300000, guid: d0d79f856f067ef4a9403ee149493acb, type: 3}
   starBurstFrames:
   - {fileID: 21300000, guid: 99a9524d490505b4eae8a2d5a88d6bff, type: 3}
   - {fileID: 21300000, guid: 935ab341995e6f34781945bbd4e3988b, type: 3}
@@ -1728,7 +1738,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043268440
+    rid: 7104565377043268492
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1774,7 +1784,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043268440
+    - rid: 7104565377043268492
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

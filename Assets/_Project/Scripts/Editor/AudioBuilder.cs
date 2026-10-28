@@ -80,6 +80,7 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.StarFall, new Tune(0.8f) },
             { SfxId.Echo, new Tune(0.5f, 1f, 0.1f, 0.08f) },
             { SfxId.SoundWave, new Tune(0.8f) },
+            { SfxId.WaterJet, new Tune(0.75f) },
             // Arayüz sesleri hep aynı tınlasın: tek klip, perde oynamaz.
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },

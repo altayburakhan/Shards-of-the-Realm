@@ -542,6 +542,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetBloodFrames(EffectFrames("BloodWave", "bloodwave"));
             effects.SetStarFrames(EffectFrames("Star", "burst"), EffectFrames("Star", "fall"));
             effects.SetBrassFrames(EffectFrames("SoundWave", "soundwave"));
+            effects.SetSeaFrames(EffectFrames("WaterJet", "waterjet"));
             return rig;
         }
 

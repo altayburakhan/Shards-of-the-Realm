@@ -104,5 +104,8 @@ namespace ShardsOfTheRealm.Core.Audio
         // Pirinç takımı: yankı / karşı saldırının ses hasarı ve Z ses dalgası
         Echo,
         SoundWave,
+
+        // Deniz Kılıcı'nın Z su jeti
+        WaterJet,
     }
 }

@@ -113,6 +113,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             RustOnHit(target);
             StarOnHit(target);
             BrassOnHit(target, dealt);
+            SeaOnHit(target);
         }
 
         /// <summary>
@@ -136,6 +137,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
             VineOnBlock(attacker);
             HolyOnBlock(hit, attacker);
+            SeaOnBlock(attacker);
             MagmaOnBlock(attacker);
         }
 
@@ -154,6 +156,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SummonSkeletons,
             StarFall,
             SoundWave,
+            WaterJet,
         }
 
         public SwordSpecial Special =>
@@ -168,6 +171,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.SummonGiant) > 0f ? SwordSpecial.SummonSkeletons :
             Equipment.Effect(EquipmentEffect.StarFallDamage) > 0f ? SwordSpecial.StarFall :
             Equipment.Effect(EquipmentEffect.SoundWaveDamage) > 0f ? SwordSpecial.SoundWave :
+            Equipment.Effect(EquipmentEffect.WaterJetDamage) > 0f ? SwordSpecial.WaterJet :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -185,6 +189,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.SummonSkeletons => SummonCooldown,
             SwordSpecial.StarFall => StarFallCooldown,
             SwordSpecial.SoundWave => SoundWaveCooldown,
+            SwordSpecial.WaterJet => WaterJetCooldown,
             _ => 0f,
         };
 
@@ -242,6 +247,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Ses dalgası: önüne geniş dalga, {Equipment.Effect(EquipmentEffect.SoundWaveDamage):0} hasar,\n" +
                                $"{Equipment.Effect(EquipmentEffect.SoundWaveStun):0.#} sn sersemletir";
                         break;
+                    case SwordSpecial.WaterJet:
+                        text = $"Su jeti: imleç yönünde delip geçer, {Equipment.Effect(EquipmentEffect.WaterJetDamage):0} hasar,\n" +
+                               "her isabet Su Yenilemesi başlatır";
+                        break;
                     default:
                         return null;
                 }
@@ -288,6 +297,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.SoundWave:
                     SoundWave(transform.position, aim);
+                    break;
+                case SwordSpecial.WaterJet:
+                    WaterJet(transform.position, aim);
                     break;
             }
             return true;
@@ -529,6 +541,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             BronzeOnAttack();
             StarOnAttack();
             BrassOnAttack();
+            SeaOnAttack();
         }
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
@@ -552,6 +565,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickFireAura();
             CloseDueRifts();
             LandFallingStars();
+            TickWaterRegen();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();
