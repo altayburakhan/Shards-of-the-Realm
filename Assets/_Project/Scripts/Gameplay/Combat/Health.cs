@@ -16,6 +16,12 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         bool PreventDeath(Health health);
     }
 
+    /// <summary>Süreli hasarın (yanma, zehir, kanama) süzgeci: türüne göre azaltabilir (ör. Kül takımının ateş direnci).</summary>
+    public interface IOverTimeDamageFilter
+    {
+        int FilterOverTime(int amount, DamageKind kind, GameObject source);
+    }
+
     /// <summary>Zırh ya da kalkan sayılan hasar süzgeci: zırhı yoksayan vuruşlar (Kristal Kılıç) bunu atlar.</summary>
     public interface IArmorFilter : IIncomingDamageFilter
     {
@@ -152,6 +158,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         {
             if (IsDead)
                 return 0;
+            foreach (var filter in GetComponents<IOverTimeDamageFilter>())
+                amount = filter.FilterOverTime(amount, kind, source);
             var hit = new DamageInfo(Amplify(amount), Vector2.zero, 0f, source, false, kind);
             if (hit.Amount > 0 && hit.Amount >= Current && GuardsDeath())
                 hit = hit.With(0, 0f);

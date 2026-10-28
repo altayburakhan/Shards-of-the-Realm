@@ -419,6 +419,16 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         PowerOrbChance,
         /// <summary>Takım: uçan yaratıkların hasarı bu oranda azalır.</summary>
         SetFlyingDamageReduction,
+        /// <summary>Bütün ateş hasarı bu oranda azalır (1 = hiç).</summary>
+        FireResistance,
+        /// <summary>Yanma hasarı bu oranda azalır.</summary>
+        BurnDamageReduction,
+        /// <summary>Yanma hasar vermez.</summary>
+        BurnImmunity,
+        /// <summary>Yanma hasar yerine aynı miktarda iyileştirir.</summary>
+        BurnHeals,
+        /// <summary>Takım: her ateş hasarı bu kadar iyileştirir.</summary>
+        SetFireHeal,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

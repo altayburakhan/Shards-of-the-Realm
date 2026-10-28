@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "ash_sword":
+                    return WithTiers(item, AshSwordTiers());
+                case "ash_shield":
+                    return WithTiers(item, AshShieldTiers());
                 case "amethyst_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FlyingDamageBonus, 0.20f)), AmethystSwordTiers());
                 case "amethyst_shield":
@@ -500,6 +504,23 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Kül: kılıç ateş direnci, kalkan yanmaya karşı; takımda ateş hasarı iyileştirir.
+        public static TierValues[] AshSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.FireResistance, 0.50f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.FireResistance, 0.80f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.FireResistance, 0.80f), Effect(EquipmentEffect.SetFireHeal, 5f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.FireResistance, 1f), Effect(EquipmentEffect.SetFireHeal, 10f)),
+        };
+
+        public static TierValues[] AshShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BurnDamageReduction, 0.50f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BurnImmunity, 1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BurnHeals, 1f), Effect(EquipmentEffect.SetFireHeal, 5f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BurnHeals, 1f), Effect(EquipmentEffect.SetFireHeal, 10f)),
         };
 
         // Ametist: tier değerleri tabana eklenir (morda uçanlara %20 + %20); yavaşlık morda ve turuncuda mavideki gibi.

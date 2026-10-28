@@ -326,6 +326,12 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
                 case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
                 case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.FireResistance:
+                    return value >= 1f ? "Ateş hasarı almazsın" : $"Ateş direnci %{Percent(value)}";
+                case EquipmentEffect.BurnDamageReduction: return $"Yanma hasarı -%{Percent(value)}";
+                case EquipmentEffect.BurnImmunity: return "Yanmaya bağışıklık";
+                case EquipmentEffect.BurnHeals: return "Yanmak hasar yerine aynı miktarda iyileştirir";
+                case EquipmentEffect.SetFireHeal: return $"ateş hasarı almak {Number(value)} iyileştirir";
                 case EquipmentEffect.FlyingDamageBonus: return $"Uçan yaratıklara verilen hasar +%{Percent(value)}";
                 case EquipmentEffect.FlyingSlow: return $"Bütün uçan yaratıklar %{Percent(value)} yavaş (uzaklık fark etmez)";
                 case EquipmentEffect.FlyingExtraGold: return $"Uçan yaratıklar fazladan {Number(value)} altın düşürür";

@@ -82,6 +82,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public DamageInfo Filter(DamageInfo hit)
         {
             var amount = KnightFilter(hit.Amount);
+            if (IsFire(hit.Kind))
+                amount = AshFire(amount, false);
             var slowed = Equipment.SetEffect(EquipmentEffect.SetSlowedDamageReduction);
             if (slowed > 0f && hit.Source != null && Chill.IsSlowedNow(hit.Source.GetComponentInParent<Health>()))
                 amount = ReduceFraction(amount, slowed);
