@@ -6,7 +6,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// <summary>
     /// Kılıç savurma izi: vuruş alanının dış kenarında, kılıçla aynı yönde açılan ve geride kalan kısmı sönen
     /// hilal biçiminde piksel iz (4 kare). Açı ve menzil o anki değerlerden gelir (Geniş Yelpaze büyütür);
-    /// kritik vuruşta altın sarısı, Kombo'da daha kalın; Ağır Darbe son tier'ında iç tarafı hafif kırmızı.
+    /// kritik vuruşta altın sarısı, Kombo'da daha kalın; Ağır Darbe son tier'ında iç tarafı hafif kırmızı; Büyü Kılıcı'nda
+    /// mor ve yer yer parıldayan bir büyü izi (bütün çevreyi saran daire).
     /// Karelere SwingTrailArt çizer, aynı boy için önbellekten gelir.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
@@ -44,7 +45,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (trail == null || combat == null)
                 return;
             var style = new SwingTrailArt.Style(combat.SwingArc, combat.AttackRange, combat.LastHitWasCritical, PlayerCombat.IsCombo(streak),
-                RedCore);
+                RedCore, combat.HitsAllAround);
             frames = SwingTrailArt.Frames(style, pixelsPerUnit);
             var aimAngle = AimMath.Angle(combat.Aim);
             trail.transform.localRotation = Quaternion.Euler(0f, 0f, aimAngle);
@@ -115,6 +116,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private static readonly Color[] Normal = { new Color(1f, 1f, 1f), new Color(0.80f, 0.90f, 1f), new Color(0.50f, 0.69f, 0.90f) };
         private static readonly Color[] Critical = { new Color(1f, 0.97f, 0.78f), new Color(1f, 0.84f, 0.35f), new Color(0.88f, 0.60f, 0.16f) };
+        /// <summary>Büyü Kılıcı'nın izi: mor tonlar; kritikte pembeye çalar.</summary>
+        private static readonly Color[] Arcane = { new Color(0.93f, 0.82f, 1f), new Color(0.72f, 0.45f, 0.98f), new Color(0.45f, 0.2f, 0.75f) };
+        private static readonly Color[] ArcaneCritical = { new Color(1f, 0.85f, 0.97f), new Color(0.98f, 0.45f, 0.85f), new Color(0.7f, 0.2f, 0.62f) };
+        private static readonly Color ArcaneSparkle = new Color(1f, 1f, 1f);
 
         /// <summary>Kırmızı izde iç ton (dış kenar değil, oyuncuya bakan taraf).</summary>
         private static readonly Color RedInner = new Color(0.93f, 0.38f, 0.36f);
@@ -128,9 +133,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             public readonly bool Critical;
             public readonly bool Combo;
             public readonly bool RedCore;
+            public readonly bool Arcane;
 
-            public Style(float arcDegrees, float range, bool critical, bool combo, bool redCore = false)
+            public Style(float arcDegrees, float range, bool critical, bool combo, bool redCore = false, bool arcane = false)
             {
+                Arcane = arcane;
                 Arc = Mathf.Clamp(Mathf.RoundToInt(arcDegrees), 1, 360);
                 RangeCenti = Mathf.Max(10, Mathf.RoundToInt(range * 100f));
                 Critical = critical;
@@ -140,9 +147,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             public float Range => RangeCenti / 100f;
             public bool Equals(Style other) => Arc == other.Arc && RangeCenti == other.RangeCenti && Critical == other.Critical && Combo == other.Combo &&
-                RedCore == other.RedCore;
+                RedCore == other.RedCore && Arcane == other.Arcane;
             public override bool Equals(object obj) => obj is Style other && Equals(other);
-            public override int GetHashCode() => ((Arc * 397) ^ RangeCenti) * 8 + (RedCore ? 4 : 0) + (Critical ? 2 : 0) + (Combo ? 1 : 0);
+            public override int GetHashCode() =>
+                ((Arc * 397) ^ RangeCenti) * 16 + (Arcane ? 8 : 0) + (RedCore ? 4 : 0) + (Critical ? 2 : 0) + (Combo ? 1 : 0);
         }
 
         /// <summary>İzin kalınlığı (birim): menzile göre, Kombo'da daha kalın.</summary>
@@ -170,7 +178,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var half = style.Arc * 0.5f;
             var size = Mathf.CeilToInt(radius * ppu * 2f) + 2;
             var center = size * 0.5f;
-            var palette = style.Critical ? Critical : Normal;
+            var palette = style.Arcane ? (style.Critical ? ArcaneCritical : Arcane) : style.Critical ? Critical : Normal;
             var pixels = new Color32[size * size];
 
             for (var y = 0; y < size; y++)
@@ -196,6 +204,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                         continue;
                     var tone = depth < 0.3f ? 0 : depth < 0.65f ? 1 : 2;
                     var color = style.RedCore && tone == 2 ? RedInner : palette[tone];
+                    // Büyü izi yer yer parıldar (sabit desen: kareler arasında titremez).
+                    if (style.Arcane && tone > 0 && (x * 73 + y * 151) % 23 == 0)
+                        color = ArcaneSparkle;
                     color.a = opacity * (tone == 2 ? 0.8f : 1f);
                     pixels[y * size + x] = color;
                 }

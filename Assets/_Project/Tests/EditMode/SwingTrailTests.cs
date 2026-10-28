@@ -30,6 +30,28 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void ArcaneTrail_IsPurple_AndCircles()
+        {
+            var normal = SwingTrailArt.Frames(new SwingTrailArt.Style(360f, 1.1f, false, false), 52f)[2].texture;
+            var arcane = SwingTrailArt.Frames(new SwingTrailArt.Style(360f, 1.1f, false, false, false, true), 52f)[2].texture;
+            Assert.AreNotSame(normal, arcane, "Ayrı önbellek");
+            int purple = 0, behind = 0;
+            var pixels = arcane.GetPixels32();
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                if (p.a == 0)
+                    continue;
+                if (p.r > p.g + 40 && p.b > p.g + 40)
+                    purple++;
+                if (i % arcane.width < arcane.width / 2)
+                    behind++;
+            }
+            Assert.Greater(purple, 50, "Büyü izi mor");
+            Assert.Greater(behind, 0, "Bütün çevreyi sarar (nişanın arkasına da)");
+        }
+
+        [Test]
         public void Frames_OpenAlongTheSwing_ThenFade_StayInTheArc()
         {
             var frames = SwingTrailArt.Frames(new SwingTrailArt.Style(120f, 1.1f, false, false), 52f);
