@@ -25,6 +25,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         [Tooltip("Su jetinin (Z) kareleri (sağa doğru, çapa ortada).")]
         [SerializeField] private Sprite[] waterJetFrames = new Sprite[0];
+        [Tooltip("Su Yenilemesi sürerken ayaklardan yükselen kabarcıklar (döngü; çapa ayakta).")]
+        [SerializeField] private Sprite[] waterRegenFrames = new Sprite[0];
+
+        public const float WaterRegenFps = 12f;
+
+        private EffectFlipbook waterRegenLoop;
 
         private readonly List<(int perSecond, float until, float next)> waterRegens = new List<(int, float, float)>();
         private int waterStacks;
@@ -32,9 +38,17 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private int waterChargedSwing = -1;
 
         public Sprite[] WaterJetFrames => waterJetFrames;
+        public Sprite[] WaterRegenFrames => waterRegenFrames;
+
+        /// <summary>Su Yenilemesi görseli şu an oynuyor mu?</summary>
+        public bool IsShowingWaterRegen => waterRegenLoop != null;
         public int WaterStacks => waterStacks;
 
-        public void SetSeaFrames(Sprite[] jet) => waterJetFrames = jet ?? new Sprite[0];
+        public void SetSeaFrames(Sprite[] jet, Sprite[] regen = null)
+        {
+            waterJetFrames = jet ?? new Sprite[0];
+            waterRegenFrames = regen ?? new Sprite[0];
+        }
 
         /// <summary>Süren Su Yenilemelerinin saniyedeki toplam canı.</summary>
         public int WaterRegenPerSecondNow
@@ -90,6 +104,27 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (perSecond <= 0 || seconds <= 0f)
                 return;
             waterRegens.Add((perSecond, Time.time + seconds, Time.time + 1f));
+            ShowWaterRegen();
+        }
+
+        /// <summary>Kabarcıklar en geç biten Su Yenilemesine kadar ayaklarda döner (yenisi gelince süre uzar).</summary>
+        private void ShowWaterRegen()
+        {
+            if (waterRegenFrames.Length == 0)
+                return;
+            var until = Time.time;
+            foreach (var (_, end, _) in waterRegens)
+                until = Mathf.Max(until, end);
+            if (waterRegenLoop != null)
+                DestroyImmediateOrLater(waterRegenLoop.gameObject);
+            waterRegenLoop = EffectFlipbook.PlayLoop(waterRegenFrames, transform, WaterRegenFps, until - Time.time, EffectMaterial,
+                EquipmentVfx.SortingOrder);
+            if (waterRegenLoop == null)
+                return;
+            // Ayak hizası: gövde görselinin alt kenarı.
+            var body = GetComponentInChildren<SpriteRenderer>();
+            if (body != null && body.sprite != null)
+                waterRegenLoop.transform.position = new Vector3(transform.position.x, body.bounds.min.y + 0.1f, transform.position.z);
         }
 
         /// <summary>Su Yenilemelerinin saniyelik iyileştirmesi (Update'ten; testlerde elle). İyileşen canı döner.</summary>

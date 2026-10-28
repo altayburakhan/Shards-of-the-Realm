@@ -75,5 +75,16 @@ namespace ShardsOfTheRealm.Tests
             effects.StartWaterRegen();
             Assert.AreEqual(4, effects.WaterRegenPerSecondNow);
         }
+
+        [Test]
+        public void WaterRegen_ShowsBubblesWhileItLasts()
+        {
+            Player(out var equipment, out var effects);
+            Assert.Greater(effects.WaterRegenFrames.Length, 0, "Oyuncu prefabında kabarcık kareleri var");
+            equipment.Equip(Load("sea_sword"), EquipmentTier.Green);
+            Assert.IsFalse(effects.IsShowingWaterRegen);
+            effects.StartWaterRegen();
+            Assert.IsTrue(effects.IsShowingWaterRegen, "Yenileme sürerken kabarcıklar döner");
+        }
     }
 }

@@ -1277,6 +1277,23 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 31cf781159b8a864fbce7a8fa9148d79, type: 3}
   - {fileID: 21300000, guid: 440a8ddbbbb0ba34ca1b1e519f3827d8, type: 3}
   - {fileID: 21300000, guid: d0d79f856f067ef4a9403ee149493acb, type: 3}
+  waterRegenFrames:
+  - {fileID: 21300000, guid: bd8d86b2911416444ae3e282abef9e4d, type: 3}
+  - {fileID: 21300000, guid: 20fa1a47b6037554c894f63e85e4e173, type: 3}
+  - {fileID: 21300000, guid: 08dd3cd91ac7dcf498f3b135443bfa6c, type: 3}
+  - {fileID: 21300000, guid: 048da45c9850c4547804110fdf318a98, type: 3}
+  - {fileID: 21300000, guid: 6d500ad4726df3347bd2d14ea4227db8, type: 3}
+  - {fileID: 21300000, guid: 3934185bae5b8ba4c85480844b3ad1df, type: 3}
+  - {fileID: 21300000, guid: 3c771bfaebc7faf4eb4c541e543f9ab6, type: 3}
+  - {fileID: 21300000, guid: db02017dae6f45b44b67c59e6199bf0c, type: 3}
+  - {fileID: 21300000, guid: e6c6889050fcc3d41b887f38612b0d84, type: 3}
+  - {fileID: 21300000, guid: edb3f0710124d3e449d9d97e40ae1fcc, type: 3}
+  - {fileID: 21300000, guid: 552f4217521d9e044a28261bba0a0bf2, type: 3}
+  - {fileID: 21300000, guid: 7e71e72240672014f82a200e95ae6999, type: 3}
+  - {fileID: 21300000, guid: 59401c78a1eb70548aab10786e8a54c7, type: 3}
+  - {fileID: 21300000, guid: c8efe10dad089264f9986a3c75f99bb6, type: 3}
+  - {fileID: 21300000, guid: 9dcaa70a3b10b6d47bbc299157f4e438, type: 3}
+  - {fileID: 21300000, guid: 61286bdfdbc071742879a31fda5f24c4, type: 3}
   starBurstFrames:
   - {fileID: 21300000, guid: 99a9524d490505b4eae8a2d5a88d6bff, type: 3}
   - {fileID: 21300000, guid: 935ab341995e6f34781945bbd4e3988b, type: 3}
@@ -1900,7 +1917,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565387325604128
+    rid: 7104565387325604285
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1946,7 +1963,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565387325604128
+    - rid: 7104565387325604285
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
