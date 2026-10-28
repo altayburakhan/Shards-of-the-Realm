@@ -335,6 +335,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         GhostReturnSeconds,
         /// <summary>Hayalet dururken R'ye yeniden basınca hemen ona dönülür.</summary>
         GhostRecall,
+        /// <summary>Sana saldıran düşman bu kadar hasar alır.</summary>
+        ThornDamage,
+        /// <summary>Sana saldıran düşman 2 sn bu oranda yavaşlar.</summary>
+        ThornSlow,
+        /// <summary>Son saldıranlarına verilen kılıç hasarı bu kadar artar.</summary>
+        ThornAttackerDamage,
+        /// <summary>Sana saldıran düşman bu kadar sn kanar.</summary>
+        ThornBleedSeconds,
+        /// <summary>Diken kanamasının saniyedeki hasarı.</summary>
+        ThornBleedDamage,
+        /// <summary>Kanayan saldırganın saldırısı bu oranda yavaşlar.</summary>
+        ThornBleedAttackSlow,
+        /// <summary>Takım: yakın dövüşle hasar alınca dikenler saldırgana bu kadar hasar verir.</summary>
+        SetThornSpikeDamage,
+        /// <summary>Takım: dikenlerin zehrinin süresi (sn).</summary>
+        SetThornPoisonSeconds,
+        /// <summary>Takım: dikenlerin zehrinin saniyedeki hasarı.</summary>
+        SetThornPoisonDamage,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

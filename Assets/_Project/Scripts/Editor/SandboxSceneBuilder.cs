@@ -545,6 +545,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetSeaFrames(EffectFrames("WaterJet", "waterjet"));
             effects.SetEmberFrames(EffectFrames("EmberBurst", "emberburst"));
             effects.SetGhostFrames(EffectFrames("GhostPuff", "ghostpuff"));
+            effects.SetThornFrames(EffectFrames("ThornSpikes", "thornspikes"));
             return rig;
         }
 

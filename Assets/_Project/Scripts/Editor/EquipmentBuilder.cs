@@ -143,6 +143,11 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "thorn_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornDamage, 1f)), ThornSwordTiers());
+                case "thorn_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornBleedSeconds, 1f),
+                        Effect(EquipmentEffect.ThornBleedDamage, 1f)), ThornShieldTiers());
                 case "ghost_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.GhostPassEnemies, 1f)), GhostSwordTiers());
                 case "ghost_shield":
@@ -468,6 +473,31 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Diken: tier değerleri tabana eklenir (kalkan kanaması taban 1 sn, saniyede 1).
+        public static TierValues[] ThornSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.ThornSlow, 0.15f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.ThornSlow, 0.50f), Effect(EquipmentEffect.ThornAttackerDamage, 3f),
+                Effect(EquipmentEffect.SetThornSpikeDamage, 10f), Effect(EquipmentEffect.SetThornPoisonSeconds, 2f),
+                Effect(EquipmentEffect.SetThornPoisonDamage, 2f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ThornSlow, 0.80f), Effect(EquipmentEffect.ThornAttackerDamage, 10f),
+                Effect(EquipmentEffect.SetThornSpikeDamage, 20f), Effect(EquipmentEffect.SetThornPoisonSeconds, 4f),
+                Effect(EquipmentEffect.SetThornPoisonDamage, 6f)),
+        };
+
+        public static TierValues[] ThornShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f), Effect(EquipmentEffect.ThornBleedAttackSlow, 0.50f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.ThornBleedSeconds, 2f), Effect(EquipmentEffect.ThornBleedDamage, 1f),
+                Effect(EquipmentEffect.ThornBleedAttackSlow, 0.60f), Effect(EquipmentEffect.SetThornSpikeDamage, 10f),
+                Effect(EquipmentEffect.SetThornPoisonSeconds, 2f), Effect(EquipmentEffect.SetThornPoisonDamage, 2f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.ThornBleedSeconds, 4f), Effect(EquipmentEffect.ThornBleedDamage, 3f),
+                Effect(EquipmentEffect.ThornBleedAttackSlow, 0.80f), Effect(EquipmentEffect.SetThornSpikeDamage, 20f),
+                Effect(EquipmentEffect.SetThornPoisonSeconds, 4f), Effect(EquipmentEffect.SetThornPoisonDamage, 6f)),
         };
 
         // Hayalet: Z (mordan itibaren) duvar geçişi; takımda Z süresince hız (iki parçada da yazılı).

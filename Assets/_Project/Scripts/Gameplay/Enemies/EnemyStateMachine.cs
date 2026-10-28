@@ -42,6 +42,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public bool WantsToMove => State == EnemyState.Chase;
 
+        /// <summary>Hazırlık ve toparlanma sürelerinin çarpanı (saldırı yavaşlığı; 1 = normal).</summary>
+        public float TimeMultiplier { get; set; } = 1f;
+
         /// <summary>Oyuncunun yerini hep bilir (Tehlikeli Labirent).</summary>
         public bool Hunting { get; set; }
 
@@ -66,7 +69,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     break;
 
                 case EnemyState.Windup:
-                    if (now - stateEnteredAt >= windup)
+                    if (now - stateEnteredAt >= windup * TimeMultiplier)
                     {
                         Enter(EnemyState.Recover, now);
                         return true;
@@ -74,7 +77,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     break;
 
                 case EnemyState.Recover:
-                    if (now - stateEnteredAt >= recovery)
+                    if (now - stateEnteredAt >= recovery * TimeMultiplier)
                         Enter(hasTarget ? EnemyState.Chase : EnemyState.Idle, now);
                     break;
             }

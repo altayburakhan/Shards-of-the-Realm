@@ -21,18 +21,54 @@ MonoBehaviour:
   armorFrames: []
   armorIcon: {fileID: 0}
   modifiers: []
-  effects: []
+  effects:
+  - effect: 163
+    value: 1
   ability: 0
   chestChanceBonus: 0
   tierGlow: 1
   tiers:
   - modifiers: []
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 4
     effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 10
+    effects:
+    - effect: 164
+      value: 0.15
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 18
+    effects:
+    - effect: 164
+      value: 0.5
+    - effect: 165
+      value: 3
+    - effect: 169
+      value: 10
+    - effect: 170
+      value: 2
+    - effect: 171
+      value: 2
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 30
+    effects:
+    - effect: 164
+      value: 0.8
+    - effect: 165
+      value: 10
+    - effect: 169
+      value: 20
+    - effect: 170
+      value: 4
+    - effect: 171
+      value: 6

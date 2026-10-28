@@ -529,6 +529,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 hurtHealth.Damaged += HolyOnHurt;
                 hurtHealth.Damaged += EmberOnHurt;
+                hurtHealth.Damaged += ThornOnHurt;
             }
             if (Dodge != null)
                 Dodge.Dodged += OnDodged;
@@ -568,6 +569,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 hurtHealth.Damaged -= HolyOnHurt;
                 hurtHealth.Damaged -= EmberOnHurt;
+                hurtHealth.Damaged -= ThornOnHurt;
             }
             ClearHoly();
             ClearEmber();
@@ -592,7 +594,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
         public int ModifyOutgoing(Health target, int damage) =>
-            SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage))));
+            ThornOutgoing(target, SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage)))));
 
         private void OnHolyKill(Health target) => HolyOnKill(target);
 

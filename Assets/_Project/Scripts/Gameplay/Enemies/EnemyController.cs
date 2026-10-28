@@ -266,6 +266,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             seesTarget = canSee;
 
             var previous = brain.State;
+            brain.TimeMultiplier = AttackSlow.TimeMultiplierOf(this);
             var attackLands = brain.Tick(Time.time, distance, hasTarget, canSee, !definition.ranged || canSee);
 
             if (brain.State == EnemyState.Windup && previous != EnemyState.Windup)

@@ -310,6 +310,17 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
                 case EquipmentEffect.DiseaseSlow:
                     return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
+                case EquipmentEffect.ThornDamage: return $"Sana saldıran düşman {Number(value)} hasar alır";
+                case EquipmentEffect.ThornSlow:
+                    return $"Sana saldıran düşman {Number(EquipmentEffects.ThornSlowSeconds)} sn %{Percent(value)} yavaşlar";
+                case EquipmentEffect.ThornAttackerDamage: return $"Sana saldıran düşmana verdiğin hasar +{Number(value)}";
+                case EquipmentEffect.ThornBleedSeconds: return $"Sana saldıran düşman {Number(value)} sn kanar";
+                case EquipmentEffect.ThornBleedDamage: return $"Kanama saniyede {Number(value)} hasar";
+                case EquipmentEffect.ThornBleedAttackSlow: return $"Kanarken saldırı hızı -%{Percent(value)}";
+                case EquipmentEffect.SetThornSpikeDamage:
+                    return $"yakın dövüşle hasar alınca dikenler saldırgana {Number(value)} hasar verir";
+                case EquipmentEffect.SetThornPoisonSeconds: return $"dikenler {Number(value)} sn zehirler";
+                case EquipmentEffect.SetThornPoisonDamage: return $"diken zehri saniyede {Number(value)} hasar";
                 case EquipmentEffect.GhostPassEnemies: return "Düşmanların içinden geçersin";
                 case EquipmentEffect.GhostPhaseSeconds: return $"Z: {Number(value)} sn duvarların içinden geçersin";
                 case EquipmentEffect.GhostPhaseDamage: return $"Z sırasında içinden geçtiğin düşmana {Number(value)} hasar";
