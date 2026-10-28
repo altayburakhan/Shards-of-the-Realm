@@ -326,6 +326,27 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
                 case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
                 case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.PhoenixFlameMax:
+                    return $"İsabet eden her saldırı 1 Alev (en fazla {Number(value)}); dolunca sonraki saldırı patlar";
+                case EquipmentEffect.PhoenixBlastDamage: return $"Alev patlaması {Number(value)} ateş hasarı (ana hedef ve çevresi)";
+                case EquipmentEffect.PhoenixFlameOnKill: return $"Patlamada ölen başına {Number(value)} Alev geri gelir";
+                case EquipmentEffect.PhoenixIgnoreResist: return "Patlama ateş direncini ve zırhı yoksayar";
+                case EquipmentEffect.PhoenixKillBoost:
+                    return $"Patlamada ölen her düşman {Number(EquipmentEffects.PhoenixKillBoostSeconds)} sn sonraki patlamaya " +
+                           $"+%{Percent(value)} (en fazla {EquipmentEffects.PhoenixKillBoostMax})";
+                case EquipmentEffect.PhoenixBoltDamage: return $"Z: imlece Anka, yolundakilere {Number(value)} hasar";
+                case EquipmentEffect.PhoenixBoltBurn:
+                    return $"Anka {Number(EquipmentEffects.PhoenixBoltBurnSeconds)} sn saniyede {Number(value)} yakar";
+                case EquipmentEffect.PhoenixBoltTriggers: return "Anka, Alevler doluysa patlamayı tetikler";
+                case EquipmentEffect.PhoenixRevive: return "Ölünce bir kez dirilirsin (sonraki boss yenilince yeniden)";
+                case EquipmentEffect.PhoenixDeathBlastDamage: return $"Ölümcül hasarda çevreye {Number(value)} ateş hasarı";
+                case EquipmentEffect.PhoenixDeathBlastRadius: return $"Ölüm patlaması {Number(value)} birim (ölenlerin altını toplanır)";
+                case EquipmentEffect.PhoenixAshEnergy:
+                    return $"Aldığın her hasar 1 Kül Enerjisi (en fazla {EquipmentEffects.AshEnergyMax})";
+                case EquipmentEffect.AshReflectSeconds: return $"R: bütün Kül Enerjisini harca, {Number(value)} sn yansıma";
+                case EquipmentEffect.AshReflectPerEnergy: return $"enerji başına +{Number(value)} sn";
+                case EquipmentEffect.AshReflectFraction: return $"aldığın hasarın %{Percent(value)}'i saldırgana ateş olur";
+                case EquipmentEffect.AshReflectEnergyBonus: return $"her Kül Enerjisi yansımayı +%{Percent(value)} artırır";
                 case EquipmentEffect.CursedSoulSteal:
                     return "Öldürdüğün her düşman 1 Ruh Laneti: verdiğin hasar +1, aldığın hasar +0.5 (sınırsız; " +
                            "silahı değiştirince lanet kalır)";

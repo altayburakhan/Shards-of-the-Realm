@@ -7,6 +7,15 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     /// <summary>
     /// Gelen hasarı Health'e ulaşmadan değiştirebilen bileşenler (ör. kalkan bloğu).
     /// </summary>
+    /// <summary>
+    /// Ölümcül hasarı son anda karşılayabilen (ör. Anka Kılıcı'nın dirilişi): true dönerse canlı ölmez, o hasar düşülmez.
+    /// Guard ölmeden önce yapılacakları (patlama, iyileşme) kendisi yapar.
+    /// </summary>
+    public interface ILethalDamageGuard
+    {
+        bool PreventDeath(Health health);
+    }
+
     /// <summary>Zırh ya da kalkan sayılan hasar süzgeci: zırhı yoksayan vuruşlar (Kristal Kılıç) bunu atlar.</summary>
     public interface IArmorFilter : IIncomingDamageFilter
     {
@@ -128,8 +137,10 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             var amplified = Amplify(hit.Amount);
             if (amplified != hit.Amount)
                 hit = hit.With(amplified, hit.Knockback);
+            if (hit.Amount >= Current && GuardsDeath())
+                hit = hit.With(0, hit.Knockback);
             var dealt = Pool.TakeDamage(hit.Amount);
-            invulnerableUntil = Time.time + invulnerabilityAfterHit;
+            invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + invulnerabilityAfterHit);
             return Report(hit, dealt);
         }
 
@@ -142,7 +153,18 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             if (IsDead)
                 return 0;
             var hit = new DamageInfo(Amplify(amount), Vector2.zero, 0f, source, false, kind);
+            if (hit.Amount > 0 && hit.Amount >= Current && GuardsDeath())
+                hit = hit.With(0, 0f);
             return Report(hit, Pool.TakeDamage(hit.Amount));
+        }
+
+        /// <summary>Ölümcül hasarı bir guard karşıladı mı (hepsine sorulur)?</summary>
+        private bool GuardsDeath()
+        {
+            var saved = false;
+            foreach (var guard in GetComponents<ILethalDamageGuard>())
+                saved |= guard.PreventDeath(this);
+            return saved;
         }
 
         private int Report(DamageInfo hit, int dealt)

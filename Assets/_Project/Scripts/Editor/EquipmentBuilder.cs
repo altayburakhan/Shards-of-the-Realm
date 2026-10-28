@@ -143,6 +143,14 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "phoenix_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.PhoenixFlameMax, 6f),
+                        Effect(EquipmentEffect.PhoenixBlastDamage, 15f), Effect(EquipmentEffect.PhoenixRevive, 1f)),
+                        PhoenixSwordTiers());
+                case "phoenix_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.PhoenixDeathBlastDamage, 100f),
+                        Effect(EquipmentEffect.PhoenixDeathBlastRadius, 3f), Effect(EquipmentEffect.PhoenixAshEnergy, 1f)),
+                        PhoenixShieldTiers());
                 case "cursed_sword":
                     if (item.hasTiers)
                     {
@@ -488,6 +496,41 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Anka (efsane): tier değerleri tabana eklenir; listedeki patlama hasarları toplamdır (yeşil 20 = 15 + 5).
+        // "Alev sınırı 4" maviden itibaren (6 - 2). Takım bonusu yok.
+        public static TierValues[] PhoenixSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.PhoenixBlastDamage, 5f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f)),
+            Tier(Mods(Damage(16f)), Effect(EquipmentEffect.PhoenixBlastDamage, 10f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f)),
+            Tier(Mods(Damage(25f)), Effect(EquipmentEffect.PhoenixBlastDamage, 20f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f),
+                Effect(EquipmentEffect.PhoenixBoltDamage, 60f), Effect(EquipmentEffect.PhoenixBoltBurn, 10f)),
+            Tier(Mods(Damage(40f)), Effect(EquipmentEffect.PhoenixBlastDamage, 35f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f),
+                Effect(EquipmentEffect.PhoenixKillBoost, 0.10f), Effect(EquipmentEffect.PhoenixBoltDamage, 80f),
+                Effect(EquipmentEffect.PhoenixBoltBurn, 20f), Effect(EquipmentEffect.PhoenixBoltTriggers, 1f)),
+        };
+
+        // Ölüm patlaması 200/300/500/1000 (tabanı 100), turuncuda menzil 5 (tabanı 3).
+        public static TierValues[] PhoenixShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 100f),
+                Effect(EquipmentEffect.AshReflectSeconds, 1f), Effect(EquipmentEffect.AshReflectPerEnergy, 1f),
+                Effect(EquipmentEffect.AshReflectFraction, 0.50f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 200f),
+                Effect(EquipmentEffect.AshReflectSeconds, 4f), Effect(EquipmentEffect.AshReflectPerEnergy, 1f),
+                Effect(EquipmentEffect.AshReflectFraction, 0.60f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 400f),
+                Effect(EquipmentEffect.AshReflectSeconds, 5f), Effect(EquipmentEffect.AshReflectPerEnergy, 2f),
+                Effect(EquipmentEffect.AshReflectFraction, 0.80f), Effect(EquipmentEffect.AshReflectEnergyBonus, 0.05f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 900f),
+                Effect(EquipmentEffect.PhoenixDeathBlastRadius, 2f), Effect(EquipmentEffect.AshReflectSeconds, 5f),
+                Effect(EquipmentEffect.AshReflectPerEnergy, 2f), Effect(EquipmentEffect.AshReflectFraction, 1.00f),
+                Effect(EquipmentEffect.AshReflectEnergyBonus, 0.10f)),
         };
 
         // Şövalye: takımın Z hücumu iki parçada da mordan itibaren.

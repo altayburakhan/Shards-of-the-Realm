@@ -126,5 +126,11 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Lanetli Kılıç: ruh çalma (Ruh Laneti birikir)
         SoulSteal,
+
+        // Anka takımı: Anka (Z), alev ve ölüm patlaması, diriliş, kül yansıması (R)
+        PhoenixBolt,
+        PhoenixBlast,
+        PhoenixRebirth,
+        AshReflect,
     }
 }

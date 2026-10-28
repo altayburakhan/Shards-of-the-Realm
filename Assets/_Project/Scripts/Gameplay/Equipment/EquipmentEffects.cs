@@ -121,6 +121,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwampOnHit(target);
             AncientOnHit(target);
             DwarvenOnHit(target);
+            PhoenixOnHit(target);
         }
 
         /// <summary>
@@ -169,6 +170,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             GhostPhase,
             DwarfSlam,
             KnightCharge,
+            PhoenixBolt,
         }
 
         public SwordSpecial Special =>
@@ -187,6 +189,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.GhostPhaseSeconds) > 0f ? SwordSpecial.GhostPhase :
             Equipment.Effect(EquipmentEffect.DwarfSlamDamage) > 0f ? SwordSpecial.DwarfSlam :
             Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage) > 0f ? SwordSpecial.KnightCharge :
+            Equipment.Effect(EquipmentEffect.PhoenixBoltDamage) > 0f ? SwordSpecial.PhoenixBolt :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -208,6 +211,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.GhostPhase => GhostPhaseCooldown,
             SwordSpecial.DwarfSlam => DwarvenSlamCooldown,
             SwordSpecial.KnightCharge => KnightChargeCooldown,
+            SwordSpecial.PhoenixBolt => PhoenixBoltCooldown,
             _ => 0f,
         };
 
@@ -272,6 +276,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     case SwordSpecial.DwarfSlam:
                         text = $"Yer vuruşu: önündeki küçük alana {Equipment.Effect(EquipmentEffect.DwarfSlamDamage):0} hasar,\n" +
                                $"boss olmayanlar {Equipment.Effect(EquipmentEffect.DwarfSlamStun):0.#} sn sersemler";
+                        break;
+                    case SwordSpecial.PhoenixBolt:
+                        text = $"Anka: imlece doğru uçar, yolundakilere {Equipment.Effect(EquipmentEffect.PhoenixBoltDamage):0} " +
+                               $"hasar,\n{PhoenixBoltBurnSeconds:0} sn saniyede {Equipment.Effect(EquipmentEffect.PhoenixBoltBurn):0} yanma";
+                        if (Equipment.Effect(EquipmentEffect.PhoenixBoltTriggers) > 0f)
+                            text += "\nAlevler doluysa patlamayı tetikler";
                         break;
                     case SwordSpecial.KnightCharge:
                         text = "Hücum (bloklarken): duvara çarpana kadar düz koşarsın,\nönündekilere " +
@@ -348,6 +358,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case SwordSpecial.KnightCharge:
                     StartKnightCharge(aim);
                     break;
+                case SwordSpecial.PhoenixBolt:
+                    PhoenixBolt(transform.position, aim);
+                    break;
             }
             return true;
         }
@@ -359,12 +372,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             FireAura,
             GhostDash,
             ShieldSlam,
+            AshReflect,
         }
 
         public ShieldSpecial ShieldAbility =>
             Equipment.Effect(EquipmentEffect.FireAura) > 0f ? ShieldSpecial.FireAura :
             Equipment.Effect(EquipmentEffect.GhostDashDistance) > 0f ? ShieldSpecial.GhostDash :
-            Equipment.Effect(EquipmentEffect.ShieldSlamStun) > 0f ? ShieldSpecial.ShieldSlam : ShieldSpecial.None;
+            Equipment.Effect(EquipmentEffect.ShieldSlamStun) > 0f ? ShieldSpecial.ShieldSlam :
+            Equipment.Effect(EquipmentEffect.AshReflectSeconds) > 0f ? ShieldSpecial.AshReflect : ShieldSpecial.None;
 
         public bool HasShieldSpecial => ShieldAbility != ShieldSpecial.None;
 
@@ -373,13 +388,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             ShieldSpecial.FireAura => FireAuraCooldown,
             ShieldSpecial.GhostDash => GhostDashCooldown,
             ShieldSpecial.ShieldSlam => ShieldSlamCooldown,
+            ShieldSpecial.AshReflect => AshReflectCooldown,
             _ => 0f,
         };
 
         public float ShieldSpecialCooldownRemaining => Mathf.Max(0f, shieldSpecialReadyAt - Time.time);
 
         /// <summary>R yeteneği şu an sürüyor mu (HUD kutusu parlar)?</summary>
-        public bool IsShieldSpecialActive => IsFireAuraActive || HasGhostImage;
+        public bool IsShieldSpecialActive => IsFireAuraActive || HasGhostImage || IsAshReflecting;
 
         /// <summary>R yeteneğinin açıklaması (HUD); yoksa null.</summary>
         public string ShieldSpecialDescription => ShieldAbility switch
@@ -393,6 +409,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                                        $" ona dönersin\nBekleme {GhostDashCooldown:0} sn",
             ShieldSpecial.ShieldSlam => "Kalkan vuruşu: önündeki küçük alandakiler " +
                                         $"{Equipment.Effect(EquipmentEffect.ShieldSlamStun):0} sn sersemler\nBekleme {ShieldSlamCooldown:0} sn",
+            ShieldSpecial.AshReflect => $"Kül yansıması: bütün Kül Enerjisi ({AshEnergy}) harcanır,\n" +
+                                        $"{Equipment.Effect(EquipmentEffect.AshReflectSeconds):0} sn + enerji başına " +
+                                        $"{Equipment.Effect(EquipmentEffect.AshReflectPerEnergy):0} sn alınan hasarın " +
+                                        $"%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.AshReflectFraction) * 100f)}'i " +
+                                        $"saldırgana ateş olur\nBekleme {AshReflectCooldown:0} sn",
             _ => null,
         };
 
@@ -413,6 +434,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 StartFireAura();
             else if (special == ShieldSpecial.GhostDash)
                 GhostDash(Combat != null ? Combat.Aim : Vector2.down);
+            else if (special == ShieldSpecial.AshReflect)
+                StartAshReflect();
             else if (special == ShieldSpecial.ShieldSlam)
                 ShieldSlam(transform.position, Combat != null ? Combat.Aim : Vector2.down);
             return true;
@@ -566,11 +589,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 hurtHealth.Damaged += HolyOnHurt;
                 hurtHealth.Damaged += EmberOnHurt;
                 hurtHealth.Damaged += ThornOnHurt;
+                hurtHealth.Damaged += PhoenixOnHurt;
             }
             if (Dodge != null)
                 Dodge.Dodged += OnDodged;
             Health.AnyDamaged += BoneOnAnyDamage;
             Health.AnyDamaged += CursedOnAnyDamage;
+            Health.AnyDamaged += PhoenixOnAnyDamage;
             input = GetComponent<PlayerInputReader>();
             if (input != null)
             {
@@ -607,6 +632,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 hurtHealth.Damaged -= HolyOnHurt;
                 hurtHealth.Damaged -= EmberOnHurt;
                 hurtHealth.Damaged -= ThornOnHurt;
+                hurtHealth.Damaged -= PhoenixOnHurt;
             }
             ClearHoly();
             ClearEmber();
@@ -616,6 +642,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Dodge.Dodged -= OnDodged;
             Health.AnyDamaged -= BoneOnAnyDamage;
             Health.AnyDamaged -= CursedOnAnyDamage;
+            Health.AnyDamaged -= PhoenixOnAnyDamage;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
@@ -659,6 +686,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickWaterRegen();
             UpdateGhost();
             UpdateKnight();
+            UpdatePhoenix();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();

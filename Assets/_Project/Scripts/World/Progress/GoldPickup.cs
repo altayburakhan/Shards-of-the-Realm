@@ -78,6 +78,24 @@ namespace ShardsOfTheRealm.World
             return total;
         }
 
+        /// <summary>center'a radius içindeki paraları toplar (Anka Kalkanı'nın ölüm patlaması). Toplanan sayısını döner.</summary>
+        public static int CollectAround(Vector2 center, float radius)
+        {
+            var collected = 0;
+            foreach (var coin in FindObjectsByType<GoldPickup>(FindObjectsInactive.Exclude))
+            {
+                if (Vector2.Distance(coin.transform.position, center) > radius)
+                    continue;
+                coin.Collect();
+                collected++;
+            }
+            return collected;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void HookEquipment() =>
+            Gameplay.Equipment.EquipmentEffects.CollectLootAround = CollectAround;
+
         /// <summary>Toplar: değeri bildirir, ses çalar, yok olur.</summary>
         public void Collect()
         {

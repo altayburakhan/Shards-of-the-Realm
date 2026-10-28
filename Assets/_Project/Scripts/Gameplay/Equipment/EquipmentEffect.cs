@@ -373,6 +373,38 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetKnightChargeInvulnerable,
         /// <summary>Öldürülen her düşman 1 Ruh Laneti (verilen hasar +1, alınan +0.5; kalıcı).</summary>
         CursedSoulSteal,
+        /// <summary>Anka Kılıcı: Alev sınırı (0 = Alev yok); dolunca sonraki savurma patlar.</summary>
+        PhoenixFlameMax,
+        /// <summary>Alev patlamasının ateş hasarı (ana hedef ve çevresi).</summary>
+        PhoenixBlastDamage,
+        /// <summary>Patlamada ölen başına geri gelen Alev.</summary>
+        PhoenixFlameOnKill,
+        /// <summary>Patlama zırhı/direnci yoksayar.</summary>
+        PhoenixIgnoreResist,
+        /// <summary>Patlamada ölen her düşman sonraki patlamayı bu oranda güçlendirir (10 sn, en fazla 10).</summary>
+        PhoenixKillBoost,
+        /// <summary>Z: Anka'nın hasarı (0 = yok).</summary>
+        PhoenixBoltDamage,
+        /// <summary>Anka'nın yaktıklarına saniyedeki yanma hasarı (3 sn).</summary>
+        PhoenixBoltBurn,
+        /// <summary>Anka, Alevler doluysa patlamayı tetikler.</summary>
+        PhoenixBoltTriggers,
+        /// <summary>Ölünce bir kez dirilir (bir sonraki boss yenilince yeniden).</summary>
+        PhoenixRevive,
+        /// <summary>Anka Kalkanı: ölümcül hasarda çevreye bu kadar ateş hasarı (0 = yok).</summary>
+        PhoenixDeathBlastDamage,
+        /// <summary>Ölüm patlamasının yarıçapı (birim).</summary>
+        PhoenixDeathBlastRadius,
+        /// <summary>Alınan her hasar 1 Kül Enerjisi biriktirir (en fazla 5).</summary>
+        PhoenixAshEnergy,
+        /// <summary>R: kül yansımasının taban süresi (sn; 0 = yok).</summary>
+        AshReflectSeconds,
+        /// <summary>Harcanan her Kül Enerjisi başına ek süre (sn).</summary>
+        AshReflectPerEnergy,
+        /// <summary>Yansıyan hasar oranı.</summary>
+        AshReflectFraction,
+        /// <summary>Harcanan her Kül Enerjisi yansımayı bu oranda güçlendirir.</summary>
+        AshReflectEnergyBonus,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

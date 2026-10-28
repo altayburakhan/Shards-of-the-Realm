@@ -1173,6 +1173,58 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e6b548826aaa09b458bd93ceaeded99f, type: 3}
   - {fileID: 21300000, guid: 93a5142e928789749be7ab04c774f4a7, type: 3}
   - {fileID: 21300000, guid: 8dfb0b3b2f185604f97d0fb41f3c7db8, type: 3}
+  phoenixBoltFrames:
+  - {fileID: 21300000, guid: b8dbabf2de7164147a3b247becdf7951, type: 3}
+  - {fileID: 21300000, guid: 3e82e6553d52c854bbdbf3390ea64fce, type: 3}
+  - {fileID: 21300000, guid: 99dff7f32642ad7489f85dff00cf07ce, type: 3}
+  - {fileID: 21300000, guid: 2cc09753a75dab8469766f3600a0099e, type: 3}
+  - {fileID: 21300000, guid: cf1a1c97b620dd640885589b99392335, type: 3}
+  - {fileID: 21300000, guid: 71493b21b8a9d0a418668a7b22a446a0, type: 3}
+  - {fileID: 21300000, guid: 692ad8e2c36aae3459af6d778998c1c9, type: 3}
+  - {fileID: 21300000, guid: 75345805ec7a2b447a6f22cab97f80e4, type: 3}
+  phoenixBlastFrames:
+  - {fileID: 21300000, guid: 875532d43add49346b5f4d5df12083cb, type: 3}
+  - {fileID: 21300000, guid: e9089753723e84c41a3ee997dd64325a, type: 3}
+  - {fileID: 21300000, guid: dd256391c807e7d41aaf394924904c5d, type: 3}
+  - {fileID: 21300000, guid: cca779ded08e5404c8998d576fc5ab1b, type: 3}
+  - {fileID: 21300000, guid: f128ae05c2a4ed04ebd533ea8842dbcb, type: 3}
+  - {fileID: 21300000, guid: 6f0177c6352b7ec49b8f0c1d0e2c0663, type: 3}
+  - {fileID: 21300000, guid: a686c272de5d5cb4c8e6becb70a0637d, type: 3}
+  - {fileID: 21300000, guid: 1a3c351cd42e7ea4fa9f31ba102990ad, type: 3}
+  - {fileID: 21300000, guid: 9db15a1d124bcff4aa00d72964c4aeed, type: 3}
+  - {fileID: 21300000, guid: 8e5b36e6c7732924f92e36b53eab3a95, type: 3}
+  - {fileID: 21300000, guid: 42abf4ce25839aa4b8db1dd7ef1b67d4, type: 3}
+  - {fileID: 21300000, guid: 4eb8a877189237f4ebd38506112ebd1a, type: 3}
+  phoenixRebirthFrames:
+  - {fileID: 21300000, guid: 24e63ec2624df924588794a6756608be, type: 3}
+  - {fileID: 21300000, guid: 1c0277be1a0e6974998e36dd1b153f30, type: 3}
+  - {fileID: 21300000, guid: 39f46edf534448e45bc0a0eb66085a43, type: 3}
+  - {fileID: 21300000, guid: 63ba4c9f5bfae704c8290976df57bd9d, type: 3}
+  - {fileID: 21300000, guid: c226139c1790b4f4ca1c779b4652f76a, type: 3}
+  - {fileID: 21300000, guid: 376ed0701b2709b43a67ce14e1aff4f3, type: 3}
+  - {fileID: 21300000, guid: 90e2cc3ed75ebc94f9fc3add40969de2, type: 3}
+  - {fileID: 21300000, guid: efd7fef663ad7d842b1faadc0ee6b615, type: 3}
+  - {fileID: 21300000, guid: afa292cb4944b33468b61d1319f47c99, type: 3}
+  - {fileID: 21300000, guid: de508deb4d59d8c4cabc7fdabde9e3e8, type: 3}
+  - {fileID: 21300000, guid: 2c49dd788df2e194a952ce6da8ebb7a9, type: 3}
+  - {fileID: 21300000, guid: 2bf108c46ba129c48855636370f9bd3a, type: 3}
+  ashReflectFrames:
+  - {fileID: 21300000, guid: 2179fdb4296e38d4ca05752eac53a24c, type: 3}
+  - {fileID: 21300000, guid: 1904a28a4a107ef458656caf4089cfc1, type: 3}
+  - {fileID: 21300000, guid: 07be3017cae608a4cb01715d68d12617, type: 3}
+  - {fileID: 21300000, guid: 191cec4dc6f93e74392d16bb22250e37, type: 3}
+  - {fileID: 21300000, guid: 00c4f6d89db7249478d868a0adddfe40, type: 3}
+  - {fileID: 21300000, guid: 0b23247dc4329a248a53b33c52dda4bc, type: 3}
+  - {fileID: 21300000, guid: 54760441f9ab10e4d9c8381d2d48f79f, type: 3}
+  - {fileID: 21300000, guid: 73875ac0e414f264db11f367abfa6b5e, type: 3}
+  - {fileID: 21300000, guid: 94f84cac6974f6b4aabee58443aee718, type: 3}
+  - {fileID: 21300000, guid: 7ea7aa4a5c2a5bb4095dd0296d14fc7a, type: 3}
+  - {fileID: 21300000, guid: ffaf2d61521d560478e04b0368ee7d14, type: 3}
+  - {fileID: 21300000, guid: e523adfe1eb637c40a9700076750a23c, type: 3}
+  - {fileID: 21300000, guid: 192e510835a44cc4dbcccbe8559e8b30, type: 3}
+  - {fileID: 21300000, guid: 7205ebcf3278f624ba8aa376310e659c, type: 3}
+  - {fileID: 21300000, guid: d9421572c6ebf9148958be5338848693, type: 3}
+  - {fileID: 21300000, guid: f536b345f2b9afb4d846884a32e0796a, type: 3}
   waterJetFrames:
   - {fileID: 21300000, guid: 91b9bc32d3b377546b1e5e329193feb8, type: 3}
   - {fileID: 21300000, guid: 436f0daba3e05c1499058ed0c46c4090, type: 3}
@@ -1806,7 +1858,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565387325603972
+    rid: 7104565387325604024
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1852,7 +1904,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565387325603972
+    - rid: 7104565387325604024
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
