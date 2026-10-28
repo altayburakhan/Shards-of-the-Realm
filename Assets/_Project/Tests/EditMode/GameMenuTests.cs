@@ -89,7 +89,7 @@ namespace ShardsOfTheRealm.Tests
             var go = new GameObject("GameMenu", typeof(RectTransform));
             go.transform.SetParent(canvas.transform, false);
             var menu = go.AddComponent<GameMenu>();
-            menu.Bind(null, null, equipment, null, map, null, null, null, new Vector2(-8f, -8f));
+            menu.Bind(null, null, equipment, null, map, null, null, null, null, null, new Vector2(-8f, 8f));
             return menu;
         }
 

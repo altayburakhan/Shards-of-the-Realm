@@ -12,8 +12,9 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Ekstra menü (HUD'un sağ üstündeki "Menü" düğmesi; M doğrudan Harita sekmesini açar/kapatır): oyunu durdurur, dört
-    /// sekme gösterir. Envanter: takılı kılıç, kalkan ve zırh (özellikleriyle) ve parşömenler. Harita: bölümün keşfedilen
+    /// Ekstra menü: sağ altta alt HUD gibi bir şerit ve üstünde simgeli dört düğme (çanta Envanter, harita Harita, ağaç
+    /// Yetenekler, çark Ayarlar; fare üstüne gelince adı yazar). Düğme ya da M (Harita) oyunu durdurup menüyü o sekmede
+    /// açar. Envanter: takılı kılıç, kalkan ve zırh (özellikleriyle) ve parşömenler. Harita: bölümün keşfedilen
     /// kısmı (MapExploration), oyuncu ve bulunduysa çıkış. Yetenekler: bu run'da alınan yükseltmeler, kademeleri ve
     /// sonraki kademe. Ayarlar: ses ayarları (AudioPrefs). Esc ya da "Kapat" kapatır. Oyun başka sebeple durmuşsa ya da
     /// oyuncu ölmüşse açılmaz.
@@ -30,6 +31,13 @@ namespace ShardsOfTheRealm.UI
 
         public const int SortingOrder = 88;
         public const string ButtonLabel = "Menü";
+        /// <summary>Şeritteki düğmelerin adı (fare üstüne gelince) ve kısayolu.</summary>
+        public static readonly string[] BarTips = { "Envanter", "Harita (M)", "Yetenekler", "Ayarlar" };
+        private const float BarSlotSize = 36f;
+        private const float BarIconSize = 28f;
+        private const float BarSpacing = 6f;
+        /// <summary>Şerit alt HUD ile aynı ölçekte çizilir.</summary>
+        public const float BarScale = 2f / 3f;
         private static readonly string[] TabLabels = { "Envanter", "Harita", "Yetenekler", "Ayarlar" };
         private const float WindowWidth = 480f;
         private const float WindowHeight = 300f;
@@ -39,8 +47,6 @@ namespace ShardsOfTheRealm.UI
         private const float ContentInset = 26f;
         /// <summary>Alt kenarda Kapat düğmesine yer.</summary>
         private const float ContentBottom = 40f;
-        private const float HudButtonWidth = 44f;
-        private const float HudButtonHeight = 18f;
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
         private static readonly Color BodyColor = new Color(0.9f, 0.86f, 0.78f);
         private static readonly Color DimText = new Color(0.62f, 0.58f, 0.52f);
@@ -78,10 +84,13 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Font font;
         [SerializeField] private Sprite windowSprite;
         [SerializeField] private Sprite buttonFrame;
-        [SerializeField] private Vector2 hudButtonOffset = new Vector2(-8f, -8f);
+        [SerializeField] private Sprite barSprite;
+        [SerializeField] private Sprite[] barIcons = new Sprite[0];
+        [SerializeField] private Vector2 barOffset = new Vector2(-8f, 8f);
 
         private GameObject panel;
-        private Button hudButton;
+        private readonly List<Button> barButtons = new List<Button>();
+        private Text barTip;
         private readonly List<Button> tabButtons = new List<Button>();
         private readonly List<GameObject> pages = new List<GameObject>();
         private readonly Text[] slotLabels = new Text[3];
@@ -107,15 +116,16 @@ namespace ShardsOfTheRealm.UI
 
         public bool IsOpen => panel != null && panel.activeSelf;
         public Tab CurrentTab { get; private set; }
-        public Button HudButton => hudButton;
+        /// <summary>Şeritteki düğmeler (sekme sırasıyla).</summary>
+        public IReadOnlyList<Button> BarButtons => barButtons;
         public Texture2D MapTexture => mapTexture;
         public string InventoryText(int slot) => slotDetails[slot] ?? string.Empty;
         public int SelectedSlot => selectedSlot;
         public string SkillsText => skillsText != null ? skillsText.text + "\n" + skillsTextRight.text : string.Empty;
 
         public void Bind(Health health, Behaviour input, PlayerEquipment playerEquipment, PlayerUpgrades playerUpgrades,
-            MapExploration mapExploration, Font labelFont, Sprite window, Sprite frame, Vector2 buttonOffset,
-            DungeonRun dungeonRun = null, ExitPortal exitPortal = null)
+            MapExploration mapExploration, Font labelFont, Sprite window, Sprite frame, Sprite bar, Sprite[] icons,
+            Vector2 offset, DungeonRun dungeonRun = null, ExitPortal exitPortal = null)
         {
             playerHealth = health;
             playerInput = input;
@@ -125,7 +135,9 @@ namespace ShardsOfTheRealm.UI
             font = labelFont;
             windowSprite = window;
             buttonFrame = frame;
-            hudButtonOffset = buttonOffset;
+            barSprite = bar;
+            barIcons = icons ?? new Sprite[0];
+            barOffset = offset;
             run = dungeonRun;
             exit = exitPortal;
             EnsureBuilt();
@@ -449,14 +461,7 @@ namespace ShardsOfTheRealm.UI
                 gameObject.AddComponent<GraphicRaycaster>();
             var root = (RectTransform)transform;
 
-            hudButton = MenuWidgets.FramedButton(root, "MenuButton", ButtonLabel, font, 8, buttonFrame, null, 1f, Vector2.one,
-                hudButtonOffset, new Vector2(HudButtonWidth, HudButtonHeight));
-            var hudRect = (RectTransform)hudButton.transform;
-            hudRect.pivot = Vector2.one;
-            var hudLabel = hudButton.GetComponentInChildren<Text>();
-            hudLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-            hudLabel.rectTransform.offsetMin = hudLabel.rectTransform.offsetMax = Vector2.zero;
-            hudButton.onClick.AddListener(() => Toggle(CurrentTabOrDefault()));
+            BuildBar(root);
 
             var dim = HudFactory.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(dim);
@@ -504,7 +509,75 @@ namespace ShardsOfTheRealm.UI
             panel.SetActive(false);
         }
 
-        private Tab CurrentTabOrDefault() => IsOpen ? CurrentTab : Tab.Inventory;
+        /// <summary>Sağ altta alt HUD gibi şerit: simgeli dört düğme, üstüne gelince adı şeridin üstünde yazar.</summary>
+        private void BuildBar(RectTransform root)
+        {
+            var bar = HudFactory.Rect(root, "MenuBar", new Vector2(1f, 0f), barOffset, Vector2.zero);
+            bar.pivot = new Vector2(1f, 0f);
+            bar.localScale = Vector3.one * BarScale;
+            if (barSprite != null)
+            {
+                var background = HudFactory.Sliced(bar, "Background", barSprite, tiled: true);
+                UiFactory.Stretch(background.rectTransform);
+                background.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            }
+            else
+                HudFactory.Fill(bar, "Background", new Color(0.08f, 0.06f, 0.05f, 0.9f)).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(16, 16, 12, 12);
+            row.spacing = BarSpacing;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fitter = bar.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            for (var i = 0; i < TabLabels.Length; i++)
+            {
+                var tab = (Tab)i;
+                var slot = HudFactory.Rect(bar, "Button" + tab, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * BarSlotSize);
+                var size = slot.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = size.preferredHeight = BarSlotSize;
+                var background = HudFactory.Fill(slot, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
+                background.raycastTarget = true;
+                if (buttonFrame != null)
+                    HudFactory.Sliced(slot, "Frame", buttonFrame);
+                var icon = HudFactory.Icon(slot, "Icon", i < barIcons.Length ? barIcons[i] : null, Vector2.one * BarIconSize);
+                icon.preserveAspect = true;
+                if (icon.sprite == null)
+                {
+                    var fallback = HudFactory.Label(slot, "Label", font, 8, TextAnchor.MiddleCenter, MenuWidgets.ButtonText);
+                    fallback.text = TabLabels[i].Substring(0, 1);
+                    UiFactory.Stretch(fallback.rectTransform);
+                }
+                var button = slot.gameObject.AddComponent<Button>();
+                button.targetGraphic = background;
+                var colors = button.colors;
+                colors.highlightedColor = new Color(1.6f, 1.4f, 1.1f, 1f);
+                colors.pressedColor = new Color(0.8f, 0.75f, 0.9f, 1f);
+                button.colors = colors;
+                button.onClick.AddListener(() => Toggle(tab));
+                var hover = slot.gameObject.AddComponent<HoverRelay>();
+                var index = i;
+                hover.Entered = () => ShowBarTip(index);
+                hover.Exited = () => ShowBarTip(-1);
+                barButtons.Add(button);
+            }
+
+            barTip = HudFactory.Label(bar, "Tip", font, 8, TextAnchor.LowerRight, MenuWidgets.ButtonText);
+            barTip.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            barTip.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var outline = barTip.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.05f, 0.03f, 0.02f);
+            outline.effectDistance = new Vector2(1f, -1f);
+            Place(barTip.rectTransform, new Vector2(1f, 1f), new Vector2(-6f, 2f), new Vector2(120f, 12f));
+            barTip.rectTransform.pivot = new Vector2(1f, 0f);
+            barTip.transform.localScale = Vector3.one / BarScale;
+            barTip.text = string.Empty;
+        }
+
+        /// <summary>Şeridin üstündeki ad yazısı (index &lt; 0 gizler).</summary>
+        private void ShowBarTip(int index) => barTip.text = index >= 0 && index < BarTips.Length ? BarTips[index] : string.Empty;
 
         private const float SlotListWidth = 132f;
         private const float SlotHeight = 32f;

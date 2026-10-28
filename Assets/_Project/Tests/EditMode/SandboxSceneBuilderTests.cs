@@ -63,7 +63,10 @@ namespace ShardsOfTheRealm.Tests
         public void GameMenu_AndMapExploration_InSandbox()
         {
             var menu = Object.FindAnyObjectByType<GameMenu>(FindObjectsInactive.Include);
-            Assert.IsNotNull(menu, "Menü düğmesi ve M haritası Sandbox'ta da var");
+            Assert.IsNotNull(menu, "Menü şeridi ve M haritası Sandbox'ta da var");
+            Assert.AreEqual(4, menu.BarButtons.Count, "Envanter, Harita, Yetenekler, Ayarlar");
+            foreach (var button in menu.BarButtons)
+                Assert.IsNotNull(button.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite, "Her düğmenin simgesi var");
             Assert.IsNotNull(Object.FindAnyObjectByType<ShardsOfTheRealm.World.MapExploration>());
         }
 

@@ -81,6 +81,18 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static Sprite SlotSprite() => HudSprite(SlotSpritePath, Vector4.one * SlotBorder);
 
+        /// <summary>Alt HUD şeridinin dokusu (dilimli; ekstra menü şeridi de kullanır).</summary>
+        public static Sprite BarSprite() => HudSprite(BarSpritePath, Vector4.one * BarBorder);
+
+        /// <summary>Ekstra menü şeridinin simgeleri (PixelLab, 32x32): çanta, harita, yetenek ağacı, çark.</summary>
+        public static readonly string[] MenuIconPaths =
+        {
+            HudArtFolder + "menu_bag.png", HudArtFolder + "menu_map.png", HudArtFolder + "menu_skills.png",
+            HudArtFolder + "menu_settings.png",
+        };
+
+        public static Sprite[] MenuIcons() => System.Array.ConvertAll(MenuIconPaths, path => HudSprite(path));
+
         /// <summary>Alt ortadaki panelin tamamı (parşömenler hariç; onları Dungeon sahnesi ekler).</summary>
         public static RectTransform BuildHud(GameObject canvas, Health health, Font font)
         {

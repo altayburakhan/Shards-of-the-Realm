@@ -193,8 +193,8 @@ namespace ShardsOfTheRealm.EditorTools
             director.Navigation = flowField;
 
             BuildRunUi(canvas, run, player);
-            // Menü düğmesi altın plakasının altında; M haritayı açar.
-            BuildGameMenu(canvas, player, floor, walls, painter.PitTilemap, GameMenuButtonOffset, painter, level, run,
+            // Menü şeridi sağ altta; M haritayı açar.
+            BuildGameMenu(canvas, player, floor, walls, painter.PitTilemap, GameMenuBarOffset, painter, level, run,
                 exit.GetComponent<ExitPortal>());
             // Kalıcı gelişimler (Kamp) run başında oyuncuya ve kasaya uygulanır.
             run.gameObject.AddComponent<MetaProgression>().Bind(run, player.GetComponent<PlayerUpgrades>(),
@@ -211,15 +211,15 @@ namespace ShardsOfTheRealm.EditorTools
             return scene;
         }
 
-        /// <summary>Zindanda Menü düğmesinin yeri (sağ üst köşeden; bölüm ve altın plakalarının altında).</summary>
-        public static readonly Vector2 GameMenuButtonOffset = new Vector2(-8f, -52f);
+        /// <summary>Ekstra menü şeridinin yeri (sağ alt köşeden).</summary>
+        public static readonly Vector2 GameMenuBarOffset = new Vector2(-8f, 8f);
 
         /// <summary>
-        /// Keşif takibi (M haritası) ve ekstra menü (HUD'da Menü düğmesi: envanter, harita, yetenekler, ayarlar); zindan ve
+        /// Keşif takibi (M haritası) ve ekstra menü (sağ altta simgeli şerit: envanter, harita, yetenekler, ayarlar); zindan ve
         /// Sandbox.
         /// </summary>
         internal static GameMenu BuildGameMenu(GameObject canvas, GameObject player, UnityEngine.Tilemaps.Tilemap floor,
-            UnityEngine.Tilemaps.Tilemap walls, UnityEngine.Tilemaps.Tilemap pits, Vector2 buttonOffset,
+            UnityEngine.Tilemaps.Tilemap walls, UnityEngine.Tilemaps.Tilemap pits, Vector2 barOffset,
             MapTilePainter painter = null, DungeonLevel level = null, DungeonRun run = null, ExitPortal exit = null)
         {
             var exploration = new GameObject("MapExploration").AddComponent<MapExploration>();
@@ -231,7 +231,7 @@ namespace ShardsOfTheRealm.EditorTools
             menu.Bind(player.GetComponent<Health>(), player.GetComponent<PlayerInputReader>(),
                 player.GetComponent<ShardsOfTheRealm.Gameplay.Equipment.PlayerEquipment>(), player.GetComponent<PlayerUpgrades>(),
                 exploration, HudBuilder.PixelFont(), HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder),
-                HudBuilder.SlotSprite(), buttonOffset, run, exit);
+                HudBuilder.SlotSprite(), HudBuilder.BarSprite(), HudBuilder.MenuIcons(), barOffset, run, exit);
             return menu;
         }
 
