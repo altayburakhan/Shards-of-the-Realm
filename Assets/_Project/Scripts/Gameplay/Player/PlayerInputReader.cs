@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace ShardsOfTheRealm.Gameplay.Player
 {
@@ -60,6 +62,24 @@ namespace ShardsOfTheRealm.Gameplay.Player
             action.AddBinding("<Gamepad>/leftStick");
 
             return action;
+        }
+
+        private static readonly System.Collections.Generic.List<RaycastResult> UiHits =
+            new System.Collections.Generic.List<RaycastResult>();
+
+        /// <summary>Fareyle bir arayüz düğmesine (ör. HUD'daki Menü) tıklandı mı? O tık kılıç savurmaz.</summary>
+        private static bool ClickedOnUiButton()
+        {
+            var mouse = Mouse.current;
+            var events = EventSystem.current;
+            if (mouse == null || events == null || !mouse.leftButton.wasPressedThisFrame)
+                return false;
+            UiHits.Clear();
+            events.RaycastAll(new PointerEventData(events) { position = mouse.position.ReadValue() }, UiHits);
+            foreach (var hit in UiHits)
+                if (hit.gameObject != null && hit.gameObject.GetComponentInParent<Selectable>() != null)
+                    return true;
+            return false;
         }
 
         public static InputAction CreateAttackAction() =>
@@ -197,7 +217,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             combat.SetBlocking(blockAction.IsPressed());
             // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
-            if (attackAction.WasPressedThisFrame())
+            if (attackAction.WasPressedThisFrame() && !ClickedOnUiButton())
             {
                 if (combat.IsBlocking)
                 {

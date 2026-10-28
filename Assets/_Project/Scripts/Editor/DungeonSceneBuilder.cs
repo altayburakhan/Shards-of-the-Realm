@@ -193,6 +193,9 @@ namespace ShardsOfTheRealm.EditorTools
             director.Navigation = flowField;
 
             BuildRunUi(canvas, run, player);
+            // Menü düğmesi altın plakasının altında; M haritayı açar.
+            BuildGameMenu(canvas, player, floor, walls, painter.PitTilemap, GameMenuButtonOffset, painter, level, run,
+                exit.GetComponent<ExitPortal>());
             // Kalıcı gelişimler (Kamp) run başında oyuncuya ve kasaya uygulanır.
             run.gameObject.AddComponent<MetaProgression>().Bind(run, player.GetComponent<PlayerUpgrades>(),
                 run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root));
@@ -206,6 +209,30 @@ namespace ShardsOfTheRealm.EditorTools
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
 
             return scene;
+        }
+
+        /// <summary>Zindanda Menü düğmesinin yeri (sağ üst köşeden; bölüm ve altın plakalarının altında).</summary>
+        public static readonly Vector2 GameMenuButtonOffset = new Vector2(-8f, -52f);
+
+        /// <summary>
+        /// Keşif takibi (M haritası) ve ekstra menü (HUD'da Menü düğmesi: envanter, harita, yetenekler, ayarlar); zindan ve
+        /// Sandbox.
+        /// </summary>
+        internal static GameMenu BuildGameMenu(GameObject canvas, GameObject player, UnityEngine.Tilemaps.Tilemap floor,
+            UnityEngine.Tilemaps.Tilemap walls, UnityEngine.Tilemaps.Tilemap pits, Vector2 buttonOffset,
+            MapTilePainter painter = null, DungeonLevel level = null, DungeonRun run = null, ExitPortal exit = null)
+        {
+            var exploration = new GameObject("MapExploration").AddComponent<MapExploration>();
+            exploration.Bind(floor, walls, pits, player.transform, painter, level);
+            var menuGo = new GameObject("GameMenu", typeof(RectTransform));
+            menuGo.transform.SetParent(canvas.transform, false);
+            SandboxSceneBuilder.Stretch((RectTransform)menuGo.transform);
+            var menu = menuGo.AddComponent<GameMenu>();
+            menu.Bind(player.GetComponent<Health>(), player.GetComponent<PlayerInputReader>(),
+                player.GetComponent<ShardsOfTheRealm.Gameplay.Equipment.PlayerEquipment>(), player.GetComponent<PlayerUpgrades>(),
+                exploration, HudBuilder.PixelFont(), HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder),
+                HudBuilder.SlotSprite(), buttonOffset, run, exit);
+            return menu;
         }
 
         /// <summary>Canlıların üstünde çıkan hasar ve can yazıları (zindan ve Sandbox).</summary>

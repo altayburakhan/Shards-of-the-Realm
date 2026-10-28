@@ -173,7 +173,7 @@ namespace ShardsOfTheRealm.UI
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || GameMenu.BlocksPause)
                 return;
             if (IsShowingSettings)
                 ShowMenu();

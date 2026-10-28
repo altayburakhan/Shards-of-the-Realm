@@ -60,6 +60,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void GameMenu_AndMapExploration_InSandbox()
+        {
+            var menu = Object.FindAnyObjectByType<GameMenu>(FindObjectsInactive.Include);
+            Assert.IsNotNull(menu, "Menü düğmesi ve M haritası Sandbox'ta da var");
+            Assert.IsNotNull(Object.FindAnyObjectByType<ShardsOfTheRealm.World.MapExploration>());
+        }
+
+        [Test]
         public void Walls_HaveMergedCollider()
         {
             var walls = FindTilemap("Walls");

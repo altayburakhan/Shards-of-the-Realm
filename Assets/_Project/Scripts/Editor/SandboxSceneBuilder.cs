@@ -230,8 +230,10 @@ namespace ShardsOfTheRealm.EditorTools
             LightingBuilder.BuildAmbient();
             LightingBuilder.AddTorch(player);
             LightingBuilder.BuildPostProcessing(MainCamera(), root);
-            BuildUi(player.GetComponent<Health>());
+            var ui = BuildUi(player.GetComponent<Health>());
             DungeonSceneBuilder.BuildDamageNumbers(root);
+            DungeonSceneBuilder.BuildGameMenu(ui, player, GameObject.Find("Floor").GetComponent<Tilemap>(),
+                GameObject.Find("Walls").GetComponent<Tilemap>(), null, new Vector2(-8f, -8f));
             // HUD simgelerinin açıklaması fareyle açılır: fare olayları için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
                 typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));

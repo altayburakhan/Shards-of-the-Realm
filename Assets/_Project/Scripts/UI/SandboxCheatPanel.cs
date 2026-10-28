@@ -177,7 +177,7 @@ namespace ShardsOfTheRealm.UI
             // Panele tıklarken oyuncu saldırmasın/blok yapmasın.
             if (input == null && player != null)
                 input = player.GetComponent<PlayerInputReader>();
-            if (input != null)
+            if (input != null && !GameMenu.IsAnyOpen)
                 input.enabled = !(open && MouseOverPanel());
         }
 
