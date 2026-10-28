@@ -89,6 +89,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = StormFilter(hit, amount);
             amount = BloodFilter(amount);
             amount = RustFilter(hit, amount);
+            amount = HolyFilter(hit, amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -134,6 +135,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Chill.On(attacker).AddFrost(Equipment.Effect(EquipmentEffect.FreezeSeconds),
                     Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.ThawDamage)), gameObject);
             VineOnBlock(attacker);
+            HolyOnBlock(hit, attacker);
             MagmaOnBlock(attacker);
         }
 
@@ -472,9 +474,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Killed += SilverOnKill;
                 Combat.Killed += RustOnKill;
                 Combat.Killed += StarOnKill;
+                Combat.Killed += OnHolyKill;
             }
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged += BronzeOnHurt;
+            if (TryGetComponent(out Health hurtHealth))
+                hurtHealth.Damaged += HolyOnHurt;
             if (Dodge != null)
                 Dodge.Dodged += OnDodged;
             Health.AnyDamaged += BoneOnAnyDamage;
@@ -497,6 +502,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Killed -= SilverOnKill;
                 Combat.Killed -= RustOnKill;
                 Combat.Killed -= StarOnKill;
+                Combat.Killed -= OnHolyKill;
             }
             if (input != null)
             {
@@ -506,6 +512,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Burn.EnemyMaxHealthBonus = 0f;
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged -= BronzeOnHurt;
+            if (TryGetComponent(out Health hurtHealth))
+                hurtHealth.Damaged -= HolyOnHurt;
+            ClearHoly();
             if (Dodge != null)
                 Dodge.Dodged -= OnDodged;
             Health.AnyDamaged -= BoneOnAnyDamage;
@@ -523,7 +532,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         }
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
-        public int ModifyOutgoing(Health target, int damage) => SilverOutgoing(target, BronzeOutgoing(damage));
+        public int ModifyOutgoing(Health target, int damage) =>
+            SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage)));
+
+        private void OnHolyKill(Health target) => HolyOnKill(target);
 
         private void OnSpecialPressed() => TrySpecial();
 
@@ -533,6 +545,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             UpdateMagmaSet();
             UpdateElfSet();
+            UpdateHoly();
             UpdateBloodBlock();
             UpdateCompanions();
             TickBloodDrain();

@@ -127,6 +127,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.EchoPercent, 0.05f)), BrassSwordTiers());
                 case "brass_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.CounterSoundPercent, 0.05f)), BrassShieldTiers());
+                case "holy_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.HolyBlade, 1f)), HolySwordTiers());
+                case "holy_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.UndeadDamageReduction, 0.10f)), HolyShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -344,6 +348,33 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.CounterSoundSpread, 1f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CounterSoundPercent, 0.15f), Effect(EquipmentEffect.CounterSoundSplash, 1f),
                 Effect(EquipmentEffect.CounterSoundSpread, 1f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 6f)),
+        };
+
+        // Kutsal: önceki tierin etkileri sonrakilerde de sürer (iyileşme engeli, öldürme patlaması).
+        public static TierValues[] HolySwordTiers() => new[]
+        {
+            Tier(Mods(Damage(2f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f)),
+            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+                Effect(EquipmentEffect.UndeadKillHeal, 3f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+                Effect(EquipmentEffect.UndeadKillHeal, 5f), Effect(EquipmentEffect.UndeadFearRadius, 6f),
+                Effect(EquipmentEffect.SetUndeadDamageReduction, 0.5f)),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+                Effect(EquipmentEffect.UndeadKillHeal, 10f), Effect(EquipmentEffect.UndeadFearRadius, 8f),
+                Effect(EquipmentEffect.SetUndeadDamageReduction, 1f)),
+        };
+
+        // Kutsal Kalkan: ölümsüz hasarı temel %10'un üstüne (15/20/30; turuncuda listede yazmıyor, mordaki kalır).
+        public static TierValues[] HolyShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.10f), Effect(EquipmentEffect.UndeadHitSpeed, 0.05f),
+                Effect(EquipmentEffect.UndeadHitSpeedSeconds, 2f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.20f), Effect(EquipmentEffect.UndeadHitSpeed, 0.10f),
+                Effect(EquipmentEffect.UndeadHitSpeedSeconds, 2f), Effect(EquipmentEffect.SetUndeadDamageReduction, 0.5f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.20f), Effect(EquipmentEffect.UndeadHitSpeed, 0.15f),
+                Effect(EquipmentEffect.UndeadHitSpeedSeconds, 3f), Effect(EquipmentEffect.UndeadBlockHeal, 1f),
+                Effect(EquipmentEffect.SetUndeadDamageReduction, 1f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

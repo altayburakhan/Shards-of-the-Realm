@@ -271,6 +271,18 @@ namespace ShardsOfTheRealm.UI
                     return $"Bloktan sonraki {Number(EquipmentEffects.CounterSeconds)} sn içindeki ilk saldırı %{Percent(value)} kadar ek ses hasarı verir";
                 case EquipmentEffect.CounterSoundSplash: return "Ses hasarının yarısı ana hedefin yakınındakilere de";
                 case EquipmentEffect.CounterSoundSpread: return "Ses hasarı o savurmada vurulan bütün düşmanlara yayılır";
+                case EquipmentEffect.HolyBlade: return "Ölümsüzlere %200 fazla, canlılara %50 az hasar";
+                case EquipmentEffect.UndeadHealBlockRadius: return $"{Number(value)} birim içindeki ölümsüzler can yenileyemez";
+                case EquipmentEffect.UndeadKillBlast:
+                    return $"Ölümsüz öldürünce {Number(EquipmentEffects.UndeadKillBlastRadius)} birim içindeki ölümsüzler {Number(value)} hasar alır";
+                case EquipmentEffect.UndeadKillHeal: return $"Ölümsüz öldürmek {Number(value)} can yeniler";
+                case EquipmentEffect.UndeadFearRadius: return $"Ölümsüzler {Number(value)} birim yakına gelemez, kaçar";
+                case EquipmentEffect.SetUndeadDamageReduction:
+                    return value >= 1f ? "ölümsüzler sana hasar veremez" : $"ölümsüzlerin hasarı -%{Percent(value)}";
+                case EquipmentEffect.UndeadDamageReduction: return $"Ölümsüzlerden alınan hasar -%{Percent(value)}";
+                case EquipmentEffect.UndeadHitSpeed: return $"Ölümsüz vurunca hareket hızı +%{Percent(value)}";
+                case EquipmentEffect.UndeadHitSpeedSeconds: return $"Hızlanma {Number(value)} sn sürer";
+                case EquipmentEffect.UndeadBlockHeal: return "Bloklanan ölümsüz saldırısı hasarı kadar iyileştirir";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

@@ -165,8 +165,13 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             Died?.Invoke();
         }
 
+        /// <summary>Canlının iyileşmesi engelli mi (ör. Kutsal Kılıç yakınındaki ölümsüzler; oyuncunun eşyası ayarlar)?</summary>
+        public static Func<Health, bool> HealBlocked;
+
         public int Heal(int amount)
         {
+            if (HealBlocked != null && HealBlocked(this))
+                return 0;
             var healed = Pool.Heal(amount);
             if (healed > 0)
                 Changed?.Invoke(Current, Max);

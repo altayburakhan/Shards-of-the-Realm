@@ -106,6 +106,9 @@ namespace ShardsOfTheRealm.EditorTools
         public const string SkeletonArcherId = "SkeletonArcher";
         public const string GiantSkeletonId = "GiantSkeleton";
 
+        /// <summary>Ölümsüz düşmanlar (Kutsal takımı): iskeletler.</summary>
+        public static readonly string[] UndeadIds = { SkeletonId, SkeletonArcherId, GiantSkeletonId };
+
         /// <summary>
         /// Düşman kareleri (PixelLab, 52 px = 1 birim, 88x88 tuval, oyuncu gibi ayaklar kare ortasının ~29 px altında):
         /// {klasör}/{önek}_{animasyon}_{yön}_{sıra}.png; idle yön başına 1 kare, run ve attack 4 kare. Doğu yönleri batının
@@ -380,6 +383,7 @@ namespace ShardsOfTheRealm.EditorTools
             {
                 var (id, folder, prefix) = EnemyTypes[i];
                 var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, id), id, defaults[id]);
+                definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
                 var idle = EnemyFrames(folder, prefix, "idle");
                 definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;

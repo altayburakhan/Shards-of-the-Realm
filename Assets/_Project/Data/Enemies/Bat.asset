@@ -20,6 +20,7 @@ MonoBehaviour:
   colliderRadius: 0.22
   moveSpeed: 4
   flying: 1
+  undead: 0
   aggroRange: 7
   attackDamage: 6
   attackRange: 0.8

@@ -25,6 +25,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float moveSpeed = 2f;
         [Tooltip("Uçar: çukurlara düşmez (ör. yarasa).")]
         public bool flying;
+        [Tooltip("Ölümsüz (iskeletler): Kutsal takımının etkileri bunlara işler.")]
+        public bool undead;
         [Tooltip("Oyuncuyu bu mesafeden fark eder.")]
         public float aggroRange = 6f;
 

@@ -43,6 +43,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const float AllyFollowDistance = 1.6f;
         public const float AllyLeashDistance = 12f;
 
+        /// <summary>
+        /// Korku (Kutsal Kılıç): düşman bu kaynaktan kaçması gereken yeri döner (yoksa null); kaçarken saldıramaz.
+        /// Oyuncunun eşyası ayarlar.
+        /// </summary>
+        public static Func<EnemyController, Vector2?> FearSource;
+
+        /// <summary>Ölümsüz mü (iskeletler)?</summary>
+        public bool IsUndead => definition != null && definition.undead;
+
         /// <summary>Oyuncunun tarafındaki yoldaşlar (düşmanlar bunlara da saldırır).</summary>
         public static readonly List<EnemyController> Allies = new List<EnemyController>();
 
@@ -243,6 +252,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             }
             if (IsAlly && FollowOwner())
                 return;
+            if (!IsAlly && Flee())
+                return;
 
             var hasTarget = Target != null && !(Target.TryGetComponent(out Health targetHealth) && targetHealth.IsDead);
             var toTarget = hasTarget ? (Vector2)Target.position - body.position : Vector2.zero;
@@ -335,6 +346,24 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 }
             }
             Target = chosen;
+        }
+
+        /// <summary>Korkuyorsa (FearSource) kaynağın tersine kaçar, saldırmaz (true).</summary>
+        public bool Flee()
+        {
+            var source = FearSource?.Invoke(this);
+            if (!source.HasValue || body == null || brain == null)
+                return false;
+            var away = body.position - source.Value;
+            if (away.sqrMagnitude < 0.0001f)
+                away = Vector2.down;
+            brain.Interrupt(Time.time);
+            body.linearVelocity = away.normalized * MoveSpeed;
+            UpdateFacing(away);
+            SetWindupVisual(false);
+            if (!directional && spriteRenderer != null && Mathf.Abs(away.x) > 0.05f)
+                spriteRenderer.flipX = away.x < 0f;
+            return true;
         }
 
         /// <summary>Yoldaşın hedefi yoksa sahibini izler (true); çok uzaklaşmışsa yanına ışınlanır.</summary>

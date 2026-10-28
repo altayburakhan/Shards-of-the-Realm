@@ -235,6 +235,26 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         CounterSoundSplash,
         /// <summary>1 ise karşı saldırının ek ses hasarı o savurmada vurulan bütün düşmanlara yayılır.</summary>
         CounterSoundSpread,
+        /// <summary>1 ise kılıç ölümsüzlere %200 fazla, canlılara %50 az hasar verir.</summary>
+        HolyBlade,
+        /// <summary>Bu kadar birim içindeki ölümsüzler can yenileyemez.</summary>
+        UndeadHealBlockRadius,
+        /// <summary>Ölümsüz öldürünce 6 birim içindeki bütün ölümsüzler bu kadar hasar alır.</summary>
+        UndeadKillBlast,
+        /// <summary>Ölümsüz öldürmek bu kadar can yeniler.</summary>
+        UndeadKillHeal,
+        /// <summary>Ölümsüzler bu kadar birim yakına gelemez (kaçar, saldıramaz).</summary>
+        UndeadFearRadius,
+        /// <summary>Takım: ölümsüzlerin verdiği hasar bu oranda azalır (1 = hiç hasar veremez).</summary>
+        SetUndeadDamageReduction,
+        /// <summary>Ölümsüzlerden alınan hasar bu oranda azalır.</summary>
+        UndeadDamageReduction,
+        /// <summary>Ölümsüz vurunca hareket hızı bu oranda artar.</summary>
+        UndeadHitSpeed,
+        /// <summary>Ölümsüz vurunca hızlanmanın süresi (sn).</summary>
+        UndeadHitSpeedSeconds,
+        /// <summary>1 ise bloklanan ölümsüz saldırısı vuruşun hasarı kadar iyileştirir.</summary>
+        UndeadBlockHeal,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
