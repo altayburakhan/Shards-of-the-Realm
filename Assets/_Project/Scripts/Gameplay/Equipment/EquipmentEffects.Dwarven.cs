@@ -15,9 +15,15 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     {
         /// <summary>Kılıçla ve kalkanla sersemletmenin süresi (sn).</summary>
         public const float DwarvenStunSeconds = 0.2f;
-        /// <summary>Yer vuruşları (Z ve R): alanın merkezinin oyuncudan uzaklığı ve yarıçapı (birim), bekleme (sn).</summary>
-        public const float DwarvenSlamReach = 1.2f;
-        public const float DwarvenSlamRadius = 1.5f;
+        /// <summary>Kılıçla yer vuruşu (Z): alanın merkezinin oyuncudan uzaklığı ve yarıçapı (birim).</summary>
+        public const float DwarvenSlamReach = 1.7f;
+        public const float DwarvenSlamRadius = 1.8f;
+        /// <summary>Kalkanla yer vuruşu (R): alanın merkezinin oyuncudan uzaklığı ve yarıçapı (birim).</summary>
+        public const float ShieldSlamReach = 1.2f;
+        public const float ShieldSlamRadius = 1.5f;
+        /// <summary>Yer vuruşu görseli bu yarıçapa göre çizildi; büyük alanda büyütülür.</summary>
+        private const float SlamArtRadius = 1.5f;
+        /// <summary>Beklemeler (sn).</summary>
         public const float DwarvenSlamCooldown = 6f;
         public const float ShieldSlamCooldown = 10f;
         public const float DwarvenSlamFps = 14f;
@@ -93,7 +99,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var damage = Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.DwarfSlamDamage));
             if (damage <= 0)
                 return 0;
-            var center = SlamCenter(origin, aim);
+            var center = SlamCenter(origin, aim, DwarvenSlamReach);
             var stun = Equipment.Effect(EquipmentEffect.DwarfSlamStun);
             MeleeHitScanner.FindTargets(center, aim, DwarvenSlamRadius, 360f, Faction.Enemy, targets);
             foreach (var target in targets.ToArray())
@@ -104,7 +110,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
             SfxPlayer.Play(SfxId.DwarfSlam, center);
             if (dwarfSlamFrames.Length > 0)
-                EffectFlipbook.Play(dwarfSlamFrames, center, 0f, DwarvenSlamFps, EffectMaterial, EquipmentVfx.SortingOrder);
+            {
+                var slam = EffectFlipbook.Play(dwarfSlamFrames, center, 0f, DwarvenSlamFps, EffectMaterial, EquipmentVfx.SortingOrder);
+                if (slam != null)
+                    slam.transform.localScale = Vector3.one * (DwarvenSlamRadius / SlamArtRadius);
+            }
             return targets.Count;
         }
 
@@ -114,8 +124,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var stun = Equipment.Effect(EquipmentEffect.ShieldSlamStun);
             if (stun <= 0f)
                 return 0;
-            var center = SlamCenter(origin, aim);
-            MeleeHitScanner.FindTargets(center, aim, DwarvenSlamRadius, 360f, Faction.Enemy, targets);
+            var center = SlamCenter(origin, aim, ShieldSlamReach);
+            MeleeHitScanner.FindTargets(center, aim, ShieldSlamRadius, 360f, Faction.Enemy, targets);
             var stunned = 0;
             foreach (var target in targets.ToArray())
             {
@@ -130,7 +140,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             return stunned;
         }
 
-        private static Vector2 SlamCenter(Vector2 origin, Vector2 aim) =>
-            origin + (aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down) * DwarvenSlamReach;
+        private static Vector2 SlamCenter(Vector2 origin, Vector2 aim, float reach) =>
+            origin + (aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down) * reach;
     }
 }
