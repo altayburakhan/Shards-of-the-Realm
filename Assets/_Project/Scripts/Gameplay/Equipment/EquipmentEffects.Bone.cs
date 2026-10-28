@@ -11,7 +11,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// üçüne dev de eklenir); ölene kadar kalırlar, Z yalnızca ölmüş olanları yeniden çağırır. Can ve hasarları oyuncunun o
     /// anki hasarına göredir. Kemik Kalkanı'yla öldürülen düşmanlar olasılıkla ufak iskelete döner (can ve hasar bölüm
     /// numarasına göre) ve yoldaşların saldırı hızı artar. Takımda yoldaşların saldırı hızı daha çok, turuncuda canı da artar.
-    /// İskeletler düşman iskeletinden türetilir: yoldaş tonuyla boyanır, okçu iskelet ok atar, dev iskelet büyüktür.
+    /// Yoldaşlar düşman iskelet, okçu iskelet ve dev iskeletin kendileridir; yoldaş tonuyla boyanırlar. Ufak iskelet küçültülmüş
+    /// iskelettir.
     /// </summary>
     public partial class EquipmentEffects
     {
@@ -32,7 +33,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             CompanionKind.Small => "ufak iskelet",
             _ => "iskelet",
         };
-        public const float GiantScale = 1.6f;
         public const float SmallScale = 0.7f;
         public const int MaxSmallSkeletons = 4;
         public const float SummonFps = 12f;
@@ -42,10 +42,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Ufak iskeletin can ve hasarı bölüm numarasına göre (DungeonRun her bölümde ayarlar; Sandbox'ta 1).</summary>
         public static int RoomNumber = 1;
 
-        [Tooltip("Yoldaş iskeletlerin türetildiği düşman iskeleti prefab'ı.")]
+        [Tooltip("Yoldaş iskeletler: düşman iskelet, okçu iskelet ve dev iskelet prefab'ları.")]
         [SerializeField] private GameObject skeletonPrefab;
-        [Tooltip("Okçu iskeletin tanımı (iskeletin görünüşü, Okçu Goblin'in atışı).")]
-        [SerializeField] private EnemyDefinition archerDefinition;
+        [SerializeField] private GameObject archerPrefab;
+        [SerializeField] private GameObject giantPrefab;
         [Tooltip("İskelet çağrılınca yerden yükselen efektin kareleri (çapa ortada: ayaklar).")]
         [SerializeField] private Sprite[] summonFrames = new Sprite[0];
 
@@ -53,13 +53,15 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private readonly List<EnemyController> smallSkeletons = new List<EnemyController>();
 
         public GameObject SkeletonPrefab => skeletonPrefab;
-        public EnemyDefinition ArcherDefinition => archerDefinition;
+        public GameObject ArcherPrefab => archerPrefab;
+        public GameObject GiantPrefab => giantPrefab;
         public Sprite[] SummonFrames => summonFrames;
 
-        public void SetBoneCompanions(GameObject skeleton, EnemyDefinition archer, Sprite[] summon)
+        public void SetBoneCompanions(GameObject skeleton, GameObject archer, GameObject giant, Sprite[] summon)
         {
             skeletonPrefab = skeleton;
-            archerDefinition = archer;
+            archerPrefab = archer;
+            giantPrefab = giant;
             summonFrames = summon ?? new Sprite[0];
         }
 
@@ -124,9 +126,15 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Bir yoldaş iskelet yaratır (türüne göre can, hasar, boyut, atış).</summary>
         public EnemyController SpawnCompanion(CompanionKind kind, Vector2 at)
         {
-            if (skeletonPrefab == null)
+            var prefab = kind switch
+            {
+                CompanionKind.Archer => archerPrefab,
+                CompanionKind.Giant => giantPrefab,
+                _ => skeletonPrefab,
+            };
+            if (prefab == null)
                 return null;
-            var instance = Instantiate(skeletonPrefab, at, Quaternion.identity);
+            var instance = Instantiate(prefab, at, Quaternion.identity);
             instance.name = "Companion" + kind;
             var ally = instance.GetComponent<EnemyController>();
             if (ally == null)
@@ -134,8 +142,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Destroy(instance);
                 return null;
             }
-            if (kind == CompanionKind.Archer && archerDefinition != null)
-                ally.SetDefinition(archerDefinition);
             float health, damage;
             switch (kind)
             {
@@ -146,7 +152,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case CompanionKind.Giant:
                     health = PlayerDamage * 3f;
                     damage = PlayerDamage;
-                    instance.transform.localScale = Vector3.one * GiantScale;
                     break;
                 case CompanionKind.Small:
                     health = Mathf.Max(1, RoomNumber) * 2f;

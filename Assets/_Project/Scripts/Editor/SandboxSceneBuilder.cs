@@ -103,6 +103,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string GoblinId = "Goblin";
         public const string GoblinArcherId = "GoblinArcher";
         public const string BatId = "Bat";
+        public const string SkeletonArcherId = "SkeletonArcher";
+        public const string GiantSkeletonId = "GiantSkeleton";
 
         /// <summary>
         /// Düşman kareleri (PixelLab, 52 px = 1 birim, 88x88 tuval, oyuncu gibi ayaklar kare ortasının ~29 px altında):
@@ -121,6 +123,8 @@ namespace ShardsOfTheRealm.EditorTools
             (GoblinId, "Goblin", "goblin"),
             (GoblinArcherId, "GoblinArcher", "goblin_archer"),
             (BatId, "Bat", "bat"),
+            (SkeletonArcherId, "SkeletonArcher", "skeleton_archer"),
+            (GiantSkeletonId, "GiantSkeleton", "giant_skeleton"),
         };
 
         /// <summary>Bir düşman animasyonunun 8 yönlük kareleri, Facing8 sırasıyla (yön başına dosya bitene kadar).</summary>
@@ -337,6 +341,38 @@ namespace ShardsOfTheRealm.EditorTools
                     d.poisonDamage = 2;
                     d.poisonTickSeconds = 0.5f;
                 },
+                // İskeletin okçu hali (Kemik Kılıcı'nın okçu yoldaşı da bu).
+                [SkeletonArcherId] = d =>
+                {
+                    d.displayName = "Okçu İskelet";
+                    d.firstRoom = 14;
+                    d.maxHealth = 20;
+                    d.moveSpeed = 1.8f;
+                    d.aggroRange = 8f;
+                    d.attackRange = 5f;
+                    d.attackDamage = 12;
+                    d.attackWindup = 0.6f;
+                    d.attackRecovery = 0.4f;
+                    d.attackCooldown = 1.6f;
+                    d.attackKnockback = 2f;
+                    d.ranged = true;
+                    d.projectileSpeed = 8f;
+                },
+                // Dev iskelet: şimdilik yalnız Kemik Kılıcı'nın yoldaşı ve Sandbox'ta; ileride düşman olarak açılacak.
+                [GiantSkeletonId] = d =>
+                {
+                    d.displayName = "Dev İskelet";
+                    d.firstRoom = 99;
+                    d.maxHealth = 150;
+                    d.colliderRadius = 0.5f;
+                    d.moveSpeed = 1.3f;
+                    d.attackRange = 1.4f;
+                    d.attackDamage = 30;
+                    d.attackWindup = 0.8f;
+                    d.attackRecovery = 0.6f;
+                    d.attackCooldown = 2f;
+                    d.attackKnockback = 8f;
+                },
             };
 
             var prefabs = new GameObject[EnemyTypes.Length];
@@ -359,36 +395,15 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static string ArrowPrefabPath(string root) => $"{root}/Prefabs/Enemies/Arrow.prefab";
 
-        public const string SkeletonArcherId = "SkeletonArcher";
-
         /// <summary>
-        /// Kemik Kılıcı'nın yoldaşları: düşman iskeleti prefab'ı ve okçu iskeletin tanımı (iskeletin görünüşü, Okçu Goblin'in
-        /// atışı; can ve hasar çağrılırken oyuncunun hasarından). Düşman prefab'ları henüz yoksa yoldaş olmaz.
+        /// Kemik Kılıcı'nın yoldaşları: iskelet, okçu iskelet ve dev iskeletin düşman prefab'ları (can ve hasar çağrılırken
+        /// oyuncunun hasarından). Düşman prefab'ları henüz yoksa yoldaş olmaz.
         /// </summary>
         private static void ConfigureCompanions(EquipmentEffects effects, string root)
         {
-            var skeleton = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(root, SkeletonId));
-            var skeletonDefinition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDefinitionPath(root, SkeletonId));
-            var archer = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, SkeletonArcherId), SkeletonArcherId, d =>
-            {
-                d.displayName = "Okçu İskelet";
-                d.maxHealth = 20;
-                d.moveSpeed = 1.8f;
-                d.aggroRange = 8f;
-                d.attackRange = 5f;
-                d.attackDamage = 8;
-                d.attackWindup = 0.6f;
-                d.attackRecovery = 0.4f;
-                d.attackCooldown = 1.6f;
-                d.attackKnockback = 2f;
-                d.ranged = true;
-                d.projectileSpeed = 8f;
-            });
-            archer.sprite = skeletonDefinition != null ? skeletonDefinition.sprite : null;
-            archer.projectile = AssetDatabase.LoadAssetAtPath<GameObject>(ArrowPrefabPath(root));
-            EditorUtility.SetDirty(archer);
-            AssetDatabase.SaveAssetIfDirty(archer);
-            effects.SetBoneCompanions(skeleton, archer, EffectFrames("SkeletonSummon", "summon"));
+            GameObject Load(string id) => AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(root, id));
+            effects.SetBoneCompanions(Load(SkeletonId), Load(SkeletonArcherId), Load(GiantSkeletonId),
+                EffectFrames("SkeletonSummon", "summon"));
         }
 
         /// <summary>Okçu goblinin oku: tetikleyici küçük daire, kinematik gövde, uçuş yönüne dönen görsel.</summary>

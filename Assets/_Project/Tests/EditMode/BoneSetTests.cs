@@ -27,8 +27,9 @@ namespace ShardsOfTheRealm.Tests
         {
             var player = Player(out var equipment, out var effects);
             Assert.IsNotNull(effects.SkeletonPrefab, "Oyuncuda yoldaş iskelet prefab'ı");
-            Assert.IsNotNull(effects.ArcherDefinition);
-            Assert.IsTrue(effects.ArcherDefinition.ranged, "Okçu iskelet ok atar");
+            Assert.IsNotNull(effects.ArcherPrefab, "Okçu iskelet prefab'ı");
+            Assert.IsNotNull(effects.GiantPrefab, "Dev iskelet prefab'ı");
+            Assert.IsTrue(effects.ArcherPrefab.GetComponent<EnemyController>().Definition.ranged, "Okçu iskelet ok atar");
 
             equipment.Equip(Load("bone_sword"), EquipmentTier.Green);
             Assert.AreEqual(EquipmentEffects.SwordSpecial.SummonSkeletons, effects.Special);
@@ -45,7 +46,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(2, effects.SummonSkeletons(), "Turuncuda okçu ve dev eklenir");
             var giant = effects.Companion(EquipmentEffects.CompanionKind.Giant);
             Assert.AreEqual(Mathf.RoundToInt(Damage(player) * 3f), giant.GetComponent<Health>().Max, "Dev: can 3x");
-            Assert.AreEqual(EquipmentEffects.GiantScale, giant.transform.localScale.x, 0.01f, "Dev iskelet büyük");
+            Assert.AreEqual("GiantSkeleton", giant.Definition.id, "Dev iskelet kendi karakteri");
             Assert.IsTrue(effects.Companion(EquipmentEffects.CompanionKind.Archer).Definition.ranged);
         }
 

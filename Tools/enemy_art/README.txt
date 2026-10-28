@@ -5,12 +5,16 @@ source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-wes
                      idle_<yön>_<i>.png varsa bekleme onlardır (yarasa havada kanat çırpar).
                      İskelet, goblin ve okçu goblin: PixelLab v3 karakter (64 px) + pixminimax animasyon.
                      Yarasa: 8 yönlü nesne + v3 animasyon. Minotor: v3 karakter (128 px) + pixminimax.
+                     Okçu iskelet: iskeletin PixelLab durumu ("Archer": yay ve sadak) + pixminimax; 96 px tuval;
+                     kuzey atışında yaydan kopan ok despeckle.py 120 ile silindi. Dev iskelet: v3 karakter (112 px)
+                     + pixminimax; 160 px tuval. İkisi de Kemik Kılıcı'nın yoldaşı ve düşman (okçu 14. bölümden).
 export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).
                      Minotor: stomp (8 kare, ayak 3. karede havada, 4. karede iner; yönler arası kareler hizalandı),
                      charge (7 kare; ilk geçiş karesi atıldı), stun (8 kare döngü, dönmeden sonra), spin (yönsüz, yalnızca minotaur_spin_south_*,
                      export_enemy 5 yön ister: elle 180 tuvale ortalandı). Ham kareler: source/minotaur/raw/.
+contact_sheet.py     Kaynak karelerden kontrol sayfası (satır yön, sütun bekleme + animasyon kareleri).
 despeckle.py         Gövdeye bağlı olmayan küçük piksel adacıklarını (toz, kopup uçan ok) siler.
 arrow.py             Okçu goblinin oku (16x5).
 export_vfx.py        PixelLab VFX "game pack" klibini (behind / front) karelere ayırır, ayaklar tuvalin ortasında

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8eee49bcb89c24fbabc7a2aaedb382, type: 3}
+  m_Name: GiantSkeleton
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
+  id: GiantSkeleton
+  displayName: "Dev \u0130skelet"
+  sprite: {fileID: 21300000, guid: a652aa8317d19114da5fea4abc6a6fec, type: 3}
+  firstRoom: 99
+  maxHealth: 150
+  colliderRadius: 0.5
+  moveSpeed: 1.3
+  flying: 0
+  aggroRange: 6
+  attackDamage: 30
+  attackRange: 1.4
+  attackWindup: 0.8
+  attackRecovery: 0.6
+  attackCooldown: 2
+  attackKnockback: 8
+  ranged: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 7
+  poisonSeconds: 0
+  poisonDamage: 2
+  poisonTickSeconds: 0.5
+  hurtSound: 8
+  deathSound: 9

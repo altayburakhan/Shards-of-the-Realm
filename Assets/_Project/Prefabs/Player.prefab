@@ -1059,7 +1059,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bae2e3b0550cb684e8d7ae24fcea1f3a, type: 3}
   - {fileID: 21300000, guid: 39440956dafbcf343943ed9f3fc51bf6, type: 3}
   skeletonPrefab: {fileID: 1308636641092333715, guid: dc77320fb00cae3498a4f05b558e00de, type: 3}
-  archerDefinition: {fileID: 11400000, guid: 979973fc57b444842b48487665feb7c2, type: 2}
+  archerPrefab: {fileID: 3806311801400993145, guid: d60dd254c8ef1d744ad2cbd4f5301f6d, type: 3}
+  giantPrefab: {fileID: 2272544249505460814, guid: 621310194892f9845b368b99b844df4a, type: 3}
   summonFrames:
   - {fileID: 21300000, guid: 32e796ef4b5364443b3242ab53960273, type: 3}
   - {fileID: 21300000, guid: 302149e806897744eab75ed3e19ca47c, type: 3}
@@ -1695,7 +1696,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043268220
+    rid: 7104565377043268284
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1741,7 +1742,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043268220
+    - rid: 7104565377043268284
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
