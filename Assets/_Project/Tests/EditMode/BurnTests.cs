@@ -74,6 +74,8 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.IsTrue(DamageNumberStyle.HasIcon(DamageKind.Burn));
             Assert.IsTrue(DamageNumberStyle.HasIcon(DamageKind.Poison));
+            Assert.IsTrue(DamageNumberStyle.HasIcon(DamageKind.Rot), "Çürüme de simgeli");
+            Assert.AreEqual(DamageNumberStyle.RotColor, DamageNumberStyle.ColorFor(1, false, DamageKind.Rot));
             Assert.IsFalse(DamageNumberStyle.HasIcon(DamageKind.Hit));
             Assert.IsFalse(DamageNumberStyle.HasIcon(DamageKind.Bleed));
             Assert.AreEqual(DamageNumberStyle.BurnColor, DamageNumberStyle.ColorFor(1, false, DamageKind.Burn));

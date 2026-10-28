@@ -36,7 +36,8 @@ namespace ShardsOfTheRealm.UI
         private const float FadeFrom = 0.6f;
 
         /// <summary>Süreli hasarlar (yanma, zehir) kendi renginde, simgeli yazılır.</summary>
-        public static bool HasIcon(DamageKind kind) => kind == DamageKind.Burn || kind == DamageKind.Poison;
+        public static bool HasIcon(DamageKind kind) =>
+            kind == DamageKind.Burn || kind == DamageKind.Poison || kind == DamageKind.Rot;
 
         public static Color ColorFor(int amount, bool critical, DamageKind kind)
         {

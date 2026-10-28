@@ -24,6 +24,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite burnIcon;
         [SerializeField] private Sprite poisonIcon;
         [SerializeField] private Sprite regenIcon;
+        [SerializeField] private Sprite rotIcon;
         [Tooltip("Simgenin yüksekliği (birim) ve yazıyla arası.")]
         [SerializeField] private float iconHeight = 0.3f;
         [SerializeField] private float iconGap = 0.05f;
@@ -49,15 +50,18 @@ namespace ShardsOfTheRealm.UI
 
         public void Bind(TMP_FontAsset fontAsset) => font = fontAsset;
 
-        public void SetIcons(Sprite burn, Sprite poison, Sprite regen)
+        public void SetIcons(Sprite burn, Sprite poison, Sprite regen, Sprite rot = null)
         {
             burnIcon = burn;
             poisonIcon = poison;
             regenIcon = regen;
+            rotIcon = rot;
         }
 
+        public Sprite RotIcon => rotIcon;
+
         private Sprite IconFor(DamageKind kind) =>
-            kind == DamageKind.Burn ? burnIcon : kind == DamageKind.Poison ? poisonIcon : null;
+            kind == DamageKind.Burn ? burnIcon : kind == DamageKind.Poison ? poisonIcon : kind == DamageKind.Rot ? rotIcon : null;
 
         private void OnEnable()
         {

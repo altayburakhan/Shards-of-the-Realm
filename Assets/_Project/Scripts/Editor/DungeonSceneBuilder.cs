@@ -214,12 +214,14 @@ namespace ShardsOfTheRealm.EditorTools
             var damageNumbers = new GameObject("DamageNumbers").AddComponent<DamageNumbers>();
             damageNumbers.Bind(DamageFontBuilder.GetOrCreate(root));
             damageNumbers.SetIcons(HudBuilder.HudSprite(BurnIconPath), HudBuilder.HudSprite(PoisonIconPath),
-                HudBuilder.HudSprite(RegenIconPath));
+                HudBuilder.HudSprite(RegenIconPath), HudBuilder.HudSprite(RotIconPath));
             return damageNumbers;
         }
 
         /// <summary>Yanma ve zehir hasar yazılarının, su elitinin can yazısının yanındaki simgeler (7x9 piksel).</summary>
         public const string BurnIconPath = HudBuilder.HudArtFolder + "icon_burn.png";
+        /// <summary>Çürüme hasar yazısının simgesi (zeytin rengi kafatası).</summary>
+        public const string RotIconPath = HudBuilder.HudArtFolder + "icon_rot.png";
         public const string PoisonIconPath = HudBuilder.HudArtFolder + "icon_poison.png";
         public const string RegenIconPath = HudBuilder.HudArtFolder + "icon_regen.png";
 

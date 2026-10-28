@@ -442,6 +442,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(numbers.Font);
             Assert.AreEqual(DamageFontBuilder.FontAssetPath(TestRoot), AssetDatabase.GetAssetPath(numbers.Font));
             Assert.IsTrue(DamageFontBuilder.IsUsable(numbers.Font), "Atlas tek sayfa, sabit ve tüm rakamları içermeli");
+            Assert.IsNotNull(numbers.RotIcon, "Çürüme simgesi");
         }
 
         [Test]
