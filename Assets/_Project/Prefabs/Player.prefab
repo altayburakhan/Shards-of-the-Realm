@@ -1072,6 +1072,23 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 9ba48890e2d3c4d40adeb37cb79c2d32, type: 3}
   - {fileID: 21300000, guid: dbcb1dcbcda846245af5ceccbdf5ef8d, type: 3}
   - {fileID: 21300000, guid: b87869296a7c77841932b3474caec77b, type: 3}
+  arcaneWaveFrames:
+  - {fileID: 21300000, guid: b958587604335284fb5888d5d86fa6f5, type: 3}
+  - {fileID: 21300000, guid: 44a9db44818b708479199ef223c9213a, type: 3}
+  - {fileID: 21300000, guid: 053a98d53d175a745aea660679c95a3e, type: 3}
+  - {fileID: 21300000, guid: e97f667eebbbdf642ac551896cdace66, type: 3}
+  - {fileID: 21300000, guid: ca0bee3e25753024f847e2f0cab10bb7, type: 3}
+  - {fileID: 21300000, guid: 0b9c6a2cffcfd1342a747ed6867170f4, type: 3}
+  - {fileID: 21300000, guid: 78efc7509535bd749b77607b686e4782, type: 3}
+  - {fileID: 21300000, guid: e98aed91949a0bd4a808e44fd284eaf0, type: 3}
+  arcaneEchoFrames:
+  - {fileID: 21300000, guid: d1a471276ad66af4bb4276b08354ce35, type: 3}
+  - {fileID: 21300000, guid: ff06892003779f047a5b7416e3e0971c, type: 3}
+  - {fileID: 21300000, guid: 845635b3062ad054e97100a347391e04, type: 3}
+  - {fileID: 21300000, guid: 49bf588a9db5ed94893e8f01dbffffa7, type: 3}
+  - {fileID: 21300000, guid: 9ee0062ec9fba6841961fb01cbcff6da, type: 3}
+  - {fileID: 21300000, guid: 9c60e74197a9fe34e995bc56752442af, type: 3}
+  - {fileID: 21300000, guid: 5eeada384a670ec47b15d1786ed48b62, type: 3}
   bloodWaveFrames:
   - {fileID: 21300000, guid: 1e05233508b2075448181a2135827232, type: 3}
   - {fileID: 21300000, guid: c0cca8c414a2c2846877d1439a0056c4, type: 3}
@@ -1883,7 +1900,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565387325604076
+    rid: 7104565387325604128
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1929,7 +1946,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565387325604076
+    - rid: 7104565387325604128
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

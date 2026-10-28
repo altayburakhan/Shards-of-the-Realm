@@ -153,6 +153,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwampOnBlock(attacker);
             MagmaOnBlock(attacker);
             DwarvenOnBlock(attacker);
+            ArcaneOnBlock(attacker);
         }
 
 
@@ -175,6 +176,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             DwarfSlam,
             KnightCharge,
             PhoenixBolt,
+            ArcaneWave,
         }
 
         public SwordSpecial Special =>
@@ -194,6 +196,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.DwarfSlamDamage) > 0f ? SwordSpecial.DwarfSlam :
             Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage) > 0f ? SwordSpecial.KnightCharge :
             Equipment.Effect(EquipmentEffect.PhoenixBoltDamage) > 0f ? SwordSpecial.PhoenixBolt :
+            Equipment.Effect(EquipmentEffect.ArcaneWaveDamage) > 0f ? SwordSpecial.ArcaneWave :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -216,6 +219,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.DwarfSlam => DwarvenSlamCooldown,
             SwordSpecial.KnightCharge => KnightChargeCooldown,
             SwordSpecial.PhoenixBolt => PhoenixBoltCooldown,
+            SwordSpecial.ArcaneWave => ArcaneWaveCooldown,
             _ => 0f,
         };
 
@@ -280,6 +284,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     case SwordSpecial.DwarfSlam:
                         text = $"Yer vuruşu: önündeki küçük alana {Equipment.Effect(EquipmentEffect.DwarfSlamDamage):0} hasar,\n" +
                                $"boss olmayanlar {Equipment.Effect(EquipmentEffect.DwarfSlamStun):0.#} sn sersemler";
+                        break;
+                    case SwordSpecial.ArcaneWave:
+                        text = $"Büyü dalgası: imlece doğru düşmanların içinden geçer,\nher birine " +
+                               $"{Equipment.Effect(EquipmentEffect.ArcaneWaveDamage):0} hasar";
+                        if (Equipment.Effect(EquipmentEffect.ArcaneWaveSlow) > 0f)
+                            text += $", {Equipment.Effect(EquipmentEffect.ArcaneWaveSlow):0.#} sn yavaşlatır";
+                        if (Equipment.Effect(EquipmentEffect.ArcaneEchoDamage) > 0f)
+                            text += $"\narkalarında ikinci dalga: {Equipment.Effect(EquipmentEffect.ArcaneEchoDamage):0} hasar";
                         break;
                     case SwordSpecial.PhoenixBolt:
                         text = $"Anka: imlece doğru uçar, yolundakilere {Equipment.Effect(EquipmentEffect.PhoenixBoltDamage):0} " +
@@ -364,6 +376,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.PhoenixBolt:
                     PhoenixBolt(transform.position, aim);
+                    break;
+                case SwordSpecial.ArcaneWave:
+                    ArcaneWave(transform.position, aim);
                     break;
             }
             return true;
@@ -574,7 +589,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private void OnEnable()
         {
             ShareStatusVisuals();
-            Health.IncomingAmplifier = CrystalAmplify;
+            Health.IncomingAmplifier = AmplifyIncoming;
             EnemyController.SpeedModifier = AmethystSpeedFactor;
             BonusGoldFor = AmethystBonusGold;
             if (Combat != null)

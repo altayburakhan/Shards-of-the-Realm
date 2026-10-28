@@ -143,6 +143,12 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "arcane_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ArcaneCircle, 1f),
+                        Effect(EquipmentEffect.ArcaneSwingDamage, 0.80f)), ArcaneSwordTiers());
+                case "arcane_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ArcaneBlockAll, 1f),
+                        Effect(EquipmentEffect.BlockEfficiency, 0.50f)), ArcaneShieldTiers());
                 case "ash_sword":
                     return WithTiers(item, AshSwordTiers());
                 case "ash_shield":
@@ -504,6 +510,28 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Büyü: savurma hasarı tabanı %80 (mavi %90, mor %100, turuncu %120); blok verimi tabanı %50 (listede beyaz ve yeşil
+        // için yazmıyor; mavi %70, mor %100, turuncu %120).
+        public static TierValues[] ArcaneSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.10f), Effect(EquipmentEffect.ArcaneWaveDamage, 20f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.20f), Effect(EquipmentEffect.ArcaneWaveDamage, 40f),
+                Effect(EquipmentEffect.ArcaneWaveSlow, 1f), Effect(EquipmentEffect.SetArcaneShieldChance, 0.10f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.40f), Effect(EquipmentEffect.ArcaneWaveDamage, 55f),
+                Effect(EquipmentEffect.ArcaneWaveSlow, 1f), Effect(EquipmentEffect.ArcaneEchoDamage, 25f),
+                Effect(EquipmentEffect.SetArcaneShieldChance, 0.40f)),
+        };
+
+        public static TierValues[] ArcaneShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockEfficiency, 0.20f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockEfficiency, 0.50f), Effect(EquipmentEffect.SetArcaneShieldChance, 0.10f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockEfficiency, 0.70f), Effect(EquipmentEffect.BlockSensitize, 0.20f),
+                Effect(EquipmentEffect.SetArcaneShieldChance, 0.40f)),
         };
 
         // Kül: kılıç ateş direnci, kalkan yanmaya karşı; takımda ateş hasarı iyileştirir.

@@ -546,6 +546,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetEmberFrames(EffectFrames("EmberBurst", "emberburst"));
             effects.SetGhostFrames(EffectFrames("GhostPuff", "ghostpuff"));
             effects.SetThornFrames(EffectFrames("ThornSpikes", "thornspikes"));
+            effects.SetArcaneFrames(EffectFrames("ArcaneWave", "arcanewave"), EffectFrames("ArcaneEcho", "arcaneecho"));
             effects.SetAmethystFrames(EffectFrames("PowerOrb", "powerorb"));
             effects.SetPhoenixFrames(EffectFrames("PhoenixBolt", "phoenixbolt"), EffectFrames("PhoenixBlast", "phoenixblast"),
                 EffectFrames("PhoenixRebirth", "phoenixrebirth"), EffectFrames("AshReflect", "ashreflect"));

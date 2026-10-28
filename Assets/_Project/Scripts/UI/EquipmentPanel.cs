@@ -326,6 +326,17 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
                 case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
                 case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.ArcaneCircle: return "Saldırı koni yerine bütün çevrene vurur (açı artışı dairenin çapını büyütür)";
+                case EquipmentEffect.ArcaneSwingDamage: return $"Saldırı hasarının %{Percent(value)}'ini verir";
+                case EquipmentEffect.ArcaneWaveDamage: return $"Z: imlece büyü dalgası, içinden geçtiği her düşmana {Number(value)} hasar";
+                case EquipmentEffect.ArcaneWaveSlow: return $"Dalga isabet edenleri {Number(value)} sn yavaşlatır";
+                case EquipmentEffect.ArcaneEchoDamage: return $"Dalga vurduklarının arkasında ikinci dalga: {Number(value)} hasar";
+                case EquipmentEffect.SetArcaneShieldChance:
+                    return $"büyü dalgası hasar verince %{Percent(value)} olasılıkla {EquipmentEffects.ArcaneShieldPoints} geçici kalkan puanı";
+                case EquipmentEffect.ArcaneBlockAll: return "Blok her yönden gelen saldırıyı karşılar";
+                case EquipmentEffect.BlockEfficiency: return $"Blok verimi %{Percent(value)}";
+                case EquipmentEffect.BlockSensitize:
+                    return $"Bloklanan saldırgan {Number(EquipmentEffects.SensitizeSeconds)} sn %{Percent(value)} fazla hasar alır";
                 case EquipmentEffect.FireResistance:
                     return value >= 1f ? "Ateş hasarı almazsın" : $"Ateş direnci %{Percent(value)}";
                 case EquipmentEffect.BurnDamageReduction: return $"Yanma hasarı -%{Percent(value)}";

@@ -628,3 +628,18 @@ MonoBehaviour:
     pitch: 1.1
     pitchJitter: 0.08
     minInterval: 0.04
+  - id: 73
+    clips:
+    - {fileID: 8300000, guid: e2bd2e3017191a840b0bf857d2ba213f, type: 3}
+    volume: 0.65
+    pitch: 1
+    pitchJitter: 0.08
+    minInterval: 0.04
+  - id: 74
+    clips:
+    - {fileID: 8300000, guid: 56c8b6058f97c79418f6f685b7150558, type: 3}
+    - {fileID: 8300000, guid: 3d1e57aea00c9a34199335e908c05629, type: 3}
+    volume: 0.44472513
+    pitch: 1
+    pitchJitter: 0.08
+    minInterval: 0.04

@@ -135,5 +135,9 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Ametist Kalkanı: güç küresinin alınması
         PowerOrb,
+
+        // Büyü takımı: büyü dalgası (Z) ve ikinci dalga
+        ArcaneWave,
+        ArcaneEcho,
     }
 }

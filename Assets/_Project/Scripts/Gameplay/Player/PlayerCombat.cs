@@ -130,7 +130,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool IsSwinging => Time.time < swingStartedAt + swingVisualSeconds;
         public float SwingVisualSeconds => swingVisualSeconds;
-        public float SwingArc => effectiveArc >= 0f ? effectiveArc : attackArc;
+        public float SwingArc => HitsAllAround ? 360f : RawSwingArc;
+
+        private float RawSwingArc => effectiveArc >= 0f ? effectiveArc : attackArc;
+
+        /// <summary>Büyü Kılıcı: savurma koni yerine bütün çevreye vurur.</summary>
+        public bool HitsAllAround => Equipment != null && Equipment.Effect(EquipmentEffect.ArcaneCircle) > 0f;
+
+        /// <summary>Bütün çevreye vururken açı yükseltmeleri dairenin yarıçapını büyütür (açının artış oranının yarısı kadar).</summary>
+        public const float ArcToRadius = 0.5f;
 
         public int BaseAttackDamage => attackDamage;
         public float CleaveFalloff
@@ -149,7 +157,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float BaseBlockMoveMultiplier => blockMoveMultiplier;
         public float BaseBlockArc => blockArc;
         public float BaseCleaveFalloff => cleaveFalloff;
-        public float BlockArc => effectiveBlockArc >= 0f ? effectiveBlockArc : blockArc;
+        public float BlockArc =>
+            Equipment != null && Equipment.Effect(EquipmentEffect.ArcaneBlockAll) > 0f ? 360f
+                : effectiveBlockArc >= 0f ? effectiveBlockArc : blockArc;
         public float BlockStunSeconds { get; private set; }
         public float BlockReflectDamage { get; private set; }
         /// <summary>Bir sonraki savurma boss olmayan düşmanları doğrudan öldürür (Karşı Saldırı Tier 3).</summary>
@@ -166,10 +176,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Şu anki savurma bloktan sonraki karşı vuruş mu?</summary>
         public bool SwingIsCounter { get; private set; }
         public float Knockback => effectiveKnockback >= 0f ? effectiveKnockback : attackKnockback;
-        public float AttackRange => effectiveRange >= 0f ? effectiveRange : attackRange;
+        public float AttackRange => (effectiveRange >= 0f ? effectiveRange : attackRange) *
+                                    (HitsAllAround ? 1f + ArcToRadius * Mathf.Max(0f, RawSwingArc / attackArc - 1f) : 1f);
         public float BlockMoveMultiplier => effectiveBlockMove >= 0f ? effectiveBlockMove : blockMoveMultiplier;
         public float AttackDamage => effectiveDamage >= 0f ? effectiveDamage : attackDamage;
-        public float BlockReduction => effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction;
+        public float BlockReduction => Mathf.Clamp01((effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction) *
+                                                     BlockEfficiency);
+
+        /// <summary>Bloğun verimi (Büyü Kalkanı; yoksa 1).</summary>
+        public float BlockEfficiency
+        {
+            get
+            {
+                var efficiency = Equipment != null ? Equipment.Effect(EquipmentEffect.BlockEfficiency) : 0f;
+                return efficiency > 0f ? efficiency : 1f;
+            }
+        }
+
+        /// <summary>Büyü Kılıcı'nın savurma hasarı çarpanı (yoksa 1).</summary>
+        public float SwingDamageMultiplier
+        {
+            get
+            {
+                var multiplier = Equipment != null ? Equipment.Effect(EquipmentEffect.ArcaneSwingDamage) : 0f;
+                return multiplier > 0f ? multiplier : 1f;
+            }
+        }
         public float CritChance => critChance;
 
         /// <summary>Kritik vuruşun çarpanı: genel ×2 ve eşyalardan ekleme (Gölge takımı).</summary>
@@ -234,7 +266,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             ShowSwing();
             LastHitWasCritical = critChance > 0f && Random.value < critChance;
-            swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * (LastHitWasCritical ? CritDamageMultiplier : 1f));
+            swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * SwingDamageMultiplier *
+                                           (LastHitWasCritical ? CritDamageMultiplier : 1f));
             swingCritical = LastHitWasCritical;
             AttackStreak = ContinuesStreak(Time.time - lastAttackTime, AttackCooldownSeconds) ? AttackStreak + 1 : 1;
             if (IsCombo(AttackStreak))

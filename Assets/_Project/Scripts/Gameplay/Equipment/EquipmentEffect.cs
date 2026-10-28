@@ -429,6 +429,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BurnHeals,
         /// <summary>Takım: her ateş hasarı bu kadar iyileştirir.</summary>
         SetFireHeal,
+        /// <summary>Büyü Kılıcı: savurma bütün çevreye vurur.</summary>
+        ArcaneCircle,
+        /// <summary>Savurma hasarının çarpanı (Büyü Kılıcı).</summary>
+        ArcaneSwingDamage,
+        /// <summary>Z: büyü dalgasının hasarı (0 = yok).</summary>
+        ArcaneWaveDamage,
+        /// <summary>Dalganın yavaşlatma süresi (sn).</summary>
+        ArcaneWaveSlow,
+        /// <summary>Vurulanların arkasındaki ikinci dalganın hasarı.</summary>
+        ArcaneEchoDamage,
+        /// <summary>Takım: dalganın her isabetinde 5 geçici kalkan puanı olasılığı.</summary>
+        SetArcaneShieldChance,
+        /// <summary>Büyü Kalkanı: blok her yönden gelen saldırıyı karşılar.</summary>
+        ArcaneBlockAll,
+        /// <summary>Bloğun verimi (azaltma oranı bununla çarpılır).</summary>
+        BlockEfficiency,
+        /// <summary>Bloklanan saldırgan 4 sn bu oranda fazla hasar alır.</summary>
+        BlockSensitize,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

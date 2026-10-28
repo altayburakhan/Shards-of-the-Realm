@@ -39,6 +39,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - Anka takımı: Anka (PhoenixBolt, Fire Staff 10 ve 12), alev patlaması (PhoenixBlast, Fire Staff 14 ve 15), küllerinden
   doğuş (PhoenixRebirth, Fire Staff 20), kül yansıması (AshReflect, Fire Staff 22 ve 24): LEGIT Audio, "Fire Staff
   Sound Effects" (opengameart.org/content/fire-staff-sound-effects); kısaltıldı, 48 kHz tek kanala indirildi
+- Büyü dalgası (ArcaneWave: magical_6): JaggedStone, "Magic Spell SFX"; ikinci dalga (ArcaneEcho: weird_01, weird_02):
+  rubberduck, "100 CC0 SFX"
 - Işınlanma (VoidStep) ve hiçlik yarığı (VoidRift, 0.7 hızda kalınlaştırıldı): Ogrebane, "Teleport Spell"
   (opengameart.org/content/teleport-spell); tek kanala indirildi
 
