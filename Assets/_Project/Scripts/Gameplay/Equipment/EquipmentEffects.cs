@@ -80,7 +80,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public DamageInfo Filter(DamageInfo hit)
         {
-            var amount = hit.Amount;
+            var amount = KnightFilter(hit.Amount);
             var slowed = Equipment.SetEffect(EquipmentEffect.SetSlowedDamageReduction);
             if (slowed > 0f && hit.Source != null && Chill.IsSlowedNow(hit.Source.GetComponentInParent<Health>()))
                 amount = ReduceFraction(amount, slowed);
@@ -167,6 +167,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             WaterJet,
             GhostPhase,
             DwarfSlam,
+            KnightCharge,
         }
 
         public SwordSpecial Special =>
@@ -184,6 +185,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.WaterJetDamage) > 0f ? SwordSpecial.WaterJet :
             Equipment.Effect(EquipmentEffect.GhostPhaseSeconds) > 0f ? SwordSpecial.GhostPhase :
             Equipment.Effect(EquipmentEffect.DwarfSlamDamage) > 0f ? SwordSpecial.DwarfSlam :
+            Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage) > 0f ? SwordSpecial.KnightCharge :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -204,6 +206,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.WaterJet => WaterJetCooldown,
             SwordSpecial.GhostPhase => GhostPhaseCooldown,
             SwordSpecial.DwarfSlam => DwarvenSlamCooldown,
+            SwordSpecial.KnightCharge => KnightChargeCooldown,
             _ => 0f,
         };
 
@@ -269,6 +272,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Yer vuruşu: önündeki küçük alana {Equipment.Effect(EquipmentEffect.DwarfSlamDamage):0} hasar,\n" +
                                $"boss olmayanlar {Equipment.Effect(EquipmentEffect.DwarfSlamStun):0.#} sn sersemler";
                         break;
+                    case SwordSpecial.KnightCharge:
+                        text = "Hücum (bloklarken): duvara çarpana kadar düz koşarsın,\nönündekilere " +
+                               $"{Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage):0} hasar ve " +
+                               $"{Equipment.SetEffect(EquipmentEffect.SetKnightChargeStun):0} sn sersemletme";
+                        if (Equipment.SetEffect(EquipmentEffect.SetKnightChargeInvulnerable) > 0f)
+                            text += "\nkoşarken hasar almazsın";
+                        break;
                     case SwordSpecial.GhostPhase:
                         text = $"Hayalet geçişi: {Equipment.Effect(EquipmentEffect.GhostPhaseSeconds):0} sn duvarların " +
                                "içinden geçersin\n(süre bitince en yakın boş zemine çıkarsın)";
@@ -287,6 +297,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             var special = Special;
             if (special == SwordSpecial.None || Time.time < specialReadyAt)
+                return false;
+            // Şövalye hücumu yalnız kalkanla bloklarken başlar.
+            if (special == SwordSpecial.KnightCharge && (Combat == null || !Combat.IsBlocking))
                 return false;
             specialReadyAt = Time.time + SpecialCooldownSeconds;
             var aim = Combat != null ? Combat.Aim : Vector2.down;
@@ -330,6 +343,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.DwarfSlam:
                     DwarfSlam(transform.position, aim);
+                    break;
+                case SwordSpecial.KnightCharge:
+                    StartKnightCharge(aim);
                     break;
             }
             return true;
@@ -593,6 +609,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             ClearHoly();
             ClearEmber();
             ClearGhost();
+            EndKnightCharge();
             if (Dodge != null)
                 Dodge.Dodged -= OnDodged;
             Health.AnyDamaged -= BoneOnAnyDamage;
@@ -637,6 +654,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             LandFallingStars();
             TickWaterRegen();
             UpdateGhost();
+            UpdateKnight();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();

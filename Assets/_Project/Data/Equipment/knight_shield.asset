@@ -25,7 +25,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 83aa333f74ee0ff4486bfdb4c1c8b0af, type: 3}
   armorFrames: []
   armorIcon: {fileID: 0}
-  modifiers: []
+  modifiers:
+  - stat: 2
+    operation: 0
+    value: 2
   effects: []
   ability: 0
   chestChanceBonus: 0
@@ -33,11 +36,45 @@ MonoBehaviour:
   tiers:
   - modifiers: []
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 10
+    - stat: 2
+      operation: 0
+      value: 2
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 20
+    - stat: 2
+      operation: 0
+      value: 4
     effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 30
+    - stat: 2
+      operation: 0
+      value: 10
+    effects:
+    - effect: 178
+      value: 20
+    - effect: 179
+      value: 4
+  - modifiers:
+    - stat: 0
+      operation: 0
+      value: 80
+    - stat: 2
+      operation: 0
+      value: 20
+    effects:
+    - effect: 178
+      value: 40
+    - effect: 179
+      value: 6
+    - effect: 180
+      value: 1

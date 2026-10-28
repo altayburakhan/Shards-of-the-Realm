@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "knight_sword":
+                    return WithTiers(WithModifiers(item, MaxHealth(10f)), KnightSwordTiers());
+                case "knight_shield":
+                    return WithTiers(WithModifiers(item, Damage(2f)), KnightShieldTiers());
                 case "dwarven_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.DwarvenStunEvery, 3f)), DwarvenSwordTiers());
                 case "dwarven_shield":
@@ -477,6 +481,27 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Şövalye: takımın Z hücumu iki parçada da mordan itibaren.
+        public static TierValues[] KnightSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f), MaxHealth(10f))),
+            Tier(Mods(Damage(10f), MaxHealth(40f))),
+            Tier(Mods(Damage(18f), MaxHealth(100f)), Effect(EquipmentEffect.SetKnightChargeDamage, 20f),
+                Effect(EquipmentEffect.SetKnightChargeStun, 4f)),
+            Tier(Mods(Damage(30f), MaxHealth(200f)), Effect(EquipmentEffect.SetKnightChargeDamage, 40f),
+                Effect(EquipmentEffect.SetKnightChargeStun, 6f), Effect(EquipmentEffect.SetKnightChargeInvulnerable, 1f)),
+        };
+
+        public static TierValues[] KnightShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f), Damage(2f))),
+            Tier(Mods(MaxHealth(20f), Damage(4f))),
+            Tier(Mods(MaxHealth(30f), Damage(10f)), Effect(EquipmentEffect.SetKnightChargeDamage, 20f),
+                Effect(EquipmentEffect.SetKnightChargeStun, 4f)),
+            Tier(Mods(MaxHealth(80f), Damage(20f)), Effect(EquipmentEffect.SetKnightChargeDamage, 40f),
+                Effect(EquipmentEffect.SetKnightChargeStun, 6f), Effect(EquipmentEffect.SetKnightChargeInvulnerable, 1f)),
         };
 
         // Cüce: "her 2." mavide tabana -1 eklenerek; mor ve turuncuda da 2 kalır.

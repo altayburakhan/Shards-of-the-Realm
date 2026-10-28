@@ -22,6 +22,7 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - Yankı (Echo: ding.1, ding.2): StarNinjas, "4 Metal Dings/Rings" (opengameart.org/node/123494)
 - Cüce yer vuruşu (DwarfSlam: slam_01, slam_02) ve kalkan vuruşu (ShieldSlam: slam_05, slam_06): rubberduck,
   "100 CC0 SFX" (opengameart.org/content/100-cc0-sfx)
+- Şövalye hücumu (KnightCharge: metal_01, metal_02): rubberduck, "100 CC0 SFX"
 - Su jeti (WaterJet: splash_04, splash_05): rubberduck, "40 CC0 water / splash / slime SFX"
   (opengameart.org/content/40-cc0-water-splash-slime-sfx)
 - Şimşek takımı (LightningChain: hit, LightningStrike: groundhit, StormSurge: powerup): faxcorp, "Electricity Game

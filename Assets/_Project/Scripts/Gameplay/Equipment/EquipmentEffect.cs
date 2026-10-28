@@ -365,6 +365,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         ShieldSlamStun,
         /// <summary>Takım: sersemlemiş düşmanlara verilen hasar bu oranda artar.</summary>
         SetStunnedDamageBonus,
+        /// <summary>Takım: Z hücumunun (bloklarken) önündekilere hasarı (0 = yok).</summary>
+        SetKnightChargeDamage,
+        /// <summary>Takım: hücumun sersemletme süresi (sn).</summary>
+        SetKnightChargeStun,
+        /// <summary>Takım: hücum sırasında hasar alınmaz.</summary>
+        SetKnightChargeInvulnerable,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

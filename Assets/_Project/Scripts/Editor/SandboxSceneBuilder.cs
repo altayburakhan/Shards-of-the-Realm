@@ -546,6 +546,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetEmberFrames(EffectFrames("EmberBurst", "emberburst"));
             effects.SetGhostFrames(EffectFrames("GhostPuff", "ghostpuff"));
             effects.SetThornFrames(EffectFrames("ThornSpikes", "thornspikes"));
+            effects.SetKnightFrames(EffectFrames("KnightCharge", "knightcharge"));
             effects.SetDwarvenFrames(EffectFrames("DwarfSlam", "dwarfslam"), EffectFrames("ShieldSlam", "shieldslam"));
             return rig;
         }

@@ -20,7 +20,10 @@ MonoBehaviour:
   shieldViews: []
   armorFrames: []
   armorIcon: {fileID: 0}
-  modifiers: []
+  modifiers:
+  - stat: 0
+    operation: 0
+    value: 10
   effects: []
   ability: 0
   chestChanceBonus: 0
@@ -28,11 +31,45 @@ MonoBehaviour:
   tiers:
   - modifiers: []
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 4
+    - stat: 0
+      operation: 0
+      value: 10
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 10
+    - stat: 0
+      operation: 0
+      value: 40
     effects: []
-  - modifiers: []
-    effects: []
-  - modifiers: []
-    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 18
+    - stat: 0
+      operation: 0
+      value: 100
+    effects:
+    - effect: 178
+      value: 20
+    - effect: 179
+      value: 4
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 30
+    - stat: 0
+      operation: 0
+      value: 200
+    effects:
+    - effect: 178
+      value: 40
+    - effect: 179
+      value: 6
+    - effect: 180
+      value: 1

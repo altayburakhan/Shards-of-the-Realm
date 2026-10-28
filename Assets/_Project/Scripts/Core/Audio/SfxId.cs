@@ -120,5 +120,8 @@ namespace ShardsOfTheRealm.Core.Audio
         // Cüce takımı: kılıçla yer vuruşu (Z), kalkanla yer vuruşu (R)
         DwarfSlam,
         ShieldSlam,
+
+        // Şövalye takımı: hücumun başlaması (Z)
+        KnightCharge,
     }
 }
