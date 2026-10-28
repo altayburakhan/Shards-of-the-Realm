@@ -566,9 +566,9 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.FlyingFlatReduction, 2f)),
             Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FlyingFlatReduction, 4f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FlyingFlatReduction, 8f), Effect(EquipmentEffect.PowerOrbChance, 0.05f),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FlyingFlatReduction, 8f), Effect(EquipmentEffect.PowerOrbChance, 0.20f),
                 Effect(EquipmentEffect.SetFlyingDamageReduction, 0.50f)),
-            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FlyingFlatReduction, 10f), Effect(EquipmentEffect.PowerOrbChance, 0.08f),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FlyingFlatReduction, 10f), Effect(EquipmentEffect.PowerOrbChance, 0.20f),
                 Effect(EquipmentEffect.SetFlyingDamageReduction, 0.60f)),
         };
 

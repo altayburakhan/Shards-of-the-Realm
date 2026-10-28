@@ -63,7 +63,7 @@ namespace ShardsOfTheRealm.Tests
             var player = Player(out var equipment, out var effects);
             equipment.Equip(Load("amethyst_shield"), EquipmentTier.Orange);
             effects.Roll = () => 0.5f;
-            Assert.IsNull(effects.TryDropPowerOrb(Origin), "%8 tutmazsa düşmez");
+            Assert.IsNull(effects.TryDropPowerOrb(Origin), "%20 tutmazsa düşmez");
             effects.Roll = () => 0.01f;
             var orb = effects.TryDropPowerOrb(Origin + Vector2.right * 3f);
             Assert.IsNotNull(orb);
