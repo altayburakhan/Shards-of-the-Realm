@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "ghost_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.GhostPassEnemies, 1f)), GhostSwordTiers());
+                case "ghost_shield":
+                    return WithTiers(item, GhostShieldTiers());
                 case "crystal_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.IgnoreArmor, 1f)), CrystalSwordTiers());
                 case "crystal_shield":
@@ -464,6 +468,27 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Hayalet: Z (mordan itibaren) duvar geçişi; takımda Z süresince hız (iki parçada da yazılı).
+        public static TierValues[] GhostSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f), MoveSpeed(0.05f))),
+            Tier(Mods(Damage(18f), MoveSpeed(0.05f)), Effect(EquipmentEffect.GhostPhaseSeconds, 4f),
+                Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.20f)),
+            Tier(Mods(Damage(30f), MoveSpeed(0.05f)), Effect(EquipmentEffect.GhostPhaseSeconds, 4f),
+                Effect(EquipmentEffect.GhostPhaseDamage, 20f), Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.30f)),
+        };
+
+        public static TierValues[] GhostShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.GhostDashDistance, 2f), Effect(EquipmentEffect.GhostReturnSeconds, 4f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.GhostDashDistance, 3f), Effect(EquipmentEffect.GhostReturnSeconds, 5f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.GhostDashDistance, 3f), Effect(EquipmentEffect.GhostReturnSeconds, 5f),
+                Effect(EquipmentEffect.GhostRecall, 1f), Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.20f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.GhostDashDistance, 4f), Effect(EquipmentEffect.GhostReturnSeconds, 6f),
+                Effect(EquipmentEffect.GhostRecall, 1f), Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.30f)),
         };
 
         public static TierValues[] CrystalSwordTiers() => new[]

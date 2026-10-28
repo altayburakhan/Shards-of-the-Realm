@@ -83,6 +83,7 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.WaterJet, new Tune(0.75f) },
             { SfxId.EmberBurst, new Tune(0.6f, 1.1f) },
             { SfxId.AncientPower, new Tune(0.55f) },
+            { SfxId.Ghost, new Tune(0.6f) },
             // Arayüz sesleri hep aynı tınlasın: tek klip, perde oynamaz.
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },

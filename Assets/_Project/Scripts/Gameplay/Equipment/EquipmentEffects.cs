@@ -163,6 +163,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StarFall,
             SoundWave,
             WaterJet,
+            GhostPhase,
         }
 
         public SwordSpecial Special =>
@@ -178,6 +179,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.StarFallDamage) > 0f ? SwordSpecial.StarFall :
             Equipment.Effect(EquipmentEffect.SoundWaveDamage) > 0f ? SwordSpecial.SoundWave :
             Equipment.Effect(EquipmentEffect.WaterJetDamage) > 0f ? SwordSpecial.WaterJet :
+            Equipment.Effect(EquipmentEffect.GhostPhaseSeconds) > 0f ? SwordSpecial.GhostPhase :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -196,6 +198,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.StarFall => StarFallCooldown,
             SwordSpecial.SoundWave => SoundWaveCooldown,
             SwordSpecial.WaterJet => WaterJetCooldown,
+            SwordSpecial.GhostPhase => GhostPhaseCooldown,
             _ => 0f,
         };
 
@@ -257,6 +260,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Su jeti: imleç yönünde delip geçer, {Equipment.Effect(EquipmentEffect.WaterJetDamage):0} hasar,\n" +
                                "her isabet Su Yenilemesi başlatır";
                         break;
+                    case SwordSpecial.GhostPhase:
+                        text = $"Hayalet geçişi: {Equipment.Effect(EquipmentEffect.GhostPhaseSeconds):0} sn duvarların " +
+                               "içinden geçersin\n(süre bitince en yakın boş zemine çıkarsın)";
+                        if (Equipment.Effect(EquipmentEffect.GhostPhaseDamage) > 0f)
+                            text += $"\niçinden geçtiğin düşmana {Equipment.Effect(EquipmentEffect.GhostPhaseDamage):0} hasar";
+                        break;
                     default:
                         return null;
                 }
@@ -307,6 +316,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case SwordSpecial.WaterJet:
                     WaterJet(transform.position, aim);
                     break;
+                case SwordSpecial.GhostPhase:
+                    StartGhostPhase();
+                    break;
             }
             return true;
         }
@@ -316,29 +328,37 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             None,
             FireAura,
+            GhostDash,
         }
 
         public ShieldSpecial ShieldAbility =>
-            Equipment.Effect(EquipmentEffect.FireAura) > 0f ? ShieldSpecial.FireAura : ShieldSpecial.None;
+            Equipment.Effect(EquipmentEffect.FireAura) > 0f ? ShieldSpecial.FireAura :
+            Equipment.Effect(EquipmentEffect.GhostDashDistance) > 0f ? ShieldSpecial.GhostDash : ShieldSpecial.None;
 
         public bool HasShieldSpecial => ShieldAbility != ShieldSpecial.None;
 
         public float ShieldSpecialCooldownSeconds => ShieldAbility switch
         {
             ShieldSpecial.FireAura => FireAuraCooldown,
+            ShieldSpecial.GhostDash => GhostDashCooldown,
             _ => 0f,
         };
 
         public float ShieldSpecialCooldownRemaining => Mathf.Max(0f, shieldSpecialReadyAt - Time.time);
 
         /// <summary>R yeteneği şu an sürüyor mu (HUD kutusu parlar)?</summary>
-        public bool IsShieldSpecialActive => IsFireAuraActive;
+        public bool IsShieldSpecialActive => IsFireAuraActive || HasGhostImage;
 
         /// <summary>R yeteneğinin açıklaması (HUD); yoksa null.</summary>
         public string ShieldSpecialDescription => ShieldAbility switch
         {
             ShieldSpecial.FireAura => $"Alev halkası: {FireAuraSeconds:0} sn etrafını alev sarar,\n{FireAuraRadius:0.#} birim " +
                                       $"içindeki düşmanlar her saniye yanar\nBekleme {FireAuraCooldown:0} sn",
+            ShieldSpecial.GhostDash => $"Hayalet atılması: {Equipment.Effect(EquipmentEffect.GhostDashDistance):0.#} birim ileri " +
+                                       "atılırsın, geride hayaletin kalır;\n" +
+                                       $"{Equipment.Effect(EquipmentEffect.GhostReturnSeconds):0} sn sonra" +
+                                       (Equipment.Effect(EquipmentEffect.GhostRecall) > 0f ? " ya da yeniden R'yle" : "") +
+                                       $" ona dönersin\nBekleme {GhostDashCooldown:0} sn",
             _ => null,
         };
 
@@ -346,11 +366,19 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public bool TryShieldSpecial()
         {
             var special = ShieldAbility;
+            // Mordan itibaren hayalet dururken R hemen ona döndürür.
+            if (special == ShieldSpecial.GhostDash && HasGhostImage && Equipment.Effect(EquipmentEffect.GhostRecall) > 0f)
+            {
+                ReturnToGhost();
+                return true;
+            }
             if (special == ShieldSpecial.None || Time.time < shieldSpecialReadyAt)
                 return false;
             shieldSpecialReadyAt = Time.time + ShieldSpecialCooldownSeconds;
             if (special == ShieldSpecial.FireAura)
                 StartFireAura();
+            else if (special == ShieldSpecial.GhostDash)
+                GhostDash(Combat != null ? Combat.Aim : Vector2.down);
             return true;
         }
 
@@ -543,6 +571,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
             ClearHoly();
             ClearEmber();
+            ClearGhost();
             if (Dodge != null)
                 Dodge.Dodged -= OnDodged;
             Health.AnyDamaged -= BoneOnAnyDamage;
@@ -584,6 +613,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             CloseDueRifts();
             LandFallingStars();
             TickWaterRegen();
+            UpdateGhost();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();

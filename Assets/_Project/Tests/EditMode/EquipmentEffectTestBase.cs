@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.Tests
     public abstract class EquipmentEffectTestBase
     {
         protected static readonly Vector2 Origin = new Vector2(500f, 500f);
-        private readonly List<Object> created = new List<Object>();
+        protected readonly List<Object> created = new List<Object>();
 
         protected static EquipmentDefinition Load(string id) =>
             AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id));

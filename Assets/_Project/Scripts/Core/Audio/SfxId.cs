@@ -113,5 +113,8 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Kadim takımı: enerjinin harcanması (güçlendirilmiş saldırı, sıfırlanan hasar)
         AncientPower,
+
+        // Hayalet takımı: duvar geçişi (Z), hayalet atılması ve dönüşü (R)
+        Ghost,
     }
 }

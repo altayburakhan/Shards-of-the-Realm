@@ -310,6 +310,13 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
                 case EquipmentEffect.DiseaseSlow:
                     return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
+                case EquipmentEffect.GhostPassEnemies: return "Düşmanların içinden geçersin";
+                case EquipmentEffect.GhostPhaseSeconds: return $"Z: {Number(value)} sn duvarların içinden geçersin";
+                case EquipmentEffect.GhostPhaseDamage: return $"Z sırasında içinden geçtiğin düşmana {Number(value)} hasar";
+                case EquipmentEffect.SetGhostPhaseSpeed: return $"Z süresince hareket hızı +%{Percent(value)}";
+                case EquipmentEffect.GhostDashDistance: return $"R: {Number(value)} birim ileri atılır, geride hayaletini bırakırsın";
+                case EquipmentEffect.GhostReturnSeconds: return $"{Number(value)} sn sonra hayaletine dönersin";
+                case EquipmentEffect.GhostRecall: return "R'ye yeniden basınca hayaletine hemen dönersin";
                 case EquipmentEffect.IgnoreArmor: return "Düşmanın zırhını ve kalkanını yoksayar";
                 case EquipmentEffect.ArmorFraction: return $"Zırh: gelen hasar -%{Percent(value)}";
                 case EquipmentEffect.SetBossDamageBonus: return $"bosslara verilen bütün hasar +%{Percent(value)}";

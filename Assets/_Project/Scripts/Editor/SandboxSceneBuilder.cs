@@ -544,6 +544,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetBrassFrames(EffectFrames("SoundWave", "soundwave"));
             effects.SetSeaFrames(EffectFrames("WaterJet", "waterjet"));
             effects.SetEmberFrames(EffectFrames("EmberBurst", "emberburst"));
+            effects.SetGhostFrames(EffectFrames("GhostPuff", "ghostpuff"));
             return rig;
         }
 

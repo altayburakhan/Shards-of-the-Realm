@@ -1104,6 +1104,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e834a8bd548878c4a8fcbb7d83e231e3, type: 3}
   - {fileID: 21300000, guid: d8becd65fb6a35141a4dcaa10f8f7a27, type: 3}
   - {fileID: 21300000, guid: 9f60b294fd71b384f869f457d3226764, type: 3}
+  ghostPuffFrames:
+  - {fileID: 21300000, guid: 657d624fc6cd8214a8e889f45eccf011, type: 3}
+  - {fileID: 21300000, guid: 2635e07ee249a9b408a98aee1ce7e451, type: 3}
+  - {fileID: 21300000, guid: 8522479e67594bf4fb7a673ff39ad7eb, type: 3}
+  - {fileID: 21300000, guid: 2c138a7ce4f029d43a84b3f4768e8635, type: 3}
+  - {fileID: 21300000, guid: 1f763603bc771bd4cb5e989ad5ee4386, type: 3}
+  - {fileID: 21300000, guid: 4832cbae75c8a38498459b628aa8fdf7, type: 3}
+  - {fileID: 21300000, guid: 4c02426c9033d5d4e8490cc207149dd1, type: 3}
+  - {fileID: 21300000, guid: ef9481e3a522ffe4e871badc29b3f33a, type: 3}
+  - {fileID: 21300000, guid: 9197d590691e4284eaea5de836c7498f, type: 3}
+  - {fileID: 21300000, guid: 56d1ae6d42ecf8345a34db187b19f057, type: 3}
   magmaSprayFrames:
   - {fileID: 21300000, guid: 3b88414255a78e7488cb50b5c142d103, type: 3}
   - {fileID: 21300000, guid: 0bd5de1722fa6ef46a7d82c193a17bcd, type: 3}
@@ -1751,7 +1762,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043268544
+    rid: 7104565377043268596
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1797,7 +1808,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043268544
+    - rid: 7104565377043268596
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

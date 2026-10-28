@@ -28,6 +28,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
   Effects" (opengameart.org/content/fire-staff-sound-effects); kısaltıldı, 48 kHz tek kanala indirildi
 - Köz patlaması (EmberBurst, Fire Staff 6 ve 7): LEGIT Audio, "Fire Staff Sound Effects"; kısaltıldı
 - Kadim enerjisi (AncientPower: magical_4, magical_5): JaggedStone, "Magic Spell SFX"
+- Hayalet (Ghost: Z duvar geçişi, R hayalet atılması ve dönüşü): Ogrebane, "Ghost" (opengameart.org/content/ghost);
+  kısaltıldı, tek kanala indirildi, ikinci klip 1.25 hızda
 - Işınlanma (VoidStep) ve hiçlik yarığı (VoidRift, 0.7 hızda kalınlaştırıldı): Ogrebane, "Teleport Spell"
   (opengameart.org/content/teleport-spell); tek kanala indirildi
 

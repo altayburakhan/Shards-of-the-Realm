@@ -321,6 +321,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         ArmorFraction,
         /// <summary>Takım: bosslara verilen bütün hasar bu oranda artar.</summary>
         SetBossDamageBonus,
+        /// <summary>Oyuncu düşmanların içinden geçebilir.</summary>
+        GhostPassEnemies,
+        /// <summary>Z: bu kadar sn duvarların içinden geçilir (0 = yok).</summary>
+        GhostPhaseSeconds,
+        /// <summary>Z sürerken içinden geçilen düşmana bu kadar hasar.</summary>
+        GhostPhaseDamage,
+        /// <summary>Takım: Z süresince hareket hızı bu oranda artar.</summary>
+        SetGhostPhaseSpeed,
+        /// <summary>R: bu kadar birim ileri atılıp geride hayalet bırakılır (0 = yok).</summary>
+        GhostDashDistance,
+        /// <summary>R'den bu kadar sn sonra hayaletin yerine dönülür.</summary>
+        GhostReturnSeconds,
+        /// <summary>Hayalet dururken R'ye yeniden basınca hemen ona dönülür.</summary>
+        GhostRecall,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
