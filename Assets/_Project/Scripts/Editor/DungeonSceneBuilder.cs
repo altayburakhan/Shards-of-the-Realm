@@ -76,7 +76,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string TrapFiredSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_12_02.png";
         /// <summary>Çukur (32x32 biyom karosu, Tools/world_art/dungeon_pit.py): zemin paletinden, kırık taş kenarlı.</summary>
         public const string PitSpritePath = DungeonTilesBuilder.ArtFolder + "pit.png";
-        /// <summary>Gizli geçit duvarındaki çok hafif çatlak (Tools/world_art/secret_crack.py).</summary>
+        /// <summary>Gizli geçit duvarındaki çatlak ipucu (Tools/world_art/secret_crack.py).</summary>
         public const string SecretCrackSpritePath = "Assets/_Project/Art/Generated/secret_crack.png";
         /// <summary>Çatlak, duvar (1) ve süs (2) katmanlarının üstünde çizilir.</summary>
         public const int SecretCrackSortingOrder = 3;

@@ -405,6 +405,34 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void SecretWall_CrackHintsWhenThePlayerIsNear()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.SecretWallPrefabPath(TestRoot));
+            var wall = Object.Instantiate(prefab).GetComponent<SecretWall>();
+            try
+            {
+                wall.transform.position = new Vector3(100f, 100f, 0f);
+                var crack = wall.GetComponentInChildren<SpriteRenderer>();
+                wall.TickHint(new Vector2(120f, 100f), 0f);
+                Assert.IsFalse(wall.IsHinting);
+                var far = crack.color.a;
+                Assert.Greater(far, 0.4f, "Uzaktan da seçilir");
+                var brightest = 0f;
+                for (var t = 0f; t < SecretWall.PulseSeconds; t += 0.1f)
+                {
+                    wall.TickHint(new Vector2(102f, 100f), t);
+                    brightest = Mathf.Max(brightest, crack.color.a);
+                }
+                Assert.IsTrue(wall.IsHinting, "Yakında ipucu canlanır");
+                Assert.Greater(brightest, far + 0.3f, "Nabız gibi parlar");
+            }
+            finally
+            {
+                Object.DestroyImmediate(wall.gameObject);
+            }
+        }
+
+        [Test]
         public void SecretWallPrefab_IsBreakableAndWired()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.SecretWallPrefabPath(TestRoot));
