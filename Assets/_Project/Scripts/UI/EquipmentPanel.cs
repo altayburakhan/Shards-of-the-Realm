@@ -292,6 +292,14 @@ namespace ShardsOfTheRealm.UI
                     return $"Z: imleç yönünde delip geçen su jeti, {Number(value)} hasar, her isabet Su Yenilemesi";
                 case EquipmentEffect.SetWaterRegenSeconds: return $"Su Yenilemesi {Number(value)} sn uzar";
                 case EquipmentEffect.BlockPushDistance: return $"Bloklanan saldırgan {Number(value)} birim geri itilir";
+                case EquipmentEffect.EmberBurstDamage:
+                    return $"Her vuruş 1 köz yükü, {EquipmentEffects.EmberStacksToBurst} yükte hedef patlar: {Number(value)} hasar";
+                case EquipmentEffect.EmberBurstMaxHealth: return $"Köz patlaması azami canın %{Percent(value)} kadarı daha";
+                case EquipmentEffect.EmberAllTargets: return "Köz yükü vurulan bütün düşmanlara işler";
+                case EquipmentEffect.SetEmberBoost: return $"köz patlamasından sonra %{Percent(value)} fazla hasar";
+                case EquipmentEffect.SetEmberBoostSeconds: return $"hasar artışı {Number(value)} sn sürer";
+                case EquipmentEffect.EmberRetaliateMax: return $"Hasar alınca vurana köz yükü bırakılır (en fazla {Number(value)})";
+                case EquipmentEffect.EmberFireVulnerability: return $"Köz yükü başına düşmanın ateş direnci -%{Percent(value)}";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

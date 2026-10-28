@@ -269,6 +269,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetWaterRegenSeconds,
         /// <summary>Başarılı blok saldıranı bu kadar birim geri iter.</summary>
         BlockPushDistance,
+        /// <summary>Köz: her vuruş bir yük, 4 yükte hedef patlar ve bu kadar hasar alır (0 = yok).</summary>
+        EmberBurstDamage,
+        /// <summary>Köz patlaması ayrıca hedefin azami canının bu oranı kadar hasar.</summary>
+        EmberBurstMaxHealth,
+        /// <summary>1 ise köz yükü savurmada vurulan bütün düşmanlara işler (yoksa yalnız ana hedefe).</summary>
+        EmberAllTargets,
+        /// <summary>Takım: köz patlamasından sonra bu oranda fazla hasar.</summary>
+        SetEmberBoost,
+        /// <summary>Takım: köz patlamasının hasar artışının süresi (sn).</summary>
+        SetEmberBoostSeconds,
+        /// <summary>Hasar alınca vurana bırakılan köz yükü en fazla bu kadar (0 = yok).</summary>
+        EmberRetaliateMax,
+        /// <summary>Köz yükü başına düşmanın ateş direnci bu oranda düşer (ateş hasarı artar).</summary>
+        EmberFireVulnerability,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

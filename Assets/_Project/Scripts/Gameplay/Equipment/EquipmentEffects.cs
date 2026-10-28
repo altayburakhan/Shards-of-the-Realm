@@ -114,6 +114,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StarOnHit(target);
             BrassOnHit(target, dealt);
             SeaOnHit(target);
+            EmberOnHit(target);
         }
 
         /// <summary>
@@ -491,7 +492,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged += BronzeOnHurt;
             if (TryGetComponent(out Health hurtHealth))
+            {
                 hurtHealth.Damaged += HolyOnHurt;
+                hurtHealth.Damaged += EmberOnHurt;
+            }
             if (Dodge != null)
                 Dodge.Dodged += OnDodged;
             Health.AnyDamaged += BoneOnAnyDamage;
@@ -525,8 +529,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged -= BronzeOnHurt;
             if (TryGetComponent(out Health hurtHealth))
+            {
                 hurtHealth.Damaged -= HolyOnHurt;
+                hurtHealth.Damaged -= EmberOnHurt;
+            }
             ClearHoly();
+            ClearEmber();
             if (Dodge != null)
                 Dodge.Dodged -= OnDodged;
             Health.AnyDamaged -= BoneOnAnyDamage;
@@ -559,6 +567,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             UpdateMagmaSet();
             UpdateElfSet();
             UpdateHoly();
+            UpdateEmberSet();
             UpdateBloodBlock();
             UpdateCompanions();
             TickBloodDrain();

@@ -107,5 +107,8 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Deniz Kılıcı'nın Z su jeti
         WaterJet,
+
+        // Kor Kılıcı'nın köz patlaması
+        EmberBurst,
     }
 }

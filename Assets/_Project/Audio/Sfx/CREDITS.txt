@@ -26,6 +26,7 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
   Sound Pack" (opengameart.org/node/150369); kısaltıldı, tek kanala indirildi
 - Magma (MagmaSpray, Fire Staff 1 ve 3) ve alev halkası (FireAura, Fire Staff 18): LEGIT Audio, "Fire Staff Sound
   Effects" (opengameart.org/content/fire-staff-sound-effects); kısaltıldı, 48 kHz tek kanala indirildi
+- Köz patlaması (EmberBurst, Fire Staff 6 ve 7): LEGIT Audio, "Fire Staff Sound Effects"; kısaltıldı
 - Işınlanma (VoidStep) ve hiçlik yarığı (VoidRift, 0.7 hızda kalınlaştırıldı): Ogrebane, "Teleport Spell"
   (opengameart.org/content/teleport-spell); tek kanala indirildi
 

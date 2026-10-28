@@ -135,6 +135,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SeaSwordTiers());
                 case "sea_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockPushDistance, 1f)), SeaShieldTiers());
+                case "ember_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.EmberBurstDamage, 6f)), EmberSwordTiers());
+                case "ember_shield":
+                    return WithTiers(item, EmberShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -402,6 +406,28 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockPushDistance, 2f)),
             Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockPushDistance, 3f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockPushDistance, 4f), Effect(EquipmentEffect.SetWaterRegenSeconds, 3f)),
+        };
+
+        // Kor: köz patlaması temel 6 (10/15/22/30).
+        public static TierValues[] EmberSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.EmberBurstDamage, 4f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.EmberBurstDamage, 9f), Effect(EquipmentEffect.EmberAllTargets, 1f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.EmberBurstDamage, 16f), Effect(EquipmentEffect.EmberAllTargets, 1f),
+                Effect(EquipmentEffect.SetEmberBoost, 0.10f), Effect(EquipmentEffect.SetEmberBoostSeconds, 3f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EmberBurstDamage, 24f), Effect(EquipmentEffect.EmberBurstMaxHealth, 0.02f),
+                Effect(EquipmentEffect.EmberAllTargets, 1f), Effect(EquipmentEffect.SetEmberBoost, 0.20f),
+                Effect(EquipmentEffect.SetEmberBoostSeconds, 4f)),
+        };
+
+        public static TierValues[] EmberShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.EmberRetaliateMax, 4f), Effect(EquipmentEffect.EmberFireVulnerability, 0.05f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.EmberRetaliateMax, 4f), Effect(EquipmentEffect.EmberFireVulnerability, 0.10f),
+                Effect(EquipmentEffect.SetEmberBoost, 0.10f), Effect(EquipmentEffect.SetEmberBoostSeconds, 3f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.EmberRetaliateMax, 5f), Effect(EquipmentEffect.EmberFireVulnerability, 0.20f),
+                Effect(EquipmentEffect.SetEmberBoost, 0.20f), Effect(EquipmentEffect.SetEmberBoostSeconds, 4f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

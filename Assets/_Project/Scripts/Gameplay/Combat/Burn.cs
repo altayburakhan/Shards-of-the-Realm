@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Combat
@@ -11,6 +12,11 @@ namespace ShardsOfTheRealm.Gameplay.Combat
     {
         /// <summary>Düşmanların yanma tıkına eklenen azami can oranı (oyuncunun Magma takımı ayarlar; 0 = yok).</summary>
         public static float EnemyMaxHealthBonus;
+
+        /// <summary>Canlının ateş hasarı çarpanı (Kor Kalkanı'nın köz yükleri ateş direncini düşürür; null = 1).</summary>
+        public static Func<Health, float> FireVulnerability;
+
+        public static float FireMultiplier(Health target) => FireVulnerability != null ? FireVulnerability(target) : 1f;
 
         public bool IsBurning => IsActive;
 
@@ -34,8 +40,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             return burn;
         }
 
-        protected override int TickDamage(Health target) =>
-            DamagePerTick + (target.Faction == Faction.Enemy ? MaxHealthBonus(target.Max, EnemyMaxHealthBonus) : 0);
+        protected override int TickDamage(Health target) => Mathf.RoundToInt(FireMultiplier(target) *
+            (DamagePerTick + (target.Faction == Faction.Enemy ? MaxHealthBonus(target.Max, EnemyMaxHealthBonus) : 0)));
 
         protected override DamageKind Kind => DamageKind.Burn;
 
