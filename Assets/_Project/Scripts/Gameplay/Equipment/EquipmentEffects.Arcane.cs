@@ -89,6 +89,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var direction = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
             var reach = Mathf.Max(0.5f, ClearDistance(origin, direction, ArcaneWaveRange));
             var angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            targets.Clear();
             MeleeHitScanner.FindTargetsInBox(origin + direction * (reach / 2f), new Vector2(reach, ArcaneWaveWidth), angle,
                 Faction.Enemy, targets);
             var hits = new List<Health>(targets);

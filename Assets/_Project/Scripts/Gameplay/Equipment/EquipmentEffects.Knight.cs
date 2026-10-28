@@ -87,6 +87,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var damage = Mathf.RoundToInt(Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage));
             var stun = Equipment.SetEffect(EquipmentEffect.SetKnightChargeStun);
             var angle = Mathf.Atan2(knightChargeDirection.y, knightChargeDirection.x) * Mathf.Rad2Deg;
+            targets.Clear();
             MeleeHitScanner.FindTargetsInBox(origin + knightChargeDirection * (length / 2f), new Vector2(length, KnightChargeWidth),
                 angle, Faction.Enemy, targets);
             var hits = 0;

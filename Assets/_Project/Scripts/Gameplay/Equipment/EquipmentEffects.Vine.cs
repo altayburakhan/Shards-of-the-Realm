@@ -76,6 +76,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 return 0;
             var direction = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
             var angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            targets.Clear();
             MeleeHitScanner.FindTargetsInBox(origin + direction * (VineLashRange / 2f),
                 new Vector2(VineLashRange, VineLashWidth), angle, Faction.Enemy, targets);
             var hits = 0;

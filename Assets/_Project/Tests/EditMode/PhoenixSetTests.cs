@@ -72,6 +72,19 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void PhoenixBolt_IgnoresEnemiesDestroyedSinceAnEarlierAbility()
+        {
+            Player(out var equipment, out var effects);
+            var gone = Enemy(Origin + Vector2.right * 1.2f, 500);
+            equipment.Equip(Load("dwarven_sword"), EquipmentTier.Purple);
+            Assert.AreEqual(1, effects.DwarfSlam(Origin, Vector2.right), "Ortak hedef listesi dolar");
+            Object.DestroyImmediate(gone.gameObject);
+            equipment.Equip(Load("phoenix_sword"), EquipmentTier.Purple);
+            Assert.DoesNotThrow(() => effects.PhoenixBolt(Origin, Vector2.left), "Yok edilmiş düşmana erişmez");
+            Assert.AreEqual(0, effects.PhoenixBolt(Origin, Vector2.left));
+        }
+
+        [Test]
         public void PhoenixSword_RevivesOnce_UntilBossFalls()
         {
             var player = Player(out var equipment, out _);

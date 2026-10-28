@@ -71,6 +71,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var hits = 0;
             if (damage > 0 && reach > 0f)
             {
+                targets.Clear();
                 MeleeHitScanner.FindTargetsInBox(origin + direction * (reach / 2f), new Vector2(reach, ElfDashWidth), angle,
                     Faction.Enemy, targets);
                 foreach (var target in targets.ToArray())
