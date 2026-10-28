@@ -18,6 +18,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - İskelet çağırma (SkeletonSummon): congusbongus, "Bones rattle" (opengameart.org/content/bones-rattle; 3.ogg, 6.ogg)
 - Yıldız patlaması (StarBurst: magical_2, magical_3) ve yıldız düşüşü (StarFall: magical_1, magical_7): JaggedStone,
   "Magic Spell SFX" (opengameart.org/content/magic-spell-sfx)
+- Ses dalgası (SoundWave: gong_01, gong_02): rubberduck, "100 CC0 SFX" (opengameart.org/content/100-cc0-sfx)
+- Yankı (Echo: ding.1, ding.2): StarNinjas, "4 Metal Dings/Rings" (opengameart.org/node/123494)
 - Şimşek takımı (LightningChain: hit, LightningStrike: groundhit, StormSurge: powerup): faxcorp, "Electricity Game
   Sound Pack" (opengameart.org/node/150369); kısaltıldı, tek kanala indirildi
 - Magma (MagmaSpray, Fire Staff 1 ve 3) ve alev halkası (FireAura, Fire Staff 18): LEGIT Audio, "Fire Staff Sound

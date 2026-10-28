@@ -261,6 +261,16 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.KillShieldPoints: return $"Düşman öldürünce {Number(value)} geçici kalkan puanı";
                 case EquipmentEffect.KillShieldSeconds: return $"Puanlar {Number(value)} sn sürer";
                 case EquipmentEffect.ShieldPointCap: return $"En fazla {Number(value)} puan birikir";
+                case EquipmentEffect.EchoPercent:
+                    return $"Yankı: {Number(EquipmentEffects.EchoSeconds)} sn içinde aynı düşmana tekrar vurunca önceki vuruşun %{Percent(value)} kadarı ek hasar, etkiler yeniden";
+                case EquipmentEffect.EchoNearbyDamage: return $"Yankı yakındakilere {Number(value)} hasar verir";
+                case EquipmentEffect.SoundWaveDamage: return $"Z: önüne geniş ses dalgası, {Number(value)} hasar";
+                case EquipmentEffect.SoundWaveStun: return $"Ses dalgası {Number(value)} sn sersemletir";
+                case EquipmentEffect.SetEchoDisarmSeconds: return $"yankı tetiklenince düşman {Number(value)} sn saldıramaz";
+                case EquipmentEffect.CounterSoundPercent:
+                    return $"Bloktan sonraki {Number(EquipmentEffects.CounterSeconds)} sn içindeki ilk saldırı %{Percent(value)} kadar ek ses hasarı verir";
+                case EquipmentEffect.CounterSoundSplash: return "Ses hasarının yarısı ana hedefin yakınındakilere de";
+                case EquipmentEffect.CounterSoundSpread: return "Ses hasarı o savurmada vurulan bütün düşmanlara yayılır";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

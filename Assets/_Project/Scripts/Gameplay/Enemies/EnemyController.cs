@@ -70,6 +70,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private int damageOverride = -1;
         private float attackSpeed = 1f;
         private float nextRetarget;
+        private float disarmedUntil = float.NegativeInfinity;
         private readonly List<Health> nearby = new List<Health>();
 
         /// <summary>Saldırı hazırlığı başladı: (saldırı yönü, hazırlık süresi sn).</summary>
@@ -111,6 +112,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (!Allies.Contains(this))
                 Allies.Add(this);
         }
+
+        /// <summary>Saldıramaz mı (Pirinç takımı; yürür ama vuruşu inmez)?</summary>
+        public bool IsDisarmed => Time.time < disarmedUntil;
+
+        /// <summary>seconds boyunca saldırıları inmez (geç biteni tutulur).</summary>
+        public void Disarm(float seconds) => disarmedUntil = Mathf.Max(disarmedUntil, Time.time + Mathf.Max(0f, seconds));
 
         /// <summary>Saldırı hızını değiştirir (yoldaşın kalkanla artan hızı).</summary>
         public void SetAttackSpeed(float speed)
@@ -270,7 +277,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             else
                 body.linearVelocity = Vector2.zero;
 
-            if (attackLands)
+            if (attackLands && !IsDisarmed)
                 PerformAttack();
 
             UpdateFacing(toTarget);

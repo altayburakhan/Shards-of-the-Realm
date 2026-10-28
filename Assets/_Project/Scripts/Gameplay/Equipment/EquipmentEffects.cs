@@ -111,6 +111,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             BloodOnHit(dealt);
             RustOnHit(target);
             StarOnHit(target);
+            BrassOnHit(target, dealt);
         }
 
         /// <summary>
@@ -123,6 +124,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VoidOnBlock();
             StormOnBlock();
             BloodOnBlock();
+            BrassOnBlock();
             if (hit.Source == null)
                 return;
             var attacker = hit.Source.GetComponentInParent<Health>();
@@ -149,6 +151,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             BloodWave,
             SummonSkeletons,
             StarFall,
+            SoundWave,
         }
 
         public SwordSpecial Special =>
@@ -162,6 +165,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.SummonSkeleton) > 0f || Equipment.Effect(EquipmentEffect.SummonArcher) > 0f ||
             Equipment.Effect(EquipmentEffect.SummonGiant) > 0f ? SwordSpecial.SummonSkeletons :
             Equipment.Effect(EquipmentEffect.StarFallDamage) > 0f ? SwordSpecial.StarFall :
+            Equipment.Effect(EquipmentEffect.SoundWaveDamage) > 0f ? SwordSpecial.SoundWave :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -178,6 +182,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.BloodWave => BloodWaveCooldown,
             SwordSpecial.SummonSkeletons => SummonCooldown,
             SwordSpecial.StarFall => StarFallCooldown,
+            SwordSpecial.SoundWave => SoundWaveCooldown,
             _ => 0f,
         };
 
@@ -231,6 +236,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Yıldız düşüşü: imlecin olduğu yere yıldız düşer,\n" +
                                $"{Equipment.Effect(EquipmentEffect.StarFallDamage):0} hasar";
                         break;
+                    case SwordSpecial.SoundWave:
+                        text = $"Ses dalgası: önüne geniş dalga, {Equipment.Effect(EquipmentEffect.SoundWaveDamage):0} hasar,\n" +
+                               $"{Equipment.Effect(EquipmentEffect.SoundWaveStun):0.#} sn sersemletir";
+                        break;
                     default:
                         return null;
                 }
@@ -274,6 +283,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.StarFall:
                     StarFall(StarFallTarget(aim));
+                    break;
+                case SwordSpecial.SoundWave:
+                    SoundWave(transform.position, aim);
                     break;
             }
             return true;
@@ -507,6 +519,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             VoidOnAttack(streak);
             BronzeOnAttack();
             StarOnAttack();
+            BrassOnAttack();
         }
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>

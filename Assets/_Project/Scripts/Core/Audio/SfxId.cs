@@ -100,5 +100,9 @@ namespace ShardsOfTheRealm.Core.Audio
         // Yıldız takımı: yıldız patlaması ve Z yıldız düşüşü
         StarBurst,
         StarFall,
+
+        // Pirinç takımı: yankı / karşı saldırının ses hasarı ve Z ses dalgası
+        Echo,
+        SoundWave,
     }
 }

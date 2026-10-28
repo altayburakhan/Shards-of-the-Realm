@@ -219,6 +219,22 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         KillShieldSeconds,
         /// <summary>Öldürmenin geçici kalkan puanları en fazla bu kadar birikir.</summary>
         ShieldPointCap,
+        /// <summary>Yankı: 2 sn içinde aynı düşmana tekrar vurulursa önceki vuruşun bu oranı kadar ek hasar (0 = yok).</summary>
+        EchoPercent,
+        /// <summary>Yankı tetiklenince yakındaki düşmanlara bu kadar hasar.</summary>
+        EchoNearbyDamage,
+        /// <summary>Z: geniş ses dalgası, bu kadar hasar (0 = yetenek yok).</summary>
+        SoundWaveDamage,
+        /// <summary>Ses dalgasının sersemletmesi (sn).</summary>
+        SoundWaveStun,
+        /// <summary>Takım: yankı tetiklenince düşman bu kadar sn saldıramaz.</summary>
+        SetEchoDisarmSeconds,
+        /// <summary>Başarılı bloktan sonraki 2 sn içindeki ilk saldırı, ana hedefe verdiğinin bu oranı kadar ek ses hasarı verir.</summary>
+        CounterSoundPercent,
+        /// <summary>1 ise karşı saldırının ek ses hasarının yarısı ana hedefin yakınındakilere de verilir.</summary>
+        CounterSoundSplash,
+        /// <summary>1 ise karşı saldırının ek ses hasarı o savurmada vurulan bütün düşmanlara yayılır.</summary>
+        CounterSoundSpread,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

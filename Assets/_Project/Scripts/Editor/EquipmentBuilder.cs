@@ -123,6 +123,10 @@ namespace ShardsOfTheRealm.EditorTools
                 case "star_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.KillShieldPoints, 1f),
                         Effect(EquipmentEffect.KillShieldSeconds, 5f), Effect(EquipmentEffect.ShieldPointCap, 5f)), StarShieldTiers());
+                case "brass_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.EchoPercent, 0.05f)), BrassSwordTiers());
+                case "brass_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.CounterSoundPercent, 0.05f)), BrassShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -318,6 +322,28 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.KillShieldPoints, 2f), Effect(EquipmentEffect.KillShieldSeconds, 5f),
                 Effect(EquipmentEffect.ShieldPointCap, 15f), Effect(EquipmentEffect.SetShieldPerStarBurst, 3f),
                 Effect(EquipmentEffect.SetShieldPointCap, 20f)),
+        };
+
+        // Pirinç: yankı temel %5 (mavi %8, mor %10, turuncu %15); kalkanın ses hasarı temel %5 (8/10/15/20).
+        public static TierValues[] BrassSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.EchoPercent, 0.03f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.EchoPercent, 0.05f), Effect(EquipmentEffect.SoundWaveDamage, 10f),
+                Effect(EquipmentEffect.SoundWaveStun, 0.5f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 3f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EchoPercent, 0.10f), Effect(EquipmentEffect.EchoNearbyDamage, 10f),
+                Effect(EquipmentEffect.SoundWaveDamage, 35f), Effect(EquipmentEffect.SoundWaveStun, 1f),
+                Effect(EquipmentEffect.SetEchoDisarmSeconds, 6f)),
+        };
+
+        public static TierValues[] BrassShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.CounterSoundPercent, 0.03f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.CounterSoundPercent, 0.05f), Effect(EquipmentEffect.CounterSoundSplash, 1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.CounterSoundPercent, 0.10f), Effect(EquipmentEffect.CounterSoundSplash, 1f),
+                Effect(EquipmentEffect.CounterSoundSpread, 1f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 3f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CounterSoundPercent, 0.15f), Effect(EquipmentEffect.CounterSoundSplash, 1f),
+                Effect(EquipmentEffect.CounterSoundSpread, 1f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 6f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).
