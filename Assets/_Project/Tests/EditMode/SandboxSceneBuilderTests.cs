@@ -52,6 +52,14 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void DamageNumbers_ShownInSandbox()
+        {
+            var numbers = Object.FindAnyObjectByType<ShardsOfTheRealm.UI.DamageNumbers>();
+            Assert.IsNotNull(numbers, "Düşmanlara verilen hasar yazısı Sandbox'ta da çıkar");
+            Assert.IsNotNull(numbers.Font);
+        }
+
+        [Test]
         public void Walls_HaveMergedCollider()
         {
             var walls = FindTilemap("Walls");

@@ -200,15 +200,22 @@ namespace ShardsOfTheRealm.EditorTools
             var pixelFont = HudBuilder.PixelFont();
             // Parşömenler HUD'da gösterilmez (ileride ayrı bir düğmeyle açılacak).
             HudBuilder.BuildUpgradeIcons(canvas, player.GetComponent<PlayerUpgrades>(), pixelFont);
-            var damageNumbers = new GameObject("DamageNumbers").AddComponent<DamageNumbers>();
-            damageNumbers.Bind(DamageFontBuilder.GetOrCreate(root));
-            damageNumbers.SetIcons(HudBuilder.HudSprite(BurnIconPath), HudBuilder.HudSprite(PoisonIconPath),
-                HudBuilder.HudSprite(RegenIconPath));
+            BuildDamageNumbers(root);
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
 
             return scene;
+        }
+
+        /// <summary>Canlıların üstünde çıkan hasar ve can yazıları (zindan ve Sandbox).</summary>
+        internal static DamageNumbers BuildDamageNumbers(string root)
+        {
+            var damageNumbers = new GameObject("DamageNumbers").AddComponent<DamageNumbers>();
+            damageNumbers.Bind(DamageFontBuilder.GetOrCreate(root));
+            damageNumbers.SetIcons(HudBuilder.HudSprite(BurnIconPath), HudBuilder.HudSprite(PoisonIconPath),
+                HudBuilder.HudSprite(RegenIconPath));
+            return damageNumbers;
         }
 
         /// <summary>Yanma ve zehir hasar yazılarının, su elitinin can yazısının yanındaki simgeler (7x9 piksel).</summary>
