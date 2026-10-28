@@ -81,7 +81,7 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.Echo, new Tune(0.5f, 1f, 0.1f, 0.08f) },
             { SfxId.SoundWave, new Tune(0.8f) },
             { SfxId.WaterJet, new Tune(0.75f) },
-            { SfxId.EmberBurst, new Tune(0.6f, 1.1f) },
+            { SfxId.EmberBurst, new Tune(0.85f, 1.1f) },
             { SfxId.AncientPower, new Tune(0.55f) },
             { SfxId.Ghost, new Tune(0.6f) },
             { SfxId.DwarfSlam, new Tune(0.8f) },
