@@ -90,6 +90,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = BloodFilter(amount);
             amount = RustFilter(hit, amount);
             amount = HolyFilter(hit, amount);
+            amount = AncientFilter(amount);
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
             amount = AbsorbWithShieldPoints(amount);
@@ -116,6 +117,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SeaOnHit(target);
             EmberOnHit(target);
             SwampOnHit(target);
+            AncientOnHit(target);
         }
 
         /// <summary>
@@ -552,6 +554,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StarOnAttack();
             BrassOnAttack();
             SeaOnAttack();
+            AncientOnAttack();
         }
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>

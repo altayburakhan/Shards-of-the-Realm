@@ -47,6 +47,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public Faction Faction => faction;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
 
+        private float hazardImmuneUntil = float.NegativeInfinity;
+
+        /// <summary>Tuzaklar ve çukurlar etkilemiyor mu (ör. Kadim takımı)?</summary>
+        public bool IsHazardImmune => Time.time < hazardImmuneUntil;
+
+        public void GrantHazardImmunity(float seconds) =>
+            hazardImmuneUntil = Mathf.Max(hazardImmuneUntil, Time.time + Mathf.Max(0f, seconds));
+
         /// <summary>Kırılınca "öldürme" sayılır mı (öldürmeyle tetiklenen yükseltmeler)? Gizli duvar ve görünmez sandıkta hayır.</summary>
         public bool CountsAsKill { get; set; } = true;
 

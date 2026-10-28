@@ -297,6 +297,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockDiseaseSeconds,
         /// <summary>3 hastalık yükü biriktiren düşman bu oranda yavaşlar.</summary>
         DiseaseSlow,
+        /// <summary>Kılıcın Kadim Enerjisi bu kadar sn'de dolar (0 = yok); dolunca sonraki saldırı güçlenir.</summary>
+        AncientSwordSeconds,
+        /// <summary>Güçlendirilmiş saldırının ek hasarı.</summary>
+        AncientBonusDamage,
+        /// <summary>Güçlendirilmiş saldırı hedefin yakınındakilere bu kadar hasar yayar.</summary>
+        AncientSplashDamage,
+        /// <summary>Güçlendirilmiş saldırıdan sonra hareket hızı bu oranda artar.</summary>
+        AncientSwordSpeed,
+        /// <summary>Takım: güçlendirilmiş saldırıdan sonra bu kadar sn tuzaklar ve çukurlar etkilemez.</summary>
+        SetAncientHazardImmunity,
+        /// <summary>Kalkanın Kadim Enerjisi bu kadar sn'de dolar (0 = yok); dolunca alınan sonraki hasar 0 olur.</summary>
+        AncientShieldSeconds,
+        /// <summary>Kalkanın enerjisi hasarı sıfırlayınca bu kadar can.</summary>
+        AncientShieldHeal,
+        /// <summary>Kalkanın enerjisi hasarı sıfırlayınca hareket hızı bu oranda artar.</summary>
+        AncientShieldSpeed,
+        /// <summary>Kalkanın hızlanmasının süresi (sn).</summary>
+        AncientShieldSpeedSeconds,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

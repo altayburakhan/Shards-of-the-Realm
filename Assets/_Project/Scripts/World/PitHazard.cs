@@ -28,7 +28,7 @@ namespace ShardsOfTheRealm.World
         public bool TryFall(Collider2D other)
         {
             var body = other.attachedRigidbody;
-            if (body == null || !body.TryGetComponent(out Health health) || health.IsDead)
+            if (body == null || !body.TryGetComponent(out Health health) || health.IsDead || health.IsHazardImmune)
                 return false;
             if (body.GetComponent<PitFall>() != null)
                 return false;

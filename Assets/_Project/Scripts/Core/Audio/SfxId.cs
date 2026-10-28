@@ -110,5 +110,8 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Kor Kılıcı'nın köz patlaması
         EmberBurst,
+
+        // Kadim takımı: enerjinin harcanması (güçlendirilmiş saldırı, sıfırlanan hasar)
+        AncientPower,
     }
 }

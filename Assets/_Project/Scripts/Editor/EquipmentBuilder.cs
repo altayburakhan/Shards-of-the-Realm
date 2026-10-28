@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "ancient_sword":
+                    return WithTiers(item, AncientSwordTiers());
+                case "ancient_shield":
+                    return WithTiers(item, AncientShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -456,6 +460,32 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Kadim: turuncu kılıçta hız listede yazmıyor, mordaki sürer.
+        public static TierValues[] AncientSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.AncientSwordSeconds, 5f), Effect(EquipmentEffect.AncientBonusDamage, 10f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.AncientSwordSeconds, 4f), Effect(EquipmentEffect.AncientBonusDamage, 18f),
+                Effect(EquipmentEffect.AncientSwordSpeed, 0.15f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.AncientSwordSeconds, 3f), Effect(EquipmentEffect.AncientBonusDamage, 28f),
+                Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.SetAncientHazardImmunity, 3f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.AncientSwordSeconds, 2f), Effect(EquipmentEffect.AncientBonusDamage, 40f),
+                Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.AncientSplashDamage, 15f),
+                Effect(EquipmentEffect.SetAncientHazardImmunity, 5f)),
+        };
+
+        public static TierValues[] AncientShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.AncientShieldSeconds, 5f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.AncientShieldSeconds, 4f), Effect(EquipmentEffect.AncientShieldSpeed, 0.15f),
+                Effect(EquipmentEffect.AncientShieldSpeedSeconds, 2f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.AncientShieldSeconds, 3f), Effect(EquipmentEffect.AncientShieldHeal, 5f),
+                Effect(EquipmentEffect.AncientShieldSpeed, 0.25f), Effect(EquipmentEffect.AncientShieldSpeedSeconds, 3f),
+                Effect(EquipmentEffect.SetAncientHazardImmunity, 3f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.AncientShieldSeconds, 3f), Effect(EquipmentEffect.AncientShieldHeal, 10f),
+                Effect(EquipmentEffect.AncientShieldSpeed, 0.40f), Effect(EquipmentEffect.AncientShieldSpeedSeconds, 4f),
+                Effect(EquipmentEffect.SetAncientHazardImmunity, 3f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

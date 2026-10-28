@@ -310,6 +310,17 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
                 case EquipmentEffect.DiseaseSlow:
                     return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
+                case EquipmentEffect.AncientSwordSeconds: return $"Her {Number(value)} sn Kadim Enerji: sonraki saldırı güçlenir";
+                case EquipmentEffect.AncientBonusDamage: return $"Güçlendirilmiş saldırı {Number(value)} ek hasar";
+                case EquipmentEffect.AncientSplashDamage: return $"Güçlendirilmiş saldırı yakındakilere {Number(value)} hasar yayar";
+                case EquipmentEffect.AncientSwordSpeed:
+                    return $"Güçlendirilmiş saldırıdan sonra {Number(EquipmentEffects.AncientSwordSpeedSeconds)} sn hareket hızı +%{Percent(value)}";
+                case EquipmentEffect.SetAncientHazardImmunity:
+                    return $"güçlendirilmiş saldırıdan sonra {Number(value)} sn tuzaklar ve çukurlar etkilemez";
+                case EquipmentEffect.AncientShieldSeconds: return $"Her {Number(value)} sn Kadim Enerji: alınan sonraki hasar 0 olur";
+                case EquipmentEffect.AncientShieldHeal: return $"Hasar sıfırlanınca {Number(value)} can";
+                case EquipmentEffect.AncientShieldSpeed: return $"Hasar sıfırlanınca hareket hızı +%{Percent(value)}";
+                case EquipmentEffect.AncientShieldSpeedSeconds: return $"Hızlanma {Number(value)} sn sürer";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

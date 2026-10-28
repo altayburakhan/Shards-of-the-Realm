@@ -69,7 +69,7 @@ namespace ShardsOfTheRealm.World
         public bool TryHit(Collider2D other)
         {
             var health = other.GetComponentInParent<Health>();
-            if (IsBroken || health == null || health.IsDead || health.Faction != Faction.Player)
+            if (IsBroken || health == null || health.IsDead || health.Faction != Faction.Player || health.IsHazardImmune)
                 return false;
             if (!Rearm.TryUse(Time.time))
                 return false;
