@@ -116,5 +116,9 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Hayalet takımı: duvar geçişi (Z), hayalet atılması ve dönüşü (R)
         Ghost,
+
+        // Cüce takımı: kılıçla yer vuruşu (Z), kalkanla yer vuruşu (R)
+        DwarfSlam,
+        ShieldSlam,
     }
 }

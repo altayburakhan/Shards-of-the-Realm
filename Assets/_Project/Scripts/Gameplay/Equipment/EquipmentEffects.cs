@@ -119,6 +119,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             EmberOnHit(target);
             SwampOnHit(target);
             AncientOnHit(target);
+            DwarvenOnHit(target);
         }
 
         /// <summary>
@@ -145,6 +146,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SeaOnBlock(attacker);
             SwampOnBlock(attacker);
             MagmaOnBlock(attacker);
+            DwarvenOnBlock(attacker);
         }
 
 
@@ -164,6 +166,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SoundWave,
             WaterJet,
             GhostPhase,
+            DwarfSlam,
         }
 
         public SwordSpecial Special =>
@@ -180,6 +183,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.SoundWaveDamage) > 0f ? SwordSpecial.SoundWave :
             Equipment.Effect(EquipmentEffect.WaterJetDamage) > 0f ? SwordSpecial.WaterJet :
             Equipment.Effect(EquipmentEffect.GhostPhaseSeconds) > 0f ? SwordSpecial.GhostPhase :
+            Equipment.Effect(EquipmentEffect.DwarfSlamDamage) > 0f ? SwordSpecial.DwarfSlam :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -199,6 +203,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.SoundWave => SoundWaveCooldown,
             SwordSpecial.WaterJet => WaterJetCooldown,
             SwordSpecial.GhostPhase => GhostPhaseCooldown,
+            SwordSpecial.DwarfSlam => DwarvenSlamCooldown,
             _ => 0f,
         };
 
@@ -260,6 +265,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = $"Su jeti: imleç yönünde delip geçer, {Equipment.Effect(EquipmentEffect.WaterJetDamage):0} hasar,\n" +
                                "her isabet Su Yenilemesi başlatır";
                         break;
+                    case SwordSpecial.DwarfSlam:
+                        text = $"Yer vuruşu: önündeki küçük alana {Equipment.Effect(EquipmentEffect.DwarfSlamDamage):0} hasar,\n" +
+                               $"boss olmayanlar {Equipment.Effect(EquipmentEffect.DwarfSlamStun):0.#} sn sersemler";
+                        break;
                     case SwordSpecial.GhostPhase:
                         text = $"Hayalet geçişi: {Equipment.Effect(EquipmentEffect.GhostPhaseSeconds):0} sn duvarların " +
                                "içinden geçersin\n(süre bitince en yakın boş zemine çıkarsın)";
@@ -319,6 +328,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case SwordSpecial.GhostPhase:
                     StartGhostPhase();
                     break;
+                case SwordSpecial.DwarfSlam:
+                    DwarfSlam(transform.position, aim);
+                    break;
             }
             return true;
         }
@@ -329,11 +341,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             None,
             FireAura,
             GhostDash,
+            ShieldSlam,
         }
 
         public ShieldSpecial ShieldAbility =>
             Equipment.Effect(EquipmentEffect.FireAura) > 0f ? ShieldSpecial.FireAura :
-            Equipment.Effect(EquipmentEffect.GhostDashDistance) > 0f ? ShieldSpecial.GhostDash : ShieldSpecial.None;
+            Equipment.Effect(EquipmentEffect.GhostDashDistance) > 0f ? ShieldSpecial.GhostDash :
+            Equipment.Effect(EquipmentEffect.ShieldSlamStun) > 0f ? ShieldSpecial.ShieldSlam : ShieldSpecial.None;
 
         public bool HasShieldSpecial => ShieldAbility != ShieldSpecial.None;
 
@@ -341,6 +355,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             ShieldSpecial.FireAura => FireAuraCooldown,
             ShieldSpecial.GhostDash => GhostDashCooldown,
+            ShieldSpecial.ShieldSlam => ShieldSlamCooldown,
             _ => 0f,
         };
 
@@ -359,6 +374,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                                        $"{Equipment.Effect(EquipmentEffect.GhostReturnSeconds):0} sn sonra" +
                                        (Equipment.Effect(EquipmentEffect.GhostRecall) > 0f ? " ya da yeniden R'yle" : "") +
                                        $" ona dönersin\nBekleme {GhostDashCooldown:0} sn",
+            ShieldSpecial.ShieldSlam => "Kalkan vuruşu: önündeki küçük alandakiler " +
+                                        $"{Equipment.Effect(EquipmentEffect.ShieldSlamStun):0} sn sersemler\nBekleme {ShieldSlamCooldown:0} sn",
             _ => null,
         };
 
@@ -379,6 +396,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 StartFireAura();
             else if (special == ShieldSpecial.GhostDash)
                 GhostDash(Combat != null ? Combat.Aim : Vector2.down);
+            else if (special == ShieldSpecial.ShieldSlam)
+                ShieldSlam(transform.position, Combat != null ? Combat.Aim : Vector2.down);
             return true;
         }
 
@@ -590,11 +609,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             BrassOnAttack();
             SeaOnAttack();
             AncientOnAttack();
+            DwarvenOnAttack();
         }
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
         public int ModifyOutgoing(Health target, int damage) =>
-            ThornOutgoing(target, SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage)))));
+            DwarvenOutgoing(target,
+                ThornOutgoing(target, SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage))))));
 
         private void OnHolyKill(Health target) => HolyOnKill(target);
 

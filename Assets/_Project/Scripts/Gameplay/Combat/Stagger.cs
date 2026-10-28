@@ -36,6 +36,9 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Sersemleme sürüyor mu (stunSeconds > 0 ile verilen); yalnızca geri itilmede false.</summary>
         public bool IsStunned => Time.time < stunUntil;
 
+        /// <summary>Sersemlemenin kalan süresi (sn).</summary>
+        public float StunRemaining => Mathf.Max(0f, stunUntil - Time.time);
+
         public void Apply(Vector2 pushVelocity, float pushSeconds, float stunSeconds = 0f)
         {
             push = pushVelocity;

@@ -1083,6 +1083,26 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d92c05a4628b8be4589c54c19c76d52a, type: 3}
   - {fileID: 21300000, guid: 58c2d2deb1a540d429b4bbf0318a3b94, type: 3}
   - {fileID: 21300000, guid: 68f7ef1a4fc6601459645487a3efb722, type: 3}
+  dwarfSlamFrames:
+  - {fileID: 21300000, guid: b57b2ed553b52c54dbf2b4e4a6108f59, type: 3}
+  - {fileID: 21300000, guid: e9b1cb5881d95c442a6389b93b9a174c, type: 3}
+  - {fileID: 21300000, guid: 184276c8020667d48ba67e9fe7d7a117, type: 3}
+  - {fileID: 21300000, guid: 520324c6ec2a2554e8905e93d0a6e12e, type: 3}
+  - {fileID: 21300000, guid: 99eb3f89c288425468e41d00e27fe3e3, type: 3}
+  - {fileID: 21300000, guid: 2fa68ad06adeb9d469c20ed47c2305e3, type: 3}
+  - {fileID: 21300000, guid: 842a12f8d8bb7b84283744f89fa5fa9b, type: 3}
+  - {fileID: 21300000, guid: e21dac2a3e3aaf14b8ec3412346094a6, type: 3}
+  - {fileID: 21300000, guid: cab0b7e52c5e0104d9722311b40b21bb, type: 3}
+  - {fileID: 21300000, guid: 2a3023f0ad631c64c89bd974b0c28531, type: 3}
+  shieldSlamFrames:
+  - {fileID: 21300000, guid: 8fac07aea8749dd40b819ad9d4cf53fd, type: 3}
+  - {fileID: 21300000, guid: 164f4d82259518049b8b90ba1e887117, type: 3}
+  - {fileID: 21300000, guid: 10fd7f7450e7ec240bd0fb3550d0aa02, type: 3}
+  - {fileID: 21300000, guid: 3689fa2f457e5d049a233b92ece9bb6e, type: 3}
+  - {fileID: 21300000, guid: 09edaf7b845a9e241ba7819f109c2fd6, type: 3}
+  - {fileID: 21300000, guid: 989808808b2a085468c00c947ccecf76, type: 3}
+  - {fileID: 21300000, guid: c8d46506a304cc14596e0e9b54206a8f, type: 3}
+  - {fileID: 21300000, guid: ba79ab86388c6e84da262028799c5b4c, type: 3}
   elfDashFrames:
   - {fileID: 21300000, guid: a075109aa23b6e14e83c4de53b7b5075, type: 3}
   - {fileID: 21300000, guid: 70a854e97d0027a40923c9f5fe0834c6, type: 3}
@@ -1777,7 +1797,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565387325603880
+    rid: 7104565387325603920
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1823,7 +1843,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565387325603880
+    - rid: 7104565387325603920
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

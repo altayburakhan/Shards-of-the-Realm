@@ -310,6 +310,14 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
                 case EquipmentEffect.DiseaseSlow:
                     return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
+                case EquipmentEffect.DwarvenStunEvery:
+                    return $"Her {Number(value)}. saldırı {Number(EquipmentEffects.DwarvenStunSeconds)} sn sersemletir";
+                case EquipmentEffect.DwarvenBlockStunEvery:
+                    return $"Her {Number(value)}. blok saldırganı {Number(EquipmentEffects.DwarvenStunSeconds)} sn sersemletir";
+                case EquipmentEffect.DwarfSlamDamage: return $"Z: önüne yer vuruşu, {Number(value)} hasar";
+                case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
+                case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
+                case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
                 case EquipmentEffect.ThornDamage: return $"Sana saldıran düşman {Number(value)} hasar alır";
                 case EquipmentEffect.ThornSlow:
                     return $"Sana saldıran düşman {Number(EquipmentEffects.ThornSlowSeconds)} sn %{Percent(value)} yavaşlar";

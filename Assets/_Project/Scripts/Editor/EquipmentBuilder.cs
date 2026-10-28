@@ -143,6 +143,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "dwarven_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.DwarvenStunEvery, 3f)), DwarvenSwordTiers());
+                case "dwarven_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.DwarvenBlockStunEvery, 3f)), DwarvenShieldTiers());
                 case "thorn_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornDamage, 1f)), ThornSwordTiers());
                 case "thorn_shield":
@@ -473,6 +477,27 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
+        };
+
+        // Cüce: "her 2." mavide tabana -1 eklenerek; mor ve turuncuda da 2 kalır.
+        public static TierValues[] DwarvenSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 15f),
+                Effect(EquipmentEffect.DwarfSlamStun, 1f), Effect(EquipmentEffect.SetStunnedDamageBonus, 0.15f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 40f),
+                Effect(EquipmentEffect.DwarfSlamStun, 1.5f), Effect(EquipmentEffect.SetStunnedDamageBonus, 0.25f)),
+        };
+
+        public static TierValues[] DwarvenShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f), Effect(EquipmentEffect.ShieldSlamStun, 3f),
+                Effect(EquipmentEffect.SetStunnedDamageBonus, 0.15f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f), Effect(EquipmentEffect.ShieldSlamStun, 5f),
+                Effect(EquipmentEffect.SetStunnedDamageBonus, 0.25f)),
         };
 
         // Diken: tier değerleri tabana eklenir (kalkan kanaması taban 1 sn, saniyede 1).

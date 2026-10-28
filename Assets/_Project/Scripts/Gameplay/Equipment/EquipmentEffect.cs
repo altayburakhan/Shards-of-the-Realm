@@ -353,6 +353,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetThornPoisonSeconds,
         /// <summary>Takım: dikenlerin zehrinin saniyedeki hasarı.</summary>
         SetThornPoisonDamage,
+        /// <summary>Her bu kadarıncı savurma vurduklarını kısa süre sersemletir.</summary>
+        DwarvenStunEvery,
+        /// <summary>Her bu kadarıncı başarılı blok saldırganı kısa süre sersemletir.</summary>
+        DwarvenBlockStunEvery,
+        /// <summary>Z: kılıçla yer vuruşunun hasarı (0 = yok).</summary>
+        DwarfSlamDamage,
+        /// <summary>Yer vuruşunun boss olmayanları sersemletme süresi (sn).</summary>
+        DwarfSlamStun,
+        /// <summary>R: kalkanla yer vuruşunun sersemletme süresi (sn; 0 = yok).</summary>
+        ShieldSlamStun,
+        /// <summary>Takım: sersemlemiş düşmanlara verilen hasar bu oranda artar.</summary>
+        SetStunnedDamageBonus,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
