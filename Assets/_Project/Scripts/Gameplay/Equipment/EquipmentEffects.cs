@@ -110,6 +110,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StormOnHit(target, dealt);
             BloodOnHit(dealt);
             RustOnHit(target);
+            StarOnHit(target);
         }
 
         /// <summary>
@@ -147,6 +148,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StormSurge,
             BloodWave,
             SummonSkeletons,
+            StarFall,
         }
 
         public SwordSpecial Special =>
@@ -159,6 +161,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipment.Effect(EquipmentEffect.BloodWaveDamage) > 0f ? SwordSpecial.BloodWave :
             Equipment.Effect(EquipmentEffect.SummonSkeleton) > 0f || Equipment.Effect(EquipmentEffect.SummonArcher) > 0f ||
             Equipment.Effect(EquipmentEffect.SummonGiant) > 0f ? SwordSpecial.SummonSkeletons :
+            Equipment.Effect(EquipmentEffect.StarFallDamage) > 0f ? SwordSpecial.StarFall :
             SwordSpecial.None;
 
         /// <summary>Takılı kılıcın Z yeteneği var mı (ör. Buz Kılıcı mordan itibaren)?</summary>
@@ -174,6 +177,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             SwordSpecial.StormSurge => StormSurgeCooldown,
             SwordSpecial.BloodWave => BloodWaveCooldown,
             SwordSpecial.SummonSkeletons => SummonCooldown,
+            SwordSpecial.StarFall => StarFallCooldown,
             _ => 0f,
         };
 
@@ -223,6 +227,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                         text = "İskelet çağır: " + string.Join(", ", System.Linq.Enumerable.Select(SummonKinds(), CompanionName)) +
                                "\nölene kadar kalır, Z ölenleri yeniden çağırır";
                         break;
+                    case SwordSpecial.StarFall:
+                        text = $"Yıldız düşüşü: imlecin olduğu yere yıldız düşer,\n" +
+                               $"{Equipment.Effect(EquipmentEffect.StarFallDamage):0} hasar";
+                        break;
                     default:
                         return null;
                 }
@@ -263,6 +271,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     break;
                 case SwordSpecial.SummonSkeletons:
                     SummonSkeletons();
+                    break;
+                case SwordSpecial.StarFall:
+                    StarFall(StarFallTarget(aim));
                     break;
             }
             return true;
@@ -448,6 +459,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Attacked += OnAttacked;
                 Combat.Killed += SilverOnKill;
                 Combat.Killed += RustOnKill;
+                Combat.Killed += StarOnKill;
             }
             if (TryGetComponent(out Health ownHealth))
                 ownHealth.Damaged += BronzeOnHurt;
@@ -472,6 +484,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Combat.Attacked -= OnAttacked;
                 Combat.Killed -= SilverOnKill;
                 Combat.Killed -= RustOnKill;
+                Combat.Killed -= StarOnKill;
             }
             if (input != null)
             {
@@ -493,6 +506,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             VoidOnAttack(streak);
             BronzeOnAttack();
+            StarOnAttack();
         }
 
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
@@ -511,6 +525,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickBloodDrain();
             TickFireAura();
             CloseDueRifts();
+            LandFallingStars();
             if (boostEnds.Count == 0)
                 return;
             expired.Clear();

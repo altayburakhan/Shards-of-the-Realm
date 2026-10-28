@@ -215,6 +215,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ShieldSpecialPressed?.Invoke();
         }
 
+        /// <summary>İmlecin dünyadaki yeri (fare yoksa null; ör. Yıldız Kılıcı'nın yıldız düşürmesi).</summary>
+        public Vector2? CursorWorld => MouseWorldPosition();
+
         private Vector2? MouseWorldPosition()
         {
             var mouse = Mouse.current;

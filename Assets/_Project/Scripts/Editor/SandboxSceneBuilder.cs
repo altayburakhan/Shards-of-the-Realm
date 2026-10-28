@@ -536,6 +536,7 @@ namespace ShardsOfTheRealm.EditorTools
             effects.SetStormFrames(EffectFrames("Lightning", "chain"), EffectFrames("Lightning", "strike"),
                 EffectFrames("Lightning", "surge"));
             effects.SetBloodFrames(EffectFrames("BloodWave", "bloodwave"));
+            effects.SetStarFrames(EffectFrames("Star", "burst"), EffectFrames("Star", "fall"));
             return rig;
         }
 

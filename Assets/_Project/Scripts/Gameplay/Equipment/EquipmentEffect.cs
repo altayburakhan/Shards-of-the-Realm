@@ -203,6 +203,22 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         RotKillReduction,
         /// <summary>Çürümüş düşman öldürmenin hasar azaltmasının süresi (sn).</summary>
         RotKillReductionSeconds,
+        /// <summary>Yıldız patlamasının ek hasarı (0 = Yıldız Enerjisi yok); yakındakilere yarısı.</summary>
+        StarBurstDamage,
+        /// <summary>Yıldız Enerjisinin dolması için saldırı sayısı (temel 5; tier eksiltir).</summary>
+        StarEnergyMax,
+        /// <summary>Z: imlecin olduğu yere yıldız düşer, bu kadar hasar (0 = yetenek yok).</summary>
+        StarFallDamage,
+        /// <summary>Takım: yıldız patlaması başına 10 sn geçici kalkan puanı.</summary>
+        SetShieldPerStarBurst,
+        /// <summary>Takım: geçici kalkan puanları en fazla bu kadar birikir.</summary>
+        SetShieldPointCap,
+        /// <summary>Düşman öldürünce geçici kalkan puanı.</summary>
+        KillShieldPoints,
+        /// <summary>Öldürmenin geçici kalkan puanının süresi (sn).</summary>
+        KillShieldSeconds,
+        /// <summary>Öldürmenin geçici kalkan puanları en fazla bu kadar birikir.</summary>
+        ShieldPointCap,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

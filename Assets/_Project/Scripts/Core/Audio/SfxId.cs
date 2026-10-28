@@ -96,5 +96,9 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Kemik takımı: iskelet yoldaş çağırma
         SkeletonSummon,
+
+        // Yıldız takımı: yıldız patlaması ve Z yıldız düşüşü
+        StarBurst,
+        StarFall,
     }
 }

@@ -251,6 +251,16 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.SetRotDamageReduction: return $"çürümüş düşmanlardan alınan hasar -%{Percent(value)} daha";
                 case EquipmentEffect.RotKillReduction: return $"Çürümüş düşmanı öldürünce kısa süre alınan hasar -%{Percent(value)}";
                 case EquipmentEffect.RotKillReductionSeconds: return $"Bu azaltma {Number(value)} sn sürer";
+                case EquipmentEffect.StarBurstDamage:
+                    return $"Yıldız patlaması: {Number(value)} ek hasar, yakındakilere yarısı";
+                case EquipmentEffect.StarEnergyMax: return $"Her saldırı 1 Yıldız Enerjisi, {Number(value)} enerjide sonraki saldırı patlar";
+                case EquipmentEffect.StarFallDamage: return $"Z: imlecin olduğu yere yıldız düşer, {Number(value)} hasar";
+                case EquipmentEffect.SetShieldPerStarBurst:
+                    return $"yıldız patlaması başına {Number(EquipmentEffects.ShieldPointSeconds)} sn {Number(value)} geçici kalkan";
+                case EquipmentEffect.SetShieldPointCap: return $"geçici kalkan en fazla {Number(value)} puan";
+                case EquipmentEffect.KillShieldPoints: return $"Düşman öldürünce {Number(value)} geçici kalkan puanı";
+                case EquipmentEffect.KillShieldSeconds: return $"Puanlar {Number(value)} sn sürer";
+                case EquipmentEffect.ShieldPointCap: return $"En fazla {Number(value)} puan birikir";
                 case EquipmentEffect.SetBurnMaxHealthDamage:
                     return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
                 default: return null;

@@ -117,6 +117,12 @@ namespace ShardsOfTheRealm.EditorTools
                         RustedSwordTiers());
                 case "rusted_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.RotDamageReduction, 0.05f)), RustedShieldTiers());
+                case "star_sword":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.StarBurstDamage, 5f),
+                        Effect(EquipmentEffect.StarEnergyMax, 5f)), StarSwordTiers());
+                case "star_shield":
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.KillShieldPoints, 1f),
+                        Effect(EquipmentEffect.KillShieldSeconds, 5f), Effect(EquipmentEffect.ShieldPointCap, 5f)), StarShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -288,6 +294,30 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.RotDamageReduction, 0.15f),
                 Effect(EquipmentEffect.RotKillReduction, 0.15f), Effect(EquipmentEffect.RotKillReductionSeconds, 4f),
                 Effect(EquipmentEffect.SetRotDamageReduction, 0.20f)),
+        };
+
+        // Yıldız: patlama temel 5 (8/10/20/30), enerji temel 5 saldırı (mor 4, turuncu 3).
+        public static TierValues[] StarSwordTiers() => new[]
+        {
+            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.StarBurstDamage, 3f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.StarBurstDamage, 5f)),
+            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.StarBurstDamage, 15f), Effect(EquipmentEffect.StarEnergyMax, -1f),
+                Effect(EquipmentEffect.StarFallDamage, 25f), Effect(EquipmentEffect.SetShieldPerStarBurst, 1f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.StarBurstDamage, 25f), Effect(EquipmentEffect.StarEnergyMax, -2f),
+                Effect(EquipmentEffect.StarFallDamage, 40f), Effect(EquipmentEffect.SetShieldPerStarBurst, 3f),
+                Effect(EquipmentEffect.SetShieldPointCap, 20f)),
+        };
+
+        // Yıldız Kalkanı: öldürme başına puan temel 1 (2/2/3/3), süre 5 sn (7/10/10), en fazla 5 (10/20).
+        public static TierValues[] StarShieldTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.KillShieldPoints, 1f)),
+            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.KillShieldPoints, 1f), Effect(EquipmentEffect.KillShieldSeconds, 2f)),
+            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.KillShieldPoints, 2f), Effect(EquipmentEffect.KillShieldSeconds, 5f),
+                Effect(EquipmentEffect.ShieldPointCap, 5f), Effect(EquipmentEffect.SetShieldPerStarBurst, 1f)),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.KillShieldPoints, 2f), Effect(EquipmentEffect.KillShieldSeconds, 5f),
+                Effect(EquipmentEffect.ShieldPointCap, 15f), Effect(EquipmentEffect.SetShieldPerStarBurst, 3f),
+                Effect(EquipmentEffect.SetShieldPointCap, 20f)),
         };
 
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).

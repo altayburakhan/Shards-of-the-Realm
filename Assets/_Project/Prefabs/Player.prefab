@@ -1109,6 +1109,27 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e6b548826aaa09b458bd93ceaeded99f, type: 3}
   - {fileID: 21300000, guid: 93a5142e928789749be7ab04c774f4a7, type: 3}
   - {fileID: 21300000, guid: 8dfb0b3b2f185604f97d0fb41f3c7db8, type: 3}
+  starBurstFrames:
+  - {fileID: 21300000, guid: 99a9524d490505b4eae8a2d5a88d6bff, type: 3}
+  - {fileID: 21300000, guid: 935ab341995e6f34781945bbd4e3988b, type: 3}
+  - {fileID: 21300000, guid: a50405aaf9333b24194981f69e3b09b6, type: 3}
+  - {fileID: 21300000, guid: 1f818d122b7ffd7459d5a521a4223dc3, type: 3}
+  - {fileID: 21300000, guid: a454e2605219eb74188851db6ef9f33d, type: 3}
+  - {fileID: 21300000, guid: 7435dfe9232e81e45a10c415d5655137, type: 3}
+  - {fileID: 21300000, guid: 906a99725e815774db58cdfc2c99a614, type: 3}
+  - {fileID: 21300000, guid: c68ba641d3e809b4795881b505ecc248, type: 3}
+  - {fileID: 21300000, guid: 02fc4742171cf8144b3f3459ecb0fc3b, type: 3}
+  starFallFrames:
+  - {fileID: 21300000, guid: 5f54072a3df4a2646936385d930f9208, type: 3}
+  - {fileID: 21300000, guid: 9a8702d07a5c67147b81ea0c1eb3daab, type: 3}
+  - {fileID: 21300000, guid: 5507a821994dfe9499dc4f896b01b1d6, type: 3}
+  - {fileID: 21300000, guid: 76feacbab79a1f84982492a4828c3691, type: 3}
+  - {fileID: 21300000, guid: 8e7cfea7b5f203f43a6c7cb55795427c, type: 3}
+  - {fileID: 21300000, guid: 64ff75f150cf57c43a4965d46c95f678, type: 3}
+  - {fileID: 21300000, guid: 244186bdd986c5e4ebc2beaee48e2013, type: 3}
+  - {fileID: 21300000, guid: 9ba5091cecc12494990454cc1603b363, type: 3}
+  - {fileID: 21300000, guid: 8a033cddd6b15a84e8868abc0d1347c4, type: 3}
+  - {fileID: 21300000, guid: 0d84a71b7be08bf4b95f9dbae0091786, type: 3}
   chainFrames:
   - {fileID: 21300000, guid: 7a6ee433399ca4d4abc44c984ffaeb60, type: 3}
   - {fileID: 21300000, guid: f8707d88af878d74f816339057edede4, type: 3}
@@ -1696,7 +1717,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565377043268284
+    rid: 7104565377043268337
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -1742,7 +1763,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565377043268284
+    - rid: 7104565377043268337
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

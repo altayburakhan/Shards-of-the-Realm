@@ -65,9 +65,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
         }
 
-        /// <summary>seconds sürecek geçici kalkan puanı ekler.</summary>
-        public void AddShieldPoints(int amount, float seconds = ShieldPointSeconds)
+        /// <summary>seconds sürecek geçici kalkan puanı ekler; cap > 0 ise toplam bunu geçmez.</summary>
+        public void AddShieldPoints(int amount, float seconds = ShieldPointSeconds, int cap = 0)
         {
+            if (cap > 0)
+                amount = Mathf.Min(amount, cap - ShieldPoints);
             if (amount > 0 && seconds > 0f)
                 shieldPoints.Add((amount, Time.time + seconds));
         }
