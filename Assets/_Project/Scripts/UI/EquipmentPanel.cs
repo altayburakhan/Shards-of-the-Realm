@@ -76,7 +76,11 @@ namespace ShardsOfTheRealm.UI
         {
             if (item == null)
                 return string.Empty;
-            var lines = new List<string> { EquipmentTiers.Colored(EquipmentTiers.NameOf(tier) + " tier", tier) };
+            tier = item.TierFor(tier);
+            var lines = new List<string>
+            {
+                item.hasTiers ? EquipmentTiers.Colored(EquipmentTiers.NameOf(tier) + " tier", tier) : "Efsane (tieri yok)",
+            };
             foreach (var modifier in item.ModifiersFor(tier))
             {
                 var line = DescribeModifier(modifier);
@@ -322,6 +326,9 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
                 case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
                 case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
+                case EquipmentEffect.CursedSoulSteal:
+                    return "Öldürdüğün her düşman 1 Ruh Laneti: verdiğin hasar +1, aldığın hasar +0.5 (sınırsız; " +
+                           "silahı değiştirince lanet kalır)";
                 case EquipmentEffect.ThornDamage: return $"Sana saldıran düşman {Number(value)} hasar alır";
                 case EquipmentEffect.ThornSlow:
                     return $"Sana saldıran düşman {Number(EquipmentEffects.ThornSlowSeconds)} sn %{Percent(value)} yavaşlar";

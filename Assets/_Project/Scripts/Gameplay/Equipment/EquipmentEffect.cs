@@ -371,6 +371,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         SetKnightChargeStun,
         /// <summary>Takım: hücum sırasında hasar alınmaz.</summary>
         SetKnightChargeInvulnerable,
+        /// <summary>Öldürülen her düşman 1 Ruh Laneti (verilen hasar +1, alınan +0.5; kalıcı).</summary>
+        CursedSoulSteal,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

@@ -87,6 +87,7 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.DwarfSlam, new Tune(0.8f) },
             { SfxId.ShieldSlam, new Tune(0.75f) },
             { SfxId.KnightCharge, new Tune(0.7f) },
+            { SfxId.SoulSteal, new Tune(0.45f) },
             // Arayüz sesleri hep aynı tınlasın: tek klip, perde oynamaz.
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },

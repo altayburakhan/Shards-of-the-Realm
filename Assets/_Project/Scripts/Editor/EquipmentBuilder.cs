@@ -143,6 +143,13 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
                     return WithTiers(item, SwampShieldTiers());
+                case "cursed_sword":
+                    if (item.hasTiers)
+                    {
+                        item.hasTiers = false;
+                        Save(item);
+                    }
+                    return WithEffects(item, Effect(EquipmentEffect.CursedSoulSteal, 1f));
                 case "knight_sword":
                     return WithTiers(WithModifiers(item, MaxHealth(10f)), KnightSwordTiers());
                 case "knight_shield":

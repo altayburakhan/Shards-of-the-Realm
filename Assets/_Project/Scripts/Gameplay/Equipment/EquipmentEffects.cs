@@ -91,6 +91,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = RustFilter(hit, amount);
             amount = HolyFilter(hit, amount);
             amount = AncientFilter(amount);
+            amount = CursedFilter(amount);
             amount = ReduceFraction(amount, Equipment.Effect(EquipmentEffect.ArmorFraction));
             amount = ReduceFlat(amount, Equipment.SetEffect(EquipmentEffect.SetFlatDamageReduction));
             // Hiçlik takımının geçici kalkan puanları en son, kalan hasarı karşılar.
@@ -569,6 +570,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (Dodge != null)
                 Dodge.Dodged += OnDodged;
             Health.AnyDamaged += BoneOnAnyDamage;
+            Health.AnyDamaged += CursedOnAnyDamage;
             input = GetComponent<PlayerInputReader>();
             if (input != null)
             {
@@ -613,6 +615,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (Dodge != null)
                 Dodge.Dodged -= OnDodged;
             Health.AnyDamaged -= BoneOnAnyDamage;
+            Health.AnyDamaged -= CursedOnAnyDamage;
         }
 
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt) => OnSwordHit(target, dealt);
@@ -632,7 +635,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Kılıç vuruşunun hasarı hedefe ulaşmadan: Savaş Yükü ekler, tam canlıya Gümüş ek hasarı.</summary>
         public int ModifyOutgoing(Health target, int damage) =>
             DwarvenOutgoing(target,
-                ThornOutgoing(target, SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target, BronzeOutgoing(damage))))));
+                ThornOutgoing(target, SwampOutgoing(target, SilverOutgoing(target, HolyOutgoing(target,
+                    BronzeOutgoing(CursedOutgoing(damage)))))));
 
         private void OnHolyKill(Health target) => HolyOnKill(target);
 

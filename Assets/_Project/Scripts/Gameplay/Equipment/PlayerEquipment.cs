@@ -102,6 +102,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             if (item == null || !item.IsValid)
                 return;
+            tier = item.TierFor(tier);
             if (rig == null)
                 rig = GetComponent<EquipmentRig>();
             if (upgrades == null)

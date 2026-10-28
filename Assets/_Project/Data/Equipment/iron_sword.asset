@@ -58,3 +58,4 @@ MonoBehaviour:
     effects:
     - effect: 3
       value: 10
+  hasTiers: 1

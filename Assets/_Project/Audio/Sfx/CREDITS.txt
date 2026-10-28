@@ -33,6 +33,8 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
 - Kadim enerjisi (AncientPower: magical_4, magical_5): JaggedStone, "Magic Spell SFX"
 - Hayalet (Ghost: Z duvar geçişi, R hayalet atılması ve dönüşü): Ogrebane, "Ghost" (opengameart.org/content/ghost);
   kısaltıldı, tek kanala indirildi, ikinci klip 1.25 hızda
+- Ruh çalma (SoulSteal): Fupi, "Scary High-pitched Ghost" (opengameart.org/content/scary-high-pitched-ghost);
+  en yüksek iki bölümü kısaltıldı, tek kanala indirildi
 - Işınlanma (VoidStep) ve hiçlik yarığı (VoidRift, 0.7 hızda kalınlaştırıldı): Ogrebane, "Teleport Spell"
   (opengameart.org/content/teleport-spell); tek kanala indirildi
 

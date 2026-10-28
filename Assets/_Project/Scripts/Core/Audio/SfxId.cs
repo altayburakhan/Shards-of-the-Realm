@@ -123,5 +123,8 @@ namespace ShardsOfTheRealm.Core.Audio
 
         // Şövalye takımı: hücumun başlaması (Z)
         KnightCharge,
+
+        // Lanetli Kılıç: ruh çalma (Ruh Laneti birikir)
+        SoulSteal,
     }
 }

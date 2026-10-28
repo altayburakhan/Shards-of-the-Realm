@@ -60,6 +60,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         [Tooltip("Beş tierin (beyaz, yeşil, mavi, mor, turuncu) bu eşyaya kattıkları; sırası EquipmentTier.")]
         public EquipmentTierData[] tiers = NewTiers();
 
+        [Tooltip("Tieri var mı? Yoksa (ör. Lanetli Kılıç) hep beyaz takılır, tier eklemeleri kullanılmaz.")]
+        public bool hasTiers = true;
+
+        /// <summary>Takılacak tier: tiersiz parçada hep beyaz.</summary>
+        public EquipmentTier TierFor(EquipmentTier tier) => hasTiers ? tier : EquipmentTier.White;
+
         public static EquipmentTierData[] NewTiers()
         {
             var list = new EquipmentTierData[EquipmentTiers.Count];
