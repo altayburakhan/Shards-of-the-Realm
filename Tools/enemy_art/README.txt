@@ -8,6 +8,8 @@ source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-wes
                      Okçu iskelet: iskeletin PixelLab durumu ("Archer": yay ve sadak) + pixminimax; 96 px tuval;
                      kuzey atışında yaydan kopan ok despeckle.py 120 ile silindi. Dev iskelet: v3 karakter (112 px)
                      + pixminimax; 160 px tuval. İkisi de Kemik Kılıcı'nın yoldaşı ve düşman (okçu 14. bölümden).
+                     Kalkanlı asker: v3 karakter (64 px) + pixminimax (run, attack 4 kare); kuzey ve kuzeybatı
+                     koşusu kalkan taraf değiştirdiği için yeniden üretildi (eski kareler source/shield_soldier/rejected/).
 export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).

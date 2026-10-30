@@ -105,6 +105,9 @@ namespace ShardsOfTheRealm.EditorTools
         public const string BatId = "Bat";
         public const string SkeletonArcherId = "SkeletonArcher";
         public const string GiantSkeletonId = "GiantSkeleton";
+        /// <summary>Kalkanlı asker: önden gelen vuruşları kalkanla karşılar (EnemyShield).</summary>
+        public const string ShieldSoldierId = "ShieldSoldier";
+
         /// <summary>Mimik: rastgele çıkan türlerden değil, mimik sandıktan canlanır (MimicChest).</summary>
         public const string MimicId = "Mimic";
 
@@ -165,6 +168,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [SkeletonArcherId] = EnemyTags.Undead | EnemyTags.Ranged,
                 [GiantSkeletonId] = EnemyTags.Undead,
                 [GoblinBomberId] = EnemyTags.Living | EnemyTags.Goblin,
+                [ShieldSoldierId] = EnemyTags.Living,
             };
 
         /// <summary>
@@ -187,6 +191,7 @@ namespace ShardsOfTheRealm.EditorTools
             (SkeletonArcherId, "SkeletonArcher", "skeleton_archer"),
             (GiantSkeletonId, "GiantSkeleton", "giant_skeleton"),
             (GoblinBomberId, "Goblin", "goblin"),
+            (ShieldSoldierId, "ShieldSoldier", "shield_soldier"),
         };
 
         /// <summary>Bir düşman animasyonunun 8 yönlük kareleri, Facing8 sırasıyla (yön başına dosya bitene kadar).</summary>
@@ -392,6 +397,21 @@ namespace ShardsOfTheRealm.EditorTools
                     d.hurtSound = Core.Audio.SfxId.GoblinHurt;
                     d.deathSound = Core.Audio.SfxId.GoblinDeath;
                 },
+                // Kalkanlı asker: yavaş ve dayanıklı; mızrakla dürter, sonra kalkanı kısa bir an açık kalır.
+                [ShieldSoldierId] = d =>
+                {
+                    d.displayName = "Kalkanlı Asker";
+                    d.firstRoom = 7;
+                    d.maxHealth = 45;
+                    d.moveSpeed = 1.6f;
+                    d.aggroRange = 7f;
+                    d.attackRange = 1.3f;
+                    d.attackDamage = 14;
+                    d.attackWindup = 0.55f;
+                    d.attackRecovery = 0.8f;
+                    d.attackCooldown = 1.4f;
+                    d.attackKnockback = 5f;
+                },
                 [GoblinArcherId] = d =>
                 {
                     d.displayName = "Okçu Goblin";
@@ -481,8 +501,20 @@ namespace ShardsOfTheRealm.EditorTools
                     EnemyFrames(folder, prefix, "run"), EnemyFrames(folder, prefix, "attack"));
                 if (id == GoblinBomberId)
                     AddBomb(prefabs[i]);
+                else if (id == ShieldSoldierId)
+                    AddComponentToPrefab<EnemyShield>(prefabs[i]);
             }
             return prefabs;
+        }
+
+        private static void AddComponentToPrefab<T>(GameObject prefab) where T : Component
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            if (root.GetComponent<T>() == null)
+                root.AddComponent<T>();
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         /// <summary>Bombacının patlaması: Anka takımının alev patlaması kareleri, ışıktan etkilenmeyen malzeme.</summary>
