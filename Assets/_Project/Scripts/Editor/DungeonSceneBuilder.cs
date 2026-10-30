@@ -38,6 +38,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ScenePath(string root) => root + "/Scenes/Dungeon.unity";
         public static string ExitPrefabPath(string root) => root + "/Prefabs/ExitPortal.prefab";
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
+        public static string MimicChestPrefabPath(string root) => root + "/Prefabs/MimicChest.prefab";
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string HiddenChestPrefabPath(string root) => root + "/Prefabs/HiddenChest.prefab";
@@ -120,6 +121,7 @@ namespace ShardsOfTheRealm.EditorTools
             var playerPrefab = SandboxSceneBuilder.CreatePlayerPrefab(SandboxSceneBuilder.PrefabPath(root));
             var exitPrefab = CreateExitPrefab(ExitPrefabPath(root));
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
+            var mimicChestPrefab = CreateMimicChestPrefab(root);
             var hiddenChestPrefab = CreateHiddenChestPrefab(HiddenChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
@@ -183,6 +185,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetBreakablePrefabs(breakablePrefabs);
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
+            director.SetMimicChestPrefab(mimicChestPrefab);
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -694,9 +697,19 @@ namespace ShardsOfTheRealm.EditorTools
             return boss;
         }
 
-        private static GameObject CreateChestPrefab(string path)
+        private static GameObject CreateChestPrefab(string path) => SandboxSceneBuilder.SavePrefab(BuildChest("Chest"), path);
+
+        /// <summary>Mimik sandık: normal sandığın aynısı; açılmak istenince mimik düşmanı canlanır (MimicChest).</summary>
+        public static GameObject CreateMimicChestPrefab(string root)
         {
-            var chest = new GameObject("Chest");
+            var chest = BuildChest("MimicChest");
+            chest.AddComponent<MimicChest>().Configure(SandboxSceneBuilder.CreateMimicPrefab(root));
+            return SandboxSceneBuilder.SavePrefab(chest, MimicChestPrefabPath(root));
+        }
+
+        private static GameObject BuildChest(string name)
+        {
+            var chest = new GameObject(name);
             var collider = chest.AddComponent<BoxCollider2D>();
             collider.isTrigger = true;
             collider.size = new Vector2(0.8f, 0.8f);
@@ -709,7 +722,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             chest.AddComponent<Chest>().Configure(renderer, SandboxSceneBuilder.LoadSprite(ChestOpenSpritePath));
             LightingBuilder.AddGlow(chest.transform, "Glow", LightingBuilder.ChestGlowColor, 1.6f, 0.6f, Vector2.zero);
-            return SandboxSceneBuilder.SavePrefab(chest, path);
+            return chest;
         }
 
         /// <summary>

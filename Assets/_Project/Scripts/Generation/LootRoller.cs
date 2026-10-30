@@ -20,6 +20,17 @@ namespace ShardsOfTheRealm.Generation
         public const float EliteUpgradeOrbChance = 0.01f;
         public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orb");
 
+        /// <summary>Mimik sandık bu bölümden itibaren çıkar: normal sandıkların MimicChance'ı (Korunan Hazine'de GuardedMimicChance).</summary>
+        public const int MimicFromRoom = 4;
+        public const float MimicChance = 0.2f;
+        public const float GuardedMimicChance = 0.35f;
+        public static readonly ulong MimicStream = SeedHash.FromString("mimic");
+
+        /// <summary>Bölümün chestIndex'inci (normal) sandığı mimik mi? Aynı seed hep aynı.</summary>
+        public static bool RollMimic(ulong mapSeed, int chestIndex, int roomNumber, bool guarded) =>
+            roomNumber >= MimicFromRoom &&
+            new SeededRandom(SeedHash.Combine(mapSeed, MimicStream, (ulong)chestIndex)).Chance(guarded ? GuardedMimicChance : MimicChance);
+
         /// <summary>Bölümün enemyIndex'inci düşmanı ölünce özellik küresi düşürür mü (yalnızca elit)?</summary>
         public static bool RollUpgradeOrb(ulong mapSeed, int enemyIndex, bool elite) =>
             elite && new SeededRandom(SeedHash.Combine(mapSeed, UpgradeOrbStream, (ulong)enemyIndex)).Chance(EliteUpgradeOrbChance);

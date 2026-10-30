@@ -21,6 +21,8 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Düşman türleri; plandaki Variant bu listenin sırasıdır (0 = İskelet, 1 = Goblin).")]
         [SerializeField] private GameObject[] enemyPrefabs = new GameObject[0];
         [SerializeField] private GameObject chestPrefab;
+        [Tooltip("Mimik sandık (MimicChest): 4. bölümden itibaren normal sandıkların bir kısmı.")]
+        [SerializeField] private GameObject mimicChestPrefab;
         [SerializeField] private GameObject trapPrefab;
         [Tooltip("Yerdeki / düşmandan düşen parşömen.")]
         [SerializeField] private GameObject scrollPickupPrefab;
@@ -97,6 +99,8 @@ namespace ShardsOfTheRealm.World
         }
 
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
+        public void SetMimicChestPrefab(GameObject prefab) => mimicChestPrefab = prefab;
+        public bool HasMimicChestPrefab => mimicChestPrefab != null;
         public void SetUpgradeOrbPrefab(GameObject prefab) => upgradeOrbPrefab = prefab;
         public bool HasUpgradeOrbPrefab => upgradeOrbPrefab != null;
 
@@ -200,10 +204,19 @@ namespace ShardsOfTheRealm.World
             var hunting = SpawnPlanner.HasFeature(activeSynergies, SynergyFeature.HuntingEnemies);
             var scrollIndex = 0;
             var enemyCount = 0;
+            var chestIndex = 0;
+            var guarded = SpawnPlanner.HasFeature(activeSynergies, SynergyFeature.GuardedChests);
 
             foreach (var point in LastPlan.Points)
             {
-                var instance = Create(PrefabFor(point), point.Cell);
+                var prefab = PrefabFor(point);
+                // Normal sandıkların bir kısmı mimik (gizli oda sandıkları ve görünmez sandık hariç).
+                if (point.Kind == SpawnKind.Chest && !point.Hidden && mimicChestPrefab != null &&
+                    SecretIndexAt(map, point.Cell) < 0 && LootRoller.RollMimic(mapSeed, chestIndex++, RoomNumber, guarded))
+                    prefab = mimicChestPrefab;
+                var instance = Create(prefab, point.Cell);
+                if (instance != null && instance.TryGetComponent(out MimicChest mimicChest))
+                    mimicChest.Navigation = navigation;
                 // Gizli odadaki nesne, oda açılana kadar görünmez.
                 var secret = SecretIndexAt(map, point.Cell);
                 if (instance != null && secret >= 0)

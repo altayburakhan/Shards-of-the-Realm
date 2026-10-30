@@ -32,6 +32,9 @@ namespace ShardsOfTheRealm.World
         {
             if (IsOpened)
                 return false;
+            // Mimik sandık ilk açılma isteğinde canlanır, açılmaz.
+            if (TryGetComponent(out MimicChest mimic) && mimic.TryReveal())
+                return false;
 
             IsOpened = true;
             if (spriteRenderer != null && openSprite != null)

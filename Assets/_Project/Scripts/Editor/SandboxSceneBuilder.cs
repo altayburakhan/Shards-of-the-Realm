@@ -105,6 +105,48 @@ namespace ShardsOfTheRealm.EditorTools
         public const string BatId = "Bat";
         public const string SkeletonArcherId = "SkeletonArcher";
         public const string GiantSkeletonId = "GiantSkeleton";
+        /// <summary>Mimik: rastgele çıkan türlerden değil, mimik sandıktan canlanır (MimicChest).</summary>
+        public const string MimicId = "Mimic";
+
+        /// <summary>
+        /// Mimik düşmanı: sandık çizimi (kapalı / açık kapak, MimicJaw), yönlü karesi yok. Dayanıklı ve ısırığı sert;
+        /// rastgele düşman listesinde yok (firstRoom 99), yalnızca mimik sandıktan canlanır.
+        /// </summary>
+        public static GameObject CreateMimicPrefab(string root)
+        {
+            EnsureFolder(root + "/Prefabs/Enemies");
+            EnsureFolder(root + "/Data/Enemies");
+            var closed = LoadSprite(DungeonSceneBuilder.ChestSpritePath);
+            var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, MimicId), MimicId, d =>
+            {
+                d.displayName = "Mimik";
+                d.firstRoom = 99;
+                d.maxHealth = 60;
+                d.colliderRadius = 0.35f;
+                d.moveSpeed = 2.8f;
+                d.aggroRange = 10f;
+                d.attackRange = 0.9f;
+                d.attackDamage = 18;
+                d.attackWindup = 0.45f;
+                d.attackRecovery = 0.4f;
+                d.attackCooldown = 1f;
+                d.attackKnockback = 6f;
+            });
+            definition.sprite = closed;
+            EditorUtility.SetDirty(definition);
+            AssetDatabase.SaveAssetIfDirty(definition);
+
+            var enemy = CreateCharacterRoot(MimicId, definition.colliderRadius);
+            var body = AddSpriteChild(enemy, "Sprite", closed, 4);
+            enemy.AddComponent<Health>().Configure(definition.maxHealth, Faction.Enemy, 0.15f);
+            var controller = enemy.AddComponent<EnemyController>();
+            controller.SetDefinition(definition);
+            enemy.AddComponent<MimicJaw>().Configure(body, closed, LoadSprite(DungeonSceneBuilder.ChestOpenSpritePath));
+            enemy.AddComponent<HitFlash>();
+            enemy.AddComponent<DeathHandler>().Configure(0.4f, controller);
+            return SavePrefab(enemy, EnemyPrefabPath(root, MimicId));
+        }
+
         /// <summary>Bombacı goblin: goblin çizimi kırmızımsı; yaklaşınca fitili yanar ve patlar (EnemyBomb).</summary>
         public const string GoblinBomberId = "GoblinBomber";
         public static readonly Color GoblinBomberTint = new Color(1f, 0.48f, 0.4f);
@@ -287,8 +329,10 @@ namespace ShardsOfTheRealm.EditorTools
 
             var panel = new GameObject("CheatPanel").AddComponent<SandboxCheatPanel>();
             panel.Configure(player.GetComponent<PlayerUpgrades>(), upgrades, equipment, enemyPrefabs, trap);
+            // Kırılabilir eşyalar ve mimik sandık (dokununca canlanır).
             panel.SetProps(new[] { "barrel_a", "barrel_b", "pot", "jug" }
                 .Select(name => AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.BreakablePrefabPath(root, name)))
+                .Append(DungeonSceneBuilder.CreateMimicChestPrefab(root))
                 .Where(p => p != null)
                 .ToArray());
             panel.SetScrolls(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(root)),
