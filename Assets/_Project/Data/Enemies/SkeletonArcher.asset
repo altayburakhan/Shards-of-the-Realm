@@ -15,10 +15,11 @@ MonoBehaviour:
   id: SkeletonArcher
   displayName: "Ok\xE7u \u0130skelet"
   sprite: {fileID: 21300000, guid: e7f0c9c76af2d4042945a0e9a0221c2c, type: 3}
+  tags: 36
   firstRoom: 14
   maxHealth: 20
   colliderRadius: 0.3
-  moveSpeed: 1.8
+  moveSpeed: 1.5
   flying: 0
   undead: 1
   aggroRange: 8

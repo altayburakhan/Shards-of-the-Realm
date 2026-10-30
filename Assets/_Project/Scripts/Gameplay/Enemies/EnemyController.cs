@@ -174,6 +174,34 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Sersemken sprite'ın sağa sola sallanma açısı.</summary>
         public static float StunWobble(float time) => Mathf.Sin(time * StunWobbleSpeed) * StunWobbleDegrees;
 
+        /// <summary>
+        /// Bölüm ilerledikçe güçlenen düşman: azami canı bu katına çıkar. Ortak tanım bozulmaz; düşman tanımın kendine özel
+        /// bir kopyasını kullanır (elit olursa onun değerleri bu kopyanın üstüne işler).
+        /// </summary>
+        public void ScaleHealth(float multiplier)
+        {
+            if (definition == null || Mathf.Approximately(multiplier, 1f))
+                return;
+            var copy = Instantiate(definition);
+            copy.maxHealth = Mathf.Max(1, Mathf.RoundToInt(definition.maxHealth * multiplier));
+            DestroyScaled();
+            scaledDefinition = copy;
+            SetDefinition(copy);
+        }
+
+        private EnemyDefinition scaledDefinition;
+
+        private void DestroyScaled()
+        {
+            if (scaledDefinition == null)
+                return;
+            if (Application.isPlaying)
+                Destroy(scaledDefinition);
+            else
+                DestroyImmediate(scaledDefinition);
+            scaledDefinition = null;
+        }
+
         public void SetDefinition(EnemyDefinition newDefinition)
         {
             definition = newDefinition;
@@ -214,7 +242,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             GetComponent<Health>().Damaged += OnDamaged;
         }
 
-        private void OnDestroy() => Allies.Remove(this);
+        private void OnDestroy()
+        {
+            Allies.Remove(this);
+            DestroyScaled();
+        }
 
         private void OnDisable()
         {

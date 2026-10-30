@@ -73,7 +73,7 @@ namespace ShardsOfTheRealm.Tests
             var hit = effects.Filter(new DamageInfo(14, Vector2.down));
             Assert.AreEqual(4, hit.Amount, "Önce kalkan puanı karşılar");
             Assert.AreEqual(0, effects.ShieldPoints);
-            Assert.AreEqual("HP 80/100 +6", PlayerHud.FormatHealth(80, 100, 6));
+            Assert.AreEqual("Can 80/100 +6", PlayerHud.FormatHealth(80, 100, 6));
         }
 
         [Test]

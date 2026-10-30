@@ -77,37 +77,64 @@ namespace ShardsOfTheRealm.UI
             if (item == null)
                 return string.Empty;
             tier = item.TierFor(tier);
-            var lines = new List<string>
-            {
-                item.hasTiers ? EquipmentTiers.Colored(EquipmentTiers.NameOf(tier) + " tier", tier) : "Efsane (tieri yok)",
-            };
-            foreach (var modifier in item.ModifiersFor(tier))
-            {
-                var line = DescribeModifier(modifier);
-                if (!string.IsNullOrEmpty(line))
-                    lines.Add(line);
-            }
-            var ability = DescribeAbility(item.ability);
-            if (!string.IsNullOrEmpty(ability))
-                lines.Add(ability);
-            var chest = item.chestChanceBonus + item.EffectValue(EquipmentEffect.ChestChance, tier);
-            if (chest > 0f)
-                lines.Add($"2. sandık şansı +%{Percent(chest)}");
+            var sections = Sections(item, tier);
+            var lines = new List<string> { TierLabel(item, tier) };
+            lines.AddRange(sections.Stats);
+            lines.AddRange(sections.Abilities);
             // Takım bonusları en sonda.
-            var setLines = new List<string>();
-            foreach (EquipmentEffect effect in System.Enum.GetValues(typeof(EquipmentEffect)))
-            {
-                var line = DescribeEffect(effect, item.EffectValue(effect, tier));
-                if (string.IsNullOrEmpty(line))
-                    continue;
-                (EquipmentEffectValue.IsSetBonus(effect) ? setLines : lines).Add(line);
-            }
-            foreach (var line in setLines)
+            foreach (var line in sections.SetBonus)
                 lines.Add("Takım bonusu: " + line);
             if (lines.Count == 1)
                 lines.Add("Ek özelliği yok");
             return HudTooltip.Format(item.displayName, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
         }
+
+        /// <summary>Parçanın özellikleri bölüm bölüm: değerler, tuşlu/özel yetenekler (Z:, R:, kalkan vuruşu...) ve takım bonusu.</summary>
+        public class ItemSections
+        {
+            public readonly List<string> Stats = new List<string>();
+            public readonly List<string> Abilities = new List<string>();
+            public readonly List<string> SetBonus = new List<string>();
+        }
+
+        /// <summary>Tier satırı ("Mor tier", kendi renginde) ya da tiersiz parçada "Efsane (tieri yok)".</summary>
+        public static string TierLabel(EquipmentDefinition item, EquipmentTier tier) =>
+            item.hasTiers ? EquipmentTiers.Colored(EquipmentTiers.NameOf(tier) + " tier", tier) : "Efsane (tieri yok)";
+
+        public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier)
+        {
+            var sections = new ItemSections();
+            if (item == null)
+                return sections;
+            tier = item.TierFor(tier);
+            foreach (var modifier in item.ModifiersFor(tier))
+            {
+                var line = DescribeModifier(modifier);
+                if (!string.IsNullOrEmpty(line))
+                    sections.Stats.Add(line);
+            }
+            var ability = DescribeAbility(item.ability);
+            if (!string.IsNullOrEmpty(ability))
+                sections.Abilities.Add(ability);
+            var chest = item.chestChanceBonus + item.EffectValue(EquipmentEffect.ChestChance, tier);
+            if (chest > 0f)
+                sections.Stats.Add($"2. sandık şansı +%{Percent(chest)}");
+            foreach (EquipmentEffect effect in System.Enum.GetValues(typeof(EquipmentEffect)))
+            {
+                var line = DescribeEffect(effect, item.EffectValue(effect, tier));
+                if (string.IsNullOrEmpty(line))
+                    continue;
+                if (EquipmentEffectValue.IsSetBonus(effect))
+                    sections.SetBonus.Add(line);
+                else
+                    (IsKeyLine(line) ? sections.Abilities : sections.Stats).Add(line);
+            }
+            return sections;
+        }
+
+        /// <summary>Tuşa bağlı yetenek satırı mı ("Z: ...", "R: ...")?</summary>
+        public static bool IsKeyLine(string line) =>
+            line != null && line.Length > 2 && line[1] == ':' && char.IsUpper(line[0]);
 
         public static string DescribeModifier(StatModifier modifier)
         {

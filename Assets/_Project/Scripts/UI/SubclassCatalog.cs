@@ -22,8 +22,8 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly SubclassInfo[] All =
         {
-            new SubclassInfo("Fighter", "Fighter", "Saldırı ve hasar odaklı yol."),
-            new SubclassInfo("Sentinel", "Sentinel", "Savunma ve karşı saldırı odaklı yol."),
+            new SubclassInfo("Fighter", "Dövüşçü", "Saldırı ve hasar odaklı yol."),
+            new SubclassInfo("Sentinel", "Muhafız", "Savunma ve karşı saldırı odaklı yol."),
         };
 
         /// <summary>Bilinmeyen alt dal için adı kimliği, açıklaması boş.</summary>

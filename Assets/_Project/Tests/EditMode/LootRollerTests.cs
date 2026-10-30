@@ -88,5 +88,23 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.AreEqual(0, LootRoller.RollScrolls(0, new[] { war }, 1UL).Count);
         }
+    
+        [Test]
+        public void UpgradeOrb_OnlyFromElites_OnePercent_AndBossDropsFourScrolls()
+        {
+            int normal = 0, elite = 0;
+            const int enemies = 20000;
+            for (var i = 0; i < enemies; i++)
+            {
+                if (LootRoller.RollUpgradeOrb(9UL, i, false)) normal++;
+                if (LootRoller.RollUpgradeOrb(9UL, i, true)) elite++;
+            }
+            Assert.AreEqual(0, normal, "Normal düşman özellik küresi düşürmez");
+            Assert.AreEqual(LootRoller.EliteUpgradeOrbChance, elite / (float)enemies, 0.004f);
+
+            var scrolls = LootRoller.RollBossScrolls(new[] { war, treasure }, 77UL);
+            Assert.AreEqual(4, scrolls.Count);
+            CollectionAssert.AreEqual(scrolls, LootRoller.RollBossScrolls(new[] { war, treasure }, 77UL), "Aynı seed aynı parşömenler");
+        }
     }
 }

@@ -3,6 +3,19 @@ using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
 {
+    /// <summary>Düşmanın türleri (Dusman_Listesi.txt "Tür"): eşyaların ve yükseltmelerin hedef alabileceği gruplar.</summary>
+    [System.Flags]
+    public enum EnemyTags
+    {
+        None = 0,
+        Living = 1 << 0,
+        Goblin = 1 << 1,
+        Undead = 1 << 2,
+        Animal = 1 << 3,
+        Flying = 1 << 4,
+        Ranged = 1 << 5,
+    }
+
     /// <summary>
     /// Bir düşman türünün değerleri. Inspector'dan ayarlanır; kodda sabit değer tutulmaz.
     /// </summary>
@@ -12,6 +25,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public string id = "enemy";
         public string displayName = "Enemy";
         public Sprite sprite;
+
+        [Tooltip("Türleri: Canlı, Goblin, Ölümsüz, Hayvan, Uçan, Menzilli.")]
+        public EnemyTags tags;
 
         [Header("Ortaya çıkış")]
         [Tooltip("Bu bölümden (1'den sayılır) itibaren çıkar. Açılan türler arasında en son açılan en az çıkar (EnemyRoster).")]
@@ -59,6 +75,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public SfxId hurtSound = SfxId.EnemyHurt;
         [Tooltip("Ölünce çıkardığı ses.")]
         public SfxId deathSound = SfxId.EnemyDeath;
+
+        public bool Has(EnemyTags tag) => tag != EnemyTags.None && (tags & tag) == tag;
 
         /// <summary>Anlamsız değerleri düzeltir (negatif can, sıfır menzil vb.).</summary>
         public void Validate()

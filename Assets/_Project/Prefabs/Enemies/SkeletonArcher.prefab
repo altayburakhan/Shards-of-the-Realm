@@ -204,7 +204,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e272d2513ca905a4c8803ed70499dec2, type: 3}
   idleFps: 6
   runFps: 8
-  referenceSpeed: 1.8
+  referenceSpeed: 1.5
   runThreshold: 0.1
 --- !u!114 &2583430706212286528
 MonoBehaviour:

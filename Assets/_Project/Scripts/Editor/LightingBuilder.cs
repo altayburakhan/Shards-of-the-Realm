@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.EditorTools
     /// </summary>
     public static class LightingBuilder
     {
-        public const float AmbientIntensity = 0.22f;
+        public const float AmbientIntensity = 0.32f;
         /// <summary>Mor taş zindana uyan morumsu "ay ışığı".</summary>
         public static readonly Color AmbientColor = new Color(0.68f, 0.66f, 0.8f);
         /// <summary>Duvarların ötesindeki boşluk: neredeyse siyah, hafif mor (karanlığa karışsın).</summary>

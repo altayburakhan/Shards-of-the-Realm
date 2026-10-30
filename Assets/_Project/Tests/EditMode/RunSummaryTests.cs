@@ -28,5 +28,33 @@ namespace ShardsOfTheRealm.Tests
             summary.BossReached = true;
             StringAssert.Contains("Boss odası", summary.Body());
         }
+    
+        [Test]
+        public void RunEnd_FormatsTime_AndNamesTheKiller()
+        {
+            Assert.AreEqual("00:07", RunEndScreen.FormatTime(7.9f));
+            Assert.AreEqual("12:05", RunEndScreen.FormatTime(725f));
+            Assert.AreEqual("1:02:03", RunEndScreen.FormatTime(3723f));
+
+            var definition = UnityEngine.ScriptableObject.CreateInstance<Gameplay.Enemies.EnemyDefinition>();
+            definition.displayName = "Goblin Yağmacı";
+            var goblin = new UnityEngine.GameObject("Goblin", typeof(UnityEngine.Rigidbody2D));
+            goblin.AddComponent<Gameplay.Combat.Health>();
+            goblin.AddComponent<Gameplay.Enemies.EnemyController>().SetDefinition(definition);
+            try
+            {
+                var hit = new Gameplay.Combat.DamageInfo(5, UnityEngine.Vector2.right, 0f, goblin);
+                Assert.AreEqual("Goblin Yağmacı", RunEndScreen.CauseOf(hit));
+                goblin.AddComponent<Gameplay.Enemies.EnemyElite>().Configure(Core.EliteElement.Fire, null);
+                Assert.AreEqual("Goblin Yağmacı (Elit Ateş)", RunEndScreen.CauseOf(hit));
+                Assert.AreEqual("Zehir", RunEndScreen.CauseOf(new Gameplay.Combat.DamageInfo(2, UnityEngine.Vector2.zero, 0f, null,
+                    kind: Gameplay.Combat.DamageKind.Poison)));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(goblin);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
     }
 }

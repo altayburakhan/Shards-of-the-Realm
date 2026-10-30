@@ -201,6 +201,7 @@ namespace ShardsOfTheRealm.Tests
 
             // bölüm değişirken yerdeki duvar sökülür, kalkan ele döner
             dropped[0].Interact(player);
+            Assert.IsTrue(player.GetComponent<EquipmentBag>().EquipFrom(0), "Yerden alınan kalkan çantadan takılır");
             Assert.IsTrue(placer.TryPlace());
             placer.Recall();
             Assert.IsNull(placer.Wall);

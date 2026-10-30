@@ -57,6 +57,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite cardSprite;
         [SerializeField] private Sprite socketSprite;
         [SerializeField] private GameObject panel;
+        [SerializeField] private Text titleText;
         [SerializeField] private Button[] cards = new Button[0];
         [SerializeField] private Text[] kinds = new Text[0];
         [SerializeField] private Image[] icons = new Image[0];
@@ -199,6 +200,9 @@ namespace ShardsOfTheRealm.UI
             }
 
             HideTip();
+            // Sandıktan mı özellik küresinden mi: başlık teklifin kaynağını söyler.
+            if (titleText != null)
+                titleText.text = run != null && !string.IsNullOrEmpty(run.PendingUpgradeTitle) ? run.PendingUpgradeTitle : Title;
             panel.SetActive(true);
         }
 
@@ -367,6 +371,7 @@ namespace ShardsOfTheRealm.UI
             var title = HudFactory.Label(root, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
             Place(title.rectTransform, new Vector2(0f, CardY + CardSize.y * 0.5f + 28f), new Vector2(600f, 20f));
             title.text = Title;
+            titleText = title;
 
             var hint = HudFactory.Label(root, "Hint", font, FontSize, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.62f));
             // Başlığın altında (kartların altı HUD'a denk gelir).

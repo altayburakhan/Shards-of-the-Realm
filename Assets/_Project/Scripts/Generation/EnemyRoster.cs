@@ -20,6 +20,17 @@ namespace ShardsOfTheRealm.Generation
         /// <summary>Her bölümde düşman yoğunluğuna eklenen pay (0.07 = bölüm başına %7).</summary>
         public const float DensityGrowthPerRoom = 0.07f;
 
+        /// <summary>Düşmanın canı, kendi ilk bölümünden itibaren her HealthStepRooms bölümde bir bu kadar artar.</summary>
+        public const int HealthStepRooms = 3;
+        public const float HealthGrowthPerStep = 0.1f;
+
+        /// <summary>
+        /// Düşmanın bu bölümdeki can çarpanı (Dusman_Listesi.txt): ilk bölümünden itibaren her 3 bölümde bir +%10 (taban canın):
+        ///     çarpan = 1 + 0.1 × ⌊(bölüm - ilk bölüm) / 3⌋        (goblin 1. bölümde ×1, 4. bölümde ×1.1, 16. bölümde ×1.5)
+        /// </summary>
+        public static float HealthMultiplier(int firstRoom, int roomNumber) =>
+            1f + HealthGrowthPerStep * (Mathf.Max(0, roomNumber - Mathf.Max(1, firstRoom)) / HealthStepRooms);
+
         /// <summary>Bölümün (1'den sayılır) düşman yoğunluğu çarpanı.</summary>
         public static float DensityMultiplier(int roomNumber) => 1f + DensityGrowthPerRoom * Mathf.Max(0, roomNumber - 1);
 

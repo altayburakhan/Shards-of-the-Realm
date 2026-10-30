@@ -19,7 +19,7 @@ namespace ShardsOfTheRealm.UI
     {
         public const int SlotCount = 5;
         public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3, ShieldSpecial = 4;
-        public static readonly string[] Keys = { "LMB", "RMB", "SPC", "Z", "R" };
+        public static readonly string[] Keys = { "Sol Tık", "Sağ Tık", "Boşluk", "Z", "R" };
         public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel", "Kalkan Özel" };
 
         // Şerit eski genişliğinde (parşömenler ve ekipman varkenki gibi) dursun diye kutular büyük; 16 px simgeler

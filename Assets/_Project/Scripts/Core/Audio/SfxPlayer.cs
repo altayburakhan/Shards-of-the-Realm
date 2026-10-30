@@ -77,7 +77,8 @@ namespace ShardsOfTheRealm.Core.Audio
         {
             SfxId.EnemySwing or SfxId.ArrowShoot or SfxId.EnemyHurt or SfxId.EnemyDeath or SfxId.GoblinHurt
                 or SfxId.GoblinDeath or SfxId.SkeletonHurt or SfxId.SkeletonDeath or SfxId.Regen or SfxId.BossRoar or SfxId.BossTelegraph or SfxId.BossSlam
-                or SfxId.BossWallHit => true,
+                or SfxId.BossWallHit or SfxId.MadSoldierGrunt or SfxId.MadSoldierShout or SfxId.MadSoldierBattleCry
+                or SfxId.MadSoldierRage or SfxId.MadSoldierHurt or SfxId.MadSoldierStagger or SfxId.MadSoldierDeath => true,
             _ => false,
         };
 

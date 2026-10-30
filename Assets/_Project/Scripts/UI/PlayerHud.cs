@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Oyuncunun canını gösterir (HUD panelinin üst kenarındaki oluk): kırmızı dolum ve üstünde "HP 80/100".
+    /// Oyuncunun canını gösterir (HUD panelinin üst kenarındaki oluk): kırmızı dolum ve üstünde "Can 80/100".
     /// Geçici kalkan puanı varsa (Hiçlik takımı) yanında "+6" yazar.
     /// </summary>
     public class PlayerHud : MonoBehaviour
@@ -23,7 +23,7 @@ namespace ShardsOfTheRealm.UI
         public float BarFraction => fill != null ? fill.anchorMax.x : 0f;
 
         public static string FormatHealth(int current, int max, int shield = 0) =>
-            shield > 0 ? $"HP {current}/{max} +{shield}" : $"HP {current}/{max}";
+            shield > 0 ? $"Can {current}/{max} +{shield}" : $"Can {current}/{max}";
 
         public void Bind(Health health, Text label, RectTransform barFill = null)
         {

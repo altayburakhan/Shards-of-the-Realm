@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.Tests
         public void ApplyStats_FasterAndAttacksMoreOften_WindupUnchanged_SpeedCapped()
         {
             var goblin = ScriptableObject.CreateInstance<EnemyDefinition>();
-            goblin.moveSpeed = 3.2f;
+            goblin.moveSpeed = 3f;
             goblin.attackCooldown = 1f;
             goblin.attackRecovery = 0.4f;
             goblin.attackWindup = 0.4f;
@@ -22,9 +22,9 @@ namespace ShardsOfTheRealm.Tests
             try
             {
                 Assert.IsTrue(EnemyElite.ApplyStats(goblin, EliteElement.Air));
-                Assert.AreEqual(3.2f * 1.35f, goblin.moveSpeed, 1e-4f);
-                Assert.AreEqual(0.65f, goblin.attackCooldown, 1e-4f);
-                Assert.AreEqual(0.26f, goblin.attackRecovery, 1e-4f);
+                Assert.AreEqual(3f * 1.45f, goblin.moveSpeed, 1e-4f);
+                Assert.AreEqual(0.6f, goblin.attackCooldown, 1e-4f);
+                Assert.AreEqual(0.24f, goblin.attackRecovery, 1e-4f);
                 Assert.AreEqual(0.4f, goblin.attackWindup, 1e-4f, "Uyarı süresi kısalmaz");
 
                 EnemyElite.ApplyStats(bat, EliteElement.Air);
@@ -53,7 +53,7 @@ namespace ShardsOfTheRealm.Tests
             {
                 go.AddComponent<EnemyElite>().Configure(EliteElement.Air, null);
                 Assert.AreNotSame(shared, controller.Definition);
-                Assert.AreEqual(2.7f, controller.Definition.moveSpeed, 1e-4f);
+                Assert.AreEqual(2.9f, controller.Definition.moveSpeed, 1e-4f);
                 Assert.AreEqual(2f, shared.moveSpeed, 1e-4f, "Ortak tanım değişmez");
             }
             finally

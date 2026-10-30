@@ -70,5 +70,40 @@ namespace ShardsOfTheRealm.Tests
             foreach (var enemy in plan.OfKind(SpawnKind.Enemy))
                 Assert.AreEqual(1, enemy.Variant, "1. bölümde yalnızca goblin");
         }
+    
+        [Test]
+        public void Health_GrowsTenPercentEveryThreeRoomsFromFirstRoom()
+        {
+            Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(1, 1), 1e-4f);
+            Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(1, 3), 1e-4f, "İlk üç bölüm taban can");
+            Assert.AreEqual(1.1f, EnemyRoster.HealthMultiplier(1, 4), 1e-4f);
+            Assert.AreEqual(1.5f, EnemyRoster.HealthMultiplier(1, 16), 1e-4f, "Goblin 16. bölümde ×1.5");
+            Assert.AreEqual(1.1f, EnemyRoster.HealthMultiplier(9, 12), 1e-4f, "Okçu goblin kendi ilk bölümünden sayar");
+            Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(14, 13), 1e-4f);
+        }
+
+        [Test]
+        public void ScaleHealth_UsesOwnCopy_EliteStacksOnTop()
+        {
+            var shared = UnityEngine.ScriptableObject.CreateInstance<Gameplay.Enemies.EnemyDefinition>();
+            shared.maxHealth = 30;
+            var go = new UnityEngine.GameObject("Enemy", typeof(UnityEngine.Rigidbody2D));
+            go.AddComponent<Gameplay.Combat.Health>();
+            var controller = go.AddComponent<Gameplay.Enemies.EnemyController>();
+            controller.SetDefinition(shared);
+            try
+            {
+                controller.ScaleHealth(EnemyRoster.HealthMultiplier(2, 8));
+                Assert.AreEqual(36, controller.Definition.maxHealth, "30 × 1.2");
+                Assert.AreEqual(30, shared.maxHealth, "Ortak tanım değişmez");
+                go.AddComponent<Gameplay.Enemies.EnemyElite>().Configure(EliteElement.Earth, null);
+                Assert.AreEqual(65, controller.Definition.maxHealth, "Toprak eliti: 36 × 1.8");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(shared);
+            }
+        }
     }
 }

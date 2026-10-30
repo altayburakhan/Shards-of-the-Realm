@@ -12,16 +12,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// etrafında dönen taşlar (ve gövde hafif taş renginde). Efekt gövdenin arkasında ve önünde döngüyle oynar, ayakları
     /// gövdenin ayaklarına oturur. En arkada element renginde, kenara doğru yumuşakça sönen çok hafif bir parlama nefes
     /// alır gibi atar. Ölünce hepsi kaybolur.
-    /// Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her 0.3 sn'de azami canının %4'ünü yeniler; hava eliti
-    /// %35 hızlı yürür (oyuncunun 1.15 katını geçmez) ve %35 sık saldırır (uyarı süresi aynı); toprak eliti 1.6 kat canlıdır ve
+    /// Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her 0.3 sn'de azami canının %6'sını yeniler; hava eliti
+    /// %45 hızlı yürür (oyuncunun 1.15 katını geçmez), bekleme ve toparlanması %40 kısalır (uyarı süresi aynı); toprak eliti
+    /// 1.8 kat canlıdır ve
     /// vuruşlardan %30 az hasar alır (süreli hasar azalmaz). Değerleri değişen elit, ortak tanımın kendine özel bir kopyasını
     /// kullanır.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     public class EnemyElite : MonoBehaviour, IArmorFilter
     {
-        public const float Scale = 1.12f;
-        public const float EarthScale = 1.3f;
+        public const float Scale = 1.2f;
+        public const float EarthScale = 1.5f;
         /// <summary>Efektler goblin çevresinde çizildi: ayaklar, gövde karesinin ortasının bu kadar altında (birim; 29 px / 52).</summary>
         public const float FeetBelowCentre = 29f / 52f;
         /// <summary>Parlamanın çapı, gövde görselinin büyük kenarının bu katı.</summary>
@@ -38,18 +39,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const float BurnTickSeconds = 0.3f;
 
         /// <summary>Su eliti her RegenTickSeconds'ta azami canının bu kadarını yeniler (vurulsa da durmaz).</summary>
-        public const float RegenFraction = 0.04f;
+        public const float RegenFraction = 0.06f;
         public const float RegenTickSeconds = 0.3f;
 
         /// <summary>Hava eliti bu kat hızlı yürür, ama oyuncunun temel hızının AirSpeedCap katını geçmez.</summary>
-        public const float AirSpeedMultiplier = 1.35f;
+        public const float AirSpeedMultiplier = 1.45f;
         public const float PlayerBaseSpeed = 4f;
         public const float AirSpeedCap = 1.15f;
         /// <summary>Hava elitinin saldırı bekleme ve toparlanma süreleri bu katına iner (hazırlık süresi aynı kalır).</summary>
-        public const float AirAttackTimeMultiplier = 0.65f;
+        public const float AirAttackTimeMultiplier = 0.6f;
 
         /// <summary>Toprak eliti bu kat canlıdır ve vuruşlardan EarthDamageTaken katı hasar alır (en az 1).</summary>
-        public const float EarthHealthMultiplier = 1.6f;
+        public const float EarthHealthMultiplier = 1.8f;
         public const float EarthDamageTaken = 0.7f;
 
         /// <summary>Toprak elitinin gövdesine verilen taş tonu.</summary>
@@ -128,7 +129,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         /// <summary>
         /// Bir yenilenme tikinde eklenecek tam can: azami canın RegenFraction'ı, küsurat carry'de birikir (30 canlıda tik başına
-        /// 1.2: beş tikte altı can). Can doluysa birikmez.
+        /// 1.8: beş tikte dokuz can). Can doluysa birikmez.
         /// </summary>
         public static int RegenStep(int maxHealth, bool full, ref float carry)
         {

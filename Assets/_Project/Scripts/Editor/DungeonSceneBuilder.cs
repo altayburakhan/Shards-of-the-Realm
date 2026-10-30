@@ -56,6 +56,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string MinotaurFolder = "Minotaur";
         public const string MinotaurPrefix = "minotaur";
         public static string ScrollPickupPrefabPath(string root) => root + "/Prefabs/ScrollPickup.prefab";
+        public static string UpgradeOrbPrefabPath(string root) => root + "/Prefabs/UpgradeOrb.prefab";
         public static string GoldPickupPrefabPath(string root) => root + "/Prefabs/GoldPickup.prefab";
         public static string DeathAngelPrefabPath(string root) => root + "/Prefabs/DeathAngel.prefab";
         /// <summary>Ölüm meleğinin bekleme kareleri (PixelLab, güneye bakar): death_angel_idle_&lt;i&gt;.png.</summary>
@@ -126,6 +127,7 @@ namespace ShardsOfTheRealm.EditorTools
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
             var minotaurPrefab = CreateMinotaurPrefab(MinotaurPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
+            var upgradeOrbPrefab = CreateUpgradeOrbPrefab(UpgradeOrbPrefabPath(root));
             var goldPrefab = CreateGoldPickupPrefab(GoldPickupPrefabPath(root));
             var angelPrefab = CreateDeathAngelPrefab(DeathAngelPrefabPath(root), root);
             var equipmentPrefab = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
@@ -181,6 +183,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetBreakablePrefabs(breakablePrefabs);
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
+            director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
             director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.LootSets());
@@ -195,7 +198,7 @@ namespace ShardsOfTheRealm.EditorTools
             BuildRunUi(canvas, run, player);
             // Menü şeridi sağ altta; M haritayı açar.
             BuildGameMenu(canvas, player, floor, walls, painter.PitTilemap, GameMenuBarOffset, painter, level, run,
-                exit.GetComponent<ExitPortal>());
+                exit.GetComponent<ExitPortal>(), equipmentPrefab);
             // Kalıcı gelişimler (Kamp) run başında oyuncuya ve kasaya uygulanır.
             run.gameObject.AddComponent<MetaProgression>().Bind(run, player.GetComponent<PlayerUpgrades>(),
                 run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root));
@@ -211,6 +214,11 @@ namespace ShardsOfTheRealm.EditorTools
             return scene;
         }
 
+        /// <summary>Envanterde eşya simgesinin ahşap çerçevesi.</summary>
+        public const string ItemFrameSpritePath = "Assets/_Project/Art/UI/equipment_slot.png";
+        /// <summary>Envanterdeki insan silueti (PixelLab, 96x128).</summary>
+        public const string PaperDollSpritePath = "Assets/_Project/Art/UI/Inventory/paperdoll_silhouette.png";
+
         /// <summary>Ekstra menü şeridinin yeri (sağ alt köşeden).</summary>
         public static readonly Vector2 GameMenuBarOffset = new Vector2(-8f, 8f);
 
@@ -220,7 +228,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         internal static GameMenu BuildGameMenu(GameObject canvas, GameObject player, UnityEngine.Tilemaps.Tilemap floor,
             UnityEngine.Tilemaps.Tilemap walls, UnityEngine.Tilemaps.Tilemap pits, Vector2 barOffset,
-            MapTilePainter painter = null, DungeonLevel level = null, DungeonRun run = null, ExitPortal exit = null)
+            MapTilePainter painter = null, DungeonLevel level = null, DungeonRun run = null, ExitPortal exit = null,
+            GameObject pickupPrefab = null)
         {
             var exploration = new GameObject("MapExploration").AddComponent<MapExploration>();
             exploration.Bind(floor, walls, pits, player.transform, painter, level);
@@ -231,7 +240,8 @@ namespace ShardsOfTheRealm.EditorTools
             menu.Bind(player.GetComponent<Health>(), player.GetComponent<PlayerInputReader>(),
                 player.GetComponent<ShardsOfTheRealm.Gameplay.Equipment.PlayerEquipment>(), player.GetComponent<PlayerUpgrades>(),
                 exploration, HudBuilder.PixelFont(), HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder),
-                HudBuilder.SlotSprite(), HudBuilder.BarSprite(), HudBuilder.MenuIcons(), barOffset, run, exit);
+                HudBuilder.SlotSprite(), HudBuilder.BarSprite(), HudBuilder.MenuIcons(), barOffset, run, exit,
+                HudBuilder.HudSprite(ItemFrameSpritePath), HudBuilder.HudSprite(PaperDollSpritePath), pickupPrefab);
             return menu;
         }
 
@@ -268,7 +278,7 @@ namespace ShardsOfTheRealm.EditorTools
         private static Sprite[] RunEndIcons() =>
             new[] { LoadIcon("enemy"), LoadIcon("elite"), LoadIcon("chest"), LoadIcon("room"), LoadIcon("boss") };
 
-        /// <summary>Run'ın altını kasaya bağlayan bileşen ve bölüm plakasının altındaki altın sayacı.</summary>
+        /// <summary>Run'ın altını kasaya bağlayan bileşen ve bölüm levhasındaki altın sayacı.</summary>
         private static void BuildGold(GameObject canvas, DungeonRun run, GameObject player)
         {
             var keeper = run.gameObject.AddComponent<RunGoldKeeper>();
@@ -471,6 +481,18 @@ namespace ShardsOfTheRealm.EditorTools
             var boss = CreateDirectionalBoss("MadSoldier", MadSoldierFolder, MadSoldierPrefix, MadSoldierName,
                 MadSoldierMaxHealth, 50f, new Vector2(0f, -0.6f), tuning);
             boss.GetComponent<BossController>().ConfigureCombat(2.5f, 30, 40, 40);
+            // Kendi insan sesi (HaelDB, "Male Grunt/Yelling sounds", CC0): canavar kükremesi yok.
+            boss.GetComponent<BossController>().ConfigureSounds(new BossController.BossSounds
+            {
+                telegraph = Core.Audio.SfxId.MadSoldierGrunt,
+                strikeVoice = Core.Audio.SfxId.MadSoldierShout,
+                charge = Core.Audio.SfxId.MadSoldierBattleCry,
+                wallHitVoice = Core.Audio.SfxId.MadSoldierStagger,
+                enrage = Core.Audio.SfxId.MadSoldierRage,
+                deathRoar = Core.Audio.SfxId.None,
+                hurt = Core.Audio.SfxId.MadSoldierHurt,
+                death = Core.Audio.SfxId.MadSoldierDeath,
+            });
             // 8 karelik savurma: 0-3 kılıcı kaldırır (uyarı boyunca 3. karede bekler), 4. karede iner.
             var animations = boss.GetComponent<BossAnimationDriver>();
             animations.Configure(SandboxSceneBuilder.EnemyFrames(MadSoldierFolder, MadSoldierPrefix, "attack"), 3, 4);
@@ -840,6 +862,31 @@ namespace ShardsOfTheRealm.EditorTools
             coin.AddComponent<GoldPickup>().Configure(renderer, frames, AssetDatabase.LoadAssetAtPath<AudioClip>(CoinSoundPath));
             LightingBuilder.AddGlow(coin.transform, "Glow", CoinGlowColor, 0.6f, 0.4f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(coin, path);
+        }
+
+        /// <summary>Özellik küresinin görseli: menüdeki Yetenekler simgesi (yetenek ağacı), yerde bir karo boyunda.</summary>
+        public const string UpgradeOrbSpritePath = HudBuilder.HudArtFolder + "menu_skills.png";
+        public static readonly Color UpgradeOrbGlowColor = new Color(1f, 0.82f, 0.35f);
+
+        /// <summary>Özellik küresi: elitten %1, boss'tan her zaman düşer; üstünden geçilince yükseltme seçimi açılır.</summary>
+        private static GameObject CreateUpgradeOrbPrefab(string path)
+        {
+            var orb = new GameObject("UpgradeOrb");
+            var collider = orb.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.4f;
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(orb.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = HudBuilder.HudSprite(UpgradeOrbSpritePath);
+            renderer.sortingOrder = 2;
+            if (renderer.sprite != null)
+                visual.transform.localScale = Vector3.one / Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y);
+
+            orb.AddComponent<UpgradeOrbPickup>().Configure(visual.transform);
+            LightingBuilder.AddGlow(orb.transform, "Glow", UpgradeOrbGlowColor, 1.6f, 1f, Vector2.zero);
+            return SandboxSceneBuilder.SavePrefab(orb, path);
         }
 
         private static GameObject CreateScrollPickupPrefab(string path)

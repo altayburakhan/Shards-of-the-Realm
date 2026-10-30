@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
 using ShardsOfTheRealm.World;
 using UnityEditor;
@@ -127,6 +128,91 @@ namespace ShardsOfTheRealm.Tests
             menu.ShowTab(GameMenu.Tab.Skills);
             StringAssert.Contains("henüz yükseltme", menu.SkillsText);
             menu.Close();
+        }
+
+        [Test]
+        public void Inventory_DragBetweenBagAndCharacter_AndDropToGround()
+        {
+            var map = Room();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                EditorTools.SandboxSceneBuilder.PrefabPath(EditorTools.SandboxSceneBuilder.DefaultRoot));
+            var hero = Object.Instantiate(prefab);
+            created.Add(hero);
+            var equipment = hero.GetComponent<PlayerEquipment>();
+            var bag = hero.GetComponent<EquipmentBag>();
+            System.Func<string, EquipmentDefinition> load = id =>
+                AssetDatabase.LoadAssetAtPath<EquipmentDefinition>($"Assets/_Project/Data/Equipment/{id}.asset");
+            equipment.Equip(load("wooden_sword"));
+            equipment.Equip(load("iron_shield"));
+            bag.TryAdd(load("frost_sword"), EquipmentTier.Blue);
+
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            created.Add(canvas);
+            var go = new GameObject("GameMenu", typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            var menu = go.AddComponent<GameMenu>();
+            var pickupPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                EditorTools.DungeonSceneBuilder.EquipmentPickupPrefabPath(EditorTools.SandboxSceneBuilder.DefaultRoot));
+            menu.Bind(null, null, equipment, null, map, null, null, null, null, null, Vector2.zero, equipmentPickup: pickupPrefab);
+            menu.Open(GameMenu.Tab.Inventory);
+
+            var weapon = (int)GameMenu.DollSlot.Weapon;
+            Assert.IsFalse(menu.MoveItem(GameMenu.BagId(0), (int)GameMenu.DollSlot.Shield), "Kılıç kalkan yuvasına girmez");
+            Assert.IsTrue(menu.MoveItem(GameMenu.BagId(0), weapon), "Çantadaki kılıç takılır");
+            Assert.AreSame(load("frost_sword"), equipment.Weapon);
+            Assert.AreEqual(EquipmentTier.Blue, equipment.WeaponTier);
+            Assert.AreSame(load("wooden_sword"), bag[0].item, "Eski kılıç onun hücresine geçer");
+            Assert.IsFalse(menu.MoveItem(weapon, GameMenu.BagId(5)), "Kılıç elden boşa çıkarılamaz");
+
+            Assert.IsTrue(menu.MoveItem((int)GameMenu.DollSlot.Shield, GameMenu.BagId(5)), "Kalkan çantaya çıkarılır");
+            Assert.IsNull(equipment.Shield);
+            Assert.IsTrue(menu.MoveItem(GameMenu.BagId(5), GameMenu.BagId(1)), "Çantada yer değiştirir");
+            Assert.AreSame(load("iron_shield"), bag[1].item);
+
+            Assert.IsTrue(menu.DropToGround(GameMenu.BagId(1)), "Pencerenin dışına bırakılan yere düşer");
+            Assert.IsTrue(bag[1].IsEmpty);
+            var dropped = Object.FindObjectsByType<EquipmentPickup>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, dropped.Length);
+            created.Add(dropped[0].gameObject);
+            Assert.AreSame(load("iron_shield"), dropped[0].Item);
+            Assert.IsFalse(menu.DropToGround(weapon), "Kılıç yere atılamaz");
+            menu.Close();
+        }
+
+        [Test]
+        public void Skills_ListedWithLevels_AndItemSectionsSplitKeyAbilities()
+        {
+            var map = Room();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                EditorTools.SandboxSceneBuilder.PrefabPath(EditorTools.SandboxSceneBuilder.DefaultRoot));
+            var hero = Object.Instantiate(prefab);
+            created.Add(hero);
+            var upgrades = hero.GetComponent<PlayerUpgrades>();
+            // EditMode'da Awake çalışmaz: yükseltme bileşeni elle uyandırılır.
+            typeof(PlayerUpgrades).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(upgrades, null);
+            var upgrade = UpgradeDefinition.Create("test_power", "Güç", StatModifier.Multiply(PlayerStat.AttackDamage, 1.2f));
+            upgrade.maxStacks = 3;
+            Assert.IsTrue(upgrades.Apply(upgrade));
+            Assert.IsTrue(upgrades.Apply(upgrade));
+
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            created.Add(canvas);
+            var go = new GameObject("GameMenu", typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            var menu = go.AddComponent<GameMenu>();
+            menu.Bind(null, null, hero.GetComponent<PlayerEquipment>(), upgrades, map, null, null, null, null, null, Vector2.zero);
+            menu.Open(GameMenu.Tab.Skills);
+            Assert.AreEqual(1, menu.ShownSkills.Count, "Aynı yükseltme bir kez listelenir");
+            StringAssert.Contains("Güç 2/3", menu.SkillsText);
+            menu.Close();
+            Object.DestroyImmediate(upgrade);
+
+            var frost = EquipmentPanel.Sections(
+                AssetDatabase.LoadAssetAtPath<EquipmentDefinition>("Assets/_Project/Data/Equipment/frost_sword.asset"), EquipmentTier.Orange);
+            Assert.IsTrue(frost.Abilities.Exists(line => line.StartsWith("Z:")), "Z yeteneği Yetenekler bölümünde");
+            Assert.IsFalse(frost.Stats.Exists(EquipmentPanel.IsKeyLine));
+            Assert.IsNotEmpty(frost.SetBonus);
         }
     }
 }

@@ -13,6 +13,20 @@ namespace ShardsOfTheRealm.Generation
         public static readonly ulong DropStream = SeedHash.FromString("drop");
         public const float NormalDropChance = 0.06f;
         public const float EliteDropChance = 0.5f;
+        /// <summary>Boss ölünce düşen parşömen sayısı.</summary>
+        public const int BossScrollCount = 4;
+        public static readonly ulong BossScrollStream = SeedHash.FromString("boss-scrolls");
+        /// <summary>Elitin özellik küresi (yükseltme seçimi) düşürme olasılığı; normal düşman düşürmez, boss hep düşürür.</summary>
+        public const float EliteUpgradeOrbChance = 0.01f;
+        public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orb");
+
+        /// <summary>Bölümün enemyIndex'inci düşmanı ölünce özellik küresi düşürür mü (yalnızca elit)?</summary>
+        public static bool RollUpgradeOrb(ulong mapSeed, int enemyIndex, bool elite) =>
+            elite && new SeededRandom(SeedHash.Combine(mapSeed, UpgradeOrbStream, (ulong)enemyIndex)).Chance(EliteUpgradeOrbChance);
+
+        /// <summary>Boss'un düşürdüğü parşömenler (BossScrollCount adet).</summary>
+        public static List<ScrollDefinition> RollBossScrolls(IReadOnlyList<ScrollDefinition> pool, ulong seed) =>
+            RollScrolls(BossScrollCount, pool, SeedHash.Combine(seed, BossScrollStream));
 
         /// <summary>
         /// Bölümün enemyIndex'inci düşmanı ölünce parşömen düşürür mü? Düşürürse hangisini (yoksa null).

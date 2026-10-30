@@ -24,6 +24,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject trapPrefab;
         [Tooltip("Yerdeki / düşmandan düşen parşömen.")]
         [SerializeField] private GameObject scrollPickupPrefab;
+        [Tooltip("Özellik küresi (UpgradeOrbPickup): elitten %1, boss'tan her zaman düşer.")]
+        [SerializeField] private GameObject upgradeOrbPrefab;
         [Tooltip("Gizli oda kapısını kapatan kırılabilir duvar.")]
         [SerializeField] private GameObject secretWallPrefab;
         [Tooltip("Duvar dibine konan kırılabilir fıçı/küp/testi çeşitleri (BreakableProp); hücreye göre biri seçilir.")]
@@ -64,6 +66,8 @@ namespace ShardsOfTheRealm.World
         public event System.Action<Chest> ChestOpened;
         /// <summary>Oyuncu yerden bir parşömen aldı.</summary>
         public event System.Action<ScrollDefinition> ScrollCollected;
+        /// <summary>Özellik küresi alındı (DungeonRun yükseltme seçimini açar).</summary>
+        public event System.Action UpgradeOrbCollected;
 
         public SpawnPlan LastPlan { get; private set; }
         /// <summary>Bu bölümde hâlâ yaşayan düşmanlar.</summary>
@@ -93,6 +97,8 @@ namespace ShardsOfTheRealm.World
         }
 
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
+        public void SetUpgradeOrbPrefab(GameObject prefab) => upgradeOrbPrefab = prefab;
+        public bool HasUpgradeOrbPrefab => upgradeOrbPrefab != null;
 
         public void SetGoldPickupPrefab(GameObject prefab) => goldPickupPrefab = prefab;
 
@@ -219,6 +225,7 @@ namespace ShardsOfTheRealm.World
                     var gear = EquipmentDrops.Roll(equipmentPool, mapSeed, enemyCount, point.Elite);
                     var tossSeed = SeedHash.Combine(mapSeed, TossStream, (ulong)enemyCount);
                     var gold = GoldDrops.ForEnemy(point.Elite, tossSeed);
+                    var orb = LootRoller.RollUpgradeOrb(mapSeed, enemyCount, point.Elite);
                     var body = instance.transform;
                     health.Died += () =>
                     {
@@ -227,6 +234,8 @@ namespace ShardsOfTheRealm.World
                             return;
                         if (drop != null)
                             DropScroll(drop, body.position, tossSeed);
+                        if (orb)
+                            DropUpgradeOrb(body.position, tossSeed);
                         if (gear != null)
                             DropEquipment(gear, body.position, tossSeed,
                                 EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
@@ -236,8 +245,14 @@ namespace ShardsOfTheRealm.World
                     enemyCount++;
                 }
 
-                if (navigation != null && instance.TryGetComponent(out EnemyController controller))
-                    controller.Navigation = navigation;
+                if (instance.TryGetComponent(out EnemyController controller))
+                {
+                    if (navigation != null)
+                        controller.Navigation = navigation;
+                    // Her 3 bölümde bir +%10 can (kendi ilk bölümünden itibaren); elit değerleri bunun üstüne.
+                    if (controller.Definition != null)
+                        controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
+                }
                 if (point.Elite)
                     MakeElite(instance, point.Element);
                 if (hunting && instance.TryGetComponent(out EnemyController hunter))
@@ -306,6 +321,31 @@ namespace ShardsOfTheRealm.World
                 return;
             var instance = TossOut(scrollPickupPrefab, position, tossSeed, ScrollTossDistance);
             SetupPickup(instance, scroll);
+        }
+
+        /// <summary>Boss'un parşömenleri (LootRoller.BossScrollCount adet) ölüm yerinin çevresine savrulur.</summary>
+        public void DropBossScrolls(MapData map, ulong seed, Vector3 position)
+        {
+            currentMap = map;
+            var scrolls = LootRoller.RollBossScrolls(lootTable, seed);
+            for (var i = 0; i < scrolls.Count; i++)
+            {
+                if (scrolls[i] != null)
+                    DropScroll(scrolls[i], position, SeedHash.Combine(seed, LootRoller.BossScrollStream, (ulong)i));
+            }
+        }
+
+        /// <summary>Özellik küresini ölüm yerinden yakına savurur; alınınca UpgradeOrbCollected.</summary>
+        public UpgradeOrbPickup DropUpgradeOrb(Vector3 position, ulong tossSeed)
+        {
+            if (upgradeOrbPrefab == null)
+                return null;
+            var instance = TossOut(upgradeOrbPrefab, position, SeedHash.Combine(tossSeed, LootRoller.UpgradeOrbStream),
+                ScrollTossDistance);
+            if (!instance.TryGetComponent(out UpgradeOrbPickup orb))
+                return null;
+            orb.Collected += _ => UpgradeOrbCollected?.Invoke();
+            return orb;
         }
 
         /// <summary>Silah/kalkanı ölüm yerinden yakındaki yürünebilir bir noktaya savurur.</summary>

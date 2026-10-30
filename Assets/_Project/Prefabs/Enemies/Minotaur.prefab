@@ -182,6 +182,15 @@ MonoBehaviour:
   chargeTelegraphLength: 9
   chargeTelegraphWidth: 1.4
   telegraphColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  sounds:
+    telegraph: 26
+    strikeVoice: 0
+    charge: 25
+    wallHitVoice: 0
+    enrage: 25
+    deathRoar: 25
+    hurt: 0
+    death: 0
   spriteRenderer: {fileID: 0}
   telegraph: {fileID: 0}
 --- !u!114 &794788216894610089

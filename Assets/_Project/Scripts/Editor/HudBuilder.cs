@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Oyun içi HUD'u kurar. Yükseltmeler (bufflar) sol üstte; geri kalan her şey alt ortadaki tek panelde: altın
     /// kabartma çerçeveli ahşap bir şerit, iki ucunda dışa bakan ejderha başları, üst kenarında can oluğu, içinde
-    /// yetenekler (LMB, RMB, SPC, Z); fare simgelerin üstüne gelince üstte açıklaması açılır. Parşömenler ve eldeki
+    /// yetenekler (Sol Tık, Sağ Tık, Boşluk, Z); fare simgelerin üstüne gelince üstte açıklaması açılır. Parşömenler ve eldeki
     /// kılıç/kalkan HUD'da yok (parşömen düğmesi ve envanter ekranı gelecek; ScrollCounter ve EquipmentPanel onlar için).
     /// Bölüm plakası sağ üstte. Çizimler Art/UI/Hud'da (Tools/ui_art/hud_art.py),
     /// 1 piksel = 1 HUD birimi; yazılar piksel font (Press Start 2P) ile.
@@ -35,7 +35,11 @@ namespace ShardsOfTheRealm.EditorTools
 
         // 9-dilim kenarları (piksel): şerit ve kutu.
         private const int BarBorder = 12;
-        private const int SlotBorder = 4;
+        /// <summary>
+        /// Kutunun dilim kenarları (sol, alt, sağ, üst): içteki 1 piksellik gölge sol ve üst kenarda olduğu için o kenarlar 5;
+        /// böylece ortası düz kalır, büyük kutularda gölge uzayıp koyu şerit olmaz.
+        /// </summary>
+        public static readonly Vector4 SlotBorders = new Vector4(5f, 4f, 4f, 5f);
 
         private const float PanelBottom = 8f;
         /// <summary>
@@ -79,7 +83,7 @@ namespace ShardsOfTheRealm.EditorTools
             return SandboxSceneBuilder.LoadSprite(path);
         }
 
-        public static Sprite SlotSprite() => HudSprite(SlotSpritePath, Vector4.one * SlotBorder);
+        public static Sprite SlotSprite() => HudSprite(SlotSpritePath, SlotBorders);
 
         /// <summary>Alt HUD şeridinin dokusu (dilimli; ekstra menü şeridi de kullanır).</summary>
         public static Sprite BarSprite() => HudSprite(BarSpritePath, Vector4.one * BarBorder);
@@ -173,9 +177,6 @@ namespace ShardsOfTheRealm.EditorTools
 
         /// <summary>Panelin dizilimine katılmayan parça (ejderha, can oluğu, açıklama kutusu).</summary>
         /// <summary>Plakanın içi koyu ve dolu: çerçevenin içinden duvarlar görünüp yazının üstüne binmesin.</summary>
-        private static void PlaqueBackground(RectTransform plaque) =>
-            Float(HudFactory.Fill(plaque, "Background", new Color(0.06f, 0.04f, 0.09f, 0.92f), 2f).rectTransform);
-
         private static void Float(RectTransform rect) => rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 
         /// <summary>Panelin dizilimine kendi boyuyla katılır.</summary>
@@ -189,7 +190,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Panelin boyunu hemen hesaplar (sahne kaydedilmeden ve testlerde).</summary>
         public static void Relayout(RectTransform panel) => LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
 
-        /// <summary>Şeridin üst kenarındaki can oluğu: bronz çerçeve, içinde kırmızı dolum ve "HP 80/100".</summary>
+        /// <summary>Şeridin üst kenarındaki can oluğu: bronz çerçeve, içinde kırmızı dolum ve "Can 80/100".</summary>
         public static PlayerHud BuildHealthBar(RectTransform panel, Health health, Font font)
         {
             var root = HudFactory.Rect(panel, "HealthBar", new Vector2(0.5f, 1f), new Vector2(0f, HealthRise), Vector2.zero);
@@ -242,51 +243,59 @@ namespace ShardsOfTheRealm.EditorTools
             return counter;
         }
 
-        /// <summary>Bölüm yazısı: sağ üstte, yazıya göre sola doğru uzayan koyu plaka.</summary>
+        /// <summary>
+        /// Bölüm ve altın levhası: sağ üstte, alt HUD şeridiyle (ve menü şeridiyle) aynı çivili ahşap dokuda, aynı ölçekte;
+        /// yazıya göre sola doğru uzar. Önce bölüm yazısı, altın eklenince ince bir ayraçla yanına para simgesi ve sayı.
+        /// </summary>
         public static Text BuildRoomPlaque(GameObject canvas, Font font)
         {
-            var plaque = HudFactory.Rect(canvas.transform, "RoomPlaque", Vector2.one, -Vector2.one * PlaqueMargin, Vector2.zero);
-            // Çerçeve ayrı çocukta (panelin zemini gibi), yoksa plaka boyunu sprite'tan alırdı.
-            PlaqueBackground(plaque);
-            Float(HudFactory.Sliced(plaque, "Frame", SlotSprite()).rectTransform);
-            var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(7, 7, 4, 3);
-            row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            var fitter = plaque.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
+            var plaque = Plaque(canvas);
             var label = HudFactory.Label(plaque, "Label", font, 8, TextAnchor.MiddleCenter, HudFactory.KeyText);
             return label;
         }
 
-        /// <summary>Altın plakası bölüm plakasının bu kadar altında başlar.</summary>
-        private const float GoldPlaqueDrop = 22f;
         private const float GoldIconSize = 9f;
 
-        /// <summary>Run'ın altını: bölüm plakasının altında, para simgesi ve sayı (riskteki turuncu).</summary>
+        /// <summary>Run'ın altını: bölüm levhasında, ayraçtan sonra para simgesi ve sayı (riskteki turuncu).</summary>
         public static Text BuildGoldPlaque(GameObject canvas, Font font, Sprite coin)
         {
-            var plaque = HudFactory.Rect(canvas.transform, "GoldPlaque", Vector2.one,
-                -new Vector2(PlaqueMargin, PlaqueMargin + GoldPlaqueDrop), Vector2.zero);
-            PlaqueBackground(plaque);
-            Float(HudFactory.Sliced(plaque, "Frame", SlotSprite()).rectTransform);
-            var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(6, 7, 4, 3);
-            row.spacing = 3f;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            var fitter = plaque.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var plaque = (RectTransform)canvas.transform.Find(RoomPlaqueName);
+            if (plaque == null)
+                plaque = Plaque(canvas);
+            else
+            {
+                var divider = HudFactory.Fill(plaque, "Divider", new Color(0.12f, 0.07f, 0.04f, 0.9f));
+                var line = divider.gameObject.AddComponent<LayoutElement>();
+                line.preferredWidth = 1f;
+                line.preferredHeight = 10f;
+            }
 
             var icon = HudFactory.Icon(plaque, "Coin", coin, Vector2.one * GoldIconSize);
             var size = icon.gameObject.AddComponent<LayoutElement>();
             size.preferredWidth = size.preferredHeight = GoldIconSize;
-            var label = HudFactory.Label(plaque, "Label", font, 8, TextAnchor.MiddleLeft, HudFactory.KeyText);
+            var label = HudFactory.Label(plaque, "Gold", font, 8, TextAnchor.MiddleLeft, HudFactory.KeyText);
             label.supportRichText = true;
             label.text = "0";
             return label;
+        }
+
+        public const string RoomPlaqueName = "RoomPlaque";
+
+        /// <summary>Boş levha: ahşap şerit dokusu (alt HUD'un ölçeğinde) ve içindekileri yan yana dizen satır.</summary>
+        private static RectTransform Plaque(GameObject canvas)
+        {
+            var plaque = HudFactory.Rect(canvas.transform, RoomPlaqueName, Vector2.one, -Vector2.one * PlaqueMargin, Vector2.zero);
+            // Doku ayrı çocukta (panelin zemini gibi), yoksa levha boyunu sprite'tan alırdı.
+            Float(HudFactory.Sliced(plaque, "Background", BarSprite(), true, PanelScale).rectTransform);
+            var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(11, 11, 9, 8);
+            row.spacing = 6f;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fitter = plaque.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return plaque;
         }
 
         private const float EquipmentSlotSize = 22f;

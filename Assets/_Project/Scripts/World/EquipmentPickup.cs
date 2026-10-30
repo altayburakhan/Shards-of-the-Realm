@@ -8,13 +8,16 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Yerde duran silah ya da kalkan. Üstüne basınca alınmaz: oyuncu yaklaşınca altında "[E] Al: ..." yazar,
-    /// tuşa basınca takılır. Oyuncunun o yuvadaki eski parçası yere bırakılır (bu nesne o parçaya dönüşür).
+    /// tuşa basınca oyuncunun çantasına girer (EquipmentBag; doluysa "Çanta dolu" yazar). Çantası olmayan oyuncu
+    /// doğrudan takar; o yuvadaki eski parçası yere bırakılır (bu nesne o parçaya dönüşür).
     /// Düşmandan düşerken (DropToss) yere inene kadar alınamaz.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class EquipmentPickup : MonoBehaviour, IInteractable
     {
         public const string PromptFormat = "[E] Al: {0}";
+        /// <summary>Çanta doluyken E basılınca yazan uyarı.</summary>
+        public const string BagFullText = "<color=#FF7A5C>Çanta dolu</color>";
         /// <summary>Takas edilen eski parçanın bırakılırken yaptığı küçük zıplama.</summary>
         public const float SwapHopHeight = 0.35f;
         public const float SwapHopSeconds = 0.3f;
@@ -79,13 +82,33 @@ namespace ShardsOfTheRealm.World
         {
             IsFocused = focused;
             if (prompt != null)
+            {
                 prompt.gameObject.SetActive(focused);
+                // "Çanta dolu" uyarısı yeniden yaklaşınca silinir.
+                if (focused)
+                    prompt.text = PromptText;
+            }
         }
 
         public void Interact(GameObject player)
         {
             if (!CanInteract || player == null || !player.TryGetComponent(out PlayerEquipment equipment))
                 return;
+
+            // Çantası olan oyuncu parçayı çantaya alır (menüden sürükleyip takar); çanta doluysa alamaz.
+            if (player.TryGetComponent(out EquipmentBag bag))
+            {
+                if (!bag.TryAdd(item, tier))
+                {
+                    if (prompt != null)
+                        prompt.text = BagFullText;
+                    return;
+                }
+                SfxPlayer.Play(SfxId.ItemPickup, transform.position);
+                item = null;
+                gameObject.SetActive(false);
+                return;
+            }
 
             var old = equipment.ItemIn(item.slot);
             var oldTier = equipment.TierOf(item.slot);

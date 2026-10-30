@@ -30,12 +30,12 @@ namespace ShardsOfTheRealm.Tests
             try
             {
                 go.AddComponent<EnemyElite>().Configure(EliteElement.Earth, null);
-                Assert.AreEqual(48, controller.Definition.maxHealth, "30 × 1.6");
+                Assert.AreEqual(54, controller.Definition.maxHealth, "30 × 1.8");
                 Assert.AreEqual(30, shared.maxHealth, "Ortak tanım değişmez");
 
                 health.Configure(controller.Definition.maxHealth, Faction.Enemy, 0f);
                 health.TakeDamage(new DamageInfo(10, Vector2.right));
-                Assert.AreEqual(41, health.Current, "10'luk vuruş 7 hasar verir");
+                Assert.AreEqual(47, health.Current, "10'luk vuruş 7 hasar verir");
             }
             finally
             {

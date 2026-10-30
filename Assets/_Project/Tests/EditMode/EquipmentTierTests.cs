@@ -11,18 +11,24 @@ namespace ShardsOfTheRealm.Tests
     public class EquipmentTierTests
     {
         [Test]
-        public void Roll_OnlyWhiteInTheFirstEightRooms_ThenAllTiers()
+        public void Roll_UpToMaxBlueUntilRoomNine_ThenAllTiers()
         {
-            var seen = new bool[EquipmentTiers.Count];
-            for (var seed = 0UL; seed < 2000UL; seed++)
+            var early = new int[EquipmentTiers.Count];
+            var late = new int[EquipmentTiers.Count];
+            const int rolls = 4000;
+            for (var seed = 0UL; seed < rolls; seed++)
             {
-                for (var room = 1; room <= EquipmentTierOdds.WhiteOnlyRooms; room++)
-                    Assert.AreEqual(EquipmentTier.White, EquipmentTierOdds.Roll(room, seed), $"bölüm {room}");
-                var tier = EquipmentTierOdds.Roll(EquipmentTierOdds.WhiteOnlyRooms + 1, seed);
-                Assert.AreEqual(tier, EquipmentTierOdds.Roll(EquipmentTierOdds.WhiteOnlyRooms + 1, seed), "Aynı seed aynı tier");
-                seen[(int)tier] = true;
+                early[(int)EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms, seed)]++;
+                var tier = EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms + 1, seed);
+                Assert.AreEqual(tier, EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms + 1, seed), "Aynı seed aynı tier");
+                late[(int)tier]++;
             }
-            CollectionAssert.AreEqual(new[] { true, true, true, true, true }, seen, "Sonra beş tier de düşebilir");
+            Assert.AreEqual(0.8f, early[0] / (float)rolls, 0.03f, "1-9: beyaz %80");
+            Assert.AreEqual(0.05f, early[2] / (float)rolls, 0.015f, "1-9: mavi %5");
+            Assert.AreEqual(0, early[3] + early[4], "1-9: mor ve turuncu yok");
+            Assert.AreEqual(0.5f, late[0] / (float)rolls, 0.03f, "10-16: beyaz %50");
+            Assert.AreEqual(0.04f, late[3] / (float)rolls, 0.015f, "10-16: mor %4");
+            Assert.Greater(late[4], 0, "10-16: turuncu düşebilir");
         }
 
         [Test]

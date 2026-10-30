@@ -15,8 +15,9 @@ MonoBehaviour:
   id: Skeleton
   displayName: "\u0130skelet"
   sprite: {fileID: 21300000, guid: ab5fef0991df2c9489aca3e10ff90c29, type: 3}
+  tags: 4
   firstRoom: 2
-  maxHealth: 30
+  maxHealth: 40
   colliderRadius: 0.3
   moveSpeed: 1.8
   flying: 0

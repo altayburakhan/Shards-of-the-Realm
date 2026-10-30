@@ -643,3 +643,63 @@ MonoBehaviour:
     pitch: 1
     pitchJitter: 0.08
     minInterval: 0.04
+  - id: 75
+    clips:
+    - {fileID: 8300000, guid: 50ba8b4709ee73a4f8f787e4878e18f7, type: 3}
+    - {fileID: 8300000, guid: 028b06621561de64592b62ea5945627f, type: 3}
+    - {fileID: 8300000, guid: b1442574cbae0ec42aeb65551206d95c, type: 3}
+    volume: 0.2870852
+    pitch: 0.95
+    pitchJitter: 0.04
+    minInterval: 0.3
+  - id: 76
+    clips:
+    - {fileID: 8300000, guid: b1cb1d7096251d8429a89ce00bdba9ad, type: 3}
+    - {fileID: 8300000, guid: 13e1a93faa8ba5547893479a90ffb132, type: 3}
+    - {fileID: 8300000, guid: 8951538b0795c4940bf673fc85fdf6e1, type: 3}
+    - {fileID: 8300000, guid: 4f4e3b9657364c949ac19fcd1fa6da9e, type: 3}
+    volume: 0.3774508
+    pitch: 0.95
+    pitchJitter: 0.04
+    minInterval: 0.3
+  - id: 77
+    clips:
+    - {fileID: 8300000, guid: f31a488c9f0d5fb49a380f02df784800, type: 3}
+    - {fileID: 8300000, guid: 9f4f0466a4f0c494cbb8cf765712a9fd, type: 3}
+    - {fileID: 8300000, guid: 7f59c608793fcba449a48111b3bbf630, type: 3}
+    volume: 0.3499145
+    pitch: 0.95
+    pitchJitter: 0.03
+    minInterval: 0.5
+  - id: 78
+    clips:
+    - {fileID: 8300000, guid: bfcb912b8e8e74642b464a07c32851b5, type: 3}
+    - {fileID: 8300000, guid: bed8042d6ea8a3242aeb66ac936206a5, type: 3}
+    volume: 0.36320835
+    pitch: 0.92
+    pitchJitter: 0
+    minInterval: 1
+  - id: 79
+    clips:
+    - {fileID: 8300000, guid: e18a0c732e1e36540aa59a96546d8d8b, type: 3}
+    - {fileID: 8300000, guid: 0208edb56aae3fc409130a7901a5b036, type: 3}
+    - {fileID: 8300000, guid: 0c6afa65fe428d34b9705da4bc6d7f49, type: 3}
+    volume: 0.38532037
+    pitch: 0.95
+    pitchJitter: 0.05
+    minInterval: 1.2
+  - id: 80
+    clips:
+    - {fileID: 8300000, guid: 878c7eee4bef05d418c60e5424b3676f, type: 3}
+    - {fileID: 8300000, guid: d2c1fcec121574d4fbf7f61acb182b70, type: 3}
+    volume: 0.33315265
+    pitch: 0.95
+    pitchJitter: 0.03
+    minInterval: 0.5
+  - id: 81
+    clips:
+    - {fileID: 8300000, guid: 8461ae5b8add739469bd986e885e79bb, type: 3}
+    volume: 0.5589138
+    pitch: 0.95
+    pitchJitter: 0
+    minInterval: 1

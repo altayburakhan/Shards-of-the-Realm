@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.World
     {
         public static readonly ulong EquipStream = SeedHash.FromString("equip");
         public static readonly ulong BossStream = SeedHash.FromString("equip-boss");
-        public const float NormalDropChance = 0.03f;
+        public const float NormalDropChance = 0.05f;
         public const float EliteDropChance = 0.2f;
 
         /// <summary>Bölümün enemyIndex'inci düşmanı ölünce parça düşürür mü? Düşürürse hangisini (yoksa null).</summary>

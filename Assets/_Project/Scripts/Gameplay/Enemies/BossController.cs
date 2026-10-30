@@ -17,6 +17,30 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
     public class BossController : MonoBehaviour
     {
+        /// <summary>
+        /// Boss'un sesleri. Varsayılanlar canavar kükremesi (Dev Minotor); Deli Asker kendi insan sesini kullanır.
+        /// None olan çalınmaz.
+        /// </summary>
+        [Serializable]
+        public class BossSounds
+        {
+            [Tooltip("Saldırı uyarısı başlarken.")]
+            public SfxId telegraph = SfxId.BossTelegraph;
+            [Tooltip("Kılıç / yere vuruş inerken vuruş sesine eklenen bağırış.")]
+            public SfxId strikeVoice = SfxId.None;
+            [Tooltip("Hücum başlarken.")]
+            public SfxId charge = SfxId.BossRoar;
+            [Tooltip("Hücumda duvara çarpınca çarpma sesine eklenen ses.")]
+            public SfxId wallHitVoice = SfxId.None;
+            [Tooltip("Can yarıya inip öfkelenince.")]
+            public SfxId enrage = SfxId.BossRoar;
+            [Tooltip("Ölünce (genel düşman ölüm sesinin yanında).")]
+            public SfxId deathRoar = SfxId.BossRoar;
+            [Tooltip("Hasar ve ölüm sesi (Health.SetVoice); None ise genel düşman sesi.")]
+            public SfxId hurt = SfxId.None;
+            public SfxId death = SfxId.None;
+        }
+
         public const string DisplayName = "Deli Asker";
         public const int DefaultMaxHealth = 500;
         private const float TelegraphMinAlpha = 0.15f;
@@ -46,6 +70,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private float chargeTelegraphLength = 9f;
         [SerializeField] private float chargeTelegraphWidth = 1.4f;
         [SerializeField] private Color telegraphColor = new Color(1f, 0.15f, 0.1f, 1f);
+        [SerializeField] private BossSounds sounds = new BossSounds();
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private SpriteRenderer telegraph;
 
@@ -114,6 +139,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             body.freezeRotation = true;
             health = GetComponent<Health>();
             health.Configure(maxHealth, Faction.Enemy, 0.1f);
+            health.SetVoice(sounds.hurt, sounds.death);
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             directional = GetComponent<SpriteFrameAnimator>() != null;
@@ -161,7 +187,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     if (toTarget.sqrMagnitude > 0.0001f)
                         aim = toTarget.normalized;
                     ShowTelegraph(Pattern.CurrentAttack);
-                    SfxPlayer.Play(SfxId.BossTelegraph, body.position);
+                    Play(sounds.telegraph);
                     TelegraphStarted?.Invoke(Pattern.CurrentAttack);
                     break;
                 case BossEvent.Strike:
@@ -171,7 +197,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossEvent.ChargeStarted:
                     HideTelegraph();
                     chargeHitPlayer = false;
-                    SfxPlayer.Play(AttackSound(BossAttack.Charge), body.position);
+                    Play(sounds.charge);
                     AttackPerformed?.Invoke(BossAttack.Charge);
                     break;
                 case BossEvent.Pulse:
@@ -242,6 +268,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             maxHealth = Mathf.Max(1, bossMaxHealth);
         }
 
+        public BossSounds Sounds => sounds;
+
+        /// <summary>Prefab kurulurken: boss'un kendi sesleri.</summary>
+        public void ConfigureSounds(BossSounds bossSounds) => sounds = bossSounds ?? new BossSounds();
+
         /// <summary>Prefab kurulurken: yürüme hızı ve saldırı hasarları.</summary>
         public void ConfigureCombat(float walkSpeed, int slash, int slam, int charge)
         {
@@ -286,6 +317,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             }
 
             SfxPlayer.Play(AttackSound(attack), origin);
+            Play(sounds.strikeVoice);
             AttackPerformed?.Invoke(attack);
         }
 
@@ -380,6 +412,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 Pattern.EndCharge(Time.time, hitWall: true);
                 body.linearVelocity = Vector2.zero;
                 SfxPlayer.Play(SfxId.BossWallHit, body.position);
+                Play(sounds.wallHitVoice);
                 ChargeEnded?.Invoke(true);
             }
         }
@@ -403,14 +436,20 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (!Pattern.IsEnraged && current > 0 && current * 2 <= max)
             {
                 Pattern.Enrage();
-                SfxPlayer.Play(SfxId.BossRoar, body.position);
+                Play(sounds.enrage);
                 Enraged?.Invoke();
             }
         }
 
+        private void Play(SfxId sound)
+        {
+            if (sound != SfxId.None)
+                SfxPlayer.Play(sound, body.position);
+        }
+
         private void OnDied()
         {
-            SfxPlayer.Play(SfxId.BossRoar, body.position);
+            Play(sounds.deathRoar);
             Pattern.Kill();
             stompWaves.Clear();
             body.linearVelocity = Vector2.zero;

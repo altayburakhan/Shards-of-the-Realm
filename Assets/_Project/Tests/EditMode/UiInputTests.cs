@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void HealthText_Format()
         {
-            Assert.AreEqual("HP 40/100", PlayerHud.FormatHealth(40, 100));
+            Assert.AreEqual("Can 40/100", PlayerHud.FormatHealth(40, 100));
         }
 
         [Test]

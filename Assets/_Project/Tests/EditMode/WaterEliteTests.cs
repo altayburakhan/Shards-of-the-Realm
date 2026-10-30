@@ -12,14 +12,14 @@ namespace ShardsOfTheRealm.Tests
         public void RegenStep_CarriesFractions_StopsWhenFull()
         {
             var carry = 0f;
-            // 30 can: tik başına 1.2, beş tikte altı can.
+            // 30 can: tik başına 1.8, beş tikte dokuz can.
             var healed = 0;
             for (var i = 0; i < 5; i++)
                 healed += EnemyElite.RegenStep(30, false, ref carry);
-            Assert.AreEqual(6, healed);
+            Assert.AreEqual(9, healed);
             Assert.AreEqual(0, EnemyElite.RegenStep(30, true, ref carry), "Can doluyken yenilenmez");
             Assert.AreEqual(0f, carry, "Doluyken küsurat birikmez");
-            Assert.AreEqual(4, EnemyElite.RegenStep(100, false, ref carry), "100 can: tik başına 4");
+            Assert.AreEqual(6, EnemyElite.RegenStep(100, false, ref carry), "100 can: tik başına 6");
         }
 
         private static (GameObject go, Health health, EnemyElite elite) Elite(EliteElement element)
@@ -34,7 +34,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void WaterElite_RegensFourPercentEveryPointThreeSeconds_EvenWhileHit()
+        public void WaterElite_RegensSixPercentEveryPointThreeSeconds_EvenWhileHit()
         {
             var (go, health, elite) = Elite(EliteElement.Water);
             var reported = 0;
@@ -44,11 +44,11 @@ namespace ShardsOfTheRealm.Tests
             {
                 health.TakeDamage(new DamageInfo(50, Vector2.right));
                 elite.TickRegen(0.3f);
-                Assert.AreEqual(54, health.Current);
+                Assert.AreEqual(56, health.Current);
                 health.TakeDamage(new DamageInfo(10, Vector2.right));
                 elite.TickRegen(0.9f);
-                Assert.AreEqual(56, health.Current, "Vurulsa da yenilemeye devam eder: 44 + 3 tik × 4");
-                Assert.AreEqual(16, reported, "Her yenileme hasar yazısına bildirilir (+4 × 4)");
+                Assert.AreEqual(64, health.Current, "Vurulsa da yenilemeye devam eder: 46 + 3 tik × 6");
+                Assert.AreEqual(24, reported, "Her yenileme hasar yazısına bildirilir (+6 × 4)");
             }
             finally
             {

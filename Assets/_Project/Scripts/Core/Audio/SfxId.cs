@@ -139,5 +139,15 @@ namespace ShardsOfTheRealm.Core.Audio
         // Büyü takımı: büyü dalgası (Z) ve ikinci dalga
         ArcaneWave,
         ArcaneEcho,
+
+        // Deli Asker'in sesi (tek seslendirmen): saldırı hazırlığında hırıltı, vuruşta bağırış, hücumda savaş çığlığı,
+        // öfkelenince çığlık, hasar alınca inleme, duvara çarpınca sendeleme, ölüm çığlığı
+        MadSoldierGrunt,
+        MadSoldierShout,
+        MadSoldierBattleCry,
+        MadSoldierRage,
+        MadSoldierHurt,
+        MadSoldierStagger,
+        MadSoldierDeath,
     }
 }

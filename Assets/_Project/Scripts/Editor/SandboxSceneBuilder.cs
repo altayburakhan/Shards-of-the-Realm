@@ -109,6 +109,18 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Ölümsüz düşmanlar (Kutsal takımı): iskeletler.</summary>
         public static readonly string[] UndeadIds = { SkeletonId, SkeletonArcherId, GiantSkeletonId };
 
+        /// <summary>Düşmanların türleri (Dusman_Listesi.txt "Tür"); her kurulumda yenilenir.</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, EnemyTags> EnemyTagsOf =
+            new System.Collections.Generic.Dictionary<string, EnemyTags>
+            {
+                [GoblinId] = EnemyTags.Living | EnemyTags.Goblin,
+                [SkeletonId] = EnemyTags.Undead,
+                [GoblinArcherId] = EnemyTags.Living | EnemyTags.Goblin | EnemyTags.Ranged,
+                [BatId] = EnemyTags.Living | EnemyTags.Animal | EnemyTags.Flying,
+                [SkeletonArcherId] = EnemyTags.Undead | EnemyTags.Ranged,
+                [GiantSkeletonId] = EnemyTags.Undead,
+            };
+
         /// <summary>
         /// Düşman kareleri (PixelLab, 52 px = 1 birim, 88x88 tuval, oyuncu gibi ayaklar kare ortasının ~29 px altında):
         /// {klasör}/{önek}_{animasyon}_{yön}_{sıra}.png; idle yön başına 1 kare, run ve attack 4 kare. Doğu yönleri batının
@@ -233,7 +245,8 @@ namespace ShardsOfTheRealm.EditorTools
             var ui = BuildUi(player.GetComponent<Health>());
             DungeonSceneBuilder.BuildDamageNumbers(root);
             DungeonSceneBuilder.BuildGameMenu(ui, player, GameObject.Find("Floor").GetComponent<Tilemap>(),
-                GameObject.Find("Walls").GetComponent<Tilemap>(), null, DungeonSceneBuilder.GameMenuBarOffset);
+                GameObject.Find("Walls").GetComponent<Tilemap>(), null, DungeonSceneBuilder.GameMenuBarOffset,
+                pickupPrefab: AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.EquipmentPickupPrefabPath(root)));
             // HUD simgelerinin açıklaması fareyle açılır: fare olayları için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
                 typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
@@ -293,7 +306,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "İskelet";
                     d.firstRoom = 2;
-                    d.maxHealth = 30;
+                    d.maxHealth = 40;
                     d.moveSpeed = 1.8f;
                     d.attackDamage = 15;
                     d.attackWindup = 0.5f;
@@ -304,7 +317,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Goblin Yağmacı";
                     d.firstRoom = 1;
-                    d.maxHealth = 15;
+                    d.maxHealth = 25;
                     d.moveSpeed = 3.2f;
                     d.attackDamage = 8;
                     d.attackWindup = 0.3f;
@@ -316,8 +329,8 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Okçu Goblin";
                     d.firstRoom = 9;
-                    d.maxHealth = 12;
-                    d.moveSpeed = 2.6f;
+                    d.maxHealth = 20;
+                    d.moveSpeed = 2f;
                     d.aggroRange = 8f;
                     d.attackRange = 5f;
                     d.attackDamage = 10;
@@ -353,7 +366,7 @@ namespace ShardsOfTheRealm.EditorTools
                     d.displayName = "Okçu İskelet";
                     d.firstRoom = 14;
                     d.maxHealth = 20;
-                    d.moveSpeed = 1.8f;
+                    d.moveSpeed = 1.5f;
                     d.aggroRange = 8f;
                     d.attackRange = 5f;
                     d.attackDamage = 12;
@@ -364,20 +377,21 @@ namespace ShardsOfTheRealm.EditorTools
                     d.ranged = true;
                     d.projectileSpeed = 8f;
                 },
-                // Dev iskelet: şimdilik yalnız Kemik Kılıcı'nın yoldaşı ve Sandbox'ta; ileride düşman olarak açılacak.
+                // Dev iskelet: 17. bölümden (16 bölümlük run'da henüz çıkmaz); Kemik Kılıcı'nın yoldaşı ve Sandbox'ta.
                 [GiantSkeletonId] = d =>
                 {
                     d.displayName = "Dev İskelet";
-                    d.firstRoom = 99;
+                    d.firstRoom = 17;
                     d.maxHealth = 150;
                     d.colliderRadius = 0.5f;
-                    d.moveSpeed = 1.3f;
-                    d.attackRange = 1.4f;
+                    d.moveSpeed = 1.5f;
+                    d.aggroRange = 8f;
+                    d.attackRange = 1.2f;
                     d.attackDamage = 30;
                     d.attackWindup = 0.8f;
                     d.attackRecovery = 0.6f;
                     d.attackCooldown = 2f;
-                    d.attackKnockback = 8f;
+                    d.attackKnockback = 3f;
                 },
             };
 
@@ -386,6 +400,7 @@ namespace ShardsOfTheRealm.EditorTools
             {
                 var (id, folder, prefix) = EnemyTypes[i];
                 var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, id), id, defaults[id]);
+                definition.tags = EnemyTagsOf[id];
                 definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
                 var idle = EnemyFrames(folder, prefix, "idle");
@@ -530,6 +545,8 @@ namespace ShardsOfTheRealm.EditorTools
             // Inspector'dan kılıç/kalkan ince ayarı (asset'te durur, oyuncu yeniden kurulunca silinmez).
             player.AddComponent<EquipmentTuning>().Configure(EquipmentTuningEditor.GetOrCreateAsset());
             var playerEquipment = player.AddComponent<PlayerEquipment>();
+            // Yerden alınan parçalar çantaya girer; menüde sürükle-bırakla takılır.
+            player.AddComponent<EquipmentBag>();
             playerEquipment.Configure(startWeapon, startShield);
             playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
             // Eşyaların tier ve takım etkileri (ör. Demir takımın hasar azaltması).

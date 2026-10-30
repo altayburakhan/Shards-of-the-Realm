@@ -252,6 +252,13 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(soldier.Tuning.stunOnWall, "öfkesizken duvara çarpınca sersemlemez");
             Assert.AreEqual(0.8f, soldier.Tuning.enragedSeconds, 0.001f);
             Assert.AreEqual(3f, soldier.Tuning.enragedChargeStunSeconds, 0.001f);
+            // Kendi insan sesi; canavar kükremesi Minotor'da kalır.
+            Assert.AreEqual(Core.Audio.SfxId.MadSoldierBattleCry, soldier.Sounds.charge);
+            Assert.AreEqual(Core.Audio.SfxId.MadSoldierDeath, soldier.Sounds.death);
+            Assert.AreEqual(Core.Audio.SfxId.None, soldier.Sounds.deathRoar);
+            Assert.AreEqual(Core.Audio.SfxId.BossRoar,
+                run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>().Sounds.charge);
+            Assert.IsNotEmpty(EditorTools.AudioBuilder.LoadClips(Core.Audio.SfxId.MadSoldierBattleCry));
             var animations = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(animations);
             Assert.IsTrue(animations.HasSlam, "yere vuruşun kendi animasyonu");

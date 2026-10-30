@@ -7,12 +7,15 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Can çubuğunun altında alınan yükseltmeler: renkli küçük kareler, üstünde baş harf, tekrar alındıysa "×2".
+    /// Can çubuğunun altında alınan yükseltmeler: kenarı kategori renginde küçük kutularda simgeleri (yoksa baş harf), tekrar
+    /// alındıysa "×2".
     /// Fare üstüne gelince altta adı ve açıklaması yazar. Renk kategoriden gelir (genel / silah / sınıf).
     /// </summary>
     public class UpgradeIcons : MonoBehaviour
     {
-        private const float IconSize = 16f;
+        /// <summary>Kutu (kenar dahil) ve içindeki simge: 32 px simge tam yarı ölçekte (720p'de 1:1 piksel) çizilir.</summary>
+        private const float IconSize = 20f;
+        private const float IconArt = 16f;
         private const float Gap = 3f;
 
         public static readonly Color GeneralColor = new Color(0.35f, 0.6f, 0.9f);
@@ -105,14 +108,15 @@ namespace ShardsOfTheRealm.UI
         {
             var icon = HudFactory.Rect(row, "Upgrade_" + upgrade.id, new Vector2(0f, 1f),
                 new Vector2(index * (IconSize + Gap), 0f), new Vector2(IconSize, IconSize));
-            HudFactory.Fill(icon, "Border", HudFactory.Border);
-            var face = HudFactory.Fill(icon, "Face", ColorFor(upgrade.category), 1f);
+            // Kategori rengi kenarda, içi koyu: simge okunur kalır.
+            HudFactory.Fill(icon, "Border", ColorFor(upgrade.category));
+            var face = HudFactory.Fill(icon, "Face", HudFactory.Panel, 1f);
             // Fare üstüne gelmeyi yalnızca bu yakalar.
             face.raycastTarget = true;
 
-            // Kartların büyük simgesi (32 px) bu küçük kutuda bozulur: yalnızca kutuya sığan simge çizilir, yoksa baş harf.
-            if (upgrade.icon != null && upgrade.icon.rect.width <= IconSize)
-                HudFactory.Icon(icon, "Icon", upgrade.icon, new Vector2(12f, 12f));
+            // Kartlardaki simge (32 px) tam yarı ölçekte; simgesi yoksa baş harf.
+            if (upgrade.icon != null)
+                HudFactory.Icon(icon, "Icon", upgrade.icon, Vector2.one * IconArt);
             else
             {
                 var letter = HudFactory.Label(icon, "Letter", font, 8, TextAnchor.MiddleCenter, Color.white);

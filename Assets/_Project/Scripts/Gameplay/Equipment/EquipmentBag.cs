@@ -1,0 +1,159 @@
+using System;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Equipment
+{
+    /// <summary>
+    /// Oyuncunun çantası (run boyunca): Columns x Rows hücre, her hücrede bir parça ve tieri ya da boşluk. Yerden alınan
+    /// parçalar buraya girer (EquipmentPickup); menüde sürükle-bırakla takılır, çıkarılır, yer değiştirir. Kılıç elden
+    /// boşa çıkarılamaz, yalnızca başka bir kılıçla yer değiştirir.
+    /// </summary>
+    [RequireComponent(typeof(PlayerEquipment))]
+    public class EquipmentBag : MonoBehaviour
+    {
+        public const int Columns = 6;
+        public const int Rows = 4;
+        public const int Size = Columns * Rows;
+
+        [Serializable]
+        public struct Entry
+        {
+            public EquipmentDefinition item;
+            public EquipmentTier tier;
+
+            public Entry(EquipmentDefinition item, EquipmentTier tier)
+            {
+                this.item = item;
+                this.tier = tier;
+            }
+
+            public bool IsEmpty => item == null;
+        }
+
+        [SerializeField] private Entry[] cells = new Entry[Size];
+
+        /// <summary>Çantanın içeriği değişti (ekleme, takma, çıkarma, yer değiştirme).</summary>
+        public event Action Changed;
+
+        public Entry this[int index] => Valid(index) ? Cells[index] : default;
+
+        public int Count
+        {
+            get
+            {
+                var count = 0;
+                foreach (var cell in Cells)
+                    if (!cell.IsEmpty)
+                        count++;
+                return count;
+            }
+        }
+
+        public bool IsFull => Count >= Size;
+
+        private Entry[] Cells
+        {
+            get
+            {
+                if (cells == null || cells.Length != Size)
+                    Array.Resize(ref cells, Size);
+                return cells;
+            }
+        }
+
+        private PlayerEquipment Equipment => GetComponent<PlayerEquipment>();
+
+        /// <summary>Kılıç elden boşa çıkarılamaz (oyuncu silahsız kalmasın).</summary>
+        public static bool CanUnequip(EquipmentSlot slot) => slot != EquipmentSlot.Weapon;
+
+        public static bool Valid(int index) => index >= 0 && index < Size;
+
+        /// <summary>Parçayı ilk boş hücreye koyar; çanta doluysa false.</summary>
+        public bool TryAdd(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
+        {
+            if (item == null)
+                return false;
+            var cells = Cells;
+            for (var i = 0; i < cells.Length; i++)
+            {
+                if (!cells[i].IsEmpty)
+                    continue;
+                cells[i] = new Entry(item, item.TierFor(tier));
+                Changed?.Invoke();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>İki hücrenin yerini değiştirir (biri boş olabilir).</summary>
+        public bool Swap(int a, int b)
+        {
+            if (!Valid(a) || !Valid(b) || a == b)
+                return false;
+            var cells = Cells;
+            (cells[a], cells[b]) = (cells[b], cells[a]);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Hücredeki parçayı çıkarıp döner (ör. yere atmak için).</summary>
+        public Entry Take(int index)
+        {
+            if (!Valid(index))
+                return default;
+            var entry = Cells[index];
+            Cells[index] = default;
+            if (!entry.IsEmpty)
+                Changed?.Invoke();
+            return entry;
+        }
+
+        /// <summary>Hücredeki parçayı takar; yuvadaki eski parça (varsa) o hücreye geçer.</summary>
+        public bool EquipFrom(int index)
+        {
+            var equipment = Equipment;
+            if (!Valid(index) || equipment == null || Cells[index].IsEmpty)
+                return false;
+            var entry = Cells[index];
+            var slot = entry.item.slot;
+            var old = equipment.ItemIn(slot);
+            var oldTier = equipment.TierOf(slot);
+            equipment.Equip(entry.item, entry.tier);
+            Cells[index] = old != null ? new Entry(old, oldTier) : default;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// Takılı parçayı hücreye koyar: hücre boşsa parça çıkarılır (kılıç hariç); hücrede aynı yuvanın parçası varsa
+        /// yer değiştirirler. Olmadıysa false.
+        /// </summary>
+        public bool UnequipTo(EquipmentSlot slot, int index)
+        {
+            var equipment = Equipment;
+            if (!Valid(index) || equipment == null)
+                return false;
+            var current = equipment.ItemIn(slot);
+            if (current == null)
+                return false;
+            var target = Cells[index];
+            if (!target.IsEmpty)
+                return target.item.slot == slot && EquipFrom(index);
+            if (!CanUnequip(slot))
+                return false;
+            Cells[index] = new Entry(current, equipment.TierOf(slot));
+            Unequip(equipment, slot);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Takılı parçayı çıkarır (kılıç hariç): kalkan ya da zırh.</summary>
+        public static void Unequip(PlayerEquipment equipment, EquipmentSlot slot)
+        {
+            if (slot == EquipmentSlot.Shield)
+                equipment.UnequipShield();
+            else if (slot == EquipmentSlot.Armor)
+                equipment.UnequipArmor();
+        }
+    }
+}

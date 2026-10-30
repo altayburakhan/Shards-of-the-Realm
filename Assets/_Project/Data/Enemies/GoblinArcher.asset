@@ -15,10 +15,11 @@ MonoBehaviour:
   id: GoblinArcher
   displayName: "Ok\xE7u Goblin"
   sprite: {fileID: 21300000, guid: aa37323c3dd4a204388d76de394b633c, type: 3}
+  tags: 35
   firstRoom: 9
-  maxHealth: 12
+  maxHealth: 20
   colliderRadius: 0.3
-  moveSpeed: 2.6
+  moveSpeed: 2
   flying: 0
   undead: 0
   aggroRange: 8

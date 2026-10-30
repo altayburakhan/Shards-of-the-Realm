@@ -82,13 +82,17 @@ namespace ShardsOfTheRealm.World
         public event Action ScrollChoiceRequested;
         /// <summary>Yerden (ya da düşmanın düşürdüğü) parşömen alındı ve envantere eklendi.</summary>
         public event Action<ScrollDefinition> LootGained;
-        /// <summary>Sandıktan 3 yükseltme teklifi çıktı; oyun duraklatıldı, arayüz seçim ekranını açmalı.</summary>
+        /// <summary>Sandıktan ya da özellik küresinden yükseltme teklifi çıktı; oyun duraklatıldı, arayüz seçim ekranını açmalı.</summary>
         public event Action<IReadOnlyList<UpgradeDefinition>> UpgradeOfferRequested;
         public event Action<UpgradeDefinition> UpgradeChosen;
         /// <summary>Bölümde kalan düşman sayısı değişti (0 olunca çıkış açılır).</summary>
         public event Action<int> EnemiesRemainingChanged;
 
         public static readonly ulong UpgradeStream = SeedHash.FromString("upgrades");
+        public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orbs");
+        /// <summary>Yükseltme seçim ekranının başlığı: sandıktan ya da özellik küresinden.</summary>
+        public const string ChestOfferTitle = "Sandıktan bir güç seç";
+        public const string OrbOfferTitle = "Bir özellik seç";
 
         public RunProgress Progress { get; private set; }
         public ScrollInventory Inventory { get; } = new ScrollInventory();
@@ -151,6 +155,9 @@ namespace ShardsOfTheRealm.World
         /// <summary>Seçim bekleyen yükseltme teklifi (yoksa boş).</summary>
         public IReadOnlyList<UpgradeDefinition> PendingUpgradeOffer { get; private set; } = new UpgradeDefinition[0];
         public bool IsAwaitingUpgradeChoice => PendingUpgradeOffer.Count > 0;
+        /// <summary>Bekleyen teklifin başlığı (ChestOfferTitle ya da OrbOfferTitle).</summary>
+        public string PendingUpgradeTitle { get; private set; } = ChestOfferTitle;
+        public int UpgradeOrbsCollected { get; private set; }
         public int ChestsOpened { get; private set; }
         public int EnemiesRemaining => spawnDirector != null ? spawnDirector.Enemies.Remaining : 0;
 
@@ -335,6 +342,7 @@ namespace ShardsOfTheRealm.World
                 return;
             spawnDirector.ChestOpened += OnChestOpened;
             spawnDirector.ScrollCollected += OnScrollCollected;
+            spawnDirector.UpgradeOrbCollected += OnUpgradeOrbCollected;
             spawnDirector.Enemies.RemainingChanged += OnEnemiesRemainingChanged;
         }
 
@@ -344,6 +352,7 @@ namespace ShardsOfTheRealm.World
                 return;
             spawnDirector.ChestOpened -= OnChestOpened;
             spawnDirector.ScrollCollected -= OnScrollCollected;
+            spawnDirector.UpgradeOrbCollected -= OnUpgradeOrbCollected;
             spawnDirector.Enemies.RemainingChanged -= OnEnemiesRemainingChanged;
         }
 
@@ -368,7 +377,14 @@ namespace ShardsOfTheRealm.World
         private void OnChestOpened(Chest chest)
         {
             ChestsOpened++;
-            OfferUpgrades();
+            OfferUpgrades(SeedHash.Combine(RunSeed, UpgradeStream, (ulong)ChestsOpened), ChestOfferTitle);
+        }
+
+        /// <summary>Özellik küresi alındı: sandıktaki gibi yükseltme seçimi (kendi seed akışıyla).</summary>
+        private void OnUpgradeOrbCollected()
+        {
+            UpgradeOrbsCollected++;
+            OfferUpgrades(SeedHash.Combine(RunSeed, UpgradeOrbStream, (ulong)UpgradeOrbsCollected), OrbOfferTitle);
         }
 
         private void OnScrollCollected(ScrollDefinition scroll)
@@ -383,12 +399,12 @@ namespace ShardsOfTheRealm.World
         /// Run seed'i ve kaçıncı sandık olduğuna göre 3 yükseltme seçer. Seçim ekranı yoksa (dinleyen yoksa)
         /// beklemek oyunu kilitler; o durumda teklif atlanır.
         /// </summary>
-        private void OfferUpgrades()
+        private void OfferUpgrades(ulong seed, string title)
         {
             if (playerUpgrades == null || UpgradeOfferRequested == null || IsAwaitingUpgradeChoice)
                 return;
 
-            var seed = SeedHash.Combine(RunSeed, UpgradeStream, (ulong)ChestsOpened);
+            PendingUpgradeTitle = title;
             var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
                 OfferSize(ExtraOfferChance, seed), seed);
             if (offer.Count > 0)
@@ -568,6 +584,9 @@ namespace ShardsOfTheRealm.World
             if (spawnDirector != null && Boss != null)
             {
                 spawnDirector.DropBossEquipment(level.CurrentMap, level.Seed, Boss.transform.position);
+                // Boss ayrıca 4 parşömen ve bir özellik küresi düşürür.
+                spawnDirector.DropBossScrolls(level.CurrentMap, level.Seed, Boss.transform.position);
+                spawnDirector.DropUpgradeOrb(Boss.transform.position, level.Seed);
                 spawnDirector.DropGold(GoldDrops.ForBoss(BossLevel), Boss.transform.position, level.Seed, GoldSource.Boss);
             }
             BossDefeated?.Invoke();

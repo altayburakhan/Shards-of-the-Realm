@@ -66,7 +66,7 @@ namespace ShardsOfTheRealm.Tests
             tiered.tiers.Add(new UpgradeTier());
             tiered.tiers.Add(new UpgradeTier());
             Assert.AreEqual("Savaşçı", UpgradeChoiceScreen.KindText(tiered), "alt dal yazı değil, armayla gösterilir");
-            StringAssert.StartsWith("<color=#ffd673>Fighter</color>\n", UpgradeChoiceScreen.TipText("Fighter"), "armanın üstünde adı ve açıklaması");
+            StringAssert.StartsWith("<color=#ffd673>Dövüşçü</color>\n", UpgradeChoiceScreen.TipText("Fighter"), "armanın üstünde adı ve açıklaması");
             StringAssert.Contains("Saldırı ve hasar odaklı yol.", UpgradeChoiceScreen.TipText("Fighter"));
             Assert.AreEqual("Kademe 2/3", UpgradeChoiceScreen.LevelText(tiered, 1), "alınacak kademe");
             Assert.AreEqual("Kademe 3/3", UpgradeChoiceScreen.LevelText(tiered, 3));

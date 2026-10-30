@@ -43,6 +43,10 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
   rubberduck, "100 CC0 SFX"
 - Işınlanma (VoidStep) ve hiçlik yarığı (VoidRift, 0.7 hızda kalınlaştırıldı): Ogrebane, "Teleport Spell"
   (opengameart.org/content/teleport-spell); tek kanala indirildi
+- Deli Asker'in sesi (MadSoldierGrunt, MadSoldierShout, MadSoldierBattleCry, MadSoldierRage, MadSoldierHurt,
+  MadSoldierStagger, MadSoldierDeath): HaelDB, "Male Grunt/Yelling sounds" (opengameart.org/content/male-gruntyelling-sounds;
+  CC0 ve OGA-BY 3.0 çift lisanslı, CC0 seçildi); yalnızca 3. seslendirmenin klipleri, tek kanala indirildi, baştaki ve
+  sondaki sessizlik kırpıldı, sonu yumuşatıldı
 
 Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
 yazılmalı. Kısaltılıp sonları yumuşatıldı.

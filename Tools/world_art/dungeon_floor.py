@@ -1,6 +1,7 @@
 # Kesintisiz zindan zemini: duzensiz tas doseme (Voronoi), kenarlardan kendine baglanir (torus), karo siniri gorunmez.
 # SIZE x SIZE piksel cizer; oyunda 32x32'lik parcalara bolunur ve hucreye (x mod n, y mod n) ile dizilir, desen n karoda
-# bir tekrarlar. Renkler PixelLab kaldirim tasi karosundan secildi (koyu, soguk gri), ustune az toprak ve yosun.
+# bir tekrarlar. Renkler PixelLab kaldirim tasi karosundan secildi, ustune az toprak ve yosun. Okunurluk icin kayadan
+# (dungeon_rock.py) belirgin acik ve hafif sicak gri: zemin ile duvar karanlikta da ayrilsin.
 # Kullanim: python3 dungeon_floor.py <cikti.png> [seed]
 import math, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'character_pipeline'))
@@ -9,10 +10,10 @@ from png import write_png
 SIZE = 384
 STONE = 26            # ortalama tas araligi (piksel)
 MORTAR = 1.6          # derz kalinligi (F2 - F1 esigi)
-STONES = [(70, 72, 80), (64, 66, 74), (76, 77, 84), (60, 62, 70), (72, 70, 74), (66, 69, 76)]
-MORTAR_COLOR = (30, 30, 35)
-DIRT = (44, 40, 40)
-MOSS = (52, 66, 48)
+STONES = [(88, 87, 92), (81, 80, 86), (94, 92, 96), (77, 76, 82), (90, 85, 84), (84, 83, 88)]
+MORTAR_COLOR = (36, 34, 38)
+DIRT = (56, 50, 47)
+MOSS = (60, 74, 54)
 
 
 def wrap(d):

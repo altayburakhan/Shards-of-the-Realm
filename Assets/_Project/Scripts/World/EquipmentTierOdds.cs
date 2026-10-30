@@ -4,39 +4,42 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşen eşyanın tieri. İlk WhiteOnlyRooms bölümde yalnızca beyaz düşer; sonrasında Weights oranlarıyla.
-    /// Weights yer tutucudur (asıl oranlar sonra belirlenecek). luck: ileride Kamp'tan gelecek "iyi tier şansı"
-    /// (0 = yok); beyaz dışındaki tierlerin ağırlığını (1 + luck) ile çarpar. Aynı seed hep aynı tier.
+    /// Düşen eşyanın tieri (Dusman_Listesi.txt): EarlyRooms'a kadar (dahil) beyaz %80, yeşil %15, mavi %5; sonrasında
+    /// beyaz %50, yeşil %30, mavi %15, mor %4, turuncu %1. luck: ileride Kamp'tan gelecek "iyi tier şansı" (0 = yok);
+    /// beyaz dışındaki tierlerin ağırlığını (1 + luck) ile çarpar. Aynı seed hep aynı tier.
     /// </summary>
     public static class EquipmentTierOdds
     {
-        public const int WhiteOnlyRooms = 8;
+        public const int EarlyRooms = 9;
 
-        /// <summary>Beyaz, yeşil, mavi, mor, turuncu ağırlıkları (WhiteOnlyRooms'tan sonra). Yer tutucu.</summary>
-        public static readonly float[] Weights = { 70f, 20f, 7f, 2.5f, 0.5f };
+        /// <summary>Beyaz, yeşil, mavi, mor, turuncu ağırlıkları: 1-9. bölüm.</summary>
+        public static readonly float[] EarlyWeights = { 80f, 15f, 5f, 0f, 0f };
+        /// <summary>10-16. bölüm.</summary>
+        public static readonly float[] LateWeights = { 50f, 30f, 15f, 4f, 1f };
 
         public static readonly ulong TierStream = SeedHash.FromString("equip-tier");
+
+        /// <summary>roomNumber'ıncı bölümün (1'den sayılır) tier ağırlıkları.</summary>
+        public static float[] WeightsFor(int roomNumber) => roomNumber <= EarlyRooms ? EarlyWeights : LateWeights;
 
         /// <summary>roomNumber'ıncı bölümde (1'den sayılır) düşen eşyanın tieri.</summary>
         public static EquipmentTier Roll(int roomNumber, ulong seed, float luck = 0f)
         {
-            if (roomNumber <= WhiteOnlyRooms)
-                return EquipmentTier.White;
-
+            var weights = WeightsFor(roomNumber);
             var total = 0f;
-            for (var i = 0; i < Weights.Length; i++)
-                total += WeightOf(i, luck);
+            for (var i = 0; i < weights.Length; i++)
+                total += WeightOf(weights, i, luck);
             var roll = new SeededRandom(SeedHash.Combine(seed, TierStream)).NextFloat() * total;
-            for (var i = 0; i < Weights.Length; i++)
+            for (var i = 0; i < weights.Length; i++)
             {
-                roll -= WeightOf(i, luck);
+                roll -= WeightOf(weights, i, luck);
                 if (roll < 0f)
                     return (EquipmentTier)i;
             }
             return EquipmentTier.White;
         }
 
-        private static float WeightOf(int index, float luck) =>
-            index == 0 ? Weights[0] : Weights[index] * (1f + UnityEngine.Mathf.Max(0f, luck));
+        private static float WeightOf(float[] weights, int index, float luck) =>
+            index == 0 ? weights[0] : weights[index] * (1f + UnityEngine.Mathf.Max(0f, luck));
     }
 }

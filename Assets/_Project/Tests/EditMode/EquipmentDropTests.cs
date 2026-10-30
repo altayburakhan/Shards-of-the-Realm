@@ -158,54 +158,38 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Interact_EquipsItem_AndLeavesOldOneOnTheGround()
+        public void Interact_PutsItemIntoBag_UntilBagIsFull()
         {
             var player = Player();
             var equipment = player.GetComponent<PlayerEquipment>();
+            var bag = player.GetComponent<EquipmentBag>();
             equipment.Equip(Load("wooden_sword"));
 
             var pickup = Pickup(Load("meteorite_sword"));
             pickup.Interact(player);
-            Assert.AreSame(Load("meteorite_sword"), equipment.Weapon, "Yeni kılıç elde");
-            Assert.AreSame(Load("wooden_sword"), pickup.Item, "Eski kılıç yerde kalır");
-            Assert.AreEqual("wooden_sword", pickup.GetComponentInChildren<SpriteRenderer>().sprite.name);
-            Assert.IsFalse(pickup.CanInteract, "Bırakılan kılıç zıplarken hemen geri alınmaz");
-            Assert.IsTrue(pickup.gameObject.activeSelf);
+            Assert.AreSame(Load("wooden_sword"), equipment.Weapon, "Alınan parça takılmaz, çantaya girer");
+            Assert.AreSame(Load("meteorite_sword"), bag[0].item);
+            Assert.IsFalse(pickup.gameObject.activeSelf, "Yerdeki kaybolur");
 
-            // Yuvası boşsa yerdeki eşya alınır ve kaybolur.
-            var shield = Pickup(Load("gold_shield"));
-            shield.Interact(player);
-            Assert.AreSame(Load("gold_shield"), equipment.Shield);
-            Assert.IsFalse(shield.gameObject.activeSelf);
-        }
-
-        [Test]
-        public void Interact_SameItemInHand_StillLeavesTheHeldOneOnTheGround()
-        {
-            // Meteorit Kılıç eldeyken yerdeki Meteorit Kılıç alınınca biri kaybolmamalı.
-            var player = Player();
-            var equipment = player.GetComponent<PlayerEquipment>();
-            equipment.Equip(Load("meteorite_sword"));
-
-            var pickup = Pickup(Load("meteorite_sword"));
-            pickup.Interact(player);
-            Assert.AreSame(Load("meteorite_sword"), equipment.Weapon);
-            Assert.IsTrue(pickup.gameObject.activeSelf, "Eldeki kılıç yere bırakılır");
-            Assert.AreSame(Load("meteorite_sword"), pickup.Item);
+            while (!bag.IsFull)
+                bag.TryAdd(Load("gold_sword"));
+            var extra = Pickup(Load("gold_shield"));
+            extra.Interact(player);
+            Assert.IsTrue(extra.gameObject.activeSelf, "Çanta doluyken alınmaz");
+            Assert.AreEqual(EquipmentPickup.BagFullText, extra.GetComponentInChildren<TMPro.TextMeshPro>(true).text);
         }
 
         [Test]
         public void Interact_DoesNothingWhileItemIsFalling()
         {
             var player = Player();
-            var equipment = player.GetComponent<PlayerEquipment>();
             var pickup = Pickup(Load("gold_sword"));
             pickup.Toss().Begin(Vector3.zero, Vector3.right);
             pickup.Interact(player);
-            Assert.IsNull(equipment.Weapon, "Havadayken alınmaz");
+            Assert.AreEqual(0, player.GetComponent<EquipmentBag>().Count, "Havadayken alınmaz");
             pickup.Toss().Step(1f);
             pickup.Interact(player);
-            Assert.AreSame(Load("gold_sword"), equipment.Weapon);
+            Assert.AreSame(Load("gold_sword"), player.GetComponent<EquipmentBag>()[0].item);
         }
 
         [Test]
