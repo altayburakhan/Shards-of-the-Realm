@@ -43,6 +43,10 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Kan sunağı (PixelLab, 48 px; zindan karosu ölçeğinde 1.5 birim).</summary>
         public const string AltarSpritePath = "Assets/_Project/Art/Biomes/Dungeon/blood_altar.png";
         public static readonly Color AltarGlowColor = new Color(1f, 0.25f, 0.2f);
+        public static string ChallengePrefabPath(string root) => root + "/Prefabs/ChallengeShrine.prefab";
+        /// <summary>Meydan okuma taşı (PixelLab, 48 px).</summary>
+        public const string ChallengeSpritePath = "Assets/_Project/Art/Biomes/Dungeon/challenge_shrine.png";
+        public static readonly Color ChallengeGlowColor = new Color(0.4f, 0.65f, 1f);
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string HiddenChestPrefabPath(string root) => root + "/Prefabs/HiddenChest.prefab";
@@ -127,6 +131,7 @@ namespace ShardsOfTheRealm.EditorTools
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
             var mimicChestPrefab = CreateMimicChestPrefab(root);
             var altarPrefab = CreateAltarPrefab(AltarPrefabPath(root), root);
+            var challengePrefab = CreateChallengePrefab(ChallengePrefabPath(root), root);
             var hiddenChestPrefab = CreateHiddenChestPrefab(HiddenChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
@@ -192,6 +197,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetScrollPickupPrefab(scrollPrefab);
             director.SetMimicChestPrefab(mimicChestPrefab);
             director.SetAltarPrefab(altarPrefab);
+            director.SetChallengePrefab(challengePrefab);
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -823,24 +829,42 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         private static GameObject CreateAltarPrefab(string path, string root)
         {
-            var altar = new GameObject("BloodAltar");
-            var trigger = altar.AddComponent<CircleCollider2D>();
+            var altar = BuildShrine("BloodAltar", AltarSpritePath, BloodAltar.PromptText, AltarGlowColor, root,
+                out var body, out var prompt, out var glow);
+            altar.AddComponent<BloodAltar>().Configure(body, prompt, glow);
+            return SandboxSceneBuilder.SavePrefab(altar, path);
+        }
+
+        /// <summary>Meydan okuma taşı: sunak gibi katı, "[E] Meydan oku"; sürerken üstünde dalga yazar, mavi ışık.</summary>
+        private static GameObject CreateChallengePrefab(string path, string root)
+        {
+            var shrine = BuildShrine("ChallengeShrine", ChallengeSpritePath, ChallengeShrine.PromptText, ChallengeGlowColor, root,
+                out var body, out var prompt, out var glow);
+            shrine.AddComponent<ChallengeShrine>().Configure(body, prompt, glow);
+            return SandboxSceneBuilder.SavePrefab(shrine, path);
+        }
+
+        /// <summary>Oda kenarındaki etkileşimli taş nesne: etkileşim tetikleyicisi, katı çekirdek, görsel, yazı, ışık.</summary>
+        private static GameObject BuildShrine(string name, string spritePath, string promptText, Color glowColor, string root,
+            out SpriteRenderer body, out TMPro.TextMeshPro prompt, out UnityEngine.Rendering.Universal.Light2D glow)
+        {
+            var shrine = new GameObject(name);
+            var trigger = shrine.AddComponent<CircleCollider2D>();
             trigger.isTrigger = true;
             trigger.radius = 0.7f;
             var solid = new GameObject("Solid");
-            solid.transform.SetParent(altar.transform, false);
+            solid.transform.SetParent(shrine.transform, false);
             solid.AddComponent<CircleCollider2D>().radius = 0.35f;
 
             var visual = new GameObject("Sprite");
-            visual.transform.SetParent(altar.transform, false);
-            var body = visual.AddComponent<SpriteRenderer>();
-            body.sprite = SandboxSceneBuilder.LoadSprite(AltarSpritePath);
+            visual.transform.SetParent(shrine.transform, false);
+            body = visual.AddComponent<SpriteRenderer>();
+            body.sprite = SandboxSceneBuilder.LoadSprite(spritePath);
             body.sortingOrder = 3;
 
-            var prompt = WorldText(altar.transform, "Prompt", BloodAltar.PromptText, root, new Vector3(0f, -0.85f, 0f), 1.6f);
-            var glow = LightingBuilder.AddGlow(altar.transform, "Glow", AltarGlowColor, 1.8f, 0.7f, new Vector2(0f, 0.2f));
-            altar.AddComponent<BloodAltar>().Configure(body, prompt, glow);
-            return SandboxSceneBuilder.SavePrefab(altar, path);
+            prompt = WorldText(shrine.transform, "Prompt", promptText, root, new Vector3(0f, -0.85f, 0f), 1.6f);
+            glow = LightingBuilder.AddGlow(shrine.transform, "Glow", glowColor, 1.8f, 0.7f, new Vector2(0f, 0.2f));
+            return shrine;
         }
 
         private static GameObject CreateDeathAngelPrefab(string path, string root)

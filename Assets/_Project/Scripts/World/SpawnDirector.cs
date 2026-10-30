@@ -50,6 +50,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject deathAngelPrefab;
         [Tooltip("Kan sunağı (BloodAltar): bazı bölümlerde, can karşılığı yükseltme seçimi.")]
         [SerializeField] private GameObject altarPrefab;
+        [Tooltip("Meydan okuma taşı (ChallengeShrine): dalga dalga düşman, sonunda garanti parça.")]
+        [SerializeField] private GameObject challengePrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -110,13 +112,76 @@ namespace ShardsOfTheRealm.World
 
         public void SetDeathAngelPrefab(GameObject prefab) => deathAngelPrefab = prefab;
         public void SetAltarPrefab(GameObject prefab) => altarPrefab = prefab;
+        public void SetChallengePrefab(GameObject prefab) => challengePrefab = prefab;
+        public bool HasChallengePrefab => challengePrefab != null;
+
+        /// <summary>Meydan okuma dalgaları taşın bu uzaklığında çıkar.</summary>
+        public const float ChallengeSpawnRadius = 2.5f;
+        /// <summary>Meydan okuma ödülünde iyi tier şansı (TierLuck'a eklenir).</summary>
+        public const float ChallengeTierLuck = 1f;
+
+        /// <summary>Bu bölüme meydan okuma taşını koyar (meleğin kuralıyla, avoid hücreleri dışında); yer ya da prefab yoksa null.</summary>
+        public ChallengeShrine SpawnChallenge(MapData map, ulong mapSeed, IEnumerable<Vector2Int> avoid)
+        {
+            if (challengePrefab == null || map == null)
+                return null;
+            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed, ChallengeShrine.ShrineStream, avoid);
+            if (cell == null)
+                return null;
+            var instance = Create(challengePrefab, cell.Value);
+            if (!instance.TryGetComponent(out ChallengeShrine shrine))
+                return null;
+            var seed = SeedHash.Combine(mapSeed, ChallengeShrine.ShrineStream);
+            shrine.SpawnWave = (count, wave) => SpawnWaveAround(shrine.transform.position, count, SeedHash.Combine(seed, (ulong)wave));
+            shrine.Completed += done =>
+            {
+                var at = done.transform.position + Vector3.down * 0.6f;
+                DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, SeedHash.Combine(seed, TossStream),
+                    EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + ChallengeTierLuck));
+                DropGold(ChallengeShrine.RewardGold, at, SeedHash.Combine(seed, GoldDrops.GoldStream), GoldSource.Chest);
+            };
+            return shrine;
+        }
+
+        /// <summary>
+        /// center'ın çevresinde count düşman (bölümün tür ağırlıklarıyla, bölümün can artışıyla) çıkarır; hepsi oyuncuyu
+        /// hemen kovalar. Yer doluysa merkeze yakın. Bölümün düşman sayısına katılmaz.
+        /// </summary>
+        public List<GameObject> SpawnWaveAround(Vector3 center, int count, ulong seed)
+        {
+            var result = new List<GameObject>();
+            if (enemyPrefabs.Length == 0)
+                return result;
+            var random = new SeededRandom(seed);
+            var weights = EnemyWeights(RoomNumber);
+            for (var i = 0; i < count; i++)
+            {
+                var prefab = enemyPrefabs[EnemyRoster.PickWeighted(weights, random.NextFloat())];
+                var angle = (i / (float)count + random.NextFloat() * 0.2f) * Mathf.PI * 2f;
+                var at = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * ChallengeSpawnRadius;
+                if (Physics2D.OverlapCircle(at, 0.3f) != null)
+                    at = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * 1f;
+                var enemy = Instantiate(prefab, at, Quaternion.identity, transform);
+                enemy.SetActive(true);
+                spawned.Add(enemy);
+                if (enemy.TryGetComponent(out EnemyController controller))
+                {
+                    controller.Navigation = navigation;
+                    if (controller.Definition != null)
+                        controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
+                    controller.Hunt();
+                }
+                result.Add(enemy);
+            }
+            return result;
+        }
         public bool HasAltarPrefab => altarPrefab != null;
 
         /// <summary>Kan sunağı kullanıldı (DungeonRun yükseltme seçimini açar).</summary>
         public event System.Action AltarUsed;
 
         /// <summary>Bu bölüme kan sunağını koyar (meleğin kuralıyla, onun hücresi dışında); yer ya da prefab yoksa null.</summary>
-        public BloodAltar SpawnAltar(MapData map, ulong mapSeed, Vector2Int? avoid)
+        public BloodAltar SpawnAltar(MapData map, ulong mapSeed, IEnumerable<Vector2Int> avoid)
         {
             if (altarPrefab == null || map == null)
                 return null;

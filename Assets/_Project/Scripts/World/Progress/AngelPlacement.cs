@@ -37,15 +37,16 @@ namespace ShardsOfTheRealm.World
             PickCell(map, plan, mapSeed, AngelStream, null);
 
         /// <summary>
-        /// Aynı kuralla (oda kenarı, girişten orta uzaklık) bir hücre; stream seçimi ayırır (ör. kan sunağı), avoid o
-        /// hücreyi (ör. meleğin yeri) dışarıda bırakır.
+        /// Aynı kuralla (oda kenarı, girişten orta uzaklık) bir hücre; stream seçimi ayırır (ör. kan sunağı), avoid bu
+        /// hücreleri (ör. meleğin ve sunağın yeri) dışarıda bırakır.
         /// </summary>
-        public static Vector2Int? PickCell(MapData map, SpawnPlan plan, ulong mapSeed, ulong stream, Vector2Int? avoid)
+        public static Vector2Int? PickCell(MapData map, SpawnPlan plan, ulong mapSeed, ulong stream,
+            IEnumerable<Vector2Int> avoid)
         {
             var distance = SpawnPlanner.WalkDistances(map, map.Start);
             var blocked = new HashSet<Vector2Int> { map.Start, map.Exit };
-            if (avoid.HasValue)
-                blocked.Add(avoid.Value);
+            if (avoid != null)
+                blocked.UnionWith(avoid);
             if (plan != null)
             {
                 foreach (var point in plan.Points)

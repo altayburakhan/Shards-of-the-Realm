@@ -705,11 +705,23 @@ namespace ShardsOfTheRealm.World
             roomsWithoutAngel = Angel != null ? 0 : roomsWithoutAngel + 1;
 
             // Kan sunağı: 2. bölümden itibaren %30 (meleğin yerinde değil).
+            var taken = new List<Vector2Int>();
+            if (Angel != null)
+                taken.Add(spawnDirector.CellOf(Angel.transform.position));
             Altar = BloodAltar.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
-                ? spawnDirector.SpawnAltar(level.CurrentMap, level.Seed,
-                    Angel != null ? spawnDirector.CellOf(Angel.transform.position) : (Vector2Int?)null)
+                ? spawnDirector.SpawnAltar(level.CurrentMap, level.Seed, taken)
+                : null;
+            if (Altar != null)
+                taken.Add(spawnDirector.CellOf(Altar.transform.position));
+
+            // Meydan okuma taşı: 3. bölümden itibaren %25.
+            Challenge = ChallengeShrine.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
+                ? spawnDirector.SpawnChallenge(level.CurrentMap, level.Seed, taken)
                 : null;
         }
+
+        /// <summary>Bu bölümdeki meydan okuma taşı (yoksa null).</summary>
+        public ChallengeShrine Challenge { get; private set; }
 
         /// <summary>Bu bölümdeki kan sunağı (yoksa null).</summary>
         public BloodAltar Altar { get; private set; }
