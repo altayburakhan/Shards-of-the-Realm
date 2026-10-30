@@ -93,6 +93,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>Yükseltme seçim ekranının başlığı: sandıktan ya da özellik küresinden.</summary>
         public const string ChestOfferTitle = "Sandıktan bir güç seç";
         public const string OrbOfferTitle = "Bir özellik seç";
+        public const string AltarOfferTitle = "Kanla bir güç seç";
+        public static readonly ulong AltarOfferStream = SeedHash.FromString("altar-offers");
 
         public RunProgress Progress { get; private set; }
         public ScrollInventory Inventory { get; } = new ScrollInventory();
@@ -343,6 +345,7 @@ namespace ShardsOfTheRealm.World
             spawnDirector.ChestOpened += OnChestOpened;
             spawnDirector.ScrollCollected += OnScrollCollected;
             spawnDirector.UpgradeOrbCollected += OnUpgradeOrbCollected;
+            spawnDirector.AltarUsed += OnAltarUsed;
             spawnDirector.Enemies.RemainingChanged += OnEnemiesRemainingChanged;
         }
 
@@ -353,6 +356,7 @@ namespace ShardsOfTheRealm.World
             spawnDirector.ChestOpened -= OnChestOpened;
             spawnDirector.ScrollCollected -= OnScrollCollected;
             spawnDirector.UpgradeOrbCollected -= OnUpgradeOrbCollected;
+            spawnDirector.AltarUsed -= OnAltarUsed;
             spawnDirector.Enemies.RemainingChanged -= OnEnemiesRemainingChanged;
         }
 
@@ -378,6 +382,15 @@ namespace ShardsOfTheRealm.World
         {
             ChestsOpened++;
             OfferUpgrades(SeedHash.Combine(RunSeed, UpgradeStream, (ulong)ChestsOpened), ChestOfferTitle);
+        }
+
+        public int AltarsUsed { get; private set; }
+
+        /// <summary>Kan sunağı kullanıldı: yükseltme seçimi (kendi seed akışıyla).</summary>
+        private void OnAltarUsed()
+        {
+            AltarsUsed++;
+            OfferUpgrades(SeedHash.Combine(RunSeed, AltarOfferStream, (ulong)AltarsUsed), AltarOfferTitle);
         }
 
         /// <summary>Özellik küresi alındı: sandıktaki gibi yükseltme seçimi (kendi seed akışıyla).</summary>
@@ -690,7 +703,16 @@ namespace ShardsOfTheRealm.World
                 ? spawnDirector.SpawnAngel(level.CurrentMap, level.Seed)
                 : null;
             roomsWithoutAngel = Angel != null ? 0 : roomsWithoutAngel + 1;
+
+            // Kan sunağı: 2. bölümden itibaren %30 (meleğin yerinde değil).
+            Altar = BloodAltar.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
+                ? spawnDirector.SpawnAltar(level.CurrentMap, level.Seed,
+                    Angel != null ? spawnDirector.CellOf(Angel.transform.position) : (Vector2Int?)null)
+                : null;
         }
+
+        /// <summary>Bu bölümdeki kan sunağı (yoksa null).</summary>
+        public BloodAltar Altar { get; private set; }
 
         private int roomsWithoutAngel;
 

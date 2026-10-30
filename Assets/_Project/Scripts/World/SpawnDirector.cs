@@ -48,6 +48,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject goldPickupPrefab;
         [Tooltip("Ölüm meleği (DeathAngel): bazı bölümlerde riskteki altını güvenceye alır.")]
         [SerializeField] private GameObject deathAngelPrefab;
+        [Tooltip("Kan sunağı (BloodAltar): bazı bölümlerde, can karşılığı yükseltme seçimi.")]
+        [SerializeField] private GameObject altarPrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -107,6 +109,29 @@ namespace ShardsOfTheRealm.World
         public void SetGoldPickupPrefab(GameObject prefab) => goldPickupPrefab = prefab;
 
         public void SetDeathAngelPrefab(GameObject prefab) => deathAngelPrefab = prefab;
+        public void SetAltarPrefab(GameObject prefab) => altarPrefab = prefab;
+        public bool HasAltarPrefab => altarPrefab != null;
+
+        /// <summary>Kan sunağı kullanıldı (DungeonRun yükseltme seçimini açar).</summary>
+        public event System.Action AltarUsed;
+
+        /// <summary>Bu bölüme kan sunağını koyar (meleğin kuralıyla, onun hücresi dışında); yer ya da prefab yoksa null.</summary>
+        public BloodAltar SpawnAltar(MapData map, ulong mapSeed, Vector2Int? avoid)
+        {
+            if (altarPrefab == null || map == null)
+                return null;
+            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed, BloodAltar.AltarStream, avoid);
+            if (cell == null)
+                return null;
+            var instance = Create(altarPrefab, cell.Value);
+            if (!instance.TryGetComponent(out BloodAltar altar))
+                return null;
+            altar.Used += _ => AltarUsed?.Invoke();
+            return altar;
+        }
+
+        /// <summary>Dünyadaki noktanın hücresi.</summary>
+        public Vector2Int CellOf(Vector3 position) => painter.WorldToCell(position);
 
         public bool HasDeathAngelPrefab => deathAngelPrefab != null;
 

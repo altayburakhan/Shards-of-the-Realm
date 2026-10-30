@@ -33,10 +33,19 @@ namespace ShardsOfTheRealm.World
             new SeededRandom(SeedHash.Combine(mapSeed, AngelStream)).Chance(Chance);
 
         /// <summary>Meleğin hücresi; uygun hücre yoksa null.</summary>
-        public static Vector2Int? PickCell(MapData map, SpawnPlan plan, ulong mapSeed)
+        public static Vector2Int? PickCell(MapData map, SpawnPlan plan, ulong mapSeed) =>
+            PickCell(map, plan, mapSeed, AngelStream, null);
+
+        /// <summary>
+        /// Aynı kuralla (oda kenarı, girişten orta uzaklık) bir hücre; stream seçimi ayırır (ör. kan sunağı), avoid o
+        /// hücreyi (ör. meleğin yeri) dışarıda bırakır.
+        /// </summary>
+        public static Vector2Int? PickCell(MapData map, SpawnPlan plan, ulong mapSeed, ulong stream, Vector2Int? avoid)
         {
             var distance = SpawnPlanner.WalkDistances(map, map.Start);
             var blocked = new HashSet<Vector2Int> { map.Start, map.Exit };
+            if (avoid.HasValue)
+                blocked.Add(avoid.Value);
             if (plan != null)
             {
                 foreach (var point in plan.Points)
@@ -69,7 +78,7 @@ namespace ShardsOfTheRealm.World
             var pool = preferred.Count > 0 ? preferred : fallback;
             if (pool.Count == 0)
                 return null;
-            var random = new SeededRandom(SeedHash.Combine(mapSeed, AngelStream, 1UL));
+            var random = new SeededRandom(SeedHash.Combine(mapSeed, stream, 1UL));
             return pool[random.Range(0, pool.Count)];
         }
 

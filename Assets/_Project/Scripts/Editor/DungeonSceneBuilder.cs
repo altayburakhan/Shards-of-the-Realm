@@ -39,6 +39,10 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ExitPrefabPath(string root) => root + "/Prefabs/ExitPortal.prefab";
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
         public static string MimicChestPrefabPath(string root) => root + "/Prefabs/MimicChest.prefab";
+        public static string AltarPrefabPath(string root) => root + "/Prefabs/BloodAltar.prefab";
+        /// <summary>Kan sunağı (PixelLab, 48 px; zindan karosu ölçeğinde 1.5 birim).</summary>
+        public const string AltarSpritePath = "Assets/_Project/Art/Biomes/Dungeon/blood_altar.png";
+        public static readonly Color AltarGlowColor = new Color(1f, 0.25f, 0.2f);
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string HiddenChestPrefabPath(string root) => root + "/Prefabs/HiddenChest.prefab";
@@ -122,6 +126,7 @@ namespace ShardsOfTheRealm.EditorTools
             var exitPrefab = CreateExitPrefab(ExitPrefabPath(root));
             var chestPrefab = CreateChestPrefab(ChestPrefabPath(root));
             var mimicChestPrefab = CreateMimicChestPrefab(root);
+            var altarPrefab = CreateAltarPrefab(AltarPrefabPath(root), root);
             var hiddenChestPrefab = CreateHiddenChestPrefab(HiddenChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
@@ -186,6 +191,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetHiddenChestPrefab(hiddenChestPrefab);
             director.SetScrollPickupPrefab(scrollPrefab);
             director.SetMimicChestPrefab(mimicChestPrefab);
+            director.SetAltarPrefab(altarPrefab);
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -811,6 +817,32 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>
         /// Ölüm meleği: bekleme animasyonu, soluk mavi ışık, yanına gelince "[E] Konuş", konuşunca başının üstünde söz.
         /// </summary>
+        /// <summary>
+        /// Kan sunağı: katı (üstünden geçilmez), yanına gelince "[E] Kan sun" yazar; kırmızı soluk ışık. Kullanınca kan
+        /// kurur (gri), ışığı söner.
+        /// </summary>
+        private static GameObject CreateAltarPrefab(string path, string root)
+        {
+            var altar = new GameObject("BloodAltar");
+            var trigger = altar.AddComponent<CircleCollider2D>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.7f;
+            var solid = new GameObject("Solid");
+            solid.transform.SetParent(altar.transform, false);
+            solid.AddComponent<CircleCollider2D>().radius = 0.35f;
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(altar.transform, false);
+            var body = visual.AddComponent<SpriteRenderer>();
+            body.sprite = SandboxSceneBuilder.LoadSprite(AltarSpritePath);
+            body.sortingOrder = 3;
+
+            var prompt = WorldText(altar.transform, "Prompt", BloodAltar.PromptText, root, new Vector3(0f, -0.85f, 0f), 1.6f);
+            var glow = LightingBuilder.AddGlow(altar.transform, "Glow", AltarGlowColor, 1.8f, 0.7f, new Vector2(0f, 0.2f));
+            altar.AddComponent<BloodAltar>().Configure(body, prompt, glow);
+            return SandboxSceneBuilder.SavePrefab(altar, path);
+        }
+
         private static GameObject CreateDeathAngelPrefab(string path, string root)
         {
             var angel = new GameObject("DeathAngel");

@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 811734762753773277}
   - component: {fileID: 2705794852330413888}
   - component: {fileID: 363060204054699918}
-  - component: {fileID: 3202858893666276892}
+  - component: {fileID: 1404159902162045493}
   m_Layer: 0
   m_Name: Slime
   m_TagString: Untagged
@@ -177,7 +177,7 @@ MonoBehaviour:
   - {fileID: 811734762753773277}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &3202858893666276892
+--- !u!114 &1404159902162045493
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
