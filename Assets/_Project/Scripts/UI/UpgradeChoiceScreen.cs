@@ -37,7 +37,8 @@ namespace ShardsOfTheRealm.UI
         private const float IconSize = 64f;
         private const float TextWidth = 152f;
         private const float DescriptionTop = -14f;
-        private const float DescriptionHeight = 104f;
+        /// <summary>En uzun kademe açıklaması (Karşı Saldırı 3) en sık satır aralığında 116 birim tutar.</summary>
+        private const float DescriptionHeight = 116f;
         private const float PipSize = 8f;
         private const float PipGap = 4f;
         private const float HoverLift = 4f;
@@ -438,7 +439,8 @@ namespace ShardsOfTheRealm.UI
             levels[i] = Ink(rect, "Level", InkColor, TextAnchor.MiddleCenter, new Vector2(0f, top - 127f), new Vector2(TextWidth, 10f));
             pipRows[i] = HudFactory.Rect(rect, "Pips", new Vector2(0.5f, 0.5f), new Vector2(0f, top - 139f), new Vector2(TextWidth, PipSize));
 
-            descriptions[i] = Ink(rect, "Description", InkColor, TextAnchor.UpperCenter,
+            // Kısa açıklama kartın ortasında dursun (alt yarı boş kalmasın), uzunu alanı doldurur.
+            descriptions[i] = Ink(rect, "Description", InkColor, TextAnchor.MiddleCenter,
                 new Vector2(0f, DescriptionTop - DescriptionHeight * 0.5f), new Vector2(TextWidth, DescriptionHeight));
             descriptions[i].horizontalOverflow = HorizontalWrapMode.Wrap;
             descriptions[i].lineSpacing = LineSpacings[0];

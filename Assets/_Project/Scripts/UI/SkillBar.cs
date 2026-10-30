@@ -34,6 +34,9 @@ namespace ShardsOfTheRealm.UI
         private const float MinCooldownForText = 1f;
 
         private static readonly Color ActiveBorder = new Color(1f, 0.85f, 0.4f);
+        /// <summary>Kullanılamayan kutu (takılı eşyada Z / R yeteneği yok): soluk çerçeve ve tuş.</summary>
+        private static readonly Color UnavailableBorder = new Color(0.45f, 0.42f, 0.4f, 0.75f);
+        private static readonly Color UnavailableKey = new Color(0.85f, 0.78f, 0.62f, 0.4f);
 
         [SerializeField] private PlayerCombat combat;
         [SerializeField] private PlayerDodge dodge;
@@ -45,6 +48,11 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Text[] timers = new Text[0];
         [SerializeField] private Image[] borders = new Image[0];
         [SerializeField] private Image[] icons = new Image[0];
+        [SerializeField] private Text[] keys = new Text[0];
+        private readonly bool[] available = { true, true, true, true, true };
+
+        /// <summary>Kutunun yeteneği şu an kullanılabilir mi (Z / R takılı eşyaya bağlı)?</summary>
+        public bool IsAvailable(int slot) => slot >= 0 && slot < available.Length && available[slot];
 
         public int BuiltSlots => overlays.Length;
 
@@ -132,6 +140,7 @@ namespace ShardsOfTheRealm.UI
             timers = new Text[SlotCount];
             borders = new Image[SlotCount];
             this.icons = new Image[SlotCount];
+            keys = new Text[SlotCount];
             var width = Size.x;
             ((RectTransform)transform).sizeDelta = Size;
 
@@ -165,6 +174,7 @@ namespace ShardsOfTheRealm.UI
                 keyRect.anchoredPosition = new Vector2(0f, -1f);
                 keyRect.sizeDelta = new Vector2(SlotSize + Gap, 10f);
                 key.text = Keys[i];
+                keys[i] = key;
             }
         }
 
@@ -215,6 +225,26 @@ namespace ShardsOfTheRealm.UI
                 return;
             ShowItem(Sword, Equipment.Weapon);
             ShowItem(Shield, Equipment.Shield);
+            // Z ve R: yeteneği veren kılıç / kalkanın simgesi; yetenek yoksa kutu boş ve soluk.
+            var hasSpecial = Effects != null && Effects.HasSpecial;
+            var shield = Equipment.ShieldRemoved ? null : Equipment.Shield;
+            var hasShieldSpecial = (Effects != null && Effects.HasShieldSpecial) ||
+                                   (shield != null && shield.ability == EquipmentAbility.PlaceableWall) ||
+                                   (WallPlacer != null && WallPlacer.Wall != null);
+            ShowItem(Special, hasSpecial ? Equipment.Weapon : null);
+            ShowItem(ShieldSpecial, hasShieldSpecial ? Equipment.Shield : null);
+            SetAvailable(Special, hasSpecial);
+            SetAvailable(ShieldSpecial, hasShieldSpecial);
+        }
+
+        private void SetAvailable(int slot, bool value)
+        {
+            if (slot >= available.Length || available[slot] == value)
+                return;
+            available[slot] = value;
+            if (slot < keys.Length && keys[slot] != null)
+                keys[slot].color = value ? HudFactory.KeyText : UnavailableKey;
+            SetActive(slot, false);
         }
 
         /// <summary>Kutuda eldeki parçanın simgesi (kalkan duvar olarak yerdeyse boş).</summary>
@@ -239,7 +269,7 @@ namespace ShardsOfTheRealm.UI
         private void SetActive(int slot, bool active)
         {
             if (slot < borders.Length && borders[slot] != null)
-                borders[slot].color = active ? ActiveBorder : Color.white;
+                borders[slot].color = active ? ActiveBorder : available[slot] ? Color.white : UnavailableBorder;
         }
 
         private static void Stretch(RectTransform rect)

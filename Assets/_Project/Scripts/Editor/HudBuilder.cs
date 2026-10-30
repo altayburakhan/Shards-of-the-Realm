@@ -53,8 +53,9 @@ namespace ShardsOfTheRealm.EditorTools
         // (çizimde kesik kenar soldan 4 piksel içeride), o da şeridin üstüne uzanır.
         private const float DragonOverlap = 5f;
         // Can oluğu: şeridin üst kenarına oturur, iki yandan içeride.
-        private const float HealthHeight = 14f;
-        private const float HealthSideInset = 40f;
+        // Can oyunun en önemli bilgisi: kalın ve geniş oluk.
+        private const float HealthHeight = 18f;
+        private const float HealthSideInset = 30f;
         private const float HealthRise = 2f;
         // Oluk çerçevesinin kalınlığı (dolum bunun içinde).
         private const float FrameInset = 3f;

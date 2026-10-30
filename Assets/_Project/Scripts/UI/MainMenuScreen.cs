@@ -36,10 +36,11 @@ namespace ShardsOfTheRealm.UI
 
         private const float MenuLeft = 70f;
         private const float MenuWidth = 400f;
-        private const float ButtonWidth = 260f;
-        private const float ButtonHeight = 46f;
+        private const float ButtonWidth = 300f;
+        private const float ButtonHeight = 52f;
+        private const int ButtonFontSize = 24;
         private const float ButtonGap = 14f;
-        private const float EmblemSize = 192f;
+        private const float EmblemSize = 176f;
         private const float TitleBob = 4f;
         /// <summary>Menü 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
         public const float PixelScale = 2f;
@@ -281,21 +282,17 @@ namespace ShardsOfTheRealm.UI
 
             titleGroup = HudFactory.Rect(panel, "Title", new Vector2(0.5f, 1f), new Vector2(0f, 10f), new Vector2(MenuWidth, 300f));
             titleRest = titleGroup.anchoredPosition;
+            // Logo: kristal amblem, hemen altında büyük "Shards", onun altında küçük "of the Realm" (tek bir bütün).
             if (emblemSprite != null)
             {
                 var emblem = HudFactory.Icon(titleGroup, "Emblem", emblemSprite, Vector2.one * EmblemSize);
-                Place(emblem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 10f), Vector2.one * EmblemSize);
+                Place(emblem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 0f), Vector2.one * EmblemSize);
             }
-            var title = HudFactory.Label(titleGroup, "Name", font, 32, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
-            title.text = "Shards of\nthe Realm";
-            title.lineSpacing = 1.3f;
-            Place(title.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(MenuWidth, 96f));
-            var outline = title.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            var title = LogoLine(titleGroup, "Name", "Shards", 48, -EmblemSize - 6f, 52f);
             titleGlow = title.gameObject.AddComponent<Shadow>();
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
+            LogoLine(titleGroup, "Subtitle", "of the Realm", 24, -EmblemSize - 62f, 28f);
 
             startButton = CreateMenuButton(panel, "Start", "Başla", 0);
             campButton = CreateMenuButton(panel, "Camp", "Kamp", 1);
@@ -338,8 +335,21 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(160f, 40f));
         }
 
+        /// <summary>Logonun bir satırı: altın yazı, koyu kalın dış çizgi; top: grubun üstünden aşağı.</summary>
+        private Text LogoLine(RectTransform group, string name, string text, int size, float top, float height)
+        {
+            var label = HudFactory.Label(group, name, font, size, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            label.text = text;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(MenuWidth, height));
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            return label;
+        }
+
         private Button CreateMenuButton(RectTransform panel, string name, string label, int index) =>
-            CreateFramedButton(panel, name, label, 16, new Vector2(0.5f, 1f),
+            CreateFramedButton(panel, name, label, ButtonFontSize, new Vector2(0.5f, 1f),
                 new Vector2(0f, -350f - index * (ButtonHeight + ButtonGap)), new Vector2(ButtonWidth, ButtonHeight));
 
         private Button CreateFramedButton(RectTransform parent, string name, string label, int size, Vector2 anchor,
