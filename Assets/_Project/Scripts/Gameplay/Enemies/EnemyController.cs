@@ -234,6 +234,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             health.SetVoice(definition.hurtSound, definition.deathSound);
             if (spriteRenderer != null && definition.sprite != null)
                 spriteRenderer.sprite = definition.sprite;
+            // Aynı çizimi paylaşan türler (ör. bombacı goblin) gövde rengiyle ayrılır. Renk gövdeye de yazılır: HitFlash
+            // bundan sonra uyanırsa dinlenme rengini gövdeden alır, önce uyandıysa SetBaseColor ile.
+            if (spriteRenderer != null)
+                spriteRenderer.color = definition.tint;
+            if (flash != null)
+                flash.SetBaseColor(definition.tint);
         }
 
         private void OnEnable()
@@ -490,6 +496,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void PerformAttack()
         {
+            // Bombacı: yakın dövüş yerine patlar.
+            if (TryGetComponent(out EnemyBomb bomb))
+            {
+                bomb.Explode();
+                return;
+            }
             if (definition.ranged)
             {
                 Shoot();

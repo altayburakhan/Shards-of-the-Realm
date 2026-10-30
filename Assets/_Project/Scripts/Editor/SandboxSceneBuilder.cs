@@ -105,6 +105,9 @@ namespace ShardsOfTheRealm.EditorTools
         public const string BatId = "Bat";
         public const string SkeletonArcherId = "SkeletonArcher";
         public const string GiantSkeletonId = "GiantSkeleton";
+        /// <summary>Bombacı goblin: goblin çizimi kırmızımsı; yaklaşınca fitili yanar ve patlar (EnemyBomb).</summary>
+        public const string GoblinBomberId = "GoblinBomber";
+        public static readonly Color GoblinBomberTint = new Color(1f, 0.48f, 0.4f);
 
         /// <summary>Ölümsüz düşmanlar (Kutsal takımı): iskeletler.</summary>
         public static readonly string[] UndeadIds = { SkeletonId, SkeletonArcherId, GiantSkeletonId };
@@ -119,6 +122,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [BatId] = EnemyTags.Living | EnemyTags.Animal | EnemyTags.Flying,
                 [SkeletonArcherId] = EnemyTags.Undead | EnemyTags.Ranged,
                 [GiantSkeletonId] = EnemyTags.Undead,
+                [GoblinBomberId] = EnemyTags.Living | EnemyTags.Goblin,
             };
 
         /// <summary>
@@ -140,6 +144,7 @@ namespace ShardsOfTheRealm.EditorTools
             (BatId, "Bat", "bat"),
             (SkeletonArcherId, "SkeletonArcher", "skeleton_archer"),
             (GiantSkeletonId, "GiantSkeleton", "giant_skeleton"),
+            (GoblinBomberId, "Goblin", "goblin"),
         };
 
         /// <summary>Bir düşman animasyonunun 8 yönlük kareleri, Facing8 sırasıyla (yön başına dosya bitene kadar).</summary>
@@ -326,6 +331,23 @@ namespace ShardsOfTheRealm.EditorTools
                     d.attackCooldown = 0.8f;
                     d.attackKnockback = 3f;
                 },
+                // Bombacı goblin: hızlı ve kırılgan; 1 birime gelince 0.9 sn fitil, sonra 1.6 birimlik patlama.
+                [GoblinBomberId] = d =>
+                {
+                    d.displayName = "Bombacı Goblin";
+                    d.firstRoom = 5;
+                    d.maxHealth = 12;
+                    d.moveSpeed = 3.6f;
+                    d.aggroRange = 7f;
+                    d.attackRange = 1f;
+                    d.attackDamage = 25;
+                    d.attackWindup = 0.9f;
+                    d.attackRecovery = 0.3f;
+                    d.attackCooldown = 1f;
+                    d.attackKnockback = 8f;
+                    d.hurtSound = Core.Audio.SfxId.GoblinHurt;
+                    d.deathSound = Core.Audio.SfxId.GoblinDeath;
+                },
                 [GoblinArcherId] = d =>
                 {
                     d.displayName = "Okçu Goblin";
@@ -402,6 +424,7 @@ namespace ShardsOfTheRealm.EditorTools
                 var (id, folder, prefix) = EnemyTypes[i];
                 var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, id), id, defaults[id]);
                 definition.tags = EnemyTagsOf[id];
+                definition.tint = id == GoblinBomberId ? GoblinBomberTint : Color.white;
                 definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
                 var idle = EnemyFrames(folder, prefix, "idle");
@@ -412,8 +435,22 @@ namespace ShardsOfTheRealm.EditorTools
                 AssetDatabase.SaveAssetIfDirty(definition);
                 prefabs[i] = CreateEnemyPrefab(EnemyPrefabPath(root, id), definition, idle,
                     EnemyFrames(folder, prefix, "run"), EnemyFrames(folder, prefix, "attack"));
+                if (id == GoblinBomberId)
+                    AddBomb(prefabs[i]);
             }
             return prefabs;
+        }
+
+        /// <summary>Bombacının patlaması: Anka takımının alev patlaması kareleri, ışıktan etkilenmeyen malzeme.</summary>
+        private static void AddBomb(GameObject prefab)
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            if (!root.TryGetComponent(out EnemyBomb bomb))
+                bomb = root.AddComponent<EnemyBomb>();
+            bomb.Configure(EffectFrames("PhoenixBlast", "phoenixblast"), LightingBuilder.UnlitMaterial());
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         public static string ArrowPrefabPath(string root) => $"{root}/Prefabs/Enemies/Arrow.prefab";

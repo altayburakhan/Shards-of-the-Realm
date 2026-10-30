@@ -25,6 +25,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public string id = "enemy";
         public string displayName = "Enemy";
         public Sprite sprite;
+        [Tooltip("Gövde rengi: aynı çizimi kullanan türleri ayırır (ör. bombacı goblin kırmızımsı).")]
+        public Color tint = Color.white;
 
         [Tooltip("Türleri: Canlı, Goblin, Ölümsüz, Hayvan, Uçan, Menzilli.")]
         public EnemyTags tags;
