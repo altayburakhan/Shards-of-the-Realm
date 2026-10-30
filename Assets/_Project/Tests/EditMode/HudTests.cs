@@ -55,7 +55,8 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void SkillBar_HasSwordShieldDodgeSpecial_AndStunWobbleIsBounded()
         {
-            Assert.AreEqual(5, SkillBar.SlotCount);
+            Assert.AreEqual(6, SkillBar.SlotCount);
+            Assert.AreEqual("Q", SkillBar.Keys[SkillBar.Potion]);
             Assert.AreEqual("Sol Tık", SkillBar.Keys[SkillBar.Sword]);
             Assert.AreEqual("Sağ Tık", SkillBar.Keys[SkillBar.Shield]);
             Assert.AreEqual("Boşluk", SkillBar.Keys[SkillBar.Dodge]);

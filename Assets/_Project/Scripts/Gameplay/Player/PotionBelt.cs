@@ -1,0 +1,67 @@
+using System;
+using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Gameplay.Combat;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Player
+{
+    /// <summary>
+    /// Oyuncunun iksirleri: en fazla Capacity can iksiri taşır, run StartCount ile başlar. Q (PlayerInputReader) ile içilir:
+    /// azami canın HealFraction'ı kadar iyileştirir (yukarı yuvarlanır); can doluyken içilmez (boşa gitmesin), iki iksir
+    /// arasında CooldownSeconds. Yerden alınan iksir (PotionPickup) kemer doluysa yerde kalır.
+    /// </summary>
+    [RequireComponent(typeof(Health))]
+    public class PotionBelt : MonoBehaviour
+    {
+        public const int Capacity = 3;
+        public const int StartCount = 1;
+        public const float HealFraction = 0.35f;
+        public const float CooldownSeconds = 1f;
+
+        [SerializeField] private int count = StartCount;
+
+        private float readyAt;
+        private Health health;
+
+        /// <summary>İksir sayısı değişti (yeni sayı).</summary>
+        public event Action<int> Changed;
+
+        public int Count => count;
+        public bool IsFull => count >= Capacity;
+        public float CooldownRemaining => Mathf.Max(0f, readyAt - Time.time);
+
+        private Health Health => health != null ? health : health = GetComponent<Health>();
+
+        public static int HealFor(int maxHealth) => Mathf.Max(1, Mathf.CeilToInt(maxHealth * HealFraction));
+
+        /// <summary>Kemer dolu değilse bir iksir ekler.</summary>
+        public bool TryAdd()
+        {
+            if (IsFull)
+                return false;
+            count++;
+            Changed?.Invoke(count);
+            return true;
+        }
+
+        /// <summary>İksir varsa, can dolu değilse ve bekleme bittiyse içer; iyileşen can (içilmediyse 0).</summary>
+        public int TryDrink()
+        {
+            if (count <= 0 || Health == null || Health.IsDead || Health.Current >= Health.Max || Time.time < readyAt)
+                return 0;
+            count--;
+            readyAt = Time.time + CooldownSeconds;
+            var healed = Health.Heal(HealFor(Health.Max));
+            SfxPlayer.Play(SfxId.Regen, transform.position);
+            Changed?.Invoke(count);
+            return healed;
+        }
+
+        /// <summary>Sandbox ve testler için: sayıyı doğrudan ayarlar (0..Capacity).</summary>
+        public void SetCount(int value)
+        {
+            count = Mathf.Clamp(value, 0, Capacity);
+            Changed?.Invoke(count);
+        }
+    }
+}

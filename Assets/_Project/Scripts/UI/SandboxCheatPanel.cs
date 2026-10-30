@@ -120,6 +120,10 @@ namespace ShardsOfTheRealm.UI
                 playerEquipment.Equip(item, selectedTier);
         }
 
+        /// <summary>Kemere bir can iksiri ekler (doluysa eklemez).</summary>
+        public bool GivePotion() =>
+            player != null && player.TryGetComponent(out PotionBelt belt) && belt.TryAdd();
+
         public void Heal()
         {
             if (player != null && player.TryGetComponent(out Health health))
@@ -227,6 +231,8 @@ namespace ShardsOfTheRealm.UI
             GUILayout.EndHorizontal();
             if (GUILayout.Button("Yükseltmeleri sıfırla"))
                 ClearUpgrades();
+            if (GUILayout.Button("İksir ver (+1)"))
+                GivePotion();
         }
 
         private void DrawUpgrades()

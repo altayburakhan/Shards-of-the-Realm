@@ -26,6 +26,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction interactAction;
         private InputAction specialAction;
         private InputAction shieldSpecialAction;
+        private InputAction potionAction;
+        private PotionBelt potions;
         private Camera cachedCamera;
 
         /// <summary>
@@ -99,6 +101,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreateSpecialAction() =>
             CreateButton("Special", "<Keyboard>/z", "<Gamepad>/rightShoulder");
 
+        /// <summary>Can iksiri içmek (PotionBelt); varsayılan Q.</summary>
+        public static InputAction CreatePotionAction() =>
+            CreateButton("Potion", "<Keyboard>/q", "<Gamepad>/dpad/up");
+
         /// <summary>Kalkanın yeteneği (ör. duvar dikmek); varsayılan R.</summary>
         public static InputAction CreateShieldSpecialAction() =>
             CreateButton("ShieldSpecial", "<Keyboard>/r", "<Gamepad>/leftShoulder");
@@ -151,6 +157,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             aimStickAction = CreateAimStickAction();
             specialAction = CreateSpecialAction();
             shieldSpecialAction = CreateShieldSpecialAction();
+            potionAction = CreatePotionAction();
         }
 
         private void OnEnable()
@@ -163,6 +170,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             interactAction.Enable();
             specialAction.Enable();
             shieldSpecialAction.Enable();
+            potionAction.Enable();
         }
 
         private void OnDisable()
@@ -175,6 +183,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             interactAction.Disable();
             specialAction.Disable();
             shieldSpecialAction.Disable();
+            potionAction.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
             if (movement != null)
                 movement.SetMoveInput(Vector2.zero);
@@ -192,6 +201,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             interactAction.Dispose();
             specialAction.Dispose();
             shieldSpecialAction.Dispose();
+            potionAction?.Dispose();
         }
 
         private void Update()
@@ -200,6 +210,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             movement.SetMoveInput(move);
             if (interactAction.WasPressedThisFrame() && (interactor == null || !interactor.TryInteract()))
                 interactFallback?.TryUse();
+            // İksir sersemken de içilebilir (kaçamıyorken kurtarsın).
+            if (potionAction != null && potionAction.WasPressedThisFrame())
+                (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
 
             if (combat == null || !combat.enabled)
                 return;

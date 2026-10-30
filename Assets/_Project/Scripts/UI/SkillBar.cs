@@ -17,10 +17,10 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class SkillBar : MonoBehaviour, IHudTipSource
     {
-        public const int SlotCount = 5;
-        public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3, ShieldSpecial = 4;
-        public static readonly string[] Keys = { "Sol Tık", "Sağ Tık", "Boşluk", "Z", "R" };
-        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel", "Kalkan Özel" };
+        public const int SlotCount = 6;
+        public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3, ShieldSpecial = 4, Potion = 5;
+        public static readonly string[] Keys = { "Sol Tık", "Sağ Tık", "Boşluk", "Z", "R", "Q" };
+        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel", "Kalkan Özel", "Can İksiri" };
 
         // Şerit eski genişliğinde (parşömenler ve ekipman varkenki gibi) dursun diye kutular büyük; 16 px simgeler
         // tam 2 kat (32) çizilir, pikseller keskin kalır.
@@ -49,7 +49,13 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Image[] borders = new Image[0];
         [SerializeField] private Image[] icons = new Image[0];
         [SerializeField] private Text[] keys = new Text[0];
-        private readonly bool[] available = { true, true, true, true, true };
+        [SerializeField] private Text potionCount;
+        private PotionBelt potions;
+        private PotionBelt Potions =>
+            potions != null || combat == null ? potions : potions = combat.GetComponent<PotionBelt>();
+        /// <summary>İksir kutusunun köşesindeki sayı.</summary>
+        public string PotionCountText => potionCount != null ? potionCount.text : string.Empty;
+        private readonly bool[] available = { true, true, true, true, true, true };
 
         /// <summary>Kutunun yeteneği şu an kullanılabilir mi (Z / R takılı eşyaya bağlı)?</summary>
         public bool IsAvailable(int slot) => slot >= 0 && slot < available.Length && available[slot];
@@ -103,6 +109,9 @@ namespace ShardsOfTheRealm.UI
                         : "Z: kılıcın özel yeteneği\n(takılı eşyada yok)");
                 case ShieldSpecial:
                     return HudTooltip.Format(Names[ShieldSpecial], ShieldSpecialText());
+                case Potion:
+                    return HudTooltip.Format(Names[Potion], $"Q: iç, azami canın %{Mathf.RoundToInt(PotionBelt.HealFraction * 100f)}'i\n" +
+                        $"Kemerde {(Potions != null ? Potions.Count : 0)}/{PotionBelt.Capacity}\nDüşmanlardan ve sandıklardan düşer");
                 default:
                     return string.Empty;
             }
@@ -175,6 +184,16 @@ namespace ShardsOfTheRealm.UI
                 keyRect.sizeDelta = new Vector2(SlotSize + Gap, 10f);
                 key.text = Keys[i];
                 keys[i] = key;
+
+                // İksir: köşede kalan sayı.
+                if (i == Potion)
+                {
+                    potionCount = HudFactory.Label(slot, "Count", font, 8, TextAnchor.LowerRight, new Color(1f, 0.9f, 0.5f));
+                    var countRect = potionCount.rectTransform;
+                    countRect.anchorMin = countRect.anchorMax = countRect.pivot = new Vector2(1f, 0f);
+                    countRect.anchoredPosition = new Vector2(-2f, 2f);
+                    countRect.sizeDelta = new Vector2(20f, 10f);
+                }
             }
         }
 
@@ -235,6 +254,19 @@ namespace ShardsOfTheRealm.UI
             ShowItem(ShieldSpecial, hasShieldSpecial ? Equipment.Shield : null);
             SetAvailable(Special, hasSpecial);
             SetAvailable(ShieldSpecial, hasShieldSpecial);
+            RefreshPotion();
+        }
+
+        /// <summary>İksir kutusu: kalan sayı, bitince soluk, içtikten sonra bekleme.</summary>
+        private void RefreshPotion()
+        {
+            var belt = Potions;
+            var count = belt != null ? belt.Count : 0;
+            if (potionCount != null)
+                potionCount.text = count.ToString();
+            SetAvailable(Potion, count > 0);
+            if (belt != null)
+                Show(Potion, belt.CooldownRemaining, PotionBelt.CooldownSeconds);
         }
 
         private void SetAvailable(int slot, bool value)

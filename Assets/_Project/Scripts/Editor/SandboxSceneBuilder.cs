@@ -770,6 +770,8 @@ namespace ShardsOfTheRealm.EditorTools
             var playerEquipment = player.AddComponent<PlayerEquipment>();
             // Yerden alınan parçalar çantaya girer; menüde sürükle-bırakla takılır.
             player.AddComponent<EquipmentBag>();
+            // Can iksirleri (Q).
+            player.AddComponent<PotionBelt>();
             playerEquipment.Configure(startWeapon, startShield);
             playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
             // Eşyaların tier ve takım etkileri (ör. Demir takımın hasar azaltması).

@@ -20,6 +20,16 @@ namespace ShardsOfTheRealm.Generation
         public const float EliteUpgradeOrbChance = 0.01f;
         public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orb");
 
+        /// <summary>Can iksiri düşme olasılıkları: normal düşman, elit, sandık (boss her zaman 1).</summary>
+        public const float PotionChance = 0.03f;
+        public const float ElitePotionChance = 0.25f;
+        public const float ChestPotionChance = 0.3f;
+        public static readonly ulong PotionStream = SeedHash.FromString("potion");
+
+        /// <summary>key'inci kaynak (düşman sırası ya da sandık) iksir düşürür mü? Aynı seed hep aynı.</summary>
+        public static bool RollPotion(ulong mapSeed, int key, float chance) =>
+            new SeededRandom(SeedHash.Combine(mapSeed, PotionStream, (ulong)key)).Chance(chance);
+
         /// <summary>Mimik sandık bu bölümden itibaren çıkar: normal sandıkların MimicChance'ı (Korunan Hazine'de GuardedMimicChance).</summary>
         public const int MimicFromRoom = 4;
         public const float MimicChance = 0.2f;

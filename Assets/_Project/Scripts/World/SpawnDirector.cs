@@ -52,6 +52,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject altarPrefab;
         [Tooltip("Meydan okuma taşı (ChallengeShrine): dalga dalga düşman, sonunda garanti parça.")]
         [SerializeField] private GameObject challengePrefab;
+        [Tooltip("Can iksiri (PotionPickup): düşmanlardan, sandıklardan ve boss'tan düşer.")]
+        [SerializeField] private GameObject potionPrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -113,6 +115,17 @@ namespace ShardsOfTheRealm.World
         public void SetDeathAngelPrefab(GameObject prefab) => deathAngelPrefab = prefab;
         public void SetAltarPrefab(GameObject prefab) => altarPrefab = prefab;
         public void SetChallengePrefab(GameObject prefab) => challengePrefab = prefab;
+        public void SetPotionPrefab(GameObject prefab) => potionPrefab = prefab;
+        public bool HasPotionPrefab => potionPrefab != null;
+
+        /// <summary>Can iksirini yakına savurur.</summary>
+        public PotionPickup DropPotion(Vector3 position, ulong tossSeed)
+        {
+            if (potionPrefab == null)
+                return null;
+            var instance = TossOut(potionPrefab, position, SeedHash.Combine(tossSeed, LootRoller.PotionStream), ScrollTossDistance);
+            return instance != null ? instance.GetComponent<PotionPickup>() : null;
+        }
         public bool HasChallengePrefab => challengePrefab != null;
 
         /// <summary>Meydan okuma dalgaları taşın bu uzaklığında çıkar.</summary>
@@ -329,6 +342,8 @@ namespace ShardsOfTheRealm.World
                     var tossSeed = SeedHash.Combine(mapSeed, TossStream, (ulong)enemyCount);
                     var gold = GoldDrops.ForEnemy(point.Elite, tossSeed);
                     var orb = LootRoller.RollUpgradeOrb(mapSeed, enemyCount, point.Elite);
+                    var potion = LootRoller.RollPotion(mapSeed, enemyCount,
+                        point.Elite ? LootRoller.ElitePotionChance : LootRoller.PotionChance);
                     var body = instance.transform;
                     health.Died += () =>
                     {
@@ -339,6 +354,8 @@ namespace ShardsOfTheRealm.World
                             DropScroll(drop, body.position, tossSeed);
                         if (orb)
                             DropUpgradeOrb(body.position, tossSeed);
+                        if (potion)
+                            DropPotion(body.position, tossSeed);
                         if (gear != null)
                             DropEquipment(gear, body.position, tossSeed,
                                 EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
@@ -401,6 +418,9 @@ namespace ShardsOfTheRealm.World
             var hidden = chest.GetComponent<HiddenChest>() != null;
             DropGold(GoldDrops.ForChest(hidden), chest.transform.position,
                 SeedHash.Combine(currentMapSeed, GoldDrops.GoldStream, (ulong)++chestGoldDrops), GoldSource.Chest);
+            // Sandıktan iksir (sandık sırası düşmanlarınkiyle karışmasın diye ayrı anahtar).
+            if (LootRoller.RollPotion(currentMapSeed, 10000 + chestGoldDrops, LootRoller.ChestPotionChance))
+                DropPotion(chest.transform.position, SeedHash.Combine(currentMapSeed, (ulong)chestGoldDrops));
             ChestOpened?.Invoke(chest);
         }
 

@@ -27,6 +27,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string HudArtFolder = "Assets/_Project/Art/UI/Hud/";
         public const string BarSpritePath = HudArtFolder + "hud_bar.png";
         public const string SlotSpritePath = HudArtFolder + "hud_slot.png";
+        /// <summary>Can iksiri (PixelLab, 32 px): HUD kutusu ve yerdeki iksir.</summary>
+        public const string PotionIconPath = HudArtFolder + "icon_potion.png";
         public const string HealthFillSpritePath = HudArtFolder + "hud_health_fill.png";
         /// <summary>Düz 2D ejderha başı (PixelLab), sağa bakar, ensesi dikey kesik; soldaki aynalanır.</summary>
         public const string DragonSpritePath = HudArtFolder + "hud_dragon.png";
@@ -225,6 +227,8 @@ namespace ShardsOfTheRealm.EditorTools
                 null,
                 // Kalkan özel (R): simgesiz.
                 null,
+                // Can iksiri (Q).
+                HudSprite(PotionIconPath),
             }, SlotSprite(), Tooltip(panel));
             Fit(root);
             return bar;

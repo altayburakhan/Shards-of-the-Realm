@@ -40,6 +40,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
         public static string MimicChestPrefabPath(string root) => root + "/Prefabs/MimicChest.prefab";
         public static string AltarPrefabPath(string root) => root + "/Prefabs/BloodAltar.prefab";
+        public static string PotionPrefabPath(string root) => root + "/Prefabs/PotionPickup.prefab";
         /// <summary>Kan sunağı (PixelLab, 48 px; zindan karosu ölçeğinde 1.5 birim).</summary>
         public const string AltarSpritePath = "Assets/_Project/Art/Biomes/Dungeon/blood_altar.png";
         public static readonly Color AltarGlowColor = new Color(1f, 0.25f, 0.2f);
@@ -132,6 +133,7 @@ namespace ShardsOfTheRealm.EditorTools
             var mimicChestPrefab = CreateMimicChestPrefab(root);
             var altarPrefab = CreateAltarPrefab(AltarPrefabPath(root), root);
             var challengePrefab = CreateChallengePrefab(ChallengePrefabPath(root), root);
+            var potionPrefab = CreatePotionPrefab(PotionPrefabPath(root));
             var hiddenChestPrefab = CreateHiddenChestPrefab(HiddenChestPrefabPath(root));
             var trapPrefab = CreateTrapPrefab(TrapPrefabPath(root));
             var secretWallPrefab = CreateSecretWallPrefab(SecretWallPrefabPath(root));
@@ -198,6 +200,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetMimicChestPrefab(mimicChestPrefab);
             director.SetAltarPrefab(altarPrefab);
             director.SetChallengePrefab(challengePrefab);
+            director.SetPotionPrefab(potionPrefab);
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -833,6 +836,25 @@ namespace ShardsOfTheRealm.EditorTools
                 out var body, out var prompt, out var glow);
             altar.AddComponent<BloodAltar>().Configure(body, prompt, glow);
             return SandboxSceneBuilder.SavePrefab(altar, path);
+        }
+
+        /// <summary>Yerdeki can iksiri: HUD simgesi yerde yarım karo boyunda, kırmızı soluk ışıkla.</summary>
+        private static GameObject CreatePotionPrefab(string path)
+        {
+            var potion = new GameObject("PotionPickup");
+            var collider = potion.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.35f;
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(potion.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = HudBuilder.HudSprite(HudBuilder.PotionIconPath);
+            renderer.sortingOrder = 2;
+            if (renderer.sprite != null)
+                visual.transform.localScale = Vector3.one * (0.6f / Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y));
+            potion.AddComponent<PotionPickup>().Configure(visual.transform);
+            LightingBuilder.AddGlow(potion.transform, "Glow", AltarGlowColor, 1.1f, 0.6f, Vector2.zero);
+            return SandboxSceneBuilder.SavePrefab(potion, path);
         }
 
         /// <summary>Meydan okuma taşı: sunak gibi katı, "[E] Meydan oku"; sürerken üstünde dalga yazar, mavi ışık.</summary>
