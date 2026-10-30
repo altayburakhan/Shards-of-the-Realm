@@ -348,6 +348,7 @@ namespace ShardsOfTheRealm.EditorTools
             // Oyun içi imleç henüz yok: menü imleci taşınmasın, sistem imleci.
             CursorBuilder.Add(null, Vector2.zero);
             AudioBuilder.AddPlayer();
+            AudioBuilder.AddDungeonMusic(run, player.GetComponent<Health>());
 
             // Kararma en üstte çizilsin diye en son eklenir.
             var fade = new GameObject("ScreenFade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));

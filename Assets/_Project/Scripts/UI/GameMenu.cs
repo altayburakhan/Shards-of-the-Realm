@@ -216,6 +216,7 @@ namespace ShardsOfTheRealm.UI
         private Slider masterSlider;
         private Slider effectsSlider;
         private Slider enemiesSlider;
+        private Slider musicSlider;
         private bool inputWasEnabled;
 
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -976,9 +977,11 @@ namespace ShardsOfTheRealm.UI
             masterSlider.SetValueWithoutNotify(AudioPrefs.Master);
             effectsSlider.SetValueWithoutNotify(AudioPrefs.Effects);
             enemiesSlider.SetValueWithoutNotify(AudioPrefs.Enemies);
+            musicSlider.SetValueWithoutNotify(AudioPrefs.Music);
             MenuWidgets.ShowPercent(masterSlider);
             MenuWidgets.ShowPercent(effectsSlider);
             MenuWidgets.ShowPercent(enemiesSlider);
+            MenuWidgets.ShowPercent(musicSlider);
         }
 
         // ---- Kurulum ----
@@ -1372,9 +1375,11 @@ namespace ShardsOfTheRealm.UI
             masterSlider = MenuWidgets.VolumeSlider(page, "Master", "Ana Ses", font, -40f, Fine);
             effectsSlider = MenuWidgets.VolumeSlider(page, "Effects", "Efekt Sesi", font, -104f, Fine);
             enemiesSlider = MenuWidgets.VolumeSlider(page, "Enemies", "Düşman Sesi", font, -168f, Fine);
+            musicSlider = MenuWidgets.VolumeSlider(page, "Music", "Müzik", font, -232f, Fine);
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
             Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
+            Listen(musicSlider, v => AudioPrefs.Music = v);
         }
 
         private static void Listen(Slider slider, System.Action<float> save)

@@ -228,6 +228,19 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Music_ExploreAmbienceAndBoss_CrossfadeStep()
+        {
+            var music = Object.FindAnyObjectByType<DungeonMusic>();
+            Assert.IsNotNull(music, "Zindanda müzik var");
+            Assert.IsNotNull(music.ExploreClip);
+            Assert.IsNotNull(music.AmbienceClip);
+            Assert.IsNotNull(music.BossClip);
+            Assert.AreEqual(DungeonMusic.Mode.Explore, music.Current);
+            Assert.AreEqual(0.5f, DungeonMusic.Step(0f, 1f, 1f, DungeonMusic.CrossfadeSeconds), 1e-4f, "2 sn geçişin yarısı");
+            Assert.AreEqual(1f, DungeonMusic.Step(0.9f, 1f, 1f, DungeonMusic.CrossfadeSeconds), 1e-4f, "Hedefi aşmaz");
+        }
+
+        [Test]
         public void Run_Has16Rooms_MadSoldierAfterTheEighth_MinotaurAtTheEnd()
         {
             var run = level.GetComponent<DungeonRun>();

@@ -10,7 +10,7 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Esc menüsü: oyunu durdurur ve üç düğme gösterir. "Oyuna Dön" kapatır; "Ayarlar" ses ayarlarını açar (Ana Ses,
-    /// Efekt Sesi, Düşman Sesi; kalıcı, AudioPrefs; "Geri" ya da Esc menüye döner); "Ana Menüye Dön" ikinci basışta
+    /// Efekt Sesi, Düşman Sesi, Müzik; kalıcı, AudioPrefs; "Geri" ya da Esc menüye döner); "Ana Menüye Dön" ikinci basışta
     /// (önce "Emin misin?" sorar) run'ı ölüm gibi kapatır (güvencedeki altın ve risktekinin yarısı kasaya) ve ana menüyü
     /// açar. Açıkken oyuncunun girişi kapalı (düğmeye tıklamak kılıç savurmasın). Run bitmişse (oyun başka ekranla
     /// durmuşsa) ya da oyuncu ölmüşse açılmaz.
@@ -28,7 +28,7 @@ namespace ShardsOfTheRealm.UI
         // Başlık plakasının altındaki alanda düğme yığını dikeyde ortalı.
         private const float MenuTitleSpace = 30f;
         private const float SettingsWidth = 250f;
-        private const float SettingsHeight = 196f;
+        private const float SettingsHeight = 228f;
         private const float ButtonWidth = 160f;
         private const float ButtonHeight = 22f;
         private const float ButtonStep = 36f;
@@ -54,6 +54,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider effectsSlider;
         [SerializeField] private Slider enemiesSlider;
+        [SerializeField] private Slider musicSlider;
 
         private bool confirmingMainMenu;
         private bool inputWasEnabled;
@@ -64,6 +65,7 @@ namespace ShardsOfTheRealm.UI
         public Slider MasterSlider => masterSlider;
         public Slider EffectsSlider => effectsSlider;
         public Slider EnemiesSlider => enemiesSlider;
+        public Slider MusicSlider => musicSlider;
 
         public void Bind(Health health, Behaviour input, Font labelFont, Sprite window, Sprite frame,
             RunGoldKeeper keeper = null, string mainMenuScenePath = null)
@@ -152,9 +154,11 @@ namespace ShardsOfTheRealm.UI
             masterSlider.SetValueWithoutNotify(AudioPrefs.Master);
             effectsSlider.SetValueWithoutNotify(AudioPrefs.Effects);
             enemiesSlider.SetValueWithoutNotify(AudioPrefs.Enemies);
+            musicSlider.SetValueWithoutNotify(AudioPrefs.Music);
             MenuWidgets.ShowPercent(masterSlider);
             MenuWidgets.ShowPercent(effectsSlider);
             MenuWidgets.ShowPercent(enemiesSlider);
+            MenuWidgets.ShowPercent(musicSlider);
         }
 
         private void Awake()
@@ -167,6 +171,7 @@ namespace ShardsOfTheRealm.UI
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
             Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
+            Listen(musicSlider, v => AudioPrefs.Music = v);
             panel.SetActive(false);
         }
 
@@ -240,6 +245,7 @@ namespace ShardsOfTheRealm.UI
             masterSlider = MenuWidgets.VolumeSlider(settings, "Master", "Ana Ses", font, RowTop);
             effectsSlider = MenuWidgets.VolumeSlider(settings, "Effects", "Efekt Sesi", font, RowTop - RowStep);
             enemiesSlider = MenuWidgets.VolumeSlider(settings, "Enemies", "Düşman Sesi", font, RowTop - RowStep * 2f);
+            musicSlider = MenuWidgets.VolumeSlider(settings, "Music", "Müzik", font, RowTop - RowStep * 3f);
             backButton = MenuWidgets.FramedButton(settings, "Back", "Geri", font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(84f, ButtonHeight));
             NoWrap(backButton);

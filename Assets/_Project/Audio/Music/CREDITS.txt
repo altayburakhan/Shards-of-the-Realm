@@ -2,3 +2,11 @@ Müzikler. Atıf ZORUNLU (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunu
 yazılmalı.
 
 - Matthew Pablo (www.matthewpablo.com), "Soliloquy" (opengameart.org/content/soliloquy): ana menü müziği (soliloquy.mp3)
+
+CC0 (kamu malı, atıf zorunlu değil):
+
+- yd, "Dungeon Ambience" (opengameart.org/content/dungeon-ambience): zindanın keşif müziği (dungeon_ambience.ogg)
+- Paul Wortmann, "Dark Cavern Ambient" (opengameart.org/content/dark-cavern-ambient): 2. dosya, müziğin altında alçak
+  sesle ortam katmanı (dark_cavern_ambient.ogg)
+- Emma_MA, "Determined Pursuit (epic orchestra loop)" (opengameart.org/content/determined-pursuit-epic-orchestra-loop):
+  boss müziği (determined_pursuit.wav)

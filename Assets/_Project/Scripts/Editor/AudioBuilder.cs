@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.UI;
+using ShardsOfTheRealm.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -22,6 +24,14 @@ namespace ShardsOfTheRealm.EditorTools
         public const string MenuMusicPath = "Assets/_Project/Audio/Music/soliloquy.mp3";
         /// <summary>Müzik efektlerin altında kalsın.</summary>
         public const float MenuMusicVolume = 0.5f;
+        /// <summary>
+        /// Zindan müzikleri (CC0, Audio/Music/CREDITS.txt): keşif (yd, "Dungeon Ambience"), altında ortam katmanı (Paul
+        /// Wortmann, "Dark Cavern Ambient" 2) ve boss (Emma_MA, "Determined Pursuit").
+        /// </summary>
+        public const string DungeonMusicPath = "Assets/_Project/Audio/Music/dungeon_ambience.ogg";
+        public const string DungeonAmbiencePath = "Assets/_Project/Audio/Music/dark_cavern_ambient.ogg";
+        public const string BossMusicPath = "Assets/_Project/Audio/Music/determined_pursuit.wav";
+        public const float DungeonMusicVolume = 0.45f;
 
         /// <summary>Eşitlenmiş kliplerin hedef gürlüğü (RMS).</summary>
         private const float TargetRms = 0.1f;
@@ -220,19 +230,38 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Sahneye arka plan müziği ekler; uzun klip diye bellekte açılmadan akıtılarak çalınsın.</summary>
         public static MenuMusic AddMusic(string clipPath, float volume = MenuMusicVolume)
         {
+            var music = new GameObject("Music").AddComponent<MenuMusic>();
+            music.Configure(LoadMusic(clipPath), volume);
+            return music;
+        }
+
+        /// <summary>Zindan müziği: keşif, ortam ve boss (run yoksa yalnızca keşif ve ortam; Sandbox).</summary>
+        public static DungeonMusic AddDungeonMusic(DungeonRun run, Health player)
+        {
+            var music = new GameObject("Music").AddComponent<DungeonMusic>();
+            music.Configure(LoadMusic(DungeonMusicPath), LoadMusic(DungeonAmbiencePath), LoadMusic(BossMusicPath),
+                DungeonMusicVolume, run, player);
+            return music;
+        }
+
+        /// <summary>
+        /// Müzik klibi: uzun olduğu için bellekte açılmadan akıtılarak çalınır, sıkıştırılır (WAV kaynak da Vorbis olur).
+        /// </summary>
+        public static AudioClip LoadMusic(string clipPath)
+        {
             if (AssetImporter.GetAtPath(clipPath) is AudioImporter importer)
             {
                 var settings = importer.defaultSampleSettings;
-                if (settings.loadType != AudioClipLoadType.Streaming)
+                if (settings.loadType != AudioClipLoadType.Streaming || settings.compressionFormat != AudioCompressionFormat.Vorbis)
                 {
                     settings.loadType = AudioClipLoadType.Streaming;
+                    settings.compressionFormat = AudioCompressionFormat.Vorbis;
+                    settings.quality = 0.6f;
                     importer.defaultSampleSettings = settings;
                     importer.SaveAndReimport();
                 }
             }
-            var music = new GameObject("Music").AddComponent<MenuMusic>();
-            music.Configure(AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath), volume);
-            return music;
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
         }
     }
 }
