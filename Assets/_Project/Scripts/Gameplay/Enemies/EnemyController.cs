@@ -502,6 +502,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 bomb.Explode();
                 return;
             }
+            // Nekromant: vurmak yerine iskelet diriltir.
+            if (TryGetComponent(out EnemyNecromancer necromancer))
+            {
+                necromancer.Summon();
+                return;
+            }
             if (definition.ranged)
             {
                 Shoot();

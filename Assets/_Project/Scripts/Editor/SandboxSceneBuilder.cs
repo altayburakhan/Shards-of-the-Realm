@@ -108,6 +108,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Kalkanlı asker: önden gelen vuruşları kalkanla karşılar (EnemyShield).</summary>
         public const string ShieldSoldierId = "ShieldSoldier";
 
+        /// <summary>Nekromant: uzak durur, iskelet diriltir (EnemyNecromancer).</summary>
+        public const string NecromancerId = "Necromancer";
+
         /// <summary>Mimik: rastgele çıkan türlerden değil, mimik sandıktan canlanır (MimicChest).</summary>
         public const string MimicId = "Mimic";
 
@@ -169,6 +172,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [GiantSkeletonId] = EnemyTags.Undead,
                 [GoblinBomberId] = EnemyTags.Living | EnemyTags.Goblin,
                 [ShieldSoldierId] = EnemyTags.Living,
+                [NecromancerId] = EnemyTags.Living | EnemyTags.Ranged,
             };
 
         /// <summary>
@@ -192,6 +196,7 @@ namespace ShardsOfTheRealm.EditorTools
             (GiantSkeletonId, "GiantSkeleton", "giant_skeleton"),
             (GoblinBomberId, "Goblin", "goblin"),
             (ShieldSoldierId, "ShieldSoldier", "shield_soldier"),
+            (NecromancerId, "Necromancer", "necromancer"),
         };
 
         /// <summary>Bir düşman animasyonunun 8 yönlük kareleri, Facing8 sırasıyla (yön başına dosya bitene kadar).</summary>
@@ -397,6 +402,22 @@ namespace ShardsOfTheRealm.EditorTools
                     d.hurtSound = Core.Audio.SfxId.GoblinHurt;
                     d.deathSound = Core.Audio.SfxId.GoblinDeath;
                 },
+                // Nekromant: kırılgan, 6 birimden oyuncuyu görünce 1 sn büyü ve 2 iskelet diriltir (7 sn'de bir), uzak durur.
+                [NecromancerId] = d =>
+                {
+                    d.displayName = "Nekromant";
+                    d.firstRoom = 10;
+                    d.maxHealth = 30;
+                    d.moveSpeed = 2.2f;
+                    d.aggroRange = 9f;
+                    d.attackRange = 6f;
+                    d.attackDamage = 0;
+                    d.attackWindup = 1f;
+                    d.attackRecovery = 0.6f;
+                    d.attackCooldown = 7f;
+                    d.attackKnockback = 0f;
+                    d.ranged = true;
+                },
                 // Kalkanlı asker: yavaş ve dayanıklı; mızrakla dürter, sonra kalkanı kısa bir an açık kalır.
                 [ShieldSoldierId] = d =>
                 {
@@ -503,8 +524,22 @@ namespace ShardsOfTheRealm.EditorTools
                     AddBomb(prefabs[i]);
                 else if (id == ShieldSoldierId)
                     AddComponentToPrefab<EnemyShield>(prefabs[i]);
+                else if (id == NecromancerId)
+                    AddNecromancer(prefabs[i], prefabs[Array.FindIndex(EnemyTypes, t => t.id == SkeletonId)]);
             }
             return prefabs;
+        }
+
+        /// <summary>Nekromantın dirilttiği: iskelet prefab'ı; diriliş efekti Kemik takımının iskelet çağırması.</summary>
+        private static void AddNecromancer(GameObject prefab, GameObject skeleton)
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            if (!root.TryGetComponent(out EnemyNecromancer necromancer))
+                necromancer = root.AddComponent<EnemyNecromancer>();
+            necromancer.Configure(skeleton, EffectFrames("SkeletonSummon", "summon"), LightingBuilder.UnlitMaterial());
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         private static void AddComponentToPrefab<T>(GameObject prefab) where T : Component

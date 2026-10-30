@@ -10,6 +10,7 @@ source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-wes
                      + pixminimax; 160 px tuval. İkisi de Kemik Kılıcı'nın yoldaşı ve düşman (okçu 14. bölümden).
                      Kalkanlı asker: v3 karakter (64 px) + pixminimax (run, attack 4 kare); kuzey ve kuzeybatı
                      koşusu kalkan taraf değiştirdiği için yeniden üretildi (eski kareler source/shield_soldier/rejected/).
+                     Nekromant: v3 karakter (64 px) + pixminimax (run: süzülme, attack: asayı kaldırıp büyü, 4 kare).
 export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).
