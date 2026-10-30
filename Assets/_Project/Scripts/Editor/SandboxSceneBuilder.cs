@@ -111,6 +111,14 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Nekromant: uzak durur, iskelet diriltir (EnemyNecromancer).</summary>
         public const string NecromancerId = "Necromancer";
 
+        /// <summary>Balçık: tek çizim (PixelLab), zıplar; ölünce iki küçük balçığa bölünür (EnemySlime).</summary>
+        public const string SlimeId = "Slime";
+        public const string SlimeSmallId = "SlimeSmall";
+        public const string SlimeSpritePath = EnemyFramesFolder + "Slime/slime.png";
+        public const float SlimeSmallScale = 0.6f;
+        /// <summary>Yönlü karesi olmayan, tek çizimli türler (8 yönlü animasyon beklenmez).</summary>
+        public static readonly string[] StaticSpriteIds = { SlimeId };
+
         /// <summary>Mimik: rastgele çıkan türlerden değil, mimik sandıktan canlanır (MimicChest).</summary>
         public const string MimicId = "Mimic";
 
@@ -173,6 +181,7 @@ namespace ShardsOfTheRealm.EditorTools
                 [GoblinBomberId] = EnemyTags.Living | EnemyTags.Goblin,
                 [ShieldSoldierId] = EnemyTags.Living,
                 [NecromancerId] = EnemyTags.Living | EnemyTags.Ranged,
+                [SlimeId] = EnemyTags.Living,
             };
 
         /// <summary>
@@ -197,6 +206,7 @@ namespace ShardsOfTheRealm.EditorTools
             (GoblinBomberId, "Goblin", "goblin"),
             (ShieldSoldierId, "ShieldSoldier", "shield_soldier"),
             (NecromancerId, "Necromancer", "necromancer"),
+            (SlimeId, "Slime", "slime"),
         };
 
         /// <summary>Bir düşman animasyonunun 8 yönlük kareleri, Facing8 sırasıyla (yön başına dosya bitene kadar).</summary>
@@ -402,6 +412,25 @@ namespace ShardsOfTheRealm.EditorTools
                     d.hurtSound = Core.Audio.SfxId.GoblinHurt;
                     d.deathSound = Core.Audio.SfxId.GoblinDeath;
                 },
+                // Balçık: yavaş zıplar, ısırığı hafif asit zehri bırakır; ölünce iki küçük balçığa bölünür.
+                [SlimeId] = d =>
+                {
+                    d.displayName = "Balçık";
+                    d.firstRoom = 3;
+                    d.maxHealth = 26;
+                    d.colliderRadius = 0.32f;
+                    d.moveSpeed = 2f;
+                    d.aggroRange = 6f;
+                    d.attackRange = 0.8f;
+                    d.attackDamage = 10;
+                    d.attackWindup = 0.45f;
+                    d.attackRecovery = 0.4f;
+                    d.attackCooldown = 1.1f;
+                    d.attackKnockback = 3f;
+                    d.poisonSeconds = 2f;
+                    d.poisonDamage = 1;
+                    d.poisonTickSeconds = 0.5f;
+                },
                 // Nekromant: kırılgan, 6 birimden oyuncuyu görünce 1 sn büyü ve 2 iskelet diriltir (7 sn'de bir), uzak durur.
                 [NecromancerId] = d =>
                 {
@@ -513,7 +542,8 @@ namespace ShardsOfTheRealm.EditorTools
                 definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
                 var idle = EnemyFrames(folder, prefix, "idle");
-                definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;
+                definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0]
+                    : id == SlimeId ? LoadSprite(SlimeSpritePath) : null;
                 if (definition.ranged)
                     definition.projectile = arrow;
                 EditorUtility.SetDirty(definition);
@@ -524,10 +554,54 @@ namespace ShardsOfTheRealm.EditorTools
                     AddBomb(prefabs[i]);
                 else if (id == ShieldSoldierId)
                     AddComponentToPrefab<EnemyShield>(prefabs[i]);
+                else if (id == SlimeId)
+                    AddSlime(prefabs[i], CreateSlimeSmallPrefab(root), 1f);
                 else if (id == NecromancerId)
                     AddNecromancer(prefabs[i], prefabs[Array.FindIndex(EnemyTypes, t => t.id == SkeletonId)]);
             }
             return prefabs;
+        }
+
+        /// <summary>Küçük balçık: büyüğün bölünmesinden çıkar (rastgele çıkmaz); hızlı, kırılgan, bölünmez, 0.6 boyunda.</summary>
+        private static GameObject CreateSlimeSmallPrefab(string root)
+        {
+            var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, SlimeSmallId), SlimeSmallId, d =>
+            {
+                d.displayName = "Küçük Balçık";
+                d.firstRoom = 99;
+                d.maxHealth = 8;
+                d.colliderRadius = 0.2f;
+                d.moveSpeed = 3f;
+                d.aggroRange = 8f;
+                d.attackRange = 0.6f;
+                d.attackDamage = 5;
+                d.attackWindup = 0.35f;
+                d.attackRecovery = 0.3f;
+                d.attackCooldown = 0.9f;
+                d.attackKnockback = 2f;
+            });
+            definition.tags = EnemyTags.Living;
+            definition.sprite = LoadSprite(SlimeSpritePath);
+            EditorUtility.SetDirty(definition);
+            AssetDatabase.SaveAssetIfDirty(definition);
+            var prefab = CreateEnemyPrefab(EnemyPrefabPath(root, SlimeSmallId), definition, new Sprite[0], new Sprite[0],
+                new Sprite[0]);
+            AddSlime(prefab, null, SlimeSmallScale);
+            return prefab;
+        }
+
+        /// <summary>Balçığın zıplaması ve bölünmesi (split boşsa bölünmez); gövde bodyScale boyunda.</summary>
+        private static void AddSlime(GameObject prefab, GameObject split, float bodyScale)
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var body = root.GetComponentInChildren<SpriteRenderer>();
+            body.transform.localScale = Vector3.one * bodyScale;
+            if (!root.TryGetComponent(out EnemySlime slime))
+                slime = root.AddComponent<EnemySlime>();
+            slime.Configure(split, body);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         /// <summary>Nekromantın dirilttiği: iskelet prefab'ı; diriliş efekti Kemik takımının iskelet çağırması.</summary>
