@@ -19,6 +19,9 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string BackgroundPath = "Assets/_Project/Art/UI/MainMenu/menu_background.png";
         public const string EmblemPath = "Assets/_Project/Art/UI/MainMenu/menu_emblem.png";
+        /// <summary>Sınıf armalarının adları, ClassCatalog.All sırasıyla.</summary>
+        public static readonly string[] ClassCrestIds = { "warrior", "mage", "ranger" };
+        public static string ClassArtPath(string id) => $"Assets/_Project/Art/UI/MainMenu/class_{id}.png";
         /// <summary>Ayarlar düğmesinin çarkı (Tools/ui_art/gear_icon.py).</summary>
         public const string GearPath = "Assets/_Project/Art/UI/MainMenu/menu_gear.png";
         /// <summary>Soldaki karartmanın yatay gradyanı (64x1; solda koyu, sağda saydam). Yumuşak geçsin diye çift doğrusal.</summary>
@@ -88,6 +91,9 @@ namespace ShardsOfTheRealm.EditorTools
             // PixelLab: alacakaranlıkta diyar manzarası (gökte parçalanan kristal) ve kristal amblemi.
             menu.SetArt(SandboxSceneBuilder.LoadSprite(BackgroundPath), SandboxSceneBuilder.LoadSprite(EmblemPath),
                 HudBuilder.SlotSprite(), LoadShade());
+            // PixelLab: sınıf armaları (ClassCatalog sırasıyla) ve kilitli sınıfların kilidi.
+            menu.SetClassArt(System.Array.ConvertAll(ClassCrestIds, id => SandboxSceneBuilder.LoadSprite(ClassArtPath(id))),
+                SandboxSceneBuilder.LoadSprite(ClassArtPath("padlock")));
             menu.Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
             menu.SetCampScene(CampSceneBuilder.ScenePath(root));
 

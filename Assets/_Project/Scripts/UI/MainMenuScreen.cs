@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -33,6 +34,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite emblemSprite;
         [SerializeField] private Sprite frameSprite;
         [SerializeField] private Sprite shadeSprite;
+        [Tooltip("Sınıf armaları (ClassCatalog.All sırasıyla) ve kilitli sınıfın kilidi.")]
+        [SerializeField] private Sprite[] classCrests = new Sprite[0];
+        [SerializeField] private Sprite padlockSprite;
 
         private const float MenuLeft = 70f;
         private const float MenuWidth = 400f;
@@ -59,7 +63,24 @@ namespace ShardsOfTheRealm.UI
 
         public bool IsCardClickable(int index) => classCards[index].interactable;
 
-        public string CardLabel(int index) => classCards[index].GetComponentInChildren<Text>(true).text;
+        /// <summary>Kartın bütün yazıları (ad, özellikler ya da "Yakında") alt alta.</summary>
+        public string CardLabel(int index)
+        {
+            var lines = new List<string>();
+            foreach (var text in classCards[index].GetComponentsInChildren<Text>(true))
+            {
+                if (!string.IsNullOrEmpty(text.text))
+                    lines.Add(text.text);
+            }
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>Sınıf kartlarının çizimleri: her sınıfın arması (ClassCatalog.All sırasıyla) ve kilit (Bind'den önce).</summary>
+        public void SetClassArt(Sprite[] crests, Sprite padlock)
+        {
+            classCrests = crests ?? new Sprite[0];
+            padlockSprite = padlock;
+        }
 
         /// <summary>Görseller: arka plan manzarası, başlık amblemi (düğmelerde de parlar) ve düğme / pencere çerçevesi.</summary>
         public void SetArt(Sprite background, Sprite emblem, Sprite frame, Sprite shade = null)
@@ -299,10 +320,22 @@ namespace ShardsOfTheRealm.UI
             quitButton = CreateMenuButton(panel, "Quit", "Çıkış", 2);
         }
 
+        private const float CardWidth = 280f;
+        private const float CardHeight = 312f;
+        private const float CardGap = 24f;
+        private const float CrestSize = 128f;
+        private const float FeatureStep = 30f;
+        private static readonly Color CardGold = new Color(1f, 0.85f, 0.4f);
+        private static readonly Color FeatureText = new Color(0.9f, 0.86f, 0.78f);
+        private static readonly Color LockedCrest = new Color(0.16f, 0.13f, 0.2f, 1f);
+        /// <summary>Kartın koyu zemini: şeridin rengi buna doğru koyulaşır.</summary>
+        private static readonly Color CardShade = new Color(0.08f, 0.06f, 0.1f, 1f);
+
         /// <summary>Ortada çerçeveli pencere: sınıf kartları ve Geri.</summary>
         private void BuildClassPanel(RectTransform root)
         {
-            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 400f));
+            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(3f * CardWidth + 2f * CardGap + 80f, 456f));
             classPanel = panel.gameObject;
             if (frameSprite != null)
                 HudFactory.Sliced(panel, "Frame", frameSprite, false, PixelScale);
@@ -317,22 +350,98 @@ namespace ShardsOfTheRealm.UI
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(600f, 30f));
 
             classCards = new Button[ClassCatalog.All.Length];
-            const float cardWidth = 210f;
-            const float cardGap = 24f;
             for (var i = 0; i < classCards.Length; i++)
             {
-                var option = ClassCatalog.All[i];
-                var x = (i - (classCards.Length - 1) / 2f) * (cardWidth + cardGap);
-                var card = CreateFramedButton(panel, "Class_" + option.Id, $"{option.Name}\n\n{option.Description}", 16,
-                    new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(cardWidth, 210f));
-                card.interactable = option.Unlocked;
-                if (!option.Unlocked)
-                    card.GetComponentInChildren<Text>().color = new Color(0.55f, 0.5f, 0.5f);
-                classCards[i] = card;
+                var x = (i - (classCards.Length - 1) / 2f) * (CardWidth + CardGap);
+                classCards[i] = BuildClassCard(panel, i, new Vector2(x, 8f));
             }
 
             backButton = CreateFramedButton(panel, "Back", "Geri", 16, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
                 new Vector2(160f, 40f));
+        }
+
+        /// <summary>
+        /// Sınıf kartı: üstte sınıf renginde şerit ve arma, altında altın ad ve ayraç, madde madde özellikler. Kilitli
+        /// sınıfta arma kararır, üstünde kilit, özellikler yerine "Yakında" şeridi. Üstüne gelince kart büyür, adı parlar.
+        /// </summary>
+        private Button BuildClassCard(RectTransform panel, int index, Vector2 position)
+        {
+            var option = ClassCatalog.All[index];
+            var card = CreateFramedButton(panel, "Class_" + option.Id, string.Empty, 16, new Vector2(0.5f, 0.5f), position,
+                new Vector2(CardWidth, CardHeight));
+            card.interactable = option.Unlocked;
+            var rect = (RectTransform)card.transform;
+
+            // Arma arkasında sınıf renginde soluk şerit.
+            var band = HudFactory.Fill(rect, "Band", Color.Lerp(CardShade, option.Accent, option.Unlocked ? 0.42f : 0.16f));
+            band.raycastTarget = false;
+            Place(band.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(CardWidth - 16f, CrestSize + 12f));
+
+            var crestSprite = index < classCrests.Length ? classCrests[index] : null;
+            var crest = HudFactory.Icon(rect, "Crest", crestSprite, Vector2.one * CrestSize);
+            crest.enabled = crestSprite != null;
+            Place(crest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), Vector2.one * CrestSize);
+            if (!option.Unlocked)
+                crest.color = LockedCrest;
+
+            // Ad: MenuButton üstüne gelince altına boyar.
+            var name = HudFactory.Label(rect, "Name", font, 24, TextAnchor.MiddleCenter, CardGold);
+            name.text = option.Name;
+            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 30f), new Vector2(CardWidth, 30f));
+            var outline = name.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            if (!option.Unlocked)
+                name.color = new Color(0.55f, 0.5f, 0.5f);
+
+            var divider = HudFactory.Fill(rect, "Divider", WithAlpha(CardGold, option.Unlocked ? 0.6f : 0.25f));
+            divider.raycastTarget = false;
+            Place(divider.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 68f), new Vector2(CardWidth - 80f, 2f));
+
+            var top = -CrestSize - 86f;
+            if (option.Unlocked)
+            {
+                for (var f = 0; f < option.Features.Length; f++)
+                {
+                    var y = top - f * FeatureStep;
+                    // Altın baklava madde imi.
+                    var bullet = HudFactory.Fill(rect, "Bullet" + f, CardGold);
+                    bullet.raycastTarget = false;
+                    Place(bullet.rectTransform, new Vector2(0.5f, 1f), new Vector2(-CardWidth / 2f + 40f, y - 8f), new Vector2(8f, 8f));
+                    bullet.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                    bullet.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                    var feature = HudFactory.Label(rect, "Feature" + f, font, 16, TextAnchor.MiddleLeft, FeatureText);
+                    feature.text = option.Features[f];
+                    feature.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    Place(feature.rectTransform, new Vector2(0.5f, 1f), new Vector2(16f, y), new Vector2(CardWidth - 72f, 16f));
+                }
+            }
+            else
+            {
+                if (padlockSprite != null)
+                {
+                    var padlock = HudFactory.Icon(rect, "Padlock", padlockSprite, Vector2.one * 64f);
+                    Place(padlock.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f - (CrestSize - 64f) / 2f),
+                        Vector2.one * 64f);
+                }
+                var ribbon = HudFactory.Fill(rect, "Ribbon", new Color(0.35f, 0.08f, 0.08f, 0.85f));
+                ribbon.raycastTarget = false;
+                Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top - 14f), new Vector2(CardWidth - 40f, 36f));
+                var soon = HudFactory.Label(rect, "Soon", font, 16, TextAnchor.MiddleCenter, new Color(0.95f, 0.8f, 0.6f));
+                soon.text = option.Description;
+                Place(soon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top - 24f), new Vector2(CardWidth - 40f, 16f));
+            }
+
+            // Üstüne gelince kart büyür, adı parlar (kilitliyse etkisiz).
+            if (card.TryGetComponent(out MenuButton hover))
+                hover.Configure(option.Unlocked ? name : null, null);
+            return card;
+        }
+
+        private static Color WithAlpha(Color color, float alpha)
+        {
+            color.a = alpha;
+            return color;
         }
 
         /// <summary>Logonun bir satırı: altın yazı, koyu kalın dış çizgi; top: grubun üstünden aşağı.</summary>
