@@ -107,6 +107,7 @@ namespace ShardsOfTheRealm.EditorTools
             BuildHealthBar(panel, health, font);
             BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
             BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
+            BuildMobileControls(canvas, font);
             // Açıklama kutusu her şeyin üstünde çizilsin.
             Tooltip(panel).transform.SetAsLastSibling();
             Relayout(panel);
@@ -339,6 +340,16 @@ namespace ShardsOfTheRealm.EditorTools
             equipmentPanel.Bind(equipment);
             Fit(root);
             return equipmentPanel;
+        }
+
+        /// <summary>Telefonda dokunmatik kontroller (PC'de açılışta hiçbir şey kurmaz): tuvalin tamamını kaplayan katman.</summary>
+        public static MobileControls BuildMobileControls(GameObject canvas, Font font)
+        {
+            var root = HudFactory.Rect(canvas.transform, "MobileControls", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(root);
+            var controls = root.gameObject.AddComponent<MobileControls>();
+            controls.Configure(font);
+            return controls;
         }
 
         /// <summary>Lanet yazısı: sol üstte, yükseltme simgelerinin altında (lanet yokken gizli).</summary>

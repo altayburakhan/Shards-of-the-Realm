@@ -45,6 +45,18 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Sağ çubuk bu kadar itilmeden nişan değişmez.</summary>
         public const float AimStickDeadZone = 0.3f;
 
+        /// <summary>İkiz çubuk (telefon): sağ çubuk bu kadar itilince o yöne saldırır (basılı tuttukça, bekleme süresiyle).</summary>
+        public const float AttackStickThreshold = 0.6f;
+
+        /// <summary>
+        /// Telefonda açık (MobileControls): sağ çubuk hem nişan alır hem saldırır. PC'de kapalı: gamepad'in sağ çubuğu
+        /// yalnızca nişan alır, saldırı tuşu ayrı.
+        /// </summary>
+        public bool AttackWithAimStick { get; set; }
+
+        /// <summary>Sağ çubuk saldıracak kadar itildi mi?</summary>
+        public static bool StickAttacks(Vector2 stick) => stick.sqrMagnitude >= AttackStickThreshold * AttackStickThreshold;
+
         public static InputAction CreateMoveAction()
         {
             var action = new InputAction("Move", InputActionType.Value, expectedControlType: "Vector2");
@@ -224,13 +236,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
 
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
-            var aim = ResolveAim(transform.position, aimStickAction.ReadValue<Vector2>(), MouseWorldPosition());
+            var aimStick = aimStickAction.ReadValue<Vector2>();
+            var aim = ResolveAim(transform.position, aimStick, AttackWithAimStick ? null : MouseWorldPosition());
             if (aim.HasValue)
                 combat.SetAim(aim.Value);
 
             combat.SetBlocking(blockAction.IsPressed());
             // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
-            if (attackAction.WasPressedThisFrame() && !ClickedOnUiButton())
+            // İkiz çubuk (telefon): çubuk itili kaldıkça saldırır (TryAttack bekleme süresini kendisi tutar); ekrana
+            // dokunmak (önizlemede fare tıklaması) saldırmaz.
+            var attack = AttackWithAimStick
+                ? StickAttacks(aimStick) && !combat.IsBlocking
+                : attackAction.WasPressedThisFrame() && !ClickedOnUiButton();
+            if (attack)
             {
                 if (combat.IsBlocking)
                 {
