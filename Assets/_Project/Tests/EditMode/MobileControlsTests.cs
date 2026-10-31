@@ -16,10 +16,18 @@ namespace ShardsOfTheRealm.Tests
         public void TearDown() => PlatformInfo.Override = null;
 
         [Test]
-        public void AimStick_AttacksOnlyWhenPushedFarEnough()
+        public void TouchAim_DragWins_ElseWalkDirection_ElseNone()
         {
-            Assert.IsFalse(PlayerInputReader.StickAttacks(new Vector2(0.4f, 0f)));
-            Assert.IsTrue(PlayerInputReader.StickAttacks(new Vector2(0f, -0.8f)));
+            Assert.AreEqual(Vector2.up, PlayerInputReader.ResolveTouchAim(new Vector2(0f, 0.8f), Vector2.right));
+            Assert.AreEqual(Vector2.right, PlayerInputReader.ResolveTouchAim(new Vector2(0.1f, 0f), Vector2.right), "Az sürükleme sayılmaz");
+            Assert.IsNull(PlayerInputReader.ResolveTouchAim(Vector2.zero, Vector2.zero));
+        }
+
+        [Test]
+        public void TouchStick_ReachesFullAtRange_AndClamps()
+        {
+            Assert.AreEqual(new Vector2(0.5f, 0f), TouchStick.ValueFor(new Vector2(15f, 0f), 30f));
+            Assert.AreEqual(1f, TouchStick.ValueFor(new Vector2(0f, -90f), 30f).magnitude, 0.0001f);
         }
 
         [Test]
@@ -42,12 +50,13 @@ namespace ShardsOfTheRealm.Tests
 
                 PlatformInfo.Override = true;
                 Assert.IsTrue(controls.BuildIfMobile());
-                Assert.AreEqual(2, controls.GetComponentsInChildren<OnScreenStick>().Length, "İki çubuk");
+                Assert.AreEqual(3, controls.GetComponentsInChildren<TouchStick>().Length, "Yürüme çubuğu + Saldırı ve Blok nişanı");
                 Assert.AreEqual(MobileControls.Buttons.Length, controls.GetComponentsInChildren<OnScreenButton>().Length);
-                Assert.AreEqual("<Gamepad>/leftStick", controls.GetComponentsInChildren<OnScreenStick>()[0].controlPath);
-                Assert.AreEqual(1f, panel.anchorMin.y, "Telefonda HUD üstte");
-                foreach (var text in panel.GetComponentsInChildren<Text>())
-                    Assert.AreNotEqual("Key", text.name, "Tuş yazıları gizli");
+                Assert.AreEqual("<Gamepad>/leftStick", controls.MoveStick.controlPath);
+                Assert.AreEqual(new Vector2(0f, 1f), panel.anchorMin, "Telefonda HUD sol üstte");
+                var skillBar = panel.GetComponentInChildren<SkillBar>();
+                Assert.IsTrue(skillBar.isActiveAndEnabled, "Yetenek şeridi çalışır (tuşlar ondan okur)");
+                Assert.AreEqual(0f, skillBar.GetComponent<CanvasGroup>().alpha, "ama görünmez");
             }
             finally
             {

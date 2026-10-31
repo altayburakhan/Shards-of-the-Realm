@@ -1,0 +1,142 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.Layouts;
+using UnityEngine.InputSystem.OnScreen;
+
+namespace ShardsOfTheRealm.UI
+{
+    /// <summary>
+    /// Dokunmatik çubuk: üstüne kurulduğu alanın (görünmez geniş bir bölge ya da bir tuş) herhangi bir yerine dokununca
+    /// orası merkez olur, parmak sürüklendikçe sanal gamepad çubuğuna yazar; bırakınca sıfırlar. Topuza tam dokunmak
+    /// gerekmez. Yüzen modda (yürüme çubuğu) çubuğun görüntüsü dokunulan yere taşınır, bırakınca yerine döner. Tuş
+    /// modunda (saldırı ve blok) aynı nesnedeki OnScreenButton tuşa basar, bu bileşen sürüklemeyle nişan verir.
+    /// </summary>
+    public class TouchStick : OnScreenControl, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        [InputControl(layout = "Vector2")]
+        [SerializeField] private string stickPath = "<Gamepad>/leftStick";
+        [SerializeField] private RectTransform visual;
+        [SerializeField] private RectTransform knob;
+        [SerializeField] private float range = 34f;
+        [SerializeField] private bool floating;
+
+        private Vector2 restPosition;
+        private Vector2 origin;
+        private int pointerId = int.MinValue;
+
+        protected override string controlPathInternal
+        {
+            get => stickPath;
+            set => stickPath = value;
+        }
+
+        /// <summary>Basılı mı (bir parmak bu çubuğu tutuyor).</summary>
+        public bool IsHeld => pointerId != int.MinValue;
+
+        /// <summary>Son yazılan değer (-1..1).</summary>
+        public Vector2 Value { get; private set; }
+
+        public float Range => range;
+
+        /// <summary>visual: taşınan çubuk görüntüsü (yüzen modda); knob: parmağı izleyen topuz.</summary>
+        public void Configure(string path, RectTransform stickVisual, RectTransform stickKnob, float stickRange, bool isFloating)
+        {
+            stickPath = path;
+            visual = stickVisual;
+            knob = stickKnob;
+            range = stickRange;
+            floating = isFloating;
+            if (visual != null)
+                restPosition = visual.anchoredPosition;
+        }
+
+        private void Awake()
+        {
+            if (visual != null)
+                restPosition = visual.anchoredPosition;
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (IsHeld)
+                return;
+            pointerId = eventData.pointerId;
+            if (!ToLocal(eventData, out var local))
+                return;
+            if (floating && visual != null)
+            {
+                visual.anchoredPosition = LocalToVisualParent(local);
+                origin = local;
+            }
+            else
+                origin = visual != null ? VisualCenterLocal() : local;
+            Move(local);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (eventData.pointerId != pointerId || !ToLocal(eventData, out var local))
+                return;
+            Move(local);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData.pointerId != pointerId)
+                return;
+            Release();
+        }
+
+        protected override void OnDisable()
+        {
+            Release();
+            base.OnDisable();
+        }
+
+        /// <summary>Çubuğu bırakır: değer sıfır, topuz ortada, yüzen çubuk yerinde.</summary>
+        public void Release()
+        {
+            pointerId = int.MinValue;
+            Value = Vector2.zero;
+            if (knob != null)
+                knob.anchoredPosition = Vector2.zero;
+            if (floating && visual != null)
+                visual.anchoredPosition = restPosition;
+            if (control != null)
+                SendValueToControl(Vector2.zero);
+        }
+
+        /// <summary>Merkezden bu kadar uzaktaki parmak için çubuk değeri (menzilde 1'e ulaşır, ötesi kırpılır).</summary>
+        public static Vector2 ValueFor(Vector2 offset, float range) =>
+            range <= 0f ? Vector2.zero : Vector2.ClampMagnitude(offset / range, 1f);
+
+        private void Move(Vector2 local)
+        {
+            Value = ValueFor(local - origin, range);
+            if (knob != null)
+                knob.anchoredPosition = Value * range;
+            if (control != null)
+                SendValueToControl(Value);
+        }
+
+        private bool ToLocal(PointerEventData eventData, out Vector2 local) =>
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                (RectTransform)transform, eventData.position, eventData.pressEventCamera, out local);
+
+        private Vector2 LocalToVisualParent(Vector2 local)
+        {
+            var parent = (RectTransform)visual.parent;
+            var world = transform.TransformPoint(local);
+            return (Vector2)parent.InverseTransformPoint(world) - AnchorOffset(visual, parent);
+        }
+
+        private Vector2 VisualCenterLocal() => transform.InverseTransformPoint(visual.position);
+
+        /// <summary>anchoredPosition'ın ebeveyn yerel uzayındaki sıfır noktası (çapa ve pivot farkı).</summary>
+        private static Vector2 AnchorOffset(RectTransform rect, RectTransform parent)
+        {
+            var anchor = Vector2.Lerp(rect.anchorMin, rect.anchorMax, 0.5f);
+            return parent.rect.min + Vector2.Scale(parent.rect.size, anchor);
+        }
+    }
+}

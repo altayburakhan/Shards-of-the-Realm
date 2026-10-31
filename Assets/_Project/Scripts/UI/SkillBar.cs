@@ -62,6 +62,16 @@ namespace ShardsOfTheRealm.UI
 
         public int BuiltSlots => overlays.Length;
 
+        private readonly float[] fills = new float[SlotCount];
+        private readonly bool[] active = new bool[SlotCount];
+
+        // Telefon tuşları (MobileControls) kutuların durumunu buradan kopyalar: bekleme, süre, simge, parlama.
+        public float FillOf(int slot) => slot >= 0 && slot < fills.Length ? fills[slot] : 0f;
+        public string TimerOf(int slot) => slot >= 0 && slot < timers.Length && timers[slot] != null ? timers[slot].text : string.Empty;
+        public Sprite IconOf(int slot) =>
+            slot >= 0 && slot < icons.Length && icons[slot] != null && icons[slot].enabled ? icons[slot].sprite : null;
+        public bool IsActive(int slot) => slot >= 0 && slot < active.Length && active[slot];
+
         /// <summary>Çubuğun kapladığı alan: kutular ve altlarındaki tuş yazıları.</summary>
         public static Vector2 Size => new Vector2(SlotCount * SlotSize + (SlotCount - 1) * Gap, SlotSize + KeyHeight);
 
@@ -294,14 +304,17 @@ namespace ShardsOfTheRealm.UI
         {
             if (slot >= overlays.Length || overlays[slot] == null)
                 return;
-            HudFactory.SetFill(overlays[slot], CooldownFill(remaining, total), true);
+            fills[slot] = CooldownFill(remaining, total);
+            HudFactory.SetFill(overlays[slot], fills[slot], true);
             timers[slot].text = total >= MinCooldownForText ? FormatCooldown(remaining) : string.Empty;
         }
 
-        private void SetActive(int slot, bool active)
+        private void SetActive(int slot, bool value)
         {
+            if (slot < active.Length)
+                active[slot] = value;
             if (slot < borders.Length && borders[slot] != null)
-                borders[slot].color = active ? ActiveBorder : available[slot] ? Color.white : UnavailableBorder;
+                borders[slot].color = value ? ActiveBorder : available[slot] ? Color.white : UnavailableBorder;
         }
 
         private static void Stretch(RectTransform rect)

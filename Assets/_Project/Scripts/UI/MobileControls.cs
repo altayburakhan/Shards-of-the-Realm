@@ -8,26 +8,40 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz): solda yürüme çubuğu, sağda nişan ve saldırı
-    /// çubuğu (ikiz çubuk: itili kaldıkça o yöne saldırır), sağ çubuğun çevresinde Takla, Blok, Z, R; solda İksir ve
-    /// etkileşim (E); sağ üstte duraklatma. Çubuklar ve tuşlar sanal bir gamepad'e basar (Input System on-screen
-    /// kontrolleri), oyuncu girişi (PlayerInputReader) onları gamepad gibi okur. Arayüzü açılışta kendisi kurar.
+    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Solda yürüme çubuğu: sol alttaki geniş
+    /// bölgenin neresine dokunulursa orada açılır. Sağda büyük Saldırı tuşu (basılı tuttukça saldırır) ve Blok tuşu
+    /// (basılı tuttukça bloklar); ikisinden de parmağı sürüklemek nişanı/kalkanın yönünü verir. Çevrelerinde Takla, Z, R;
+    /// solda İksir ve etkileşim (E); sol üstte duraklatma. Tuşlar yeteneğin simgesini ve bekleme süresini gösterir
+    /// (SkillBar'dan kopyalar). Hepsi sanal bir gamepad'e basar; PlayerInputReader onları gamepad gibi okur.
     /// </summary>
     public class MobileControls : MonoBehaviour
     {
-        /// <summary>Kontrollerin HUD tuvalindeki (640x360) ölçüleri.</summary>
-        public const float StickRadius = 42f;
+        /// <summary>Kontrollerin HUD tuvalindeki (640 genişlik) ölçüleri.</summary>
+        public const float StickRadius = 40f;
         public const float StickRange = 34f;
-        public const float KnobRadius = 18f;
-        public const float ButtonRadius = 22f;
+        public const float KnobRadius = 17f;
+        public const float AttackRadius = 34f;
+        public const float BlockRadius = 26f;
+        public const float ButtonRadius = 21f;
         public const float SmallButtonRadius = 16f;
-        public static readonly Vector2 StickInset = new Vector2(78f, 78f);
-        private static readonly Color BaseColor = new Color(1f, 1f, 1f, 0.16f);
-        private static readonly Color KnobColor = new Color(1f, 1f, 1f, 0.45f);
-        private static readonly Color ButtonColor = new Color(0.08f, 0.06f, 0.1f, 0.55f);
-        private static readonly Color RimColor = new Color(1f, 0.85f, 0.45f, 0.7f);
+        /// <summary>Saldırı / Blok tuşundan bu kadar sürükleyince nişan tam o yöne döner.</summary>
+        public const float AimDragRange = 30f;
+        public static readonly Vector2 StickRest = new Vector2(84f, 80f);
+        /// <summary>Yürüme çubuğunun dokunma bölgesi: sol alttan bu genişlik ve yükseklik (ekranın ~%40'ı).</summary>
+        public static readonly Vector2 MoveZoneSize = new Vector2(260f, 210f);
 
-        /// <summary>Bir tuş: adı, yazısı, bastığı gamepad kontrolü, köşeye göre yeri (sağ alt / sol alt / sağ üst), yarıçapı.</summary>
+        private static readonly Color FillColor = new Color(0.08f, 0.06f, 0.1f, 0.55f);
+        private static readonly Color RimColor = new Color(1f, 0.85f, 0.45f, 0.75f);
+        private static readonly Color DimRimColor = new Color(1f, 0.85f, 0.45f, 0.3f);
+        private static readonly Color KnobColor = new Color(1f, 0.85f, 0.45f, 0.65f);
+        private static readonly Color PressedColor = new Color(1f, 0.85f, 0.45f, 0.35f);
+        private static readonly Color CooldownColor = new Color(0f, 0f, 0f, 0.6f);
+        private static readonly Color UnavailableIcon = new Color(1f, 1f, 1f, 0.35f);
+
+        /// <summary>
+        /// Bir tuş: adı, yazısı (simge yoksa görünür), bastığı gamepad kontrolü, köşesi, yeri, yarıçapı, durumunu
+        /// kopyaladığı SkillBar kutusu (-1 yok) ve sürükleyince nişan verip vermediği.
+        /// </summary>
         public readonly struct ButtonSpec
         {
             public readonly string Name;
@@ -36,8 +50,11 @@ namespace ShardsOfTheRealm.UI
             public readonly Vector2 Anchor;
             public readonly Vector2 Position;
             public readonly float Radius;
+            public readonly int Slot;
+            public readonly bool Aims;
 
-            public ButtonSpec(string name, string label, string controlPath, Vector2 anchor, Vector2 position, float radius)
+            public ButtonSpec(string name, string label, string controlPath, Vector2 anchor, Vector2 position, float radius,
+                int slot = -1, bool aims = false)
             {
                 Name = name;
                 Label = label;
@@ -45,6 +62,8 @@ namespace ShardsOfTheRealm.UI
                 Anchor = anchor;
                 Position = position;
                 Radius = radius;
+                Slot = slot;
+                Aims = aims;
             }
         }
 
@@ -54,21 +73,49 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Tuşlar; gamepad kontrolleri PlayerInputReader'ın bağlantılarıyla aynı.</summary>
         public static readonly ButtonSpec[] Buttons =
         {
-            new ButtonSpec("Dodge", "Takla", "<Gamepad>/buttonSouth", BottomRight, new Vector2(-170f, 40f), ButtonRadius),
-            new ButtonSpec("Block", "Blok", "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 100f), ButtonRadius),
-            new ButtonSpec("Special", "Z", "<Gamepad>/rightShoulder", BottomRight, new Vector2(-124f, 150f), ButtonRadius),
-            new ButtonSpec("ShieldSpecial", "R", "<Gamepad>/leftShoulder", BottomRight, new Vector2(-66f, 162f), ButtonRadius),
-            new ButtonSpec("Potion", "İksir", "<Gamepad>/dpad/up", BottomLeft, new Vector2(166f, 40f), ButtonRadius),
-            new ButtonSpec("Interact", "E", "<Gamepad>/buttonNorth", BottomLeft, new Vector2(156f, 100f), ButtonRadius),
+            new ButtonSpec("Attack", "Saldırı", "<Gamepad>/buttonWest", BottomRight, new Vector2(-80f, 78f), AttackRadius,
+                SkillBar.Sword, aims: true),
+            new ButtonSpec("Block", "Blok", "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 50f), BlockRadius,
+                SkillBar.Shield, aims: true),
+            new ButtonSpec("Dodge", "Takla", "<Gamepad>/buttonSouth", BottomRight, new Vector2(-150f, 128f), ButtonRadius,
+                SkillBar.Dodge),
+            new ButtonSpec("Special", "Z", "<Gamepad>/rightShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
+                SkillBar.Special),
+            new ButtonSpec("ShieldSpecial", "R", "<Gamepad>/leftShoulder", BottomRight, new Vector2(-38f, 146f), ButtonRadius,
+                SkillBar.ShieldSpecial),
+            new ButtonSpec("Potion", "İksir", "<Gamepad>/dpad/up", BottomLeft, new Vector2(176f, 36f), ButtonRadius,
+                SkillBar.Potion),
+            new ButtonSpec("Interact", "Kullan", "<Gamepad>/buttonNorth", BottomLeft, new Vector2(198f, 94f), 25f),
         };
 
         [SerializeField] private Font font;
 
         private static Sprite circleSprite;
+        private static Sprite ringSprite;
         private readonly List<GameObject> built = new List<GameObject>();
+        private readonly List<ButtonView> views = new List<ButtonView>();
+        private SkillBar skillBar;
+
+        /// <summary>Bir tuşun görüntüsü: SkillBar kutusundan simge, bekleme, süre ve parlama kopyalanır.</summary>
+        private sealed class ButtonView
+        {
+            public ButtonSpec Spec;
+            public Image Fill;
+            public Image Rim;
+            public Image Icon;
+            public Image Cooldown;
+            public Text Label;
+            public Text Timer;
+            public Text Count;
+            public TouchStick Aim;
+            public GameObject AimKnob;
+        }
 
         public bool IsBuilt => built.Count > 0;
-        public int ButtonCount { get; private set; }
+        public int ButtonCount => views.Count;
+
+        /// <summary>Yürüme çubuğu (testler ve önizleme için).</summary>
+        public TouchStick MoveStick { get; private set; }
 
         public void Configure(Font labelFont) => font = labelFont;
 
@@ -83,60 +130,130 @@ namespace ShardsOfTheRealm.UI
             return true;
         }
 
-        /// <summary>Kontrolleri kurar ve oyuncu girişini ikiz çubuğa geçirir (telefonda Start; testlerde elle).</summary>
+        /// <summary>Kontrolleri kurar ve oyuncu girişini dokunmatiğe geçirir (telefonda Start; testlerde elle).</summary>
         public void Build()
         {
             if (IsBuilt)
                 return;
             var root = (RectTransform)transform;
-            Stick(root, "MoveStick", "<Gamepad>/leftStick", BottomLeft, StickInset);
-            Stick(root, "AimStick", "<Gamepad>/rightStick", BottomRight, new Vector2(-StickInset.x, StickInset.y));
+            MoveStick = BuildMoveStick(root);
             foreach (var spec in Buttons)
-                Button(root, spec);
+                views.Add(BuildButton(root, spec));
             PauseButton(root);
             ApplyLayout();
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)
-                reader.AttackWithAimStick = true;
+                reader.TouchControls = true;
         }
 
-        private void Stick(RectTransform root, string name, string controlPath, Vector2 anchor, Vector2 position)
+        private void Update()
         {
-            var area = HudFactory.Rect(root, name, anchor, position, Vector2.one * StickRadius * 2f);
-            area.pivot = new Vector2(0.5f, 0.5f);
-            built.Add(area.gameObject);
-            Circle(area, "Base", StickRadius, BaseColor);
-            Circle(area, "Rim", StickRadius, new Color(1f, 1f, 1f, 0.25f), ring: true);
-
-            // Topuz: sürüklenince çubuk kontrolüne yazar, bırakınca ortaya döner.
-            var knob = Circle(area, "Knob", KnobRadius, KnobColor);
-            knob.raycastTarget = true;
-            var go = knob.gameObject;
-            go.SetActive(false);
-            var stick = go.AddComponent<OnScreenStick>();
-            stick.controlPath = controlPath;
-            stick.movementRange = StickRange;
-            go.SetActive(true);
+            if (views.Count == 0)
+                return;
+            if (skillBar == null && (skillBar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include)) == null)
+                return;
+            foreach (var view in views)
+                Mirror(view);
         }
 
-        private void Button(RectTransform root, ButtonSpec spec)
+        /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, iksir sayısı, basılıyken parlama.</summary>
+        private void Mirror(ButtonView view)
+        {
+            var slot = view.Spec.Slot;
+            if (slot < 0)
+                return;
+            var icon = skillBar.IconOf(slot);
+            if (view.Icon.sprite != icon)
+                view.Icon.sprite = icon;
+            view.Icon.enabled = icon != null;
+            view.Label.enabled = icon == null;
+            var available = skillBar.IsAvailable(slot);
+            view.Icon.color = available ? Color.white : UnavailableIcon;
+            view.Rim.color = available ? RimColor : DimRimColor;
+            view.Cooldown.fillAmount = skillBar.FillOf(slot);
+            view.Timer.text = skillBar.TimerOf(slot);
+            var held = view.Aim != null && view.Aim.IsHeld;
+            // Nişan topuzu yalnızca parmak tuşu tutarken görünür (yoksa yazının üstüne biner).
+            if (view.AimKnob != null && view.AimKnob.activeSelf != held)
+                view.AimKnob.SetActive(held);
+            view.Fill.color = held || skillBar.IsActive(slot) ? PressedColor : FillColor;
+            if (view.Count != null)
+                view.Count.text = skillBar.PotionCountText;
+        }
+
+        /// <summary>Yürüme çubuğu: görünmez geniş bölge; dokunulan yerde çubuk açılır, bırakınca dinlenme yerine döner.</summary>
+        private TouchStick BuildMoveStick(RectTransform root)
+        {
+            var zone = HudFactory.Rect(root, "MoveZone", BottomLeft, Vector2.zero, MoveZoneSize);
+            zone.pivot = Vector2.zero;
+            built.Add(zone.gameObject);
+            var hit = zone.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+
+            var visual = HudFactory.Rect(zone, "Stick", BottomLeft, StickRest, Vector2.one * StickRadius * 2f);
+            visual.pivot = new Vector2(0.5f, 0.5f);
+            Circle(visual, "Base", StickRadius, FillColor);
+            Circle(visual, "Rim", StickRadius, RimColor, ring: true);
+            var knob = Circle(visual, "Knob", KnobRadius, KnobColor).rectTransform;
+
+            var go = zone.gameObject;
+            go.SetActive(false);
+            var stick = go.AddComponent<TouchStick>();
+            stick.Configure("<Gamepad>/leftStick", visual, knob, StickRange, isFloating: true);
+            go.SetActive(true);
+            return stick;
+        }
+
+        private ButtonView BuildButton(RectTransform root, ButtonSpec spec)
         {
             var rect = HudFactory.Rect(root, spec.Name, spec.Anchor, spec.Position, Vector2.one * spec.Radius * 2f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             built.Add(rect.gameObject);
-            var fill = Circle(rect, "Fill", spec.Radius, ButtonColor);
-            fill.raycastTarget = true;
-            Circle(rect, "Rim", spec.Radius, RimColor, ring: true);
-            var label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
-            label.text = spec.Label;
-            UiFactory.Stretch(label.rectTransform);
+            var view = new ButtonView { Spec = spec };
+            view.Fill = Circle(rect, "Fill", spec.Radius, FillColor);
+            view.Fill.raycastTarget = true;
 
-            var go = fill.gameObject;
+            // Simge 16 px'lik pikseller tam kat büyüsün: tuşun yarıçapına göre 16 ya da 32.
+            var iconSize = spec.Radius >= 30f ? 32f : 16f;
+            view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * iconSize);
+            view.Icon.raycastTarget = false;
+            view.Icon.enabled = false;
+            Center(view.Icon.rectTransform);
+
+            view.Cooldown = Circle(rect, "Cooldown", spec.Radius, CooldownColor);
+            view.Cooldown.type = Image.Type.Filled;
+            view.Cooldown.fillMethod = Image.FillMethod.Radial360;
+            view.Cooldown.fillOrigin = (int)Image.Origin360.Top;
+            view.Cooldown.fillClockwise = false;
+            view.Cooldown.fillAmount = 0f;
+            view.Rim = Circle(rect, "Rim", spec.Radius, RimColor, ring: true);
+
+            view.Label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
+            view.Label.text = spec.Label;
+            UiFactory.Stretch(view.Label.rectTransform);
+            view.Timer = HudFactory.Label(rect, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
+            UiFactory.Stretch(view.Timer.rectTransform);
+            if (spec.Slot == SkillBar.Potion)
+            {
+                view.Count = HudFactory.Label(rect, "Count", font, 8, TextAnchor.LowerRight, HudFactory.KeyText);
+                UiFactory.Stretch(view.Count.rectTransform);
+            }
+
+            var go = view.Fill.gameObject;
             go.SetActive(false);
             go.AddComponent<OnScreenButton>().controlPath = spec.ControlPath;
+            if (spec.Aims)
+            {
+                // Tuşun içindeki küçük topuz parmağın çektiği yönü gösterir.
+                var knob = Circle(rect, "AimKnob", 6f, KnobColor).rectTransform;
+                view.AimKnob = knob.gameObject;
+                view.AimKnob.SetActive(false);
+                view.Aim = go.AddComponent<TouchStick>();
+                view.Aim.Configure("<Gamepad>/rightStick", null, knob, AimDragRange, isFloating: false);
+            }
             go.SetActive(true);
-            ButtonCount++;
+            return view;
         }
 
         private void PauseButton(RectTransform root)
@@ -144,7 +261,7 @@ namespace ShardsOfTheRealm.UI
             var rect = HudFactory.Rect(root, "Pause", new Vector2(0f, 1f), PausePosition, Vector2.one * SmallButtonRadius * 2f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             built.Add(rect.gameObject);
-            var fill = Circle(rect, "Fill", SmallButtonRadius, ButtonColor);
+            var fill = Circle(rect, "Fill", SmallButtonRadius, FillColor);
             fill.raycastTarget = true;
             Circle(rect, "Rim", SmallButtonRadius, RimColor, ring: true);
             var label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
@@ -161,28 +278,51 @@ namespace ShardsOfTheRealm.UI
         }
 
         public static readonly Vector2 PausePosition = new Vector2(22f, -22f);
-        /// <summary>Telefonda can çubuğu ve yetenek şeridi üstte (can çubuğu şeridin üstünde durur, ona yer kalır).</summary>
-        public const float TopPanelY = -32f;
+        /// <summary>Telefonda HUD şeridi sol üstte, duraklatma tuşunun sağında.</summary>
+        public static readonly Vector2 TopPanelPosition = new Vector2(44f, -14f);
+        /// <summary>Şerit (ölçeksiz birimde) en az bu kadar geniş ve yüksek: içinde yalnızca can çubuğu olsa da okunsun.</summary>
+        public const float PanelMinWidth = 300f;
+        public const float PanelMinHeight = 30f;
         public const float MenuBarTopY = -40f;
         public const float RulesBannerY = -96f;
-        /// <summary>Sol üstteki duraklatma tuşuna yer açmak için yükseltme simgeleri ve lanet yazısı bu kadar sağa kayar.</summary>
-        public const float TopLeftShift = 40f;
+        private const float BelowPanelGap = 4f;
+        private const float CurseBelowIcons = 18f;
 
         /// <summary>
-        /// Telefon yerleşimi: dokunmatik kontroller altta olduğu için HUD şeridi (can, yetenekler) üste, menü şeridi sağ üste
-        /// (bölüm levhasının altına), kural yazısı aşağı; yetenek kutularının tuş yazıları (Sol Tık, Boşluk...) gizlenir.
+        /// Telefon yerleşimi: dokunmatik kontroller altta olduğu için HUD şeridi sol üste (can çubuğu, parşömenler,
+        /// ekipman); yetenek şeridi gizlenir (simgeleri ve bekleme süreleri tuşlarda), ejderhalar kalkar. Menü şeridi sağ
+        /// üstte bölüm levhasının altında, yükseltme simgeleri ve lanet yazısı şeridin altında.
         /// </summary>
         public void ApplyLayout()
         {
             var canvas = transform.parent;
             if (canvas == null)
                 return;
+            RectTransform panel = null;
             foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
             {
                 switch (rect.name)
                 {
                     case "HudPanel":
-                        MoveTo(rect, new Vector2(0.5f, 1f), new Vector2(0f, TopPanelY));
+                        panel = rect;
+                        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+                        rect.anchoredPosition = TopPanelPosition;
+                        var size = Ensure<LayoutElement>(rect);
+                        size.minWidth = PanelMinWidth;
+                        size.minHeight = PanelMinHeight;
+                        break;
+                    case "SkillBar":
+                        // Kapatılmaz: tuşlar durumunu ondan okuyor; görünmez ve düzende yer kaplamaz.
+                        var group = Ensure<CanvasGroup>(rect);
+                        group.alpha = 0f;
+                        group.blocksRaycasts = false;
+                        var element = Ensure<LayoutElement>(rect);
+                        element.ignoreLayout = true;
+                        rect.localScale = Vector3.zero;
+                        break;
+                    case "DragonLeft":
+                    case "DragonRight":
+                        rect.gameObject.SetActive(false);
                         break;
                     case "MenuBar":
                         MoveTo(rect, Vector2.one, new Vector2(-8f, MenuBarTopY));
@@ -190,15 +330,25 @@ namespace ShardsOfTheRealm.UI
                     case "RoomRules":
                         rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, RulesBannerY);
                         break;
-                    case "UpgradeIcons":
-                    case "CurseLabel":
-                        rect.anchoredPosition += new Vector2(TopLeftShift, 0f);
-                        break;
-                    case "Key":
-                        rect.gameObject.SetActive(false);
-                        break;
                 }
             }
+            if (panel == null)
+                return;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            var below = TopPanelPosition.y - panel.rect.height * panel.localScale.y - BelowPanelGap;
+            foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (rect.name == "UpgradeIcons")
+                    rect.anchoredPosition = new Vector2(8f, below);
+                else if (rect.name == "CurseLabel")
+                    rect.anchoredPosition = new Vector2(8f, below - CurseBelowIcons);
+            }
+        }
+
+        private static T Ensure<T>(Component owner) where T : Component
+        {
+            var existing = owner.GetComponent<T>();
+            return existing != null ? existing : owner.gameObject.AddComponent<T>();
         }
 
         private static void MoveTo(RectTransform rect, Vector2 anchor, Vector2 position)
@@ -208,19 +358,22 @@ namespace ShardsOfTheRealm.UI
             rect.anchoredPosition = position;
         }
 
+        private static void Center(RectTransform rect)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+        }
+
         private static Image Circle(RectTransform parent, string name, float radius, Color color, bool ring = false)
         {
             var image = HudFactory.Icon(parent, name, ring ? RingSprite() : CircleSprite(), Vector2.one * radius * 2f);
             image.color = color;
             image.raycastTarget = false;
-            var rect = image.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
+            Center(image.rectTransform);
             return image;
         }
 
         private const int CircleTexture = 64;
-        private static Sprite ringSprite;
 
         /// <summary>Dolu yuvarlak (kenarı yumuşak).</summary>
         public static Sprite CircleSprite() => circleSprite != null ? circleSprite : circleSprite = MakeCircle(false);

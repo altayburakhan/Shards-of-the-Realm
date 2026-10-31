@@ -21,6 +21,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction moveAction;
         private InputAction dodgeAction;
         private InputAction attackAction;
+        private InputAction touchAttackAction;
         private InputAction blockAction;
         private InputAction aimStickAction;
         private InputAction interactAction;
@@ -45,17 +46,25 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Sağ çubuk bu kadar itilmeden nişan değişmez.</summary>
         public const float AimStickDeadZone = 0.3f;
 
-        /// <summary>İkiz çubuk (telefon): sağ çubuk bu kadar itilince o yöne saldırır (basılı tuttukça, bekleme süresiyle).</summary>
-        public const float AttackStickThreshold = 0.6f;
+        /// <summary>
+        /// Telefonda açık (MobileControls): saldırı tuşu basılı tutuldukça saldırır; saldırı ve blok tuşlarından
+        /// sürüklemek sağ çubuğa yazar ve nişanı verir; sürüklenmiyorsa yürüme yönüne nişan alınır. Fare yok sayılır.
+        /// PC'de kapalı: fare ve gamepad bildiği gibi.
+        /// </summary>
+        public bool TouchControls { get; set; }
 
         /// <summary>
-        /// Telefonda açık (MobileControls): sağ çubuk hem nişan alır hem saldırır. PC'de kapalı: gamepad'in sağ çubuğu
-        /// yalnızca nişan alır, saldırı tuşu ayrı.
+        /// Dokunmatik nişan: sağ çubuk (tuştan sürükleme) itiliyorsa o, değilse yürüme yönü; ikisi de yoksa null
+        /// (karakter son baktığı yöne vurur).
         /// </summary>
-        public bool AttackWithAimStick { get; set; }
-
-        /// <summary>Sağ çubuk saldıracak kadar itildi mi?</summary>
-        public static bool StickAttacks(Vector2 stick) => stick.sqrMagnitude >= AttackStickThreshold * AttackStickThreshold;
+        public static Vector2? ResolveTouchAim(Vector2 stick, Vector2 move)
+        {
+            if (stick.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone)
+                return stick.normalized;
+            if (move.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone)
+                return move.normalized;
+            return null;
+        }
 
         public static InputAction CreateMoveAction()
         {
@@ -98,6 +107,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public static InputAction CreateAttackAction() =>
             CreateButton("Attack", "<Mouse>/leftButton", "<Keyboard>/j", "<Gamepad>/buttonWest");
+
+        /// <summary>Telefondaki saldırı tuşu (yalnızca sanal gamepad; ekrana dokunmak ya da fare saldırmaz).</summary>
+        public static InputAction CreateTouchAttackAction() => CreateButton("TouchAttack", "<Gamepad>/buttonWest");
 
         public static InputAction CreateBlockAction() =>
             CreateButton("Block", "<Mouse>/rightButton", "<Keyboard>/k", "<Gamepad>/leftTrigger");
@@ -165,6 +177,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             moveAction = CreateMoveAction();
             dodgeAction = CreateDodgeAction();
             attackAction = CreateAttackAction();
+            touchAttackAction = CreateTouchAttackAction();
             blockAction = CreateBlockAction();
             aimStickAction = CreateAimStickAction();
             specialAction = CreateSpecialAction();
@@ -176,6 +189,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             moveAction.Enable();
             attackAction.Enable();
+            touchAttackAction.Enable();
             blockAction.Enable();
             aimStickAction.Enable();
             dodgeAction.Enable();
@@ -189,6 +203,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             moveAction.Disable();
             attackAction.Disable();
+            touchAttackAction.Disable();
             blockAction.Disable();
             aimStickAction.Disable();
             dodgeAction.Disable();
@@ -207,6 +222,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             moveAction.Dispose();
             attackAction.Dispose();
+            touchAttackAction.Dispose();
             blockAction.Dispose();
             aimStickAction.Dispose();
             dodgeAction.Dispose();
@@ -237,16 +253,18 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
             var aimStick = aimStickAction.ReadValue<Vector2>();
-            var aim = ResolveAim(transform.position, aimStick, AttackWithAimStick ? null : MouseWorldPosition());
+            var aim = TouchControls
+                ? ResolveTouchAim(aimStick, move)
+                : ResolveAim(transform.position, aimStick, MouseWorldPosition());
             if (aim.HasValue)
                 combat.SetAim(aim.Value);
 
             combat.SetBlocking(blockAction.IsPressed());
             // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
-            // İkiz çubuk (telefon): çubuk itili kaldıkça saldırır (TryAttack bekleme süresini kendisi tutar); ekrana
-            // dokunmak (önizlemede fare tıklaması) saldırmaz.
-            var attack = AttackWithAimStick
-                ? StickAttacks(aimStick) && !combat.IsBlocking
+            // Telefon: saldırı tuşu basılı kaldıkça saldırır (TryAttack bekleme süresini kendisi tutar); blokta bir
+            // basış bir kalkan vuruşu.
+            var attack = TouchControls
+                ? (combat.IsBlocking ? touchAttackAction.WasPressedThisFrame() : touchAttackAction.IsPressed())
                 : attackAction.WasPressedThisFrame() && !ClickedOnUiButton();
             if (attack)
             {
