@@ -1,5 +1,5 @@
 # Android uygulama simgesi: ana menunun kristal amblemi koyu mor zemin uzerinde, piksel buyutmeyle (yakin komsu).
-# icon_foreground + icon_background: Android uyarlanir simge katmanlari
+# icon_full: PC (Windows) simgesi, koyu kare zemin; icon_foreground + icon_background: Android uyarlanir simge katmanlari
 # (on katman ortadaki ~%60'lik alanda kalir, telefon kenarlari kirpar).
 # Kullanim: python3 app_icon.py <menu_emblem.png> <cikti_klasoru>
 import os, sys
@@ -31,5 +31,6 @@ def place(emblem, size, fraction, background):
 
 emblem = crop(read_png(sys.argv[1])[2])
 out = sys.argv[2]
+write_png(os.path.join(out, 'icon_full.png'), 512, 512, place(emblem, 512, 0.82, BG))
 write_png(os.path.join(out, 'icon_foreground.png'), 432, 432, place(emblem, 432, 0.56, CLEAR))
 write_png(os.path.join(out, 'icon_background.png'), 432, 432, [[BG] * 432 for _ in range(432)])
