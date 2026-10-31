@@ -76,6 +76,9 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// Takılı kalkanın o yön ve animasyonda elde nasıl göründüğü (görünüş, aynalama, açı; ince ayarlar dahil).
         /// Yere dikilen kalkan elde tutuluyormuş gibi görünsün diye kullanılır.
         /// </summary>
+        /// <summary>Soket bu gövde karesini aynalatıyor mu (bodyFlip)? Saç da buna göre aynalanır (CharacterLook).</summary>
+        public bool MirrorsBody(Sprite frame) => sockets != null && sockets.TryGet(frame, out var socket) && socket.bodyFlip;
+
         public bool TryGetHeldShield(int direction, EquipmentPose pose, out Sprite sprite, out bool flip, out float angle)
         {
             sprite = null;

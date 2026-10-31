@@ -10,7 +10,7 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
     public class HairTuning : ScriptableObject
     {
         [Tooltip("Önden ve arkadan bakışta saçın kayması (piksel, x sağa, y yukarı).")]
-        public Vector2 frontBackNudge = new Vector2(-4.23f, 1.69f);
+        public Vector2 frontBackNudge = new Vector2(-1.23f, 1.69f);
         [Tooltip("Yanlar ve çaprazlarda saçın kayması (piksel).")]
         public Vector2 sideNudge;
 

@@ -138,9 +138,30 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
             hair.color = body.color;
             var bodyTransform = body.transform;
             var nudge = HairNudge(anchor.direction);
-            var offset = new Vector3(anchor.center.x - frameCenter + nudge.x, frameCenter - anchor.center.y + nudge.y, 0f) / pixelsPerUnit;
+            // Soket kareyi aynalatıyorsa (kılıç ve kalkan yer değiştirsin diye) kafa da aynada: saçın yeri karenin ortasına
+            // göre ters tarafa düşer (piksel x, genişlik - 1 - x olur). Aynalama bilgisi gövdeden değil soketten okunur (gövde bu
+            // karede henüz çevrilmemiş olabilir).
+            var mirrored = Rig != null ? Rig.MirrorsBody(frame) : body.flipX;
+            var x = (mirrored ? frameCenter - 1f - anchor.center.x : anchor.center.x - frameCenter) + nudge.x;
+            var offset = new Vector3(x, frameCenter - anchor.center.y + nudge.y, 0f) / pixelsPerUnit;
             hair.transform.localPosition = bodyTransform.localPosition + bodyTransform.localRotation * offset;
-            hair.transform.localRotation = bodyTransform.localRotation * Quaternion.Euler(0f, 0f, anchor.angle);
+            hair.transform.localRotation = bodyTransform.localRotation * Quaternion.Euler(0f, 0f, mirrored ? -anchor.angle : anchor.angle);
+        }
+
+        private EquipmentRig rig;
+        private bool rigLooked;
+
+        private EquipmentRig Rig
+        {
+            get
+            {
+                if (!rigLooked)
+                {
+                    rig = GetComponentInParent<EquipmentRig>();
+                    rigLooked = true;
+                }
+                return rig;
+            }
         }
 
         private Sprite[] StyleSprites(string style)
