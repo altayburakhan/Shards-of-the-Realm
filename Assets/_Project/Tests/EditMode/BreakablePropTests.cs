@@ -2,6 +2,7 @@ using NUnit.Framework;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.World;
 using UnityEditor;
 using UnityEngine;
@@ -11,23 +12,32 @@ namespace ShardsOfTheRealm.Tests
     public class BreakablePropTests
     {
         [Test]
-        public void GoldFor_SometimesDrops_OneToThree_SameSeedSameGold()
+        public void Loot_OneGold_FivePercentScroll_FivePercentPotion_SameSeedSame()
         {
-            var drops = 0;
-            for (var seed = 0UL; seed < 1000UL; seed++)
+            Assert.AreEqual(1, BreakableProp.Gold, "Hep 1 altın");
+            var scroll = ScriptableObject.CreateInstance<ShardsOfTheRealm.Generation.ScrollDefinition>();
+            try
             {
-                var gold = BreakableProp.GoldFor(seed);
-                Assert.AreEqual(gold, BreakableProp.GoldFor(seed));
-                if (gold == 0)
-                    continue;
-                drops++;
-                Assert.That(gold, Is.InRange(BreakableProp.GoldMin, BreakableProp.GoldMax));
+                var pool = new[] { scroll };
+                int scrolls = 0, potions = 0;
+                for (var seed = 0UL; seed < 4000UL; seed++)
+                {
+                    var dropped = LootRoller.RollBreakableScroll(pool, seed);
+                    Assert.AreEqual(dropped, LootRoller.RollBreakableScroll(pool, seed));
+                    if (dropped != null) scrolls++;
+                    if (LootRoller.RollBreakablePotion(seed)) potions++;
+                }
+                Assert.AreEqual(0.05f, scrolls / 4000f, 0.015f, "%5 parşömen");
+                Assert.AreEqual(0.05f, potions / 4000f, 0.015f, "%5 iksir");
             }
-            Assert.That(drops, Is.InRange(230, 370), "Yaklaşık %30'unda altın");
+            finally
+            {
+                Object.DestroyImmediate(scroll);
+            }
         }
 
         [Test]
-        public void Prefabs_BreakInOneHit_LeaveRubble_AndDoNotCountAsKills()
+        public void Prefabs_BreakInOneHit_Vanish_AndDoNotCountAsKills()
         {
             var root = SandboxSceneBuilder.DefaultRoot;
             foreach (var name in new[] { "barrel_a", "barrel_b", "pot", "jug" })
@@ -46,13 +56,12 @@ namespace ShardsOfTheRealm.Tests
                     var broken = 0;
                     prop.Broken += _ => broken++;
                     var renderer = instance.GetComponentInChildren<SpriteRenderer>();
-                    var before = renderer.sprite;
                     prop.Break();
                     prop.Break();
                     Assert.AreEqual(1, broken, "Bir kez kırılır");
                     Assert.IsTrue(prop.IsBroken);
-                    Assert.AreNotEqual(before, renderer.sprite, "Yerinde kırıntı kalır");
-                    Assert.IsFalse(instance.GetComponent<Collider2D>().enabled, "Kırıntıya vurulmaz");
+                    Assert.IsFalse(renderer.enabled, "Yerinde kırıntı kalmaz, kaybolur");
+                    Assert.IsFalse(instance.GetComponent<Collider2D>().enabled, "Kırıktan sonra vurulmaz");
                 }
                 finally
                 {

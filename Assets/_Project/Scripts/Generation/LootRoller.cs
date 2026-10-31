@@ -17,13 +17,29 @@ namespace ShardsOfTheRealm.Generation
         public const int BossScrollCount = 4;
         public static readonly ulong BossScrollStream = SeedHash.FromString("boss-scrolls");
         /// <summary>Elitin özellik küresi (yükseltme seçimi) düşürme olasılığı; normal düşman düşürmez, boss hep düşürür.</summary>
-        public const float EliteUpgradeOrbChance = 0.01f;
+        public const float EliteUpgradeOrbChance = 0.05f;
         public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orb");
 
-        /// <summary>Can iksiri düşme olasılıkları: normal düşman, elit, sandık (boss her zaman 1).</summary>
-        public const float PotionChance = 0.005f;
-        public const float ElitePotionChance = 0.01f;
+        /// <summary>Can iksiri düşme olasılıkları: normal düşman, elit, sandık, kırılabilir nesne (boss her zaman BossPotionCount).</summary>
+        public const float PotionChance = 0.04f;
+        public const float ElitePotionChance = 0.25f;
         public const float ChestPotionChance = 0.3f;
+        public const float BreakablePotionChance = 0.05f;
+        public const int BossPotionCount = 2;
+        /// <summary>Kırılabilir nesnenin parşömen düşürme olasılığı.</summary>
+        public const float BreakableScrollChance = 0.05f;
+        public static readonly ulong BreakableStream = SeedHash.FromString("breakable-loot");
+
+        /// <summary>Kırılabilir nesne (seed: hücresi) parşömen düşürür mü? Düşürürse hangisini (yoksa null).</summary>
+        public static ScrollDefinition RollBreakableScroll(IReadOnlyList<ScrollDefinition> pool, ulong seed)
+        {
+            var random = new SeededRandom(SeedHash.Combine(seed, BreakableStream));
+            return random.Chance(BreakableScrollChance) ? RollScrolls(1, pool, SeedHash.Combine(seed, BreakableStream))[0] : null;
+        }
+
+        /// <summary>Kırılabilir nesne iksir düşürür mü?</summary>
+        public static bool RollBreakablePotion(ulong seed) =>
+            new SeededRandom(SeedHash.Combine(seed, BreakableStream, PotionStream)).Chance(BreakablePotionChance);
         public static readonly ulong PotionStream = SeedHash.FromString("potion");
 
         /// <summary>key'inci kaynak (düşman sırası ya da sandık) iksir düşürür mü? Aynı seed hep aynı.</summary>

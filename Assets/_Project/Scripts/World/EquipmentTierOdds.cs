@@ -4,18 +4,24 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşen eşyanın tieri (Dusman_Listesi.txt): EarlyRooms'a kadar (dahil) beyaz %85, yeşil %12, mavi %3; sonrasında
-    /// beyaz %60, yeşil %25, mavi %12, mor %2, turuncu %1. luck: ileride Kamp'tan gelecek "iyi tier şansı" (0 = yok);
+    /// Düşen eşyanın tieri (Dusman_Listesi.txt), bölüme göre dört dilim: 1-2 beyaz %85, yeşil %12, mavi %3; 3-6 beyaz %60,
+    /// yeşil %25, mavi %12, mor %2, turuncu %1; 7-9 beyaz %50, yeşil %30, mavi %17, mor %2, turuncu %1; 10-16 beyaz %30,
+    /// yeşil %30, mavi %25, mor %12, turuncu %3. luck: ileride Kamp'tan gelecek "iyi tier şansı" (0 = yok);
     /// beyaz dışındaki tierlerin ağırlığını (1 + luck) ile çarpar. Aynı seed hep aynı tier.
     /// </summary>
     public static class EquipmentTierOdds
     {
+        /// <summary>Lanetli sandıkta erken / geç ayrımı.</summary>
         public const int EarlyRooms = 9;
 
-        /// <summary>Beyaz, yeşil, mavi, mor, turuncu ağırlıkları: 1-9. bölüm.</summary>
-        public static readonly float[] EarlyWeights = { 85f, 12f, 3f, 0f, 0f };
-        /// <summary>10-16. bölüm.</summary>
-        public static readonly float[] LateWeights = { 60f, 25f, 12f, 2f, 1f };
+        /// <summary>Dilimler: bu bölüme kadar (dahil) beyaz, yeşil, mavi, mor, turuncu ağırlıkları; sonuncusu sonrası için.</summary>
+        public static readonly (int lastRoom, float[] weights)[] Brackets =
+        {
+            (2, new[] { 85f, 12f, 3f, 0f, 0f }),
+            (6, new[] { 60f, 25f, 12f, 2f, 1f }),
+            (9, new[] { 50f, 30f, 17f, 2f, 1f }),
+            (int.MaxValue, new[] { 30f, 30f, 25f, 12f, 3f }),
+        };
 
         /// <summary>Lanetli sandığın silahı: en az mavi. 1-9. bölüm mavi %70, mor %25, turuncu %5.</summary>
         public static readonly float[] CursedEarlyWeights = { 0f, 0f, 70f, 25f, 5f };
@@ -25,7 +31,15 @@ namespace ShardsOfTheRealm.World
         public static readonly ulong TierStream = SeedHash.FromString("equip-tier");
 
         /// <summary>roomNumber'ıncı bölümün (1'den sayılır) tier ağırlıkları.</summary>
-        public static float[] WeightsFor(int roomNumber) => roomNumber <= EarlyRooms ? EarlyWeights : LateWeights;
+        public static float[] WeightsFor(int roomNumber)
+        {
+            foreach (var (lastRoom, weights) in Brackets)
+            {
+                if (roomNumber <= lastRoom)
+                    return weights;
+            }
+            return Brackets[Brackets.Length - 1].weights;
+        }
 
         /// <summary>roomNumber'ıncı bölümde (1'den sayılır) düşen eşyanın tieri.</summary>
         public static EquipmentTier Roll(int roomNumber, ulong seed, float luck = 0f) =>

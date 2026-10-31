@@ -898,7 +898,6 @@ namespace ShardsOfTheRealm.EditorTools
 
         private static GameObject[] CreateBreakablePrefabs(string root)
         {
-            var rubble = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.BreakablePropPath("rubble"));
             var litMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitSpriteMaterialPath);
             var prefabs = new GameObject[Breakables.Length];
             for (var i = 0; i < Breakables.Length; i++)
@@ -918,7 +917,7 @@ namespace ShardsOfTheRealm.EditorTools
                 renderer.sortingOrder = 2;
 
                 var debris = BreakableProp.CreateDebris(prop.transform, litMaterial, debrisColor, 3);
-                prop.AddComponent<BreakableProp>().Configure(renderer, rubble, 0.55f, debris, sound);
+                prop.AddComponent<BreakableProp>().Configure(renderer, debris, sound);
                 prefabs[i] = SandboxSceneBuilder.SavePrefab(prop, BreakablePrefabPath(root, name));
             }
             return prefabs;

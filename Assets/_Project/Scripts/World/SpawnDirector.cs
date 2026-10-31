@@ -548,12 +548,27 @@ namespace ShardsOfTheRealm.World
             return pickup;
         }
 
-        /// <summary>Boss her zaman bir parça düşürür (boss arenası haritasında).</summary>
+        /// <summary>Boss EquipmentDrops.BossDropCount parça düşürür (boss arenası haritasında); ilki döner.</summary>
         public EquipmentPickup DropBossEquipment(MapData map, ulong seed, Vector3 position)
         {
             currentMap = map;
-            return DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream),
-                EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck));
+            EquipmentPickup first = null;
+            for (var i = 0; i < EquipmentDrops.BossDropCount; i++)
+            {
+                var itemSeed = i == 0 ? seed : SeedHash.Combine(seed, (ulong)i);
+                var pickup = DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed, i), position,
+                    SeedHash.Combine(itemSeed, TossStream), EquipmentTierOdds.Roll(RoomNumber, itemSeed, TierLuck));
+                if (first == null)
+                    first = pickup;
+            }
+            return first;
+        }
+
+        /// <summary>Boss'un iksirleri (LootRoller.BossPotionCount adet) ölüm yerinin çevresine savrulur.</summary>
+        public void DropBossPotions(Vector3 position, ulong seed)
+        {
+            for (var i = 0; i < LootRoller.BossPotionCount; i++)
+                DropPotion(position, i == 0 ? seed : SeedHash.Combine(seed, (ulong)i));
         }
 
         private GameObject TossOut(GameObject prefab, Vector3 origin, ulong tossSeed, float distance)
@@ -600,7 +615,7 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>
         /// Duvar dibindeki süs yerlerine (DungeonTiling.PropSpotAt) kırılabilir eşya koyar; gizli odadakiler oda açılana
-        /// kadar gizli. Kırılınca belki altın düşer (BreakableProp.GoldFor, sandık altını sayılır).
+        /// kadar gizli. Kırılınca altın düşer (sandık altını sayılır), bazen parşömen ya da iksir (LootRoller).
         /// </summary>
         private void SpawnBreakables(MapData map)
         {
@@ -625,8 +640,17 @@ namespace ShardsOfTheRealm.World
                     if (!instance.TryGetComponent(out BreakableProp prop))
                         continue;
                     var seed = SeedHash.Combine(currentMapSeed, (ulong)x, (ulong)y);
+                    var scroll = LootRoller.RollBreakableScroll(lootTable, seed);
+                    var potion = LootRoller.RollBreakablePotion(seed);
                     prop.Broken += broken =>
-                        DropGold(BreakableProp.GoldFor(seed), broken.transform.position, seed, GoldSource.Chest);
+                    {
+                        var at = broken.transform.position;
+                        DropGold(BreakableProp.Gold, at, seed, GoldSource.Chest);
+                        if (scroll != null)
+                            DropScroll(scroll, at, SeedHash.Combine(seed, LootRoller.BreakableStream));
+                        if (potion)
+                            DropPotion(at, seed);
+                    };
                 }
             }
         }

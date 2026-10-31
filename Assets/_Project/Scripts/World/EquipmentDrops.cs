@@ -11,8 +11,11 @@ namespace ShardsOfTheRealm.World
     {
         public static readonly ulong EquipStream = SeedHash.FromString("equip");
         public static readonly ulong BossStream = SeedHash.FromString("equip-boss");
-        public const float NormalDropChance = 0.03f;
-        public const float EliteDropChance = 0.2f;
+        public const float NormalDropChance = 0.05f;
+        /// <summary>Elit her zaman bir parça düşürür.</summary>
+        public const float EliteDropChance = 1f;
+        /// <summary>Boss'un düşürdüğü parça sayısı.</summary>
+        public const int BossDropCount = 2;
 
         /// <summary>Bölümün enemyIndex'inci düşmanı ölünce parça düşürür mü? Düşürürse hangisini (yoksa null).</summary>
         public static T Roll<T>(IReadOnlyList<T> pool, ulong mapSeed, int enemyIndex, bool elite) where T : class
@@ -23,9 +26,9 @@ namespace ShardsOfTheRealm.World
             return Pick(pool, random);
         }
 
-        /// <summary>Boss her zaman bir parça düşürür.</summary>
-        public static T RollBoss<T>(IReadOnlyList<T> pool, ulong seed) where T : class =>
-            Pick(pool, new SeededRandom(SeedHash.Combine(seed, BossStream)));
+        /// <summary>Boss'un index'inci parçası (her zaman düşer; index 0 eski tek parçayla aynı).</summary>
+        public static T RollBoss<T>(IReadOnlyList<T> pool, ulong seed, int index = 0) where T : class =>
+            Pick(pool, new SeededRandom(index == 0 ? SeedHash.Combine(seed, BossStream) : SeedHash.Combine(seed, BossStream, (ulong)index)));
 
         private static T Pick<T>(IReadOnlyList<T> pool, SeededRandom random) where T : class
         {

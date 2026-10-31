@@ -11,24 +11,30 @@ namespace ShardsOfTheRealm.Tests
     public class EquipmentTierTests
     {
         [Test]
-        public void Roll_UpToMaxBlueUntilRoomNine_ThenAllTiers()
+        public void Roll_FollowsTheFourRoomBrackets()
         {
-            var early = new int[EquipmentTiers.Count];
-            var late = new int[EquipmentTiers.Count];
-            const int rolls = 4000;
-            for (var seed = 0UL; seed < rolls; seed++)
+            int[] Counts(int room)
             {
-                early[(int)EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms, seed)]++;
-                var tier = EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms + 1, seed);
-                Assert.AreEqual(tier, EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms + 1, seed), "Aynı seed aynı tier");
-                late[(int)tier]++;
+                var counts = new int[EquipmentTiers.Count];
+                for (var seed = 0UL; seed < 4000UL; seed++)
+                {
+                    var tier = EquipmentTierOdds.Roll(room, seed);
+                    Assert.AreEqual(tier, EquipmentTierOdds.Roll(room, seed), "Aynı seed aynı tier");
+                    counts[(int)tier]++;
+                }
+                return counts;
             }
-            Assert.AreEqual(0.85f, early[0] / (float)rolls, 0.03f, "1-9: beyaz %85");
-            Assert.AreEqual(0.03f, early[2] / (float)rolls, 0.015f, "1-9: mavi %3");
-            Assert.AreEqual(0, early[3] + early[4], "1-9: mor ve turuncu yok");
-            Assert.AreEqual(0.6f, late[0] / (float)rolls, 0.03f, "10-16: beyaz %60");
-            Assert.AreEqual(0.02f, late[3] / (float)rolls, 0.01f, "10-16: mor %2");
-            Assert.Greater(late[4], 0, "10-16: turuncu düşebilir");
+            const float rolls = 4000f;
+            var first = Counts(2);
+            Assert.AreEqual(0.85f, first[0] / rolls, 0.03f, "1-2: beyaz %85");
+            Assert.AreEqual(0, first[3] + first[4], "1-2: mor ve turuncu yok");
+            var second = Counts(3);
+            Assert.AreEqual(0.6f, second[0] / rolls, 0.03f, "3-6: beyaz %60");
+            Assert.Greater(second[4], 0, "3-6: turuncu düşebilir");
+            Assert.AreEqual(0.5f, Counts(9)[0] / rolls, 0.03f, "7-9: beyaz %50");
+            var last = Counts(10);
+            Assert.AreEqual(0.3f, last[0] / rolls, 0.03f, "10-16: beyaz %30");
+            Assert.AreEqual(0.12f, last[3] / rolls, 0.02f, "10-16: mor %12");
         }
 
         [Test]

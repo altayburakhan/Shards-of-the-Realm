@@ -8,23 +8,17 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Duvar dibindeki fıçı, küp, testi: kılıçla (ya da kalkan vuruşuyla) tek vuruşta kırılır. Gizli duvar gibi
-    /// "düşman" sayılır ama öldürme sayılmaz (Health, Faction.Enemy, 1 can). Kırılınca parçaları saçılır, yerinde
-    /// kırıntı kalır, sesini çalar ve GoldChance ihtimalle GoldMin-GoldMax altın düşürür (SpawnDirector savurur).
+    /// "düşman" sayılır ama öldürme sayılmaz (Health, Faction.Enemy, 1 can). Kırılınca parçaları saçılır ve nesne kaybolur
+    /// (yerinde bir şey kalmaz), sesini çalar; Gold altın, bazen parşömen ya da iksir düşürür (LootRoller, SpawnDirector savurur).
     /// İçinden geçilir (tetikleyici): yolu kapatmaz.
     /// </summary>
     [RequireComponent(typeof(Health), typeof(Collider2D))]
     public class BreakableProp : MonoBehaviour
     {
-        public const float GoldChance = 0.3f;
-        public const int GoldMin = 1;
-        public const int GoldMax = 3;
-        public static readonly ulong GoldStream = SeedHash.FromString("breakable-gold");
+        /// <summary>Kırılınca hep düşen altın.</summary>
+        public const int Gold = 1;
 
         [SerializeField] private SpriteRenderer spriteRenderer;
-        [Tooltip("Kırılınca yerinde kalan kırıntı (boşsa nesne kaybolur).")]
-        [SerializeField] private Sprite rubbleSprite;
-        [Tooltip("Kırıntının boyu (eşyanın boyuna göre; kırıntı resmi büyük).")]
-        [SerializeField] private float rubbleScale = 0.55f;
         [SerializeField] private ParticleSystem debris;
         [SerializeField] private SfxId breakSound = SfxId.Breakable;
 
@@ -33,21 +27,13 @@ namespace ShardsOfTheRealm.World
         public bool IsBroken { get; private set; }
         public SfxId BreakSound => breakSound;
 
-        public void Configure(SpriteRenderer renderer, Sprite rubble, float rubbleSize, ParticleSystem pieces, SfxId sound)
+        public void Configure(SpriteRenderer renderer, ParticleSystem pieces, SfxId sound)
         {
             spriteRenderer = renderer;
-            rubbleSprite = rubble;
-            rubbleScale = rubbleSize;
             debris = pieces;
             breakSound = sound;
         }
 
-        /// <summary>Kırılınca düşen altın (aynı seed hep aynı): GoldChance ihtimalle GoldMin-GoldMax, yoksa 0.</summary>
-        public static int GoldFor(ulong seed)
-        {
-            var random = new SeededRandom(SeedHash.Combine(seed, GoldStream));
-            return random.NextFloat() < GoldChance ? random.Range(GoldMin, GoldMax + 1) : 0;
-        }
 
         /// <summary>Kırar (kılıç vuruşu Health üzerinden buraya gelir; testlerde elle çağrılabilir).</summary>
         public void Break()
@@ -59,7 +45,7 @@ namespace ShardsOfTheRealm.World
             SfxPlayer.Play(breakSound, transform.position);
             if (debris != null)
             {
-                // Parçalar nesneden bağımsız uçsun (kırıntı kalırken de sürsün).
+                // Parçalar nesneden bağımsız uçsun (nesne gizlenince de sürsün).
                 debris.transform.SetParent(transform.parent, true);
                 debris.Play();
                 if (Application.isPlaying)
@@ -67,12 +53,7 @@ namespace ShardsOfTheRealm.World
             }
             foreach (var collider in GetComponents<Collider2D>())
                 collider.enabled = false;
-            if (spriteRenderer != null && rubbleSprite != null)
-            {
-                spriteRenderer.sprite = rubbleSprite;
-                spriteRenderer.transform.localScale = Vector3.one * rubbleScale;
-            }
-            else if (spriteRenderer != null)
+            if (spriteRenderer != null)
                 spriteRenderer.enabled = false;
 
             Broken?.Invoke(this);

@@ -109,14 +109,16 @@ namespace ShardsOfTheRealm.Tests
                 if (EquipmentDrops.Roll(pool, 9UL, i, true) != null) elite++;
             }
             Assert.AreEqual(EquipmentDrops.NormalDropChance, normal / (float)enemies, 0.015f);
-            Assert.AreEqual(EquipmentDrops.EliteDropChance, elite / (float)enemies, 0.03f);
+            Assert.AreEqual(enemies, elite, "Elit hep düşürür");
 
             for (var i = 0; i < 50; i++)
                 Assert.AreEqual(EquipmentDrops.Roll(pool, 9UL, i, true), EquipmentDrops.Roll(pool, 9UL, i, true));
             Assert.IsNull(EquipmentDrops.Roll(new string[0], 9UL, 3, true), "Havuz boşsa düşmez");
 
             for (ulong seed = 0; seed < 20; seed++)
-                Assert.IsNotNull(EquipmentDrops.RollBoss(pool, seed), "Boss hep düşürür");
+                for (var i = 0; i < EquipmentDrops.BossDropCount; i++)
+                    Assert.IsNotNull(EquipmentDrops.RollBoss(pool, seed, i), "Boss hep düşürür");
+            Assert.AreEqual(2, EquipmentDrops.BossDropCount);
         }
 
         [Test]

@@ -607,9 +607,9 @@ namespace ShardsOfTheRealm.World
             if (spawnDirector != null && Boss != null)
             {
                 spawnDirector.DropBossEquipment(level.CurrentMap, level.Seed, Boss.transform.position);
-                // Boss ayrıca 4 parşömen ve bir özellik küresi düşürür.
+                // Boss ayrıca 4 parşömen, 2 iksir ve bir özellik küresi düşürür.
                 spawnDirector.DropBossScrolls(level.CurrentMap, level.Seed, Boss.transform.position);
-                spawnDirector.DropPotion(Boss.transform.position, level.Seed);
+                spawnDirector.DropBossPotions(Boss.transform.position, level.Seed);
                 spawnDirector.DropUpgradeOrb(Boss.transform.position, level.Seed);
                 spawnDirector.DropGold(GoldDrops.ForBoss(BossLevel), Boss.transform.position, level.Seed, GoldSource.Boss);
             }
