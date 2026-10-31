@@ -48,7 +48,12 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(ClassCatalog.All.Length, menu.ClassCardCount);
             Assert.IsTrue(menu.IsCardClickable(0));
             Assert.IsFalse(menu.IsCardClickable(1));
-            StringAssert.Contains("Yakında", menu.CardLabel(1));
+            Assert.AreEqual("Büyücü", menu.CardLabel(1), "Kartta yalnızca ad");
+            StringAssert.Contains(MainMenuScreen.DescriptionHint, menu.ClassDescriptionText);
+            menu.ShowClassDescription(0);
+            StringAssert.Contains("Kılıç ve kalkan kuşanır", menu.ClassDescriptionText, "Üstüne gelince açıklama");
+            menu.ShowClassDescription(1);
+            StringAssert.Contains("Yakında", menu.ClassDescriptionText);
             Assert.IsFalse(menu.ChooseClass(1), "Kilitli sınıf oyunu başlatmamalı");
             Assert.IsTrue(menu.ChooseClass(0));
         }

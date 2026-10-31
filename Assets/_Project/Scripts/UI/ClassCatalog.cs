@@ -9,18 +9,16 @@ namespace ShardsOfTheRealm.UI
         public readonly string Name;
         public readonly string Description;
         public readonly bool Unlocked;
-        /// <summary>Kartta madde madde yazan özellikler (kilitliyse gösterilmez).</summary>
-        public readonly string[] Features;
         /// <summary>Kartın vurgu rengi (arma arkasındaki şerit).</summary>
         public readonly Color Accent;
 
-        public ClassOption(string id, string name, string description, bool unlocked, string[] features, Color accent)
+        /// <param name="description">Kartın üstüne gelince altta yazan açıklama.</param>
+        public ClassOption(string id, string name, string description, bool unlocked, Color accent)
         {
             Id = id;
             Name = name;
             Description = description;
             Unlocked = unlocked;
-            Features = features ?? new string[0];
             Accent = accent;
         }
     }
@@ -33,10 +31,11 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly ClassOption[] All =
         {
-            new ClassOption(PlayerUpgrades.WarriorClassId, "Savaşçı", "Kılıç ve kalkan.\nBlok, Yuvarlanma.", true,
-                new[] { "Kılıç, kalkan", "Blok", "Yuvarlanma" }, new Color(0.85f, 0.3f, 0.2f)),
-            new ClassOption("mage", "Büyücü", "Yakında", false, null, new Color(0.3f, 0.5f, 1f)),
-            new ClassOption("ranger", "Okçu", "Yakında", false, null, new Color(0.35f, 0.75f, 0.3f)),
+            new ClassOption(PlayerUpgrades.WarriorClassId, "Savaşçı",
+                "Kılıç ve kalkan kuşanır. Hem saldırı hem de savunma konusunda çok başarılıdır.", true,
+                new Color(0.85f, 0.3f, 0.2f)),
+            new ClassOption("mage", "Büyücü", "Yakında açılacak.", false, new Color(0.3f, 0.5f, 1f)),
+            new ClassOption("ranger", "Okçu", "Yakında açılacak.", false, new Color(0.35f, 0.75f, 0.3f)),
         };
 
         public static string SelectedClassId { get; private set; } = PlayerUpgrades.WarriorClassId;

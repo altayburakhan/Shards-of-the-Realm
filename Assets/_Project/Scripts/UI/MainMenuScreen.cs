@@ -223,6 +223,12 @@ namespace ShardsOfTheRealm.UI
                 var index = i;
                 classCards[i].onClick.RemoveAllListeners();
                 classCards[i].onClick.AddListener(() => ChooseClassFaded(index));
+                // Fare geri çağrıları sahneye kaydedilmez: her açılışta bağlanır.
+                if (classCards[i].TryGetComponent(out HoverRelay hover))
+                {
+                    hover.Entered = () => ShowClassDescription(index);
+                    hover.Exited = () => ShowClassDescription(-1);
+                }
             }
             ShowMain();
         }
@@ -321,21 +327,41 @@ namespace ShardsOfTheRealm.UI
         }
 
         private const float CardWidth = 280f;
-        private const float CardHeight = 312f;
+        private const float CardHeight = 230f;
         private const float CardGap = 24f;
         private const float CrestSize = 128f;
-        private const float FeatureStep = 30f;
+        private const float DescriptionHeight = 110f;
+        public const string DescriptionHint = "Bir sınıfın üstüne gel.";
         private static readonly Color CardGold = new Color(1f, 0.85f, 0.4f);
-        private static readonly Color FeatureText = new Color(0.9f, 0.86f, 0.78f);
+        private static readonly Color DescriptionColor = new Color(0.9f, 0.86f, 0.78f);
         private static readonly Color LockedCrest = new Color(0.16f, 0.13f, 0.2f, 1f);
         /// <summary>Kartın koyu zemini: şeridin rengi buna doğru koyulaşır.</summary>
         private static readonly Color CardShade = new Color(0.08f, 0.06f, 0.1f, 1f);
 
-        /// <summary>Ortada çerçeveli pencere: sınıf kartları ve Geri.</summary>
+        [SerializeField] private Text classDescription;
+
+        /// <summary>Kartların altındaki açıklama kutusunun yazısı.</summary>
+        public string ClassDescriptionText => classDescription != null ? classDescription.text : string.Empty;
+
+        /// <summary>Kartın üstüne gelindi (-1: ayrıldı): altta sınıfın adı ve açıklaması.</summary>
+        public void ShowClassDescription(int index)
+        {
+            if (classDescription == null)
+                return;
+            if (index < 0 || index >= ClassCatalog.All.Length)
+            {
+                classDescription.text = $"<color=#9a8f86>{DescriptionHint}</color>";
+                return;
+            }
+            var option = ClassCatalog.All[index];
+            classDescription.text = $"<color=#ffd966>{option.Name}</color>\n{option.Description}";
+        }
+
+        /// <summary>Ortada çerçeveli pencere: sınıf kartları, altında açıklama kutusu ve Geri.</summary>
         private void BuildClassPanel(RectTransform root)
         {
             var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(3f * CardWidth + 2f * CardGap + 80f, 456f));
+                new Vector2(3f * CardWidth + 2f * CardGap + 80f, 520f));
             classPanel = panel.gameObject;
             if (frameSprite != null)
                 HudFactory.Sliced(panel, "Frame", frameSprite, false, PixelScale);
@@ -353,16 +379,33 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < classCards.Length; i++)
             {
                 var x = (i - (classCards.Length - 1) / 2f) * (CardWidth + CardGap);
-                classCards[i] = BuildClassCard(panel, i, new Vector2(x, 8f));
+                classCards[i] = BuildClassCard(panel, i, new Vector2(x, 65f));
             }
+
+            // Açıklama kutusu: kartların altında, fare bir kartın üstündeyken onun açıklaması.
+            var boxWidth = 3f * CardWidth + 2f * CardGap;
+            var box = HudFactory.Rect(panel, "Description", new Vector2(0.5f, 0.5f), new Vector2(0f, -121f),
+                new Vector2(boxWidth, DescriptionHeight));
+            var boxFill = HudFactory.Fill(box, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
+            boxFill.raycastTarget = false;
+            if (frameSprite != null)
+                HudFactory.Sliced(box, "Frame", frameSprite, false, PixelScale);
+            classDescription = HudFactory.Label(box, "Text", font, 16, TextAnchor.MiddleCenter, DescriptionColor);
+            classDescription.supportRichText = true;
+            classDescription.horizontalOverflow = HorizontalWrapMode.Wrap;
+            classDescription.lineSpacing = 1.4f;
+            UiFactory.Stretch(classDescription.rectTransform);
+            classDescription.rectTransform.offsetMin = new Vector2(24f, 10f);
+            classDescription.rectTransform.offsetMax = new Vector2(-24f, -10f);
+            ShowClassDescription(-1);
 
             backButton = CreateFramedButton(panel, "Back", "Geri", 16, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
                 new Vector2(160f, 40f));
         }
 
         /// <summary>
-        /// Sınıf kartı: üstte sınıf renginde şerit ve arma, altında altın ad ve ayraç, madde madde özellikler. Kilitli
-        /// sınıfta arma kararır, üstünde kilit, özellikler yerine "Yakında" şeridi. Üstüne gelince kart büyür, adı parlar.
+        /// Sınıf kartı: sınıf renginde şeritte arma, altında adı. Kilitli sınıfta arma kararır, üstünde kilit.
+        /// Üstüne gelince kart büyür, adı parlar ve açıklaması alttaki kutuda yazar.
         /// </summary>
         private Button BuildClassCard(RectTransform panel, int index, Vector2 position)
         {
@@ -371,8 +414,9 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(CardWidth, CardHeight));
             card.interactable = option.Unlocked;
             var rect = (RectTransform)card.transform;
+            // Kilitli kart da fareyi yakalasın (açıklaması görünsün).
+            card.gameObject.AddComponent<HoverRelay>();
 
-            // Arma arkasında sınıf renginde soluk şerit.
             var band = HudFactory.Fill(rect, "Band", Color.Lerp(CardShade, option.Accent, option.Unlocked ? 0.42f : 0.16f));
             band.raycastTarget = false;
             Place(band.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(CardWidth - 16f, CrestSize + 12f));
@@ -382,57 +426,26 @@ namespace ShardsOfTheRealm.UI
             crest.enabled = crestSprite != null;
             Place(crest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), Vector2.one * CrestSize);
             if (!option.Unlocked)
+            {
                 crest.color = LockedCrest;
-
-            // Ad: MenuButton üstüne gelince altına boyar.
-            var name = HudFactory.Label(rect, "Name", font, 24, TextAnchor.MiddleCenter, CardGold);
-            name.text = option.Name;
-            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 30f), new Vector2(CardWidth, 30f));
-            var outline = name.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
-            if (!option.Unlocked)
-                name.color = new Color(0.55f, 0.5f, 0.5f);
-
-            var divider = HudFactory.Fill(rect, "Divider", WithAlpha(CardGold, option.Unlocked ? 0.6f : 0.25f));
-            divider.raycastTarget = false;
-            Place(divider.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 68f), new Vector2(CardWidth - 80f, 2f));
-
-            var top = -CrestSize - 86f;
-            if (option.Unlocked)
-            {
-                for (var f = 0; f < option.Features.Length; f++)
-                {
-                    var y = top - f * FeatureStep;
-                    // Altın baklava madde imi.
-                    var bullet = HudFactory.Fill(rect, "Bullet" + f, CardGold);
-                    bullet.raycastTarget = false;
-                    Place(bullet.rectTransform, new Vector2(0.5f, 1f), new Vector2(-CardWidth / 2f + 40f, y - 8f), new Vector2(8f, 8f));
-                    bullet.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-                    bullet.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                    var feature = HudFactory.Label(rect, "Feature" + f, font, 16, TextAnchor.MiddleLeft, FeatureText);
-                    feature.text = option.Features[f];
-                    feature.horizontalOverflow = HorizontalWrapMode.Overflow;
-                    Place(feature.rectTransform, new Vector2(0.5f, 1f), new Vector2(16f, y), new Vector2(CardWidth - 72f, 16f));
-                }
-            }
-            else
-            {
                 if (padlockSprite != null)
                 {
                     var padlock = HudFactory.Icon(rect, "Padlock", padlockSprite, Vector2.one * 64f);
                     Place(padlock.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f - (CrestSize - 64f) / 2f),
                         Vector2.one * 64f);
                 }
-                var ribbon = HudFactory.Fill(rect, "Ribbon", new Color(0.35f, 0.08f, 0.08f, 0.85f));
-                ribbon.raycastTarget = false;
-                Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top - 14f), new Vector2(CardWidth - 40f, 36f));
-                var soon = HudFactory.Label(rect, "Soon", font, 16, TextAnchor.MiddleCenter, new Color(0.95f, 0.8f, 0.6f));
-                soon.text = option.Description;
-                Place(soon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top - 24f), new Vector2(CardWidth - 40f, 16f));
             }
 
-            // Üstüne gelince kart büyür, adı parlar (kilitliyse etkisiz).
+            // Ad: MenuButton üstüne gelince altına boyar.
+            var name = HudFactory.Label(rect, "Name", font, 24, TextAnchor.MiddleCenter, CardGold);
+            name.text = option.Name;
+            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 36f), new Vector2(CardWidth, 30f));
+            var outline = name.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            if (!option.Unlocked)
+                name.color = new Color(0.55f, 0.5f, 0.5f);
+
             if (card.TryGetComponent(out MenuButton hover))
                 hover.Configure(option.Unlocked ? name : null, null);
             return card;
