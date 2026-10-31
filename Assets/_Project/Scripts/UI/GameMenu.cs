@@ -794,11 +794,24 @@ namespace ShardsOfTheRealm.UI
 
         private readonly List<Image> relicMarkers = new List<Image>();
 
-        /// <summary>Alınmamış Kayıp Yadigârlar haritada altın baklava (harita zaten açık olduğu için hepsi görünür).</summary>
+        /// <summary>
+        /// Alınmamış Kayıp Yadigârlar haritada altın baklava (harita zaten açık olduğu için hepsi görünür); hazine haritası
+        /// tamamlandıysa saklı sandık da.
+        /// </summary>
         private void PlaceRelicMarkers(BoundsInt bounds)
         {
-            var relics = FindObjectsByType<RelicPickup>(FindObjectsInactive.Exclude);
-            for (var i = 0; i < Mathf.Max(relics.Length, relicMarkers.Count); i++)
+            var targets = new List<Vector3>();
+            foreach (var relic in FindObjectsByType<RelicPickup>(FindObjectsInactive.Exclude))
+            {
+                if (!relic.IsCollected)
+                    targets.Add(relic.transform.position);
+            }
+            foreach (var hidden in FindObjectsByType<HiddenChest>(FindObjectsInactive.Include))
+            {
+                if (hidden.IsMarked && !hidden.IsRevealed)
+                    targets.Add(hidden.transform.position);
+            }
+            for (var i = 0; i < Mathf.Max(targets.Count, relicMarkers.Count); i++)
             {
                 if (i >= relicMarkers.Count)
                 {
@@ -809,9 +822,7 @@ namespace ShardsOfTheRealm.UI
                     marker.transform.SetSiblingIndex(0);
                     relicMarkers.Add(marker);
                 }
-                var cell = i < relics.Length && !relics[i].IsCollected
-                    ? exploration.CellOf(relics[i].transform.position)
-                    : (Vector2Int?)null;
+                var cell = i < targets.Count ? exploration.CellOf(targets[i]) : (Vector2Int?)null;
                 PlaceMarker(relicMarkers[i], cell, bounds);
             }
         }

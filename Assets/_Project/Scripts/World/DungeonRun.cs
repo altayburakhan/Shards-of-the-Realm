@@ -714,7 +714,10 @@ namespace ShardsOfTheRealm.World
             spawnDirector.CurseDensityMultiplier = PlayerCurse != null ? PlayerCurse.EnemyDensityMultiplier : 1f;
             CurrentRules = RoomRules.Collect(CurrentScrolls);
             if (Rules != null)
+            {
                 Rules.Prepare(CurrentRules);
+                Rules.MapFragments = SpawnPlanner.HasFeature(CurrentSynergies, SynergyFeature.HiddenChest);
+            }
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
             if (Rules != null)
                 Rules.Begin(spawnDirector.Enemies.Remaining, level.Seed);

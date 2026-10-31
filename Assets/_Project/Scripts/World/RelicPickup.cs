@@ -7,7 +7,8 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Kayıp Yadigâr (Keşif Parşömeni): çıkmaz uçta duran, altın ışıkla parlayıp süzülen kadim eşya. Oyuncu üstünden
     /// geçince alınır (Collected) ve kaybolur; gücünü (RelicBonus) RoomRuleDirector run boyunca oyuncuya ekler.
-    /// Görseli gücüne göre: sandalet (hız), kabza (hasar), muska (can).
+    /// Görseli gücüne göre: sandalet (hız), kabza (hasar), muska (can). Saklı Zenginlik'te harita parçasıdır (güç vermez,
+    /// altın verir; üçü saklı sandığın yerini gösterir).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class RelicPickup : MonoBehaviour
@@ -15,6 +16,7 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private SpriteRenderer body;
         [Tooltip("Güçlerin görselleri, RelicBonus sırasıyla.")]
         [SerializeField] private Sprite[] sprites = new Sprite[0];
+        [SerializeField] private Sprite fragmentSprite;
         [SerializeField] private float bobHeight = 0.1f;
         [SerializeField] private float bobSpeed = 2.5f;
 
@@ -22,11 +24,22 @@ namespace ShardsOfTheRealm.World
 
         public RelicBonus Bonus { get; private set; }
         public bool IsCollected { get; private set; }
+        /// <summary>Harita parçası mı (Saklı Zenginlik)?</summary>
+        public bool IsFragment { get; private set; }
 
-        public void Configure(SpriteRenderer renderer, Sprite[] bonusSprites)
+        public void Configure(SpriteRenderer renderer, Sprite[] bonusSprites, Sprite mapFragment = null)
         {
             body = renderer;
             sprites = bonusSprites ?? new Sprite[0];
+            fragmentSprite = mapFragment;
+        }
+
+        /// <summary>Harita parçası yapar: görseli değişir, güç yerine altın verir.</summary>
+        public void MakeFragment()
+        {
+            IsFragment = true;
+            if (body != null && fragmentSprite != null)
+                body.sprite = fragmentSprite;
         }
 
         public void Setup(RelicBonus bonus)

@@ -25,6 +25,31 @@ namespace ShardsOfTheRealm.World
         public event Action<HiddenChest> Revealed;
 
         public bool IsRevealed { get; private set; }
+        /// <summary>Hazine haritası tamamlandı: yeri haritada işaretli, üstünde altın ışık sütunu.</summary>
+        public bool IsMarked { get; private set; }
+        public static readonly Color MarkGlowColor = new Color(1f, 0.82f, 0.35f);
+
+        /// <summary>Hazine haritası tamamlanınca: altın ışık ve haritada işaret (sandık hâlâ kılıçla açılır).</summary>
+        public void Mark()
+        {
+            if (IsMarked || IsRevealed)
+                return;
+            IsMarked = true;
+            var light = new GameObject("MarkGlow").AddComponent<UnityEngine.Rendering.Universal.Light2D>();
+            light.transform.SetParent(transform, false);
+            light.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
+            light.color = MarkGlowColor;
+            light.intensity = 1.4f;
+            light.pointLightOuterRadius = 2.6f;
+            if (sparkle != null)
+            {
+                var emission = sparkle.emission;
+                emission.rateOverTime = SparklesPerSecond * 6f;
+                var main = sparkle.main;
+                main.maxParticles = 20;
+                main.startColor = new Color(1f, 0.92f, 0.6f, 0.8f);
+            }
+        }
         public ParticleSystem Sparkle => sparkle;
 
         public void Configure(SpriteRenderer renderer, ParticleSystem sparkleSystem)

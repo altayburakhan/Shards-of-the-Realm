@@ -571,6 +571,8 @@ namespace ShardsOfTheRealm.EditorTools
         {
             ["guarded_treasure"] = "Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. " +
                                    "Açınca ayrıca bir tier yüksek parça.",
+            ["hidden_riches"] = "Yadigârlar harita parçasına döner (her biri 10 altın). Üçü saklı sandığın yerini " +
+                                "haritada gösterir; sandık kılıçla açılır.",
         };
 
         /// <summary>Data/Synergies altındaki tüm sinerjiler, id sırasıyla (açıklamalar SynergyDescriptions'tan).</summary>
@@ -1177,6 +1179,8 @@ namespace ShardsOfTheRealm.EditorTools
         };
 
         public static readonly Color RelicGlowColor = new Color(1f, 0.78f, 0.35f);
+        /// <summary>Saklı Zenginlik'te yadigârın yerine harita parçası (PixelLab, 20 px).</summary>
+        public const string MapFragmentSpritePath = "Assets/_Project/Art/Generated/map_fragment.png";
 
         /// <summary>Kayıp Yadigâr: süzülen kadim eşya, sıcak altın parıltı; üstünden geçince alınır.</summary>
         public static GameObject CreateRelicPrefab(string path)
@@ -1193,7 +1197,7 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sprite = sprites[0];
             renderer.sortingOrder = 2;
 
-            relic.AddComponent<RelicPickup>().Configure(renderer, sprites);
+            relic.AddComponent<RelicPickup>().Configure(renderer, sprites, SandboxSceneBuilder.LoadSprite(MapFragmentSpritePath));
             LightingBuilder.AddGlow(relic.transform, "Glow", RelicGlowColor, 2f, 1.2f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(relic, path);
         }

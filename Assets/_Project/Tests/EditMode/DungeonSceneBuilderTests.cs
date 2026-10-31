@@ -394,6 +394,40 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void HiddenRiches_RelicsBecomeMapFragments_AndMarkTheHiddenChest()
+        {
+            var run = level.GetComponent<DungeonRun>();
+            var director = run.SpawnDirector;
+            var synergy = ScrollSynergy.Create("riches", "Saklı Zenginlik", new[] { "treasure", "exploration" },
+                SynergyFeature.HiddenChest);
+            try
+            {
+                run.Rules.Prepare(new List<RoomRule> { RoomRule.Relics });
+                run.Rules.MapFragments = true;
+                director.Spawn(level.CurrentMap, level.Seed, new GenerationSettings(), new[] { synergy });
+                run.Rules.Begin(director.Enemies.Remaining, level.Seed);
+
+                var relics = Object.FindObjectsByType<RelicPickup>(FindObjectsInactive.Exclude);
+                Assert.AreEqual(RelicHunt.RelicCount, relics.Length);
+                foreach (var relic in relics)
+                    Assert.IsTrue(relic.IsFragment, "Yadigârlar harita parçası");
+                var hidden = Object.FindAnyObjectByType<HiddenChest>(FindObjectsInactive.Include);
+                Assert.IsNotNull(hidden, "Saklı sandık var");
+                foreach (var relic in relics)
+                    relic.Collect();
+                Assert.IsTrue(hidden.IsMarked, "Üç parça saklı sandığın yerini gösterir");
+                Assert.AreEqual(0, run.Rules.RunRelics.Count, "Parçalar güç vermez");
+            }
+            finally
+            {
+                run.Rules.ClearRules();
+                run.Rules.MapFragments = false;
+                director.Clear();
+                Object.DestroyImmediate(synergy);
+            }
+        }
+
+        [Test]
         public void EquipmentDrops_AreWired_AndPromptStartsHidden()
         {
             var director = level.GetComponent<DungeonRun>().SpawnDirector;

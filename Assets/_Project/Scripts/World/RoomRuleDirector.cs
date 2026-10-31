@@ -74,6 +74,11 @@ namespace ShardsOfTheRealm.World
         /// <summary>Bu bölümde kehanetle gelen kural (yoksa None).</summary>
         public RoomRule OracleRule { get; private set; }
 
+        /// <summary>Saklı Zenginlik (Hazine + Keşif): yadigârlar harita parçasıdır; DungeonRun her bölümde ayarlar.</summary>
+        public bool MapFragments { get; set; }
+        public const int FragmentGold = 10;
+        public const string TreasureMapMessage = "Hazine haritası tamam: saklı sandığın yeri haritada!";
+
         public const string VaultMessage = "Kasa açıldı! Çıkışın yanında sandıklar ve bir iksir seni bekliyor.";
 
         public void Configure(SpawnDirector director, Light2D ambientLight, Transform playerTransform)
@@ -199,7 +204,11 @@ namespace ShardsOfTheRealm.World
             var relics = spawnDirector.SpawnRelics();
             RelicsTotal = relics.Count;
             foreach (var relic in relics)
+            {
+                if (MapFragments)
+                    relic.MakeFragment();
                 relic.Collected += OnRelicCollected;
+            }
         }
 
         /// <summary>Yadigâr alındı: gücü run boyunca eklenir; sonuncusuysa kasa açılır.</summary>
@@ -208,15 +217,32 @@ namespace ShardsOfTheRealm.World
             if (relic == null || RelicsFound >= RelicsTotal)
                 return;
             RelicsFound++;
-            runRelics.Add(relic.Bonus);
-            ApplyRelics();
-            var line = $"{RelicHunt.NameOf(relic.Bonus)}: {RelicHunt.EffectOf(relic.Bonus)}  ({RelicsFound}/{RelicsTotal})";
+            string line;
+            if (relic.IsFragment)
+            {
+                if (spawnDirector != null)
+                    spawnDirector.DropGold(FragmentGold, relic.transform.position,
+                        SeedHash.Combine(roomSeed, RelicHunt.RelicStream, (ulong)RelicsFound), GoldSource.Chest);
+                line = $"Harita parçası: +{FragmentGold} altın  ({RelicsFound}/{RelicsTotal})";
+            }
+            else
+            {
+                runRelics.Add(relic.Bonus);
+                ApplyRelics();
+                line = $"{RelicHunt.NameOf(relic.Bonus)}: {RelicHunt.EffectOf(relic.Bonus)}  ({RelicsFound}/{RelicsTotal})";
+            }
             if (RelicsFound >= RelicsTotal)
             {
                 if (spawnDirector != null)
                     spawnDirector.SpawnVault();
                 SfxPlayer.Play(SfxId.Victory, relic.transform.position);
                 line += "\n" + VaultMessage;
+                if (relic.IsFragment)
+                {
+                    foreach (var hidden in FindObjectsByType<HiddenChest>(FindObjectsInactive.Include))
+                        hidden.Mark();
+                    line += "\n" + TreasureMapMessage;
+                }
             }
             Announced?.Invoke(line);
             RelicsChanged?.Invoke();
