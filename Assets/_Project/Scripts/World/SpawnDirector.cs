@@ -184,6 +184,7 @@ namespace ShardsOfTheRealm.World
                     controller.Navigation = navigation;
                     if (controller.Definition != null)
                         controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
+                    controller.Empower(EnemyDamageMultiplier, EnemySpeedMultiplier);
                     controller.Hunt();
                 }
                 result.Add(enemy);
@@ -314,8 +315,43 @@ namespace ShardsOfTheRealm.World
                 var controller = enemyPrefabs[i] != null ? enemyPrefabs[i].GetComponent<EnemyController>() : null;
                 firstRooms[i] = controller != null && controller.Definition != null ? controller.Definition.firstRoom : 1;
             }
-            return EnemyRoster.Weights(firstRooms, roomNumber);
+            var weights = EnemyRoster.Weights(firstRooms, roomNumber);
+            return RequiredEnemyTags == EnemyTags.None ? weights : OnlyTagged(weights, roomNumber);
         }
+
+        /// <summary>
+        /// Bölüm kuralı (Kemik Ordusu): yalnızca RequiredEnemyTags'i taşıyan türler. Henüz açılmamış olanlar da gelir
+        /// (ilk bölümü en erken olan en sık); hiçbiri yoksa ağırlıklar değişmez.
+        /// </summary>
+        private float[] OnlyTagged(float[] weights, int roomNumber)
+        {
+            var result = new float[weights.Length];
+            var any = false;
+            for (var i = 0; i < enemyPrefabs.Length; i++)
+            {
+                var controller = enemyPrefabs[i] != null ? enemyPrefabs[i].GetComponent<EnemyController>() : null;
+                var definition = controller != null ? controller.Definition : null;
+                if (definition == null || (definition.tags & RequiredEnemyTags) != RequiredEnemyTags)
+                    continue;
+                result[i] = weights[i] > 0f ? weights[i] : 1f / (1f + Mathf.Max(0, definition.firstRoom - roomNumber));
+                any = true;
+            }
+            return any ? result : weights;
+        }
+
+        /// <summary>Bölüm kuralları (RoomRuleDirector her bölümde ayarlar): düşmanların altın, hasar ve hız çarpanı.</summary>
+        public float EnemyGoldMultiplier { get; set; } = 1f;
+        public float EnemyDamageMultiplier { get; set; } = 1f;
+        public float EnemySpeedMultiplier { get; set; } = 1f;
+        /// <summary>Bölüm kuralı (Dev Avı): her düşmanın en az bu olasılıkla elit olması.</summary>
+        public float MinEliteChance { get; set; }
+        /// <summary>Bölüm kuralı (Kemik Ordusu): yalnızca bu etiketleri taşıyan türler çıkar (None = hepsi).</summary>
+        public EnemyTags RequiredEnemyTags { get; set; }
+
+        /// <summary>Bölüm kuralının ödülü: garanti bir parça (iyi tier şansıyla), oyuncunun yanına.</summary>
+        public EquipmentPickup DropRuleReward(Vector3 position, ulong seed, float tierLuck) =>
+            DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream),
+                EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + tierLuck));
 
         /// <summary>Eski nesneleri temizler, planı çıkarır ve nesneleri yerleştirir.</summary>
         public SpawnPlan Spawn(MapData map, ulong mapSeed, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies)
@@ -327,7 +363,7 @@ namespace ShardsOfTheRealm.World
             var roomSettings = settings?.Clone() ?? new GenerationSettings();
             roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber) * Mathf.Max(0f, CurseDensityMultiplier);
             LastPlan = SpawnPlanner.Plan(map, mapSeed, roomSettings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length),
-                EnemyWeights(RoomNumber));
+                EnemyWeights(RoomNumber), MinEliteChance);
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);
             var hunting = SpawnPlanner.HasFeature(activeSynergies, SynergyFeature.HuntingEnemies);
             var scrollIndex = 0;
@@ -385,7 +421,8 @@ namespace ShardsOfTheRealm.World
                             DropEquipment(gear, body.position, tossSeed,
                                 EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
                         var bonus = Gameplay.Equipment.EquipmentEffects.BonusGoldFor?.Invoke(health) ?? 0;
-                        DropGold(gold + bonus, body.position, tossSeed, point.Elite ? GoldSource.Elite : GoldSource.Enemy);
+                        DropGold(Mathf.RoundToInt((gold + bonus) * EnemyGoldMultiplier), body.position, tossSeed,
+                            point.Elite ? GoldSource.Elite : GoldSource.Enemy);
                     };
                     enemyCount++;
                 }
@@ -397,6 +434,8 @@ namespace ShardsOfTheRealm.World
                     // Her 3 bölümde bir +%10 can (kendi ilk bölümünden itibaren); elit değerleri bunun üstüne.
                     if (controller.Definition != null)
                         controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
+                    // Bölüm kuralı (Kan Ayı): hızlı ve sert.
+                    controller.Empower(EnemyDamageMultiplier, EnemySpeedMultiplier);
                 }
                 if (point.Elite)
                     MakeElite(instance, point.Element);

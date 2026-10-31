@@ -189,6 +189,21 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             SetDefinition(copy);
         }
 
+        /// <summary>
+        /// Bölüm kuralı (Kan Ayı): saldırı hasarı ve yürüme hızı bu katlara çıkar. ScaleHealth gibi tanımın özel kopyasına işler.
+        /// </summary>
+        public void Empower(float damageMultiplier, float speedMultiplier)
+        {
+            if (definition == null || (Mathf.Approximately(damageMultiplier, 1f) && Mathf.Approximately(speedMultiplier, 1f)))
+                return;
+            var copy = Instantiate(definition);
+            copy.attackDamage = Mathf.Max(1, Mathf.RoundToInt(definition.attackDamage * damageMultiplier));
+            copy.moveSpeed = definition.moveSpeed * speedMultiplier;
+            DestroyScaled();
+            scaledDefinition = copy;
+            SetDefinition(copy);
+        }
+
         private EnemyDefinition scaledDefinition;
 
         private void DestroyScaled()

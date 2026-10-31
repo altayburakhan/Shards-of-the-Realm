@@ -89,12 +89,13 @@ namespace ShardsOfTheRealm.Generation
         /// <param name="variantWeights">Düşman türlerinin çıkma ağırlıkları (Variant sırasıyla; 0 = çıkmaz). Boşsa türler eşit olasılıklı.</param>
         public static SpawnPlan Plan(MapData map, ulong mapSeed, GenerationSettings settings,
             IReadOnlyList<ScrollSynergy> activeSynergies = null, int enemyVariants = DefaultEnemyVariants,
-            IReadOnlyList<float> variantWeights = null) =>
+            IReadOnlyList<float> variantWeights = null, float minEliteChance = 0f) =>
             Plan(map, settings, activeSynergies, new SeededRandom(SeedHash.Combine(mapSeed, SpawnStream)), enemyVariants,
-                variantWeights);
+                variantWeights, minEliteChance);
 
         public static SpawnPlan Plan(MapData map, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies,
-            SeededRandom random, int enemyVariants = DefaultEnemyVariants, IReadOnlyList<float> variantWeights = null)
+            SeededRandom random, int enemyVariants = DefaultEnemyVariants, IReadOnlyList<float> variantWeights = null,
+            float minEliteChance = 0f)
         {
             settings = settings?.Clone() ?? new GenerationSettings();
             settings.Validate();
@@ -121,7 +122,8 @@ namespace ShardsOfTheRealm.Generation
             PlaceScrolls(map, random, plan, occupied, distance);
             if (hiddenChest)
                 PlaceHiddenChest(map, random, plan, occupied, distance);
-            AssignElites(plan, random, elite ? EliteChance : BaseEliteChance);
+            // minEliteChance: bölüm kuralı (Dev Avı'nda hepsi elit).
+            AssignElites(plan, random, Mathf.Max(elite ? EliteChance : BaseEliteChance, minEliteChance));
 
             return plan;
         }

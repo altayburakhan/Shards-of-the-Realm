@@ -367,6 +367,8 @@ namespace ShardsOfTheRealm.World
         {
             if (!IsInBossRoom && level != null && level.Exit != null)
                 level.Exit.SetLocked(remaining > 0);
+            if (!IsInBossRoom && Rules != null)
+                Rules.OnEnemiesRemaining(remaining);
             EnemiesRemainingChanged?.Invoke(remaining);
         }
 
@@ -566,6 +568,9 @@ namespace ShardsOfTheRealm.World
             CurrentSynergies = NoSynergies;
             if (spawnDirector != null)
                 spawnDirector.Clear();
+            CurrentRules = new RoomRule[0];
+            if (Rules != null)
+                Rules.ClearRules();
 
             var seed = BossArenaBuilder.ArenaSeed(RunSeed);
             level.Build(BossArenaBuilder.Build(seed), seed);
@@ -705,7 +710,12 @@ namespace ShardsOfTheRealm.World
             spawnDirector.RoomNumber = Progress != null ? Progress.DisplayRoomNumber : 1;
             Gameplay.Equipment.EquipmentEffects.RoomNumber = spawnDirector.RoomNumber;
             spawnDirector.CurseDensityMultiplier = PlayerCurse != null ? PlayerCurse.EnemyDensityMultiplier : 1f;
+            CurrentRules = RoomRules.Collect(CurrentScrolls);
+            if (Rules != null)
+                Rules.Prepare(CurrentRules);
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
+            if (Rules != null)
+                Rules.Begin(spawnDirector.Enemies.Remaining, level.Seed);
 
             // Ölüm meleği: her 3 normal bölümde en az bir kez.
             Angel = AngelPlacement.ShouldAppear(roomsWithoutAngel, level.Seed)
@@ -735,6 +745,13 @@ namespace ShardsOfTheRealm.World
                 ? spawnDirector.SpawnCursedChest(level.CurrentMap, level.Seed, taken)
                 : null;
         }
+
+        /// <summary>Şu anki bölümün kuralları (parşömenlerden; sade bölümde ve boss odasında boş).</summary>
+        public IReadOnlyList<RoomRule> CurrentRules { get; private set; } = new RoomRule[0];
+
+        /// <summary>Kuralları uygulayan bileşen (aynı nesnede; yoksa kurallar etkisiz).</summary>
+        public RoomRuleDirector Rules => rules != null ? rules : rules = GetComponent<RoomRuleDirector>();
+        private RoomRuleDirector rules;
 
         /// <summary>Bu bölümdeki lanetli sandık (yoksa null).</summary>
         public CursedChest CursedChest { get; private set; }

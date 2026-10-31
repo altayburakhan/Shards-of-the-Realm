@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 7830554618147391826}
   - component: {fileID: 6190285887280459762}
   - component: {fileID: 4094587882034596205}
-  - component: {fileID: 4967300253369921287}
+  - component: {fileID: 3433299080196974040}
   m_Layer: 0
   m_Name: Necromancer
   m_TagString: Untagged
@@ -375,7 +375,7 @@ MonoBehaviour:
   - {fileID: 5339610839495431324}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &4967300253369921287
+--- !u!114 &3433299080196974040
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

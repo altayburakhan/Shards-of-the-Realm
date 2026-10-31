@@ -171,7 +171,7 @@ namespace ShardsOfTheRealm.EditorTools
             var exit = (GameObject)PrefabUtility.InstantiatePrefab(exitPrefab, scene);
 
             var followCamera = SandboxSceneBuilder.BuildCamera(player.transform);
-            LightingBuilder.BuildAmbient();
+            var ambient = LightingBuilder.BuildAmbient();
             LightingBuilder.AddTorch(player);
             LightingBuilder.BuildPostProcessing(SandboxSceneBuilder.MainCamera(), root);
             var canvas = SandboxSceneBuilder.BuildUi(player.GetComponent<Health>(), withGameOver: false);
@@ -192,12 +192,14 @@ namespace ShardsOfTheRealm.EditorTools
             run.BossPrefab = minotaurPrefab;
             run.MidBossAfterRoom = DungeonRun.DefaultMidBossAfterRoom;
             run.MidBossPrefab = bossPrefab;
+            // Parşömenlerin bölüm kuralları (Karanlık, Kan Ayı...): ışık ve düşman ayarları.
+            var roomRules = levelGo.AddComponent<RoomRuleDirector>();
 
             var spawnedRoot = new GameObject("Spawned");
             spawnedRoot.transform.SetParent(levelGo.transform, false);
             var director = spawnedRoot.AddComponent<SpawnDirector>();
             director.Configure(painter, enemyPrefabs, chestPrefab, trapPrefab);
-            director.SetLootTable(LoadStartingScrolls());
+            director.SetLootTable(LoadAllScrolls());
             director.SetSecretWallPrefab(secretWallPrefab);
             director.SetBreakablePrefabs(breakablePrefabs);
             director.SetHiddenChestPrefab(hiddenChestPrefab);
@@ -214,6 +216,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetEliteAuras(EliteAuras());
             LightingBuilder.AddWallTorches(level, root);
             run.SpawnDirector = director;
+            roomRules.Configure(director, ambient, player.transform);
 
             var flowField = levelGo.AddComponent<PlayerFlowField>();
             flowField.Configure(level, player.transform);
@@ -322,6 +325,28 @@ namespace ShardsOfTheRealm.EditorTools
             canvas.AddComponent<ExitIndicator>().Bind(run, arrow);
         }
 
+        /// <summary>Bölüm kuralları yazısı (üst ortada) ve Altın Ateşi sayacı.</summary>
+        private static void BuildRoomRulesBanner(GameObject canvas, RoomRuleDirector rules)
+        {
+            var font = HudBuilder.PixelFont();
+            var root = HudFactory.Rect(canvas.transform, "RoomRules", new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(360f, 60f));
+            root.pivot = new Vector2(0.5f, 1f);
+            var title = HudFactory.Label(root, "Title", font, 8, TextAnchor.UpperCenter, Color.white);
+            title.supportRichText = true;
+            title.lineSpacing = 1.4f;
+            var titleRect = title.rectTransform;
+            titleRect.anchorMin = titleRect.anchorMax = titleRect.pivot = new Vector2(0.5f, 1f);
+            titleRect.anchoredPosition = new Vector2(0f, -14f);
+            titleRect.sizeDelta = new Vector2(360f, 46f);
+            var timer = HudFactory.Label(root, "Timer", font, 8, TextAnchor.UpperCenter, HudFactory.KeyText);
+            timer.supportRichText = true;
+            var timerRect = timer.rectTransform;
+            timerRect.anchorMin = timerRect.anchorMax = timerRect.pivot = new Vector2(0.5f, 1f);
+            timerRect.anchoredPosition = Vector2.zero;
+            timerRect.sizeDelta = new Vector2(200f, 12f);
+            root.gameObject.AddComponent<RoomRulesBanner>().Bind(rules, title, timer);
+        }
+
         private static void BuildRunUi(GameObject canvas, DungeonRun run, GameObject player)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -331,6 +356,7 @@ namespace ShardsOfTheRealm.EditorTools
             canvas.AddComponent<RunHud>().Bind(run, roomLabel);
             BuildGold(canvas, run, player);
             BuildExitIndicator(canvas, run);
+            BuildRoomRulesBanner(canvas, run.GetComponent<RoomRuleDirector>());
 
             var screenGo = new GameObject("ScrollCombineScreen", typeof(RectTransform));
             screenGo.transform.SetParent(canvas.transform, false);
@@ -339,7 +365,7 @@ namespace ShardsOfTheRealm.EditorTools
             var scrollScreen = screenGo.AddComponent<ScrollCombineScreen>();
             scrollScreen.SetArt(HudBuilder.HudSprite(ScrollWindowSpritePath, ScrollCombineScreen.WindowBorder),
                 HudBuilder.SlotSprite(), HudBuilder.SlotSprite());
-            scrollScreen.Bind(run, HudBuilder.PixelFont(), LoadStartingScrolls());
+            scrollScreen.Bind(run, HudBuilder.PixelFont(), LoadAllScrolls());
 
             var upgradeGo = new GameObject("UpgradeChoiceScreen", typeof(RectTransform));
             upgradeGo.transform.SetParent(canvas.transform, false);
@@ -413,6 +439,57 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ScrollIconPath(string id) => $"Assets/_Project/Art/UI/Scrolls/scroll_{id}.png";
 
         /// <summary>Başlangıçta her türden birer parşömen (Data/Scrolls altında bulunanlar); simgesi boşsa bağlanır.</summary>
+        /// <summary>Bölüm kuralı getiren parşömenler (RoomRule): başlangıçta verilmez, yerden ve düşmanlardan çıkar.</summary>
+        public static readonly (string id, string name, RoomRule rule, GenerationModifier[] modifiers)[] RuleScrolls =
+        {
+            ("darkness", "Karanlık Parşömeni", RoomRule.Darkness, new GenerationModifier[0]),
+            ("giant_hunt", "Dev Avı Parşömeni", RoomRule.GiantHunt,
+                new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 0.45f) }),
+            ("bone_legion", "Kemik Ordusu Parşömeni", RoomRule.BoneLegion,
+                new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 1.35f) }),
+            ("blood_moon", "Kan Ayı Parşömeni", RoomRule.BloodMoon, new GenerationModifier[0]),
+            // Süre sınırı adil olsun: harita biraz küçük.
+            ("gold_rush", "Altın Ateşi Parşömeni", RoomRule.GoldRush, new[]
+            {
+                GenerationModifier.Multiply(GenerationParameter.Width, 0.85f),
+                GenerationModifier.Multiply(GenerationParameter.Height, 0.85f),
+            }),
+        };
+
+        /// <summary>Kural parşömenlerinin asset'leri (yoksa kurulur; adı, açıklaması, kuralı ve etkileri koddan yenilenir).</summary>
+        public static List<ScrollDefinition> LoadRuleScrolls()
+        {
+            var scrolls = new List<ScrollDefinition>();
+            foreach (var (id, name, rule, modifiers) in RuleScrolls)
+            {
+                var path = $"{ScrollFolder}/{id}.asset";
+                var scroll = AssetDatabase.LoadAssetAtPath<ScrollDefinition>(path);
+                if (scroll == null)
+                {
+                    scroll = ScrollDefinition.Create(id, name);
+                    AssetDatabase.CreateAsset(scroll, path);
+                }
+                scroll.displayName = name;
+                scroll.description = RoomRules.DescriptionOf(rule);
+                scroll.rules = new List<RoomRule> { rule };
+                scroll.modifiers = new List<GenerationModifier>(modifiers);
+                if (scroll.icon == null)
+                    scroll.icon = AssetDatabase.LoadAssetAtPath<Sprite>(ScrollIconPath(id));
+                EditorUtility.SetDirty(scroll);
+                AssetDatabase.SaveAssetIfDirty(scroll);
+                scrolls.Add(scroll);
+            }
+            return scrolls;
+        }
+
+        /// <summary>Bütün parşömen türleri: başlangıçtakiler ve kural parşömenleri (ganimet, birleştirme ekranı, Sandbox).</summary>
+        public static List<ScrollDefinition> LoadAllScrolls()
+        {
+            var scrolls = LoadStartingScrolls();
+            scrolls.AddRange(LoadRuleScrolls());
+            return scrolls;
+        }
+
         public static List<ScrollDefinition> LoadStartingScrolls()
         {
             var scrolls = new List<ScrollDefinition>();

@@ -357,7 +357,7 @@ namespace ShardsOfTheRealm.EditorTools
                 .Where(p => p != null)
                 .ToArray());
             panel.SetScrolls(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(root)),
-                DungeonSceneBuilder.LoadStartingScrolls().ToArray());
+                DungeonSceneBuilder.LoadAllScrolls().ToArray());
             return panel;
         }
 

@@ -37,7 +37,7 @@ namespace ShardsOfTheRealm.Tests
                 var scroll = AssetDatabase.LoadAssetAtPath<ScrollDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 Assert.IsFalse(string.IsNullOrEmpty(scroll.id), scroll.name);
                 Assert.IsTrue(seen.Add(scroll.id), $"Aynı id iki kez: {scroll.id}");
-                Assert.IsNotEmpty(scroll.modifiers, $"{scroll.id} hiçbir şeyi değiştirmiyor");
+                Assert.IsTrue(scroll.modifiers.Count > 0 || scroll.rules.Count > 0, $"{scroll.id} hiçbir şeyi değiştirmiyor");
                 Assert.IsFalse(string.IsNullOrEmpty(scroll.displayName), scroll.id);
             }
         }

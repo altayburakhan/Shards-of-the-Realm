@@ -4,7 +4,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Generation
 {
     /// <summary>
-    /// Bir parşömen türü. Oda seçmez; harita üreticisinin ayarlarını değiştiren etkiler taşır.
+    /// Bir parşömen türü. Oda seçmez; harita üreticisinin ayarlarını değiştiren etkiler
+    /// ve sonraki bölüme gözle görülür kurallar (RoomRule) taşır.
     /// Tarif kimliği (RecipeId) "id" alanından hesaplanır; yayınlandıktan sonra id değiştirilmemelidir.
     /// </summary>
     [CreateAssetMenu(menuName = "Shards/Scroll Definition", fileName = "Scroll")]
@@ -16,6 +17,8 @@ namespace ShardsOfTheRealm.Generation
         [TextArea] public string description;
         public Sprite icon;
         public List<GenerationModifier> modifiers = new List<GenerationModifier>();
+        [Tooltip("Sonraki bölüme getirdiği gözle görülür kurallar (Karanlık, Dev Avı...).")]
+        public List<RoomRule> rules = new List<RoomRule>();
 
         /// <summary>Kod içinden (testler, varsayılan asset'ler) parşömen oluşturmak için.</summary>
         public static ScrollDefinition Create(string id, string displayName, params GenerationModifier[] modifiers)

@@ -374,7 +374,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(chest.OpenSprite);
 
             var director = level.GetComponent<DungeonRun>().SpawnDirector;
-            Assert.AreEqual(DungeonSceneBuilder.StartingScrollIds.Length, director.LootTable.Count);
+            Assert.AreEqual(DungeonSceneBuilder.LoadAllScrolls().Count, director.LootTable.Count, "Kural parşömenleri de ganimette");
             Assert.IsTrue(director.HasScrollPickupPrefab, "Yerdeki parşömenler için prefab bağlı olmalı");
             Assert.AreEqual(4, director.BreakablePrefabCount, "İki fıçı, küp ve testi kırılabilir");
             var pickup = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(TestRoot));

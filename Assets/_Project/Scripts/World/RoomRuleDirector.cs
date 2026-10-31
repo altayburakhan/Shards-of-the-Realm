@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Generation;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace ShardsOfTheRealm.World
+{
+    /// <summary>
+    /// Parşömenlerin bölüm kurallarını (RoomRule) uygular. DungeonRun her bölümün başında Prepare (yerleşimden önce:
+    /// düşman türü, elit, hasar, altın), sonra Begin (yerleşimden sonra: ışık, süre) çağırır; düşman sayısı değişince
+    /// OnEnemiesRemaining. Bölüm temizlenince kuralların ödülü oyuncunun yanına düşer (Dev Avı / Kemik Ordusu: garanti
+    /// parça, Kan Ayı: özellik küresi, Altın Ateşi: süre bitmeden temizlenirse altın ve parça). Boss odasında kural yok.
+    /// </summary>
+    public class RoomRuleDirector : MonoBehaviour
+    {
+        public const float DarknessAmbient = 0.2f;
+        public const float DarknessGold = 2f;
+        public const float BloodMoonDamage = 1.25f;
+        public const float BloodMoonSpeed = 1.25f;
+        public static readonly Color BloodMoonColor = new Color(1f, 0.38f, 0.36f);
+        public const float BloodMoonAmbient = 1.25f;
+        public const float GiantHuntTierLuck = 1f;
+        public const float BoneLegionTierLuck = 0.5f;
+        public const float GoldRushTierLuck = 1f;
+        public const int GoldRushGold = 30;
+        public const float GoldRushBaseSeconds = 25f;
+        public const float GoldRushSecondsPerEnemy = 3f;
+        public static readonly ulong RewardStream = SeedHash.FromString("room-rule-reward");
+
+        [SerializeField] private SpawnDirector spawnDirector;
+        [SerializeField] private Light2D ambient;
+        [SerializeField] private Transform player;
+
+        private float baseIntensity = -1f;
+        private Color baseColor = Color.white;
+        private readonly List<RoomRule> active = new List<RoomRule>();
+        private bool rewardPending;
+        private ulong roomSeed;
+
+        /// <summary>Bölüm kuralları başladı (boş liste: kural yok).</summary>
+        public event Action<IReadOnlyList<RoomRule>> RulesStarted;
+        /// <summary>Kural ödülü düştü ya da süre doldu: ekranda kısa yazı.</summary>
+        public event Action<string> Announced;
+
+        public IReadOnlyList<RoomRule> Active => active;
+        public bool Has(RoomRule rule) => active.Contains(rule);
+        /// <summary>Altın Ateşi'nin kalan süresi (sn); süre yoksa ya da bittiyse 0.</summary>
+        public float TimeLeft { get; private set; }
+        public bool IsTimerRunning { get; private set; }
+
+        public void Configure(SpawnDirector director, Light2D ambientLight, Transform playerTransform)
+        {
+            spawnDirector = director;
+            ambient = ambientLight;
+            player = playerTransform;
+        }
+
+        public static float GoldRushSeconds(int enemyCount) => GoldRushBaseSeconds + GoldRushSecondsPerEnemy * Mathf.Max(0, enemyCount);
+
+        /// <summary>Yerleşimden önce: SpawnDirector'ın düşman ayarları kurallara göre.</summary>
+        public void Prepare(IReadOnlyList<RoomRule> rules)
+        {
+            active.Clear();
+            rewardPending = false;
+            IsTimerRunning = false;
+            if (rules != null)
+                active.AddRange(rules);
+            if (spawnDirector == null)
+                return;
+            spawnDirector.EnemyGoldMultiplier = Has(RoomRule.Darkness) ? DarknessGold : 1f;
+            spawnDirector.MinEliteChance = Has(RoomRule.GiantHunt) ? 1f : 0f;
+            spawnDirector.RequiredEnemyTags = Has(RoomRule.BoneLegion) ? EnemyTags.Undead : EnemyTags.None;
+            var bloodMoon = Has(RoomRule.BloodMoon);
+            spawnDirector.EnemyDamageMultiplier = bloodMoon ? BloodMoonDamage : 1f;
+            spawnDirector.EnemySpeedMultiplier = bloodMoon ? BloodMoonSpeed : 1f;
+        }
+
+        /// <summary>Yerleşimden sonra: ışık, Altın Ateşi süresi; ödül bölüm temizlenince.</summary>
+        public void Begin(int enemyCount, ulong seed)
+        {
+            roomSeed = seed;
+            ApplyLighting();
+            rewardPending = enemyCount > 0 && HasReward();
+            IsTimerRunning = Has(RoomRule.GoldRush) && enemyCount > 0;
+            TimeLeft = IsTimerRunning ? GoldRushSeconds(enemyCount) : 0f;
+            RulesStarted?.Invoke(active);
+        }
+
+        /// <summary>Kuralsız bölüm (boss odası): her şey varsayılana döner.</summary>
+        public void ClearRules()
+        {
+            Prepare(null);
+            Begin(0, 0UL);
+        }
+
+        public void OnEnemiesRemaining(int remaining)
+        {
+            if (remaining > 0 || !rewardPending)
+                return;
+            rewardPending = false;
+            var timerWon = IsTimerRunning && TimeLeft > 0f;
+            IsTimerRunning = false;
+            GrantRewards(timerWon);
+        }
+
+        /// <summary>Altın Ateşi'nin sayacı (testlerde elle).</summary>
+        public void Tick(float deltaTime)
+        {
+            if (!IsTimerRunning)
+                return;
+            TimeLeft = Mathf.Max(0f, TimeLeft - deltaTime);
+            if (TimeLeft > 0f)
+                return;
+            IsTimerRunning = false;
+            Announced?.Invoke("Süre doldu! Altın Ateşi'nin ödülü kaçtı.");
+        }
+
+        private void Update() => Tick(Time.deltaTime);
+
+        private bool HasReward() =>
+            Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || Has(RoomRule.BloodMoon) || Has(RoomRule.GoldRush);
+
+        private void GrantRewards(bool goldRushWon)
+        {
+            var at = player != null ? player.position : transform.position;
+            var luck = 0f;
+            if (Has(RoomRule.GiantHunt))
+                luck = Mathf.Max(luck, GiantHuntTierLuck);
+            if (Has(RoomRule.BoneLegion))
+                luck = Mathf.Max(luck, BoneLegionTierLuck);
+            if (Has(RoomRule.GoldRush) && goldRushWon)
+                luck = Mathf.Max(luck, GoldRushTierLuck);
+            var gear = Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || (Has(RoomRule.GoldRush) && goldRushWon);
+            var seed = SeedHash.Combine(roomSeed, RewardStream);
+            var lines = new List<string>();
+
+            if (spawnDirector != null)
+            {
+                if (gear)
+                    spawnDirector.DropRuleReward(at, seed, luck);
+                if (Has(RoomRule.BloodMoon))
+                    spawnDirector.DropUpgradeOrb(at, SeedHash.Combine(seed, 1UL));
+                if (Has(RoomRule.GoldRush) && goldRushWon)
+                    spawnDirector.DropGold(GoldRushGold, at, SeedHash.Combine(seed, 2UL), GoldSource.Chest);
+            }
+            if (gear)
+                lines.Add("garanti parça");
+            if (Has(RoomRule.BloodMoon))
+                lines.Add("özellik küresi");
+            if (Has(RoomRule.GoldRush) && goldRushWon)
+                lines.Add(GoldRushGold + " altın");
+            if (lines.Count == 0)
+                return;
+            SfxPlayer.Play(SfxId.Victory, at);
+            Announced?.Invoke("Bölüm ödülü: " + string.Join(", ", lines));
+        }
+
+        private void ApplyLighting()
+        {
+            if (ambient == null)
+                return;
+            if (baseIntensity < 0f)
+            {
+                baseIntensity = ambient.intensity;
+                baseColor = ambient.color;
+            }
+            var intensity = baseIntensity;
+            var color = baseColor;
+            if (Has(RoomRule.BloodMoon))
+            {
+                color = BloodMoonColor;
+                intensity *= BloodMoonAmbient;
+            }
+            if (Has(RoomRule.Darkness))
+                intensity *= DarknessAmbient;
+            ambient.intensity = intensity;
+            ambient.color = color;
+        }
+    }
+}

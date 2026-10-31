@@ -35,6 +35,13 @@ namespace ShardsOfTheRealm.UI
         private const int TitleSize = 16;
         private const float CardSize = 72f;
         private const float IconSize = 64f;
+        // 4'ten çok tür varsa küçük kartlar, 3 sütun, adlar gizli (üstüne gelince yazar); simge 1:1.
+        private const int CompactAfter = 4;
+        private const int CompactColumns = 3;
+        private const float CompactCardSize = 48f;
+        private const float CompactIconSize = 32f;
+        private const float CompactTopY = 72f;
+        private const float CompactRowStep = 56f;
         private const float Gap = 8f;
         private const float ColumnX = 130f;
         private const float ColumnWidth = 236f;
@@ -55,6 +62,7 @@ namespace ShardsOfTheRealm.UI
         private static readonly Color Gold = new Color(1f, 0.84f, 0.45f, 1f);
         private static readonly Color Dim = new Color(0f, 0f, 0f, 0.72f);
         private const string SynergyColor = "#8a4a00";
+        private const string RuleColor = "#7a1a4a";
         private const string BeforeColor = "#7a6450";
         private const string AfterColor = "#1e5a1e";
 
@@ -204,9 +212,10 @@ namespace ShardsOfTheRealm.UI
         {
             if (descriptionText == null)
                 return;
+            // Küçük kartlarda ad kartın altında yazmaz: açıklamanın başında.
             descriptionText.text = scroll == null
                 ? HintHover
-                : scroll.description;
+                : types.Count > CompactAfter ? $"{scroll.displayName}: {scroll.description}" : scroll.description;
             Fit(descriptionText, DescriptionHeight);
         }
 
@@ -240,6 +249,12 @@ namespace ShardsOfTheRealm.UI
             IReadOnlyList<ScrollSynergy> synergies, bool compact = false)
         {
             var text = new StringBuilder();
+            // Önce bölümün kuralları: gözle görülür değişiklikler.
+            foreach (var rule in RoomRules.Collect(chosen))
+            {
+                var line = compact ? $"Kural: {RoomRules.NameOf(rule)}" : $"{RoomRules.NameOf(rule)}: {RoomRules.DescriptionOf(rule)}";
+                text.Append($"<color={RuleColor}>{line}</color>\n");
+            }
             foreach (var synergy in ScrollCombiner.ActiveSynergies(chosen, synergies))
             {
                 var line = compact ? $"Sinerji: {synergy.displayName}" : ScrollPreview.SynergyLine(synergy);
@@ -420,24 +435,36 @@ namespace ShardsOfTheRealm.UI
             cardGroups = new CanvasGroup[count];
             for (var i = 0; i < count; i++)
             {
-                // 2x2 dizilim: her kartın altında adı.
-                var column = i % 2;
-                var row = i / 2;
-                var center = new Vector2(-ColumnX + (column == 0 ? -1f : 1f) * (CardSize + Gap) * 0.5f, 62f - row * 94f);
+                // 2x2 dizilim: her kartın altında adı. Çok türde küçük kartlarla 3 sütun.
+                var compact = count > CompactAfter;
+                var size = compact ? CompactCardSize : CardSize;
+                Vector2 center;
+                if (compact)
+                {
+                    var column = i % CompactColumns;
+                    center = new Vector2(-ColumnX + (column - (CompactColumns - 1) * 0.5f) * (size + Gap),
+                        CompactTopY - (i / CompactColumns) * CompactRowStep);
+                }
+                else
+                {
+                    var column = i % 2;
+                    center = new Vector2(-ColumnX + (column == 0 ? -1f : 1f) * (CardSize + Gap) * 0.5f, 62f - (i / 2) * 94f);
+                }
                 var scroll = types[i];
 
-                var card = CreateSlot(window, "Card_" + (scroll != null ? scroll.id : i.ToString()), center);
+                var card = CreateSlot(window, "Card_" + (scroll != null ? scroll.id : i.ToString()), center, size);
                 cardButtons[i] = card;
                 cardGroups[i] = card.gameObject.AddComponent<CanvasGroup>();
                 card.gameObject.AddComponent<HoverRelay>();
-                cardIcons[i] = HudFactory.Icon(card.transform, "Icon", scroll != null ? scroll.icon : null, Vector2.one * IconSize);
+                cardIcons[i] = HudFactory.Icon(card.transform, "Icon", scroll != null ? scroll.icon : null,
+                    Vector2.one * (compact ? CompactIconSize : IconSize));
                 cardIcons[i].enabled = cardIcons[i].sprite != null;
 
                 cardCounts[i] = HudFactory.Label(card.transform, "Count", font, FontSize, TextAnchor.LowerRight, Color.white);
-                Place(cardCounts[i].rectTransform, new Vector2(-4f, 3f), new Vector2(CardSize, CardSize));
+                Place(cardCounts[i].rectTransform, new Vector2(-4f, 3f), new Vector2(size, size));
 
-                cardNames[i] = Ink(window, "Name" + i, ShortName(scroll), InkColor, TextAnchor.MiddleCenter,
-                    center + new Vector2(0f, -CardSize * 0.5f - 8f), new Vector2(CardSize + Gap, 10f));
+                cardNames[i] = Ink(window, "Name" + i, compact ? string.Empty : ShortName(scroll), InkColor, TextAnchor.MiddleCenter,
+                    center + new Vector2(0f, -size * 0.5f - 8f), new Vector2(size + Gap, 10f));
             }
 
             // Kartların adının altından alt tahtaya kadar.
@@ -477,9 +504,9 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Koyu, oyuk kare kutu (kart/yuva): tıklanır, üstüne gelince hafifçe aydınlanır.</summary>
-        private Button CreateSlot(RectTransform window, string name, Vector2 center)
+        private Button CreateSlot(RectTransform window, string name, Vector2 center, float size = CardSize)
         {
-            var rect = HudFactory.Rect(window, name, new Vector2(0.5f, 0.5f), center, Vector2.one * CardSize);
+            var rect = HudFactory.Rect(window, name, new Vector2(0.5f, 0.5f), center, Vector2.one * size);
             var image = rect.gameObject.AddComponent<Image>();
             if (slotSprite != null)
                 HudFactory.SetSliced(image, slotSprite);

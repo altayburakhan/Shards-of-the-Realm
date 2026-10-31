@@ -45,7 +45,7 @@ namespace ShardsOfTheRealm.Tests
             try
             {
                 var panel = SandboxSceneBuilder.BuildCheatPanel(SandboxSceneBuilder.DefaultRoot, player, new GameObject[0]);
-                Assert.AreEqual(DungeonSceneBuilder.LoadStartingScrolls().Count, panel.ScrollTypes.Count, "Her tür menüde");
+                Assert.AreEqual(DungeonSceneBuilder.LoadAllScrolls().Count, panel.ScrollTypes.Count, "Her tür menüde");
                 Object.DestroyImmediate(panel.gameObject);
             }
             finally

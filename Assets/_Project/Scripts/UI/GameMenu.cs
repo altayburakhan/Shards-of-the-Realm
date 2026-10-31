@@ -406,6 +406,10 @@ namespace ShardsOfTheRealm.UI
             view.Glow.enabled = false;
         }
 
+        /// <summary>count parşömen kutusunun rowWidth'e sığan boyu (en çok ScrollCell).</summary>
+        public static float ScrollCellFor(int count, float rowWidth) =>
+            count <= 0 ? ScrollCell : Mathf.Min(ScrollCell, Mathf.Floor((rowWidth - ScrollCellGap * (count - 1)) / count));
+
         /// <summary>Parşömen simgeleri: her tür bir kez, birden fazlaysa köşede "x2" (fareyle ayrıntısı).</summary>
         private void RefreshScrolls()
         {
@@ -420,11 +424,13 @@ namespace ShardsOfTheRealm.UI
             }
             Clear(scrollRow);
             scrollEmpty.enabled = shownScrolls.Count == 0;
+            // Çok tür varsa kutular satıra sığacak kadar küçülür.
+            var cell = ScrollCellFor(shownScrolls.Count, scrollRow.rect.width);
             for (var i = 0; i < shownScrolls.Count; i++)
             {
                 var scroll = shownScrolls[i];
                 var view = CreateSlot(scrollRow, "Scroll" + i, ScrollIdStart + i, new Vector2(0f, 1f),
-                    new Vector2(i * (ScrollCell + ScrollCellGap), 0f), ScrollCell, null);
+                    new Vector2(i * (cell + ScrollCellGap), 0f), cell, null);
                 view.Icon.sprite = scroll.icon;
                 view.Icon.enabled = scroll.icon != null;
                 var count = run.Inventory.CountOf(scroll.id);
