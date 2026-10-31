@@ -180,6 +180,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: dc6a89f9d70d20d40b3ce4506aa13c30, type: 3}
   - {fileID: 21300000, guid: 041b082af6fe5c64ebaf926cddf0ac36, type: 3}
   - {fileID: 21300000, guid: 42d1f4ae431920e4b807abd7a9cc76bb, type: 3}
+  fragmentSprite: {fileID: 21300000, guid: 1bb47b292da5af841b6f9a06df6cee11, type: 3}
   bobHeight: 0.1
   bobSpeed: 2.5
 --- !u!1 &3938319798869934738
@@ -232,7 +233,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565468426666877
+    rid: 7104565468426666996
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.78, b: 0.35, a: 1}
   m_Intensity: 1.2
@@ -278,7 +279,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565468426666877
+    - rid: 7104565468426666996
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
