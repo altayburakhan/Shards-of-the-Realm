@@ -12,14 +12,14 @@ namespace ShardsOfTheRealm.Tests
         public void RegenStep_CarriesFractions_StopsWhenFull()
         {
             var carry = 0f;
-            // 30 can: tik başına 1.8, beş tikte dokuz can.
+            // 30 can: tik başına 1.5, beş tikte yedi can (küsurat taşınır).
             var healed = 0;
             for (var i = 0; i < 5; i++)
                 healed += EnemyElite.RegenStep(30, false, ref carry);
-            Assert.AreEqual(9, healed);
+            Assert.AreEqual(7, healed);
             Assert.AreEqual(0, EnemyElite.RegenStep(30, true, ref carry), "Can doluyken yenilenmez");
             Assert.AreEqual(0f, carry, "Doluyken küsurat birikmez");
-            Assert.AreEqual(6, EnemyElite.RegenStep(100, false, ref carry), "100 can: tik başına 6");
+            Assert.AreEqual(5, EnemyElite.RegenStep(100, false, ref carry), "100 can: tik başına 5");
         }
 
         private static (GameObject go, Health health, EnemyElite elite) Elite(EliteElement element)
