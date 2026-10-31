@@ -25,7 +25,7 @@ MonoBehaviour:
   undead: 0
   aggroRange: 7
   attackDamage: 6
-  attackRange: 0.8
+  attackRange: 1
   attackWindup: 0.25
   attackRecovery: 0.35
   attackCooldown: 0.9

@@ -4,15 +4,15 @@ using ShardsOfTheRealm.Core;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Altın kaynakları (Altin_ve_Kalici_Gelisim.txt): normal düşman 1-3, elit 5-10, sandık 10 (gizli 20), bölüm geçme
+    /// Altın kaynakları (Altin_ve_Kalici_Gelisim.txt): normal düşman %50 ihtimalle 1, elit 5, sandık 10 (gizli 20), bölüm geçme
     /// 2 × bölüm, boss 25 × 2 × seviye (Deli Asker 1, Minotor 2). Yere düşen altın 5'lik ve 1'lik paralara bölünür.
     /// </summary>
     public static class GoldDrops
     {
-        public const int EnemyMin = 1;
-        public const int EnemyMax = 3;
-        public const int EliteMin = 5;
-        public const int EliteMax = 10;
+        /// <summary>Normal düşman EnemyGoldChance olasılıkla EnemyGold altın düşürür; elit hep EliteGold.</summary>
+        public const float EnemyGoldChance = 0.5f;
+        public const int EnemyGold = 1;
+        public const int EliteGold = 5;
         public const int ChestGold = 10;
         public const int HiddenChestGold = 20;
         public const int RoomClearPerRoom = 2;
@@ -25,8 +25,9 @@ namespace ShardsOfTheRealm.World
         /// <summary>Düşmanın düşürdüğü altın (aynı seed hep aynı miktar).</summary>
         public static int ForEnemy(bool elite, ulong seed)
         {
-            var random = new SeededRandom(SeedHash.Combine(seed, GoldStream));
-            return elite ? random.Range(EliteMin, EliteMax + 1) : random.Range(EnemyMin, EnemyMax + 1);
+            if (elite)
+                return EliteGold;
+            return new SeededRandom(SeedHash.Combine(seed, GoldStream)).Chance(EnemyGoldChance) ? EnemyGold : 0;
         }
 
         public static int ForChest(bool hidden) => hidden ? HiddenChestGold : ChestGold;

@@ -116,7 +116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
-  maxHealth: 1000
+  maxHealth: 1200
   faction: 1
   invulnerabilityAfterHit: 0.1
   knockbackDuration: 0.15
@@ -132,13 +132,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7df107a49eaaa8478fee9c359e6ff4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossController
+  definition: {fileID: 11400000, guid: 197d84e5d99b2b244a65e42ccdc0425e, type: 2}
   displayName: Dev Minotor
   tuning:
     slashReach: 2.5
     slamReach: 2.6
     slashTelegraph: 0.7
     slamTelegraph: 0.9
-    chargeTelegraph: 1
+    chargeTelegraph: 0.5
     chargeMaxSeconds: 4
     recoverSeconds: 2
     stunSeconds: 1.2
@@ -152,21 +153,21 @@ MonoBehaviour:
     randomOrder: 1
     specials: 030000000200000004000000i
     slashIsBasic: 1
-    basicRecoverSeconds: 0.8
+    basicRecoverSeconds: 0.6
     specialCooldown: 3
     spinTelegraph: 1.5
     spinSeconds: 4
     spinTickSeconds: 0.5
-    spinRadius: 2
+    spinRadius: 2.5
     spinStunSeconds: 2
     stompTelegraph: 1.5
     stompWaves: 4
     stompWaveSeconds: 0.6
     stompLength: 8
-    stompWidth: 2.5
+    stompWidth: 2.8
     stompWaveSpeed: 12
     stompWaveThickness: 1.5
-  maxHealth: 1000
+  maxHealth: 1200
   moveSpeed: 3
   chargeSpeed: 11
   slashDamage: 40
@@ -181,6 +182,9 @@ MonoBehaviour:
   knockback: 7
   chargeTelegraphLength: 9
   chargeTelegraphWidth: 1.4
+  enragedSlashArcBonus: 0
+  enragedSlashReach: 0
+  enragedChargeWidthMultiplier: 1
   telegraphColor: {r: 1, g: 0.15, b: 0.1, a: 1}
   sounds:
     telegraph: 26
@@ -614,7 +618,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 48fdcc177d307a04ab16c6939df329ff, type: 3}
   - {fileID: 21300000, guid: a9aecfe45e7c61e47929102b00b58ce3, type: 3}
   - {fileID: 21300000, guid: 1c39ec73bc4f8174bb6c26350bad07d4, type: 3}
-  stompBurstScale: 1.5294118
+  stompBurstScale: 1.7129412
   slashShake: 0.12
   stompShake: 0.08
   groundOrder: 2

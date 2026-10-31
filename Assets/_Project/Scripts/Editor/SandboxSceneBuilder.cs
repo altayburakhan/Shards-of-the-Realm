@@ -365,8 +365,28 @@ namespace ShardsOfTheRealm.EditorTools
         /// Düşman tanımlarını (yoksa varsayılanlarla; varsa Inspector ayarları korunur) ve prefab'larını oluşturur.
         /// Sıra = EnemyTypes = SpawnPlan'daki Variant: İskelet, Goblin, Okçu Goblin, Yarasa.
         /// </summary>
+        public const string EnemyBalancePath = "Assets/_Project/Resources/" + Core.EnemyBalance.ResourcePath + ".asset";
+
+        /// <summary>
+        /// Düşmanların ortak dengesi (elitler, bölümle can artışı): Resources'ta yoksa varsayılanlarla kurulur, varsa
+        /// dokunulmaz (Unity'den düzenlenir).
+        /// </summary>
+        public static Core.EnemyBalance EnsureEnemyBalance()
+        {
+            var balance = AssetDatabase.LoadAssetAtPath<Core.EnemyBalance>(EnemyBalancePath);
+            if (balance != null)
+                return balance;
+            EnsureFolder("Assets/_Project/Resources");
+            balance = ScriptableObject.CreateInstance<Core.EnemyBalance>();
+            AssetDatabase.CreateAsset(balance, EnemyBalancePath);
+            AssetDatabase.SaveAssetIfDirty(balance);
+            Core.EnemyBalance.Override(null);
+            return balance;
+        }
+
         internal static GameObject[] CreateEnemyPrefabs(string root)
         {
+            EnsureEnemyBalance();
             EnsureFolder(root + "/Prefabs/Enemies");
             EnsureFolder(root + "/Data/Enemies");
 
@@ -377,24 +397,26 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "İskelet";
                     d.firstRoom = 2;
-                    d.maxHealth = 40;
+                    d.maxHealth = 60;
                     d.moveSpeed = 1.8f;
                     d.attackDamage = 15;
-                    d.attackWindup = 0.5f;
-                    d.attackRecovery = 0.5f;
-                    d.attackCooldown = 1.2f;
+                    d.attackWindup = 0.4f;
+                    d.attackRecovery = 0.2f;
+                    d.attackCooldown = 1f;
+                    d.attackRange = 1f;
                 },
                 [GoblinId] = d =>
                 {
                     d.displayName = "Goblin Yağmacı";
                     d.firstRoom = 1;
-                    d.maxHealth = 25;
+                    d.maxHealth = 40;
                     d.moveSpeed = 3.2f;
                     d.attackDamage = 8;
-                    d.attackWindup = 0.3f;
+                    d.attackWindup = 0.2f;
                     d.attackRecovery = 0.3f;
-                    d.attackCooldown = 0.8f;
+                    d.attackCooldown = 0.6f;
                     d.attackKnockback = 3f;
+                    d.attackRange = 1f;
                 },
                 // Bombacı goblin: hızlı ve kırılgan; 1 birime gelince 0.9 sn fitil, sonra 1.6 birimlik patlama.
                 [GoblinBomberId] = d =>
@@ -418,7 +440,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Balçık";
                     d.firstRoom = 3;
-                    d.maxHealth = 26;
+                    d.maxHealth = 50;
                     d.colliderRadius = 0.32f;
                     d.moveSpeed = 2f;
                     d.aggroRange = 6f;
@@ -467,11 +489,11 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Okçu Goblin";
                     d.firstRoom = 9;
-                    d.maxHealth = 20;
+                    d.maxHealth = 35;
                     d.moveSpeed = 2f;
                     d.aggroRange = 8f;
-                    d.attackRange = 5f;
-                    d.attackDamage = 10;
+                    d.attackRange = 8f;
+                    d.attackDamage = 8;
                     d.attackWindup = 0.6f;
                     d.attackRecovery = 0.4f;
                     d.attackCooldown = 1.6f;
@@ -487,7 +509,7 @@ namespace ShardsOfTheRealm.EditorTools
                     d.colliderRadius = 0.22f;
                     d.moveSpeed = 4f;
                     d.aggroRange = 7f;
-                    d.attackRange = 0.8f;
+                    d.attackRange = 1f;
                     d.attackDamage = 6;
                     d.attackWindup = 0.25f;
                     d.attackRecovery = 0.35f;
@@ -503,7 +525,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Okçu İskelet";
                     d.firstRoom = 14;
-                    d.maxHealth = 20;
+                    d.maxHealth = 45;
                     d.moveSpeed = 1.5f;
                     d.aggroRange = 8f;
                     d.attackRange = 5f;
@@ -513,20 +535,20 @@ namespace ShardsOfTheRealm.EditorTools
                     d.attackCooldown = 1.6f;
                     d.attackKnockback = 2f;
                     d.ranged = true;
-                    d.projectileSpeed = 8f;
+                    d.projectileSpeed = 10f;
                 },
                 // Dev iskelet: 17. bölümden (16 bölümlük run'da henüz çıkmaz); Kemik Kılıcı'nın yoldaşı ve Sandbox'ta.
                 [GiantSkeletonId] = d =>
                 {
                     d.displayName = "Dev İskelet";
                     d.firstRoom = 17;
-                    d.maxHealth = 150;
+                    d.maxHealth = 200;
                     d.colliderRadius = 0.5f;
                     d.moveSpeed = 1.5f;
                     d.aggroRange = 8f;
-                    d.attackRange = 1.2f;
+                    d.attackRange = 1.4f;
                     d.attackDamage = 30;
-                    d.attackWindup = 0.8f;
+                    d.attackWindup = 0.6f;
                     d.attackRecovery = 0.6f;
                     d.attackCooldown = 2f;
                     d.attackKnockback = 3f;
@@ -537,9 +559,13 @@ namespace ShardsOfTheRealm.EditorTools
             for (var i = 0; i < EnemyTypes.Length; i++)
             {
                 var (id, folder, prefix) = EnemyTypes[i];
-                var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, id), id, defaults[id]);
-                definition.tags = EnemyTagsOf[id];
-                definition.tint = id == GoblinBomberId ? GoblinBomberTint : Color.white;
+                // Sayısal ayarlar, tür etiketleri ve renk yalnızca asset ilk kurulurken yazılır: sonra Unity'den düzenlenir.
+                var definition = GetOrCreateEnemyDefinition(EnemyDefinitionPath(root, id), id, d =>
+                {
+                    defaults[id](d);
+                    d.tags = EnemyTagsOf[id];
+                    d.tint = id == GoblinBomberId ? GoblinBomberTint : Color.white;
+                });
                 definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
                 var idle = EnemyFrames(folder, prefix, "idle");

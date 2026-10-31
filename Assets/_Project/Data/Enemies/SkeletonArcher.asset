@@ -18,7 +18,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   tags: 36
   firstRoom: 14
-  maxHealth: 20
+  maxHealth: 45
   colliderRadius: 0.3
   moveSpeed: 1.5
   flying: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   attackKnockback: 2
   ranged: 1
   projectile: {fileID: 4700455625375780312, guid: 6f3b0c249b776e94e96896220d9d21a1, type: 3}
-  projectileSpeed: 8
+  projectileSpeed: 10
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5

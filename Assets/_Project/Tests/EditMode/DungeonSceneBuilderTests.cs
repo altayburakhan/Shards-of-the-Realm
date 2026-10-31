@@ -249,22 +249,17 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNotNull(run.MidBossPrefab);
             var soldier = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.AreEqual("Deli Asker", soldier.Name);
-            Assert.AreEqual(400, DungeonSceneBuilder.MadSoldierMaxHealth);
-            Assert.AreEqual(2.5f, soldier.MoveSpeed, 0.001f);
-            Assert.AreEqual(30, soldier.SlashDamage);
-            Assert.AreEqual(40, soldier.SlamDamage);
-            Assert.AreEqual(40, soldier.ChargeDamage);
+            // Sayısal değerler Unity'den düzenlenir (Data/Bosses): prefab asset'teki değerleri kullanır.
+            foreach (var boss in new[] { soldier, run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>() })
+            {
+                Assert.IsNotNull(boss.Definition, boss.Name);
+                Assert.AreEqual(boss.Definition.moveSpeed, boss.MoveSpeed, 0.001f);
+                Assert.AreEqual(boss.Definition.slashDamage, boss.SlashDamage);
+                Assert.AreEqual(boss.Definition.chargeDamage, boss.ChargeDamage);
+                Assert.AreEqual(boss.Definition.tuning.slashReach, boss.Tuning.slashReach, 0.001f);
+            }
             Assert.IsTrue(soldier.Tuning.randomOrder, "saldırılar rastgele sırayla");
-            Assert.AreEqual(4f, soldier.Tuning.slamReach, 0.001f);
-            Assert.AreEqual(1f, soldier.Tuning.slashTelegraph, 0.001f);
-            Assert.AreEqual(1f, soldier.Tuning.slamTelegraph, 0.001f);
-            Assert.AreEqual(1f, soldier.Tuning.chargeTelegraph, 0.001f);
-            Assert.AreEqual(1.3f, soldier.Tuning.recoverSeconds, 0.001f);
-            Assert.AreEqual(0f, soldier.Tuning.maxChaseSeconds, "uzaktaki oyuncuya yürür, kaçış hücumu yok");
-            Assert.AreEqual(7f, soldier.Tuning.chargeReach, 0.001f);
             Assert.IsFalse(soldier.Tuning.stunOnWall, "öfkesizken duvara çarpınca sersemlemez");
-            Assert.AreEqual(0.8f, soldier.Tuning.enragedSeconds, 0.001f);
-            Assert.AreEqual(3f, soldier.Tuning.enragedChargeStunSeconds, 0.001f);
             // Kendi insan sesi; canavar kükremesi Minotor'da kalır.
             Assert.AreEqual(Core.Audio.SfxId.MadSoldierBattleCry, soldier.Sounds.charge);
             Assert.AreEqual(Core.Audio.SfxId.MadSoldierDeath, soldier.Sounds.death);
@@ -287,34 +282,14 @@ namespace ShardsOfTheRealm.Tests
             var minotaur = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.IsNotNull(minotaur);
             Assert.AreEqual(DungeonSceneBuilder.MinotaurName, minotaur.Name);
-            Assert.AreEqual(1000, DungeonSceneBuilder.MinotaurMaxHealth);
-            Assert.AreEqual(3f, minotaur.MoveSpeed, 0.001f);
-            Assert.AreEqual(40, minotaur.SlashDamage, "normal vuruş");
             Assert.IsTrue(minotaur.Tuning.slashIsBasic, "menzildeyse sürekli normal vuruş");
-            Assert.AreEqual(0.7f, minotaur.Tuning.slashTelegraph, 0.001f, "balta 0.7 sn sonra iner: tepki verilebilsin");
-            Assert.AreEqual(1.5f, minotaur.Tuning.slashTelegraph + minotaur.Tuning.basicRecoverSeconds, 0.001f,
-                "1.5 sn'de bir normal vuruş");
             CollectionAssert.AreEquivalent(new[] { ShardsOfTheRealm.Gameplay.Enemies.BossAttack.Spin,
                 ShardsOfTheRealm.Gameplay.Enemies.BossAttack.Charge, ShardsOfTheRealm.Gameplay.Enemies.BossAttack.Stomp },
                 minotaur.Tuning.specials);
             Assert.IsTrue(minotaur.Tuning.randomOrder);
-            Assert.AreEqual(2f, minotaur.Tuning.recoverSeconds, 0.001f, "her özel saldırıdan sonra 2 sn");
-            Assert.AreEqual(1.5f, minotaur.Tuning.spinTelegraph, 0.001f);
-            Assert.AreEqual(2f, minotaur.Tuning.spinRadius, 0.001f);
-            Assert.AreEqual(20, minotaur.SpinDamage);
-            Assert.AreEqual(2f, minotaur.Tuning.spinStunSeconds, 0.001f, "dönmeden sonra sersemler");
-            Assert.AreEqual(1f, minotaur.Tuning.chargeTelegraph, 0.001f);
-            Assert.AreEqual(60, minotaur.ChargeDamage);
             Assert.IsTrue(minotaur.ChargePushesAside);
-            Assert.AreEqual(1f, minotaur.ChargeStunSeconds, 0.001f);
             Assert.IsFalse(minotaur.Tuning.stunOnWall);
-            Assert.AreEqual(2f, minotaur.Tuning.chargeStunSeconds, 0.001f, "hücumdan sonra sersemler");
-            Assert.AreEqual(1.5f, minotaur.Tuning.stompTelegraph, 0.001f);
-            Assert.AreEqual(4, minotaur.Tuning.stompWaves);
-            Assert.AreEqual(0.6f, minotaur.Tuning.stompWaveSeconds, 0.001f);
-            Assert.AreEqual(15, minotaur.StompDamage);
             Assert.Greater(minotaur.Tuning.stompWaveSpeed, 0f, "sarsıntı dalga dalga ilerler");
-            Assert.AreEqual(2f, minotaur.StompPushDistance, 0.001f);
             var minotaurAnimations = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(minotaurAnimations);
             Assert.AreEqual(3, minotaurAnimations.HoldFrame, "8 karelik vuruş: balta 3. karede havada");

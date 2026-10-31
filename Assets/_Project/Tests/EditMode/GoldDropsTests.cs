@@ -9,12 +9,16 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void Amounts_FollowTheDesign()
         {
+            var dropped = 0;
             for (ulong seed = 0; seed < 200; seed++)
             {
-                Assert.That(GoldDrops.ForEnemy(false, seed), Is.InRange(1, 3));
-                Assert.That(GoldDrops.ForEnemy(true, seed), Is.InRange(5, 10));
+                var gold = GoldDrops.ForEnemy(false, seed);
+                Assert.That(gold, Is.EqualTo(0).Or.EqualTo(1), "Normal düşman: 0 ya da 1");
+                dropped += gold;
+                Assert.AreEqual(5, GoldDrops.ForEnemy(true, seed), "Elit hep 5");
                 Assert.AreEqual(GoldDrops.ForEnemy(true, seed), GoldDrops.ForEnemy(true, seed), "Aynı seed aynı altın");
             }
+            Assert.AreEqual(100, dropped, 20, "Yarısı altın düşürür");
             Assert.AreEqual(10, GoldDrops.ForChest(false));
             Assert.AreEqual(20, GoldDrops.ForChest(true));
             Assert.AreEqual(16, GoldDrops.ForRoomClear(8));

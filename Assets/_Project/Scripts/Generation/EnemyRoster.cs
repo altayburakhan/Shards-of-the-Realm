@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Generation
@@ -21,12 +22,13 @@ namespace ShardsOfTheRealm.Generation
         public const float DensityGrowthPerRoom = 0.07f;
 
         /// <summary>Düşmanın canı, kendi ilk bölümünden itibaren her HealthStepRooms bölümde bir bu kadar artar.</summary>
-        public const int HealthStepRooms = 3;
-        public const float HealthGrowthPerStep = 0.1f;
+        public static int HealthStepRooms => Mathf.Max(1, EnemyBalance.Current.healthStepRooms);
+        public static float HealthGrowthPerStep => EnemyBalance.Current.healthGrowthPerStep;
 
         /// <summary>
-        /// Düşmanın bu bölümdeki can çarpanı (Dusman_Listesi.txt): ilk bölümünden itibaren her 3 bölümde bir +%10 (taban canın):
-        ///     çarpan = 1 + 0.1 × ⌊(bölüm - ilk bölüm) / 3⌋        (goblin 1. bölümde ×1, 4. bölümde ×1.1, 16. bölümde ×1.5)
+        /// Düşmanın bu bölümdeki can çarpanı (Dusman_Listesi.txt; EnemyBalance'tan düzenlenir): ilk bölümünden itibaren her
+        /// 3 bölümde bir +%20 (taban canın):
+        ///     çarpan = 1 + 0.2 × ⌊(bölüm - ilk bölüm) / 3⌋        (goblin 1. bölümde ×1, 4. bölümde ×1.2, 16. bölümde ×2)
         /// </summary>
         public static float HealthMultiplier(int firstRoom, int roomNumber) =>
             1f + HealthGrowthPerStep * (Mathf.Max(0, roomNumber - Mathf.Max(1, firstRoom)) / HealthStepRooms);

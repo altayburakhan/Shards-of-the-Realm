@@ -12,17 +12,20 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// etrafında dönen taşlar (ve gövde hafif taş renginde). Efekt gövdenin arkasında ve önünde döngüyle oynar, ayakları
     /// gövdenin ayaklarına oturur. En arkada element renginde, kenara doğru yumuşakça sönen çok hafif bir parlama nefes
     /// alır gibi atar. Ölünce hepsi kaybolur.
-    /// Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her 0.3 sn'de azami canının %6'sını yeniler; hava eliti
-    /// %45 hızlı yürür (oyuncunun 1.15 katını geçmez), bekleme ve toparlanması %40 kısalır (uyarı süresi aynı); toprak eliti
-    /// 1.8 kat canlıdır ve
-    /// vuruşlardan %30 az hasar alır (süreli hasar azalmaz). Değerleri değişen elit, ortak tanımın kendine özel bir kopyasını
-    /// kullanır.
+    /// Elit normalin 2 katı (toprak 2.8 katı) canlıdır. Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her
+    /// 0.3 sn'de azami canının %6'sını yeniler; hava eliti %45 hızlı yürür (oyuncunun 1.15 katını geçmez), bekleme ve
+    /// toparlanması %40 kısalır (uyarı süresi aynı); toprak eliti vuruşlardan %30 az hasar alır (süreli hasar azalmaz).
+    /// Sayılar Unity'den düzenlenir (Resources/EnemyBalance.asset). Değerleri değişen elit, ortak tanımın kendine özel bir
+    /// kopyasını kullanır.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     public class EnemyElite : MonoBehaviour, IArmorFilter
     {
-        public const float Scale = 1.2f;
-        public const float EarthScale = 1.5f;
+        // Değerler Unity'den düzenlenir: Resources/EnemyBalance.asset (EnemyBalance).
+        public static float Scale => EnemyBalance.Current.eliteScale;
+        public static float EarthScale => EnemyBalance.Current.earthScale;
+        /// <summary>Elitin canı normal canın bu katı (Toprak: EarthHealthMultiplier).</summary>
+        public static float HealthMultiplier => EnemyBalance.Current.eliteHealthMultiplier;
         /// <summary>Efektler goblin çevresinde çizildi: ayaklar, gövde karesinin ortasının bu kadar altında (birim; 29 px / 52).</summary>
         public const float FeetBelowCentre = 29f / 52f;
         /// <summary>Parlamanın çapı, gövde görselinin büyük kenarının bu katı.</summary>
@@ -34,24 +37,24 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private static Sprite glowSprite;
 
         /// <summary>Ateş elitinin bloklanmayan vuruşu (ok dahil) oyuncuyu bu kadar saniye yakar.</summary>
-        public const float BurnSeconds = 2f;
-        public const int BurnDamage = 1;
-        public const float BurnTickSeconds = 0.3f;
+        public static float BurnSeconds => EnemyBalance.Current.burnSeconds;
+        public static int BurnDamage => EnemyBalance.Current.burnDamage;
+        public static float BurnTickSeconds => EnemyBalance.Current.burnTickSeconds;
 
         /// <summary>Su eliti her RegenTickSeconds'ta azami canının bu kadarını yeniler (vurulsa da durmaz).</summary>
-        public const float RegenFraction = 0.06f;
-        public const float RegenTickSeconds = 0.3f;
+        public static float RegenFraction => EnemyBalance.Current.regenFraction;
+        public static float RegenTickSeconds => EnemyBalance.Current.regenTickSeconds;
 
         /// <summary>Hava eliti bu kat hızlı yürür, ama oyuncunun temel hızının AirSpeedCap katını geçmez.</summary>
-        public const float AirSpeedMultiplier = 1.45f;
+        public static float AirSpeedMultiplier => EnemyBalance.Current.airSpeedMultiplier;
         public const float PlayerBaseSpeed = 4f;
-        public const float AirSpeedCap = 1.15f;
+        public static float AirSpeedCap => EnemyBalance.Current.airSpeedCap;
         /// <summary>Hava elitinin saldırı bekleme ve toparlanma süreleri bu katına iner (hazırlık süresi aynı kalır).</summary>
-        public const float AirAttackTimeMultiplier = 0.6f;
+        public static float AirAttackTimeMultiplier => EnemyBalance.Current.airAttackTimeMultiplier;
 
-        /// <summary>Toprak eliti bu kat canlıdır ve vuruşlardan EarthDamageTaken katı hasar alır (en az 1).</summary>
-        public const float EarthHealthMultiplier = 1.8f;
-        public const float EarthDamageTaken = 0.7f;
+        /// <summary>Toprak elitinin canı normal canın bu katıdır ve vuruşlardan EarthDamageTaken katı hasar alır (en az 1).</summary>
+        public static float EarthHealthMultiplier => EnemyBalance.Current.earthHealthMultiplier;
+        public static float EarthDamageTaken => EnemyBalance.Current.earthDamageTaken;
 
         /// <summary>Toprak elitinin gövdesine verilen taş tonu.</summary>
         public static readonly Color StoneTint = new Color(0.86f, 0.8f, 0.72f);
@@ -169,24 +172,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void Update() => TickRegen(Time.deltaTime);
 
-        /// <summary>Elementin değiştirdiği değerleri tanıma uygular (hava: hız ve saldırı sıklığı, toprak: can). Değişiklik yaptıysa true.</summary>
+        /// <summary>
+        /// Elitin değerlerini tanıma uygular: can (normalin HealthMultiplier katı, toprakta EarthHealthMultiplier katı), havada
+        /// hız ve saldırı sıklığı. Değişiklik yaptıysa true.
+        /// </summary>
         public static bool ApplyStats(EnemyDefinition definition, EliteElement element)
         {
-            if (definition == null)
+            if (definition == null || element == EliteElement.None)
                 return false;
-            switch (element)
+            var health = element == EliteElement.Earth ? EarthHealthMultiplier : HealthMultiplier;
+            definition.maxHealth = Mathf.Max(1, Mathf.RoundToInt(definition.maxHealth * health));
+            if (element == EliteElement.Air)
             {
-                case EliteElement.Air:
-                    definition.moveSpeed = Mathf.Min(definition.moveSpeed * AirSpeedMultiplier, PlayerBaseSpeed * AirSpeedCap);
-                    definition.attackCooldown *= AirAttackTimeMultiplier;
-                    definition.attackRecovery *= AirAttackTimeMultiplier;
-                    return true;
-                case EliteElement.Earth:
-                    definition.maxHealth = Mathf.RoundToInt(definition.maxHealth * EarthHealthMultiplier);
-                    return true;
-                default:
-                    return false;
+                definition.moveSpeed = Mathf.Min(definition.moveSpeed * AirSpeedMultiplier, PlayerBaseSpeed * AirSpeedCap);
+                definition.attackCooldown *= AirAttackTimeMultiplier;
+                definition.attackRecovery *= AirAttackTimeMultiplier;
             }
+            return true;
         }
 
         /// <summary>Toprak elitine gelen vuruşun hasarı (en az 1; hasarsız vuruş hasarsız kalır).</summary>

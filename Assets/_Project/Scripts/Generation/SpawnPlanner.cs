@@ -68,8 +68,8 @@ namespace ShardsOfTheRealm.Generation
         public const int TrapSafeDistance = 3;
         /// <summary>Normal koşullarda bölümdeki sandık sayısı (gizli oda sandıkları hariç).</summary>
         public const int GuaranteedChests = 1;
-        /// <summary>Her bölümde bir düşmanın elit olma olasılığı.</summary>
-        public const float BaseEliteChance = 0.03f;
+        /// <summary>Her bölümde bir düşmanın elit olma olasılığı (Resources/EnemyBalance.asset).</summary>
+        public static float BaseEliteChance => EnemyBalance.Current.eliteChance;
         /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
         public const float EliteChance = 0.3f;
         public const int EliteElementCount = 4;

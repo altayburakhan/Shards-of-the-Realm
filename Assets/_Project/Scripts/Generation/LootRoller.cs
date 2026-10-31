@@ -21,8 +21,8 @@ namespace ShardsOfTheRealm.Generation
         public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orb");
 
         /// <summary>Can iksiri düşme olasılıkları: normal düşman, elit, sandık (boss her zaman 1).</summary>
-        public const float PotionChance = 0.03f;
-        public const float ElitePotionChance = 0.25f;
+        public const float PotionChance = 0.005f;
+        public const float ElitePotionChance = 0.01f;
         public const float ChestPotionChance = 0.3f;
         public static readonly ulong PotionStream = SeedHash.FromString("potion");
 

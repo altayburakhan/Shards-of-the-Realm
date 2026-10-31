@@ -23,11 +23,11 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(tier, EquipmentTierOdds.Roll(EquipmentTierOdds.EarlyRooms + 1, seed), "Aynı seed aynı tier");
                 late[(int)tier]++;
             }
-            Assert.AreEqual(0.8f, early[0] / (float)rolls, 0.03f, "1-9: beyaz %80");
-            Assert.AreEqual(0.05f, early[2] / (float)rolls, 0.015f, "1-9: mavi %5");
+            Assert.AreEqual(0.85f, early[0] / (float)rolls, 0.03f, "1-9: beyaz %85");
+            Assert.AreEqual(0.03f, early[2] / (float)rolls, 0.015f, "1-9: mavi %3");
             Assert.AreEqual(0, early[3] + early[4], "1-9: mor ve turuncu yok");
-            Assert.AreEqual(0.5f, late[0] / (float)rolls, 0.03f, "10-16: beyaz %50");
-            Assert.AreEqual(0.04f, late[3] / (float)rolls, 0.015f, "10-16: mor %4");
+            Assert.AreEqual(0.6f, late[0] / (float)rolls, 0.03f, "10-16: beyaz %60");
+            Assert.AreEqual(0.02f, late[3] / (float)rolls, 0.01f, "10-16: mor %2");
             Assert.Greater(late[4], 0, "10-16: turuncu düşebilir");
         }
 

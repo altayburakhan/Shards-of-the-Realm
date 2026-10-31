@@ -209,7 +209,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
-  maxHealth: 400
+  maxHealth: 600
   faction: 1
   invulnerabilityAfterHit: 0.1
   knockbackDuration: 0.15
@@ -225,6 +225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7df107a49eaaa8478fee9c359e6ff4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossController
+  definition: {fileID: 11400000, guid: c292da282208b0d4b8b6f7cb6c534931, type: 2}
   displayName: Deli Asker
   tuning:
     slashReach: 2.4
@@ -259,7 +260,7 @@ MonoBehaviour:
     stompWidth: 2.5
     stompWaveSpeed: 0
     stompWaveThickness: 1.5
-  maxHealth: 400
+  maxHealth: 600
   moveSpeed: 2.5
   chargeSpeed: 11
   slashDamage: 30
@@ -274,6 +275,9 @@ MonoBehaviour:
   knockback: 7
   chargeTelegraphLength: 9
   chargeTelegraphWidth: 1.4
+  enragedSlashArcBonus: 20
+  enragedSlashReach: 2.6
+  enragedChargeWidthMultiplier: 1.4
   telegraphColor: {r: 1, g: 0.15, b: 0.1, a: 1}
   sounds:
     telegraph: 75

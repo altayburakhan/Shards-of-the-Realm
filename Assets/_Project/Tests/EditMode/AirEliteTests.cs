@@ -19,6 +19,7 @@ namespace ShardsOfTheRealm.Tests
             var bat = ScriptableObject.CreateInstance<EnemyDefinition>();
             bat.moveSpeed = 4f;
 
+            var balance = new DefaultBalance();
             try
             {
                 Assert.IsTrue(EnemyElite.ApplyStats(goblin, EliteElement.Air));
@@ -30,10 +31,14 @@ namespace ShardsOfTheRealm.Tests
                 EnemyElite.ApplyStats(bat, EliteElement.Air);
                 Assert.AreEqual(4f * 1.15f, bat.moveSpeed, 1e-4f, "Oyuncunun 1.15 katını geçmez");
 
-                Assert.IsFalse(EnemyElite.ApplyStats(goblin, EliteElement.Fire), "Ateş değerleri değiştirmez");
+                var health = goblin.maxHealth;
+                Assert.IsTrue(EnemyElite.ApplyStats(goblin, EliteElement.Fire));
+                Assert.AreEqual(health * 2, goblin.maxHealth, "Her elit 2 kat canlı");
+                Assert.AreEqual(3f * 1.45f, goblin.moveSpeed, 1e-4f, "Ateş hızı değiştirmez");
             }
             finally
             {
+                balance.Dispose();
                 Object.DestroyImmediate(goblin);
                 Object.DestroyImmediate(bat);
             }

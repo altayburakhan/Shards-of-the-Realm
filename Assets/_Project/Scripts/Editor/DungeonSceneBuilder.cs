@@ -59,14 +59,14 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>8. bölümün sonundaki ara boss Deli Asker.</summary>
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/MadSoldier.prefab";
         public const string MadSoldierName = BossController.DisplayName;
-        public const int MadSoldierMaxHealth = 400;
+        public const int MadSoldierMaxHealth = 600;
         /// <summary>Deli Asker kareleri: 128 px karakter, Enemies/MadSoldier/madsoldier_*.</summary>
         public const string MadSoldierFolder = "MadSoldier";
         public const string MadSoldierPrefix = "madsoldier";
         /// <summary>16. bölümün sonundaki son boss.</summary>
         public static string MinotaurPrefabPath(string root) => root + "/Prefabs/Enemies/Minotaur.prefab";
         public const string MinotaurName = "Dev Minotor";
-        public const int MinotaurMaxHealth = 1000;
+        public const int MinotaurMaxHealth = 1200;
         /// <summary>Minotor kareleri: 128 px karakter (oyuncunun iki katı), 180x180 tuval, Enemies/Minotaur/minotaur_*.</summary>
         public const string MinotaurFolder = "Minotaur";
         public const string MinotaurPrefix = "minotaur";
@@ -583,6 +583,8 @@ namespace ShardsOfTheRealm.EditorTools
             var boss = CreateDirectionalBoss("MadSoldier", MadSoldierFolder, MadSoldierPrefix, MadSoldierName,
                 MadSoldierMaxHealth, 50f, new Vector2(0f, -0.6f), tuning);
             boss.GetComponent<BossController>().ConfigureCombat(2.5f, 30, 40, 40);
+            // Öfke: kılıç konisi 20 derece geniş ve menzili 2.6; hücum 1.4 kat geniş vurur.
+            boss.GetComponent<BossController>().ConfigureEnraged(20f, 2.6f, 1.4f);
             // Kendi insan sesi (HaelDB, "Male Grunt/Yelling sounds", CC0): canavar kükremesi yok.
             boss.GetComponent<BossController>().ConfigureSounds(new BossController.BossSounds
             {
@@ -612,6 +614,7 @@ namespace ShardsOfTheRealm.EditorTools
             // Öfke: kızıl nabız, büyüme, parıltı, ışık ve buhar (oyuncu öfkeyi görsün).
             boss.AddComponent<BossRage>().Configure(boss.transform.Find("Sprite").GetComponent<SpriteRenderer>(),
                 LightingBuilder.UnlitMaterial(), new Vector2(0f, -0.6f));
+            BindBossDefinition(boss, "MadSoldier");
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
 
@@ -672,7 +675,7 @@ namespace ShardsOfTheRealm.EditorTools
                 slashIsBasic = true,
                 slashReach = 2.5f,
                 slashTelegraph = 0.7f,
-                basicRecoverSeconds = 0.8f,
+                basicRecoverSeconds = 0.6f,
                 specials = new[] { BossAttack.Spin, BossAttack.Charge, BossAttack.Stomp },
                 randomOrder = true,
                 specialCooldown = MinotaurSpecialCooldown,
@@ -680,10 +683,10 @@ namespace ShardsOfTheRealm.EditorTools
                 spinTelegraph = 1.5f,
                 spinSeconds = 4f,
                 spinTickSeconds = 0.5f,
-                spinRadius = 2f,
+                spinRadius = 2.5f,
                 // Dönme bitince başı döner: duraksama yerine 2 sn sersemler.
                 spinStunSeconds = 2f,
-                chargeTelegraph = 1f,
+                chargeTelegraph = 0.5f,
                 // Duvara çarpana kadar koşar; bu yalnızca güvenlik sınırı. Hücum bitince duraksama yerine 2 sn sersemler.
                 chargeMaxSeconds = 4f,
                 stunOnWall = false,
@@ -693,7 +696,7 @@ namespace ShardsOfTheRealm.EditorTools
                 stompWaves = 4,
                 stompWaveSeconds = 0.6f,
                 stompLength = 8f,
-                stompWidth = 2.5f,
+                stompWidth = 2.8f,
                 // Her dalga boss'tan uzağa ilerleyerek vurur (dalga dalga).
                 stompWaveSpeed = MinotaurStompWaveSpeed,
                 // Öfkesi yok.
@@ -730,7 +733,31 @@ namespace ShardsOfTheRealm.EditorTools
             effects.ConfigureShake(MinotaurAxeShake, MinotaurStompShake);
             // Dönmeden sonra sersemken başında Deli Asker'in yıldızları döner (kafa ikisinde de karede aynı yükseklikte).
             effects.ConfigureStun(MadSoldierEffectFrames("stunstars_behind"), MadSoldierEffectFrames("stunstars_front"));
+            BindBossDefinition(boss, "Minotaur");
             return SandboxSceneBuilder.SavePrefab(boss, path);
+        }
+
+        public const string BossDefinitionFolder = "Assets/_Project/Data/Bosses";
+        public static string BossDefinitionPath(string id) => $"{BossDefinitionFolder}/{id}.asset";
+
+        /// <summary>
+        /// Boss'un Unity'den düzenlenen değerleri (Data/Bosses/&lt;id&gt;.asset): yoksa koddaki varsayılanlarla kurulur, varsa
+        /// dokunulmaz; prefab'ın BossController'ı bu asset'i okur.
+        /// </summary>
+        private static void BindBossDefinition(GameObject boss, string id)
+        {
+            var controller = boss.GetComponent<BossController>();
+            var path = BossDefinitionPath(id);
+            var definition = AssetDatabase.LoadAssetAtPath<BossDefinition>(path);
+            if (definition == null)
+            {
+                SandboxSceneBuilder.EnsureFolder(BossDefinitionFolder);
+                definition = ScriptableObject.CreateInstance<BossDefinition>();
+                controller.FillDefinition(definition);
+                AssetDatabase.CreateAsset(definition, path);
+                AssetDatabase.SaveAssetIfDirty(definition);
+            }
+            controller.SetDefinition(definition);
         }
 
         /// <summary>Sarsıntı patlamasının genişliği (piksel): sütunun genişliğine ölçeklenir.</summary>

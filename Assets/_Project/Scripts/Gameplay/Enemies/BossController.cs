@@ -47,6 +47,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private const float TelegraphMaxAlpha = 0.55f;
         private const float StunTiltDegrees = 20f;
 
+        [Tooltip("Unity'den düzenlenen değerler (Data/Bosses); doluysa aşağıdakilerin yerine geçer.")]
+        [SerializeField] private BossDefinition definition;
         [SerializeField] private string displayName = DisplayName;
         [SerializeField] private BossTuning tuning = new BossTuning();
         [SerializeField] private int maxHealth = DefaultMaxHealth;
@@ -69,6 +71,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private float knockback = 7f;
         [SerializeField] private float chargeTelegraphLength = 9f;
         [SerializeField] private float chargeTelegraphWidth = 1.4f;
+        [SerializeField] private float enragedSlashArcBonus;
+        [SerializeField] private float enragedSlashReach;
+        [SerializeField] private float enragedChargeWidthMultiplier = 1f;
         [SerializeField] private Color telegraphColor = new Color(1f, 0.15f, 0.1f, 1f);
         [SerializeField] private BossSounds sounds = new BossSounds();
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -132,8 +137,85 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float ChargeStunSeconds => chargeStunSeconds;
         public bool ChargePushesAside => chargePushesAside;
 
+        public BossDefinition Definition => definition;
+
+        /// <summary>Kılıç konisi (derece): öfkede enragedSlashArcBonus kadar geniş.</summary>
+        public float SlashArc => slashArc + (IsEnraged ? enragedSlashArcBonus : 0f);
+        /// <summary>Kılıç menzili: öfkede (verilmişse) enragedSlashReach.</summary>
+        public float SlashReach => IsEnraged && enragedSlashReach > 0f ? enragedSlashReach : tuning.slashReach;
+        /// <summary>Hücumun vurduğu genişlik: öfkede enragedChargeWidthMultiplier katı.</summary>
+        public float ChargeWidth => chargeTelegraphWidth * (IsEnraged ? enragedChargeWidthMultiplier : 1f);
+        private bool IsEnraged => Pattern != null && Pattern.IsEnraged;
+
+        /// <summary>Prefab kurulurken: değerleri Unity'den düzenlenen asset'ten alır (uyanınca da yeniden okunur).</summary>
+        public void SetDefinition(BossDefinition bossDefinition)
+        {
+            definition = bossDefinition;
+            ApplyDefinition();
+        }
+
+        /// <summary>Kurucu için: şu anki değerleri yeni bir asset'e yazar (ilk kurulumda varsayılanlar).</summary>
+        public void FillDefinition(BossDefinition target)
+        {
+            if (target == null)
+                return;
+            target.displayName = displayName;
+            target.maxHealth = maxHealth;
+            target.moveSpeed = moveSpeed;
+            target.chargeSpeed = chargeSpeed;
+            target.knockback = knockback;
+            target.slashDamage = slashDamage;
+            target.slamDamage = slamDamage;
+            target.chargeDamage = chargeDamage;
+            target.spinDamage = spinDamage;
+            target.stompDamage = stompDamage;
+            target.slashArc = slashArc;
+            target.stompPushDistance = stompPushDistance;
+            target.chargeStunSeconds = chargeStunSeconds;
+            target.chargePushesAside = chargePushesAside;
+            target.chargeWidth = chargeTelegraphWidth;
+            target.enragedSlashArcBonus = enragedSlashArcBonus;
+            target.enragedSlashReach = enragedSlashReach;
+            target.enragedChargeWidthMultiplier = enragedChargeWidthMultiplier;
+            target.tuning = JsonUtility.FromJson<BossTuning>(JsonUtility.ToJson(tuning));
+        }
+
+        /// <summary>Prefab kurulurken: öfkede kılıç konisi, menzili ve hücum genişliği.</summary>
+        public void ConfigureEnraged(float slashArcBonus, float slashReach, float chargeWidthMultiplier)
+        {
+            enragedSlashArcBonus = Mathf.Max(0f, slashArcBonus);
+            enragedSlashReach = Mathf.Max(0f, slashReach);
+            enragedChargeWidthMultiplier = Mathf.Max(0.1f, chargeWidthMultiplier);
+        }
+
+        private void ApplyDefinition()
+        {
+            if (definition == null)
+                return;
+            displayName = definition.displayName;
+            maxHealth = Mathf.Max(1, definition.maxHealth);
+            moveSpeed = definition.moveSpeed;
+            chargeSpeed = definition.chargeSpeed;
+            knockback = definition.knockback;
+            slashDamage = definition.slashDamage;
+            slamDamage = definition.slamDamage;
+            chargeDamage = definition.chargeDamage;
+            spinDamage = definition.spinDamage;
+            stompDamage = definition.stompDamage;
+            slashArc = definition.slashArc;
+            stompPushDistance = definition.stompPushDistance;
+            chargeStunSeconds = definition.chargeStunSeconds;
+            chargePushesAside = definition.chargePushesAside;
+            chargeTelegraphWidth = definition.chargeWidth;
+            enragedSlashArcBonus = definition.enragedSlashArcBonus;
+            enragedSlashReach = definition.enragedSlashReach;
+            enragedChargeWidthMultiplier = definition.enragedChargeWidthMultiplier;
+            SetTuning(definition.tuning);
+        }
+
         private void Awake()
         {
+            ApplyDefinition();
             body = GetComponent<Rigidbody2D>();
             body.gravityScale = 0f;
             body.freezeRotation = true;
@@ -219,6 +301,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 _ => Vector2.zero,
             };
 
+            if (Pattern.State == BossState.Charging && ChargeWidth > chargeTelegraphWidth)
+                CheckWideCharge();
             UpdateStompWaves(Time.time);
             UpdateVisuals(toTarget);
         }
@@ -304,8 +388,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private void Strike(BossAttack attack)
         {
             var origin = body.position;
-            var reach = attack == BossAttack.Slash ? tuning.slashReach : tuning.slamReach;
-            var arc = attack == BossAttack.Slash ? slashArc : 360f;
+            var reach = attack == BossAttack.Slash ? SlashReach : tuning.slamReach;
+            var arc = attack == BossAttack.Slash ? SlashArc : 360f;
             var damage = attack == BossAttack.Slash ? slashDamage : slamDamage;
 
             MeleeHitScanner.FindTargets(origin, aim, reach, arc, Faction.Player, hits);
@@ -393,15 +477,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (otherHealth != null)
             {
                 // Oyuncuya bir hücumda yalnızca bir kez vurur; düşman/diğer canlılar hücumu durdurmaz.
-                if (otherHealth.Faction == Faction.Player && !chargeHitPlayer)
-                {
-                    chargeHitPlayer = true;
-                    var push = ChargePushDirection(aim, (Vector2)otherHealth.transform.position - body.position, chargePushesAside);
-                    otherHealth.TakeDamage(new DamageInfo(chargeDamage, push, knockback * 1.5f, gameObject));
-                    // Sersemletme: savrulma aynı kalır, ardından oyuncu hareket edemez ve saldıramaz.
-                    if (chargeStunSeconds > 0f && !otherHealth.IsDead && otherHealth.TryGetComponent(out Stagger stagger))
-                        stagger.Apply(push * knockback * 1.5f, otherHealth.KnockbackSeconds, chargeStunSeconds);
-                }
+                if (otherHealth.Faction == Faction.Player)
+                    HitWithCharge(otherHealth);
                 return;
             }
 
@@ -414,6 +491,39 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 SfxPlayer.Play(SfxId.BossWallHit, body.position);
                 Play(sounds.wallHitVoice);
                 ChargeEnded?.Invoke(true);
+            }
+        }
+
+        private void HitWithCharge(Health target)
+        {
+            if (chargeHitPlayer || target == null || target.IsDead)
+                return;
+            chargeHitPlayer = true;
+            var push = ChargePushDirection(aim, (Vector2)target.transform.position - body.position, chargePushesAside);
+            target.TakeDamage(new DamageInfo(chargeDamage, push, knockback * 1.5f, gameObject));
+            // Sersemletme: savrulma aynı kalır, ardından oyuncu hareket edemez ve saldıramaz.
+            if (chargeStunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                stagger.Apply(push * knockback * 1.5f, target.KnockbackSeconds, chargeStunSeconds);
+        }
+
+        private static readonly Collider2D[] wideChargeHits = new Collider2D[8];
+
+        /// <summary>Öfkede hücum gövdeden geniş vurur: ChargeWidth çapındaki dairenin içindeki oyuncuya da çarpar.</summary>
+        private void CheckWideCharge()
+        {
+            if (chargeHitPlayer)
+                return;
+            // Ayakların hizasından (çarpışma dairesinin ortası).
+            var center = TryGetComponent(out CircleCollider2D feet) ? (Vector2)transform.TransformPoint(feet.offset) : body.position;
+            var count = Physics2D.OverlapCircleNonAlloc(center, ChargeWidth * 0.5f, wideChargeHits);
+            for (var i = 0; i < count; i++)
+            {
+                var target = wideChargeHits[i].GetComponentInParent<Health>();
+                if (target != null && target.Faction == Faction.Player)
+                {
+                    HitWithCharge(target);
+                    return;
+                }
             }
         }
 
@@ -479,8 +589,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             switch (attack)
             {
                 case BossAttack.Slash:
-                    telegraph.sprite = TelegraphShapes.Cone(slashArc);
-                    t.localScale = Vector3.one * tuning.slashReach;
+                    telegraph.sprite = TelegraphShapes.Cone(SlashArc);
+                    t.localScale = Vector3.one * SlashReach;
                     break;
                 case BossAttack.Slam:
                     telegraph.sprite = TelegraphShapes.Circle;
@@ -496,7 +606,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     break;
                 default:
                     telegraph.sprite = TelegraphShapes.Line;
-                    t.localScale = new Vector3(chargeTelegraphLength, chargeTelegraphWidth, 1f);
+                    t.localScale = new Vector3(chargeTelegraphLength, ChargeWidth, 1f);
                     break;
             }
 

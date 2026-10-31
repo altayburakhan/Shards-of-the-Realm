@@ -4,8 +4,8 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşen eşyanın tieri (Dusman_Listesi.txt): EarlyRooms'a kadar (dahil) beyaz %80, yeşil %15, mavi %5; sonrasında
-    /// beyaz %50, yeşil %30, mavi %15, mor %4, turuncu %1. luck: ileride Kamp'tan gelecek "iyi tier şansı" (0 = yok);
+    /// Düşen eşyanın tieri (Dusman_Listesi.txt): EarlyRooms'a kadar (dahil) beyaz %85, yeşil %12, mavi %3; sonrasında
+    /// beyaz %60, yeşil %25, mavi %12, mor %2, turuncu %1. luck: ileride Kamp'tan gelecek "iyi tier şansı" (0 = yok);
     /// beyaz dışındaki tierlerin ağırlığını (1 + luck) ile çarpar. Aynı seed hep aynı tier.
     /// </summary>
     public static class EquipmentTierOdds
@@ -13,9 +13,9 @@ namespace ShardsOfTheRealm.World
         public const int EarlyRooms = 9;
 
         /// <summary>Beyaz, yeşil, mavi, mor, turuncu ağırlıkları: 1-9. bölüm.</summary>
-        public static readonly float[] EarlyWeights = { 80f, 15f, 5f, 0f, 0f };
+        public static readonly float[] EarlyWeights = { 85f, 12f, 3f, 0f, 0f };
         /// <summary>10-16. bölüm.</summary>
-        public static readonly float[] LateWeights = { 50f, 30f, 15f, 4f, 1f };
+        public static readonly float[] LateWeights = { 60f, 25f, 12f, 2f, 1f };
 
         /// <summary>Lanetli sandığın silahı: en az mavi. 1-9. bölüm mavi %70, mor %25, turuncu %5.</summary>
         public static readonly float[] CursedEarlyWeights = { 0f, 0f, 70f, 25f, 5f };

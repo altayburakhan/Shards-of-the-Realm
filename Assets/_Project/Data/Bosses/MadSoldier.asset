@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aec769b91c667ee48a2729564b1ed3ca, type: 3}
+  m_Name: MadSoldier
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
+  displayName: Deli Asker
+  maxHealth: 600
+  moveSpeed: 2.5
+  chargeSpeed: 11
+  knockback: 7
+  slashDamage: 30
+  slamDamage: 40
+  chargeDamage: 40
+  spinDamage: 20
+  stompDamage: 15
+  slashArc: 120
+  stompPushDistance: 2
+  chargeStunSeconds: 0
+  chargePushesAside: 0
+  chargeWidth: 1.4
+  enragedSlashArcBonus: 20
+  enragedSlashReach: 2.6
+  enragedChargeWidthMultiplier: 1.4
+  tuning:
+    slashReach: 2.4
+    slamReach: 4
+    slashTelegraph: 1
+    slamTelegraph: 1
+    chargeTelegraph: 1
+    chargeMaxSeconds: 4
+    recoverSeconds: 1.3
+    stunSeconds: 1.2
+    stunOnWall: 0
+    chargeReach: 7
+    maxChaseSeconds: 0
+    enragedTimeScale: 0.7
+    enragedSeconds: 0.8
+    enragedChargeStunSeconds: 3
+    chargeStunSeconds: 0
+    randomOrder: 1
+    specials: 
+    slashIsBasic: 0
+    basicRecoverSeconds: 0.4
+    specialCooldown: 3
+    spinTelegraph: 1.5
+    spinSeconds: 4
+    spinTickSeconds: 0.5
+    spinRadius: 2
+    spinStunSeconds: 0
+    stompTelegraph: 1.5
+    stompWaves: 4
+    stompWaveSeconds: 0.5
+    stompLength: 8
+    stompWidth: 2.5
+    stompWaveSpeed: 0
+    stompWaveThickness: 1.5
