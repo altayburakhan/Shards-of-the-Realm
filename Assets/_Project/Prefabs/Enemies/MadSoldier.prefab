@@ -110,6 +110,7 @@ GameObject:
   - component: {fileID: 7025740099198978041}
   - component: {fileID: 7168785136317742884}
   - component: {fileID: 4053214507524842360}
+  - component: {fileID: 1944146148761713422}
   m_Layer: 0
   m_Name: MadSoldier
   m_TagString: Untagged
@@ -794,3 +795,18 @@ MonoBehaviour:
   - {fileID: 5604261034335844347}
   destroyDelay: 1
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &1944146148761713422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8567284225993606457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c91e28259153f24a864711e33062b87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossRage
+  body: {fileID: 4439734658538973156}
+  particleMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  feetOffset: {x: 0, y: -0.6}

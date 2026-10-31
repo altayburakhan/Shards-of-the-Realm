@@ -609,6 +609,9 @@ namespace ShardsOfTheRealm.EditorTools
             effects.ConfigureSlam(MadSoldierEffectFrames("slam_behind"), MadSoldierEffectFrames("slam_front"),
                 tuning.slamReach * 2f * PixelArtTextureImporter.CharacterPixelsPerUnit / SlamEffectRingPixels);
             effects.ConfigureStun(MadSoldierEffectFrames("stunstars_behind"), MadSoldierEffectFrames("stunstars_front"));
+            // Öfke: kızıl nabız, büyüme, parıltı, ışık ve buhar (oyuncu öfkeyi görsün).
+            boss.AddComponent<BossRage>().Configure(boss.transform.Find("Sprite").GetComponent<SpriteRenderer>(),
+                LightingBuilder.UnlitMaterial(), new Vector2(0f, -0.6f));
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
 

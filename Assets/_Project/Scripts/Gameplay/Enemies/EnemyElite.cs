@@ -263,8 +263,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             UpdateGlow();
         }
 
-        /// <summary>Ortası dolu, kenara doğru yumuşakça sönen beyaz daire (renk SpriteRenderer'dan); 1 birim çapında.</summary>
-        private static Sprite GlowSprite()
+        /// <summary>
+        /// Ortası dolu, kenara doğru yumuşakça sönen beyaz daire (renk SpriteRenderer'dan); 1 birim çapında.
+        /// Öfkeli boss da kullanır (BossRage).
+        /// </summary>
+        public static Sprite GlowSprite()
         {
             if (glowSprite != null)
                 return glowSprite;
