@@ -186,6 +186,68 @@ namespace ShardsOfTheRealm.UI
             return true;
         }
 
+        public static readonly string ResetLabel = $"Sıfırla ({MetaShop.ResetCost})";
+        public const string NothingToResetText = "Sıfırlanacak gelişim yok.";
+
+        private GameObject confirm;
+        private Text confirmText;
+
+        public bool IsConfirmOpen => confirm != null && confirm.activeSelf;
+        public string ConfirmText => confirmText != null ? confirmText.text : string.Empty;
+        private IEnumerable<MetaUpgradeDefinition> TreeUpgrades =>
+            catalog != null ? catalog.upgrades : (IEnumerable<MetaUpgradeDefinition>)new MetaUpgradeDefinition[0];
+
+        /// <summary>Onay penceresinin yazısı: ne olacağı ve kasanın sonra ne olacağı.</summary>
+        public static string ResetSummary(int refund, int bank) =>
+            $"Bu sınıfın bütün gelişimleri sıfırlanır.\n" +
+            $"Harcadığın {Colored(refund + " altın", GoldHex)} geri döner, {Colored(MetaShop.ResetCost + " altın", CantAffordHex)} ücret alınır.\n" +
+            $"Kasa: {bank}  →  {Colored((bank + refund - MetaShop.ResetCost).ToString(), GoldHex)}";
+
+        /// <summary>Sıfırla düğmesi: yapılabiliyorsa onay penceresini açar, yapılamıyorsa nedenini yazar.</summary>
+        public void AskReset()
+        {
+            data ??= ProgressStore.LoadSettled();
+            var refund = MetaShop.Refund(TreeUpgrades, data);
+            if (!MetaShop.CanReset(TreeUpgrades, data))
+            {
+                SfxPlayer.Play(SfxId.UiError);
+                if (detail != null)
+                    detail.text = refund <= 0
+                        ? NothingToResetText
+                        : Colored($"Sıfırlamak için {MetaShop.ResetCost} altın gerekir (geri dönen altın dahil).", CantAffordHex);
+                return;
+            }
+            if (confirmText != null)
+                confirmText.text = ResetSummary(refund, data.bank);
+            if (confirm != null)
+                confirm.SetActive(true);
+        }
+
+        /// <summary>Onaylandı: gelişimler sıfırlanır, altın geri döner (ücret düşülür), kaydedilir.</summary>
+        public bool ConfirmReset()
+        {
+            data ??= ProgressStore.LoadSettled();
+            var refund = MetaShop.Refund(TreeUpgrades, data);
+            CloseConfirm();
+            if (!MetaShop.Reset(TreeUpgrades, data))
+            {
+                SfxPlayer.Play(SfxId.UiError);
+                return false;
+            }
+            SfxPlayer.Play(SfxId.Purchase);
+            ProgressStore.Save(data);
+            Refresh();
+            if (detail != null)
+                detail.text = $"Gelişimler sıfırlandı: {Colored(refund - MetaShop.ResetCost + " altın", GoldHex)} kasaya döndü.";
+            return true;
+        }
+
+        public void CloseConfirm()
+        {
+            if (confirm != null)
+                confirm.SetActive(false);
+        }
+
         public void StartAdventure() => Load(adventureScenePath);
 
         public void Back() => Load(menuScenePath);
@@ -339,9 +401,49 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(0.5f, 0f), new Vector2(-150f, 34f), new Vector2(200f, 46f));
             back.onClick.AddListener(Back);
 
+            // Sol üstte ücretli sıfırlama (kasa sağ üstte).
+            var reset = MenuWidgets.FramedButton(root, "Reset", ResetLabel, font, 16, frame, null, PixelScale,
+                new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(270f, 36f));
+            ((RectTransform)reset.transform).pivot = new Vector2(0f, 1f);
+            reset.onClick.AddListener(AskReset);
+            BuildConfirm(root);
+
             // En son: her şeyin üstünde; açılışta siyah.
             fade = UiFactory.CreateFadeOverlay(root);
             fade.alpha = 1f;
+        }
+
+        /// <summary>Sıfırlama onayı: ekranı karartan perde, ortada çerçeveli pencere, [Sıfırla] ve [Vazgeç].</summary>
+        private void BuildConfirm(RectTransform root)
+        {
+            var veil = HudFactory.Rect(root, "ResetConfirm", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(veil);
+            confirm = veil.gameObject;
+            // Perde arkadaki düğmelere tıklanmasın diye fareyi yakalar.
+            HudFactory.Fill(veil, "Veil", new Color(0f, 0f, 0f, 0.85f)).raycastTarget = true;
+
+            var window = HudFactory.Rect(veil, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 240f));
+            HudFactory.Fill(window, "Dim", new Color(0.04f, 0.03f, 0.06f, 0.95f), 2f);
+            if (frame != null)
+                HudFactory.Sliced(window, "Frame", frame, false, PixelScale);
+
+            var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
+            title.text = "Gelişimleri sıfırla?";
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(600f, 30f));
+
+            confirmText = HudFactory.Label(window, "Text", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
+            confirmText.supportRichText = true;
+            confirmText.lineSpacing = 1.6f;
+            confirmText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(confirmText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(760f, 90f));
+
+            var yes = MenuWidgets.FramedButton(window, "Confirm", "Sıfırla", font, 16, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(-110f, 30f), new Vector2(180f, 40f));
+            yes.onClick.AddListener(() => ConfirmReset());
+            var no = MenuWidgets.FramedButton(window, "Cancel", "Vazgeç", font, 16, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(110f, 30f), new Vector2(180f, 40f));
+            no.onClick.AddListener(CloseConfirm);
+            confirm.SetActive(false);
         }
 
         private void BuildBank(RectTransform root)

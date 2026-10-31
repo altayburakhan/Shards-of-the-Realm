@@ -42,6 +42,34 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Reset_RefundsEverythingMinusThreeHundred_OnlyWhenThereIsSomethingAndEnoughGold()
+        {
+            var tree = new[] { health, armor };
+            var data = new ProgressData { bank = 0 };
+            Assert.AreEqual(0, MetaShop.Refund(tree, data));
+            Assert.IsFalse(MetaShop.CanReset(tree, data), "Sıfırlanacak bir şey yok");
+
+            data.SetLevel("health", 3);
+            data.SetLevel("armor", 1);
+            Assert.AreEqual(30 + 85 + 155 + 130, MetaShop.Refund(tree, data), "Harcanan altın");
+            data.bank = 10;
+            Assert.IsTrue(MetaShop.CanReset(tree, data), "Geri dönen altın ücreti karşılıyor");
+            Assert.IsTrue(MetaShop.Reset(tree, data));
+            Assert.AreEqual(10 + 400 - MetaShop.ResetCost, data.bank);
+            Assert.AreEqual(0, data.LevelOf("health"));
+            Assert.AreEqual(0, data.LevelOf("armor"));
+
+            data.bank = 0;
+            data.SetLevel("health", 1);
+            Assert.IsFalse(MetaShop.CanReset(tree, data), "30 + 0 < 300: yetmez");
+            Assert.IsFalse(MetaShop.Reset(tree, data));
+            Assert.AreEqual(1, data.LevelOf("health"), "Olmayınca hiçbir şey değişmez");
+
+            StringAssert.Contains("400 altın", CampScreen.ResetSummary(400, 10));
+            StringAssert.Contains(MetaShop.ResetCost.ToString(), CampScreen.ResetLabel);
+        }
+
+        [Test]
         public void States_FollowBankPrerequisiteAndMax()
         {
             var data = new ProgressData { bank = 20 };
