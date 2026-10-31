@@ -278,6 +278,8 @@ namespace ShardsOfTheRealm.World
             roomsWithoutAngel = 0;
             if (PlayerCurse != null)
                 PlayerCurse.Clear();
+            if (Rules != null)
+                Rules.ResetRun();
 
             runSeed = unchecked((long)seed);
             Progress = new RunProgress(seed, roomCount);

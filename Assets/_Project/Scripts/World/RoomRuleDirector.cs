@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -13,7 +14,9 @@ namespace ShardsOfTheRealm.World
     /// Parşömenlerin bölüm kurallarını (RoomRule) uygular. DungeonRun her bölümün başında Prepare (yerleşimden önce:
     /// düşman türü, elit, hasar, altın), sonra Begin (yerleşimden sonra: ışık, süre) çağırır; düşman sayısı değişince
     /// OnEnemiesRemaining. Bölüm temizlenince kuralların ödülü oyuncunun yanına düşer (Dev Avı / Kemik Ordusu: garanti
-    /// parça, Kan Ayı: özellik küresi, Altın Ateşi: süre bitmeden temizlenirse altın ve parça). Boss odasında kural yok.
+    /// parça, Kan Ayı: özellik küresi, Altın Ateşi: süre bitmeden temizlenirse altın ve parça). Kayıp Yadigârlar: harita
+    /// açılır, yadigârlar konur; her biri run boyunca güç verir, hepsi bulununca çıkışın yanında kasa açılır. Boss
+    /// odasında kural yok.
     /// </summary>
     public class RoomRuleDirector : MonoBehaviour
     {
@@ -52,6 +55,19 @@ namespace ShardsOfTheRealm.World
         public float TimeLeft { get; private set; }
         public bool IsTimerRunning { get; private set; }
 
+        /// <summary>Kayıp Yadigârlar: bu bölümde bulunan / konan yadigâr sayısı (kural yoksa 0 / 0).</summary>
+        public int RelicsFound { get; private set; }
+        public int RelicsTotal { get; private set; }
+        public bool IsRelicHuntActive => RelicsTotal > 0 && RelicsFound < RelicsTotal;
+        /// <summary>Yadigâr bulundu ya da kasa açıldı (sayaç değişti).</summary>
+        public event Action RelicsChanged;
+
+        /// <summary>Bu run'da toplanan yadigârların güçleri (run boyunca oyuncuda).</summary>
+        public IReadOnlyList<RelicBonus> RunRelics => runRelics;
+        private readonly List<RelicBonus> runRelics = new List<RelicBonus>();
+        public const string RelicGroup = "relics";
+        public const string VaultMessage = "Kasa açıldı! Çıkışın yanında sandıklar ve bir iksir seni bekliyor.";
+
         public void Configure(SpawnDirector director, Light2D ambientLight, Transform playerTransform)
         {
             spawnDirector = director;
@@ -67,6 +83,8 @@ namespace ShardsOfTheRealm.World
             active.Clear();
             rewardPending = false;
             IsTimerRunning = false;
+            RelicsFound = 0;
+            RelicsTotal = 0;
             if (rules != null)
                 active.AddRange(rules);
             if (spawnDirector == null)
@@ -87,7 +105,65 @@ namespace ShardsOfTheRealm.World
             rewardPending = enemyCount > 0 && HasReward();
             IsTimerRunning = Has(RoomRule.GoldRush) && enemyCount > 0;
             TimeLeft = IsTimerRunning ? GoldRushSeconds(enemyCount) : 0f;
+            if (Has(RoomRule.Relics))
+                BeginRelicHunt();
             RulesStarted?.Invoke(active);
+        }
+
+        private void BeginRelicHunt()
+        {
+            var map = FindFirstObjectByType<MapExploration>();
+            if (map != null)
+                map.RevealAll();
+            if (spawnDirector == null)
+                return;
+            var relics = spawnDirector.SpawnRelics();
+            RelicsTotal = relics.Count;
+            foreach (var relic in relics)
+                relic.Collected += OnRelicCollected;
+        }
+
+        /// <summary>Yadigâr alındı: gücü run boyunca eklenir; sonuncusuysa kasa açılır.</summary>
+        public void OnRelicCollected(RelicPickup relic)
+        {
+            if (relic == null || RelicsFound >= RelicsTotal)
+                return;
+            RelicsFound++;
+            runRelics.Add(relic.Bonus);
+            ApplyRelics();
+            var line = $"{RelicHunt.NameOf(relic.Bonus)}: {RelicHunt.EffectOf(relic.Bonus)}  ({RelicsFound}/{RelicsTotal})";
+            if (RelicsFound >= RelicsTotal)
+            {
+                spawnDirector?.SpawnVault();
+                SfxPlayer.Play(SfxId.Victory, relic.transform.position);
+                line += "\n" + VaultMessage;
+            }
+            Announced?.Invoke(line);
+            RelicsChanged?.Invoke();
+        }
+
+        /// <summary>Yeni run: yadigâr güçleri silinir.</summary>
+        public void ResetRun()
+        {
+            runRelics.Clear();
+            ApplyRelics();
+        }
+
+        private bool relicsApplied;
+
+        private void ApplyRelics()
+        {
+            // Hiç yadigâr eklenmemişse silinecek bir şey de yok (yeni run başında oyuncuya dokunmaz).
+            if (runRelics.Count == 0 && !relicsApplied)
+                return;
+            var upgrades = player != null ? player.GetComponent<PlayerUpgrades>() : null;
+            if (upgrades == null)
+                return;
+            relicsApplied = runRelics.Count > 0;
+            var modifiers = new List<StatModifier>(runRelics.Count);
+            foreach (var bonus in runRelics)
+                modifiers.Add(RelicHunt.ModifierOf(bonus));
+            upgrades.SetTemporaryModifiers(RelicGroup, modifiers);
         }
 
         /// <summary>Kuralsız bölüm (boss odası): her şey varsayılana döner.</summary>

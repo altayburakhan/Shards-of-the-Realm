@@ -115,6 +115,29 @@ namespace ShardsOfTheRealm.World
 
         public Vector2Int CellOf(Vector3 world) => (Vector2Int)(floor != null ? floor.WorldToCell(world) : Vector3Int.FloorToInt(world));
 
+        /// <summary>
+        /// Bütün haritayı açar (Kayıp Yadigârlar: harita baştan açık); gizli odalar yine gizli kalır. Yeni açılan sayısı.
+        /// </summary>
+        public int RevealAll()
+        {
+            var opened = 0;
+            for (var y = bounds.yMin; y < bounds.yMax; y++)
+            for (var x = bounds.xMin; x < bounds.xMax; x++)
+            {
+                var cell = new Vector2Int(x, y);
+                if (explored[Index(cell)] || IsHidden(cell) || TypeOf(cell) == MapCell.Unknown)
+                    continue;
+                explored[Index(cell)] = true;
+                opened++;
+            }
+            if (opened > 0)
+            {
+                Version++;
+                Changed?.Invoke();
+            }
+            return opened;
+        }
+
         /// <summary>world'ün çevresinde görüşü açık hücreleri keşfeder (duvarlar görülür ama arkası görünmez). Yeni açılan sayısı.</summary>
         public int RevealAround(Vector3 world)
         {

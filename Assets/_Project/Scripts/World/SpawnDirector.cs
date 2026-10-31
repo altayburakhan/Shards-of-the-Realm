@@ -56,6 +56,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject potionPrefab;
         [Tooltip("Lanetli sandık (CursedChest): bazı bölümlerde, lanet karşılığı yüksek tierli silah.")]
         [SerializeField] private GameObject cursedChestPrefab;
+        [Tooltip("Kayıp Yadigâr (Keşif Parşömeni): RelicPickup.")]
+        [SerializeField] private GameObject relicPrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -192,6 +194,66 @@ namespace ShardsOfTheRealm.World
             return result;
         }
         public bool HasAltarPrefab => altarPrefab != null;
+
+        public void SetRelicPrefab(GameObject prefab) => relicPrefab = prefab;
+        public bool HasRelicPrefab => relicPrefab != null;
+
+        /// <summary>Bölüme Kayıp Yadigârları koyar (RelicHunt.PickCells; güçleri seed'e göre). Yer kalmazsa daha az.</summary>
+        public List<RelicPickup> SpawnRelics(int count = RelicHunt.RelicCount)
+        {
+            var relics = new List<RelicPickup>();
+            if (relicPrefab == null || currentMap == null)
+                return relics;
+            var cells = RelicHunt.PickCells(currentMap, currentMapSeed, count);
+            for (var i = 0; i < cells.Count; i++)
+            {
+                var instance = Create(relicPrefab, cells[i]);
+                if (instance == null || !instance.TryGetComponent(out RelicPickup relic))
+                    continue;
+                relic.Setup(RelicHunt.RollBonus(currentMapSeed, i));
+                relics.Add(relic);
+            }
+            return relics;
+        }
+
+        /// <summary>Kasa açılınca çıkışın yanına konan sandık sayısı (ve bir iksir).</summary>
+        public const int VaultChestCount = 2;
+
+        /// <summary>
+        /// Yadigâr Kasası: çıkışın çevresindeki yürünebilir hücrelere VaultChestCount sandık ve bir iksir. Konan sandıklar.
+        /// </summary>
+        public List<Chest> SpawnVault()
+        {
+            var chests = new List<Chest>();
+            if (chestPrefab == null || currentMap == null)
+                return chests;
+            var exit = currentMap.Exit;
+            var cells = new List<Vector2Int>();
+            for (var radius = 2; radius <= 4 && cells.Count < VaultChestCount; radius++)
+            {
+                for (var dy = -radius; dy <= radius && cells.Count < VaultChestCount; dy++)
+                for (var dx = -radius; dx <= radius && cells.Count < VaultChestCount; dx++)
+                {
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != radius)
+                        continue;
+                    var cell = new Vector2Int(exit.x + dx, exit.y + dy);
+                    if (currentMap.IsWalkable(cell) && !cells.Contains(cell) &&
+                        currentMap.IsWalkable(cell + Vector2Int.down) && !cells.Exists(c => (c - cell).sqrMagnitude < 4))
+                        cells.Add(cell);
+                }
+            }
+            foreach (var cell in cells)
+            {
+                var instance = Create(chestPrefab, cell);
+                if (instance != null && instance.TryGetComponent(out Chest chest))
+                {
+                    chest.Opened += OnChestOpened;
+                    chests.Add(chest);
+                }
+            }
+            DropPotion(painter.CellCenter(exit), SeedHash.Combine(currentMapSeed, RelicHunt.RelicStream));
+            return chests;
+        }
 
         public void SetCursedChestPrefab(GameObject prefab) => cursedChestPrefab = prefab;
         public bool HasCursedChestPrefab => cursedChestPrefab != null;

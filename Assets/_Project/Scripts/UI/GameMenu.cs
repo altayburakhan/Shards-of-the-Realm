@@ -98,6 +98,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color PitColor = new Color(0.04f, 0.04f, 0.07f, 1f);
         public static readonly Color PlayerColor = new Color(1f, 0.9f, 0.3f, 1f);
         public static readonly Color ExitColor = new Color(0.45f, 0.85f, 1f, 1f);
+        /// <summary>Kayıp Yadigârların işareti: altın baklava.</summary>
+        public static readonly Color RelicColor = new Color(1f, 0.62f, 0.15f, 1f);
 
         private static readonly Color GridLineColor = new Color(0.32f, 0.25f, 0.18f, 1f);
         private static readonly Color GridCellColor = new Color(0.07f, 0.05f, 0.09f, 1f);
@@ -787,6 +789,31 @@ namespace ShardsOfTheRealm.UI
                     exitCell = cell;
             }
             PlaceMarker(exitMarker, exitCell, bounds);
+            PlaceRelicMarkers(bounds);
+        }
+
+        private readonly List<Image> relicMarkers = new List<Image>();
+
+        /// <summary>Alınmamış Kayıp Yadigârlar haritada altın baklava (harita zaten açık olduğu için hepsi görünür).</summary>
+        private void PlaceRelicMarkers(BoundsInt bounds)
+        {
+            var relics = FindObjectsByType<RelicPickup>(FindObjectsInactive.Exclude);
+            for (var i = 0; i < Mathf.Max(relics.Length, relicMarkers.Count); i++)
+            {
+                if (i >= relicMarkers.Count)
+                {
+                    var marker = HudFactory.Fill(mapImage.rectTransform, "Relic", RelicColor);
+                    Place(marker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 9f));
+                    marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                    // Oyuncu işareti üstte kalsın.
+                    marker.transform.SetSiblingIndex(0);
+                    relicMarkers.Add(marker);
+                }
+                var cell = i < relics.Length && !relics[i].IsCollected
+                    ? exploration.CellOf(relics[i].transform.position)
+                    : (Vector2Int?)null;
+                PlaceMarker(relicMarkers[i], cell, bounds);
+            }
         }
 
         private void DrawMap(BoundsInt bounds)
@@ -1360,7 +1387,8 @@ namespace ShardsOfTheRealm.UI
             var legend = HudFactory.Label(page, "Legend", font, BodySize, TextAnchor.LowerRight, DimText);
             legend.supportRichText = true;
             legend.text = $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColor)}>■</color> Sen   " +
-                          $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> Çıkış   M: kapat";
+                          $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> Çıkış   " +
+                          $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> Yadigâr   M: kapat";
             UiFactory.Stretch(legend.rectTransform);
             legend.rectTransform.offsetMin = new Vector2(8f, 6f);
             legend.rectTransform.offsetMax = new Vector2(-8f, -6f);

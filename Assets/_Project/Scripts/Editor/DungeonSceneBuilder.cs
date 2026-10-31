@@ -36,6 +36,16 @@ namespace ShardsOfTheRealm.EditorTools
         public const string SynergyFolder = "Assets/_Project/Data/Synergies";
         public static readonly string[] StartingScrollIds = { "war", "treasure", "mystery", "exploration" };
 
+        /// <summary>
+        /// Kural getiren başlangıç parşömenleri: kuralı ve açıklamanın başı koddan yazılır (harita etkileri asset'te kalır).
+        /// Keşif: geniş, dallanan harita + Kayıp Yadigârlar.
+        /// </summary>
+        public static readonly Dictionary<string, (RoomRule rule, string lead)> StartingScrollRules =
+            new Dictionary<string, (RoomRule, string)>
+            {
+                ["exploration"] = (RoomRule.Relics, "Geniş, dallanan bir bölge."),
+            };
+
         public static string ScenePath(string root) => root + "/Scenes/Dungeon.unity";
         public static string ExitPrefabPath(string root) => root + "/Prefabs/ExitPortal.prefab";
         public static string ChestPrefabPath(string root) => root + "/Prefabs/Chest.prefab";
@@ -209,6 +219,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetChallengePrefab(challengePrefab);
             director.SetPotionPrefab(potionPrefab);
             director.SetCursedChestPrefab(CreateCursedChestPrefab(root));
+            director.SetRelicPrefab(CreateRelicPrefab(RelicPrefabPath(root)));
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -504,8 +515,14 @@ namespace ShardsOfTheRealm.EditorTools
                 // Simge yalnızca boşsa bağlanır: elle seçilen (ör. Art/UI/Candidates'tan) simge korunur.
                 var icon = scroll.icon == null ? AssetDatabase.LoadAssetAtPath<Sprite>(ScrollIconPath(id)) : null;
                 if (icon != null)
-                {
                     scroll.icon = icon;
+                if (StartingScrollRules.TryGetValue(id, out var ruled))
+                {
+                    scroll.rules = new List<RoomRule> { ruled.rule };
+                    scroll.description = ruled.lead + " " + RoomRules.DescriptionOf(ruled.rule);
+                }
+                if (icon != null || ruled.rule != RoomRule.None)
+                {
                     EditorUtility.SetDirty(scroll);
                     AssetDatabase.SaveAssetIfDirty(scroll);
                 }
@@ -1115,6 +1132,38 @@ namespace ShardsOfTheRealm.EditorTools
             orb.AddComponent<UpgradeOrbPickup>().Configure(visual.transform);
             LightingBuilder.AddGlow(orb.transform, "Glow", UpgradeOrbGlowColor, 1.6f, 1f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(orb, path);
+        }
+
+        public static string RelicPrefabPath(string root) => root + "/Prefabs/RelicPickup.prefab";
+
+        /// <summary>Kayıp Yadigârların görselleri (PixelLab, 20 px), RelicBonus sırasıyla: sandalet, kabza, muska.</summary>
+        public static readonly string[] RelicSpritePaths =
+        {
+            "Assets/_Project/Art/Generated/relic_speed.png",
+            "Assets/_Project/Art/Generated/relic_damage.png",
+            "Assets/_Project/Art/Generated/relic_health.png",
+        };
+
+        public static readonly Color RelicGlowColor = new Color(1f, 0.78f, 0.35f);
+
+        /// <summary>Kayıp Yadigâr: süzülen kadim eşya, sıcak altın parıltı; üstünden geçince alınır.</summary>
+        public static GameObject CreateRelicPrefab(string path)
+        {
+            var relic = new GameObject("RelicPickup");
+            var collider = relic.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.45f;
+
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(relic.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            var sprites = System.Array.ConvertAll(RelicSpritePaths, SandboxSceneBuilder.LoadSprite);
+            renderer.sprite = sprites[0];
+            renderer.sortingOrder = 2;
+
+            relic.AddComponent<RelicPickup>().Configure(renderer, sprites);
+            LightingBuilder.AddGlow(relic.transform, "Glow", RelicGlowColor, 2f, 1.2f, Vector2.zero);
+            return SandboxSceneBuilder.SavePrefab(relic, path);
         }
 
         private static GameObject CreateScrollPickupPrefab(string path)

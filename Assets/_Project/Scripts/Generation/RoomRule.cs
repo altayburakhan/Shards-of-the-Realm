@@ -19,6 +19,11 @@ namespace ShardsOfTheRealm.Generation
         BloodMoon,
         /// <summary>Süre sınırı: süre bitmeden temizlersen altın ve garanti parça.</summary>
         GoldRush,
+        /// <summary>
+        /// Kayıp Yadigârlar (Keşif): harita baştan açık; çıkmaz uçlarda 3 yadigâr (her biri run boyu bonus);
+        /// üçü de bulununca çıkışın yanında kasa açılır.
+        /// </summary>
+        Relics,
     }
 
     public static class RoomRules
@@ -32,6 +37,7 @@ namespace ShardsOfTheRealm.Generation
                 case RoomRule.BoneLegion: return "Kemik Ordusu";
                 case RoomRule.BloodMoon: return "Kan Ayı";
                 case RoomRule.GoldRush: return "Altın Ateşi";
+                case RoomRule.Relics: return "Kayıp Yadigârlar";
                 default: return string.Empty;
             }
         }
@@ -46,6 +52,7 @@ namespace ShardsOfTheRealm.Generation
                 case RoomRule.BoneLegion: return "Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça.";
                 case RoomRule.BloodMoon: return "Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.";
                 case RoomRule.GoldRush: return "Süre sınırı! Yetişirsen altın ve garanti parça.";
+                case RoomRule.Relics: return "Harita açık. 3 yadigârı bul: her biri güç verir, üçü kasayı açar.";
                 default: return string.Empty;
             }
         }

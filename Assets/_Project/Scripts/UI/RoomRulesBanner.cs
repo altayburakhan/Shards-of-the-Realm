@@ -9,7 +9,8 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Ekranın üst ortasında bölüm kuralları: bölüm başlarken kuralların adı ve ne yaptığı ShowSeconds boyunca görünür,
-    /// sonra solar. Altın Ateşi sürerken sayaç hep görünür (son 10 sn kırmızı). Ödül ya da süre dolması kısa bir yazıyla.
+    /// sonra solar. Altın Ateşi sürerken sayaç hep görünür (son 10 sn kırmızı), Kayıp Yadigârlar sürerken "Yadigârlar 1/3".
+    /// Ödül, yadigâr ya da süre dolması kısa bir yazıyla.
     /// </summary>
     public class RoomRulesBanner : MonoBehaviour
     {
@@ -50,6 +51,9 @@ namespace ShardsOfTheRealm.UI
             var clock = $"{whole / 60}:{whole % 60:00}";
             return whole <= 10 ? $"Altın Ateşi <color={UrgentColor}>{clock}</color>" : $"Altın Ateşi {clock}";
         }
+
+        /// <summary>"Yadigârlar 1/3".</summary>
+        public static string FormatRelics(int found, int total) => $"Yadigârlar {found}/{total}";
 
         public void Bind(RoomRuleDirector director, Text titleText, Text timerText)
         {
@@ -119,9 +123,12 @@ namespace ShardsOfTheRealm.UI
             if (timer != null)
             {
                 var running = rules != null && rules.IsTimerRunning;
-                timer.enabled = running;
+                var hunting = rules != null && rules.IsRelicHuntActive;
+                timer.enabled = running || hunting;
                 if (running)
                     timer.text = FormatTimer(rules.TimeLeft);
+                else if (hunting)
+                    timer.text = FormatRelics(rules.RelicsFound, rules.RelicsTotal);
             }
         }
     }
