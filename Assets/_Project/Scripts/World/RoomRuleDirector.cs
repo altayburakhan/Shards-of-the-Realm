@@ -141,7 +141,8 @@ namespace ShardsOfTheRealm.World
             oracle.HasEnemies = () => spawnDirector.Enemies.Remaining > 0;
         }
 
-        private void Announce(string message) => Announced?.Invoke(message);
+        /// <summary>Ekranın üstünde kısa bir duyuru (ör. meydan okumada "1. Dalga").</summary>
+        public void Announce(string message) => Announced?.Invoke(message);
 
         /// <summary>
         /// Kehanet: bölümde olmayan bir kural (OracleRules) seçilir ve hemen uygulanır (Karanlık: ışık ve altın; Kan Ayı:

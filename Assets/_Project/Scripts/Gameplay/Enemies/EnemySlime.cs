@@ -19,6 +19,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private const float Squash = 0.18f;
 
         [SerializeField] private GameObject splitPrefab;
+
+        /// <summary>Bölünmeyle çıkan her küçük balçık (meydan okuma dalgası onları da sayar).</summary>
+        public event System.Action<GameObject> Spawned;
         [SerializeField] private SpriteRenderer body;
 
         private EnemyController controller;
@@ -81,6 +84,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     brain.Navigation = Controller.Navigation;
                     brain.Hunt();
                 }
+                Spawned?.Invoke(child);
             }
             return SplitCount;
         }

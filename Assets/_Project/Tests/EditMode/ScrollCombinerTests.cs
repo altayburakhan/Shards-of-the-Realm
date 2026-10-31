@@ -168,6 +168,31 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void ActiveSynergies_DoNotStack_MostScrollsWins()
+        {
+            var mystery = ScrollDefinition.Create("mystery", "Gizem");
+            var arena = ScrollSynergy.Create("dangerous_mystery", "Tehlikeli Gizem", new[] { "war", "mystery" });
+            var ruins = ScrollSynergy.Create("lost_ruins", "Kayıp Harabeler", new[] { "exploration", "mystery" });
+            var labyrinth = ScrollSynergy.Create("dangerous_labyrinth", "Tehlikeli Labirent",
+                new[] { "war", "exploration", "mystery" });
+            try
+            {
+                var active = ScrollCombiner.ActiveSynergies(new[] { war, mystery, exploration },
+                    new[] { arena, ruins, labyrinth });
+                CollectionAssert.AreEqual(new[] { labyrinth }, active, "Sadece Gölge Avcı; Lanetli Arena olmaz");
+                CollectionAssert.AreEqual(new[] { arena },
+                    ScrollCombiner.ActiveSynergies(new[] { war, mystery }, new[] { arena, ruins, labyrinth }));
+            }
+            finally
+            {
+                Object.DestroyImmediate(mystery);
+                Object.DestroyImmediate(arena);
+                Object.DestroyImmediate(ruins);
+                Object.DestroyImmediate(labyrinth);
+            }
+        }
+
+        [Test]
         public void Synergy_DoesNotChangeRecipeId()
         {
             // Tarif kimliği sadece parşömenlerden gelir; sinerji onlardan otomatik çıktığı için ayrıca sayılmaz.

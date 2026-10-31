@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollSynergy
   id: dangerous_mystery
   displayName: Tehlikeli Gizem
-  description: "G\xFC\xE7l\xFC d\xFC\u015Fmanlar ve bir Lanetli Arena: i\xE7ine girince k\u0131z\u0131l halka kapan\u0131r, b\xFCy\xFCk dalgalar gelir. Bitirirsen lanetsiz, lanetli sand\u0131k tierinde bir silah ve 40 alt\u0131n."
+  description: "Elit d\xFC\u015Fmanlar biraz artar ve bir Lanetli Arena: i\xE7ine girince k\u0131z\u0131l halka kapan\u0131r, 3 dalga gelir (biri bitmeden \xF6teki gelmez). Bitirirsen lanetsiz, lanetli sand\u0131k tierinde bir silah ve 40 alt\u0131n."
   requiredScrollIds:
   - war
   - mystery
@@ -22,7 +22,4 @@ MonoBehaviour:
   - parameter: 13
     operation: 1
     value: 1.5
-  - parameter: 11
-    operation: 1
-    value: 1.1
   feature: 2

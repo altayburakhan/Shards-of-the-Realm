@@ -71,7 +71,7 @@ namespace ShardsOfTheRealm.Generation
         /// <summary>Her bölümde bir düşmanın elit olma olasılığı (Resources/EnemyBalance.asset).</summary>
         public static float BaseEliteChance => EnemyBalance.Current.eliteChance;
         /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
-        public const float EliteChance = 0.3f;
+        public const float EliteChance = 0.2f;
         public const int EliteElementCount = 4;
         public const int MinGroundScrolls = 1;
         public const int MaxGroundScrolls = 2;

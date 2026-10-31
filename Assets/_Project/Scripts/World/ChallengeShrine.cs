@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
 using TMPro;
 using UnityEngine;
@@ -11,23 +12,24 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Meydan okuma taşı: bazı bölümlerde odanın kenarında durur. "[E] Meydan oku" ile başlar: çevresinden dalga dalga
-    /// düşman gelir (WaveSizes), bir dalga temizlenince WaveDelay sonra sıradaki; üstünde "Dalga 2/3" yazar. Hepsi
+    /// düşman gelir (WaveSizes), bir dalga temizlenince (bölünen balçıklar ve çağrılan iskeletler dahil) WaveDelay sonra
+    /// sıradaki; üstünde "Dalga 2/3" yazar, WaveStarted ekranın üstünde "1. Dalga" duyurur. Hepsi
     /// bitince Completed (SpawnDirector ödülü düşürür: garanti bir parça ve altın), taşın ışığı söner. Düşmanları SpawnWave
     /// çağırır (SpawnDirector verir); dalgadakiler bölümün düşman sayısına katılmaz.
-    /// Lanetli Arena (Tehlikeli Gizem): kızıl ışık, daha büyük dalgalar (CursedWaveSizes); başlayınca çevresinde kızıl bir
+    /// Lanetli Arena (Tehlikeli Gizem): kızıl ışık, kendi dalgaları (CursedWaveSizes); başlayınca çevresinde kızıl bir
     /// halka kapanır, dalgalar bitene kadar içinden çıkılmaz. Ödülü lanetli sandık tierinde bir silah (lanetsiz).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class ChallengeShrine : MonoBehaviour, IInteractable
     {
         public static readonly int[] WaveSizes = { 3, 4, 5 };
-        public const float WaveDelay = 1.2f;
+        public const float WaveDelay = 2f;
         public const int FromRoom = 3;
         public const float Chance = 0.25f;
         public const int RewardGold = 20;
         public const string PromptText = "[E] Meydan oku";
         public const string CursedPromptText = "[E] Lanetli Arenaya gir";
-        public static readonly int[] CursedWaveSizes = { 4, 5, 6 };
+        public static readonly int[] CursedWaveSizes = { 3, 4, 5 };
         /// <summary>Lanetli Arena'nın halkasının yarıçapı (dalgalar ChallengeSpawnRadius'ta çıkar, içeride kalır).</summary>
         public const float ArenaRadius = 4.2f;
         public static readonly Color CursedColor = new Color(1f, 0.25f, 0.2f);
@@ -53,6 +55,9 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Bütün dalgalar temizlendi.</summary>
         public event Action<ChallengeShrine> Completed;
+
+        /// <summary>Bir dalga başladı: (kaçıncı, 1'den; toplam).</summary>
+        public event Action<int, int> WaveStarted;
 
         public Phase Current { get; private set; } = Phase.Idle;
         /// <summary>Lanetli Arena mı (Tehlikeli Gizem)?</summary>
@@ -147,14 +152,25 @@ namespace ShardsOfTheRealm.World
             Wave = wave;
             if (prompt != null)
                 prompt.text = $"Dalga {wave + 1}/{Waves.Length}";
+            WaveStarted?.Invoke(wave + 1, Waves.Length);
             var spawned = SpawnWave?.Invoke(Waves[wave], wave);
             if (spawned == null)
                 return;
             foreach (var enemy in spawned)
-            {
-                if (enemy != null && enemy.TryGetComponent(out Health health))
-                    alive.Add(health);
-            }
+                Track(enemy);
+        }
+
+        /// <summary>Dalganın düşmanı; bölünürse ya da çağırırsa çıkanlar da dalgaya sayılır (dalga onlar ölmeden bitmez).</summary>
+        public void Track(GameObject enemy)
+        {
+            if (enemy == null)
+                return;
+            if (enemy.TryGetComponent(out Health health))
+                alive.Add(health);
+            if (enemy.TryGetComponent(out EnemySlime slime))
+                slime.Spawned += Track;
+            if (enemy.TryGetComponent(out EnemyNecromancer necromancer))
+                necromancer.Spawned += Track;
         }
 
         /// <summary>Arenanın çevresine kızıl halka: içinden geçilmez (kenar çarpıştırıcısı), dalgalar bitince kalkar.</summary>

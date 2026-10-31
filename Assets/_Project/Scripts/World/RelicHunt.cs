@@ -23,9 +23,9 @@ namespace ShardsOfTheRealm.World
         public const int RelicCount = 3;
         /// <summary>Yadigârlar birbirine ve başlangıca en az bu kadar (hücre) uzak.</summary>
         public const int MinSpacing = 6;
-        public const float SpeedBonus = 1.1f;
-        public const float DamageBonus = 1.1f;
-        public const float HealthBonus = 10f;
+        public const float SpeedBonus = 1.01f;
+        public const float DamageBonus = 1.01f;
+        public const float HealthBonus = 1f;
         public static readonly ulong RelicStream = SeedHash.FromString("relics");
 
         public static string NameOf(RelicBonus bonus)
@@ -38,14 +38,14 @@ namespace ShardsOfTheRealm.World
             }
         }
 
-        /// <summary>"+%10 hareket hızı" gibi.</summary>
+        /// <summary>"+%1 hareket hızı" gibi.</summary>
         public static string EffectOf(RelicBonus bonus)
         {
             switch (bonus)
             {
-                case RelicBonus.Speed: return "+%10 hareket hızı";
-                case RelicBonus.Damage: return "+%10 kılıç hasarı";
-                default: return "+10 azami can";
+                case RelicBonus.Speed: return "+%1 hareket hızı";
+                case RelicBonus.Damage: return "+%1 kılıç hasarı";
+                default: return "+1 azami can";
             }
         }
 

@@ -15,6 +15,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     [RequireComponent(typeof(EnemyController))]
     public class EnemyNecromancer : MonoBehaviour
     {
+        /// <summary>Çağrılan her iskelet (meydan okuma dalgası onları da sayar).</summary>
+        public event System.Action<GameObject> Spawned;
+
         public const int SummonCount = 2;
         public const int MaxMinions = 3;
         public const float SummonDistance = 1.1f;
@@ -85,6 +88,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 }
                 if (minion.TryGetComponent(out Health minionHealth))
                     minions.Add(minionHealth);
+                Spawned?.Invoke(minion);
                 if (summonFrames.Length > 0)
                     EffectFlipbook.Play(summonFrames, at, 0f, EffectFps, effectMaterial, EquipmentVfx.SortingOrder);
             }

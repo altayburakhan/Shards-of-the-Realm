@@ -773,7 +773,14 @@ namespace ShardsOfTheRealm.World
                 ? spawnDirector.SpawnChallenge(level.CurrentMap, level.Seed, taken, cursedArena)
                 : null;
             if (Challenge != null)
+            {
                 taken.Add(spawnDirector.CellOf(Challenge.transform.position));
+                Challenge.WaveStarted += (wave, total) =>
+                {
+                    if (Rules != null)
+                        Rules.Announce(WaveText(wave, total));
+                };
+            }
 
             // Lanetli sandık: 3. bölümden itibaren %20.
             CursedChest = CursedChest.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
@@ -793,6 +800,9 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Bu bölümdeki meydan okuma taşı (yoksa null).</summary>
         public ChallengeShrine Challenge { get; private set; }
+
+        /// <summary>Meydan okuma dalgasının duyurusu: "1. Dalga", sonuncusu "3. Dalga (son)".</summary>
+        public static string WaveText(int wave, int total) => wave >= total ? $"{wave}. Dalga (son)" : $"{wave}. Dalga";
 
         /// <summary>Bu bölümdeki kan sunağı (yoksa null).</summary>
         public BloodAltar Altar { get; private set; }

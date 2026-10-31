@@ -59,18 +59,25 @@ namespace ShardsOfTheRealm.Generation
             return result;
         }
 
-        /// <summary>Katalogdaki sinerjilerden bu seçimle etkin olanlar (katalog sırasıyla).</summary>
+        /// <summary>
+        /// Bu seçimle etkin sinerji: sinerjiler birleşmez, en fazla bir tane. Birden çoğu eşleşirse en çok parşömen
+        /// isteyen kazanır (Savaş + Gizem + Keşif → Tehlikeli Labirent, Lanetli Arena olmaz); eşitlikte katalogda önce gelen.
+        /// </summary>
         public static List<ScrollSynergy> ActiveSynergies(IReadOnlyList<ScrollDefinition> scrolls, IReadOnlyList<ScrollSynergy> synergyCatalog)
         {
             var active = new List<ScrollSynergy>();
             if (scrolls == null || synergyCatalog == null)
                 return active;
 
+            ScrollSynergy best = null;
             foreach (var synergy in synergyCatalog)
             {
-                if (synergy != null && synergy.Matches(scrolls))
-                    active.Add(synergy);
+                if (synergy != null && synergy.Matches(scrolls) &&
+                    (best == null || synergy.requiredScrollIds.Count > best.requiredScrollIds.Count))
+                    best = synergy;
             }
+            if (best != null)
+                active.Add(best);
             return active;
         }
 

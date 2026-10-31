@@ -572,8 +572,8 @@ namespace ShardsOfTheRealm.EditorTools
         {
             ["guarded_treasure"] = "Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. " +
                                    "Açınca ayrıca bir tier yüksek parça.",
-            ["dangerous_mystery"] = "Güçlü düşmanlar ve bir Lanetli Arena: içine girince kızıl halka kapanır, büyük dalgalar " +
-                                    "gelir. Bitirirsen lanetsiz, lanetli sandık tierinde bir silah ve 40 altın.",
+            ["dangerous_mystery"] = "Elit düşmanlar biraz artar ve bir Lanetli Arena: içine girince kızıl halka kapanır, " +
+                                    "3 dalga gelir (biri bitmeden öteki gelmez). Bitirirsen lanetsiz, lanetli sandık tierinde bir silah ve 40 altın.",
             ["dangerous_labyrinth"] = "Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı " +
                                       "seni kovalar: 3 vuruşta püskürür, altın düşürür ve bir süre sonra döner.",
             ["lost_ruins"] = "Haritada birbirine bağlı ışınlanma kapıları: uzak uçları yakına bağlar. En uzak kapının yanında " +
