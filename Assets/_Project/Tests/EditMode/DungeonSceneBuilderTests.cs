@@ -496,6 +496,19 @@ namespace ShardsOfTheRealm.Tests
             var toast = Object.FindAnyObjectByType<LootToast>();
             Assert.IsNotNull(toast);
             Assert.IsFalse(toast.IsShowing);
+            Assert.IsFalse(toast.Panel.gameObject.activeSelf, "Levha gizli başlar");
+            Assert.AreEqual(Vector2.zero, toast.Panel.anchorMin, "Sol altta");
+        }
+
+        [Test]
+        public void LootToast_SlidesIn_Holds_SlidesOut()
+        {
+            var slide = LootToast.SlideSeconds;
+            Assert.AreEqual(0f, LootToast.SlideAmount(0f, 2f));
+            Assert.Greater(LootToast.SlideAmount(slide / 2f, 2f), 0.5f, "Hızlı girip yavaşlar");
+            Assert.AreEqual(1f, LootToast.SlideAmount(slide + 1f, 2f), "Bekler");
+            Assert.That(LootToast.SlideAmount(slide * 1.5f + 2f, 2f), Is.InRange(0.01f, 0.99f), "Çıkıyor");
+            Assert.AreEqual(0f, LootToast.SlideAmount(slide * 2f + 2f, 2f), "Kenara girdi");
         }
 
         [Test]

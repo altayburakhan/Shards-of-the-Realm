@@ -305,6 +305,40 @@ namespace ShardsOfTheRealm.EditorTools
             return plaque;
         }
 
+        public const string LootToastName = "LootToast";
+        /// <summary>Parşömen levhasının sol alttaki yüksekliği (sol alttaki öğelerin üstünde).</summary>
+        public const float LootToastY = 64f;
+        private const float LootIconSize = 16f;
+
+        /// <summary>
+        /// Parşömen alınca sol alttan kayan levha: bölüm levhasıyla aynı ahşap doku, parşömenin simgesi ve "+ adı".
+        /// Gizli başlar; LootToast kaydırır.
+        /// </summary>
+        public static LootToast BuildLootToast(GameObject canvas, DungeonRun run, Font font, Sprite scrollIcon)
+        {
+            var panel = HudFactory.Rect(canvas.transform, LootToastName, Vector2.zero, new Vector2(-400f, LootToastY), Vector2.zero);
+            Float(HudFactory.Sliced(panel, "Background", BarSprite(), true, PanelScale).rectTransform);
+            var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(11, 13, 8, 8);
+            row.spacing = 5f;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var icon = HudFactory.Icon(panel, "Icon", scrollIcon, Vector2.one * LootIconSize);
+            icon.raycastTarget = false;
+            var size = icon.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = size.preferredHeight = LootIconSize;
+            var label = HudFactory.Label(panel, "Label", font, 8, TextAnchor.MiddleLeft, HudFactory.KeyText);
+            label.raycastTarget = false;
+
+            var toast = canvas.AddComponent<LootToast>();
+            toast.Bind(run, panel, icon, label, scrollIcon);
+            return toast;
+        }
+
         private const float EquipmentSlotSize = 22f;
         private const float EquipmentSlotGap = 4f;
         private const float EquipmentIconSize = 16f;

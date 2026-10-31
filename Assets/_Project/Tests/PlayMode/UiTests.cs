@@ -91,9 +91,11 @@ namespace ShardsOfTheRealm.Tests
         public IEnumerator LootToast_ShowsThenHides()
         {
             var run = CreateRun(3);
-            var label = world.Track(new GameObject("Label")).AddComponent<Text>();
+            var panel = world.Track(new GameObject("Panel", typeof(RectTransform))).GetComponent<RectTransform>();
+            var label = new GameObject("Label").AddComponent<Text>();
+            label.transform.SetParent(panel, false);
             var toast = world.Track(new GameObject("Toast")).AddComponent<LootToast>();
-            toast.Bind(run, label);
+            toast.Bind(run, panel, null, label, null);
             Assert.IsFalse(toast.IsShowing);
 
             var scroll = world.Track(ShardsOfTheRealm.Generation.ScrollDefinition.Create("treasure", "Hazine Parşömeni"));
@@ -101,7 +103,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(toast.IsShowing);
             Assert.AreEqual("+ Hazine Parşömeni", toast.Text);
 
-            yield return new WaitForSeconds(toast.VisibleSeconds + 0.1f);
+            yield return new WaitForSeconds(toast.VisibleSeconds + LootToast.SlideSeconds * 2f + 0.1f);
             Assert.IsFalse(toast.IsShowing);
         }
 

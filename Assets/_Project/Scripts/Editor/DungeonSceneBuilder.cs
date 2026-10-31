@@ -565,7 +565,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var tuning = new BossTuning
             {
-                slashReach = 2.4f,
+                slashReach = 2.5f,
                 slamReach = 4f,
                 slashTelegraph = 1f,
                 slamTelegraph = 1f,
@@ -1251,17 +1251,8 @@ namespace ShardsOfTheRealm.EditorTools
             return SandboxSceneBuilder.SavePrefab(trap, path);
         }
 
-        private static void BuildLootToast(GameObject canvas, DungeonRun run)
-        {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var label = SandboxSceneBuilder.CreateText(canvas.transform, "LootToast", font, 18, TextAnchor.UpperCenter);
-            var rect = label.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -36f);
-            rect.sizeDelta = new Vector2(400f, 28f);
-            label.color = new Color(1f, 0.9f, 0.5f);
-            canvas.AddComponent<LootToast>().Bind(run, label);
-        }
+        private static void BuildLootToast(GameObject canvas, DungeonRun run) =>
+            HudBuilder.BuildLootToast(canvas, run, HudBuilder.PixelFont(), SandboxSceneBuilder.LoadSprite(ScrollSpritePath));
 
         /// <summary>
         /// Çukur katmanı: zeminin üstünde, tetikleyici çarpışmalı (içinden geçilir; ayak girince düşülür).
