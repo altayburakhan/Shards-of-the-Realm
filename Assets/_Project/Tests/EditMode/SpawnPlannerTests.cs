@@ -199,26 +199,12 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void GuardedChests_AddGuardNextToChests()
+        public void GuardedChests_PlannerAddsNoGuards_DirectorPlacesEliteGuardians()
         {
             var settings = new GenerationSettings { chestChance = 1f, enemyDensity = 0f };
-            var (map, plan) = Plan(8UL, settings, new[] { Synergy(SynergyFeature.GuardedChests) });
-
-            var guards = new List<SpawnPoint>();
-            foreach (var enemy in plan.OfKind(SpawnKind.Enemy))
-            {
-                Assert.IsTrue(enemy.Guard, "Yoğunluk 0: sadece koruyucular olmalı");
-                guards.Add(enemy);
-            }
-            Assert.Greater(guards.Count, 0);
-
-            foreach (var guard in guards)
-            {
-                var nextToChest = false;
-                foreach (var chest in plan.OfKind(SpawnKind.Chest))
-                    nextToChest |= Mathf.Abs(chest.Cell.x - guard.Cell.x) <= 1 && Mathf.Abs(chest.Cell.y - guard.Cell.y) <= 1;
-                Assert.IsTrue(nextToChest, $"Koruyucu sandığın yanında değil: {guard.Cell}");
-            }
+            var (_, plan) = Plan(8UL, settings, new[] { Synergy(SynergyFeature.GuardedChests) });
+            Assert.AreEqual(0, plan.Count(SpawnKind.Enemy), "Muhafızları SpawnDirector koyar (sandık başına bir elit)");
+            Assert.Greater(plan.Count(SpawnKind.Chest), 0);
         }
 
         [Test]

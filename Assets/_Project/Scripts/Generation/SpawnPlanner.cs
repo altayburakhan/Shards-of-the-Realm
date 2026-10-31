@@ -115,8 +115,7 @@ namespace ShardsOfTheRealm.Generation
             occupied.UnionWith(secret);
             PlaceChests(map, settings, random, plan, occupied);
             PlaceEnemies(map, settings, random, plan, occupied, distance, variants);
-            if (guarded)
-                PlaceGuards(map, random, plan, occupied, distance, variants);
+            // Korunan Hazine: sandıkların muhafızlarını (elit, sandık kilidi) SpawnDirector koyar.
             PlaceTraps(map, settings, random, plan, occupied, distance);
             // En sonda: önceki yerleşimlerin rastgele akışı değişmesin.
             PlaceScrolls(map, random, plan, occupied, distance);
@@ -210,23 +209,6 @@ namespace ShardsOfTheRealm.Generation
             random.Shuffle(candidates);
             for (var i = 0; i < candidates.Count && i < target; i++)
                 TryAdd(map, plan, occupied, Enemy(candidates[i], random, variants, false));
-        }
-
-        private static void PlaceGuards(MapData map, SeededRandom random, SpawnPlan plan,
-            HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants)
-        {
-            var chests = new List<SpawnPoint>(plan.OfKind(SpawnKind.Chest));
-            foreach (var chest in chests)
-            {
-                foreach (var offset in Neighbors8)
-                {
-                    var cell = chest.Cell + offset;
-                    if (!map.InBounds(cell) || distance[cell.y * map.Width + cell.x] < SafeDistance)
-                        continue;
-                    if (TryAdd(map, plan, occupied, Enemy(cell, random, variants, true)))
-                        break;
-                }
-            }
         }
 
         private static void PlaceTraps(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,

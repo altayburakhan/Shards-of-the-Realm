@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using NUnit.Framework;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.EditorTools;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Generation;
@@ -355,6 +358,39 @@ namespace ShardsOfTheRealm.Tests
             var pickup = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(TestRoot));
             Assert.IsNotNull(pickup.GetComponent<ScrollPickup>());
             Assert.IsNotNull(pickup.GetComponentInChildren<SpriteRenderer>().sprite);
+        }
+
+        [Test]
+        public void GuardedTreasure_LocksEachChest_UntilItsEliteGuardianDies()
+        {
+            var director = level.GetComponent<DungeonRun>().SpawnDirector;
+            var synergy = ScrollSynergy.Create("guarded", "Korunan Hazine", new[] { "treasure", "war" },
+                SynergyFeature.GuardedChests);
+            try
+            {
+                director.Spawn(level.CurrentMap, level.Seed, new GenerationSettings { chestChance = 1f },
+                    new[] { synergy });
+                var locked = new List<Chest>();
+                foreach (var chest in Object.FindObjectsByType<Chest>(FindObjectsInactive.Exclude))
+                {
+                    if (chest.Locked)
+                        locked.Add(chest);
+                }
+                Assert.Greater(locked.Count, 0, "Sandıklar kilitli");
+                Assert.IsFalse(locked[0].Open(), "Muhafız yaşarken açılmaz");
+
+                var guardians = new List<EnemyElite>(Object.FindObjectsByType<EnemyElite>(FindObjectsInactive.Exclude));
+                Assert.GreaterOrEqual(guardians.Count, locked.Count, "Her sandığa elit bir muhafız");
+                foreach (var guardian in guardians)
+                    guardian.GetComponent<Health>().TakeDamage(new DamageInfo(100000, Vector2.zero));
+                foreach (var chest in locked)
+                    Assert.IsFalse(chest.Locked, "Muhafızı ölünce kilit açılır");
+            }
+            finally
+            {
+                director.Clear();
+                Object.DestroyImmediate(synergy);
+            }
         }
 
         [Test]

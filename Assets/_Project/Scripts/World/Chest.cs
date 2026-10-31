@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.World
         public event Action<Chest> Opened;
 
         public bool IsOpened { get; private set; }
+        /// <summary>Kilitliyse açılmaz (Korunan Hazine: muhafızı ölene kadar).</summary>
+        public bool Locked { get; set; }
         /// <summary>Oyuncu değince açılır mı? Görünmez sandıkta kapalı: kılıç vuruşuyla açılır (HiddenChest).</summary>
         public bool OpenOnTouch { get; set; } = true;
         public Sprite OpenSprite => openSprite;
@@ -30,7 +32,7 @@ namespace ShardsOfTheRealm.World
         /// <summary>Kapalıysa açar ve true döner; zaten açıksa hiçbir şey yapmaz.</summary>
         public bool Open()
         {
-            if (IsOpened)
+            if (IsOpened || Locked)
                 return false;
             // Mimik sandık ilk açılma isteğinde canlanır, açılmaz.
             if (TryGetComponent(out MimicChest mimic) && mimic.TryReveal())

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollSynergy
   id: guarded_treasure
   displayName: Korunan Hazine
-  description: "Sand\u0131klar\u0131 d\xFC\u015Fmanlar korur."
+  description: "Her sand\u0131\u011F\u0131 elit bir muhaf\u0131z bekler; muhaf\u0131z \xF6lene kadar sand\u0131k kilitli. A\xE7\u0131nca ayr\u0131ca bir tier y\xFCksek par\xE7a."
   requiredScrollIds:
   - treasure
   - war

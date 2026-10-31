@@ -373,6 +373,98 @@ namespace ShardsOfTheRealm.World
             }
         }
 
+        private bool guardChests;
+        public static readonly ulong GuardianStream = SeedHash.FromString("guardian");
+        /// <summary>Muhafızlı sandıkların kilit rengi (koyu) ve ışığı (kızıl).</summary>
+        public static readonly Color LockedChestTint = new Color(0.55f, 0.5f, 0.55f);
+        public static readonly Color GuardianGlow = new Color(1f, 0.3f, 0.25f);
+        /// <summary>Muhafız düştü, sandığın kilidi açıldı.</summary>
+        public event System.Action<Chest> ChestUnlocked;
+
+        /// <summary>
+        /// Korunan Hazine: her normal sandığın yanına elit bir muhafız (bölümün düşmanlarından, rastgele element); sandık
+        /// muhafız ölene kadar kilitli ve kızıl ışıklı. Açılınca normal ödüle ek bir tier yüksek parça. Kaç muhafız kondu?
+        /// </summary>
+        public int GuardChests()
+        {
+            if (currentMap == null || enemyPrefabs.Length == 0)
+                return 0;
+            var chests = new List<Chest>();
+            foreach (var go in spawned)
+            {
+                if (go != null && go.activeInHierarchy && go.TryGetComponent(out Chest chest) && !chest.IsOpened &&
+                    go.GetComponent<HiddenChest>() == null && go.GetComponent<MimicChest>() == null)
+                    chests.Add(chest);
+            }
+            var weights = EnemyWeights(RoomNumber);
+            for (var i = 0; i < chests.Count; i++)
+            {
+                var chest = chests[i];
+                var seed = SeedHash.Combine(currentMapSeed, GuardianStream, (ulong)i);
+                var random = new SeededRandom(seed);
+                var cell = GuardianCell(CellOf(chest.transform.position));
+                if (cell == null)
+                    continue;
+                var prefab = enemyPrefabs[EnemyRoster.PickWeighted(weights, random.NextFloat())];
+                var guardian = Create(prefab, cell.Value);
+                if (guardian == null || !guardian.TryGetComponent(out EnemyController controller))
+                    continue;
+                controller.Navigation = navigation;
+                if (controller.Definition != null)
+                    controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
+                controller.Empower(EnemyDamageMultiplier, EnemySpeedMultiplier);
+                MakeElite(guardian, (EliteElement)(1 + random.Range(0, SpawnPlanner.EliteElementCount)));
+                Lock(chest, guardian.GetComponent<Health>(), seed);
+            }
+            return chests.Count;
+        }
+
+        private Vector2Int? GuardianCell(Vector2Int chestCell)
+        {
+            foreach (var offset in new[] { Vector2Int.down, Vector2Int.left, Vector2Int.right, Vector2Int.up,
+                         new Vector2Int(-1, -1), new Vector2Int(1, -1) })
+            {
+                var cell = chestCell + offset;
+                if (currentMap.IsWalkable(cell))
+                    return cell;
+            }
+            return null;
+        }
+
+        private void Lock(Chest chest, Health guardian, ulong seed)
+        {
+            chest.Locked = true;
+            var body = chest.GetComponentInChildren<SpriteRenderer>();
+            if (body != null)
+                body.color = LockedChestTint;
+            var glow = new GameObject("GuardGlow").AddComponent<UnityEngine.Rendering.Universal.Light2D>();
+            glow.transform.SetParent(chest.transform, false);
+            glow.lightType = UnityEngine.Rendering.Universal.Light2D.LightType.Point;
+            glow.color = GuardianGlow;
+            glow.intensity = 0.9f;
+            glow.pointLightOuterRadius = 1.6f;
+            chest.Opened += opened => DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), opened.transform.position,
+                SeedHash.Combine(seed, TossStream),
+                (EquipmentTier)Mathf.Min((int)EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck) + 1, (int)EquipmentTier.Orange));
+            if (guardian == null)
+            {
+                chest.Locked = false;
+                return;
+            }
+            guardian.Died += () =>
+            {
+                if (chest == null)
+                    return;
+                chest.Locked = false;
+                if (body != null)
+                    body.color = Color.white;
+                if (glow != null)
+                    glow.enabled = false;
+                Core.Audio.SfxPlayer.Play(Core.Audio.SfxId.SecretReveal, chest.transform.position);
+                ChestUnlocked?.Invoke(chest);
+            };
+        }
+
         public void SetCursedChestPrefab(GameObject prefab) => cursedChestPrefab = prefab;
         public bool HasCursedChestPrefab => cursedChestPrefab != null;
 
@@ -550,6 +642,7 @@ namespace ShardsOfTheRealm.World
             var enemyCount = 0;
             var chestIndex = 0;
             var guarded = SpawnPlanner.HasFeature(activeSynergies, SynergyFeature.GuardedChests);
+            guardChests = guarded;
 
             foreach (var point in LastPlan.Points)
             {
@@ -626,6 +719,9 @@ namespace ShardsOfTheRealm.World
             SpawnSecretWalls(map);
             SpawnBreakables(map);
             Enemies.Reset(enemyCount);
+            // Muhafızlar bölümün düşman sayısına katılmaz: sandığı isteyen onlarla dövüşür.
+            if (guardChests)
+                GuardChests();
             return LastPlan;
         }
 

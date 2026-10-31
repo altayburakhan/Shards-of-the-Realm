@@ -566,12 +566,29 @@ namespace ShardsOfTheRealm.EditorTools
             return upgrades;
         }
 
-        /// <summary>Data/Synergies altındaki tüm sinerjiler, id sırasıyla.</summary>
+        /// <summary>Sinerji açıklamaları (id -> açıklama): kurulumda asset'e yazılır.</summary>
+        public static readonly Dictionary<string, string> SynergyDescriptions = new Dictionary<string, string>
+        {
+            ["guarded_treasure"] = "Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. " +
+                                   "Açınca ayrıca bir tier yüksek parça.",
+        };
+
+        /// <summary>Data/Synergies altındaki tüm sinerjiler, id sırasıyla (açıklamalar SynergyDescriptions'tan).</summary>
         public static List<ScrollSynergy> LoadSynergies()
         {
             var synergies = new List<ScrollSynergy>();
             foreach (var guid in AssetDatabase.FindAssets("t:ScrollSynergy", new[] { SynergyFolder }))
-                synergies.Add(AssetDatabase.LoadAssetAtPath<ScrollSynergy>(AssetDatabase.GUIDToAssetPath(guid)));
+            {
+                var synergy = AssetDatabase.LoadAssetAtPath<ScrollSynergy>(AssetDatabase.GUIDToAssetPath(guid));
+                if (synergy != null && SynergyDescriptions.TryGetValue(synergy.id, out var description) &&
+                    synergy.description != description)
+                {
+                    synergy.description = description;
+                    EditorUtility.SetDirty(synergy);
+                    AssetDatabase.SaveAssetIfDirty(synergy);
+                }
+                synergies.Add(synergy);
+            }
             synergies.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
             return synergies;
         }
