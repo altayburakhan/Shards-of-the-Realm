@@ -80,7 +80,11 @@ namespace ShardsOfTheRealm.World
                 return;
 
             foreach (var cell in PickCells(map, level.Seed, spacing))
-                spawned.Add(Instantiate(torchPrefab, level.Painter.CellCenter(cell), Quaternion.identity, transform));
+            {
+                var torch = Instantiate(torchPrefab, level.Painter.CellCenter(cell), Quaternion.identity, transform);
+                MobilePerformance.TrimTorch(torch);
+                spawned.Add(torch);
+            }
         }
 
         private void Clear()
