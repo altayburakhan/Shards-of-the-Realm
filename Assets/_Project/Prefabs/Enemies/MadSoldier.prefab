@@ -228,7 +228,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: c292da282208b0d4b8b6f7cb6c534931, type: 2}
   displayName: Deli Asker
   tuning:
-    slashReach: 2.4
+    slashReach: 2.5
     slamReach: 4
     slashTelegraph: 1
     slamTelegraph: 1
