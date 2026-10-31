@@ -64,6 +64,33 @@ namespace ShardsOfTheRealm.EditorTools
             PlayerSettings.SetPlatformIcons(Android, kind, icons);
         }
 
+        public const string ApkPath = "Builds/Android/ShardsOfTheRealm.apk";
+
+        /// <summary>
+        /// Telefona kopyalanıp kurulacak APK'yı alır (Build Settings'teki sahnelerle, hata ayıklama imzasıyla).
+        /// Menü: Tools/Shards/Android APK Al. Çıktı: proje klasöründe Builds/Android.
+        /// </summary>
+        [MenuItem("Tools/Shards/Android APK Al")]
+        public static string BuildApk()
+        {
+            if (!SwitchToAndroid())
+                return "Platform Android'e geçirilemedi";
+            EditorUserBuildSettings.buildAppBundle = false;
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ApkPath));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
+                locationPathName = ApkPath,
+                target = BuildTarget.Android,
+                options = BuildOptions.None,
+            });
+            var summary = report.summary;
+            var result = summary.result + " · " + (summary.totalSize / (1024f * 1024f)).ToString("0.0") + " MB · " +
+                summary.totalTime.ToString(@"mm\:ss") + " · " + summary.totalErrors + " hata";
+            Debug.Log("Android APK: " + result + " · " + ApkPath);
+            return result;
+        }
+
         /// <summary>Android ayarlarını uygular ve etkin platformu Android yapar (asset'ler yeniden içe aktarılır, uzun sürer).</summary>
         public static bool SwitchToAndroid()
         {
