@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// gövdenin ayaklarına oturur. En arkada element renginde, kenara doğru yumuşakça sönen çok hafif bir parlama nefes
     /// alır gibi atar. Ölünce hepsi kaybolur.
     /// Elit normalin 2 katı (toprak 2.8 katı) canlıdır. Ateş eliti vuruşuyla yakar (EnemyController.Burns); su eliti her
-    /// 0.3 sn'de azami canının %6'sını yeniler; hava eliti %45 hızlı yürür (oyuncunun 1.15 katını geçmez), bekleme ve
+    /// 0.3 sn'de azami canının %5'ini yeniler; hava eliti %45 hızlı yürür (oyuncunun 1.15 katını geçmez), bekleme ve
     /// toparlanması %40 kısalır (uyarı süresi aynı); toprak eliti vuruşlardan %30 az hasar alır (süreli hasar azalmaz).
     /// Sayılar Unity'den düzenlenir (Resources/EnemyBalance.asset). Değerleri değişen elit, ortak tanımın kendine özel bir
     /// kopyasını kullanır.

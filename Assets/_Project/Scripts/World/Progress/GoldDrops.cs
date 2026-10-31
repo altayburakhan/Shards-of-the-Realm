@@ -4,13 +4,13 @@ using ShardsOfTheRealm.Core;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Altın kaynakları (Altin_ve_Kalici_Gelisim.txt): normal düşman %50 ihtimalle 1, elit 5, sandık 10 (gizli 20), bölüm geçme
+    /// Altın kaynakları: normal düşman %80 ihtimalle 1, %20 ihtimalle 2; elit 5, sandık 10 (gizli 20), bölüm geçme
     /// 2 × bölüm, boss 25 × 2 × seviye (Deli Asker 1, Minotor 2). Yere düşen altın 5'lik ve 1'lik paralara bölünür.
     /// </summary>
     public static class GoldDrops
     {
-        /// <summary>Normal düşman EnemyGoldChance olasılıkla EnemyGold altın düşürür; elit hep EliteGold.</summary>
-        public const float EnemyGoldChance = 0.5f;
+        /// <summary>Normal düşman hep altın düşürür: EnemyDoubleGoldChance olasılıkla 2, yoksa 1; elit hep EliteGold.</summary>
+        public const float EnemyDoubleGoldChance = 0.2f;
         public const int EnemyGold = 1;
         public const int EliteGold = 5;
         public const int ChestGold = 10;
@@ -27,7 +27,7 @@ namespace ShardsOfTheRealm.World
         {
             if (elite)
                 return EliteGold;
-            return new SeededRandom(SeedHash.Combine(seed, GoldStream)).Chance(EnemyGoldChance) ? EnemyGold : 0;
+            return new SeededRandom(SeedHash.Combine(seed, GoldStream)).Chance(EnemyDoubleGoldChance) ? EnemyGold * 2 : EnemyGold;
         }
 
         public static int ForChest(bool hidden) => hidden ? HiddenChestGold : ChestGold;

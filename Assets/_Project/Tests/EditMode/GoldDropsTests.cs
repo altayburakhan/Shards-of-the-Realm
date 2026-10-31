@@ -13,12 +13,12 @@ namespace ShardsOfTheRealm.Tests
             for (ulong seed = 0; seed < 200; seed++)
             {
                 var gold = GoldDrops.ForEnemy(false, seed);
-                Assert.That(gold, Is.EqualTo(0).Or.EqualTo(1), "Normal düşman: 0 ya da 1");
+                Assert.That(gold, Is.EqualTo(1).Or.EqualTo(2), "Normal düşman: 1 ya da 2");
                 dropped += gold;
                 Assert.AreEqual(5, GoldDrops.ForEnemy(true, seed), "Elit hep 5");
                 Assert.AreEqual(GoldDrops.ForEnemy(true, seed), GoldDrops.ForEnemy(true, seed), "Aynı seed aynı altın");
             }
-            Assert.AreEqual(100, dropped, 20, "Yarısı altın düşürür");
+            Assert.AreEqual(240, dropped, 20, "%20'si 2 altın: 200 × 1.2");
             Assert.AreEqual(10, GoldDrops.ForChest(false));
             Assert.AreEqual(20, GoldDrops.ForChest(true));
             Assert.AreEqual(16, GoldDrops.ForRoomClear(8));

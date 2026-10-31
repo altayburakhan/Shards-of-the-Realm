@@ -31,7 +31,7 @@ MonoBehaviour:
   enragedSlashReach: 2.6
   enragedChargeWidthMultiplier: 1.4
   tuning:
-    slashReach: 2.4
+    slashReach: 2.5
     slamReach: 4
     slashTelegraph: 1
     slamTelegraph: 1

@@ -22,7 +22,7 @@ MonoBehaviour:
   burnSeconds: 2
   burnDamage: 1
   burnTickSeconds: 0.3
-  regenFraction: 0.06
+  regenFraction: 0.05
   regenTickSeconds: 0.3
   airSpeedMultiplier: 1.45
   airSpeedCap: 1.15

@@ -38,8 +38,8 @@ namespace ShardsOfTheRealm.Core
         [Min(0.05f)] public float burnTickSeconds = 0.3f;
 
         [Header("Su eliti")]
-        [Tooltip("Her tikte azami canın bu oranını yeniler (0.06 = %6).")]
-        [Min(0f)] public float regenFraction = 0.06f;
+        [Tooltip("Her tikte azami canın bu oranını yeniler (0.05 = %5).")]
+        [Min(0f)] public float regenFraction = 0.05f;
         [Min(0.05f)] public float regenTickSeconds = 0.3f;
 
         [Header("Hava eliti")]

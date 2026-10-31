@@ -18,7 +18,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   tags: 3
   firstRoom: 1
-  maxHealth: 40
+  maxHealth: 35
   colliderRadius: 0.3
   moveSpeed: 3.2
   flying: 0

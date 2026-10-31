@@ -34,7 +34,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void WaterElite_RegensSixPercentEveryPointThreeSeconds_EvenWhileHit()
+        public void WaterElite_RegensFivePercentEveryPointThreeSeconds_EvenWhileHit()
         {
             var (go, health, elite) = Elite(EliteElement.Water);
             var reported = 0;
@@ -44,11 +44,11 @@ namespace ShardsOfTheRealm.Tests
             {
                 health.TakeDamage(new DamageInfo(50, Vector2.right));
                 elite.TickRegen(0.3f);
-                Assert.AreEqual(56, health.Current);
+                Assert.AreEqual(55, health.Current);
                 health.TakeDamage(new DamageInfo(10, Vector2.right));
                 elite.TickRegen(0.9f);
-                Assert.AreEqual(64, health.Current, "Vurulsa da yenilemeye devam eder: 46 + 3 tik × 6");
-                Assert.AreEqual(24, reported, "Her yenileme hasar yazısına bildirilir (+6 × 4)");
+                Assert.AreEqual(60, health.Current, "Vurulsa da yenilemeye devam eder: 45 + 3 tik × 5");
+                Assert.AreEqual(20, reported, "Her yenileme hasar yazısına bildirilir (+5 × 4)");
             }
             finally
             {
