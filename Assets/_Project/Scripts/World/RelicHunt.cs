@@ -67,7 +67,8 @@ namespace ShardsOfTheRealm.World
         /// Yadigârların hücreleri: önce çıkmaz uçlar (başlangıca uzak olanlar önde), yetmezse odaların başlangıca en uzak
         /// hücreleri. Başlangıç, çıkış ve birbirlerine MinSpacing'den yakın hücreler atlanır. Yer kalmazsa daha az döner.
         /// </summary>
-        public static List<Vector2Int> PickCells(MapData map, ulong mapSeed, int count = RelicCount)
+        public static List<Vector2Int> PickCells(MapData map, ulong mapSeed, int count = RelicCount,
+            IReadOnlyCollection<Vector2Int> avoid = null)
         {
             var result = new List<Vector2Int>();
             if (map == null || count <= 0)
@@ -82,7 +83,7 @@ namespace ShardsOfTheRealm.World
             // Karışık sıra, sonra uzaklığa göre: eşit uzaklıklar seed'e göre farklı.
             Shuffle(deadEnds, random);
             deadEnds.Sort((a, b) => Distance(map.Start, b).CompareTo(Distance(map.Start, a)));
-            TakeSpaced(map, deadEnds, result, count);
+            TakeSpaced(map, deadEnds, result, count, avoid);
             if (result.Count >= count)
                 return result;
 
@@ -95,17 +96,20 @@ namespace ShardsOfTheRealm.World
             }
             Shuffle(roomCells, random);
             roomCells.Sort((a, b) => Distance(map.Start, b).CompareTo(Distance(map.Start, a)));
-            TakeSpaced(map, roomCells, result, count);
+            TakeSpaced(map, roomCells, result, count, avoid);
             return result;
         }
 
-        private static void TakeSpaced(MapData map, List<Vector2Int> candidates, List<Vector2Int> result, int count)
+        private static void TakeSpaced(MapData map, List<Vector2Int> candidates, List<Vector2Int> result, int count,
+            IReadOnlyCollection<Vector2Int> avoid)
         {
             foreach (var cell in candidates)
             {
                 if (result.Count >= count)
                     return;
                 if (cell == map.Exit || Distance(cell, map.Start) < MinSpacing || Distance(cell, map.Exit) < 2)
+                    continue;
+                if (avoid != null && Near(cell, avoid))
                     continue;
                 var spaced = true;
                 foreach (var taken in result)
@@ -122,6 +126,17 @@ namespace ShardsOfTheRealm.World
         }
 
         private static int Distance(Vector2Int a, Vector2Int b) => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+
+        /// <summary>Kaçınılacak bir hücreye 2 adımdan yakın mı?</summary>
+        private static bool Near(Vector2Int cell, IReadOnlyCollection<Vector2Int> cells)
+        {
+            foreach (var other in cells)
+            {
+                if (Distance(cell, other) < 2)
+                    return true;
+            }
+            return false;
+        }
 
         private static void Shuffle(List<Vector2Int> list, SeededRandom random)
         {

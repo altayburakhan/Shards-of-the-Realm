@@ -738,9 +738,10 @@ namespace ShardsOfTheRealm.World
             if (Altar != null)
                 taken.Add(spawnDirector.CellOf(Altar.transform.position));
 
-            // Meydan okuma taşı: 3. bölümden itibaren %25.
-            Challenge = ChallengeShrine.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
-                ? spawnDirector.SpawnChallenge(level.CurrentMap, level.Seed, taken)
+            // Meydan okuma taşı: 3. bölümden itibaren %25; Tehlikeli Gizem'de her zaman, Lanetli Arena olarak.
+            var cursedArena = SpawnPlanner.HasFeature(CurrentSynergies, SynergyFeature.EliteEnemies);
+            Challenge = cursedArena || ChallengeShrine.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
+                ? spawnDirector.SpawnChallenge(level.CurrentMap, level.Seed, taken, cursedArena)
                 : null;
             if (Challenge != null)
                 taken.Add(spawnDirector.CellOf(Challenge.transform.position));

@@ -222,6 +222,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetCursedChestPrefab(CreateCursedChestPrefab(root));
             director.SetRelicPrefab(CreateRelicPrefab(RelicPrefabPath(root)));
             director.SetOraclePrefab(CreateOraclePrefab(OraclePrefabPath(root), root));
+            director.SetPortalPrefab(CreateRuinPortalPrefab(RuinPortalPrefabPath(root)));
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -571,13 +572,32 @@ namespace ShardsOfTheRealm.EditorTools
         {
             ["guarded_treasure"] = "Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. " +
                                    "Açınca ayrıca bir tier yüksek parça.",
+            ["dangerous_mystery"] = "Güçlü düşmanlar ve bir Lanetli Arena: içine girince kızıl halka kapanır, büyük dalgalar " +
+                                    "gelir. Bitirirsen lanetsiz, lanetli sandık tierinde bir silah ve 40 altın.",
+            ["dangerous_labyrinth"] = "Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı " +
+                                      "seni kovalar: 3 vuruşta püskürür, altın düşürür ve bir süre sonra döner.",
+            ["lost_ruins"] = "Haritada birbirine bağlı ışınlanma kapıları: uzak uçları yakına bağlar. En uzak kapının yanında " +
+                             "harabenin sandığı bekler.",
             ["hidden_riches"] = "Yadigârlar harita parçasına döner (her biri 10 altın). Üçü saklı sandığın yerini " +
                                 "haritada gösterir; sandık kılıçla açılır.",
+        };
+
+        /// <summary>Kodla kurulan sinerjiler (asset yoksa yaratılır): id, ad, gerekli parşömenler, özellik.</summary>
+        public static readonly (string id, string name, string[] required, SynergyFeature feature)[] CodeSynergies =
+        {
+            ("lost_ruins", "Kayıp Harabeler", new[] { "exploration", "mystery" }, SynergyFeature.RuinPortals),
         };
 
         /// <summary>Data/Synergies altındaki tüm sinerjiler, id sırasıyla (açıklamalar SynergyDescriptions'tan).</summary>
         public static List<ScrollSynergy> LoadSynergies()
         {
+            SandboxSceneBuilder.EnsureFolder(SynergyFolder);
+            foreach (var (id, name, required, feature) in CodeSynergies)
+            {
+                var path = $"{SynergyFolder}/{id}.asset";
+                if (AssetDatabase.LoadAssetAtPath<ScrollSynergy>(path) == null)
+                    AssetDatabase.CreateAsset(ScrollSynergy.Create(id, name, required, feature), path);
+            }
             var synergies = new List<ScrollSynergy>();
             foreach (var guid in AssetDatabase.FindAssets("t:ScrollSynergy", new[] { SynergyFolder }))
             {
@@ -1157,6 +1177,27 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static string RelicPrefabPath(string root) => root + "/Prefabs/RelicPickup.prefab";
         public static string OraclePrefabPath(string root) => root + "/Prefabs/OracleStone.prefab";
+        public static string RuinPortalPrefabPath(string root) => root + "/Prefabs/RuinPortal.prefab";
+        /// <summary>Kayıp Harabeler'in ışınlanma kapısı (PixelLab, 32 px: taş halka, turkuaz girdap).</summary>
+        public const string RuinPortalSpritePath = "Assets/_Project/Art/Biomes/Dungeon/ruin_portal.png";
+
+        /// <summary>Işınlanma kapısı: yerde taş halka (oyuncunun altında çizilir), titreyen turkuaz ışık.</summary>
+        private static GameObject CreateRuinPortalPrefab(string path)
+        {
+            var portal = new GameObject("RuinPortal");
+            var collider = portal.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.4f;
+            var visual = new GameObject("Sprite");
+            visual.transform.SetParent(portal.transform, false);
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = SandboxSceneBuilder.LoadSprite(RuinPortalSpritePath);
+            renderer.sortingOrder = 0;
+            portal.AddComponent<RuinPortal>();
+            var light = LightingBuilder.AddGlow(portal.transform, "Glow", RuinPortal.PortalColor, 2.2f, 1.1f, Vector2.zero);
+            light.gameObject.AddComponent<LightFlicker>().Configure(0.25f, 0.1f, 2f);
+            return SandboxSceneBuilder.SavePrefab(portal, path);
+        }
         /// <summary>Kehanet Taşı (PixelLab, 48 px; meydan okuma taşının tarzında).</summary>
         public const string OracleSpritePath = "Assets/_Project/Art/Biomes/Dungeon/oracle_stone.png";
         public static readonly Color OracleGlowColor = new Color(0.72f, 0.4f, 1f);

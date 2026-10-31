@@ -58,6 +58,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject cursedChestPrefab;
         [Tooltip("Kayıp Yadigâr (Keşif Parşömeni): RelicPickup.")]
         [SerializeField] private GameObject relicPrefab;
+        [Tooltip("Kayıp Harabeler'in ışınlanma kapısı: RuinPortal.")]
+        [SerializeField] private GameObject portalPrefab;
         [Tooltip("Kehanet Taşı (Gizem Parşömeni): OracleStone.")]
         [SerializeField] private GameObject oraclePrefab;
 
@@ -140,7 +142,7 @@ namespace ShardsOfTheRealm.World
         public const float ChallengeTierLuck = 1f;
 
         /// <summary>Bu bölüme meydan okuma taşını koyar (meleğin kuralıyla, avoid hücreleri dışında); yer ya da prefab yoksa null.</summary>
-        public ChallengeShrine SpawnChallenge(MapData map, ulong mapSeed, IEnumerable<Vector2Int> avoid)
+        public ChallengeShrine SpawnChallenge(MapData map, ulong mapSeed, IEnumerable<Vector2Int> avoid, bool cursed = false)
         {
             if (challengePrefab == null || map == null)
                 return null;
@@ -151,13 +153,18 @@ namespace ShardsOfTheRealm.World
             if (!instance.TryGetComponent(out ChallengeShrine shrine))
                 return null;
             var seed = SeedHash.Combine(mapSeed, ChallengeShrine.ShrineStream);
+            if (cursed)
+                shrine.MakeCursed();
             shrine.SpawnWave = (count, wave) => SpawnWaveAround(shrine.transform.position, count, SeedHash.Combine(seed, (ulong)wave));
             shrine.Completed += done =>
             {
                 var at = done.transform.position + Vector3.down * 0.6f;
-                DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, SeedHash.Combine(seed, TossStream),
-                    EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + ChallengeTierLuck));
-                DropGold(ChallengeShrine.RewardGold, at, SeedHash.Combine(seed, GoldDrops.GoldStream), GoldSource.Chest);
+                // Lanetli Arena: lanetli sandığın tierinde silah, lanetsiz; daha çok altın.
+                var tier = done.Cursed ? EquipmentTierOdds.RollCursed(RoomNumber, seed)
+                    : EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + ChallengeTierLuck);
+                DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, SeedHash.Combine(seed, TossStream), tier);
+                DropGold(done.Cursed ? ChallengeShrine.CursedRewardGold : ChallengeShrine.RewardGold, at,
+                    SeedHash.Combine(seed, GoldDrops.GoldStream), GoldSource.Chest);
             };
             return shrine;
         }
@@ -206,7 +213,8 @@ namespace ShardsOfTheRealm.World
             var relics = new List<RelicPickup>();
             if (relicPrefab == null || currentMap == null)
                 return relics;
-            var cells = RelicHunt.PickCells(currentMap, currentMapSeed, count);
+            // Sandık, kapı gibi bölümde zaten duran bir şeyin üstüne düşmesin.
+            var cells = RelicHunt.PickCells(currentMap, currentMapSeed, count, OccupiedCells());
             for (var i = 0; i < cells.Count; i++)
             {
                 var instance = Create(relicPrefab, cells[i]);
@@ -255,6 +263,48 @@ namespace ShardsOfTheRealm.World
             }
             DropPotion(painter.CellCenter(exit), SeedHash.Combine(currentMapSeed, RelicHunt.RelicStream));
             return chests;
+        }
+
+        public void SetPortalPrefab(GameObject prefab) => portalPrefab = prefab;
+        public bool HasPortalPrefab => portalPrefab != null;
+        public const int RuinPortalPairs = 2;
+        public static readonly ulong RuinStream = SeedHash.FromString("ruins");
+
+        /// <summary>
+        /// Kayıp Harabeler: RuinPortalPairs kapı çifti, birbirinden ve başlangıçtan uzak yerlere (RelicHunt yerleşimiyle);
+        /// her çift bir uzak ucu bir yakın uca bağlar. En uzak ucun yanına bir sandık konur (harabenin hazinesi).
+        /// Yadigârlarla çakışmasın diye ayrı akış. Konan kapılar.
+        /// </summary>
+        public List<RuinPortal> SpawnRuinPortals()
+        {
+            var portals = new List<RuinPortal>();
+            if (portalPrefab == null || currentMap == null)
+                return portals;
+            var cells = RelicHunt.PickCells(currentMap, SeedHash.Combine(currentMapSeed, RuinStream), RuinPortalPairs * 2,
+                OccupiedCells());
+            var pairs = cells.Count / 2;
+            for (var i = 0; i < pairs; i++)
+            {
+                // Uzaklara göre sıralı: i. uzak uç, sondan i. (yakın) uçla eşleşir.
+                var far = Create(portalPrefab, cells[i]);
+                var near = Create(portalPrefab, cells[cells.Count - 1 - i]);
+                if (far == null || near == null || !far.TryGetComponent(out RuinPortal a) || !near.TryGetComponent(out RuinPortal b))
+                    continue;
+                RuinPortal.Link(a, b);
+                portals.Add(a);
+                portals.Add(b);
+            }
+            if (pairs > 0 && chestPrefab != null)
+            {
+                var treasure = GuardianCell(cells[0]);
+                if (treasure.HasValue)
+                {
+                    var instance = Create(chestPrefab, treasure.Value);
+                    if (instance != null && instance.TryGetComponent(out Chest chest))
+                        chest.Opened += OnChestOpened;
+                }
+            }
+            return portals;
         }
 
         public void SetOraclePrefab(GameObject prefab) => oraclePrefab = prefab;
@@ -374,6 +424,90 @@ namespace ShardsOfTheRealm.World
         }
 
         private bool guardChests;
+
+        public const string ShadowHunterEnemyId = "Skeleton";
+        public const int ShadowRepelGold = 20;
+        public static readonly ulong ShadowStream = SeedHash.FromString("shadow-hunter");
+
+        /// <summary>
+        /// Tehlikeli Labirent: Gölge Avcı'yı başlangıca en uzak yürünebilir hücreye koyar ve kovalamaya başlatır (iskeletin
+        /// karanlık, iri hâli; oyuncudan biraz yavaş). Püskürtülünce altın düşer (ilk seferde ayrıca özellik küresi), sonra
+        /// oyuncudan uzak bir yerde yeniden belirir. Bölüm sayısına katılmaz. Prefab yoksa null.
+        /// </summary>
+        public ShadowHunter SpawnShadowHunter()
+        {
+            if (currentMap == null)
+                return null;
+            GameObject prefab = null;
+            foreach (var candidate in enemyPrefabs)
+            {
+                if (candidate != null && candidate.TryGetComponent(out EnemyController c) && c.Definition != null &&
+                    c.Definition.id == ShadowHunterEnemyId)
+                    prefab = candidate;
+            }
+            var cell = FarthestCell(currentMap.Start);
+            if (prefab == null || cell == null)
+                return null;
+            var instance = Create(prefab, cell.Value);
+            if (!instance.TryGetComponent(out EnemyController controller))
+                return null;
+            controller.Navigation = navigation;
+            if (controller.Definition != null)
+            {
+                controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
+                var speed = EnemyElite.PlayerBaseSpeed * ShadowHunter.SpeedOfPlayer / Mathf.Max(0.1f, controller.Definition.moveSpeed);
+                controller.Empower(EnemyDamageMultiplier, speed);
+            }
+            var hunter = instance.AddComponent<ShadowHunter>();
+            hunter.Dress();
+            hunter.Reappear = () =>
+            {
+                var target = GameObject.FindWithTag(ExitPortal.PlayerTag);
+                var player = target != null ? CellOf(target.transform.position) : currentMap.Start;
+                var far = FarthestCell(player);
+                return far.HasValue ? painter.CellCenter(far.Value) : hunter.transform.position;
+            };
+            var seed = SeedHash.Combine(currentMapSeed, ShadowStream);
+            hunter.Repelled += (_, times, at) =>
+            {
+                DropGold(ShadowRepelGold, at, SeedHash.Combine(seed, (ulong)times), GoldSource.Elite);
+                if (times == 1)
+                    DropUpgradeOrb(at, SeedHash.Combine(seed, 99UL));
+            };
+            controller.Hunt();
+            return hunter;
+        }
+
+        /// <summary>Bölümde duran nesnelerin (düşmanlar hariç) hücreleri: yeni konanlar üstlerine düşmesin.</summary>
+        private List<Vector2Int> OccupiedCells()
+        {
+            var cells = new List<Vector2Int>();
+            foreach (var go in spawned)
+            {
+                if (go != null && go.GetComponent<EnemyController>() == null)
+                    cells.Add(CellOf(go.transform.position));
+            }
+            return cells;
+        }
+
+        /// <summary>from'dan yürüyerek en uzak hücre (yoksa null).</summary>
+        private Vector2Int? FarthestCell(Vector2Int from)
+        {
+            var distance = SpawnPlanner.WalkDistances(currentMap, from);
+            var best = -1;
+            Vector2Int? result = null;
+            for (var y = 0; y < currentMap.Height; y++)
+            for (var x = 0; x < currentMap.Width; x++)
+            {
+                var d = distance[y * currentMap.Width + x];
+                if (d > best && SecretIndexAt(currentMap, new Vector2Int(x, y)) < 0)
+                {
+                    best = d;
+                    result = new Vector2Int(x, y);
+                }
+            }
+            return result;
+        }
         public static readonly ulong GuardianStream = SeedHash.FromString("guardian");
         /// <summary>Muhafızlı sandıkların kilit rengi (koyu) ve ışığı (kızıl).</summary>
         public static readonly Color LockedChestTint = new Color(0.55f, 0.5f, 0.55f);
@@ -722,6 +856,11 @@ namespace ShardsOfTheRealm.World
             // Muhafızlar bölümün düşman sayısına katılmaz: sandığı isteyen onlarla dövüşür.
             if (guardChests)
                 GuardChests();
+            // Tehlikeli Labirent: öldürülemeyen Gölge Avcı (bölüm sayısına katılmaz).
+            if (hunting)
+                SpawnShadowHunter();
+            if (SpawnPlanner.HasFeature(activeSynergies, SynergyFeature.RuinPortals))
+                SpawnRuinPortals();
             return LastPlan;
         }
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollSynergy
   id: dangerous_labyrinth
   displayName: Tehlikeli Labirent
-  description: "B\xFCy\xFCk, dallanan ve tehlikeli bir b\xF6lge. B\xFCt\xFCn d\xFC\u015Fmanlar yerini bilir ve seni her yerde kovalar."
+  description: "B\xFCy\xFCk, dallanan bir b\xF6lge; b\xFCt\xFCn d\xFC\u015Fmanlar yerini bilir. \xD6ld\xFCr\xFClemeyen bir G\xF6lge Avc\u0131 seni kovalar: 3 vuru\u015Fta p\xFCsk\xFCr\xFCr, alt\u0131n d\xFC\u015F\xFCr\xFCr ve bir s\xFCre sonra d\xF6ner."
   requiredScrollIds:
   - war
   - exploration

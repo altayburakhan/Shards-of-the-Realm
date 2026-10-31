@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.Generation
         HiddenChest,
         /// <summary>Haritadaki bütün düşmanlar oyuncunun yerini baştan bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
         HuntingEnemies,
+        /// <summary>Haritada birbirine bağlı ışınlanma kapısı çiftleri; biri sandıklı uzak bir çıkmaza açılır (Kayıp Harabeler).</summary>
+        RuinPortals,
     }
 
     /// <summary>

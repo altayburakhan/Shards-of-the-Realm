@@ -428,6 +428,52 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void DangerousLabyrinth_BringsAShadowHunter_NotCountedAsRoomEnemy()
+        {
+            var director = level.GetComponent<DungeonRun>().SpawnDirector;
+            var synergy = ScrollSynergy.Create("labyrinth", "Tehlikeli Labirent", new[] { "war", "exploration", "mystery" },
+                SynergyFeature.HuntingEnemies);
+            try
+            {
+                director.Spawn(level.CurrentMap, level.Seed, new GenerationSettings { enemyDensity = 0f }, new[] { synergy });
+                var hunter = Object.FindAnyObjectByType<ShadowHunter>();
+                Assert.IsNotNull(hunter, "Gölge Avcı geldi");
+                Assert.AreEqual(0, director.Enemies.Remaining, "Bölüm sayısına katılmaz");
+                Assert.IsFalse(hunter.GetComponent<Health>().CountsAsKill);
+            }
+            finally
+            {
+                director.Clear();
+                Object.DestroyImmediate(synergy);
+            }
+        }
+
+        [Test]
+        public void LostRuins_LinkedPortalPairs_AndATreasureChestByTheFarthest()
+        {
+            var director = level.GetComponent<DungeonRun>().SpawnDirector;
+            var synergy = DungeonSceneBuilder.LoadSynergies().Find(s => s.id == "lost_ruins");
+            Assert.IsNotNull(synergy, "Kayıp Harabeler asset'i kuruldu");
+            CollectionAssert.AreEquivalent(new[] { "exploration", "mystery" }, synergy.requiredScrollIds);
+            try
+            {
+                director.Spawn(level.CurrentMap, level.Seed, new GenerationSettings { chestChance = 0f }, new[] { synergy });
+                var portals = Object.FindObjectsByType<RuinPortal>(FindObjectsInactive.Exclude);
+                Assert.AreEqual(SpawnDirector.RuinPortalPairs * 2, portals.Length);
+                foreach (var portal in portals)
+                {
+                    Assert.IsNotNull(portal.Partner, "Her kapının eşi var");
+                    Assert.AreSame(portal, portal.Partner.Partner);
+                }
+                Assert.Greater(Object.FindObjectsByType<Chest>(FindObjectsInactive.Exclude).Length, 0, "Harabenin sandığı");
+            }
+            finally
+            {
+                director.Clear();
+            }
+        }
+
+        [Test]
         public void EquipmentDrops_AreWired_AndPromptStartsHidden()
         {
             var director = level.GetComponent<DungeonRun>().SpawnDirector;
