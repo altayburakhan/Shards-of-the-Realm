@@ -200,8 +200,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Onay penceresinin yazısı: ne olacağı ve kasanın sonra ne olacağı.</summary>
         public static string ResetSummary(int refund, int bank) =>
             $"Bu sınıfın bütün gelişimleri sıfırlanır.\n" +
-            $"Harcadığın {Colored(refund + " altın", GoldHex)} geri döner, {Colored(MetaShop.ResetCost + " altın", CantAffordHex)} ücret alınır.\n" +
-            $"Kasa: {bank}  →  {Colored((bank + refund - MetaShop.ResetCost).ToString(), GoldHex)}";
+            $"Ücret: {Colored(MetaShop.ResetCost + " altın", CantAffordHex)}. Harcadığının yarısı döner: {Colored(refund + " altın", GoldHex)}\n" +
+            $"Kasa: {bank}  →  {Colored((bank - MetaShop.ResetCost + refund).ToString(), GoldHex)}";
 
         /// <summary>Sıfırla düğmesi: yapılabiliyorsa onay penceresini açar, yapılamıyorsa nedenini yazar.</summary>
         public void AskReset()
@@ -212,9 +212,9 @@ namespace ShardsOfTheRealm.UI
             {
                 SfxPlayer.Play(SfxId.UiError);
                 if (detail != null)
-                    detail.text = refund <= 0
+                    detail.text = MetaShop.Spent(TreeUpgrades, data) <= 0
                         ? NothingToResetText
-                        : Colored($"Sıfırlamak için {MetaShop.ResetCost} altın gerekir (geri dönen altın dahil).", CantAffordHex);
+                        : Colored($"Sıfırlamak için kasada {MetaShop.ResetCost} altın olmalı.", CantAffordHex);
                 return;
             }
             if (confirmText != null)
@@ -238,7 +238,7 @@ namespace ShardsOfTheRealm.UI
             ProgressStore.Save(data);
             Refresh();
             if (detail != null)
-                detail.text = $"Gelişimler sıfırlandı: {Colored(refund - MetaShop.ResetCost + " altın", GoldHex)} kasaya döndü.";
+                detail.text = $"Gelişimler sıfırlandı: {MetaShop.ResetCost} altın ödendi, {Colored(refund + " altın", GoldHex)} geri döndü.";
             return true;
         }
 

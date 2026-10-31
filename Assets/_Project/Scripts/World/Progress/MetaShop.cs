@@ -36,8 +36,10 @@ namespace ShardsOfTheRealm.World
             return true;
         }
 
-        /// <summary>Sıfırlamanın ücreti (geri dönen altından düşülür).</summary>
+        /// <summary>Sıfırlamanın ücreti: önce kasadan ödenir (kasada yoksa sıfırlanamaz).</summary>
         public const int ResetCost = 300;
+        /// <summary>Sıfırlanınca harcanan altının bu kadarı geri döner (yarısı, aşağı yuvarlanır).</summary>
+        public const float RefundShare = 0.5f;
 
         /// <summary>Bu gelişime şimdiye kadar harcanan altın (alınan seviyelerin fiyatları).</summary>
         public static int SpentOn(MetaUpgradeDefinition upgrade, ProgressData data)
@@ -49,8 +51,8 @@ namespace ShardsOfTheRealm.World
             return spent;
         }
 
-        /// <summary>Ağaçtaki gelişimlere harcanan toplam altın (sıfırlanınca geri dönen).</summary>
-        public static int Refund(IEnumerable<MetaUpgradeDefinition> upgrades, ProgressData data)
+        /// <summary>Ağaçtaki gelişimlere harcanan toplam altın.</summary>
+        public static int Spent(IEnumerable<MetaUpgradeDefinition> upgrades, ProgressData data)
         {
             var total = 0;
             if (upgrades == null || data == null)
@@ -63,22 +65,25 @@ namespace ShardsOfTheRealm.World
             return total;
         }
 
-        /// <summary>Sıfırlanacak bir şey var ve kasa + geri dönen altın ücreti karşılıyor mu?</summary>
-        public static bool CanReset(IEnumerable<MetaUpgradeDefinition> upgrades, ProgressData data)
-        {
-            var refund = Refund(upgrades, data);
-            return refund > 0 && data.bank + refund >= ResetCost;
-        }
+        /// <summary>Sıfırlanınca geri dönen altın: harcananın yarısı (aşağı yuvarlanır).</summary>
+        public static int Refund(IEnumerable<MetaUpgradeDefinition> upgrades, ProgressData data) =>
+            (int)(Spent(upgrades, data) * RefundShare);
+
+        /// <summary>Sıfırlanacak bir gelişim var ve kasada ücret (300) var mı?</summary>
+        public static bool CanReset(IEnumerable<MetaUpgradeDefinition> upgrades, ProgressData data) =>
+            data != null && data.bank >= ResetCost && Spent(upgrades, data) > 0;
 
         /// <summary>
-        /// Ağaçtaki bütün gelişimleri sıfırlar: harcanan altın kasaya döner, ResetCost düşülür. Olduysa true; kaydetmek
-        /// çağıranın işi.
+        /// Ağaçtaki bütün gelişimleri sıfırlar: önce ResetCost kasadan ödenir, sonra harcanan altının yarısı kasaya döner.
+        /// Olduysa true; kaydetmek çağıranın işi.
         /// </summary>
         public static bool Reset(IEnumerable<MetaUpgradeDefinition> upgrades, ProgressData data)
         {
             if (!CanReset(upgrades, data))
                 return false;
-            data.bank += Refund(upgrades, data) - ResetCost;
+            var refund = Refund(upgrades, data);
+            data.bank -= ResetCost;
+            data.bank += refund;
             foreach (var upgrade in upgrades)
             {
                 if (upgrade != null)

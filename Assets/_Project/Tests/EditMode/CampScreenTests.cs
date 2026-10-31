@@ -51,21 +51,22 @@ namespace ShardsOfTheRealm.Tests
 
             data.SetLevel("health", 3);
             data.SetLevel("armor", 1);
-            Assert.AreEqual(30 + 85 + 155 + 130, MetaShop.Refund(tree, data), "Harcanan altın");
-            data.bank = 10;
-            Assert.IsTrue(MetaShop.CanReset(tree, data), "Geri dönen altın ücreti karşılıyor");
+            Assert.AreEqual(30 + 85 + 155 + 130, MetaShop.Spent(tree, data), "Harcanan altın");
+            Assert.AreEqual(200, MetaShop.Refund(tree, data), "Yarısı geri döner");
+
+            data.bank = 299;
+            Assert.IsFalse(MetaShop.CanReset(tree, data), "Kasada 300 altın yoksa sıfırlanamaz (iade sayılmaz)");
+            Assert.IsFalse(MetaShop.Reset(tree, data));
+            Assert.AreEqual(3, data.LevelOf("health"), "Olmayınca hiçbir şey değişmez");
+
+            data.bank = 310;
             Assert.IsTrue(MetaShop.Reset(tree, data));
-            Assert.AreEqual(10 + 400 - MetaShop.ResetCost, data.bank);
+            Assert.AreEqual(310 - MetaShop.ResetCost + 200, data.bank, "Önce 300 ödenir, sonra yarısı döner");
             Assert.AreEqual(0, data.LevelOf("health"));
             Assert.AreEqual(0, data.LevelOf("armor"));
+            Assert.IsFalse(MetaShop.CanReset(tree, data), "Sıfırlanacak bir şey kalmadı");
 
-            data.bank = 0;
-            data.SetLevel("health", 1);
-            Assert.IsFalse(MetaShop.CanReset(tree, data), "30 + 0 < 300: yetmez");
-            Assert.IsFalse(MetaShop.Reset(tree, data));
-            Assert.AreEqual(1, data.LevelOf("health"), "Olmayınca hiçbir şey değişmez");
-
-            StringAssert.Contains("400 altın", CampScreen.ResetSummary(400, 10));
+            StringAssert.Contains("200 altın", CampScreen.ResetSummary(200, 310));
             StringAssert.Contains(MetaShop.ResetCost.ToString(), CampScreen.ResetLabel);
         }
 
