@@ -125,8 +125,9 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreSame(frost, equipment.Weapon);
             Assert.AreEqual(EquipmentTier.Purple, equipment.WeaponTier);
 
-            Assert.AreEqual(5, panel.PropPrefabs.Count, "Fıçılar, küp, testi ve mimik sandık");
+            Assert.AreEqual(6, panel.PropPrefabs.Count, "Fıçılar, küp, testi, mimik ve lanetli sandık");
             Assert.IsNotNull(panel.PropPrefabs[4].GetComponent<ShardsOfTheRealm.World.MimicChest>());
+            Assert.IsNotNull(panel.PropPrefabs[5].GetComponent<ShardsOfTheRealm.World.CursedChest>());
             var prop = panel.Spawn(panel.PropPrefabs[0]);
             Assert.IsNotNull(prop.GetComponent<ShardsOfTheRealm.World.BreakableProp>());
         }

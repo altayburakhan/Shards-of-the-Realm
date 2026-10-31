@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Combat;
@@ -48,6 +49,10 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Meydan okuma taşı (PixelLab, 48 px).</summary>
         public const string ChallengeSpritePath = "Assets/_Project/Art/Biomes/Dungeon/challenge_shrine.png";
         public static readonly Color ChallengeGlowColor = new Color(0.4f, 0.65f, 1f);
+        public static string CursedChestPrefabPath(string root) => root + "/Prefabs/CursedChest.prefab";
+        /// <summary>Lanetli sandık: normal sandık çizimi mora boyanır, mor ışık.</summary>
+        public static readonly Color CursedChestTint = new Color(0.72f, 0.5f, 1f);
+        public static readonly Color CursedGlowColor = new Color(0.62f, 0.3f, 1f);
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
         public static string HiddenChestPrefabPath(string root) => root + "/Prefabs/HiddenChest.prefab";
@@ -201,6 +206,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetAltarPrefab(altarPrefab);
             director.SetChallengePrefab(challengePrefab);
             director.SetPotionPrefab(potionPrefab);
+            director.SetCursedChestPrefab(CreateCursedChestPrefab(root));
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -855,6 +861,26 @@ namespace ShardsOfTheRealm.EditorTools
             potion.AddComponent<PotionPickup>().Configure(visual.transform);
             LightingBuilder.AddGlow(potion.transform, "Glow", AltarGlowColor, 1.1f, 0.6f, Vector2.zero);
             return SandboxSceneBuilder.SavePrefab(potion, path);
+        }
+
+        /// <summary>
+        /// Lanetli sandık: sunak gibi katı, mora boyalı sandık; yanına gelince laneti yazar. Silah havuzu ganimet
+        /// takımlarının silahları; Sandbox'ta da kullanılır (yerdeki parça prefab'ı yoksa kurulur).
+        /// </summary>
+        public static GameObject CreateCursedChestPrefab(string root)
+        {
+            var pickup = AssetDatabase.LoadAssetAtPath<GameObject>(EquipmentPickupPrefabPath(root));
+            if (pickup == null)
+                pickup = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
+            var chest = BuildShrine("CursedChest", ChestSpritePath, string.Empty, CursedGlowColor, root,
+                out var body, out var prompt, out var glow);
+            body.color = CursedChestTint;
+            prompt.transform.localPosition = new Vector3(0f, -0.95f, 0f);
+            var weapons = EquipmentBuilder.LootSets()
+                .Where(e => e != null && e.slot == Gameplay.Equipment.EquipmentSlot.Weapon).ToArray();
+            chest.AddComponent<CursedChest>().Configure(body, SandboxSceneBuilder.LoadSprite(ChestOpenSpritePath), prompt, glow,
+                weapons, pickup);
+            return SandboxSceneBuilder.SavePrefab(chest, CursedChestPrefabPath(root));
         }
 
         /// <summary>Meydan okuma taşı: sunak gibi katı, "[E] Meydan oku"; sürerken üstünde dalga yazar, mavi ışık.</summary>

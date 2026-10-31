@@ -213,6 +213,7 @@ GameObject:
   - component: {fileID: 633671638797823695}
   - component: {fileID: 8691891326881250549}
   - component: {fileID: 8068098338218706821}
+  - component: {fileID: 862990071880783757}
   - component: {fileID: 5447535594459710768}
   - component: {fileID: 2346603735024183448}
   - component: {fileID: 1531048113878724283}
@@ -1111,6 +1112,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PotionBelt
   count: 1
+--- !u!114 &862990071880783757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07d3b132a4d9f6e41a78ec8c139f1b66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.PlayerCurse
 --- !u!114 &5447535594459710768
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1993,7 +2006,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565449442722630
+    rid: 7104565449442722794
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -2039,7 +2052,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565449442722630
+    - rid: 7104565449442722794
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

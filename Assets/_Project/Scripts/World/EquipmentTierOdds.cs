@@ -17,15 +17,26 @@ namespace ShardsOfTheRealm.World
         /// <summary>10-16. bölüm.</summary>
         public static readonly float[] LateWeights = { 50f, 30f, 15f, 4f, 1f };
 
+        /// <summary>Lanetli sandığın silahı: en az mavi. 1-9. bölüm mavi %70, mor %25, turuncu %5.</summary>
+        public static readonly float[] CursedEarlyWeights = { 0f, 0f, 70f, 25f, 5f };
+        /// <summary>10-16. bölüm: mavi %40, mor %40, turuncu %20.</summary>
+        public static readonly float[] CursedLateWeights = { 0f, 0f, 40f, 40f, 20f };
+
         public static readonly ulong TierStream = SeedHash.FromString("equip-tier");
 
         /// <summary>roomNumber'ıncı bölümün (1'den sayılır) tier ağırlıkları.</summary>
         public static float[] WeightsFor(int roomNumber) => roomNumber <= EarlyRooms ? EarlyWeights : LateWeights;
 
         /// <summary>roomNumber'ıncı bölümde (1'den sayılır) düşen eşyanın tieri.</summary>
-        public static EquipmentTier Roll(int roomNumber, ulong seed, float luck = 0f)
+        public static EquipmentTier Roll(int roomNumber, ulong seed, float luck = 0f) =>
+            Roll(WeightsFor(roomNumber), seed, luck);
+
+        /// <summary>Lanetli sandıktan çıkan silahın tieri (en az mavi).</summary>
+        public static EquipmentTier RollCursed(int roomNumber, ulong seed) =>
+            Roll(roomNumber <= EarlyRooms ? CursedEarlyWeights : CursedLateWeights, seed, 0f);
+
+        private static EquipmentTier Roll(float[] weights, ulong seed, float luck)
         {
-            var weights = WeightsFor(roomNumber);
             var total = 0f;
             for (var i = 0; i < weights.Length; i++)
                 total += WeightOf(weights, i, luck);
@@ -34,6 +45,12 @@ namespace ShardsOfTheRealm.World
             {
                 roll -= WeightOf(weights, i, luck);
                 if (roll < 0f)
+                    return (EquipmentTier)i;
+            }
+            // Kayan nokta artığı: ağırlığı olan son tier.
+            for (var i = weights.Length - 1; i >= 0; i--)
+            {
+                if (WeightOf(weights, i, luck) > 0f)
                     return (EquipmentTier)i;
             }
             return EquipmentTier.White;

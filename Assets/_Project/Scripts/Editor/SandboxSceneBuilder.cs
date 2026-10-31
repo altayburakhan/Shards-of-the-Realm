@@ -353,6 +353,7 @@ namespace ShardsOfTheRealm.EditorTools
             panel.SetProps(new[] { "barrel_a", "barrel_b", "pot", "jug" }
                 .Select(name => AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.BreakablePrefabPath(root, name)))
                 .Append(DungeonSceneBuilder.CreateMimicChestPrefab(root))
+                .Append(DungeonSceneBuilder.CreateCursedChestPrefab(root))
                 .Where(p => p != null)
                 .ToArray());
             panel.SetScrolls(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.ScrollPickupPrefabPath(root)),
@@ -772,6 +773,8 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<EquipmentBag>();
             // Can iksirleri (Q).
             player.AddComponent<PotionBelt>();
+            // Lanetli sandığın laneti (CursedChest).
+            player.AddComponent<PlayerCurse>();
             playerEquipment.Configure(startWeapon, startShield);
             playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
             // Eşyaların tier ve takım etkileri (ör. Demir takımın hasar azaltması).

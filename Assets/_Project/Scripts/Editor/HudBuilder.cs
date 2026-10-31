@@ -106,6 +106,7 @@ namespace ShardsOfTheRealm.EditorTools
             var panel = BuildPanel(canvas, font);
             BuildHealthBar(panel, health, font);
             BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
+            BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
             // Açıklama kutusu her şeyin üstünde çizilsin.
             Tooltip(panel).transform.SetAsLastSibling();
             Relayout(panel);
@@ -338,6 +339,22 @@ namespace ShardsOfTheRealm.EditorTools
             equipmentPanel.Bind(equipment);
             Fit(root);
             return equipmentPanel;
+        }
+
+        /// <summary>Lanet yazısı: sol üstte, yükseltme simgelerinin altında (lanet yokken gizli).</summary>
+        public static CurseLabel BuildCurseLabel(GameObject canvas, PlayerCurse curse, Font font)
+        {
+            var root = HudFactory.Rect(canvas.transform, "CurseLabel", new Vector2(0f, 1f), new Vector2(8f, -34f), new Vector2(300f, 12f));
+            root.pivot = new Vector2(0f, 1f);
+            var text = HudFactory.Label(root, "Text", font, 8, TextAnchor.UpperLeft, HudFactory.KeyText);
+            text.supportRichText = true;
+            var rect = text.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var label = root.gameObject.AddComponent<CurseLabel>();
+            label.Bind(curse, text);
+            return label;
         }
 
         public static UpgradeIcons BuildUpgradeIcons(GameObject canvas, PlayerUpgrades upgrades, Font font)

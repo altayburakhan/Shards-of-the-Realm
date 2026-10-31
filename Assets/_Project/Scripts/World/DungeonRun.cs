@@ -276,6 +276,8 @@ namespace ShardsOfTheRealm.World
             EndUpgradeOffer();
             ChestsOpened = 0;
             roomsWithoutAngel = 0;
+            if (PlayerCurse != null)
+                PlayerCurse.Clear();
 
             runSeed = unchecked((long)seed);
             Progress = new RunProgress(seed, roomCount);
@@ -481,6 +483,9 @@ namespace ShardsOfTheRealm.World
             // yere dikilmiş kalkan bölümle birlikte kalmasın: sökülür, el boşsa oyuncuya döner
             if (playerUpgrades != null && playerUpgrades.TryGetComponent(out ShieldWallPlacer placer))
                 placer.Recall();
+            // Lanet bölüm sayar (boss odaları da bölüm).
+            if (PlayerCurse != null)
+                PlayerCurse.AdvanceRoom();
 
             if (jumpToBoss)
             {
@@ -680,6 +685,8 @@ namespace ShardsOfTheRealm.World
             }
         }
 
+        private PlayerCurse PlayerCurse => playerUpgrades != null ? playerUpgrades.GetComponent<PlayerCurse>() : null;
+
         private PlayerEquipment PlayerEquipment => playerUpgrades != null ? playerUpgrades.GetComponent<PlayerEquipment>() : null;
 
         /// <summary>Takılı ekipmanın üretime etkisi: sandık olasılığı eklemeleri (Altın Kılıç/Kalkan +%5).</summary>
@@ -697,6 +704,7 @@ namespace ShardsOfTheRealm.World
                 return;
             spawnDirector.RoomNumber = Progress != null ? Progress.DisplayRoomNumber : 1;
             Gameplay.Equipment.EquipmentEffects.RoomNumber = spawnDirector.RoomNumber;
+            spawnDirector.CurseDensityMultiplier = PlayerCurse != null ? PlayerCurse.EnemyDensityMultiplier : 1f;
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
 
             // Ölüm meleği: her 3 normal bölümde en az bir kez.
@@ -719,7 +727,17 @@ namespace ShardsOfTheRealm.World
             Challenge = ChallengeShrine.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
                 ? spawnDirector.SpawnChallenge(level.CurrentMap, level.Seed, taken)
                 : null;
+            if (Challenge != null)
+                taken.Add(spawnDirector.CellOf(Challenge.transform.position));
+
+            // Lanetli sandık: 3. bölümden itibaren %20.
+            CursedChest = CursedChest.ShouldAppear(spawnDirector.RoomNumber, level.Seed)
+                ? spawnDirector.SpawnCursedChest(level.CurrentMap, level.Seed, taken)
+                : null;
         }
+
+        /// <summary>Bu bölümdeki lanetli sandık (yoksa null).</summary>
+        public CursedChest CursedChest { get; private set; }
 
         /// <summary>Bu bölümdeki meydan okuma taşı (yoksa null).</summary>
         public ChallengeShrine Challenge { get; private set; }

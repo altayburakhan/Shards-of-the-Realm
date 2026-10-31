@@ -54,6 +54,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject challengePrefab;
         [Tooltip("Can iksiri (PotionPickup): düşmanlardan, sandıklardan ve boss'tan düşer.")]
         [SerializeField] private GameObject potionPrefab;
+        [Tooltip("Lanetli sandık (CursedChest): bazı bölümlerde, lanet karşılığı yüksek tierli silah.")]
+        [SerializeField] private GameObject cursedChestPrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -190,6 +192,29 @@ namespace ShardsOfTheRealm.World
         }
         public bool HasAltarPrefab => altarPrefab != null;
 
+        public void SetCursedChestPrefab(GameObject prefab) => cursedChestPrefab = prefab;
+        public bool HasCursedChestPrefab => cursedChestPrefab != null;
+
+        /// <summary>Lanet (Kalabalık) düşman yoğunluğu çarpanı; DungeonRun her bölümde ayarlar.</summary>
+        public float CurseDensityMultiplier { get; set; } = 1f;
+
+        /// <summary>Bu bölüme lanetli sandığı koyar (meleğin kuralıyla, avoid hücreleri dışında); yer ya da prefab yoksa null.</summary>
+        public CursedChest SpawnCursedChest(MapData map, ulong mapSeed, IEnumerable<Vector2Int> avoid)
+        {
+            if (cursedChestPrefab == null || map == null)
+                return null;
+            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed, CursedChest.CursedStream, avoid);
+            if (cell == null)
+                return null;
+            var instance = Create(cursedChestPrefab, cell.Value);
+            if (!instance.TryGetComponent(out CursedChest chest))
+                return null;
+            var seed = SeedHash.Combine(mapSeed, CursedChest.CursedStream);
+            chest.Setup(seed, RoomNumber);
+            chest.DropReward = (weapon, tier, at) => DropEquipment(weapon, at + Vector3.down * 0.6f, SeedHash.Combine(seed, TossStream), tier);
+            return chest;
+        }
+
         /// <summary>Kan sunağı kullanıldı (DungeonRun yükseltme seçimini açar).</summary>
         public event System.Action AltarUsed;
 
@@ -300,7 +325,7 @@ namespace ShardsOfTheRealm.World
             currentMapSeed = mapSeed;
             chestGoldDrops = 0;
             var roomSettings = settings?.Clone() ?? new GenerationSettings();
-            roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber);
+            roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber) * Mathf.Max(0f, CurseDensityMultiplier);
             LastPlan = SpawnPlanner.Plan(map, mapSeed, roomSettings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length),
                 EnemyWeights(RoomNumber));
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);

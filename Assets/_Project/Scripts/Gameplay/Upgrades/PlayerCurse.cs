@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Combat;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Upgrades
+{
+    /// <summary>Lanetli sandığın verdiği lanetler (havuz). Sıra kayıtlı değil, yine de sona eklenir.</summary>
+    public enum CurseId
+    {
+        /// <summary>Alınan hasar +%30.</summary>
+        Frailty,
+        /// <summary>Verilen hasar -%25.</summary>
+        Weakness,
+        /// <summary>Hareket hızı -%20.</summary>
+        Sluggish,
+        /// <summary>Azami can -%25.</summary>
+        Withering,
+        /// <summary>Sonraki bölümlerde düşman sayısı +%50.</summary>
+        Horde,
+    }
+
+    /// <summary>
+    /// Oyuncunun laneti: lanetli sandık açılınca (CursedChest) bir lanet alır; o bölüm ve sonraki DurationRooms - 1 bölüm
+    /// sürer (DungeonRun her bölüm geçişinde AdvanceRoom). Aynı anda tek lanet: lanetliyken yeni lanetli sandık açılmaz.
+    /// Değer lanetleri PlayerUpgrades'in geçici grubuna yazılır; Kırılganlık gelen hasarı büyütür (zırhı aşan vuruşlarda da),
+    /// Kalabalık'ı SpawnDirector düşman yoğunluğuna katar.
+    /// </summary>
+    public class PlayerCurse : MonoBehaviour, IIncomingDamageFilter
+    {
+        public const int DurationRooms = 3;
+        public const float FrailtyMultiplier = 1.3f;
+        public const float WeaknessMultiplier = 0.75f;
+        public const float SluggishMultiplier = 0.8f;
+        public const float WitheringMultiplier = 0.75f;
+        public const float HordeDensity = 1.5f;
+        public const string ModifierKey = "curse";
+
+        public static readonly CurseId[] Pool = (CurseId[])Enum.GetValues(typeof(CurseId));
+
+        private PlayerUpgrades upgrades;
+
+        /// <summary>Lanet geldi, bir bölüm azaldı ya da bitti.</summary>
+        public event Action Changed;
+
+        public CurseId Current { get; private set; }
+        /// <summary>Kalan bölüm (bulunulan dahil); 0 = lanet yok.</summary>
+        public int RoomsLeft { get; private set; }
+        public bool IsCursed => RoomsLeft > 0;
+        public float EnemyDensityMultiplier => IsCursed && Current == CurseId.Horde ? HordeDensity : 1f;
+
+        private PlayerUpgrades Upgrades => upgrades != null ? upgrades : upgrades = GetComponent<PlayerUpgrades>();
+
+        public static string NameOf(CurseId curse)
+        {
+            switch (curse)
+            {
+                case CurseId.Frailty: return "Kırılganlık";
+                case CurseId.Weakness: return "Zayıflık";
+                case CurseId.Sluggish: return "Ağır Adımlar";
+                case CurseId.Withering: return "Solgunluk";
+                default: return "Kalabalık";
+            }
+        }
+
+        public static string DescriptionOf(CurseId curse)
+        {
+            switch (curse)
+            {
+                case CurseId.Frailty: return "Alınan hasar +%30";
+                case CurseId.Weakness: return "Verilen hasar -%25";
+                case CurseId.Sluggish: return "Hareket hızı -%20";
+                case CurseId.Withering: return "Azami can -%25";
+                default: return "Düşman sayısı +%50";
+            }
+        }
+
+        /// <summary>Lanetin değer etkisi (Kırılganlık ve Kalabalık değer değiştirmez: boş).</summary>
+        public static List<StatModifier> ModifiersFor(CurseId curse)
+        {
+            var list = new List<StatModifier>();
+            switch (curse)
+            {
+                case CurseId.Weakness:
+                    list.Add(StatModifier.Multiply(PlayerStat.AttackDamage, WeaknessMultiplier));
+                    break;
+                case CurseId.Sluggish:
+                    list.Add(StatModifier.Multiply(PlayerStat.MoveSpeed, SluggishMultiplier));
+                    break;
+                case CurseId.Withering:
+                    list.Add(StatModifier.Multiply(PlayerStat.MaxHealth, WitheringMultiplier));
+                    break;
+            }
+            return list;
+        }
+
+        /// <summary>Lanetli değilse laneti alır (DurationRooms bölüm) ve true döner.</summary>
+        public bool Apply(CurseId curse)
+        {
+            if (IsCursed)
+                return false;
+            Current = curse;
+            RoomsLeft = DurationRooms;
+            Push();
+            return true;
+        }
+
+        /// <summary>Yeni bölüme geçildi: lanet bir bölüm azalır, biterse etkisi kalkar.</summary>
+        public void AdvanceRoom()
+        {
+            if (!IsCursed)
+                return;
+            RoomsLeft--;
+            Push();
+        }
+
+        /// <summary>Laneti hemen kaldırır (run başı).</summary>
+        public void Clear()
+        {
+            if (!IsCursed)
+                return;
+            RoomsLeft = 0;
+            Push();
+        }
+
+        public DamageInfo Filter(DamageInfo hit) =>
+            IsCursed && Current == CurseId.Frailty && hit.Amount > 0
+                ? hit.With(Mathf.CeilToInt(hit.Amount * FrailtyMultiplier), hit.Knockback)
+                : hit;
+
+        private void Push()
+        {
+            if (Upgrades != null)
+                Upgrades.SetTemporaryModifiers(ModifierKey, IsCursed ? ModifiersFor(Current) : null);
+            Changed?.Invoke();
+        }
+    }
+}
