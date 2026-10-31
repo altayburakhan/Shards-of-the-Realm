@@ -27,6 +27,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string HudArtFolder = "Assets/_Project/Art/UI/Hud/";
         public const string BarSpritePath = HudArtFolder + "hud_bar.png";
         public const string SlotSpritePath = HudArtFolder + "hud_slot.png";
+        /// <summary>Bölüm/altın levhası: şeritle aynı ahşap, farklı çerçeve (demir bant, altın köşebent).</summary>
+        public const string PlaqueSpritePath = HudArtFolder + "hud_plaque.png";
         /// <summary>Can iksiri (PixelLab, 32 px): HUD kutusu ve yerdeki iksir.</summary>
         public const string PotionIconPath = HudArtFolder + "icon_potion.png";
         public const string HealthFillSpritePath = HudArtFolder + "hud_health_fill.png";
@@ -90,6 +92,7 @@ namespace ShardsOfTheRealm.EditorTools
 
         /// <summary>Alt HUD şeridinin dokusu (dilimli; ekstra menü şeridi de kullanır).</summary>
         public static Sprite BarSprite() => HudSprite(BarSpritePath, Vector4.one * BarBorder);
+        public static Sprite PlaqueSprite() => HudSprite(PlaqueSpritePath, Vector4.one * BarBorder);
 
         /// <summary>Ekstra menü şeridinin simgeleri (PixelLab, 32x32): çanta, harita, yetenek ağacı, çark.</summary>
         public static readonly string[] MenuIconPaths =
@@ -293,7 +296,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var plaque = HudFactory.Rect(canvas.transform, RoomPlaqueName, Vector2.one, -Vector2.one * PlaqueMargin, Vector2.zero);
             // Doku ayrı çocukta (panelin zemini gibi), yoksa levha boyunu sprite'tan alırdı.
-            Float(HudFactory.Sliced(plaque, "Background", BarSprite(), true, PanelScale).rectTransform);
+            Float(HudFactory.Sliced(plaque, "Background", PlaqueSprite(), true, PanelScale).rectTransform);
             var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(11, 11, 9, 8);
             row.spacing = 6f;
@@ -311,16 +314,17 @@ namespace ShardsOfTheRealm.EditorTools
         private const float LootIconSize = 16f;
 
         /// <summary>
-        /// Parşömen alınca sol alttan kayan levha: bölüm levhasıyla aynı ahşap doku, parşömenin simgesi ve "+ adı".
-        /// Gizli başlar; LootToast kaydırır.
+        /// Parşömen alınca sol alttan kayan küçük levha: açıklama kutusu gibi koyu, ince altın çerçeveli (ahşap şeritlerden
+        /// ayrılsın), parşömenin simgesi ve "+ adı"; yazısıyla birlikte 2/3 boyda. Gizli başlar; LootToast kaydırır.
         /// </summary>
         public static LootToast BuildLootToast(GameObject canvas, DungeonRun run, Font font, Sprite scrollIcon)
         {
             var panel = HudFactory.Rect(canvas.transform, LootToastName, Vector2.zero, new Vector2(-400f, LootToastY), Vector2.zero);
-            Float(HudFactory.Sliced(panel, "Background", BarSprite(), true, PanelScale).rectTransform);
+            panel.localScale = Vector3.one * PanelScale;
+            Float(HudFactory.Sliced(panel, "Background", SlotSprite()).rectTransform);
             var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(11, 13, 8, 8);
-            row.spacing = 5f;
+            row.padding = new RectOffset(6, 8, 4, 4);
+            row.spacing = 4f;
             row.childAlignment = TextAnchor.MiddleLeft;
             row.childControlWidth = row.childControlHeight = true;
             row.childForceExpandWidth = row.childForceExpandHeight = false;

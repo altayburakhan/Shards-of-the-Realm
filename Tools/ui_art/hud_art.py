@@ -79,6 +79,37 @@ def bar():
     for x, y in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)): px[y][x] = T
     return n, n, px
 
+def plaque():
+    # 40x40, 9-slice kenar 12; bolum/altin levhasi. Seritle ayni ahsap ama cercevesi farkli: koyu demir bant, ince altin
+    # ic cizgi, koselerde perçinli altin L kosebent (seritteki oymali kabartma ve tasli kabaralar yerine).
+    n = 40; px = canvas(n, n)
+    wood(px, n)
+    arm = 11
+    for y in range(n):
+        for x in range(n):
+            dist = {'t': y, 'l': x, 'b': n - 1 - y, 'r': n - 1 - x}
+            side = min('tlbr', key=lambda k: dist[k])
+            d = dist[side]
+            light = side in 'tl'
+            corner = min(x, n - 1 - x) < arm and min(y, n - 1 - y) < arm
+            if d == 0 or d == 4: px[y][x] = OUT
+            elif d <= 3:
+                if corner:
+                    px[y][x] = (G_H if light else G_M) if d == 1 else (G_L if light else G_D) if d == 2 else G_S
+                else:
+                    px[y][x] = IN if d == 1 and light else IN_D if d < 3 else OUT
+            elif d == 5: px[y][x] = G_L if light else G_D
+            elif d == 6: px[y][x] = W_DD
+    # Kosebent uclari koyu cizgiyle biter; koselerde perçin.
+    for c in range(1, 4):
+        for (x, y) in ((arm, c), (c, arm), (n - 1 - arm, c), (n - 1 - c, arm),
+                       (arm, n - 1 - c), (c, n - 1 - arm), (n - 1 - arm, n - 1 - c), (n - 1 - c, n - 1 - arm)):
+            px[y][x] = OUT
+    for (x, y) in ((2, 2), (n - 3, 2), (2, n - 3), (n - 3, n - 3)):
+        px[y][x] = G_W
+    for x, y in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)): px[y][x] = T
+    return n, n, px
+
 def slot():
     # 16x16, 9-slice kenar 4, ortasi duz (Sliced): ince altin kabartma, icerisi gomuk koyu oyuk.
     n = 16; px = canvas(n, n, IN)
@@ -115,7 +146,7 @@ def dragon(path, cut_x=9, cut_from_y=13):
 
 if __name__ == '__main__':
     out = sys.argv[1]
-    for name, fn in (('hud_bar', bar), ('hud_slot', slot), ('hud_health_fill', health_fill)):
+    for name, fn in (('hud_bar', bar), ('hud_plaque', plaque), ('hud_slot', slot), ('hud_health_fill', health_fill)):
         write_png(os.path.join(out, name + '.png'), *fn())
     if len(sys.argv) > 2:
         write_png(os.path.join(out, 'hud_dragon.png'), *dragon(sys.argv[2]))
