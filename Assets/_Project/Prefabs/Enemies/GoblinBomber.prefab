@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 8854100573700653489}
   - component: {fileID: 4665521413626557987}
   - component: {fileID: 5550195227958992447}
-  - component: {fileID: 3956049532355347068}
+  - component: {fileID: 2932397749718260320}
   m_Layer: 0
   m_Name: GoblinBomber
   m_TagString: Untagged
@@ -283,7 +283,7 @@ MonoBehaviour:
   - {fileID: 8351958051395399404}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &3956049532355347068
+--- !u!114 &2932397749718260320
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
