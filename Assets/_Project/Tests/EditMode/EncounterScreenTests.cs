@@ -109,6 +109,31 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void WaterElitePage_ReadsTheBalanceNumbers()
+        {
+            using (new DefaultBalance())
+            {
+                var text = EncounterScreen.EliteText(EliteElement.Water, EnemyBalance.Current);
+                StringAssert.Contains("0.3 sn'de bir azami canının %5'ini yeniler", text);
+                StringAssert.Contains("2 kat canlı", text);
+                StringAssert.Contains("%30 az hasar", EncounterScreen.EliteText(EliteElement.Earth, EnemyBalance.Current));
+                StringAssert.Contains("%45 hızlı", EncounterScreen.EliteText(EliteElement.Air, EnemyBalance.Current));
+            }
+        }
+
+        [Test]
+        public void PercentSuffix_FollowsTheSpokenNumber()
+        {
+            Assert.AreEqual("'ini", EncounterScreen.AccusativeSuffix(5f));
+            Assert.AreEqual("'sını", EncounterScreen.AccusativeSuffix(6f));
+            Assert.AreEqual("'unu", EncounterScreen.AccusativeSuffix(10f));
+            Assert.AreEqual("'ünü", EncounterScreen.AccusativeSuffix(4f));
+            Assert.AreEqual("'ını", EncounterScreen.AccusativeSuffix(40f));
+            Assert.AreEqual("'ünü", EncounterScreen.AccusativeSuffix(100f));
+            Assert.AreEqual("'ini", EncounterScreen.AccusativeSuffix(2.5f));
+        }
+
+        [Test]
         public void EveryEnemyBossAndElite_HasAnIntro()
         {
             EncounterTexts.FillMissing();
@@ -126,9 +151,11 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsTrue(EncounterScreen.TryCreate(boss, null, out var page), boss.name);
                 StringAssert.StartsWith(EncounterScreen.BossPrefix, page.Id);
             }
-            var balance = AssetDatabase.LoadAssetAtPath<EnemyBalance>(SandboxSceneBuilder.EnemyBalancePath);
-            Assert.IsTrue(EncounterScreen.TryCreateElite(balance, null, Color.red, out var elite));
-            Assert.AreEqual(EncounterScreen.EliteId, elite.Id);
+            foreach (var element in new[] { EliteElement.Fire, EliteElement.Water, EliteElement.Air, EliteElement.Earth })
+            {
+                Assert.IsTrue(EncounterScreen.TryCreateElite(element, null, out var elite), element.ToString());
+                Assert.AreEqual(EncounterScreen.ElitePrefix + element, elite.Id, "Her elementin kendi sayfası");
+            }
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.EncounterWindowPath), "PixelLab çizimi");
         }
     }

@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Düşman tanıtımı: bir düşman türü (ya da boss, ya da ilk elit) ilk kez ekrana girince oyun durur ve canavar
+    /// Düşman tanıtımı: bir düşman türü (ya da boss, ya da bir elementin ilk eliti) ilk kez ekrana girince oyun durur ve canavar
     /// ansiklopedisi sayfası açılır (PixelLab çizimi): kurdelede adı, solda portresi, sağda ne yaptığı ve nasıl yenildiği.
     /// "Devam" (ya da E, Boşluk, Enter, Esc, gamepad A/B) kapatır. Her tanıtım bir kez çıkar; görülenler kalıcı kayıtta
     /// (ProgressData.seenEncounters). Aynı anda birkaç yeni düşman görünürse sırayla açılır. Başka bir ekran oyunu
@@ -20,7 +20,8 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class EncounterScreen : MonoBehaviour
     {
-        public const string EliteId = "elite";
+        /// <summary>Elit sayfalarının kimliği: "elite:" + element (Fire, Water, Air, Earth).</summary>
+        public const string ElitePrefix = "elite:";
         public const string BossPrefix = "boss:";
         public const int SortingOrder = 95;
         public const float ScanSeconds = 0.2f;
@@ -47,6 +48,8 @@ namespace ShardsOfTheRealm.UI
         private static readonly Color ButtonHover = new Color(1f, 0.84f, 0.45f, 1f);
         private static readonly Color Veil = new Color(0f, 0f, 0f, 0.6f);
         public const string TipColor = "#2f5a1e";
+        /// <summary>Gövde, tür satırı ve tuş ipucu bu boyda (piksel yazı 8'in 2/3'ü); başlık ve Devam tam boy.</summary>
+        public const float SmallTextScale = 2f / 3f;
 
         /// <summary>Bir tanıtım sayfası: kimliği, başlığı, türü (Yeni düşman / Boss / Elit), metni, ipucu, portresi.</summary>
         public readonly struct Encounter
@@ -135,15 +138,89 @@ namespace ShardsOfTheRealm.UI
             return true;
         }
 
-        /// <summary>İlk elit düşmanın sayfası: o elitin çizimi, elementinin renginde.</summary>
-        public static bool TryCreateElite(EnemyBalance balance, Sprite eliteSprite, Color tint, out Encounter encounter)
+        public static string EliteId(EliteElement element) => ElitePrefix + element;
+
+        /// <summary>
+        /// Bir elementin ilk elitinin sayfası: o elitin çizimi elementinin renginde; metindeki sayılar dengeden (EnemyBalance)
+        /// okunur, değerler değişince sayfa da değişir.
+        /// </summary>
+        public static bool TryCreateElite(EliteElement element, Sprite eliteSprite, out Encounter encounter)
         {
             encounter = default;
-            if (balance == null || string.IsNullOrWhiteSpace(balance.eliteEncounterText))
+            var text = EliteText(element, EnemyBalance.Current);
+            if (text == null)
                 return false;
-            encounter = new Encounter(EliteId, balance.eliteEncounterTitle, "Elit", balance.eliteEncounterText,
-                balance.eliteEncounterTip, eliteSprite, tint);
+            encounter = new Encounter(EliteId(element), EliteTitle(element), "Elit düşman", text, EliteTip(element),
+                eliteSprite, EnemyElite.ColorOf(element));
             return true;
+        }
+
+        public static string EliteTitle(EliteElement element)
+        {
+            switch (element)
+            {
+                case EliteElement.Fire: return "Ateş Eliti";
+                case EliteElement.Water: return "Su Eliti";
+                case EliteElement.Air: return "Hava Eliti";
+                case EliteElement.Earth: return "Toprak Eliti";
+                default: return "Elit";
+            }
+        }
+
+        private static string Number(float value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        private static string Percent(float fraction) => "%" + Number(Mathf.Round(fraction * 1000f) / 10f);
+
+        private static readonly string[] DigitSuffixes = { "", "'ini", "'sini", "'ünü", "'ünü", "'ini", "'sını", "'sini", "'ini", "'unu" };
+        private static readonly string[] TensSuffixes = { "'ünü", "'unu", "'sini", "'unu", "'ını", "'sini", "'ını", "'ini", "'ini", "'ını" };
+
+        /// <summary>
+        /// Sayının okunuşuna göre "-(s)ını" eki: %5'ini, %6'sını, %10'unu, %100'ünü (ondalıkta son basamak: %2.5'ini).
+        /// </summary>
+        public static string AccusativeSuffix(float value)
+        {
+            var text = Number(Mathf.Round(value * 10f) / 10f);
+            var last = text[text.Length - 1] - '0';
+            if (text.Contains(".") || last != 0)
+                return DigitSuffixes[last];
+            var whole = Mathf.RoundToInt(value);
+            return whole % 100 == 0 ? TensSuffixes[0] : TensSuffixes[whole % 100 / 10];
+        }
+
+        /// <summary>Elementin ne yaptığı, dengedeki sayılarla (yoksa null).</summary>
+        public static string EliteText(EliteElement element, EnemyBalance balance)
+        {
+            if (balance == null)
+                return null;
+            var common = $"Elitler daha iri ve {Number(balance.eliteHealthMultiplier)} kat canlıdır. ";
+            switch (element)
+            {
+                case EliteElement.Fire:
+                    return common + $"Ateş eliti: bloklanmayan her vuruşu (okları dahil) seni {Number(balance.burnSeconds)} sn " +
+                           $"yakar; {Number(balance.burnTickSeconds)} sn'de bir {balance.burnDamage} hasar.";
+                case EliteElement.Water:
+                    return common + $"Su eliti: {Number(balance.regenTickSeconds)} sn'de bir azami canının " +
+                           $"{Percent(balance.regenFraction)}{AccusativeSuffix(balance.regenFraction * 100f)} yeniler; vurulsa da durmaz.";
+                case EliteElement.Air:
+                    return common + $"Hava eliti: {Percent(balance.airSpeedMultiplier - 1f)} hızlı yürür, saldırıları " +
+                           $"arasında {Percent(1f - balance.airAttackTimeMultiplier)} daha az bekler.";
+                case EliteElement.Earth:
+                    return $"Toprak eliti öteki elitlerden de iri ve {Number(balance.earthHealthMultiplier)} kat canlıdır; " +
+                           $"vuruşlardan {Percent(1f - balance.earthDamageTaken)} az hasar alır.";
+                default:
+                    return null;
+            }
+        }
+
+        public static string EliteTip(EliteElement element)
+        {
+            switch (element)
+            {
+                case EliteElement.Fire: return "Kalkanını kaldır: bloklanan vuruş yakmaz.";
+                case EliteElement.Water: return "Yüklen ve hızlı bitir; ara verirsen canı dolar.";
+                case EliteElement.Air: return "Ondan kaçamazsın; blokla ve karşılık ver.";
+                case EliteElement.Earth: return "Zehir ve yanma azalmadan işler; süreli hasarla erit.";
+                default: return null;
+            }
         }
 
         /// <summary>Sayfanın gövdesi: metin, varsa altında yeşil "İpucu:" satırı.</summary>
@@ -239,9 +316,9 @@ namespace ShardsOfTheRealm.UI
                     continue;
                 if (TryCreate(enemy.Definition, out var encounter))
                     Offer(encounter);
-                if (enemy.TryGetComponent(out EnemyElite elite) && !HasSeen(EliteId) &&
-                    TryCreateElite(EnemyBalance.Current, enemy.Definition != null ? enemy.Definition.sprite : null,
-                        EnemyElite.ColorOf(elite.Element), out var eliteEncounter))
+                if (enemy.TryGetComponent(out EnemyElite elite) && !HasSeen(EliteId(elite.Element)) &&
+                    TryCreateElite(elite.Element, enemy.Definition != null ? enemy.Definition.sprite : null,
+                        out var eliteEncounter))
                     Offer(eliteEncounter);
             }
             foreach (var boss in FindObjectsByType<BossController>(FindObjectsInactive.Exclude))
@@ -359,7 +436,7 @@ namespace ShardsOfTheRealm.UI
             foreach (var spacing in LineSpacings)
             {
                 bodyText.lineSpacing = spacing;
-                if (bodyText.preferredHeight <= BodyArea.height)
+                if (bodyText.preferredHeight * SmallTextScale <= BodyArea.height)
                     return;
             }
         }
@@ -367,7 +444,7 @@ namespace ShardsOfTheRealm.UI
         private static readonly float[] LineSpacings = { 1.25f, 1.1f, 1f };
 
         /// <summary>Gövde yazısı alana sığıyor mu (testler).</summary>
-        public bool BodyFits => bodyText != null && bodyText.preferredHeight <= BodyArea.height;
+        public bool BodyFits => bodyText != null && bodyText.preferredHeight * SmallTextScale <= BodyArea.height;
 
         private void EnsureBuilt()
         {
@@ -407,13 +484,14 @@ namespace ShardsOfTheRealm.UI
             portraitRect.anchorMin = portraitRect.anchorMax = portraitRect.pivot = new Vector2(0.5f, 0.5f);
             portraitRect.anchoredPosition = Vector2.zero;
 
-            kindText = Label(windowRect, "Kind", KindArea, TextAnchor.MiddleLeft, Heading);
-            bodyText = Label(windowRect, "Body", BodyArea, TextAnchor.UpperLeft, Ink);
+            kindText = Label(windowRect, "Kind", KindArea, TextAnchor.MiddleLeft, Heading, SmallTextScale);
+            bodyText = Label(windowRect, "Body", BodyArea, TextAnchor.UpperLeft, Ink, SmallTextScale);
             bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
             bodyText.verticalOverflow = VerticalWrapMode.Overflow;
             bodyText.lineSpacing = 1.25f;
             bodyText.supportRichText = true;
-            hintText = Label(windowRect, "Hint", HintArea, TextAnchor.MiddleLeft, new Color(Ink.r, Ink.g, Ink.b, 0.55f));
+            hintText = Label(windowRect, "Hint", HintArea, TextAnchor.MiddleLeft, new Color(Ink.r, Ink.g, Ink.b, 0.55f),
+                SmallTextScale);
             hintText.text = KeyHint;
 
             // Tuş çizimde var; üstüne görünmez bir düğme ve yazı.
@@ -438,12 +516,17 @@ namespace ShardsOfTheRealm.UI
             return rect;
         }
 
-        private Text Label(RectTransform parent, string name, Rect area, TextAnchor alignment, Color color)
+        /// <summary>Alanı dolduran yazı; scale &lt; 1 ise yazı o boyda çizilir (alan aynı kalır, satır daha çok sığar).</summary>
+        private Text Label(RectTransform parent, string name, Rect area, TextAnchor alignment, Color color, float scale = 1f)
         {
             var rect = Area(parent, name, area);
             var label = HudFactory.Label(rect, "Text", font, 8, alignment, color);
             label.raycastTarget = false;
-            UiFactory.Stretch(label.rectTransform);
+            var textRect = label.rectTransform;
+            textRect.anchorMin = textRect.anchorMax = textRect.pivot = new Vector2(0f, 1f);
+            textRect.anchoredPosition = Vector2.zero;
+            textRect.sizeDelta = area.size / scale;
+            textRect.localScale = Vector3.one * scale;
             return label;
         }
     }

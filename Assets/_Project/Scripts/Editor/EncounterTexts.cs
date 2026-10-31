@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using UnityEditor;
 
@@ -7,7 +6,8 @@ namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
     /// Düşman tanıtım pencerelerinin (EncounterScreen) ilk metinleri. Sahne kurulurken yalnızca boş alanlara yazılır:
-    /// sonra Düşman Ayarları'ndan (Tools/Shards/Düşman Ayarları) değiştirilen metin korunur.
+    /// sonra Düşman Ayarları'ndan (Tools/Shards/Düşman Ayarları) değiştirilen metin korunur. Elit sayfaları dengedeki
+    /// sayılardan kurulur (EncounterScreen.EliteText).
     /// </summary>
     public static class EncounterTexts
     {
@@ -47,10 +47,6 @@ namespace ShardsOfTheRealm.EditorTools
                 "Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur."),
         };
 
-        public const string EliteText =
-            "Elitler daha iri ve iki kat canlıdır, bir element taşırlar: Ateş yakar, Su can yeniler, Hava çok hızlıdır, Toprak çok dayanıklıdır.";
-        public const string EliteTip = "Rengi ve ışığı elementini gösterir.";
-
         /// <summary>Boş tanıtım alanlarını doldurur (doluysa dokunmaz).</summary>
         public static void FillMissing()
         {
@@ -68,9 +64,6 @@ namespace ShardsOfTheRealm.EditorTools
                     Fill(ref definition.encounterText, ref definition.encounterTip, entry))
                     Save(definition);
             }
-            var balance = AssetDatabase.LoadAssetAtPath<EnemyBalance>(SandboxSceneBuilder.EnemyBalancePath);
-            if (balance != null && Fill(ref balance.eliteEncounterText, ref balance.eliteEncounterTip, (EliteText, EliteTip)))
-                Save(balance);
         }
 
         private static bool Fill(ref string text, ref string tip, (string text, string tip) entry)
