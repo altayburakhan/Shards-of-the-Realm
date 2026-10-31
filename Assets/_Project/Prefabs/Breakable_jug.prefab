@@ -2431,8 +2431,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.BreakableProp
   spriteRenderer: {fileID: 7362496575179745108}
-  rubbleSprite: {fileID: 21300000, guid: 3f2feec7c3cd1474c8eb336a68710662, type: 3}
-  rubbleScale: 0.55
   debris: {fileID: 4725177692974093855}
   breakSound: 39
 --- !u!1 &8333242182858586038
