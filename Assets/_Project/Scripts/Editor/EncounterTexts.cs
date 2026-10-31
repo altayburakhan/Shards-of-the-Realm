@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Enemies;
+using UnityEditor;
+
+namespace ShardsOfTheRealm.EditorTools
+{
+    /// <summary>
+    /// Düşman tanıtım pencerelerinin (EncounterScreen) ilk metinleri. Sahne kurulurken yalnızca boş alanlara yazılır:
+    /// sonra Düşman Ayarları'ndan (Tools/Shards/Düşman Ayarları) değiştirilen metin korunur.
+    /// </summary>
+    public static class EncounterTexts
+    {
+        /// <summary>Düşman kimliği -> (ne yapar, nasıl yenilir).</summary>
+        public static readonly Dictionary<string, (string text, string tip)> Enemies = new Dictionary<string, (string, string)>
+        {
+            ["Goblin"] = ("Hızlı ve atak bir yağmacı. Üstüne koşar, çabuk ve sık vurur ama canı azdır.",
+                "Kalabalık gelirler; etrafını sarmalarına izin verme, tek tek indir."),
+            ["Skeleton"] = ("Yavaş ama sağlam. Paslı kılıcı sert vurur ve seni geriye iter.",
+                "Kılıcını kaldırdığını görünce blokla ya da geri çekil, sonra karşılık ver."),
+            ["GoblinArcher"] = ("Uzaktan ok atar ve sana yaklaşmaz; üstüne gidersen geri kaçar.",
+                "Okları kalkanla karşıla, yuvarlanarak arayı hızla kapat."),
+            ["Bat"] = ("Havada uçar ve çok hızlıdır. Isırığı seni birkaç saniye zehirler.",
+                "Uçtuğu için çukurları aşar; ısırmak için yaklaştığı anı kolla."),
+            ["SkeletonArcher"] = ("Uzaktan sert ve hızlı oklar atan bir iskelet; senden belli bir mesafede durur.",
+                "Oklarını blokla ve bir siper arkasından yaklaş."),
+            ["GiantSkeleton"] = ("Devasa ve ağır bir iskelet. Yavaş vurur ama tek vuruşu çok acıtır.",
+                "Vuruşunu hazırlarken yuvarlanarak kaç, ardından arkasından saldır."),
+            ["Slime"] = ("Isırığı asitle zehirler. Ölünce iki küçük ve hızlı balçığa bölünür.",
+                "Bölündükten sonra küçükleri hemen temizle, yoksa seni sararlar."),
+            ["GoblinBomber"] = ("Üstüne koşar ve fitili ateşler; yerde büyüyen kırmızı daire patlamanın alanıdır.",
+                "Fitil yanmadan öldür ya da daireden çık; patlama düşmanları da yakar."),
+            ["ShieldSoldier"] = ("Kalkanı, önünden gelen vuruşların çoğunu durdurur; saldırdıktan sonra bir an açık kalır.",
+                "Yandan ya da arkadan vur; zehir ve yanma kalkana takılmaz."),
+            ["Necromancer"] = ("Kendisi vurmaz; seni görünce yanına iskeletler diriltir ve senden uzak durur.",
+                "Önce onu indir; ölünce iskeletleri de dağılır."),
+            ["Mimic"] = ("Sandık kılığına girmiş bir canavar! Açmaya çalışınca canlanır ve sert ısırır.",
+                "Öldürünce gerçek bir sandık gibi açılır; ödülünü kaçırma."),
+        };
+
+        /// <summary>Boss tanımının asset adı -> (ne yapar, nasıl yenilir).</summary>
+        public static readonly Dictionary<string, (string text, string tip)> Bosses = new Dictionary<string, (string, string)>
+        {
+            ["MadSoldier"] = ("Kılıç savurur, yere vurur ya da duvara kadar hücum eder; her saldırıdan önce uyarı verir. Canı yarıya inince öfkelenir.",
+                "Saldırıdan sonraki duraksamada vur; öfkeliyken hücumdan sonra sersemler."),
+            ["Minotaur"] = ("Baltasıyla sık vurur; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.",
+                "Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur."),
+        };
+
+        public const string EliteText =
+            "Elitler daha iri ve iki kat canlıdır, bir element taşırlar: Ateş yakar, Su can yeniler, Hava çok hızlıdır, Toprak çok dayanıklıdır.";
+        public const string EliteTip = "Rengi ve ışığı elementini gösterir.";
+
+        /// <summary>Boş tanıtım alanlarını doldurur (doluysa dokunmaz).</summary>
+        public static void FillMissing()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:EnemyDefinition"))
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (definition != null && Enemies.TryGetValue(definition.id, out var entry) &&
+                    Fill(ref definition.encounterText, ref definition.encounterTip, entry))
+                    Save(definition);
+            }
+            foreach (var guid in AssetDatabase.FindAssets("t:BossDefinition"))
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<BossDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (definition != null && Bosses.TryGetValue(definition.name, out var entry) &&
+                    Fill(ref definition.encounterText, ref definition.encounterTip, entry))
+                    Save(definition);
+            }
+            var balance = AssetDatabase.LoadAssetAtPath<EnemyBalance>(SandboxSceneBuilder.EnemyBalancePath);
+            if (balance != null && Fill(ref balance.eliteEncounterText, ref balance.eliteEncounterTip, (EliteText, EliteTip)))
+                Save(balance);
+        }
+
+        private static bool Fill(ref string text, ref string tip, (string text, string tip) entry)
+        {
+            var changed = false;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                text = entry.text;
+                changed = true;
+            }
+            if (string.IsNullOrWhiteSpace(tip))
+            {
+                tip = entry.tip;
+                changed = true;
+            }
+            return changed;
+        }
+
+        private static void Save(UnityEngine.Object asset)
+        {
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+    }
+}

@@ -17,6 +17,8 @@ MonoBehaviour:
   moveSpeed: 2.5
   chargeSpeed: 11
   knockback: 7
+  encounterText: "K\u0131l\u0131\xE7 savurur, yere vurur ya da duvara kadar h\xFCcum eder; her sald\u0131r\u0131dan \xF6nce uyar\u0131 verir. Can\u0131 yar\u0131ya inince \xF6fkelenir."
+  encounterTip: "Sald\u0131r\u0131dan sonraki duraksamada vur; \xF6fkeliyken h\xFCcumdan sonra sersemler."
   slashDamage: 30
   slamDamage: 40
   chargeDamage: 40

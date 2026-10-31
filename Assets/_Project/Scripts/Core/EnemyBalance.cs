@@ -54,6 +54,11 @@ namespace ShardsOfTheRealm.Core
         [Tooltip("Vuruşlardan aldığı hasarın oranı (0.7 = %30 az; süreli hasar azalmaz).")]
         [Range(0f, 1f)] public float earthDamageTaken = 0.7f;
 
+        [Header("Tanıtım (ilk elit düşmanda çıkan pencere)")]
+        public string eliteEncounterTitle = "Elit Düşmanlar";
+        [TextArea(2, 6)] public string eliteEncounterText;
+        [TextArea(1, 3)] public string eliteEncounterTip;
+
         private static EnemyBalance current;
 
         /// <summary>Oyunun kullandığı denge: Resources'taki asset, yoksa varsayılanlar.</summary>

@@ -233,6 +233,8 @@ namespace ShardsOfTheRealm.UI
                 ClearUpgrades();
             if (GUILayout.Button("İksir ver (+1)"))
                 GivePotion();
+            if (GUILayout.Button("Düşman tanıtımlarını sıfırla"))
+                FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
         }
 
         private void DrawUpgrades()

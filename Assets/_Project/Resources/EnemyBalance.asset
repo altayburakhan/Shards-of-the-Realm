@@ -28,3 +28,6 @@ MonoBehaviour:
   airSpeedCap: 1.15
   airAttackTimeMultiplier: 0.6
   earthDamageTaken: 0.7
+  eliteEncounterTitle: "Elit D\xFC\u015Fmanlar"
+  eliteEncounterText: "Elitler daha iri ve iki kat canl\u0131d\u0131r, bir element ta\u015F\u0131rlar: Ate\u015F yakar, Su can yeniler, Hava \xE7ok h\u0131zl\u0131d\u0131r, Toprak \xE7ok dayan\u0131kl\u0131d\u0131r."
+  eliteEncounterTip: "Rengi ve \u0131\u015F\u0131\u011F\u0131 elementini g\xF6sterir."

@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "\xDCst\xFCne ko\u015Far ve fitili ate\u015Fler; yerde b\xFCy\xFCyen k\u0131rm\u0131z\u0131 daire patlaman\u0131n alan\u0131d\u0131r."
+  encounterTip: "Fitil yanmadan \xF6ld\xFCr ya da daireden \xE7\u0131k; patlama d\xFC\u015Fmanlar\u0131 da yakar."
   hurtSound: 37
   deathSound: 38

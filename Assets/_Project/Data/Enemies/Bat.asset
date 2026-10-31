@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 3
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Havada u\xE7ar ve \xE7ok h\u0131zl\u0131d\u0131r. Is\u0131r\u0131\u011F\u0131 seni birka\xE7 saniye zehirler."
+  encounterTip: "U\xE7tu\u011Fu i\xE7in \xE7ukurlar\u0131 a\u015Far; \u0131s\u0131rmak i\xE7in yakla\u015Ft\u0131\u011F\u0131 an\u0131 kolla."
   hurtSound: 8
   deathSound: 9

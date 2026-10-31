@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Sand\u0131k k\u0131l\u0131\u011F\u0131na girmi\u015F bir canavar! A\xE7maya \xE7al\u0131\u015F\u0131nca canlan\u0131r ve sert \u0131s\u0131r\u0131r."
+  encounterTip: "\xD6ld\xFCr\xFCnce ger\xE7ek bir sand\u0131k gibi a\xE7\u0131l\u0131r; \xF6d\xFCl\xFCn\xFC ka\xE7\u0131rma."
   hurtSound: 8
   deathSound: 9

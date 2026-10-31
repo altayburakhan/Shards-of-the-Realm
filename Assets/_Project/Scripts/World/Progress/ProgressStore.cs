@@ -14,8 +14,8 @@ namespace ShardsOfTheRealm.World
     }
 
     /// <summary>
-    /// Run'lar arası kalan her şey: kasadaki altın, kalıcı gelişim seviyeleri ve yarıda kalmış bir run'ın altını
-    /// (oyun kapanırsa bir sonraki açılışta ölüm gibi sayılır).
+    /// Run'lar arası kalan her şey: kasadaki altın, kalıcı gelişim seviyeleri, yarıda kalmış bir run'ın altını
+    /// (oyun kapanırsa bir sonraki açılışta ölüm gibi sayılır) ve tanıtımı gösterilmiş düşmanlar.
     /// </summary>
     [Serializable]
     public class ProgressData
@@ -25,6 +25,20 @@ namespace ShardsOfTheRealm.World
         public bool runPending;
         public int pendingSecured;
         public int pendingAtRisk;
+        /// <summary>Tanıtım penceresi bir kez gösterilmiş karşılaşmalar (düşman kimliği, "boss:..", "elite").</summary>
+        public List<string> seenEncounters = new List<string>();
+
+        public bool HasSeen(string encounterId) => seenEncounters != null && seenEncounters.Contains(encounterId);
+
+        /// <summary>Karşılaşmayı görüldü sayar; yeni eklendiyse true.</summary>
+        public bool MarkSeen(string encounterId)
+        {
+            seenEncounters ??= new List<string>();
+            if (string.IsNullOrEmpty(encounterId) || seenEncounters.Contains(encounterId))
+                return false;
+            seenEncounters.Add(encounterId);
+            return true;
+        }
 
         public int LevelOf(string id)
         {

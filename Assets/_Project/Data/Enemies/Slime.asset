@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 2
   poisonDamage: 1
   poisonTickSeconds: 0.5
+  encounterText: "Is\u0131r\u0131\u011F\u0131 asitle zehirler. \xD6l\xFCnce iki k\xFC\xE7\xFCk ve h\u0131zl\u0131 bal\xE7\u0131\u011Fa b\xF6l\xFCn\xFCr."
+  encounterTip: "B\xF6l\xFCnd\xFCkten sonra k\xFC\xE7\xFCkleri hemen temizle, yoksa seni sararlar."
   hurtSound: 8
   deathSound: 9

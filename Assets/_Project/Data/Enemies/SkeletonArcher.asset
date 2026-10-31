@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Uzaktan sert ve h\u0131zl\u0131 oklar atan bir iskelet; senden belli bir mesafede durur."
+  encounterTip: "Oklar\u0131n\u0131 blokla ve bir siper arkas\u0131ndan yakla\u015F."
   hurtSound: 8
   deathSound: 9

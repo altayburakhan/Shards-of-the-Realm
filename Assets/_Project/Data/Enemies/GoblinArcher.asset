@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Uzaktan ok atar ve sana yakla\u015Fmaz; \xFCst\xFCne gidersen geri ka\xE7ar."
+  encounterTip: "Oklar\u0131 kalkanla kar\u015F\u0131la, yuvarlanarak aray\u0131 h\u0131zla kapat."
   hurtSound: 37
   deathSound: 38

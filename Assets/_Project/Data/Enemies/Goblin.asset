@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "H\u0131zl\u0131 ve atak bir ya\u011Fmac\u0131. \xDCst\xFCne ko\u015Far, \xE7abuk ve s\u0131k vurur ama can\u0131 azd\u0131r."
+  encounterTip: "Kalabal\u0131k gelirler; etraf\u0131n\u0131 sarmalar\u0131na izin verme, tek tek indir."
   hurtSound: 37
   deathSound: 38

@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Kendisi vurmaz; seni g\xF6r\xFCnce yan\u0131na iskeletler diriltir ve senden uzak durur."
+  encounterTip: "\xD6nce onu indir; \xF6l\xFCnce iskeletleri de da\u011F\u0131l\u0131r."
   hurtSound: 8
   deathSound: 9

@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Devasa ve a\u011F\u0131r bir iskelet. Yava\u015F vurur ama tek vuru\u015Fu \xE7ok ac\u0131t\u0131r."
+  encounterTip: "Vuru\u015Funu haz\u0131rlarken yuvarlanarak ka\xE7, ard\u0131ndan arkas\u0131ndan sald\u0131r."
   hurtSound: 8
   deathSound: 9

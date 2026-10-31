@@ -111,6 +111,7 @@ namespace ShardsOfTheRealm.EditorTools
             BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
             BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
             BuildMobileControls(canvas, font);
+            BuildEncounterScreen(canvas, font);
             // Açıklama kutusu her şeyin üstünde çizilsin.
             Tooltip(panel).transform.SetAsLastSibling();
             Relayout(panel);
@@ -378,6 +379,22 @@ namespace ShardsOfTheRealm.EditorTools
             equipmentPanel.Bind(equipment);
             Fit(root);
             return equipmentPanel;
+        }
+
+        public const string EncounterWindowPath = "Assets/_Project/Art/UI/Encounter/encounter_window.png";
+
+        /// <summary>
+        /// Düşman tanıtımı (ilk karşılaşmada oyunu durduran ansiklopedi sayfası, PixelLab çizimi); tanıtım metinlerinin
+        /// boş olanlarını da doldurur.
+        /// </summary>
+        public static EncounterScreen BuildEncounterScreen(GameObject canvas, Font font)
+        {
+            EncounterTexts.FillMissing();
+            var root = HudFactory.Rect(canvas.transform, "EncounterScreen", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(root);
+            var screen = root.gameObject.AddComponent<EncounterScreen>();
+            screen.Configure(font, SandboxSceneBuilder.LoadSprite(EncounterWindowPath));
+            return screen;
         }
 
         /// <summary>Telefonda dokunmatik kontroller (PC'de açılışta hiçbir şey kurmaz): tuvalin tamamını kaplayan katman.</summary>

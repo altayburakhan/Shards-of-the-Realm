@@ -761,6 +761,7 @@ namespace ShardsOfTheRealm.EditorTools
                 AssetDatabase.SaveAssetIfDirty(definition);
             }
             controller.SetDefinition(definition);
+            EncounterTexts.FillMissing();
         }
 
         /// <summary>Sarsıntı patlamasının genişliği (piksel): sütunun genişliğine ölçeklenir.</summary>

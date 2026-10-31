@@ -72,6 +72,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [Tooltip("Zehir tikleri arası süre.")]
         public float poisonTickSeconds = 0.5f;
 
+        [Header("Tanıtım (ilk karşılaşmada çıkan pencere)")]
+        [Tooltip("Ne yapar; boşsa tanıtım penceresi çıkmaz (ör. küçük balçık).")]
+        [TextArea(2, 5)] public string encounterText;
+        [Tooltip("Nasıl yenilir (pencerede ayrı renkte).")]
+        [TextArea(1, 3)] public string encounterTip;
+
         [Header("Ses")]
         [Tooltip("Hasar alınca çıkardığı ses (goblin cırlaması gibi; genel inleme EnemyHurt).")]
         public SfxId hurtSound = SfxId.EnemyHurt;

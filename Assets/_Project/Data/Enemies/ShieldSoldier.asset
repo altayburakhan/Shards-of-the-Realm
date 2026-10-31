@@ -36,5 +36,7 @@ MonoBehaviour:
   poisonSeconds: 0
   poisonDamage: 2
   poisonTickSeconds: 0.5
+  encounterText: "Kalkan\u0131, \xF6n\xFCnden gelen vuru\u015Flar\u0131n \xE7o\u011Funu durdurur; sald\u0131rd\u0131ktan sonra bir an a\xE7\u0131k kal\u0131r."
+  encounterTip: "Yandan ya da arkadan vur; zehir ve yanma kalkana tak\u0131lmaz."
   hurtSound: 8
   deathSound: 9
