@@ -111,13 +111,11 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Nekromant: uzak durur, iskelet diriltir (EnemyNecromancer).</summary>
         public const string NecromancerId = "Necromancer";
 
-        /// <summary>Balçık: tek çizim (PixelLab), zıplar; ölünce iki küçük balçığa bölünür (EnemySlime).</summary>
+        /// <summary>Balçık: 8 yönlü zıplama ve saldırı kareleri (PixelLab); ölünce iki küçük balçığa bölünür (EnemySlime).</summary>
         public const string SlimeId = "Slime";
         public const string SlimeSmallId = "SlimeSmall";
-        public const string SlimeSpritePath = EnemyFramesFolder + "Slime/slime.png";
         public const float SlimeSmallScale = 0.6f;
         /// <summary>Yönlü karesi olmayan, tek çizimli türler (8 yönlü animasyon beklenmez).</summary>
-        public static readonly string[] StaticSpriteIds = { SlimeId };
 
         /// <summary>Mimik: rastgele çıkan türlerden değil, mimik sandıktan canlanır (MimicChest).</summary>
         public const string MimicId = "Mimic";
@@ -135,7 +133,7 @@ namespace ShardsOfTheRealm.EditorTools
             {
                 d.displayName = "Mimik";
                 d.firstRoom = 99;
-                d.maxHealth = 60;
+                d.maxHealth = 55;
                 d.colliderRadius = 0.35f;
                 d.moveSpeed = 2.8f;
                 d.aggroRange = 10f;
@@ -397,7 +395,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "İskelet";
                     d.firstRoom = 2;
-                    d.maxHealth = 60;
+                    d.maxHealth = 55;
                     d.moveSpeed = 1.8f;
                     d.attackDamage = 15;
                     d.attackWindup = 0.4f;
@@ -409,7 +407,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Goblin Yağmacı";
                     d.firstRoom = 1;
-                    d.maxHealth = 40;
+                    d.maxHealth = 35;
                     d.moveSpeed = 3.2f;
                     d.attackDamage = 8;
                     d.attackWindup = 0.2f;
@@ -440,7 +438,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Balçık";
                     d.firstRoom = 3;
-                    d.maxHealth = 50;
+                    d.maxHealth = 45;
                     d.colliderRadius = 0.32f;
                     d.moveSpeed = 2f;
                     d.aggroRange = 6f;
@@ -475,7 +473,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Kalkanlı Asker";
                     d.firstRoom = 7;
-                    d.maxHealth = 45;
+                    d.maxHealth = 40;
                     d.moveSpeed = 1.6f;
                     d.aggroRange = 7f;
                     d.attackRange = 1.3f;
@@ -489,7 +487,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Okçu Goblin";
                     d.firstRoom = 9;
-                    d.maxHealth = 35;
+                    d.maxHealth = 25;
                     d.moveSpeed = 2f;
                     d.aggroRange = 8f;
                     d.attackRange = 8f;
@@ -505,7 +503,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Yarasa";
                     d.firstRoom = 12;
-                    d.maxHealth = 8;
+                    d.maxHealth = 10;
                     d.colliderRadius = 0.22f;
                     d.moveSpeed = 4f;
                     d.aggroRange = 7f;
@@ -525,7 +523,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Okçu İskelet";
                     d.firstRoom = 14;
-                    d.maxHealth = 45;
+                    d.maxHealth = 40;
                     d.moveSpeed = 1.5f;
                     d.aggroRange = 8f;
                     d.attackRange = 5f;
@@ -542,7 +540,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     d.displayName = "Dev İskelet";
                     d.firstRoom = 17;
-                    d.maxHealth = 200;
+                    d.maxHealth = 160;
                     d.colliderRadius = 0.5f;
                     d.moveSpeed = 1.5f;
                     d.aggroRange = 8f;
@@ -569,8 +567,7 @@ namespace ShardsOfTheRealm.EditorTools
                 definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
                 var idle = EnemyFrames(folder, prefix, "idle");
-                definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0]
-                    : id == SlimeId ? LoadSprite(SlimeSpritePath) : null;
+                definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;
                 if (definition.ranged)
                     definition.projectile = arrow;
                 EditorUtility.SetDirty(definition);
@@ -608,11 +605,13 @@ namespace ShardsOfTheRealm.EditorTools
                 d.attackKnockback = 2f;
             });
             definition.tags = EnemyTags.Living;
-            definition.sprite = LoadSprite(SlimeSpritePath);
+            // Büyük balçığın kareleri, küçük boyda.
+            var idle = EnemyFrames("Slime", "slime", "idle");
+            definition.sprite = Facing8.Slice(idle, Facing8.South)[0];
             EditorUtility.SetDirty(definition);
             AssetDatabase.SaveAssetIfDirty(definition);
-            var prefab = CreateEnemyPrefab(EnemyPrefabPath(root, SlimeSmallId), definition, new Sprite[0], new Sprite[0],
-                new Sprite[0]);
+            var prefab = CreateEnemyPrefab(EnemyPrefabPath(root, SlimeSmallId), definition, idle,
+                EnemyFrames("Slime", "slime", "run"), EnemyFrames("Slime", "slime", "attack"));
             AddSlime(prefab, null, SlimeSmallScale);
             return prefab;
         }

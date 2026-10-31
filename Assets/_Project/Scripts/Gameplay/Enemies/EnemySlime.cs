@@ -4,7 +4,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Enemies
 {
     /// <summary>
-    /// Balçık (tek çizim, yönsüz): yürürken zıplar, yere inişte ezilip yukarıda uzar; saldırı hazırlığında şişer.
+    /// Balçık: 8 yönlü kareleri varsa (SpriteFrameAnimator) zıplaması ve saldırısı karelerde; yoksa (tek çizim) yürürken
+    /// kodla zıplar, yere inişte ezilip yukarıda uzar, saldırı hazırlığında şişer.
     /// splitPrefab doluysa (büyük balçık) ölünce yerinde SplitCount küçük balçığa bölünür; küçükler iki yana savrulur
     /// ve hemen kovalar. Bölünenler bölümün düşman sayısına katılmaz.
     /// </summary>
@@ -25,6 +26,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Rigidbody2D rigidBody;
         private Vector3 rest;
         private Vector3 restScale = Vector3.one;
+        private bool animated;
 
         public GameObject SplitPrefab => splitPrefab;
 
@@ -40,6 +42,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private void Awake()
         {
             rigidBody = GetComponent<Rigidbody2D>();
+            animated = GetComponent<Animation.SpriteFrameAnimator>() != null;
             if (body != null)
             {
                 rest = body.transform.localPosition;
@@ -87,7 +90,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         // Zıplama: havadayken uzar, yere inince ezilir; hazırlıkta (saldırıdan önce) şişer.
         private void LateUpdate()
         {
-            if (body == null || OwnHealth == null || OwnHealth.IsDead)
+            if (animated || body == null || OwnHealth == null || OwnHealth.IsDead)
                 return;
             var moving = rigidBody != null && rigidBody.linearVelocity.sqrMagnitude > 0.01f;
             var phase = moving ? Mathf.Repeat(Time.time / HopSeconds, 1f) : 0f;

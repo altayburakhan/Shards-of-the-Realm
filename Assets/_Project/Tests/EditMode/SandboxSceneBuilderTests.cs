@@ -181,9 +181,6 @@ namespace ShardsOfTheRealm.Tests
         {
             foreach (var (id, folder, prefix) in SandboxSceneBuilder.EnemyTypes)
             {
-                // Tek çizimli türler (balçık) yönsüz.
-                if (System.Array.IndexOf(SandboxSceneBuilder.StaticSpriteIds, id) >= 0)
-                    continue;
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.EnemyPrefabPath(TestRoot, id));
                 Assert.IsNotNull(prefab.GetComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>(), id);
                 Assert.IsNotNull(prefab.GetComponent<EnemyAnimationDriver>(), id);
