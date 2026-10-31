@@ -195,8 +195,9 @@ namespace ShardsOfTheRealm.Tests
             // Düzen Time.time ile kurulur (editörde açık kalma süresi): zamanlar ona göre.
             var t0 = Time.time;
             pattern.Tick(t0, 10f, true);
-            pattern.Tick(t0 + boss.Tuning.maxChaseSeconds, 10f, true);
-            pattern.Tick(t0 + boss.Tuning.maxChaseSeconds + boss.Tuning.chargeTelegraph + 0.01f, 10f, true);
+            // Sınırın biraz ötesi: t0 büyükken (t0 + 3) - t0 kayan noktada 3'ün altına düşebiliyor.
+            pattern.Tick(t0 + boss.Tuning.maxChaseSeconds + 0.01f, 10f, true);
+            pattern.Tick(t0 + boss.Tuning.maxChaseSeconds + boss.Tuning.chargeTelegraph + 0.02f, 10f, true);
             pattern.EndCharge(t0 + 5f, hitWall: true);
             Assert.AreEqual(BossState.Stunned, boss.State);
             effects.UpdateStars(t0 + 5f);
