@@ -26,5 +26,15 @@ namespace ShardsOfTheRealm.Core
                 return Application.isMobilePlatform;
             }
         }
+
+        /// <summary>Telefonda kare hızı (Android varsayılanı 30; dövüş 60'ta akıcı).</summary>
+        public const int MobileFrameRate = 60;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ApplyMobileFrameRate()
+        {
+            if (Application.isMobilePlatform)
+                Application.targetFrameRate = MobileFrameRate;
+        }
     }
 }

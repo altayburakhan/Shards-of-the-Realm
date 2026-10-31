@@ -1,0 +1,75 @@
+using UnityEditor;
+using UnityEditor.Android;
+using UnityEditor.Build;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.EditorTools
+{
+    /// <summary>
+    /// Android ayarları: yatay ekran (iki yöne döner), paket adı, IL2CPP + ARM64, çentikli ekranlarda oyun güvenli alanda,
+    /// uygulama simgesi (kristal amblem). Yalnızca Android'e ait ayarları değiştirir; PC sürümüne dokunmaz (şirket ve ürün
+    /// adı aynı kalır, çünkü PC'deki kayıt klasörü onlara bağlı). Menü: Tools/Shards/Android Ayarları.
+    /// </summary>
+    public static class AndroidSetup
+    {
+        public const string PackageName = "com.altayburakhan.shardsoftherealm";
+        public const AndroidSdkVersions MinSdk = AndroidSdkVersions.AndroidApiLevel26;
+        public const string IconFolder = "Assets/_Project/Art/UI/AppIcon";
+
+        private static readonly NamedBuildTarget Android = NamedBuildTarget.Android;
+
+        [MenuItem("Tools/Shards/Android Ayarları")]
+        public static void Apply()
+        {
+            PlayerSettings.SetApplicationIdentifier(Android, PackageName);
+            PlayerSettings.Android.minSdkVersion = MinSdk;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            PlayerSettings.SetScriptingBackend(Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+
+            // Yalnızca yatay: telefon çevrilince iki yatay yön arasında döner, dikeye geçmez.
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+
+            // Tam ekran; kamera çentiğin altına girmez, HUD ve tuşlar kesilmez.
+            PlayerSettings.Android.startInFullscreen = true;
+            PlayerSettings.Android.renderOutsideSafeArea = false;
+
+            ApplyIcons();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void ApplyIcons()
+        {
+            var foreground = AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "/icon_foreground.png");
+            var background = AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "/icon_background.png");
+            if (foreground == null || background == null)
+            {
+                Debug.LogWarning("Android simgeleri bulunamadı: " + IconFolder);
+                return;
+            }
+
+            // Uyarlanır simge: 1. katman arka plan, 2. katman ön plan.
+            SetIcons(AndroidPlatformIconKind.Adaptive, background, foreground);
+        }
+
+        private static void SetIcons(PlatformIconKind kind, params Texture2D[] layers)
+        {
+            var icons = PlayerSettings.GetPlatformIcons(Android, kind);
+            foreach (var icon in icons)
+                icon.SetTextures(layers);
+            PlayerSettings.SetPlatformIcons(Android, kind, icons);
+        }
+
+        /// <summary>Android ayarlarını uygular ve etkin platformu Android yapar (asset'ler yeniden içe aktarılır, uzun sürer).</summary>
+        public static bool SwitchToAndroid()
+        {
+            Apply();
+            return EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android
+                || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+        }
+    }
+}
