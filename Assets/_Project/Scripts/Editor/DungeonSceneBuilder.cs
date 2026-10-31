@@ -235,6 +235,9 @@ namespace ShardsOfTheRealm.EditorTools
             HudBuilder.BuildUpgradeIcons(canvas, player.GetComponent<PlayerUpgrades>(), pixelFont);
             BuildDamageNumbers(root);
 
+            // Bütün düşman değerleri tek yerde: Data/DusmanAyarlari.asset.
+            EnemyCatalogEditor.GetOrCreate();
+
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
 
