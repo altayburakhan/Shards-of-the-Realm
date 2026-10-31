@@ -75,6 +75,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(screen.IsShown);
             Assert.AreEqual(0f, Time.timeScale, "Oyun durur");
             Assert.AreEqual("Goblin", screen.ShownTitle);
+            Assert.IsEmpty(screen.GetComponentsInChildren<Shadow>(true), "Yazılar gölgesiz");
             Assert.IsTrue(ProgressStore.Load().HasSeen("Goblin"), "Kalıcı kayda yazıldı");
 
             screen.Close();

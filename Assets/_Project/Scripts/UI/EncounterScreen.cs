@@ -473,7 +473,6 @@ namespace ShardsOfTheRealm.UI
             windowRect.anchoredPosition = Vector2.zero;
 
             titleText = Label(windowRect, "Title", TitleArea, TextAnchor.MiddleCenter, RibbonText);
-            titleText.gameObject.AddComponent<Shadow>().effectColor = new Color(0.2f, 0.03f, 0.05f, 0.9f);
 
             // Portre penceresi: taşan kenarlar kırpılır, çizim ortada.
             var frame = Area(windowRect, "Portrait", PortraitArea);
@@ -516,12 +515,15 @@ namespace ShardsOfTheRealm.UI
             return rect;
         }
 
-        /// <summary>Alanı dolduran yazı; scale &lt; 1 ise yazı o boyda çizilir (alan aynı kalır, satır daha çok sığar).</summary>
+        /// <summary>Alanı dolduran gölgesiz yazı; scale &lt; 1 ise yazı o boyda çizilir (alan aynı kalır, satır daha çok sığar).</summary>
         private Text Label(RectTransform parent, string name, Rect area, TextAnchor alignment, Color color, float scale = 1f)
         {
             var rect = Area(parent, name, area);
             var label = HudFactory.Label(rect, "Text", font, 8, alignment, color);
             label.raycastTarget = false;
+            // Parşömende yazı düz mürekkep: HUD yazılarının koyu gölgesi yok.
+            foreach (var shadow in label.GetComponents<Shadow>())
+                DestroyImmediate(shadow);
             var textRect = label.rectTransform;
             textRect.anchorMin = textRect.anchorMax = textRect.pivot = new Vector2(0f, 1f);
             textRect.anchoredPosition = Vector2.zero;
