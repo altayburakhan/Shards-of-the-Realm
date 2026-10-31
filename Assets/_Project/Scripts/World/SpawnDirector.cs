@@ -58,6 +58,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject cursedChestPrefab;
         [Tooltip("Kayıp Yadigâr (Keşif Parşömeni): RelicPickup.")]
         [SerializeField] private GameObject relicPrefab;
+        [Tooltip("Kehanet Taşı (Gizem Parşömeni): OracleStone.")]
+        [SerializeField] private GameObject oraclePrefab;
 
         [Header("Elit düşman")]
         [Tooltip("Her elementin efekt kareleri (PixelLab): elitin arkasında ve önünde döngüyle oynar.")]
@@ -253,6 +255,122 @@ namespace ShardsOfTheRealm.World
             }
             DropPotion(painter.CellCenter(exit), SeedHash.Combine(currentMapSeed, RelicHunt.RelicStream));
             return chests;
+        }
+
+        public void SetOraclePrefab(GameObject prefab) => oraclePrefab = prefab;
+        public bool HasOraclePrefab => oraclePrefab != null;
+
+        /// <summary>Gizem Sandığı açıldı: ekranda yazacak sonuç.</summary>
+        public event System.Action<string> MysteryRevealed;
+
+        /// <summary>Bölümde sandık yoksa konan Gizem Sandığı sayısı.</summary>
+        public const int MinMysteryChests = 2;
+
+        /// <summary>
+        /// Bölümün normal sandıklarını Gizem Sandığı yapar (gizli oda ve görünmez sandık hariç): sonuç seed'e göre; mimik
+        /// çıkacaksa sandık yerinde mimik sandığa döner. Hiç sandık yoksa MinMysteryChests tane konur. Kaç tane oldu?
+        /// </summary>
+        public int MakeMysteryChests()
+        {
+            if (currentMap == null)
+                return 0;
+            var chests = new List<Chest>();
+            foreach (var go in spawned)
+            {
+                if (go != null && go.activeInHierarchy && go.TryGetComponent(out Chest chest) && !chest.IsOpened &&
+                    go.GetComponent<HiddenChest>() == null && go.GetComponent<MimicChest>() == null)
+                    chests.Add(chest);
+            }
+            for (var i = chests.Count; i < MinMysteryChests && chestPrefab != null; i++)
+            {
+                var cell = AngelPlacement.PickCell(currentMap, LastPlan, currentMapSeed,
+                    SeedHash.Combine(MysteryChest.MysteryStream, (ulong)i), chests.ConvertAll(c => CellOf(c.transform.position)));
+                if (cell == null)
+                    break;
+                var instance = Create(chestPrefab, cell.Value);
+                if (instance != null && instance.TryGetComponent(out Chest extra))
+                    chests.Add(extra);
+            }
+            for (var i = 0; i < chests.Count; i++)
+                MakeMystery(chests[i], MysteryChest.Roll(currentMapSeed, i), i);
+            return chests.Count;
+        }
+
+        private void MakeMystery(Chest chest, MysteryOutcome outcome, int index)
+        {
+            var go = chest.gameObject;
+            chest.Opened -= OnChestOpened;
+            if (outcome == MysteryOutcome.Mimic && mimicChestPrefab != null)
+            {
+                // Aynı yerde mimik: görünüşü yine Gizem Sandığı.
+                var cell = CellOf(go.transform.position);
+                spawned.Remove(go);
+                DestroySpawned(go);
+                go = Create(mimicChestPrefab, cell);
+                if (go.TryGetComponent(out MimicChest mimic))
+                    mimic.Navigation = navigation;
+                if (go.TryGetComponent(out Chest mimicChest))
+                    mimicChest.Opened += OnChestOpened;
+                go.AddComponent<MysteryChest>().Setup(outcome);
+                return;
+            }
+            if (outcome == MysteryOutcome.Mimic)
+                outcome = MysteryOutcome.Treasure;
+            var mystery = go.AddComponent<MysteryChest>();
+            mystery.Setup(outcome);
+            var seed = SeedHash.Combine(currentMapSeed, MysteryChest.MysteryStream, (ulong)index, 1UL);
+            chest.Opened += opened => OnMysteryOpened(mystery, opened.transform.position, seed);
+        }
+
+        private void OnMysteryOpened(MysteryChest mystery, Vector3 at, ulong seed)
+        {
+            mystery.Reveal();
+            var toss = SeedHash.Combine(seed, TossStream);
+            switch (mystery.Outcome)
+            {
+                case MysteryOutcome.Treasure:
+                    var tier = (EquipmentTier)Mathf.Min((int)EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck) + 1,
+                        (int)EquipmentTier.Orange);
+                    DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss, tier);
+                    break;
+                case MysteryOutcome.GoldRain:
+                    DropGold(MysteryChest.GoldRainGold, at, toss, GoldSource.Chest);
+                    break;
+                case MysteryOutcome.Orb:
+                    DropUpgradeOrb(at, seed);
+                    break;
+                case MysteryOutcome.Curse:
+                    var curse = FindFirstObjectByType<Gameplay.Upgrades.PlayerCurse>();
+                    if (curse != null)
+                        curse.Apply(new SeededRandom(seed).Pick(Gameplay.Upgrades.PlayerCurse.Pool));
+                    DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss,
+                        EquipmentTierOdds.RollCursed(RoomNumber, seed));
+                    break;
+            }
+            MysteryRevealed?.Invoke(MysteryChest.Describe(mystery.Outcome));
+        }
+
+        /// <summary>Kehanet Taşı'nı koyar (meleğin kuralıyla); yer ya da prefab yoksa null.</summary>
+        public OracleStone SpawnOracle()
+        {
+            if (oraclePrefab == null || currentMap == null)
+                return null;
+            var cell = AngelPlacement.PickCell(currentMap, LastPlan, currentMapSeed, OracleStone.OracleStream, null);
+            if (cell == null)
+                return null;
+            var instance = Create(oraclePrefab, cell.Value);
+            return instance != null ? instance.GetComponent<OracleStone>() : null;
+        }
+
+        /// <summary>Bölümde yaşayan düşmanları güçlendirir (kural sonradan gelince, ör. Kehanet: Kan Ayı).</summary>
+        public void EmpowerAlive(float damageMultiplier, float speedMultiplier)
+        {
+            foreach (var go in spawned)
+            {
+                if (go != null && go.activeInHierarchy && go.TryGetComponent(out EnemyController enemy) &&
+                    !(go.TryGetComponent(out Health health) && health.IsDead))
+                    enemy.Empower(damageMultiplier, speedMultiplier);
+            }
         }
 
         public void SetCursedChestPrefab(GameObject prefab) => cursedChestPrefab = prefab;

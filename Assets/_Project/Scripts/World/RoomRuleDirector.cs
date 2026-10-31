@@ -66,6 +66,14 @@ namespace ShardsOfTheRealm.World
         public IReadOnlyList<RelicBonus> RunRelics => runRelics;
         private readonly List<RelicBonus> runRelics = new List<RelicBonus>();
         public const string RelicGroup = "relics";
+        /// <summary>Kehanet Taşı'nın getirebileceği kurallar (bölüm kurulduktan sonra da uygulanabilenler).</summary>
+        public static readonly RoomRule[] OracleRules = { RoomRule.Darkness, RoomRule.BloodMoon, RoomRule.GiantHunt, RoomRule.GoldRush };
+        /// <summary>Kehanetle gelen kuralın ödülü bu kat (Karanlık'ta altın çarpanı).</summary>
+        public const int OracleRewardMultiplier = 2;
+        private int rewardMultiplier = 1;
+        /// <summary>Bu bölümde kehanetle gelen kural (yoksa None).</summary>
+        public RoomRule OracleRule { get; private set; }
+
         public const string VaultMessage = "Kasa açıldı! Çıkışın yanında sandıklar ve bir iksir seni bekliyor.";
 
         public void Configure(SpawnDirector director, Light2D ambientLight, Transform playerTransform)
@@ -85,6 +93,8 @@ namespace ShardsOfTheRealm.World
             IsTimerRunning = false;
             RelicsFound = 0;
             RelicsTotal = 0;
+            rewardMultiplier = 1;
+            OracleRule = RoomRule.None;
             if (rules != null)
                 active.AddRange(rules);
             if (spawnDirector == null)
@@ -107,7 +117,76 @@ namespace ShardsOfTheRealm.World
             TimeLeft = IsTimerRunning ? GoldRushSeconds(enemyCount) : 0f;
             if (Has(RoomRule.Relics))
                 BeginRelicHunt();
+            if (Has(RoomRule.Mystery))
+                BeginMystery();
             RulesStarted?.Invoke(active);
+        }
+
+        private void BeginMystery()
+        {
+            if (spawnDirector == null)
+                return;
+            spawnDirector.MysteryRevealed -= Announce;
+            spawnDirector.MysteryRevealed += Announce;
+            spawnDirector.MakeMysteryChests();
+            var oracle = spawnDirector.SpawnOracle();
+            if (oracle == null)
+                return;
+            oracle.Cast = CastOracle;
+            oracle.HasEnemies = () => spawnDirector.Enemies.Remaining > 0;
+        }
+
+        private void Announce(string message) => Announced?.Invoke(message);
+
+        /// <summary>
+        /// Kehanet: bölümde olmayan bir kural (OracleRules) seçilir ve hemen uygulanır (Karanlık: ışık ve altın; Kan Ayı:
+        /// yaşayan düşmanlar güçlenir; Dev Avı: yaşayanlar elit olur; Altın Ateşi: kalan düşmanlara göre süre); bölüm
+        /// temizlenince ödülü iki kat. Taşın altında kalacak yazıyı döner.
+        /// </summary>
+        public string CastOracle()
+        {
+            var choices = new List<RoomRule>();
+            foreach (var rule in OracleRules)
+            {
+                if (!Has(rule))
+                    choices.Add(rule);
+            }
+            if (choices.Count == 0)
+                return "Kehanet susuyor";
+            var chosen = new SeededRandom(SeedHash.Combine(roomSeed, OracleStone.OracleStream)).Pick(choices);
+            OracleRule = chosen;
+            active.Add(chosen);
+            rewardMultiplier = OracleRewardMultiplier;
+            var remaining = spawnDirector != null ? spawnDirector.Enemies.Remaining : 0;
+            switch (chosen)
+            {
+                case RoomRule.Darkness:
+                    if (spawnDirector != null)
+                        spawnDirector.EnemyGoldMultiplier = DarknessGold * OracleRewardMultiplier;
+                    break;
+                case RoomRule.BloodMoon:
+                    if (spawnDirector != null)
+                    {
+                        spawnDirector.EnemyDamageMultiplier = BloodMoonDamage;
+                        spawnDirector.EnemySpeedMultiplier = BloodMoonSpeed;
+                        spawnDirector.EmpowerAlive(BloodMoonDamage, BloodMoonSpeed);
+                    }
+                    break;
+                case RoomRule.GiantHunt:
+                    if (spawnDirector != null)
+                        spawnDirector.MakeAllElite();
+                    break;
+                case RoomRule.GoldRush:
+                    IsTimerRunning = remaining > 0;
+                    TimeLeft = IsTimerRunning ? GoldRushSeconds(remaining) : 0f;
+                    break;
+            }
+            ApplyLighting();
+            rewardPending = remaining > 0 && HasReward();
+            RulesStarted?.Invoke(active);
+            var name = RoomRules.NameOf(chosen);
+            Announced?.Invoke($"Kehanet: {name}! Temizlersen ödülü iki kat.");
+            return "Kehanet: " + name;
         }
 
         private void BeginRelicHunt()
@@ -134,7 +213,8 @@ namespace ShardsOfTheRealm.World
             var line = $"{RelicHunt.NameOf(relic.Bonus)}: {RelicHunt.EffectOf(relic.Bonus)}  ({RelicsFound}/{RelicsTotal})";
             if (RelicsFound >= RelicsTotal)
             {
-                spawnDirector?.SpawnVault();
+                if (spawnDirector != null)
+                    spawnDirector.SpawnVault();
                 SfxPlayer.Play(SfxId.Victory, relic.transform.position);
                 line += "\n" + VaultMessage;
             }
@@ -214,21 +294,27 @@ namespace ShardsOfTheRealm.World
             var seed = SeedHash.Combine(roomSeed, RewardStream);
             var lines = new List<string>();
 
+            var times = Mathf.Max(1, rewardMultiplier);
             if (spawnDirector != null)
             {
-                if (gear)
-                    spawnDirector.DropRuleReward(at, seed, luck);
-                if (Has(RoomRule.BloodMoon))
-                    spawnDirector.DropUpgradeOrb(at, SeedHash.Combine(seed, 1UL));
-                if (Has(RoomRule.GoldRush) && goldRushWon)
-                    spawnDirector.DropGold(GoldRushGold, at, SeedHash.Combine(seed, 2UL), GoldSource.Chest);
+                for (var i = 0; i < times; i++)
+                {
+                    var each = i == 0 ? seed : SeedHash.Combine(seed, 100UL + (ulong)i);
+                    if (gear)
+                        spawnDirector.DropRuleReward(at, each, luck);
+                    if (Has(RoomRule.BloodMoon))
+                        spawnDirector.DropUpgradeOrb(at, SeedHash.Combine(each, 1UL));
+                    if (Has(RoomRule.GoldRush) && goldRushWon)
+                        spawnDirector.DropGold(GoldRushGold, at, SeedHash.Combine(each, 2UL), GoldSource.Chest);
+                }
             }
+            var count = times > 1 ? times + " " : string.Empty;
             if (gear)
-                lines.Add("garanti parça");
+                lines.Add(count + "garanti parça");
             if (Has(RoomRule.BloodMoon))
-                lines.Add("özellik küresi");
+                lines.Add(count + "özellik küresi");
             if (Has(RoomRule.GoldRush) && goldRushWon)
-                lines.Add(GoldRushGold + " altın");
+                lines.Add(GoldRushGold * times + " altın");
             if (lines.Count == 0)
                 return;
             SfxPlayer.Play(SfxId.Victory, at);

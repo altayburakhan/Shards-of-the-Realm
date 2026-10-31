@@ -44,6 +44,7 @@ namespace ShardsOfTheRealm.EditorTools
             new Dictionary<string, (RoomRule, string)>
             {
                 ["exploration"] = (RoomRule.Relics, "Geniş, dallanan bir bölge."),
+                ["mystery"] = (RoomRule.Mystery, "Gizli geçit ve tuzak artar."),
             };
 
         public static string ScenePath(string root) => root + "/Scenes/Dungeon.unity";
@@ -220,6 +221,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetPotionPrefab(potionPrefab);
             director.SetCursedChestPrefab(CreateCursedChestPrefab(root));
             director.SetRelicPrefab(CreateRelicPrefab(RelicPrefabPath(root)));
+            director.SetOraclePrefab(CreateOraclePrefab(OraclePrefabPath(root), root));
             director.SetUpgradeOrbPrefab(upgradeOrbPrefab);
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
@@ -1135,6 +1137,19 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         public static string RelicPrefabPath(string root) => root + "/Prefabs/RelicPickup.prefab";
+        public static string OraclePrefabPath(string root) => root + "/Prefabs/OracleStone.prefab";
+        /// <summary>Kehanet Taşı (PixelLab, 48 px; meydan okuma taşının tarzında).</summary>
+        public const string OracleSpritePath = "Assets/_Project/Art/Biomes/Dungeon/oracle_stone.png";
+        public static readonly Color OracleGlowColor = new Color(0.72f, 0.4f, 1f);
+
+        /// <summary>Kehanet Taşı: sunak gibi katı, "[E] Kehanete dokun", mor ışık.</summary>
+        private static GameObject CreateOraclePrefab(string path, string root)
+        {
+            var stone = BuildShrine("OracleStone", OracleSpritePath, OracleStone.PromptText, OracleGlowColor, root,
+                out var body, out var prompt, out var glow);
+            stone.AddComponent<OracleStone>().Configure(body, prompt, glow);
+            return SandboxSceneBuilder.SavePrefab(stone, path);
+        }
 
         /// <summary>Kayıp Yadigârların görselleri (PixelLab, 20 px), RelicBonus sırasıyla: sandalet, kabza, muska.</summary>
         public static readonly string[] RelicSpritePaths =

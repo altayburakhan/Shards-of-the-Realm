@@ -24,6 +24,11 @@ namespace ShardsOfTheRealm.Generation
         /// üçü de bulununca çıkışın yanında kasa açılır.
         /// </summary>
         Relics,
+        /// <summary>
+        /// Bilinmeyen (Gizem): sandıklar Gizem Sandığı (ne çıkacağı belli değil); Kehanet Taşı bölüme anında rastgele bir
+        /// kural getirir, temizlenince ödülü iki kat.
+        /// </summary>
+        Mystery,
     }
 
     public static class RoomRules
@@ -38,6 +43,7 @@ namespace ShardsOfTheRealm.Generation
                 case RoomRule.BloodMoon: return "Kan Ayı";
                 case RoomRule.GoldRush: return "Altın Ateşi";
                 case RoomRule.Relics: return "Kayıp Yadigârlar";
+                case RoomRule.Mystery: return "Bilinmeyen";
                 default: return string.Empty;
             }
         }
@@ -53,6 +59,7 @@ namespace ShardsOfTheRealm.Generation
                 case RoomRule.BloodMoon: return "Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.";
                 case RoomRule.GoldRush: return "Süre sınırı! Yetişirsen altın ve garanti parça.";
                 case RoomRule.Relics: return "Harita açık. 3 yadigârı bul: her biri güç verir, üçü kasayı açar.";
+                case RoomRule.Mystery: return "Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü iki kat.";
                 default: return string.Empty;
             }
         }
