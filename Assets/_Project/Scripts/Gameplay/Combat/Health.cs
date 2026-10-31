@@ -56,6 +56,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public event Action<DamageInfo, int> Damaged;
         public event Action<int, int> Changed;
         public event Action Died;
+        /// <summary>Dokunulmazken gelen bir vuruş boşa gitti (ör. taklayla atlatıldı).</summary>
+        public event Action<DamageInfo> Evaded;
         /// <summary>Herhangi bir Health hasar aldı (hasar yazıları gibi genel dinleyiciler için).</summary>
         public static event Action<Health, DamageInfo, int> AnyDamaged;
 
@@ -130,8 +132,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Gerçekte düşülen hasarı döner. Ölü veya dokunulmazsa 0.</summary>
         public int TakeDamage(DamageInfo hit)
         {
-            if (IsDead || IsInvulnerable)
+            if (IsDead)
                 return 0;
+            if (IsInvulnerable)
+            {
+                if (hit.Amount > 0)
+                    Evaded?.Invoke(hit);
+                return 0;
+            }
 
             foreach (var filter in GetComponents<IIncomingDamageFilter>())
             {

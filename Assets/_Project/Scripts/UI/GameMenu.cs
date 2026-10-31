@@ -811,6 +811,15 @@ namespace ShardsOfTheRealm.UI
                 if (hidden.IsMarked && !hidden.IsRevealed)
                     targets.Add(hidden.transform.position);
             }
+            // Gizli Bilgi (Kamp): kırılmamış gizli duvarlar.
+            if (MetaPerks.SecretSenseActive)
+            {
+                foreach (var wall in FindObjectsByType<SecretWall>(FindObjectsInactive.Exclude))
+                {
+                    if (!wall.IsRevealed)
+                        targets.Add(wall.transform.position);
+                }
+            }
             for (var i = 0; i < Mathf.Max(targets.Count, relicMarkers.Count); i++)
             {
                 if (i >= relicMarkers.Count)

@@ -418,12 +418,41 @@ namespace ShardsOfTheRealm.World
         /// Run seed'i ve kaçıncı sandık olduğuna göre 3 yükseltme seçer. Seçim ekranı yoksa (dinleyen yoksa)
         /// beklemek oyunu kilitler; o durumda teklif atlanır.
         /// </summary>
+        public static readonly ulong RerollStream = SeedHash.FromString("offer-reroll");
+        private ulong lastOfferSeed;
+        private int rerollCount;
+
+        /// <summary>Kâhin (Kamp): sandık seçiminde bölüm başına yeniden atma hakkı.</summary>
+        public int RerollsPerRoom { get; set; }
+        public int RerollsLeft { get; private set; }
+        public bool CanRerollOffer => IsAwaitingUpgradeChoice && RerollsLeft > 0;
+
+        /// <summary>Yeni bölüm: yeniden atma hakları dolar.</summary>
+        public void ResetRerolls() => RerollsLeft = RerollsPerRoom;
+
+        /// <summary>Açık seçimi yeni seçeneklerle değiştirir (hak varsa); değiştiyse true.</summary>
+        public bool RerollOffer()
+        {
+            if (!CanRerollOffer || playerUpgrades == null)
+                return false;
+            var seed = SeedHash.Combine(lastOfferSeed, RerollStream, (ulong)++rerollCount);
+            var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
+                Mathf.Max(PendingUpgradeOffer.Count, OfferSize(ExtraOfferChance, seed)), seed);
+            if (offer.Count == 0)
+                return false;
+            RerollsLeft--;
+            PendingUpgradeOffer = offer;
+            UpgradeOfferRequested?.Invoke(offer);
+            return true;
+        }
+
         private void OfferUpgrades(ulong seed, string title)
         {
             if (playerUpgrades == null || UpgradeOfferRequested == null || IsAwaitingUpgradeChoice)
                 return;
 
             PendingUpgradeTitle = title;
+            lastOfferSeed = seed;
             var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
                 OfferSize(ExtraOfferChance, seed), seed);
             if (offer.Count > 0)

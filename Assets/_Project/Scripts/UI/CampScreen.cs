@@ -34,13 +34,15 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color LineOpen = new Color(0.95f, 0.78f, 0.4f, 0.9f);
 
         // Üst sırada 8 düğüm: 132 geniş, aralarında 20 boşluk (sütun 2 × 76 + 152).
-        private const float ColumnWidth = 304f;
-        private const float BaseRowY = -95f;
-        private const float UpperRowY = 115f;
-        private const float UpperSpread = 76f;
-        private const float NodeWidth = 132f;
-        private const float NodeHeight = 150f;
-        private const float IconSize = 64f;
+        // Üç sıra: temel, üstü ve kesişimler. Üst sıradaki 8 düğüm eşit aralıklı (2 × UpperSpread); kesişimler iki
+        // komşunun tam ortasında, uçtakiler dışa bir adım.
+        private const float ColumnWidth = 280f;
+        private const float BaseRowY = -132f;
+        private const float UpperRowY = 22f;
+        private const float UpperSpread = 70f;
+        private const float NodeWidth = 120f;
+        private const float NodeHeight = 120f;
+        private const float IconSize = 48f;
         private const float PunchSeconds = 0.25f;
         /// <summary>Kamp 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
         public const float PixelScale = 2f;
@@ -129,6 +131,15 @@ namespace ShardsOfTheRealm.UI
             return string.Format(upgrade.description, MetaUpgradeDefinition.FormatValue(shown));
         }
 
+        /// <summary>"Kilitli: Toparlanma sv.1 ve 3. Darbe sv.1 gerekir".</summary>
+        public static string LockText(MetaUpgradeDefinition upgrade)
+        {
+            var need = $"{upgrade.requires.displayName} seviye {upgrade.requiresLevel}";
+            if (upgrade.requiresAlso != null)
+                need += $" ve {upgrade.requiresAlso.displayName} seviye {upgrade.requiresAlsoLevel}";
+            return $"Kilitli: {need} gerekir";
+        }
+
         private const string GoldHex = "#FFD45A";
         private const string MutedHex = "#A89C8C";
         private const string AffordHex = "#8CFF80";
@@ -147,8 +158,7 @@ namespace ShardsOfTheRealm.UI
             switch (state)
             {
                 case NodeState.Locked:
-                    text.Append(upgrade.Describe()).Append(" / seviye\n")
-                        .Append(Colored($"Kilitli: {upgrade.requires.displayName} seviye {upgrade.requiresLevel} gerekir", MutedHex));
+                    text.Append(upgrade.Describe()).Append(" / seviye\n").Append(Colored(LockText(upgrade), MutedHex));
                     break;
                 case NodeState.Maxed:
                     text.Append(EffectAt(upgrade, level)).Append('\n').Append(Colored("Son seviye", GoldHex));
@@ -369,14 +379,17 @@ namespace ShardsOfTheRealm.UI
                 // Çizgiler düğümlerin altında çizilsin.
                 foreach (var node in nodes)
                 {
-                    if (node.Upgrade.requires == null)
-                        continue;
-                    var parent = nodes.Find(n => n.Upgrade == node.Upgrade.requires);
-                    if (parent == null)
-                        continue;
-                    var line = BuildLine(parent.Rect.anchoredPosition, node.Rect.anchoredPosition);
-                    line.transform.SetAsFirstSibling();
-                    lines.Add((line, parent.Upgrade));
+                    foreach (var required in new[] { node.Upgrade.requires, node.Upgrade.requiresAlso })
+                    {
+                        if (required == null)
+                            continue;
+                        var parent = nodes.Find(n => n.Upgrade == required);
+                        if (parent == null)
+                            continue;
+                        var line = BuildLine(parent.Rect.anchoredPosition, node.Rect.anchoredPosition);
+                        line.transform.SetAsFirstSibling();
+                        lines.Add((line, parent.Upgrade));
+                    }
                 }
             }
 
@@ -457,17 +470,29 @@ namespace ShardsOfTheRealm.UI
             Place(bankLabel.rectTransform, new Vector2(1f, 0.5f), new Vector2(-62f, 0f), new Vector2(100f, 30f));
         }
 
-        /// <summary>Ağaçtaki yer: dal sütunu, temel altta; üst satırdaki düğümler sütunda yan yana.</summary>
+        /// <summary>
+        /// Ağaçtaki yer: dal sütunu, temel altta; üst satırdaki düğümler sütunda yan yana. Kesişimler (tier 2) iki
+        /// ön koşulunun ortasında; tek ön koşulluysa (uç) onun bir adım dışında (sol dal sola, sağ dal sağa).
+        /// </summary>
         private Vector2 NodePosition(MetaUpgradeDefinition upgrade)
         {
             var x = (upgrade.branch - 1.5f) * ColumnWidth;
             if (upgrade.tier <= 0)
                 return new Vector2(x, BaseRowY);
+            var y = BaseRowY + upgrade.tier * (UpperRowY - BaseRowY);
+            if (upgrade.tier >= 2 && upgrade.requires != null)
+            {
+                var a = NodePosition(upgrade.requires).x;
+                var mid = upgrade.requiresAlso != null
+                    ? (a + NodePosition(upgrade.requiresAlso).x) / 2f
+                    : a + (upgrade.branch < 2 ? -UpperSpread : UpperSpread);
+                return new Vector2(mid, y);
+            }
 
             var siblings = catalog.upgrades.FindAll(u => u != null && u.branch == upgrade.branch && u.tier == upgrade.tier);
             var index = siblings.IndexOf(upgrade);
             var offset = (index - (siblings.Count - 1) / 2f) * UpperSpread * 2f;
-            return new Vector2(x + offset, BaseRowY + upgrade.tier * (UpperRowY - BaseRowY));
+            return new Vector2(x + offset, y);
         }
 
         private Node BuildNode(MetaUpgradeDefinition upgrade, Vector2 position)
@@ -480,12 +505,12 @@ namespace ShardsOfTheRealm.UI
 
             // Üstten alta: simge, ad, seviye kutucukları, fiyat.
             node.Icon = HudFactory.Icon(rect, "Icon", upgrade.icon, new Vector2(IconSize, IconSize));
-            Place(node.Icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(IconSize, IconSize));
+            Place(node.Icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(IconSize, IconSize));
 
             node.Name = HudFactory.Label(rect, "Name", font, 8, TextAnchor.MiddleCenter, HudFactory.KeyText);
             node.Name.text = upgrade.displayName;
             node.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(node.Name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(NodeWidth - 12f, 20f));
+            Place(node.Name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(NodeWidth - 10f, 20f));
 
             node.Pips = new Image[upgrade.MaxLevel];
             const float pip = 8f;
@@ -493,11 +518,11 @@ namespace ShardsOfTheRealm.UI
             {
                 node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, Color.gray);
                 Place(node.Pips[i].rectTransform, new Vector2(0.5f, 1f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 4f), -104f), new Vector2(pip, pip));
+                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 4f), -80f), new Vector2(pip, pip));
             }
 
             node.Cost = HudFactory.Label(rect, "Cost", font, 16, TextAnchor.MiddleCenter, CanAfford);
-            Place(node.Cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(NodeWidth - 8f, 20f));
+            Place(node.Cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(NodeWidth - 8f, 20f));
 
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = node.Frame;

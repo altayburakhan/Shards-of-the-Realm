@@ -23,6 +23,25 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         ExtraChestOption,
         DodgeInvulnerability,
         DodgeDamage,
+        // Kesişimler (üçüncü sıra): iki komşu gelişimin ortası.
+        /// <summary>Bölüm başına bir kez ölümcül vuruşu savuşturur.</summary>
+        LastBreath,
+        /// <summary>Can %25'in altına düşünce bölüm başına bir kez 3 sn can yenilenir (değer: toplam iyileşme oranı).</summary>
+        SecondWind,
+        /// <summary>Kombo vuruşu verdiği hasarın bu oranı kadar iyileştirir.</summary>
+        ComboLifesteal,
+        /// <summary>Kombo vuruşu ileri, duvarlardan geçen bir şok dalgası yollar (değer: kılıç hasarının oranı).</summary>
+        ComboShockwave,
+        /// <summary>Gizli duvarlar haritada görünür, çatlakları hep belli.</summary>
+        SecretSense,
+        /// <summary>Sandık seçiminde bölüm başına bu kadar yeniden atma.</summary>
+        OfferReroll,
+        /// <summary>Taklayla atlatılan her vuruş bu kadar altın düşürür.</summary>
+        DodgeGold,
+        /// <summary>Takla bitince bu kadar sn içindeki ilk vuruş kesin kritik.</summary>
+        DodgeCrit,
+        /// <summary>Takla bitince çevreye bu kadar hasarlık patlama.</summary>
+        DodgeBlast,
     }
 
     /// <summary>
@@ -47,6 +66,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         [Tooltip("Açılmak için gereken gelişim (boş: hep açık).")]
         public MetaUpgradeDefinition requires;
         public int requiresLevel = 3;
+        [Tooltip("Kesişim: ikinci gereken gelişim (boş: yalnızca requires).")]
+        public MetaUpgradeDefinition requiresAlso;
+        public int requiresAlsoLevel = 1;
         public Sprite icon;
 
         public int MaxLevel => costs.Count;
@@ -59,7 +81,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         /// <summary>Etkinin oransal olup olmadığı (açıklamada yüzde olarak yazılır).</summary>
         public bool IsPercent => effect == MetaEffect.GoldBonus || effect == MetaEffect.DamageReduction ||
-                                 effect == MetaEffect.BossHeal || effect == MetaEffect.ExtraChestOption;
+                                 effect == MetaEffect.BossHeal || effect == MetaEffect.ExtraChestOption ||
+                                 effect == MetaEffect.SecondWind || effect == MetaEffect.ComboLifesteal ||
+                                 effect == MetaEffect.ComboShockwave;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);

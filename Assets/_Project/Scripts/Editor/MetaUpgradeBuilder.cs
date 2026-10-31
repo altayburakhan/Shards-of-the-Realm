@@ -26,6 +26,16 @@ namespace ShardsOfTheRealm.EditorTools
         public const string WallStrike = "wall_strike";
         public const string RollGuard = "roll_guard";
         public const string RollTackle = "roll_tackle";
+        // Kesişimler (üçüncü sıra), soldan sağa.
+        public const string LastBreath = "last_breath";
+        public const string SecondWind = "second_wind";
+        public const string BloodLeech = "blood_leech";
+        public const string Shockwave = "shockwave";
+        public const string SecretSense = "secret_sense";
+        public const string Oracle = "oracle";
+        public const string LuckyEscape = "lucky_escape";
+        public const string ShadowStep = "shadow_step";
+        public const string BlastRoll = "blast_roll";
 
         private struct Spec
         {
@@ -39,6 +49,8 @@ namespace ShardsOfTheRealm.EditorTools
             public int Tier;
             public string Requires;
             public int RequiresLevel;
+            public string RequiresAlso;
+            public int RequiresAlsoLevel;
             public string Icon;
         }
 
@@ -87,6 +99,42 @@ namespace ShardsOfTheRealm.EditorTools
             new Spec { Id = RollTackle, Name = "Takla Hasarı", Description = "Taklada çarptığın düşmana {0} hasar", Effect = MetaEffect.DodgeDamage,
                 Value = 5f, Costs = new[] { 150, 250, 350 }, Branch = 3, Tier = 1, Requires = Roll, RequiresLevel = 3,
                 Icon = IconFolder + "meta_roll_tackle.png" },
+
+            // Kesişimler: iki komşu gelişimin ikisi de en az 1. seviyede; uçlardaki ikisi tek komşuya bağlı.
+            new Spec { Id = LastBreath, Name = "Son Nefes", Description = "Bölüm başına bir ölümcül vuruşu savuşturur",
+                Effect = MetaEffect.LastBreath, Value = 1f, Costs = new[] { 500 }, Branch = 0, Tier = 2,
+                Requires = DamageReduction, RequiresLevel = 1, Icon = IconFolder + "meta_last_breath.png" },
+            new Spec { Id = SecondWind, Name = "İkinci Rüzgâr", Description = "Can azalınca 3 sn'de %{0} iyileş",
+                Effect = MetaEffect.SecondWind, Value = 0.15f, Costs = new[] { 300, 550 }, Branch = 0, Tier = 2,
+                Requires = DamageReduction, RequiresLevel = 1, RequiresAlso = Recovery, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_second_wind.png" },
+            new Spec { Id = BloodLeech, Name = "Kan Emici", Description = "Kombo: verdiğin hasarın %{0} kadarı can olur",
+                Effect = MetaEffect.ComboLifesteal, Value = 0.1f, Costs = new[] { 350, 600 }, Branch = 1, Tier = 2,
+                Requires = Recovery, RequiresLevel = 1, RequiresAlso = ThirdHit, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_blood_leech.png" },
+            new Spec { Id = Shockwave, Name = "Şok Dalgası", Description = "Kombo, duvardan geçen bir dalga yollar (%{0} hasar)",
+                Effect = MetaEffect.ComboShockwave, Value = 0.25f, Costs = new[] { 400, 700 }, Branch = 1, Tier = 2,
+                Requires = ThirdHit, RequiresLevel = 1, RequiresAlso = WallStrike, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_shockwave.png" },
+            new Spec { Id = SecretSense, Name = "Gizli Bilgi", Description = "Gizli duvarlar haritada görünür",
+                Effect = MetaEffect.SecretSense, Value = 1f, Costs = new[] { 350 }, Branch = 2, Tier = 2,
+                Requires = WallStrike, RequiresLevel = 1, RequiresAlso = Prepared, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_secret_sense.png" },
+            new Spec { Id = Oracle, Name = "Kâhin", Description = "Sandık seçimini bölümde {0} kez yeniden at",
+                Effect = MetaEffect.OfferReroll, Value = 1f, Costs = new[] { 500 }, Branch = 2, Tier = 2,
+                Requires = Prepared, RequiresLevel = 1, RequiresAlso = LuckyChest, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_oracle.png" },
+            new Spec { Id = LuckyEscape, Name = "Şanslı Kaçış", Description = "Taklayla atlattığın vuruş {0} altın düşürür",
+                Effect = MetaEffect.DodgeGold, Value = 1f, Costs = new[] { 250, 450 }, Branch = 3, Tier = 2,
+                Requires = LuckyChest, RequiresLevel = 1, RequiresAlso = RollGuard, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_lucky_escape.png" },
+            new Spec { Id = ShadowStep, Name = "Gölge Adım", Description = "Takladan sonra {0} sn içindeki ilk vuruş kritik",
+                Effect = MetaEffect.DodgeCrit, Value = 1f, Costs = new[] { 450 }, Branch = 3, Tier = 2,
+                Requires = RollGuard, RequiresLevel = 1, RequiresAlso = RollTackle, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_shadow_step.png" },
+            new Spec { Id = BlastRoll, Name = "Patlayan Takla", Description = "Takla bitince çevreye {0} hasar",
+                Effect = MetaEffect.DodgeBlast, Value = 10f, Costs = new[] { 300, 550 }, Branch = 3, Tier = 2,
+                Requires = RollTackle, RequiresLevel = 1, Icon = IconFolder + "meta_blast_roll.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)
@@ -111,6 +159,12 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     upgrade.requires = byId[spec.Requires];
                     upgrade.requiresLevel = spec.RequiresLevel;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (!string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso == null)
+                {
+                    upgrade.requiresAlso = byId[spec.RequiresAlso];
+                    upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
                     EditorUtility.SetDirty(upgrade);
                 }
                 // Simge sonradan gelebilir (PixelLab): eksikse her kurulumda yeniden denenir.

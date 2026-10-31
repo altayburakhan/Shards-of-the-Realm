@@ -119,6 +119,7 @@ namespace ShardsOfTheRealm.World
                         tackler = player.gameObject.AddComponent<DodgeTackle>();
                     tackler.Damage = tackle;
                 }
+                ApplyPerks(data);
             }
 
             if (run != null)
@@ -127,6 +128,32 @@ namespace ShardsOfTheRealm.World
                 run.ExtraOfferChance = Total(catalog, MetaEffect.ExtraChestOption, data.LevelOf);
                 run.GrantRandomScrolls(Mathf.RoundToInt(Total(catalog, MetaEffect.StartingScroll, data.LevelOf)));
             }
+        }
+
+        /// <summary>Kesişim gelişimleri: oyuncudaki MetaPerks (gerekirse eklenir), Gizli Bilgi ve Kâhin.</summary>
+        private void ApplyPerks(ProgressData data)
+        {
+            var perks = player.GetComponent<MetaPerks>();
+            float Of(MetaEffect effect) => Total(catalog, effect, data.LevelOf);
+            var any = Of(MetaEffect.LastBreath) > 0f || Of(MetaEffect.SecondWind) > 0f || Of(MetaEffect.ComboLifesteal) > 0f ||
+                      Of(MetaEffect.ComboShockwave) > 0f || Of(MetaEffect.DodgeGold) > 0f || Of(MetaEffect.DodgeCrit) > 0f ||
+                      Of(MetaEffect.DodgeBlast) > 0f;
+            if (any && perks == null)
+                perks = player.gameObject.AddComponent<MetaPerks>();
+            if (perks != null)
+            {
+                perks.LastBreath = Of(MetaEffect.LastBreath) > 0f;
+                perks.SecondWind = Of(MetaEffect.SecondWind);
+                perks.ComboLifesteal = Of(MetaEffect.ComboLifesteal);
+                perks.ComboShockwave = Of(MetaEffect.ComboShockwave);
+                perks.DodgeGold = Mathf.RoundToInt(Of(MetaEffect.DodgeGold));
+                perks.DodgeCritSeconds = Of(MetaEffect.DodgeCrit);
+                perks.DodgeBlast = Mathf.RoundToInt(Of(MetaEffect.DodgeBlast));
+                perks.ResetRoom();
+            }
+            MetaPerks.SecretSenseActive = Of(MetaEffect.SecretSense) > 0f;
+            if (run != null)
+                run.RerollsPerRoom = Mathf.RoundToInt(Of(MetaEffect.OfferReroll));
         }
 
         private void OnEnable()
@@ -145,6 +172,10 @@ namespace ShardsOfTheRealm.World
         {
             if (roomIndex == 0)
                 Apply();
+            else if (player != null && player.TryGetComponent(out MetaPerks perks))
+                perks.ResetRoom();
+            if (run != null)
+                run.ResetRerolls();
         }
     }
 }

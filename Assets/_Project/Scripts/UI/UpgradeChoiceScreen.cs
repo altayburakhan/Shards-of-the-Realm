@@ -23,6 +23,9 @@ namespace ShardsOfTheRealm.UI
         public const float CrowdedCardScale = 0.78f;
         public const string Title = "Sandıktan bir güç seç";
         public const string Hint = "Oyun seçim yapana kadar duraklatıldı.";
+        /// <summary>Kâhin (Kamp): "Yeniden at (1)".</summary>
+        public static string RerollText(int left) => $"Yeniden at ({left})";
+        public bool IsRerollShown => rerollButton != null && rerollButton.gameObject.activeSelf;
         public static readonly Vector2 CardSize = new Vector2(190f, 270f);
         /// <summary>Kart çiziminin 9-dilim kenarları: ahşap çerçeve ve pirinç köşeler.</summary>
         public static readonly Vector4 CardBorder = new Vector4(20f, 20f, 20f, 20f);
@@ -71,6 +74,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private string[] subclassIds = new string[0];
         [SerializeField] private Sprite[] subclassIcons = new Sprite[0];
         [SerializeField] private RectTransform tip;
+        [SerializeField] private Button rerollButton;
+        [SerializeField] private Text rerollLabel;
         [SerializeField] private Text tipText;
 
         private readonly List<UpgradeDefinition> offer = new List<UpgradeDefinition>();
@@ -201,6 +206,7 @@ namespace ShardsOfTheRealm.UI
             }
 
             HideTip();
+            RefreshReroll();
             // Sandıktan mı özellik küresinden mi: başlık teklifin kaynağını söyler.
             if (titleText != null)
                 titleText.text = run != null && !string.IsNullOrEmpty(run.PendingUpgradeTitle) ? run.PendingUpgradeTitle : Title;
@@ -220,6 +226,19 @@ namespace ShardsOfTheRealm.UI
             tip.gameObject.SetActive(true);
             tip.SetAsLastSibling();
         }
+
+        private void RefreshReroll()
+        {
+            if (rerollButton == null)
+                return;
+            var can = run != null && run.CanRerollOffer;
+            rerollButton.gameObject.SetActive(can);
+            if (can)
+                rerollLabel.text = RerollText(run.RerollsLeft);
+        }
+
+        /// <summary>Kâhin: seçenekleri yeniden atar (run yeni teklifi gönderir, ekran onu gösterir).</summary>
+        public bool ClickReroll() => IsShown && run != null && run.RerollOffer();
 
         public void HideTip()
         {
@@ -314,6 +333,11 @@ namespace ShardsOfTheRealm.UI
 
         private void Wire()
         {
+            if (rerollButton != null)
+            {
+                rerollButton.onClick.RemoveAllListeners();
+                rerollButton.onClick.AddListener(() => ClickReroll());
+            }
             for (var i = 0; i < cards.Length; i++)
             {
                 var index = i;
@@ -389,6 +413,17 @@ namespace ShardsOfTheRealm.UI
             emblems = new Image[CardCount];
             for (var i = 0; i < CardCount; i++)
                 BuildCard(root, i);
+
+            // Kâhin: kartların altında "Yeniden at"; hak yoksa gizli.
+            var reroll = HudFactory.Rect(root, "Reroll", new Vector2(0.5f, 0.5f),
+                new Vector2(0f, CardY - CardSize.y * 0.5f - 16f), new Vector2(120f, 20f));
+            var rerollFrame = socketSprite != null ? HudFactory.Sliced(reroll, "Frame", socketSprite) : HudFactory.Fill(reroll, "Frame", HudFactory.Panel);
+            rerollFrame.raycastTarget = true;
+            rerollLabel = HudFactory.Label(reroll, "Label", font, FontSize, TextAnchor.MiddleCenter, Gold);
+            UiFactory.Stretch(rerollLabel.rectTransform);
+            rerollButton = reroll.gameObject.AddComponent<Button>();
+            rerollButton.targetGraphic = rerollFrame;
+            reroll.gameObject.SetActive(false);
 
             // Armanın bilgi kutusu (kartların önünde; sağ üst köşesi armanın sol altına denk gelir).
             tip = HudFactory.Rect(root, "SubclassTip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TipWidth, 40f));

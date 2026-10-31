@@ -64,7 +64,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>İpucunu bir adım günceller (Update'ten; testlerde elle): oyuncunun yakınlığı, nabız ve toz.</summary>
         public void TickHint(Vector2 playerPosition, float time)
         {
-            near = Vector2.Distance(playerPosition, transform.position) <= HintRadius;
+            // Gizli Bilgi (Kamp): çatlak her yerden belli.
+            near = MetaPerks.SecretSenseActive || Vector2.Distance(playerPosition, transform.position) <= HintRadius;
             if (crack == null)
                 crack = GetComponentInChildren<SpriteRenderer>();
             if (crack != null)

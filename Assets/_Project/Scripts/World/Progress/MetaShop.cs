@@ -11,7 +11,8 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Ön koşulu sağlanmış mı (ön koşulsuz gelişim hep açık).</summary>
         public static bool IsUnlocked(MetaUpgradeDefinition upgrade, ProgressData data) =>
-            upgrade != null && (upgrade.requires == null || LevelOf(upgrade.requires, data) >= upgrade.requiresLevel);
+            upgrade != null && (upgrade.requires == null || LevelOf(upgrade.requires, data) >= upgrade.requiresLevel) &&
+            (upgrade.requiresAlso == null || LevelOf(upgrade.requiresAlso, data) >= upgrade.requiresAlsoLevel);
 
         public static bool IsMaxed(MetaUpgradeDefinition upgrade, ProgressData data) =>
             upgrade != null && LevelOf(upgrade, data) >= upgrade.MaxLevel;
