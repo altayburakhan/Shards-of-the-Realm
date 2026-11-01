@@ -857,8 +857,13 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<SwingTrail>().Configure(renderer, PixelArtTextureImporter.CharacterPixelsPerUnit);
         }
 
+        /// <summary>
+        /// Oyuncu prefab'ını sıfırdan kurar; Unity'den düzenlenmiş sayısal ayarları (saldırı beklemesi, açı, itme...) eski
+        /// prefab'dan alıp korur (PrefabTuning).
+        /// </summary>
         internal static GameObject CreatePlayerPrefab(string path)
         {
+            var tuning = PrefabTuning.Capture(path);
             var player = CreateCharacterRoot("Player", 0.3f);
             player.tag = "Player";
 
@@ -903,6 +908,7 @@ namespace ShardsOfTheRealm.EditorTools
                 DungeonSceneBuilder.CreateShieldWallPrefab(root, DungeonSceneBuilder.ShieldWallPrefabPath(root)),
                 DungeonSceneBuilder.CreateEquipmentPickupPrefab(root, DungeonSceneBuilder.EquipmentPickupPrefabPath(root)));
 
+            PrefabTuning.Apply(tuning, player);
             return SavePrefab(player, path);
         }
 
@@ -995,7 +1001,7 @@ namespace ShardsOfTheRealm.EditorTools
             Stretch(panel.GetComponent<RectTransform>());
 
             var message = CreateText(panel.transform, "Message", font, 28, TextAnchor.MiddleCenter);
-            message.text = "Öldün\n<size=16>R ile yeniden başla</size>";
+            LocalizedText.Set(message, "sandbox.game_over");
             Stretch(message.rectTransform);
 
             canvasGo.AddComponent<GameOverScreen>().Bind(playerHealth, panel);

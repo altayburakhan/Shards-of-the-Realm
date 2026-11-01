@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.Generation
     {
         [Tooltip("Değişmez kimlik (ör. \"war\"). Seed hesabında kullanılır.")]
         public string id = "scroll";
-        public string displayName = "Parşömen";
+        public string displayName = "Scroll";
         [TextArea] public string description;
         public Sprite icon;
         public List<GenerationModifier> modifiers = new List<GenerationModifier>();

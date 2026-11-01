@@ -238,7 +238,7 @@ namespace ShardsOfTheRealm.World
             }
             if (prompt != null)
             {
-                prompt.text = "Zafer!";
+                prompt.text = Core.Localization.Loc.Get("runend.victory");
                 prompt.gameObject.SetActive(true);
             }
             if (glow != null)

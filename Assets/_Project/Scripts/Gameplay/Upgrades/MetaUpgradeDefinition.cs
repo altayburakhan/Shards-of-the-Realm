@@ -59,7 +59,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     public class MetaUpgradeDefinition : ScriptableObject
     {
         public string id = "meta";
-        public string displayName = "Gelişim";
+        public string displayName = "Meta Upgrade";
         [Tooltip("Kısa açıklama; {0} seviye başına değer (ör. \"+{0} azami can\").")]
         public string description = "";
         public MetaEffect effect;

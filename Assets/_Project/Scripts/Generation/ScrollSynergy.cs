@@ -29,7 +29,7 @@ namespace ShardsOfTheRealm.Generation
     public class ScrollSynergy : ScriptableObject
     {
         public string id = "synergy";
-        public string displayName = "Sinerji";
+        public string displayName = "Synergy";
         [TextArea] public string description;
 
         [Tooltip("Gereken parşömen id'leri; aynı id iki kez yazılırsa iki tane gerekir.")]

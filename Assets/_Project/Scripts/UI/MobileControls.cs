@@ -45,6 +45,7 @@ namespace ShardsOfTheRealm.UI
         public readonly struct ButtonSpec
         {
             public readonly string Name;
+            /// <summary>Yazının tr.txt anahtarı (simgesi yoksa düğmede görünür).</summary>
             public readonly string Label;
             public readonly string ControlPath;
             public readonly Vector2 Anchor;
@@ -73,19 +74,19 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Tuşlar; gamepad kontrolleri PlayerInputReader'ın bağlantılarıyla aynı.</summary>
         public static readonly ButtonSpec[] Buttons =
         {
-            new ButtonSpec("Attack", "Saldırı", "<Gamepad>/buttonWest", BottomRight, new Vector2(-80f, 78f), AttackRadius,
+            new ButtonSpec("Attack", Core.Localization.Loc.Key("mobile.attack"), "<Gamepad>/buttonWest", BottomRight, new Vector2(-80f, 78f), AttackRadius,
                 SkillBar.Sword, aims: true),
-            new ButtonSpec("Block", "Blok", "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 50f), BlockRadius,
+            new ButtonSpec("Block", Core.Localization.Loc.Key("mobile.block"), "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 50f), BlockRadius,
                 SkillBar.Shield, aims: true),
-            new ButtonSpec("Dodge", "Takla", "<Gamepad>/buttonSouth", BottomRight, new Vector2(-150f, 128f), ButtonRadius,
+            new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"), "<Gamepad>/buttonSouth", BottomRight, new Vector2(-150f, 128f), ButtonRadius,
                 SkillBar.Dodge),
-            new ButtonSpec("Special", "Z", "<Gamepad>/rightShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
+            new ButtonSpec("Special", Core.Localization.Loc.Key("skillbar.key.special"), "<Gamepad>/rightShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
                 SkillBar.Special),
-            new ButtonSpec("ShieldSpecial", "R", "<Gamepad>/leftShoulder", BottomRight, new Vector2(-38f, 146f), ButtonRadius,
+            new ButtonSpec("ShieldSpecial", Core.Localization.Loc.Key("skillbar.key.shield_special"), "<Gamepad>/leftShoulder", BottomRight, new Vector2(-38f, 146f), ButtonRadius,
                 SkillBar.ShieldSpecial),
-            new ButtonSpec("Potion", "İksir", "<Gamepad>/dpad/up", BottomLeft, new Vector2(176f, 36f), ButtonRadius,
+            new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"), "<Gamepad>/dpad/up", BottomLeft, new Vector2(176f, 36f), ButtonRadius,
                 SkillBar.Potion),
-            new ButtonSpec("Interact", "Kullan", "<Gamepad>/buttonNorth", BottomLeft, new Vector2(198f, 94f), 25f),
+            new ButtonSpec("Interact", Core.Localization.Loc.Key("mobile.interact"), "<Gamepad>/buttonNorth", BottomLeft, new Vector2(198f, 94f), 25f),
         };
 
         [SerializeField] private Font font;
@@ -230,7 +231,7 @@ namespace ShardsOfTheRealm.UI
             view.Rim = Circle(rect, "Rim", spec.Radius, RimColor, ring: true);
 
             view.Label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
-            view.Label.text = spec.Label;
+            LocalizedText.Set(view.Label, spec.Label);
             UiFactory.Stretch(view.Label.rectTransform);
             view.Timer = HudFactory.Label(rect, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(view.Timer.rectTransform);

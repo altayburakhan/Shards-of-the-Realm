@@ -49,13 +49,14 @@ namespace ShardsOfTheRealm.Tests
             var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
             try
             {
-                definition.id = "Goblin";
+                // tr.txt'de karşılığı olmayan kimlik: metinler asset alanlarından gelir.
+                definition.id = "TestEnemy";
                 definition.displayName = "Goblin Yağmacı";
                 Assert.IsFalse(EncounterScreen.TryCreate(definition, out _), "Metni yoksa tanıtılmaz (küçük balçık)");
                 definition.encounterText = "Hızlıdır.";
                 definition.encounterTip = "Blokla.";
                 Assert.IsTrue(EncounterScreen.TryCreate(definition, out var page));
-                Assert.AreEqual("Goblin", page.Id);
+                Assert.AreEqual("TestEnemy", page.Id);
                 Assert.AreEqual("Goblin Yağmacı", page.Title);
                 StringAssert.Contains("Hızlıdır.", EncounterScreen.BodyText(page));
                 StringAssert.Contains($"<color={EncounterScreen.TipColor}>İpucu: Blokla.", EncounterScreen.BodyText(page));

@@ -21,9 +21,10 @@ namespace ShardsOfTheRealm.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
             var combat = new SerializedObject(prefab.GetComponent<PlayerCombat>());
             Assert.AreEqual(10, combat.FindProperty("attackDamage").intValue, "Kılıç hasarı");
-            Assert.AreEqual(0.5f, combat.FindProperty("attackCooldown").floatValue, 0.0001f, "Saldırı bekleme süresi");
-            Assert.AreEqual(5f, combat.FindProperty("attackKnockback").floatValue, 0.0001f, "İtme kuvveti");
-            Assert.AreEqual(0.1f, combat.FindProperty("cleaveFalloff").floatValue, 0.0001f, "Her sonraki düşman %10 az");
+            // Unity'den ayarlandı (2026-11-01): bekleme 0.7, itme 4, savurmada her sonraki düşman %30 az.
+            Assert.AreEqual(0.7f, combat.FindProperty("attackCooldown").floatValue, 0.0001f, "Saldırı bekleme süresi");
+            Assert.AreEqual(4f, combat.FindProperty("attackKnockback").floatValue, 0.0001f, "İtme kuvveti");
+            Assert.AreEqual(0.3f, combat.FindProperty("cleaveFalloff").floatValue, 0.0001f, "Her sonraki düşman %30 az");
             Assert.AreEqual(0.75f, combat.FindProperty("blockReduction").floatValue, 0.0001f);
             Assert.AreEqual(150f, combat.FindProperty("blockArc").floatValue, 0.0001f);
             Assert.AreEqual(4f, prefab.GetComponent<PlayerMovement>().MoveSpeed, 0.0001f, "Hareket hızı");

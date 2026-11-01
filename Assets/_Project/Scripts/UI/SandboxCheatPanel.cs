@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -206,7 +207,7 @@ namespace ShardsOfTheRealm.UI
 
             if (!open)
             {
-                GUI.Label(new Rect(8f, screenHeight - 22f, 200f, 20f), "F1: Hile paneli");
+                GUI.Label(new Rect(8f, screenHeight - 22f, 200f, 20f), Loc.Get("sandbox.open_hint"));
                 return;
             }
 
@@ -223,30 +224,30 @@ namespace ShardsOfTheRealm.UI
 
         private void DrawPlayer()
         {
-            GUILayout.Label("<b>Oyuncu</b>  (F1 kapatır)", Rich());
+            GUILayout.Label(Loc.Get("sandbox.player"), Rich());
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Can doldur"))
+            if (GUILayout.Button(Loc.Get("sandbox.heal")))
                 Heal();
-            GodMode = GUILayout.Toggle(GodMode, "Ölümsüz");
+            GodMode = GUILayout.Toggle(GodMode, Loc.Get("sandbox.god_mode"));
             GUILayout.EndHorizontal();
-            if (GUILayout.Button("Yükseltmeleri sıfırla"))
+            if (GUILayout.Button(Loc.Get("sandbox.clear_upgrades")))
                 ClearUpgrades();
-            if (GUILayout.Button("İksir ver (+1)"))
+            if (GUILayout.Button(Loc.Get("sandbox.give_potion")))
                 GivePotion();
-            if (GUILayout.Button("Düşman tanıtımlarını sıfırla"))
+            if (GUILayout.Button(Loc.Get("sandbox.reset_encounters")))
                 FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
         }
 
         private void DrawUpgrades()
         {
             GUILayout.Space(6f);
-            GUILayout.Label("<b>Yükseltmeler</b>  (tıkla: +1 tier, Son: son tier)", Rich());
+            GUILayout.Label(Loc.Get("sandbox.upgrades"), Rich());
             string section = null;
             foreach (var upgrade in upgrades)
             {
                 if (upgrade == null)
                     continue;
-                var group = string.IsNullOrEmpty(upgrade.subclass) ? "Genel" : upgrade.subclass;
+                var group = string.IsNullOrEmpty(upgrade.subclass) ? Loc.Get("upgrade_category.general") : upgrade.subclass;
                 if (group != section)
                 {
                     section = group;
@@ -257,7 +258,7 @@ namespace ShardsOfTheRealm.UI
                 GUI.enabled = player != null && player.CanTake(upgrade);
                 if (GUILayout.Button($"{upgrade.Name}  {level}/{upgrade.MaxLevel}"))
                     TakeNext(upgrade);
-                if (GUILayout.Button("Son", GUILayout.Width(44f)))
+                if (GUILayout.Button(Loc.Get("sandbox.last_tier"), GUILayout.Width(44f)))
                     TakeAll(upgrade);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
@@ -269,8 +270,8 @@ namespace ShardsOfTheRealm.UI
             GUILayout.Space(6f);
             var playerEquipment = player != null ? player.GetComponent<PlayerEquipment>() : null;
             var bonus = playerEquipment != null ? playerEquipment.ChestChanceBonus : 0f;
-            GUILayout.Label($"<b>Ekipman</b>  (sandık olasılığı +%{bonus * 100f:0})", Rich());
-            GUILayout.Label("— Takılacak tier");
+            GUILayout.Label(Loc.Format("sandbox.equipment", Mathf.RoundToInt(bonus * 100f)), Rich());
+            GUILayout.Label("— " + Loc.Get("sandbox.tier_to_equip"));
             GUILayout.BeginHorizontal();
             for (var t = 0; t < EquipmentTiers.Count; t++)
             {
@@ -283,7 +284,7 @@ namespace ShardsOfTheRealm.UI
             GUILayout.EndHorizontal();
             foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor })
             {
-                GUILayout.Label(slot == EquipmentSlot.Weapon ? "— Kılıç" : slot == EquipmentSlot.Shield ? "— Kalkan" : "— Zırh");
+                GUILayout.Label("— " + Loc.Get(slot == EquipmentSlot.Weapon ? "slot.weapon" : slot == EquipmentSlot.Shield ? "slot.shield" : "slot.armor"));
                 var items = new List<EquipmentDefinition>();
                 foreach (var item in equipment)
                 {
@@ -303,7 +304,7 @@ namespace ShardsOfTheRealm.UI
                         Equip(item);
                 });
                 if (slot == EquipmentSlot.Armor && playerEquipment != null && playerEquipment.Armor != null &&
-                    GUILayout.Button("Zırhı çıkar (deri kıyafet)"))
+                    GUILayout.Button(Loc.Get("sandbox.remove_armor")))
                     playerEquipment.UnequipArmor();
             }
         }
@@ -311,7 +312,7 @@ namespace ShardsOfTheRealm.UI
         private void DrawWorld()
         {
             GUILayout.Space(6f);
-            GUILayout.Label("<b>Dünya</b>  (nişan yönüne konur)", Rich());
+            GUILayout.Label(Loc.Get("sandbox.world"), Rich());
             var prefabs = new List<GameObject>();
             foreach (var prefab in enemyPrefabs)
             {
@@ -330,7 +331,7 @@ namespace ShardsOfTheRealm.UI
                     props.Add(prefab);
             }
             if (props.Count > 0)
-                GUILayout.Label("— Kırılabilir eşya");
+                GUILayout.Label("— " + Loc.Get("sandbox.breakables"));
             ButtonGrid(props.Count, EnemyColumns, i =>
             {
                 if (GUILayout.Button(props[i].name.Replace("Breakable_", "")))
@@ -338,7 +339,7 @@ namespace ShardsOfTheRealm.UI
             });
             if (scrollPickupPrefab != null && scrollTypes.Length > 0)
             {
-                GUILayout.Label("— Parşömen");
+                GUILayout.Label("— " + Loc.Get("gamemenu.scroll"));
                 ButtonGrid(scrollTypes.Length, EnemyColumns, i =>
                 {
                     if (scrollTypes[i] != null && GUILayout.Button(scrollTypes[i].Name))
@@ -347,10 +348,10 @@ namespace ShardsOfTheRealm.UI
             }
             GUILayout.BeginHorizontal();
             GUI.enabled = trapPrefab != null;
-            if (GUILayout.Button("Tuzak koy"))
+            if (GUILayout.Button(Loc.Get("sandbox.place_trap")))
                 Spawn(trapPrefab);
             GUI.enabled = true;
-            if (GUILayout.Button("Temizle (düşman, tuzak)"))
+            if (GUILayout.Button(Loc.Get("sandbox.clear_world")))
                 ClearWorld();
             GUILayout.EndHorizontal();
         }

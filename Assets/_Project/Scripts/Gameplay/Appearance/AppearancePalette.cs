@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Appearance
 {
-    /// <summary>Bir renk seçeneği: adı ve tonları (koyudan açığa ya da çizimdeki tonlarla aynı sırada).</summary>
+    /// <summary>Bir renk seçeneği: kimliği (oyunda gösterilmez) ve tonları (koyudan açığa ya da çizimdeki tonlarla aynı sırada).</summary>
     public readonly struct ColorOption
     {
         public readonly string Name;
@@ -56,34 +56,34 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
 
         public static readonly ColorOption[] SkinTones =
         {
-            new ColorOption("Açık", "#fbe0c8", "#f2b994", "#d98b6c", "#a85a4a", "#c9734f"),
-            new ColorOption("Solgun", "#fff1e6", "#f6d4c0", "#e0aa92", "#b0716a", "#d08a76"),
-            new ColorOption("Buğday", "#f3cfa6", "#dfa877", "#bd8052", "#8c5238", "#a8643e"),
-            new ColorOption("Esmer", "#dcae84", "#bf8a5e", "#9a6541", "#6c412c", "#814c30"),
-            new ColorOption("Koyu", "#b4825f", "#946446", "#734832", "#4d2e22", "#633a28"),
-            new ColorOption("Abanoz", "#8c6046", "#6e4633", "#523224", "#36201a", "#46281e"),
+            new ColorOption("light", "#fbe0c8", "#f2b994", "#d98b6c", "#a85a4a", "#c9734f"),
+            new ColorOption("pale", "#fff1e6", "#f6d4c0", "#e0aa92", "#b0716a", "#d08a76"),
+            new ColorOption("wheat", "#f3cfa6", "#dfa877", "#bd8052", "#8c5238", "#a8643e"),
+            new ColorOption("tan", "#dcae84", "#bf8a5e", "#9a6541", "#6c412c", "#814c30"),
+            new ColorOption("dark", "#b4825f", "#946446", "#734832", "#4d2e22", "#633a28"),
+            new ColorOption("ebony", "#8c6046", "#6e4633", "#523224", "#36201a", "#46281e"),
         };
 
         public static readonly ColorOption[] EyeColors =
         {
-            new ColorOption("Mavi", "#5b8fd1", "#2f4f86"),
-            new ColorOption("Yeşil", "#62b86a", "#2e6e3a"),
-            new ColorOption("Kahve", "#a8743c", "#5e3a1e"),
-            new ColorOption("Gri", "#a9b5c4", "#56627a"),
-            new ColorOption("Kehribar", "#e3a83a", "#94600f"),
-            new ColorOption("Mor", "#a27ad8", "#57388c"),
+            new ColorOption("blue", "#5b8fd1", "#2f4f86"),
+            new ColorOption("green", "#62b86a", "#2e6e3a"),
+            new ColorOption("brown", "#a8743c", "#5e3a1e"),
+            new ColorOption("grey", "#a9b5c4", "#56627a"),
+            new ColorOption("amber", "#e3a83a", "#94600f"),
+            new ColorOption("purple", "#a27ad8", "#57388c"),
         };
 
         public static readonly ColorOption[] HairColors =
         {
-            new ColorOption("Kahve", "#3e2618", "#6b4129", "#93603c", "#b8875a"),
-            new ColorOption("Siyah", "#16131c", "#2b2733", "#45404f", "#69637a"),
-            new ColorOption("Sarı", "#8a5a1e", "#c48e34", "#e8c062", "#f7e3a2"),
-            new ColorOption("Kızıl", "#5e1e12", "#9a3a1c", "#cc5e2a", "#ec9252"),
-            new ColorOption("Kumral", "#5a3e26", "#87613c", "#ab875a", "#cfb184"),
-            new ColorOption("Gümüş", "#5d6170", "#8d93a3", "#bcc2cf", "#e7eaf0"),
-            new ColorOption("Mavi", "#1c2a5c", "#2e4c96", "#4d7cd0", "#86b2ee"),
-            new ColorOption("Pembe", "#6a2446", "#a8416e", "#d8709a", "#f2a8c6"),
+            new ColorOption("brown", "#3e2618", "#6b4129", "#93603c", "#b8875a"),
+            new ColorOption("black", "#16131c", "#2b2733", "#45404f", "#69637a"),
+            new ColorOption("blonde", "#8a5a1e", "#c48e34", "#e8c062", "#f7e3a2"),
+            new ColorOption("red", "#5e1e12", "#9a3a1c", "#cc5e2a", "#ec9252"),
+            new ColorOption("auburn", "#5a3e26", "#87613c", "#ab875a", "#cfb184"),
+            new ColorOption("silver", "#5d6170", "#8d93a3", "#bcc2cf", "#e7eaf0"),
+            new ColorOption("blue", "#1c2a5c", "#2e4c96", "#4d7cd0", "#86b2ee"),
+            new ColorOption("pink", "#6a2446", "#a8416e", "#d8709a", "#f2a8c6"),
         };
 
         public static readonly HairStyle[] HairStyles =

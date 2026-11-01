@@ -101,6 +101,45 @@ namespace ShardsOfTheRealm.Tests
             CollectionAssert.IsEmpty(duplicates);
         }
 
+        /// <summary>Editör özniteliklerinin metni (Inspector'da görünür, oyunda değil).</summary>
+        private static readonly Regex EditorAttribute = new Regex(
+            @"\[(?:Tooltip|Header|TextArea|CreateAssetMenu|MenuItem|ContextMenu|InspectorName)\((?:[^()""]|""(?:[^""\\]|\\.)*""|\([^()]*\))*\)\]",
+            RegexOptions.Singleline);
+
+        private static readonly Regex StringLiteral = new Regex(@"\$?@?""((?:[^""\\]|\\.)*)""");
+        private static readonly Regex TurkishLetter = new Regex("[çğıöşüÇĞİÖŞÜâ]");
+
+        /// <summary>
+        /// Oyun kodunda (editör kodu hariç) Türkçe harfli metin kalmadı: oyuncunun gördüğü her yazı tr.txt'den gelir.
+        /// Yorumlar, editör öznitelikleri ve konsol mesajları sayılmaz.
+        /// </summary>
+        [Test]
+        public void RuntimeCode_HasNoTurkishTextLiterals()
+        {
+            var found = new List<string>();
+            foreach (var folder in new[] { "Core", "Gameplay", "Generation", "World", "UI" })
+            {
+                foreach (var file in Directory.GetFiles(Path.Combine(ScriptsFolder, folder), "*.cs", SearchOption.AllDirectories))
+                {
+                    var lines = EditorAttribute.Replace(File.ReadAllText(file), string.Empty).Split('\n');
+                    for (var i = 0; i < lines.Length; i++)
+                    {
+                        var line = lines[i];
+                        var trimmed = line.TrimStart();
+                        if (trimmed.StartsWith("//") || line.Contains("Debug.Log") || line.Contains("Exception("))
+                            continue;
+                        var code = Regex.Replace(line, @"(?<!:)//.*$", string.Empty);
+                        foreach (Match literal in StringLiteral.Matches(code))
+                        {
+                            if (TurkishLetter.IsMatch(literal.Groups[1].Value))
+                                found.Add($"{Path.GetFileName(file)}: {literal.Value}");
+                        }
+                    }
+                }
+            }
+            CollectionAssert.IsEmpty(found, "Bu yazılar tr.txt'ye taşınmalı (Loc.Get)");
+        }
+
         /// <summary>Çeviriler aynı yer tutucuları kullanmalı (eksik {1} yazının yarım kalmasına yol açar).</summary>
         [Test]
         public void OtherLanguages_UseTheSamePlaceholders()

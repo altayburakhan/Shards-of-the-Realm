@@ -35,7 +35,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const int ShieldViewCount = 5;
 
         public string id = "equipment";
-        public string displayName = "Ekipman";
+        public string displayName = "Equipment";
 
         /// <summary>Oyunda görünen ad: tr.txt'den (equipment.&lt;id&gt;.name), yoksa displayName.</summary>
         public string Name => Core.Localization.Loc.GetOr($"equipment.{id}.name", displayName);

@@ -59,7 +59,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     public class UpgradeDefinition : ScriptableObject
     {
         public string id = "upgrade";
-        public string displayName = "Yükseltme";
+        public string displayName = "Upgrade";
         [TextArea] public string description;
         public Sprite icon;
         public UpgradeCategory category = UpgradeCategory.General;

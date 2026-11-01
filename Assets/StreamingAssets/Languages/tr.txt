@@ -896,6 +896,13 @@ hud.enemies_left = Düşman: {0}
 hud.relics = Yadigârlar {0}/{1}
 hud.health = Can {0}/{1}
 hud.health_shield = Can {0}/{1} +{2}
+hud.curse = Lanet: {0}
+hud.curse_rooms = {0} bölüm
+mobile.attack = Saldırı
+mobile.block = Blok
+mobile.dodge = Takla
+mobile.potion = İksir
+mobile.interact = Kullan
 
 # ------------------------------------------------------------
 # Yadigârlar ve kurallar
@@ -946,3 +953,24 @@ world.oracle.silent_clean = Kehanet susuyor (bölüm temiz)
 world.pickup.prompt = [E] Al: {0}
 world.pickup.bag_full = Çanta dolu
 world.cursed_chest.prompt = [E] Lanetli sandığı aç
+
+# ------------------------------------------------------------
+# Sandbox hile paneli
+# ------------------------------------------------------------
+sandbox.open_hint = F1: Hile paneli
+sandbox.player = <b>Oyuncu</b>  (F1 kapatır)
+sandbox.heal = Can doldur
+sandbox.god_mode = Ölümsüz
+sandbox.clear_upgrades = Yükseltmeleri sıfırla
+sandbox.give_potion = İksir ver (+1)
+sandbox.reset_encounters = Düşman tanıtımlarını sıfırla
+sandbox.upgrades = <b>Yükseltmeler</b>  (tıkla: +1 tier, Son: son tier)
+sandbox.last_tier = Son
+sandbox.equipment = <b>Ekipman</b>  (sandık olasılığı +%{0})
+sandbox.tier_to_equip = Takılacak tier
+sandbox.remove_armor = Zırhı çıkar (deri kıyafet)
+sandbox.world = <b>Dünya</b>  (nişan yönüne konur)
+sandbox.breakables = Kırılabilir eşya
+sandbox.place_trap = Tuzak koy
+sandbox.clear_world = Temizle (düşman, tuzak)
+sandbox.game_over = Öldün\n<size=16>R ile yeniden başla</size>
