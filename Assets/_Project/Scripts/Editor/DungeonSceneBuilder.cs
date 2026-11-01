@@ -553,6 +553,8 @@ namespace ShardsOfTheRealm.EditorTools
         public static List<UpgradeDefinition> LoadUpgrades()
         {
             WarriorUpgradesBuilder.Apply();
+            // Tablet ödülü (Fiziksel Direnç) ve boss parça sıraları.
+            CrystalShardsBuilder.Apply();
             var upgrades = new List<UpgradeDefinition>();
             foreach (var guid in AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { UpgradeFolder }))
             {

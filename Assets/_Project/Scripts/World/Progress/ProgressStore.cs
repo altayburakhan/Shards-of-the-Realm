@@ -27,6 +27,34 @@ namespace ShardsOfTheRealm.World
         public int pendingAtRisk;
         /// <summary>Tanıtım penceresi bir kez gösterilmiş karşılaşmalar (düşman kimliği, "boss:..", "elite").</summary>
         public List<string> seenEncounters = new List<string>();
+        /// <summary>Toplanan kristal parçaları: "tablet:sıra" (ör. "dungeon:0"); kalıcıdır (CrystalShards).</summary>
+        public List<string> shards = new List<string>();
+
+        public bool HasShard(string tablet, int index) => shards != null && shards.Contains(CrystalShards.Key(tablet, index));
+
+        /// <summary>Parçayı ekler; yeni eklendiyse true.</summary>
+        public bool AddShard(string tablet, int index)
+        {
+            shards ??= new List<string>();
+            var key = CrystalShards.Key(tablet, index);
+            if (string.IsNullOrEmpty(tablet) || index < 0 || shards.Contains(key))
+                return false;
+            shards.Add(key);
+            return true;
+        }
+
+        public int ShardCount(string tablet)
+        {
+            var count = 0;
+            for (var i = 0; i < CrystalShards.PiecesPerTablet; i++)
+            {
+                if (HasShard(tablet, i))
+                    count++;
+            }
+            return count;
+        }
+
+        public bool IsTabletComplete(string tablet) => ShardCount(tablet) >= CrystalShards.PiecesPerTablet;
 
         public bool HasSeen(string encounterId) => seenEncounters != null && seenEncounters.Contains(encounterId);
 

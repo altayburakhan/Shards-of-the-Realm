@@ -53,6 +53,9 @@ namespace ShardsOfTheRealm.EditorTools
                 AssetDatabase.LoadAssetAtPath<AudioClip>(DungeonSceneBuilder.CoinSoundPath), HudBuilder.PixelFont());
             // "Maceraya Başla" karakter yaratma ekranını açar (oradan zindana geçilir).
             screen.Bind(CharacterCreationSceneBuilder.ScenePath(root), MainMenuSceneBuilder.ScenePath(root));
+            // Sol üstte kristal tableti (toplanan parçalar).
+            var (empty, pieces, _) = CrystalShardsBuilder.LoadTablet(World.CrystalShards.DungeonTablet);
+            screen.SetTablet(empty, pieces);
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             CursorBuilder.AddMenuCursor();

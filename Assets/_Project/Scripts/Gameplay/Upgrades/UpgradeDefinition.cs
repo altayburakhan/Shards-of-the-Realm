@@ -84,6 +84,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         [Tooltip("Son tier alınınca karakterde görünen efekt (yoksa None).")]
         public MasteryVisual masteryVisual = MasteryVisual.None;
 
+        [Tooltip("Doluysa bu kristal tableti (ör. dungeon) tamamlanana kadar sandıklarda çıkmaz.")]
+        public string requiredTablet = "";
+
         [Tooltip("Bir run'da en fazla kaç kez alınabilir.")]
         public int maxStacks = 3;
 

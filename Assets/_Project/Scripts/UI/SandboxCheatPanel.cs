@@ -236,6 +236,12 @@ namespace ShardsOfTheRealm.UI
                 GivePotion();
             if (GUILayout.Button(Loc.Get("sandbox.reset_encounters")))
                 FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Loc.Get("sandbox.give_shard")))
+                FindFirstObjectByType<ShardTabletScreen>()?.GrantNext();
+            if (GUILayout.Button(Loc.Get("sandbox.reset_shards")))
+                ShardTabletScreen.ResetShards();
+            GUILayout.EndHorizontal();
         }
 
         private void DrawUpgrades()

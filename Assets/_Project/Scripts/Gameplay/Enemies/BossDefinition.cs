@@ -20,6 +20,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [Tooltip("Vuruşlarının oyuncuyu itme kuvveti.")]
         [Min(0f)] public float knockback = 7f;
 
+        [Header("Kristal parçası")]
+        [Tooltip("Yenilince verdiği parçanın tableti (biyom; ör. dungeon). Boş: parça vermez.")]
+        public string shardTablet = "";
+        [Tooltip("Tabletteki sırası (0, 1, 2); -1: parça vermez.")]
+        public int shardIndex = -1;
+
         [Header("Tanıtım (ilk karşılaşmada çıkan pencere)")]
         [TextArea(2, 5)] public string encounterText;
         [TextArea(1, 3)] public string encounterTip;

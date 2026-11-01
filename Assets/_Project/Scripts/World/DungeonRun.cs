@@ -262,6 +262,7 @@ namespace ShardsOfTheRealm.World
         /// </summary>
         public void StartRun(ulong seed, ulong? firstMapSeed = null)
         {
+            RefreshUnlockedTablets();
             StopAllCoroutines();
             SetPaused(false);
             IsTransitioning = false;
@@ -427,6 +428,30 @@ namespace ShardsOfTheRealm.World
         public int RerollsLeft { get; private set; }
         public bool CanRerollOffer => IsAwaitingUpgradeChoice && RerollsLeft > 0;
 
+        /// <summary>
+        /// Sandıkta çıkabilir mi: oyuncu alabiliyor ve (varsa) gerektirdiği kristal tableti tamamlanmış. Tabletler run başında
+        /// kayıttan okunur (UnlockedTablets).
+        /// </summary>
+        private bool CanOffer(UpgradeDefinition upgrade) =>
+            playerUpgrades.CanTake(upgrade) && TabletAllows(upgrade, UnlockedTablets);
+
+        /// <summary>Özelliğin gerektirdiği tablet (varsa) tamamlanmış mı?</summary>
+        public static bool TabletAllows(UpgradeDefinition upgrade, ICollection<string> unlocked) =>
+            upgrade != null && (string.IsNullOrEmpty(upgrade.requiredTablet) ||
+                                (unlocked != null && unlocked.Contains(upgrade.requiredTablet)));
+
+        /// <summary>Tamamlanmış kristal tabletleri (run başında ve parça toplanınca güncellenir).</summary>
+        public HashSet<string> UnlockedTablets { get; } = new HashSet<string>();
+
+        /// <summary>Kayıttan tamamlanmış tabletleri okur.</summary>
+        public void RefreshUnlockedTablets()
+        {
+            UnlockedTablets.Clear();
+            var data = ProgressStore.Load();
+            if (data.IsTabletComplete(CrystalShards.DungeonTablet))
+                UnlockedTablets.Add(CrystalShards.DungeonTablet);
+        }
+
         /// <summary>Yeni bölüm: yeniden atma hakları dolar.</summary>
         public void ResetRerolls() => RerollsLeft = RerollsPerRoom;
 
@@ -436,7 +461,7 @@ namespace ShardsOfTheRealm.World
             if (!CanRerollOffer || playerUpgrades == null)
                 return false;
             var seed = SeedHash.Combine(lastOfferSeed, RerollStream, (ulong)++rerollCount);
-            var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
+            var offer = UpgradeRoller.Roll(upgradePool, CanOffer, playerUpgrades.CountOf,
                 Mathf.Max(PendingUpgradeOffer.Count, OfferSize(ExtraOfferChance, seed)), seed);
             if (offer.Count == 0)
                 return false;
@@ -453,7 +478,7 @@ namespace ShardsOfTheRealm.World
 
             PendingUpgradeTitle = title;
             lastOfferSeed = seed;
-            var offer = UpgradeRoller.Roll(upgradePool, playerUpgrades.CanTake, playerUpgrades.CountOf,
+            var offer = UpgradeRoller.Roll(upgradePool, CanOffer, playerUpgrades.CountOf,
                 OfferSize(ExtraOfferChance, seed), seed);
             if (offer.Count > 0)
                 BeginUpgradeOffer(offer);

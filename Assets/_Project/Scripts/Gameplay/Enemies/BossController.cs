@@ -557,8 +557,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 SfxPlayer.Play(sound, body.position);
         }
 
+        /// <summary>Herhangi bir boss yenildi (kristal parçası, ShardTabletScreen).</summary>
+        public static event System.Action<BossController> Defeated;
+
         private void OnDied()
         {
+            Defeated?.Invoke(this);
             Play(sounds.deathRoar);
             Pattern.Kill();
             stompWaves.Clear();

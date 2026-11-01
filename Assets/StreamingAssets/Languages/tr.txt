@@ -246,6 +246,8 @@ upgrade.wide_range.name = Geniş Yelpaze
 upgrade.wide_range.tier1 = Savurma açısı +10°\nSaldırı menzili +0.5 birim
 upgrade.wide_range.tier2 = Savurma açısı +30°\nSaldırı menzili +1 birim
 upgrade.wide_range.tier3 = Savurma açısı +80°\nSaldırı menzili +2 birim
+upgrade.physical_resistance.name = Fiziksel Direnç
+upgrade.physical_resistance.description = Alınan vuruş hasarı -%3.
 
 # ------------------------------------------------------------
 # Kamp gelişimleri
@@ -974,3 +976,18 @@ sandbox.breakables = Kırılabilir eşya
 sandbox.place_trap = Tuzak koy
 sandbox.clear_world = Temizle (düşman, tuzak)
 sandbox.game_over = Öldün\n<size=16>R ile yeniden başla</size>
+
+# ------------------------------------------------------------
+# Kristal Parçaları
+# ------------------------------------------------------------
+shard.title = Kristal Parçası
+shard.tablet.dungeon = Zindan Kristali
+shard.progress = {0} {1}/{2}
+shard.lore.dungeon = Zindanı çarpıklaştıran kristalin bir parçası. Taşıyanı deliliğe sürükleyen güç, tablete oturunca söner.
+shard.complete = Kristal tamamlandı!
+shard.unlocked = Yeni güç açıldı: {0}
+shard.unlocked_hint = Sonraki run'larda sandıklardan çıkabilir.
+shard.continue = Devam (E / Boşluk)
+camp.tablet_reward = Üç parça toplanınca açılır: {0}
+sandbox.give_shard = Kristal parçası ver
+sandbox.reset_shards = Parçaları sıfırla

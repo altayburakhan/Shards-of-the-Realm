@@ -17,6 +17,8 @@ MonoBehaviour:
   moveSpeed: 3
   chargeSpeed: 11
   knockback: 7
+  shardTablet: dungeon
+  shardIndex: 1
   encounterText: "Baltas\u0131yla s\u0131k vurur; arada d\xF6nerek kovalar, h\xFCcum eder ya da yeri sarsan dalgalar yollar."
   encounterTip: "D\xF6nme ve h\xFCcumdan sonra sersemler: en \xE7ok hasar\u0131 o an vur."
   slashDamage: 40

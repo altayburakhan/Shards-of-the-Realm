@@ -223,6 +223,8 @@ upgrade.heavy_blow.tier2 = Sword damage +60%\nAttack speed -40%\nKnockback +3 un
 upgrade.heavy_blow.tier3 = Sword damage +100%\nKnockback +5 units\nEnemies knocked into a structure take 50 extra damage
 upgrade.keen_eye.name = Keen Eye
 upgrade.keen_eye.description = Critical hit chance +10% (critical hits deal 2× damage).
+upgrade.physical_resistance.name = Physical Resistance
+upgrade.physical_resistance.description = Hit damage taken -3%.
 upgrade.quick_blade.name = Quick Blade
 upgrade.quick_blade.description = Attack speed +15%.
 upgrade.strength.name = Strength
@@ -973,3 +975,18 @@ sandbox.breakables = Breakables
 sandbox.place_trap = Place trap
 sandbox.clear_world = Clear (enemies, traps)
 sandbox.game_over = You Died\n<size=16>Press R to restart</size>
+
+# ------------------------------------------------------------
+# Crystal Shards
+# ------------------------------------------------------------
+shard.title = Crystal Shard
+shard.tablet.dungeon = Dungeon Crystal
+shard.progress = {0} {1}/{2}
+shard.lore.dungeon = A shard of the crystal that warped the dungeon. The power that drives its bearer mad fades once it rests in the tablet.
+shard.complete = The crystal is whole!
+shard.unlocked = New power unlocked: {0}
+shard.unlocked_hint = It can now appear in chests in future runs.
+shard.continue = Continue (E / Space)
+camp.tablet_reward = Unlocks when all three shards are collected: {0}
+sandbox.give_shard = Give crystal shard
+sandbox.reset_shards = Reset shards

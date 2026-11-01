@@ -202,6 +202,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             ApplyFighterEffects();
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));
+            // Fiziksel Direnç (tablet ödülü): alınınca bileşen eklenir.
+            var resistance = stats.Get(PlayerStat.PhysicalResistance);
+            if (resistance > 0f || GetComponent<PhysicalResistance>() != null)
+            {
+                if (!TryGetComponent(out PhysicalResistance armor))
+                    armor = gameObject.AddComponent<PhysicalResistance>();
+                armor.Fraction = resistance;
+            }
         }
     }
 }

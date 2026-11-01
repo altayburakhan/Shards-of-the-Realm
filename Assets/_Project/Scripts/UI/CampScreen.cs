@@ -58,6 +58,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite coin;
         [SerializeField] private AudioClip buySound;
         [SerializeField] private Font font;
+        [Tooltip("Kristal tableti: oyuk ve parçalar (CrystalShardsBuilder).")]
+        [SerializeField] private Sprite tabletEmpty;
+        [SerializeField] private Sprite[] tabletPieces = new Sprite[0];
         [Tooltip("Maceraya Başla'nın açtığı sahne (karakter yaratma).")]
         [SerializeField] private string adventureScenePath;
         [SerializeField] private string menuScenePath;
@@ -102,6 +105,72 @@ namespace ShardsOfTheRealm.UI
         }
 
         public string AdventureScenePath => adventureScenePath;
+
+        public void SetTablet(Sprite empty, Sprite[] pieces)
+        {
+            tabletEmpty = empty;
+            tabletPieces = pieces ?? new Sprite[0];
+        }
+
+        private Image[] tabletImages = new Image[0];
+        private Text tabletLabel;
+
+        /// <summary>Tablet satırı: "Zindan Kristali 2/3".</summary>
+        public string TabletText => tabletLabel != null ? tabletLabel.text : string.Empty;
+
+        /// <summary>Tabletin üstüne gelince alttaki kutuda: hikâye, parçalar ve açtığı güç.</summary>
+        public static string TabletDetail(ProgressData progress)
+        {
+            var count = progress != null ? progress.ShardCount(CrystalShards.DungeonTablet) : 0;
+            var text = new StringBuilder();
+            text.Append(Colored(Loc.Format("shard.progress", Loc.Get("shard.tablet.dungeon"), count, CrystalShards.PiecesPerTablet),
+                GoldHex)).Append('\n').Append(Loc.Get("shard.lore.dungeon")).Append('\n');
+            var reward = Loc.Get("upgrade.physical_resistance.name");
+            text.Append(count >= CrystalShards.PiecesPerTablet
+                ? Colored(Loc.Format("shard.unlocked", reward), AffordHex)
+                : Colored(Loc.Format("camp.tablet_reward", reward), MutedHex));
+            return text.ToString();
+        }
+
+        /// <summary>Sol üstte, sıfırla düğmesinin altında kristal tableti; toplanan parçalar takılı.</summary>
+        private void BuildTablet(RectTransform root)
+        {
+            if (tabletEmpty == null)
+                return;
+            const float size = 144f;
+            var box = HudFactory.Rect(root, "Tablet", new Vector2(0f, 1f), new Vector2(24f + 135f - size / 2f, -76f),
+                new Vector2(size, size));
+            box.pivot = new Vector2(0f, 1f);
+            var empty = HudFactory.Icon(box, "Empty", tabletEmpty, Vector2.one * size);
+            empty.raycastTarget = true;
+            tabletImages = new Image[tabletPieces.Length];
+            for (var i = 0; i < tabletImages.Length; i++)
+                tabletImages[i] = HudFactory.Icon(box, "Piece" + i, tabletPieces[i], Vector2.one * size);
+            tabletLabel = HudFactory.Label(box, "Label", font, 16, TextAnchor.UpperCenter, GoldText);
+            tabletLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(tabletLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(270f, 20f));
+            tabletLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            var hover = box.gameObject.AddComponent<HoverRelay>();
+            hover.Entered = () =>
+            {
+                if (detail != null)
+                    detail.text = TabletDetail(data);
+            };
+            hover.Exited = () =>
+            {
+                if (detail != null)
+                    detail.text = HintText;
+            };
+        }
+
+        private void RefreshTablet()
+        {
+            for (var i = 0; i < tabletImages.Length; i++)
+                tabletImages[i].enabled = data != null && data.HasShard(CrystalShards.DungeonTablet, i);
+            if (tabletLabel != null)
+                tabletLabel.text = Loc.Format("shard.progress", Loc.Get("shard.tablet.dungeon"),
+                    data != null ? data.ShardCount(CrystalShards.DungeonTablet) : 0, CrystalShards.PiecesPerTablet);
+        }
 
         public void Bind(string adventureScene, string menuScene)
         {
@@ -321,6 +390,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (bankLabel != null)
                 bankLabel.text = data.bank.ToString();
+            RefreshTablet();
             foreach (var node in nodes)
             {
                 var state = StateOf(node.Upgrade, data);
@@ -416,6 +486,7 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(270f, 36f));
             ((RectTransform)reset.transform).pivot = new Vector2(0f, 1f);
             reset.onClick.AddListener(AskReset);
+            BuildTablet(root);
             BuildTooltip(root);
             BuildConfirm(root);
 

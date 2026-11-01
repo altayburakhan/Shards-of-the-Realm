@@ -112,6 +112,7 @@ namespace ShardsOfTheRealm.EditorTools
             BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
             BuildMobileControls(canvas, font);
             BuildEncounterScreen(canvas, font);
+            BuildShardTablet(canvas, font);
             // Açıklama kutusu her şeyin üstünde çizilsin.
             Tooltip(panel).transform.SetAsLastSibling();
             Relayout(panel);
@@ -394,6 +395,18 @@ namespace ShardsOfTheRealm.EditorTools
             UiFactory.Stretch(root);
             var screen = root.gameObject.AddComponent<EncounterScreen>();
             screen.Configure(font, SandboxSceneBuilder.LoadSprite(EncounterWindowPath));
+            return screen;
+        }
+
+        /// <summary>Kristal Parçası penceresi (boss yenilince parça tablete oturur); Dungeon ve Sandbox.</summary>
+        public static ShardTabletScreen BuildShardTablet(GameObject canvas, Font font)
+        {
+            CrystalShardsBuilder.Apply();
+            var root = HudFactory.Rect(canvas.transform, "ShardTabletScreen", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(root);
+            var screen = root.gameObject.AddComponent<ShardTabletScreen>();
+            var (empty, pieces, full) = CrystalShardsBuilder.LoadTablet(World.CrystalShards.DungeonTablet);
+            screen.Configure(font, empty, pieces, full);
             return screen;
         }
 

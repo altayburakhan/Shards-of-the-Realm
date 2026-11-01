@@ -58,6 +58,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         ComboDash,
         /// <summary>Yuvarlanmanın bekleme süresi (sn; Takla Ustası azaltır).</summary>
         DodgeCooldown,
+        /// <summary>Fiziksel Direnç: vuruş hasarı bu oran kadar azalır (süreli hasar değil; 0.03 = %3).</summary>
+        PhysicalResistance,
     }
 
     public enum StatOperation
@@ -183,6 +185,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.BlockMoveMultiplier: return Mathf.Clamp01(value);
                 case PlayerStat.BlockArc: return Mathf.Clamp(value, 0f, 360f);
                 case PlayerStat.CleaveFalloff: return Mathf.Clamp01(value);
+                case PlayerStat.PhysicalResistance: return Mathf.Clamp(value, 0f, 0.9f);
                 case PlayerStat.BleedLifesteal: return Mathf.Clamp01(value);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);
                 default: return Mathf.Max(0f, value);
