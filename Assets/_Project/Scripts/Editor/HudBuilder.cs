@@ -421,11 +421,15 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>Lanet yazısı: sol üstte, yükseltme simgelerinin altında (lanet yokken gizli).</summary>
+        /// <summary>Lanet ve bölüm kuralı yazıları (HUD'un normal 8 puntosundan küçük).</summary>
+        public const int SmallHudFontSize = 6;
+
         public static CurseLabel BuildCurseLabel(GameObject canvas, PlayerCurse curse, Font font)
         {
             var root = HudFactory.Rect(canvas.transform, "CurseLabel", new Vector2(0f, 1f), new Vector2(8f, -34f), new Vector2(300f, 12f));
             root.pivot = new Vector2(0f, 1f);
-            var text = HudFactory.Label(root, "Text", font, 8, TextAnchor.UpperLeft, HudFactory.KeyText);
+            // Küçük yazı: lanet bilgisi ekranı kaplamasın.
+            var text = HudFactory.Label(root, "Text", font, SmallHudFontSize, TextAnchor.UpperLeft, HudFactory.KeyText);
             text.supportRichText = true;
             var rect = text.rectTransform;
             rect.anchorMin = Vector2.zero;

@@ -47,24 +47,28 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void AirElite_UsesOwnCopy_SharedDefinitionUnchanged()
         {
-            var shared = ScriptableObject.CreateInstance<EnemyDefinition>();
-            shared.moveSpeed = 2f;
-            var go = new GameObject("Goblin", typeof(Rigidbody2D));
-            go.AddComponent<Health>();
-            var controller = go.AddComponent<EnemyController>();
-            controller.SetDefinition(shared);
+            // Kodun varsayılan dengesiyle (Unity'deki ayar dosyasından bağımsız).
+            using (new DefaultBalance())
+            {
+                var shared = ScriptableObject.CreateInstance<EnemyDefinition>();
+                shared.moveSpeed = 2f;
+                var go = new GameObject("Goblin", typeof(Rigidbody2D));
+                go.AddComponent<Health>();
+                var controller = go.AddComponent<EnemyController>();
+                controller.SetDefinition(shared);
 
-            try
-            {
-                go.AddComponent<EnemyElite>().Configure(EliteElement.Air, null);
-                Assert.AreNotSame(shared, controller.Definition);
-                Assert.AreEqual(2.9f, controller.Definition.moveSpeed, 1e-4f);
-                Assert.AreEqual(2f, shared.moveSpeed, 1e-4f, "Ortak tanım değişmez");
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-                Object.DestroyImmediate(shared);
+                try
+                {
+                    go.AddComponent<EnemyElite>().Configure(EliteElement.Air, null);
+                    Assert.AreNotSame(shared, controller.Definition);
+                    Assert.AreEqual(2.9f, controller.Definition.moveSpeed, 1e-4f);
+                    Assert.AreEqual(2f, shared.moveSpeed, 1e-4f, "Ortak tanım değişmez");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(go);
+                    Object.DestroyImmediate(shared);
+                }
             }
         }
     }

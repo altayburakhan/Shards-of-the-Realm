@@ -352,14 +352,15 @@ namespace ShardsOfTheRealm.EditorTools
             var font = HudBuilder.PixelFont();
             var root = HudFactory.Rect(canvas.transform, "RoomRules", new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(360f, 60f));
             root.pivot = new Vector2(0.5f, 1f);
-            var title = HudFactory.Label(root, "Title", font, 8, TextAnchor.UpperCenter, Color.white);
+            // Parşömen kuralları küçük yazıyla (ekranın üstünü kaplamasın).
+            var title = HudFactory.Label(root, "Title", font, HudBuilder.SmallHudFontSize, TextAnchor.UpperCenter, Color.white);
             title.supportRichText = true;
-            title.lineSpacing = 1.4f;
+            title.lineSpacing = 1.3f;
             var titleRect = title.rectTransform;
             titleRect.anchorMin = titleRect.anchorMax = titleRect.pivot = new Vector2(0.5f, 1f);
-            titleRect.anchoredPosition = new Vector2(0f, -14f);
+            titleRect.anchoredPosition = new Vector2(0f, -11f);
             titleRect.sizeDelta = new Vector2(360f, 46f);
-            var timer = HudFactory.Label(root, "Timer", font, 8, TextAnchor.UpperCenter, HudFactory.KeyText);
+            var timer = HudFactory.Label(root, "Timer", font, HudBuilder.SmallHudFontSize, TextAnchor.UpperCenter, HudFactory.KeyText);
             timer.supportRichText = true;
             var timerRect = timer.rectTransform;
             timerRect.anchorMin = timerRect.anchorMax = timerRect.pivot = new Vector2(0.5f, 1f);

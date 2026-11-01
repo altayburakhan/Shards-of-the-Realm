@@ -37,10 +37,16 @@ namespace ShardsOfTheRealm.World
             seed = Random.value * 100f;
         }
 
+        /// <summary>
+        /// Bütün meşalelerin (oyuncu ve duvar) yarıçap çarpanı: Karanlık kuralı daraltır (RoomRuleDirector), görüş yakın
+        /// çevreyle sınırlı kalır. Normalde 1.
+        /// </summary>
+        public static float RadiusScale { get; set; } = 1f;
+
         private void Update()
         {
             light2D.intensity = baseIntensity * Factor(Time.time, seed, intensityAmount, speed);
-            light2D.pointLightOuterRadius = baseRadius * Factor(Time.time, seed + 37f, radiusAmount, speed);
+            light2D.pointLightOuterRadius = baseRadius * RadiusScale * Factor(Time.time, seed + 37f, radiusAmount, speed);
         }
     }
 }

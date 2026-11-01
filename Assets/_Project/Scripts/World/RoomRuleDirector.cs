@@ -20,7 +20,9 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public class RoomRuleDirector : MonoBehaviour
     {
-        public const float DarknessAmbient = 0.2f;
+        /// <summary>Karanlık: genel ışık neredeyse sıfır (zifiri), meşaleler DarknessTorchScale kadar daralır.</summary>
+        public const float DarknessAmbient = 0.02f;
+        public const float DarknessTorchScale = 0.42f;
         public const float DarknessGold = 2f;
         public const float BloodMoonDamage = 1.25f;
         public const float BloodMoonSpeed = 1.25f;
@@ -348,10 +350,15 @@ namespace ShardsOfTheRealm.World
             Announced?.Invoke(Core.Localization.Loc.Format("rules.reward", string.Join(", ", lines)));
         }
 
+        private void OnDestroy() => LightFlicker.RadiusScale = 1f;
+
         private void ApplyLighting()
         {
             if (ambient == null)
+            {
+                LightFlicker.RadiusScale = Has(RoomRule.Darkness) ? DarknessTorchScale : 1f;
                 return;
+            }
             if (baseIntensity < 0f)
             {
                 baseIntensity = ambient.intensity;
@@ -366,6 +373,7 @@ namespace ShardsOfTheRealm.World
             }
             if (Has(RoomRule.Darkness))
                 intensity *= DarknessAmbient;
+            LightFlicker.RadiusScale = Has(RoomRule.Darkness) ? DarknessTorchScale : 1f;
             ambient.intensity = intensity;
             ambient.color = color;
         }

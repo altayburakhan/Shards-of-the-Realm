@@ -136,6 +136,9 @@ namespace ShardsOfTheRealm.World
         }
         public bool HasChallengePrefab => challengePrefab != null;
 
+        /// <summary>Bölümlerdeki düşman sayısının genel çarpanı (bölüm büyümesi, parşömen ve lanetin üstüne).</summary>
+        public const float EnemyCountMultiplier = 1.3f;
+
         /// <summary>Meydan okuma dalgaları taşın bu uzaklığında çıkar.</summary>
         public const float ChallengeSpawnRadius = 2.5f;
         /// <summary>Meydan okuma ödülünde iyi tier şansı (TierLuck'a eklenir).</summary>
@@ -184,9 +187,7 @@ namespace ShardsOfTheRealm.World
             {
                 var prefab = enemyPrefabs[EnemyRoster.PickWeighted(weights, random.NextFloat())];
                 var angle = (i / (float)count + random.NextFloat() * 0.2f) * Mathf.PI * 2f;
-                var at = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * ChallengeSpawnRadius;
-                if (Physics2D.OverlapCircle(at, 0.3f) != null)
-                    at = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * 1f;
+                var at = WaveSpot(center, angle);
                 var enemy = Instantiate(prefab, at, Quaternion.identity, transform);
                 enemy.SetActive(true);
                 spawned.Add(enemy);
@@ -202,6 +203,37 @@ namespace ShardsOfTheRealm.World
             }
             return result;
         }
+        /// <summary>
+        /// Dalga düşmanının yeri: taşın ChallengeSpawnRadius uzağı; orası duvarsa (harita hücresi yürünemez ya da çarpıştırıcı
+        /// var) önce başka açılar, sonra daha yakın halkalar denenir, olmazsa taşın dibi. Duvarın içinde çıkmaz.
+        /// </summary>
+        /// <summary>Denenecek açılar (45° adım): önce istenen, sonra iki yana sırayla açılarak.</summary>
+        private static readonly int[] WaveAngleOffsets = { 0, 1, -1, 2, -2, 3, -3, 4 };
+
+        public Vector3 WaveSpot(Vector3 center, float angle)
+        {
+            foreach (var radius in new[] { ChallengeSpawnRadius, 1.8f, 1.2f })
+            {
+                foreach (var offset in WaveAngleOffsets)
+                {
+                    var a = angle + offset * Mathf.PI / 4f;
+                    var at = center + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius;
+                    if (IsOpenSpot(at))
+                        return at;
+                }
+            }
+            return center + Vector3.down * 0.8f;
+        }
+
+        /// <summary>Düşman buraya konabilir mi: haritada yürünebilir hücre ve çarpıştırıcı yok.</summary>
+        private bool IsOpenSpot(Vector3 at)
+        {
+            if (currentMap != null && painter != null && !currentMap.IsWalkable(painter.WorldToCell(at)))
+                return false;
+            var hit = Physics2D.OverlapCircle(at, 0.3f);
+            return hit == null || hit.isTrigger;
+        }
+
         public bool HasAltarPrefab => altarPrefab != null;
 
         public void SetRelicPrefab(GameObject prefab) => relicPrefab = prefab;
@@ -767,7 +799,8 @@ namespace ShardsOfTheRealm.World
             currentMapSeed = mapSeed;
             chestGoldDrops = 0;
             var roomSettings = settings?.Clone() ?? new GenerationSettings();
-            roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber) * Mathf.Max(0f, CurseDensityMultiplier);
+            roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber) * Mathf.Max(0f, CurseDensityMultiplier) *
+                                         EnemyCountMultiplier;
             LastPlan = SpawnPlanner.Plan(map, mapSeed, roomSettings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length),
                 EnemyWeights(RoomNumber), MinEliteChance);
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);

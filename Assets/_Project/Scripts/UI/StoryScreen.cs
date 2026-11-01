@@ -20,7 +20,8 @@ namespace ShardsOfTheRealm.UI
     {
         public const string SeenPrefKey = "Shards.StorySeen";
         public const float CharsPerSecond = 32f;
-        public const float HoldSeconds = 2.8f;
+        /// <summary>Yazı bittikten sonra okuma ve resmi inceleme süresi.</summary>
+        public const float HoldSeconds = 6.8f;
         public const float FadeSeconds = 0.7f;
         /// <summary>Resmin yakınlaşması (sahne boyunca 1'den bu kata).</summary>
         public const float ZoomTo = 1.07f;
@@ -167,7 +168,7 @@ namespace ShardsOfTheRealm.UI
             void Animate()
             {
                 // Ken Burns: yavaş yakınlaşma ve yana kayma (sahne süresine göre değil, zamana göre; uzun sahnede durur).
-                var k = Mathf.Clamp01(elapsed / 9f);
+                var k = Mathf.Clamp01(elapsed / 13f);
                 picture.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, ZoomTo, k);
                 picture.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-pan, pan, k), 0f);
             }
