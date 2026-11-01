@@ -1001,3 +1001,27 @@ story.3 = Parçaların düştüğü yerler çarpıklaştı. Zindanlar canavarlar
 story.4 = Sen, o karanlığa girmeye cesaret eden tek kişisin. Her parçayı geri al, kristali yeniden birleştir ve diyarı kurtar.
 story.skip_hint = Esc: Atla
 menu.story = Hikâye
+
+# Durum şeridi (can barının üstündeki yük simgeleri)
+status.war = Savaş Yükü
+status.water = Su Yükü
+status.flame = Alev
+status.ash = Kül Enerjisi
+status.star = Yıldız Enerjisi
+status.lightning = Yıldırım Yükü
+status.curse = Ruh Laneti
+status.star_charged = Yıldız patlamaya hazır
+status.ancient_sword = Kadim Enerji: sonraki saldırı güçlü
+status.ancient_shield = Kadim Enerji: sonraki hasar 0
+status.revive = Diriliş hazır
+status.surge = Fırtına
+status.fire_aura = Ateş Halesi
+status.brass_counter = Karşı ses hazır
+status.block_crit = Bloktan sonra kritik
+status.hurt_guard = Hasar azaltma
+status.dash_speed = Atılma hızı
+status.rot_guard = Çürüme koruması
+status.ghost_phase = Hayalet geçişi
+status.counter_ready = Karşı saldırı hazır
+status.counter_buff = Karşı saldırı coşkusu
+status.kill_shield = Yüzyüze koruması

@@ -69,6 +69,8 @@ namespace ShardsOfTheRealm.EditorTools
         // 8 px fontla satırda ~28 harf.
         private const float TooltipWidth = 240f;
         private const float TooltipGap = 3f;
+        /// <summary>Durum şeridinin can barından yüksekliği.</summary>
+        private const float StatusGap = 2f;
 
         public static Font PixelFont()
         {
@@ -108,6 +110,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var panel = BuildPanel(canvas, font);
             BuildHealthBar(panel, health, font);
+            BuildStatusBar(panel, health.gameObject, font);
             BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
             BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
             BuildMobileControls(canvas, font);
@@ -219,6 +222,18 @@ namespace ShardsOfTheRealm.EditorTools
             var hud = panel.gameObject.AddComponent<PlayerHud>();
             hud.Bind(health, label, fill.rectTransform);
             return hud;
+        }
+
+        /// <summary>Can barının hemen üstünde, kılıç/kalkan/yetenek yüklerinin simgeleri (yalnız etkin olanlar).</summary>
+        public static StatusBar BuildStatusBar(RectTransform panel, GameObject player, Font font)
+        {
+            var root = HudFactory.Rect(panel, "StatusBar", new Vector2(0.5f, 1f),
+                new Vector2(0f, HealthRise + HealthHeight / 2f + StatusGap), new Vector2(0f, StatusBar.IconSize));
+            root.pivot = new Vector2(0.5f, 0f);
+            Float(root);
+            var bar = root.gameObject.AddComponent<StatusBar>();
+            bar.Bind(player, font, SlotSprite(), Tooltip(panel));
+            return bar;
         }
 
         public static SkillBar BuildSkillBar(RectTransform panel, PlayerCombat combat, PlayerDodge dodge, Font font)

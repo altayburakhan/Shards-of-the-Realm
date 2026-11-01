@@ -1000,3 +1000,27 @@ story.3 = Wherever a shard fell, the land was warped. Dungeons filled with monst
 story.4 = You are the only one who dares to enter that darkness. Reclaim every shard, make the crystal whole again, and save the realm.
 story.skip_hint = Esc: Skip
 menu.story = Story
+
+# Status strip (stack icons above the health bar)
+status.war = War Stacks
+status.water = Water Stacks
+status.flame = Flames
+status.ash = Ash Energy
+status.star = Star Energy
+status.lightning = Lightning Stacks
+status.curse = Soul Curse
+status.star_charged = Star burst ready
+status.ancient_sword = Ancient Energy: next attack empowered
+status.ancient_shield = Ancient Energy: next hit deals 0
+status.revive = Revive ready
+status.surge = Storm
+status.fire_aura = Fire Aura
+status.brass_counter = Counter sound ready
+status.block_crit = Critical after block
+status.hurt_guard = Damage reduction
+status.dash_speed = Dash speed
+status.rot_guard = Rot protection
+status.ghost_phase = Ghost phasing
+status.counter_ready = Counterattack ready
+status.counter_buff = Counterattack frenzy
+status.kill_shield = Face to Face guard

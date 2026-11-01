@@ -11,6 +11,8 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly Color TitleColor = new Color(1f, 0.85f, 0.45f);
         private const float Padding = 8f;
+        private const float TargetGap = 3f;
+        private float baseY = float.NaN;
 
         [SerializeField] private Text label;
 
@@ -48,7 +50,12 @@ namespace ShardsOfTheRealm.UI
             // Panel ortadan (pivot x = 0.5) ölçülür; panel ekranın ortasında olduğundan kutu ekrandan taşmaz.
             var panel = (RectTransform)rect.parent;
             var x = panel.InverseTransformPoint(target.TransformPoint(target.rect.center)).x;
-            rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
+            // Kutu normalde can barının üstünde açılır; simge daha yukarıdaysa (durum şeridi) onun üstüne çıkar.
+            if (float.IsNaN(baseY))
+                baseY = rect.anchoredPosition.y;
+            var targetTop = panel.InverseTransformPoint(target.TransformPoint(new Vector3(0f, target.rect.yMax, 0f))).y;
+            var y = Mathf.Max(baseY, targetTop - panel.rect.yMax + TargetGap);
+            rect.anchoredPosition = new Vector2(x, y);
             gameObject.SetActive(true);
         }
 
