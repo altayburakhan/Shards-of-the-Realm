@@ -38,6 +38,16 @@ namespace ShardsOfTheRealm.Generation
         public List<GenerationModifier> modifiers = new List<GenerationModifier>();
         public SynergyFeature feature = SynergyFeature.None;
 
+        // Oyunda görünen yazılar tr.txt'den (synergy.<id>.name, .description); alanlar yedektir.
+        public string Name => Core.Localization.Loc.GetOr($"synergy.{id}.name", displayName);
+        public string Description => Core.Localization.Loc.GetOr($"synergy.{id}.description", description);
+
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"synergy.{id}.name", displayName);
+            yield return ($"synergy.{id}.description", description);
+        }
+
         public static ScrollSynergy Create(string id, string displayName, string[] required,
             SynergyFeature feature = SynergyFeature.None, params GenerationModifier[] modifiers)
         {

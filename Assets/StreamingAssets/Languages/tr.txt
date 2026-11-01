@@ -1,0 +1,363 @@
+# ============================================================
+# SHARDS OF THE REALM - OYUN METİNLERİ (Türkçe)
+# ============================================================
+# Oyundaki bütün yazılar bu dosyadan gelir. Düzenleyip kaydet, oyunu yeniden aç.
+#   - Satır biçimi:  anahtar = metin
+#   - Anahtarı (eşittirin solu) değiştirme; yalnızca sağdaki metni düzenle.
+#   - \n yeni satırdır. {0}, {1} ... yerine oyun bir sayı ya da isim koyar; sırasını değiştirebilirsin.
+#   - # ile başlayan satırlar yorumdur.
+# Yeni dil: bu dosyayı kopyala (ör. en.txt), "language.name" satırını ve metinleri çevir.
+# Ayarlar > Dil ile seçilir. Bir dilde olmayan metin Türkçeden gelir.
+# ============================================================
+
+language.name = Türkçe
+
+# ------------------------------------------------------------
+# Ortak
+# ------------------------------------------------------------
+common.back = Geri
+common.cancel = Vazgeç
+common.gold_amount = {0} altın
+
+# ------------------------------------------------------------
+# Ayarlar
+# ------------------------------------------------------------
+settings.title = Ayarlar
+settings.master = Ana Ses
+settings.music = Müzik
+settings.effects = Efekt Sesi
+settings.enemies = Düşman Sesi
+settings.language = Dil
+
+# ------------------------------------------------------------
+# Oyun
+# ------------------------------------------------------------
+game.title_1 = Shards
+game.title_2 = of the Realm
+
+# ------------------------------------------------------------
+# Ana menü
+# ------------------------------------------------------------
+menu.start = Başla
+menu.camp = Kamp
+menu.quit = Çıkış
+menu.class_select = Sınıf seç
+menu.class_select_camp = Kamp için sınıf seç
+menu.class_hint = Bir sınıfın üstüne gel.
+
+# ------------------------------------------------------------
+# Sınıflar
+# ------------------------------------------------------------
+class.warrior.name = Savaşçı
+class.warrior.description = Kılıç ve kalkan kuşanır. Hem saldırı hem de savunma konusunda çok başarılıdır.
+class.mage.name = Büyücü
+class.ranger.name = Okçu
+class.locked = Yakında açılacak.
+class.unknown = Sınıf
+subclass.fighter.name = Dövüşçü
+subclass.fighter.description = Saldırı ve hasar odaklı yol.
+subclass.sentinel.name = Muhafız
+subclass.sentinel.description = Savunma ve karşı saldırı odaklı yol.
+
+# ------------------------------------------------------------
+# Karakter yaratma
+# ------------------------------------------------------------
+creation.title = Karakterini Yarat
+creation.appearance = Görünüm
+creation.hair = Saç
+creation.hair_color = Saç Rengi
+creation.eye_color = Göz Rengi
+creation.skin_color = Ten Rengi
+creation.random = Rastgele
+creation.start = Maceraya Başla
+hair.messy = Dağınık
+hair.topknot = Topuz
+hair.long = Uzun
+hair.ponytail = Atkuyruğu
+hair.bald = Kel
+
+# ------------------------------------------------------------
+# Düşmanlar
+# ------------------------------------------------------------
+enemy.Bat.name = Yarasa
+enemy.Bat.encounter = Havada uçar ve çok hızlıdır. Isırığı seni birkaç saniye zehirler.
+enemy.Bat.tip = Uçtuğu için çukurları aşar; ısırmak için yaklaştığı anı kolla.
+enemy.GiantSkeleton.name = Dev İskelet
+enemy.GiantSkeleton.encounter = Devasa ve ağır bir iskelet. Yavaş vurur ama tek vuruşu çok acıtır.
+enemy.GiantSkeleton.tip = Vuruşunu hazırlarken yuvarlanarak kaç, ardından arkasından saldır.
+enemy.Goblin.name = Goblin Yağmacı
+enemy.Goblin.encounter = Hızlı ve atak bir yağmacı. Üstüne koşar, çabuk ve sık vurur ama canı azdır.
+enemy.Goblin.tip = Kalabalık gelirler; etrafını sarmalarına izin verme, tek tek indir.
+enemy.GoblinArcher.name = Okçu Goblin
+enemy.GoblinArcher.encounter = Uzaktan ok atar ve sana yaklaşmaz; üstüne gidersen geri kaçar.
+enemy.GoblinArcher.tip = Okları kalkanla karşıla, yuvarlanarak arayı hızla kapat.
+enemy.GoblinBomber.name = Bombacı Goblin
+enemy.GoblinBomber.encounter = Üstüne koşar ve fitili ateşler; yerde büyüyen kırmızı daire patlamanın alanıdır.
+enemy.GoblinBomber.tip = Fitil yanmadan öldür ya da daireden çık; patlama düşmanları da yakar.
+enemy.Mimic.name = Mimik
+enemy.Mimic.encounter = Sandık kılığına girmiş bir canavar! Açmaya çalışınca canlanır ve sert ısırır.
+enemy.Mimic.tip = Öldürünce gerçek bir sandık gibi açılır; ödülünü kaçırma.
+enemy.Necromancer.name = Nekromant
+enemy.Necromancer.encounter = Kendisi vurmaz; seni görünce yanına iskeletler diriltir ve senden uzak durur.
+enemy.Necromancer.tip = Önce onu indir; ölünce iskeletleri de dağılır.
+enemy.ShieldSoldier.name = Kalkanlı Asker
+enemy.ShieldSoldier.encounter = Kalkanı, önünden gelen vuruşların çoğunu durdurur; saldırdıktan sonra bir an açık kalır.
+enemy.ShieldSoldier.tip = Yandan ya da arkadan vur; zehir ve yanma kalkana takılmaz.
+enemy.Skeleton.name = İskelet
+enemy.Skeleton.encounter = Yavaş ama sağlam. Paslı kılıcı sert vurur ve seni geriye iter.
+enemy.Skeleton.tip = Kılıcını kaldırdığını görünce blokla ya da geri çekil, sonra karşılık ver.
+enemy.SkeletonArcher.name = Okçu İskelet
+enemy.SkeletonArcher.encounter = Uzaktan sert ve hızlı oklar atan bir iskelet; senden belli bir mesafede durur.
+enemy.SkeletonArcher.tip = Oklarını blokla ve bir siper arkasından yaklaş.
+enemy.Slime.name = Balçık
+enemy.Slime.encounter = Isırığı asitle zehirler. Ölünce iki küçük ve hızlı balçığa bölünür.
+enemy.Slime.tip = Bölündükten sonra küçükleri hemen temizle, yoksa seni sararlar.
+enemy.SlimeSmall.name = Küçük Balçık
+
+# ------------------------------------------------------------
+# Bosslar
+# ------------------------------------------------------------
+boss.MadSoldier.name = Deli Asker
+boss.MadSoldier.encounter = Kılıç savurur, yere vurur ya da duvara kadar hücum eder; her saldırıdan önce uyarı verir. Canı yarıya inince öfkelenir.
+boss.MadSoldier.tip = Saldırıdan sonraki duraksamada vur; öfkeliyken hücumdan sonra sersemler.
+boss.Minotaur.name = Dev Minotor
+boss.Minotaur.encounter = Baltasıyla sık vurur; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.
+boss.Minotaur.tip = Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur.
+
+# ------------------------------------------------------------
+# Ekipman adları
+# ------------------------------------------------------------
+equipment.amethyst_shield.name = Ametist Kalkan
+equipment.amethyst_sword.name = Ametist Kılıç
+equipment.ancient_shield.name = Kadim Kalkan
+equipment.ancient_sword.name = Kadim Kılıç
+equipment.arcane_shield.name = Büyü Kalkanı
+equipment.arcane_sword.name = Büyü Kılıcı
+equipment.ash_shield.name = Kül Kalkanı
+equipment.ash_sword.name = Kül Kılıcı
+equipment.blood_shield.name = Kan Kalkanı
+equipment.blood_sword.name = Kan Kılıcı
+equipment.bone_shield.name = Kemik Kalkan
+equipment.bone_sword.name = Kemik Kılıç
+equipment.brass_shield.name = Pirinç Kalkan
+equipment.brass_sword.name = Pirinç Kılıç
+equipment.bronze_shield.name = Bronz Kalkan
+equipment.bronze_sword.name = Bronz Kılıç
+equipment.chainmail.name = Zincir Zırh
+equipment.crystal_shield.name = Kristal Kalkan
+equipment.crystal_sword.name = Kristal Kılıç
+equipment.cursed_shield.name = Lanetli Kalkan
+equipment.cursed_sword.name = Lanetli Kılıç
+equipment.dwarven_shield.name = Cüce Kalkanı
+equipment.dwarven_sword.name = Cüce Kılıcı
+equipment.elven_shield.name = Elf Kalkanı
+equipment.elven_sword.name = Elf Kılıcı
+equipment.ember_shield.name = Kor Kalkanı
+equipment.ember_sword.name = Kor Kılıcı
+equipment.frost_shield.name = Buz Kalkanı
+equipment.frost_sword.name = Buz Kılıcı
+equipment.gambeson.name = Gambeson
+equipment.ghost_shield.name = Hayalet Kalkanı
+equipment.ghost_sword.name = Hayalet Kılıcı
+equipment.gold_shield.name = Altın Kalkan
+equipment.gold_sword.name = Altın Kılıç
+equipment.holy_shield.name = Kutsal Kalkan
+equipment.holy_sword.name = Kutsal Kılıç
+equipment.iron_shield.name = Demir Kalkan
+equipment.iron_sword.name = Demir Kılıç
+equipment.knight_shield.name = Şövalye Kalkanı
+equipment.knight_sword.name = Şövalye Kılıcı
+equipment.leather_cuirass.name = Deri Zırh
+equipment.magma_shield.name = Magma Kalkanı
+equipment.magma_sword.name = Magma Kılıcı
+equipment.meteorite_shield.name = Meteorit Kalkan
+equipment.meteorite_sword.name = Meteorit Kılıç
+equipment.phoenix_shield.name = Anka Kalkanı
+equipment.phoenix_sword.name = Anka Kılıcı
+equipment.rusted_shield.name = Paslı Kalkan
+equipment.rusted_sword.name = Paslı Kılıç
+equipment.sea_shield.name = Deniz Kalkanı
+equipment.sea_sword.name = Deniz Kılıcı
+equipment.shadow_shield.name = Gölge Kalkanı
+equipment.shadow_sword.name = Gölge Kılıcı
+equipment.silver_shield.name = Gümüş Kalkan
+equipment.silver_sword.name = Gümüş Kılıç
+equipment.star_shield.name = Yıldız Kalkanı
+equipment.star_sword.name = Yıldız Kılıcı
+equipment.storm_shield.name = Şimşek Kalkanı
+equipment.storm_sword.name = Şimşek Kılıcı
+equipment.swamp_shield.name = Bataklık Kalkanı
+equipment.swamp_sword.name = Bataklık Kılıcı
+equipment.thorn_shield.name = Diken Kalkanı
+equipment.thorn_sword.name = Diken Kılıcı
+equipment.vine_shield.name = Sarmaşık Kalkanı
+equipment.vine_sword.name = Sarmaşık Kılıcı
+equipment.void_shield.name = Hiçlik Kalkanı
+equipment.void_sword.name = Hiçlik Kılıcı
+equipment.wooden_shield.name = Tahta Kalkan
+equipment.wooden_sword.name = Tahta Kılıç
+
+# ------------------------------------------------------------
+# Özellikler
+# ------------------------------------------------------------
+upgrade.agility.name = Çeviklik
+upgrade.agility.description = Hareket hızı +%15.
+upgrade.blood_passion.name = Kan Tutkusu
+upgrade.blood_passion.tier1 = Kılıç hasarı +%10\nVurduğun düşman 3 sn kanar (saniyede 5 hasar)
+upgrade.blood_passion.tier2 = Kılıç hasarı +%10\nSaldırı hızı +%20\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır
+upgrade.blood_passion.tier3 = Kılıç hasarı +%30\nSaldırı hızı +%40\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır\nKanama hasarının %10'u kadar can yenilersin
+upgrade.counter_attack.name = Karşı Saldırı
+upgrade.counter_attack.tier1 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 1.5× hasar verir
+upgrade.counter_attack.tier2 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 2× hasar verir\nKarşı vuruş öldürürse 2 sn hasar almazsın
+upgrade.counter_attack.tier3 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 3× hasar verir;\nboss ve elit olmayan düşmanı doğrudan öldürür\nKarşı vuruş öldürürse 2 sn hasar almazsın, hareket hızın +2, saldırı hızın +%60
+upgrade.face_to_face.name = Yüzyüze
+upgrade.face_to_face.tier1 = Düşman öldürünce 1 sn boyunca aldığın hasar %30 azalır
+upgrade.face_to_face.tier2 = Düşman öldürünce 2 sn boyunca aldığın hasar %50 azalır
+upgrade.face_to_face.tier3 = Düşman öldürünce 2 sn boyunca aldığın hasar %70 azalır
+upgrade.healing.name = İyileşme
+upgrade.healing.description = Azami canın %40'ı kadar hemen iyileş.
+upgrade.heavy_blow.name = Ağır Darbe
+upgrade.heavy_blow.tier1 = Kılıç hasarı +%30\nSaldırı hızı -%20\nİtme +2 birim
+upgrade.heavy_blow.tier2 = Kılıç hasarı +%60\nSaldırı hızı -%40\nİtme +3 birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman 30 ek hasar alır
+upgrade.heavy_blow.tier3 = Kılıç hasarı +%100\nİtme +5 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır
+upgrade.keen_eye.name = Keskin Göz
+upgrade.keen_eye.description = Kritik vuruş şansı +%10 (kritik 2× hasar).
+upgrade.quick_blade.name = Seri Kılıç
+upgrade.quick_blade.description = Saldırı hızı +%15.
+upgrade.strength.name = Güç
+upgrade.strength.description = Kılıç hasarı +%20.
+upgrade.sturdy_shield.name = Sağlam Kalkan
+upgrade.sturdy_shield.tier1 = Blok önden gelen hasarın %90'ını keser
+upgrade.sturdy_shield.tier2 = Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın
+upgrade.sturdy_shield.tier3 = Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın\nBloklanan saldırgan 1 sn sersemler
+upgrade.sword_master.name = Usta Savaşçı
+upgrade.sword_master.tier1 = Kılıç savurmadaki hasar azalması yarıya iner
+upgrade.sword_master.tier2 = Kılıç savurmada her düşman aynı hasarı alır
+upgrade.sword_master.tier3 = Kılıç savurmada her düşman aynı hasarı alır\nKombo (art arda 3. saldırı): 2 birim ileri atılırsın
+upgrade.turtle.name = Kaplumbağa Kalkanı
+upgrade.turtle.tier1 = Kalkan açısı +30°
+upgrade.turtle.tier2 = Kalkan açısı +120°\nBloklanan saldırgan 5 hasar alır
+upgrade.turtle.tier3 = Kalkan açısı +210° (her yön)\nBloklanan saldırgan azami canının %10'u kadar hasar alır
+upgrade.vitality.name = Dayanıklılık
+upgrade.vitality.description = Azami can +20.
+upgrade.wide_range.name = Geniş Yelpaze
+upgrade.wide_range.tier1 = Savurma açısı +10°\nSaldırı menzili +0.5 birim
+upgrade.wide_range.tier2 = Savurma açısı +30°\nSaldırı menzili +1 birim
+upgrade.wide_range.tier3 = Savurma açısı +80°\nSaldırı menzili +2 birim
+
+# ------------------------------------------------------------
+# Kamp gelişimleri
+# ------------------------------------------------------------
+meta.attack.name = Saldırı
+meta.attack.description = +{0} kılıç hasarı
+meta.blast_roll.name = Patlayan Takla
+meta.blast_roll.description = Takla bitince çevreye {0} hasar
+meta.blood_leech.name = Kan Emici
+meta.blood_leech.description = Kombo: verdiğin hasarın %{0} kadarı can olur
+meta.damage_reduction.name = Hasar Azaltma
+meta.damage_reduction.description = %{0} az hasar al
+meta.giant_heart.name = Dev Yürek
+meta.giant_heart.description = +{0} azami can
+meta.gold_scent.name = Altın Kokusu
+meta.gold_scent.description = +%{0} altın
+meta.health.name = Dayanıklılık
+meta.health.description = +{0} azami can
+meta.keen_eye.name = Keskin Göz
+meta.keen_eye.description = +%{0} kritik vuruş şansı
+meta.last_breath.name = Son Nefes
+meta.last_breath.description = Bölüm başına bir ölümcül vuruşu savuşturur
+meta.lucky_chest.name = Şanslı Sandık
+meta.lucky_chest.description = Sandıkta %{0} şansla 4. seçenek
+meta.lucky_escape.name = Şanslı Kaçış
+meta.lucky_escape.description = Taklayla atlattığın vuruş {0} altın düşürür
+meta.master_blade.name = Usta Kılıç
+meta.master_blade.description = +{0} kılıç hasarı
+meta.nimble_body.name = Çevik Beden
+meta.nimble_body.description = Yuvarlanma bekleme -{0} sn
+meta.oracle.name = Kâhin
+meta.oracle.description = Sandık seçimini bölümde {0} kez yeniden at
+meta.prepared.name = Hazırlıklı
+meta.prepared.description = Run'a +{0} rastgele parşömenle başla
+meta.recovery.name = Toparlanma
+meta.recovery.description = Boss sonrası +%{0} iyileşme
+meta.roll.name = Takla Ustası
+meta.roll.description = Yuvarlanma bekleme -{0} sn
+meta.roll_guard.name = Hasar Görmeme
+meta.roll_guard.description = Taklada +{0} sn dokunulmazlık
+meta.roll_tackle.name = Takla Hasarı
+meta.roll_tackle.description = Taklada çarptığın düşmana {0} hasar
+meta.second_wind.name = İkinci Rüzgâr
+meta.second_wind.description = Can azalınca 3 sn'de %{0} iyileş
+meta.secret_sense.name = Gizli Bilgi
+meta.secret_sense.description = Gizli duvarlar haritada görünür
+meta.shadow_step.name = Gölge Adım
+meta.shadow_step.description = Takladan sonra {0} sn içindeki ilk vuruş kritik
+meta.shockwave.name = Şok Dalgası
+meta.shockwave.description = Kombo, duvardan geçen bir dalga yollar (%{0} hasar)
+meta.stone_skin.name = Taş Beden
+meta.stone_skin.description = %{0} az hasar al
+meta.swift_hand.name = Seri El
+meta.swift_hand.description = +%{0} saldırı hızı
+meta.third_hit.name = 3. Darbe
+meta.third_hit.description = Kombo vuruşu +{0} hasar
+meta.treasure.name = Hazine Avcısı
+meta.treasure.description = +%{0} altın
+meta.wall_strike.name = Duvar Arkası
+meta.wall_strike.description = Kılıç duvarların arkasına ulaşır
+meta.wind_stride.name = Rüzgâr Adımı
+meta.wind_stride.description = +%{0} hareket hızı
+
+# ------------------------------------------------------------
+# Parşömenler
+# ------------------------------------------------------------
+scroll.blood_moon.name = Kan Ayı Parşömeni
+scroll.blood_moon.description = Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.
+scroll.bone_legion.name = Kemik Ordusu Parşömeni
+scroll.bone_legion.description = Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça.
+scroll.darkness.name = Karanlık Parşömeni
+scroll.darkness.description = Işıklar söner; düşmanlar 2 kat altın düşürür.
+scroll.exploration.name = Keşif Parşömeni
+scroll.exploration.description = Geniş, dallanan bir bölge. Harita açık. 3 yadigârı bul: her biri güç verir, üçü kasayı açar.
+scroll.giant_hunt.name = Dev Avı Parşömeni
+scroll.giant_hunt.description = Az düşman, hepsi elit. Temizleyince garanti parça.
+scroll.gold_rush.name = Altın Ateşi Parşömeni
+scroll.gold_rush.description = Süre sınırı! Yetişirsen altın ve garanti parça.
+scroll.mystery.name = Gizem Parşömeni
+scroll.mystery.description = Gizli geçit ve tuzak artar. Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü iki kat.
+scroll.treasure.name = Hazine Parşömeni
+scroll.treasure.description = Sandık ve ganimet olasılığını artırır; daha az düşman ve tuzak.
+scroll.war.name = Savaş Parşömeni
+scroll.war.description = Düşman yoğunluğunu ve tuzakları artırır, çukurları azaltır; daha zor karşılaşmalar.
+
+# ------------------------------------------------------------
+# Sinerjiler
+# ------------------------------------------------------------
+synergy.dangerous_labyrinth.name = Tehlikeli Labirent
+synergy.dangerous_labyrinth.description = Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı seni kovalar: 3 vuruşta püskürür, altın düşürür ve bir süre sonra döner.
+synergy.dangerous_mystery.name = Tehlikeli Gizem
+synergy.dangerous_mystery.description = Elit düşmanlar biraz artar ve bir Lanetli Arena: içine girince kızıl halka kapanır, 3 dalga gelir (biri bitmeden öteki gelmez). Bitirirsen lanetsiz, lanetli sandık tierinde bir silah ve 40 altın.
+synergy.guarded_treasure.name = Korunan Hazine
+synergy.guarded_treasure.description = Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. Açınca ayrıca bir tier yüksek parça.
+synergy.hidden_riches.name = Saklı Zenginlik
+synergy.hidden_riches.description = Yadigârlar harita parçasına döner (her biri 10 altın). Üçü saklı sandığın yerini haritada gösterir; sandık kılıçla açılır.
+synergy.lost_ruins.name = Kayıp Harabeler
+synergy.lost_ruins.description = Haritada birbirine bağlı ışınlanma kapıları: uzak uçları yakına bağlar. En uzak kapının yanında harabenin sandığı bekler.
+
+# ------------------------------------------------------------
+# Kamp
+# ------------------------------------------------------------
+camp.title = Kamp · {0}
+camp.hint = Bir gelişimin üstüne gel · Sürükleyerek kaydır, tekerlekle yakınlaştır.
+camp.requirement = {0} seviye {1}
+camp.requirement_and = {0} ve {1}
+camp.locked = Kilitli: {0} gerekir
+camp.per_level = {0} / seviye
+camp.max_level = Son seviye
+camp.price = Fiyat: {0} altın
+camp.reset_button = Sıfırla ({0})
+camp.reset_title = Gelişimleri sıfırla?
+camp.reset_confirm = Sıfırla
+camp.reset_summary = Bu sınıfın bütün gelişimleri sıfırlanır.\nÜcret: {0}. Harcadığının yarısı döner: {1}\nKasa: {2}  →  {3}
+camp.reset_not_enough = Sıfırlamak için kasada {0} altın olmalı.
+camp.reset_done = Gelişimler sıfırlandı: {0} altın ödendi, {1} geri döndü.
+camp.nothing_to_reset = Sıfırlanacak gelişim yok.

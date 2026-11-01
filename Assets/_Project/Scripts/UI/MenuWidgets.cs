@@ -95,6 +95,26 @@ namespace ShardsOfTheRealm.UI
             return slider;
         }
 
+        /// <summary>
+        /// Dil satırı (ayarlar penceresi): solda "Dil" yazısı, sağda seçili dilin adını gösteren küçük çerçeveli düğme
+        /// (tıklayınca sıradaki dil). Düğmenin yazısını sahibi doldurur.
+        /// </summary>
+        public static Button LanguageRow(RectTransform window, Font font, float y, float scale, Sprite frame)
+        {
+            var fontSize = Mathf.RoundToInt(8f * scale);
+            var row = HudFactory.Rect(window, "Language", new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(170f, 18f) * scale);
+            var text = HudFactory.Label(row, "Label", font, fontSize, TextAnchor.MiddleLeft, new Color(0.9f, 0.88f, 0.84f));
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(text.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(70f, 10f) * scale);
+            LocalizedText.Set(text, "settings.language");
+            var button = FramedButton(row, "LanguageButton", string.Empty, font, fontSize, frame, null, scale,
+                new Vector2(1f, 0.5f), Vector2.zero, new Vector2(96f, 18f) * scale, false);
+            var label = button.GetComponentInChildren<Text>(true);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.color = CampScreen.GoldText;
+            return button;
+        }
+
         /// <summary>VolumeSlider satırının yüzde yazısını kaydırıcının değerine getirir.</summary>
         public static void ShowPercent(Slider slider)
         {

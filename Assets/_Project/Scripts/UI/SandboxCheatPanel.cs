@@ -255,7 +255,7 @@ namespace ShardsOfTheRealm.UI
                 var level = player != null ? player.LevelOf(upgrade) : 0;
                 GUILayout.BeginHorizontal();
                 GUI.enabled = player != null && player.CanTake(upgrade);
-                if (GUILayout.Button($"{upgrade.displayName}  {level}/{upgrade.MaxLevel}"))
+                if (GUILayout.Button($"{upgrade.Name}  {level}/{upgrade.MaxLevel}"))
                     TakeNext(upgrade);
                 if (GUILayout.Button("Son", GUILayout.Width(44f)))
                     TakeAll(upgrade);
@@ -341,7 +341,7 @@ namespace ShardsOfTheRealm.UI
                 GUILayout.Label("— Parşömen");
                 ButtonGrid(scrollTypes.Length, EnemyColumns, i =>
                 {
-                    if (scrollTypes[i] != null && GUILayout.Button(scrollTypes[i].displayName))
+                    if (scrollTypes[i] != null && GUILayout.Button(scrollTypes[i].Name))
                         DropScroll(scrollTypes[i]);
                 });
             }
@@ -375,7 +375,7 @@ namespace ShardsOfTheRealm.UI
         // "Meteorit Kılıç" -> "Meteorit": düğmeler bir satıra sığsın.
         private static string Short(EquipmentDefinition item)
         {
-            var name = item.displayName ?? item.id;
+            var name = item.Name ?? item.id;
             var space = name.IndexOf(' ');
             return space > 0 ? name.Substring(0, space) : name;
         }

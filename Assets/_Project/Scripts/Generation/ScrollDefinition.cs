@@ -20,6 +20,16 @@ namespace ShardsOfTheRealm.Generation
         [Tooltip("Sonraki bölüme getirdiği gözle görülür kurallar (Karanlık, Dev Avı...).")]
         public List<RoomRule> rules = new List<RoomRule>();
 
+        // Oyunda görünen yazılar tr.txt'den (scroll.<id>.name, .description); alanlar yedektir.
+        public string Name => Core.Localization.Loc.GetOr($"scroll.{id}.name", displayName);
+        public string Description => Core.Localization.Loc.GetOr($"scroll.{id}.description", description);
+
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"scroll.{id}.name", displayName);
+            yield return ($"scroll.{id}.description", description);
+        }
+
         /// <summary>Kod içinden (testler, varsayılan asset'ler) parşömen oluşturmak için.</summary>
         public static ScrollDefinition Create(string id, string displayName, params GenerationModifier[] modifiers)
         {

@@ -60,7 +60,7 @@ namespace ShardsOfTheRealm.World
         public bool CanInteract => Item != null && isActiveAndEnabled && !Health.IsDead;
         public Vector2 Position => transform.position;
         public string PromptText => Item != null
-            ? string.Format(EquipmentPickup.PromptFormat, EquipmentTiers.Colored(Item.displayName, ItemTier))
+            ? string.Format(EquipmentPickup.PromptFormat, EquipmentTiers.Colored(Item.Name, ItemTier))
             : string.Empty;
 
         public event Action<ShieldWall> Broken;

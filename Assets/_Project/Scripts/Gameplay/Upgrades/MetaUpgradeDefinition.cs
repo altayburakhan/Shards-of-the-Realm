@@ -96,7 +96,17 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);
 
-        public string Describe() => string.Format(description, FormatValue(ShownValue));
+        // Oyunda görünen yazılar tr.txt'den (meta.<id>.name, meta.<id>.description; {0} seviye başına değer).
+        public string Name => Core.Localization.Loc.GetOr($"meta.{id}.name", displayName);
+        public string DescriptionFormat => Core.Localization.Loc.GetOr($"meta.{id}.description", description);
+
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"meta.{id}.name", displayName);
+            yield return ($"meta.{id}.description", description);
+        }
+
+        public string Describe() => Core.Localization.Loc.Fill(DescriptionFormat, FormatValue(ShownValue));
 
         public static string FormatValue(float value) =>
             Mathf.Approximately(value, Mathf.Round(value))

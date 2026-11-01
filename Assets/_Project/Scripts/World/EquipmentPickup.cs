@@ -41,7 +41,7 @@ namespace ShardsOfTheRealm.World
         public Vector2 Position => transform.position;
         /// <summary>"[E] Al: Demir Kılıç", eşyanın adı tier renginde.</summary>
         public string PromptText => item != null
-            ? string.Format(PromptFormat, EquipmentTiers.Colored(item.displayName, tier))
+            ? string.Format(PromptFormat, EquipmentTiers.Colored(item.Name, tier))
             : string.Empty;
 
         public void Configure(SpriteRenderer iconRenderer, TextMeshPro promptText, Material glowMaterial = null)

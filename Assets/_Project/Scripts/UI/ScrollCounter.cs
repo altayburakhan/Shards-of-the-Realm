@@ -71,7 +71,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Parşömenin adı ve etkisi.</summary>
         public string TipFor(int index) =>
             index >= 0 && index < types.Count && types[index] != null
-                ? HudTooltip.Format(types[index].displayName, types[index].description)
+                ? HudTooltip.Format(types[index].Name, types[index].Description)
                 : string.Empty;
 
         private void Build(Font font, Sprite scrollSprite, HudTooltip tooltip)

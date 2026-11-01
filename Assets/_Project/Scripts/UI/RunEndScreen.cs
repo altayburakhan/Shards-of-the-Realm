@@ -134,7 +134,7 @@ namespace ShardsOfTheRealm.UI
                 if (run.PlayerUpgrades != null)
                 {
                     foreach (var upgrade in run.PlayerUpgrades.Owned)
-                        summary.Upgrades.Add(upgrade.displayName);
+                        summary.Upgrades.Add(upgrade.Name);
                 }
             }
             return summary;
@@ -293,8 +293,8 @@ namespace ShardsOfTheRealm.UI
                     return boss.Name;
                 if (source.TryGetComponent(out EnemyController enemy) && enemy.Definition != null)
                     return source.TryGetComponent(out EnemyElite elite)
-                        ? $"{enemy.Definition.displayName} (Elit {EnemyElite.NameOf(elite.Element)})"
-                        : enemy.Definition.displayName;
+                        ? $"{enemy.Definition.Name} (Elit {EnemyElite.NameOf(elite.Element)})"
+                        : enemy.Definition.Name;
                 if (source.GetComponent<Trap>() != null)
                     return "Tuzak";
             }

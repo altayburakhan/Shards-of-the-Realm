@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
 
@@ -6,18 +7,22 @@ namespace ShardsOfTheRealm.UI
     public readonly struct ClassOption
     {
         public readonly string Id;
-        public readonly string Name;
-        public readonly string Description;
+        /// <summary>Adın ve açıklamanın tr.txt anahtarları.</summary>
+        public readonly string NameKey;
+        public readonly string DescriptionKey;
         public readonly bool Unlocked;
         /// <summary>Kartın vurgu rengi (arma arkasındaki şerit).</summary>
         public readonly Color Accent;
 
-        /// <param name="description">Kartın üstüne gelince altta yazan açıklama.</param>
-        public ClassOption(string id, string name, string description, bool unlocked, Color accent)
+        public string Name => Loc.Get(NameKey);
+        /// <summary>Kartın üstüne gelince altta yazan açıklama.</summary>
+        public string Description => Loc.Get(DescriptionKey);
+
+        public ClassOption(string id, string nameKey, string descriptionKey, bool unlocked, Color accent)
         {
             Id = id;
-            Name = name;
-            Description = description;
+            NameKey = nameKey;
+            DescriptionKey = descriptionKey;
             Unlocked = unlocked;
             Accent = accent;
         }
@@ -31,11 +36,10 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly ClassOption[] All =
         {
-            new ClassOption(PlayerUpgrades.WarriorClassId, "Savaşçı",
-                "Kılıç ve kalkan kuşanır. Hem saldırı hem de savunma konusunda çok başarılıdır.", true,
-                new Color(0.85f, 0.3f, 0.2f)),
-            new ClassOption("mage", "Büyücü", "Yakında açılacak.", false, new Color(0.3f, 0.5f, 1f)),
-            new ClassOption("ranger", "Okçu", "Yakında açılacak.", false, new Color(0.35f, 0.75f, 0.3f)),
+            new ClassOption(PlayerUpgrades.WarriorClassId, Loc.Key("class.warrior.name"), Loc.Key("class.warrior.description"),
+                true, new Color(0.85f, 0.3f, 0.2f)),
+            new ClassOption("mage", Loc.Key("class.mage.name"), Loc.Key("class.locked"), false, new Color(0.3f, 0.5f, 1f)),
+            new ClassOption("ranger", Loc.Key("class.ranger.name"), Loc.Key("class.locked"), false, new Color(0.35f, 0.75f, 0.3f)),
         };
 
         public static string SelectedClassId { get; private set; } = PlayerUpgrades.WarriorClassId;

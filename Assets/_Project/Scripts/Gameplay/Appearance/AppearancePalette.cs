@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Appearance
@@ -24,12 +25,15 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
     public readonly struct HairStyle
     {
         public readonly string Id;
-        public readonly string Name;
+        /// <summary>Adın tr.txt anahtarı.</summary>
+        public readonly string NameKey;
 
-        public HairStyle(string id, string name)
+        public string Name => Loc.Get(NameKey);
+
+        public HairStyle(string id, string nameKey)
         {
             Id = id;
-            Name = name;
+            NameKey = nameKey;
         }
     }
 
@@ -84,11 +88,11 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
 
         public static readonly HairStyle[] HairStyles =
         {
-            new HairStyle("messy", "Dağınık"),
-            new HairStyle("topknot", "Topuz"),
-            new HairStyle("long", "Uzun"),
-            new HairStyle("ponytail", "Atkuyruğu"),
-            new HairStyle(BaldStyle, "Kel"),
+            new HairStyle("messy", Loc.Key("hair.messy")),
+            new HairStyle("topknot", Loc.Key("hair.topknot")),
+            new HairStyle("long", Loc.Key("hair.long")),
+            new HairStyle("ponytail", Loc.Key("hair.ponytail")),
+            new HairStyle(BaldStyle, Loc.Key("hair.bald")),
         };
 
         public static bool HasStyle(string id)

@@ -679,7 +679,7 @@ namespace ShardsOfTheRealm.UI
                 if (worn != null)
                 {
                     var tier = worn.TierFor(equipment.TierOf(entry.item.slot));
-                    Paragraph(content, Colored("Takılı: ", DimText) + Colored(worn.displayName, EquipmentTiers.ColorOf(tier)), DimText);
+                    Paragraph(content, Colored("Takılı: ", DimText) + Colored(worn.Name, EquipmentTiers.ColorOf(tier)), DimText);
                 }
                 Paragraph(content, Colored("Takmak için karakterin üstüne sürükle", DimText), DimText);
                 return true;
@@ -708,7 +708,7 @@ namespace ShardsOfTheRealm.UI
         private void DescribeItem(RectTransform content, EquipmentDefinition item, EquipmentTier tier, bool worn)
         {
             tier = item.TierFor(tier);
-            Header(content, EquipmentPickup.IconOf(item), item.displayName, EquipmentTiers.ColorOf(tier),
+            Header(content, EquipmentPickup.IconOf(item), item.Name, EquipmentTiers.ColorOf(tier),
                 Colored(SlotNames[(int)item.slot], DimText) + "  " + EquipmentPanel.TierLabel(item, tier));
             Divider(content);
 
@@ -751,13 +751,13 @@ namespace ShardsOfTheRealm.UI
         private void DescribeScroll(RectTransform content, ScrollDefinition scroll)
         {
             var count = run != null ? run.Inventory.CountOf(scroll.id) : 1;
-            Header(content, scroll.icon, scroll.displayName, TitleColor,
+            Header(content, scroll.icon, scroll.Name, TitleColor,
                 Colored("Parşömen", DimText) + (count > 1 ? Colored("  x" + count, TitleColor) : string.Empty));
             Divider(content);
-            if (!string.IsNullOrEmpty(scroll.description))
+            if (!string.IsNullOrEmpty(scroll.Description))
             {
                 Section(content, "Etkisi", SectionColor);
-                Paragraph(content, scroll.description, BodyColor);
+                Paragraph(content, scroll.Description, BodyColor);
             }
         }
 
@@ -930,7 +930,7 @@ namespace ShardsOfTheRealm.UI
                     Section(skillList.Content, CategoryName(upgrade.category), UpgradeIcons.ColorFor(upgrade.category));
                 }
                 SkillRow(skillList.Content, upgrade, i);
-                summary.Append(upgrade.displayName).Append(' ').Append(upgrades.LevelOf(upgrade)).Append('/')
+                summary.Append(upgrade.Name).Append(' ').Append(upgrades.LevelOf(upgrade)).Append('/')
                     .Append(upgrade.MaxLevel).Append('\n');
             }
             skillsSummary = summary.ToString().TrimEnd();
@@ -955,7 +955,7 @@ namespace ShardsOfTheRealm.UI
             var categoryColor = UpgradeIcons.ColorFor(upgrade.category);
             var subtitle = Colored(CategoryName(upgrade.category), categoryColor) + "  " +
                            Colored(max > MaxPips ? $"{level} kez alındı" : $"Kademe {level}/{max}", DimText);
-            Header(content, upgrade.icon, upgrade.displayName, TitleColor, subtitle);
+            Header(content, upgrade.icon, upgrade.Name, TitleColor, subtitle);
             if (max <= MaxPips)
                 Pips(content, level, max, 14f, 8f);
             Divider(content);
@@ -992,7 +992,7 @@ namespace ShardsOfTheRealm.UI
             HudFactory.Icon(box, "Icon", upgrade.icon, Vector2.one * 24f).enabled = upgrade.icon != null;
 
             var name = HudFactory.Label(row, "Name", font, BodySize, TextAnchor.UpperLeft, BodyColor);
-            name.text = upgrade.displayName;
+            name.text = upgrade.Name;
             Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -8f), new Vector2(200f, 10f));
 
             var level = upgrades.LevelOf(upgrade);

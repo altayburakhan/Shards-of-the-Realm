@@ -36,6 +36,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public string id = "equipment";
         public string displayName = "Ekipman";
+
+        /// <summary>Oyunda görünen ad: tr.txt'den (equipment.&lt;id&gt;.name), yoksa displayName.</summary>
+        public string Name => Core.Localization.Loc.GetOr($"equipment.{id}.name", displayName);
+
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"equipment.{id}.name", displayName);
+        }
         public EquipmentSlot slot = EquipmentSlot.Weapon;
         [Tooltip("Silah: yukarıyı gösteren görsel. Kalkan: kullanılmaz.")]
         public Sprite weaponSprite;

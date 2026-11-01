@@ -192,7 +192,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             if (definition == null)
                 return;
-            displayName = definition.displayName;
+            displayName = definition.Name;
             maxHealth = Mathf.Max(1, definition.maxHealth);
             moveSpeed = definition.moveSpeed;
             chargeSpeed = definition.chargeSpeed;

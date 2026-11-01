@@ -30,7 +30,7 @@ namespace ShardsOfTheRealm.UI
         public float VisibleSeconds => visibleSeconds;
         public RectTransform Panel => panel;
 
-        public static string Format(ScrollDefinition scroll) => "+ " + scroll.displayName;
+        public static string Format(ScrollDefinition scroll) => "+ " + scroll.Name;
 
         /// <summary>Kayma oranı: 0 kenarın dışında, 1 yerinde. Önce kayarak girer, bekler, kayarak çıkar.</summary>
         public static float SlideAmount(float elapsed, float hold)

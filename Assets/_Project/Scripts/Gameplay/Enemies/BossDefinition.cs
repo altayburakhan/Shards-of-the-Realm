@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Enemies
@@ -21,6 +23,19 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [Header("Tanıtım (ilk karşılaşmada çıkan pencere)")]
         [TextArea(2, 5)] public string encounterText;
         [TextArea(1, 3)] public string encounterTip;
+
+        // Oyunda görünen yazılar tr.txt'den (anahtar asset adından: boss.MadSoldier.name); alanlar yedektir.
+        public string Name => Loc.GetOr($"boss.{name}.name", displayName);
+        public string EncounterText => Loc.GetOr($"boss.{name}.encounter", encounterText);
+        public string EncounterTip => Loc.GetOr($"boss.{name}.tip", encounterTip);
+
+        /// <summary>Dil dosyasına yazılacak (anahtar, metin) çiftleri.</summary>
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"boss.{name}.name", displayName);
+            yield return ($"boss.{name}.encounter", encounterText);
+            yield return ($"boss.{name}.tip", encounterTip);
+        }
 
         [Header("Hasarlar")]
         [Min(0)] public int slashDamage = 20;

@@ -78,9 +78,9 @@ namespace ShardsOfTheRealm.UI
         {
             if (tooltip == null || upgrade == null)
                 return;
-            tooltipText.text = string.IsNullOrEmpty(upgrade.description)
-                ? upgrade.displayName
-                : upgrade.displayName + "\n" + upgrade.description;
+            tooltipText.text = string.IsNullOrEmpty(upgrade.DescriptionAt(1))
+                ? upgrade.Name
+                : upgrade.Name + "\n" + upgrade.DescriptionAt(1);
             tooltip.SetActive(true);
         }
 
@@ -121,7 +121,7 @@ namespace ShardsOfTheRealm.UI
             {
                 var letter = HudFactory.Label(icon, "Letter", font, 8, TextAnchor.MiddleCenter, Color.white);
                 Stretch(letter.rectTransform);
-                letter.text = Initial(upgrade.displayName);
+                letter.text = Initial(upgrade.Name);
             }
 
             if (count > 1)

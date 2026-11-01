@@ -1,5 +1,7 @@
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Core.Localization;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -7,12 +9,11 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Ana menünün ayarları: sağ üstte altın çark düğmesi (üstüne gelince büyür ve döner) ses ayarları penceresini açar:
-    /// Ana Ses, Müzik, Efekt Sesi, Düşman Sesi (kalıcı, AudioPrefs; Esc menüsündekilerle aynı ayarlar). "Geri" ya da Esc
-    /// kapatır. Oyunu durdurmaz. 1280x720 menü tuvalinde: Esc menüsünün ölçüleri Scale katı.
+    /// Ana Ses, Müzik, Efekt Sesi, Düşman Sesi (kalıcı, AudioPrefs; Esc menüsündekilerle aynı ayarlar) ve Dil (Languages
+    /// klasöründeki dosyalar arasında sırayla geçer, sahne yeniden yüklenir). "Geri" ya da Esc kapatır. Oyunu durdurmaz. 1280x720 menü tuvalinde: Esc menüsünün ölçüleri Scale katı.
     /// </summary>
     public class MenuSettings : MonoBehaviour
     {
-        public const string Title = "Ayarlar";
         public const float Scale = 2f;
         /// <summary>Çark çizimi 26 piksel: tuvalde 52 birim.</summary>
         public const float GearSize = 52f;
@@ -20,7 +21,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Üstüne gelinince dönme hızı (derece/saniye).</summary>
         private const float GearSpin = 120f;
         private const float WindowWidth = 250f;
-        private const float WindowHeight = 228f;
+        private const float WindowHeight = 262f;
         private const float RowTop = -48f;
         private const float RowStep = 28f;
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
@@ -36,6 +37,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider effectsSlider;
         [SerializeField] private Slider enemiesSlider;
+        [SerializeField] private Button languageButton;
 
         private MenuButton gearHover;
 
@@ -45,6 +47,7 @@ namespace ShardsOfTheRealm.UI
         public Slider MusicSlider => musicSlider;
         public Slider EffectsSlider => effectsSlider;
         public Slider EnemiesSlider => enemiesSlider;
+        public Button LanguageButton => languageButton;
 
         public void Bind(Font labelFont, Sprite gear, Sprite window, Sprite frame)
         {
@@ -76,6 +79,36 @@ namespace ShardsOfTheRealm.UI
             Show(musicSlider, AudioPrefs.Music);
             Show(effectsSlider, AudioPrefs.Effects);
             Show(enemiesSlider, AudioPrefs.Enemies);
+            ShowLanguage();
+        }
+
+        private void ShowLanguage()
+        {
+            if (languageButton == null)
+                return;
+            var code = Loc.Language;
+            var name = code;
+            foreach (var (available, display) in Loc.Available())
+            {
+                if (available == code)
+                    name = display;
+            }
+            languageButton.GetComponentInChildren<Text>(true).text = name;
+        }
+
+        /// <summary>Sıradaki dile geçer; yazıların hepsi yenilensin diye sahne yeniden yüklenir.</summary>
+        public void NextLanguage()
+        {
+            var languages = Loc.Available();
+            if (languages.Count < 2)
+                return;
+            var index = languages.FindIndex(l => l.code == Loc.Language);
+            if (!Loc.SetLanguage(languages[(index + 1) % languages.Count].code))
+                return;
+            if (Application.isPlaying)
+                SceneManager.LoadScene(gameObject.scene.path);
+            else
+                ShowLanguage();
         }
 
         private static void Show(Slider slider, float value)
@@ -89,6 +122,8 @@ namespace ShardsOfTheRealm.UI
             EnsureBuilt();
             OnClick(gearButton, Open);
             OnClick(backButton, Close);
+            if (languageButton != null)
+                OnClick(languageButton, NextLanguage);
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(musicSlider, v => AudioPrefs.Music = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
@@ -157,7 +192,7 @@ namespace ShardsOfTheRealm.UI
                 HudFactory.Frame(window);
             // Başlık pencerenin pirinç plakasında.
             var title = HudFactory.Label(window, "Title", font, Mathf.RoundToInt(8f * Scale), TextAnchor.MiddleCenter, TitleColor);
-            title.text = Title;
+            LocalizedText.Set(title, "settings.title");
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             var outline = title.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.1f, 0.05f, 0.02f);
@@ -167,16 +202,23 @@ namespace ShardsOfTheRealm.UI
             titleRect.anchoredPosition = new Vector2(0f, -9f * Scale);
             titleRect.sizeDelta = new Vector2(76f, 18f) * Scale;
 
-            masterSlider = Row(window, "Master", "Ana Ses", 0);
-            musicSlider = Row(window, "Music", "Müzik", 1);
-            effectsSlider = Row(window, "Effects", "Efekt Sesi", 2);
-            enemiesSlider = Row(window, "Enemies", "Düşman Sesi", 3);
-            backButton = MenuWidgets.FramedButton(window, UiSfx.BackButtonName, "Geri", font, Mathf.RoundToInt(8f * Scale),
-                buttonFrame, null, Scale, new Vector2(0.5f, 0f), new Vector2(0f, 40f * Scale), new Vector2(84f, 22f) * Scale);
+            masterSlider = Row(window, "Master", "settings.master", 0);
+            musicSlider = Row(window, "Music", "settings.music", 1);
+            effectsSlider = Row(window, "Effects", "settings.effects", 2);
+            enemiesSlider = Row(window, "Enemies", "settings.enemies", 3);
+            languageButton = MenuWidgets.LanguageRow(window, font, (RowTop - RowStep * 4f - 4f) * Scale, Scale, buttonFrame);
+            backButton = MenuWidgets.FramedButton(window, UiSfx.BackButtonName, Loc.Get("common.back"), font,
+                Mathf.RoundToInt(8f * Scale), buttonFrame, null, Scale, new Vector2(0.5f, 0f), new Vector2(0f, 34f * Scale),
+                new Vector2(84f, 22f) * Scale);
+            LocalizedText.Set(backButton, "common.back");
             backButton.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
-        private Slider Row(RectTransform window, string name, string label, int index) =>
-            MenuWidgets.VolumeSlider(window, name, label, font, (RowTop - RowStep * index) * Scale, Scale);
+        private Slider Row(RectTransform window, string name, string labelKey, int index)
+        {
+            var slider = MenuWidgets.VolumeSlider(window, name, Loc.Get(labelKey), font, (RowTop - RowStep * index) * Scale, Scale);
+            LocalizedText.Set(slider.transform.parent.Find("Label").GetComponent<Text>(), labelKey);
+            return slider;
+        }
     }
 }

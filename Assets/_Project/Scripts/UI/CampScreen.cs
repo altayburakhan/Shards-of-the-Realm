@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -43,7 +44,7 @@ namespace ShardsOfTheRealm.UI
         private const float IconSize = 36f;
         private const float TooltipWidth = 420f;
         private const float TooltipMinHeight = 56f;
-        public const string HintText = "Bir gelişimin üstüne gel · Sürükleyerek kaydır, tekerlekle yakınlaştır.";
+        public static string HintText => Loc.Get("camp.hint");
         public static readonly Color FrameAffordable = new Color(0.55f, 1f, 0.5f);
         private const float PunchSeconds = 0.25f;
         /// <summary>Kamp 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
@@ -132,16 +133,17 @@ namespace ShardsOfTheRealm.UI
         {
             var value = upgrade.ValueAt(level);
             var shown = upgrade.IsPercent ? value * 100f : Mathf.Abs(value);
-            return string.Format(upgrade.description, MetaUpgradeDefinition.FormatValue(shown));
+            return Loc.Fill(upgrade.DescriptionFormat, MetaUpgradeDefinition.FormatValue(shown));
         }
 
         /// <summary>"Kilitli: Toparlanma sv.1 ve 3. Darbe sv.1 gerekir".</summary>
         public static string LockText(MetaUpgradeDefinition upgrade)
         {
-            var need = $"{upgrade.requires.displayName} seviye {upgrade.requiresLevel}";
+            var need = Loc.Format("camp.requirement", upgrade.requires.Name, upgrade.requiresLevel);
             if (upgrade.requiresAlso != null)
-                need += $" ve {upgrade.requiresAlso.displayName} seviye {upgrade.requiresAlsoLevel}";
-            return $"Kilitli: {need} gerekir";
+                need = Loc.Format("camp.requirement_and", need,
+                    Loc.Format("camp.requirement", upgrade.requiresAlso.Name, upgrade.requiresAlsoLevel));
+            return Loc.Format("camp.locked", need);
         }
 
         private const string GoldHex = "#FFD45A";
@@ -157,20 +159,21 @@ namespace ShardsOfTheRealm.UI
             var level = MetaShop.LevelOf(upgrade, progress);
             var state = StateOf(upgrade, progress);
             var text = new StringBuilder();
-            text.Append(Colored(upgrade.displayName, GoldHex)).Append("  (").Append(level).Append('/')
+            text.Append(Colored(upgrade.Name, GoldHex)).Append("  (").Append(level).Append('/')
                 .Append(upgrade.MaxLevel).Append(")\n");
             switch (state)
             {
                 case NodeState.Locked:
-                    text.Append(upgrade.Describe()).Append(" / seviye\n").Append(Colored(LockText(upgrade), MutedHex));
+                    text.Append(Loc.Format("camp.per_level", upgrade.Describe())).Append('\n')
+                        .Append(Colored(LockText(upgrade), MutedHex));
                     break;
                 case NodeState.Maxed:
-                    text.Append(EffectAt(upgrade, level)).Append('\n').Append(Colored("Son seviye", GoldHex));
+                    text.Append(EffectAt(upgrade, level)).Append('\n').Append(Colored(Loc.Get("camp.max_level"), GoldHex));
                     break;
                 default:
                     text.Append(level > 0 ? EffectAt(upgrade, level) + "  →  " : string.Empty)
                         .Append(EffectAt(upgrade, level + 1)).Append('\n')
-                        .Append(Colored($"Fiyat: {MetaShop.NextCost(upgrade, progress)} altın",
+                        .Append(Colored(Loc.Format("camp.price", MetaShop.NextCost(upgrade, progress)),
                             state == NodeState.Affordable ? AffordHex : CantAffordHex));
                     break;
             }
@@ -200,8 +203,8 @@ namespace ShardsOfTheRealm.UI
             return true;
         }
 
-        public static readonly string ResetLabel = $"Sıfırla ({MetaShop.ResetCost})";
-        public const string NothingToResetText = "Sıfırlanacak gelişim yok.";
+        public static string ResetLabel => Loc.Format("camp.reset_button", MetaShop.ResetCost);
+        public static string NothingToResetText => Loc.Get("camp.nothing_to_reset");
 
         private GameObject confirm;
         private Text confirmText;
@@ -213,9 +216,9 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>Onay penceresinin yazısı: ne olacağı ve kasanın sonra ne olacağı.</summary>
         public static string ResetSummary(int refund, int bank) =>
-            $"Bu sınıfın bütün gelişimleri sıfırlanır.\n" +
-            $"Ücret: {Colored(MetaShop.ResetCost + " altın", CantAffordHex)}. Harcadığının yarısı döner: {Colored(refund + " altın", GoldHex)}\n" +
-            $"Kasa: {bank}  →  {Colored((bank - MetaShop.ResetCost + refund).ToString(), GoldHex)}";
+            Loc.Format("camp.reset_summary", Colored(Loc.Format("common.gold_amount", MetaShop.ResetCost), CantAffordHex),
+                Colored(Loc.Format("common.gold_amount", refund), GoldHex), bank,
+                Colored((bank - MetaShop.ResetCost + refund).ToString(), GoldHex));
 
         /// <summary>Sıfırla düğmesi: yapılabiliyorsa onay penceresini açar, yapılamıyorsa nedenini yazar.</summary>
         public void AskReset()
@@ -228,7 +231,7 @@ namespace ShardsOfTheRealm.UI
                 if (detail != null)
                     detail.text = MetaShop.Spent(TreeUpgrades, data) <= 0
                         ? NothingToResetText
-                        : Colored($"Sıfırlamak için kasada {MetaShop.ResetCost} altın olmalı.", CantAffordHex);
+                        : Colored(Loc.Format("camp.reset_not_enough", MetaShop.ResetCost), CantAffordHex);
                 return;
             }
             if (confirmText != null)
@@ -252,7 +255,7 @@ namespace ShardsOfTheRealm.UI
             ProgressStore.Save(data);
             Refresh();
             if (detail != null)
-                detail.text = $"Gelişimler sıfırlandı: {MetaShop.ResetCost} altın ödendi, {Colored(refund + " altın", GoldHex)} geri döndü.";
+                detail.text = Loc.Format("camp.reset_done", MetaShop.ResetCost, Colored(Loc.Format("common.gold_amount", refund), GoldHex));
             return true;
         }
 
@@ -349,7 +352,7 @@ namespace ShardsOfTheRealm.UI
             shade.raycastTarget = false;
 
             var title = HudFactory.Label(root, "Title", font, 32, TextAnchor.MiddleCenter, GoldText);
-            title.text = "Kamp · " + ClassName(ClassCatalog.SelectedClassId);
+            title.text = Loc.Format("camp.title", ClassName(ClassCatalog.SelectedClassId));
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(700f, 44f));
 
             BuildBank(root);
@@ -401,10 +404,10 @@ namespace ShardsOfTheRealm.UI
             detail.rectTransform.offsetMax = new Vector2(-16f, -8f);
             detail.text = HintText;
 
-            var start = MenuWidgets.FramedButton(root, "Start", "Maceraya Başla", font, 16, frame, null, PixelScale,
+            var start = MenuWidgets.FramedButton(root, "Start", Loc.Get("creation.start"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(150f, 34f), new Vector2(280f, 46f));
             start.onClick.AddListener(StartAdventure);
-            var back = MenuWidgets.FramedButton(root, "Back", "Geri", font, 16, frame, null, PixelScale,
+            var back = MenuWidgets.FramedButton(root, "Back", Loc.Get("common.back"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(-150f, 34f), new Vector2(200f, 46f));
             back.onClick.AddListener(Back);
 
@@ -436,7 +439,7 @@ namespace ShardsOfTheRealm.UI
                 HudFactory.Sliced(window, "Frame", frame, false, PixelScale);
 
             var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
-            title.text = "Gelişimleri sıfırla?";
+            title.text = Loc.Get("camp.reset_title");
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(600f, 30f));
 
             confirmText = HudFactory.Label(window, "Text", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
@@ -445,10 +448,10 @@ namespace ShardsOfTheRealm.UI
             confirmText.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(confirmText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(760f, 90f));
 
-            var yes = MenuWidgets.FramedButton(window, "Confirm", "Sıfırla", font, 16, frame, null, PixelScale,
+            var yes = MenuWidgets.FramedButton(window, "Confirm", Loc.Get("camp.reset_confirm"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(-110f, 30f), new Vector2(180f, 40f));
             yes.onClick.AddListener(() => ConfirmReset());
-            var no = MenuWidgets.FramedButton(window, "Cancel", "Vazgeç", font, 16, frame, null, PixelScale,
+            var no = MenuWidgets.FramedButton(window, "Cancel", Loc.Get("common.cancel"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(110f, 30f), new Vector2(180f, 40f));
             no.onClick.AddListener(CloseConfirm);
             confirm.SetActive(false);

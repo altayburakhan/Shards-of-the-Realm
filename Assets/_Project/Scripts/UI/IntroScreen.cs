@@ -59,11 +59,11 @@ namespace ShardsOfTheRealm.UI
             var title = HudFactory.Rect(root, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(900f, 120f));
             titleGroup = title.gameObject.AddComponent<CanvasGroup>();
             titleGroup.alpha = 0f;
-            var name = TitleLine(title, "Name", "Shards", 64, 0f, 70f);
+            var name = TitleLine(title, "Name", Core.Localization.Loc.Get("game.title_1"), 64, 0f, 70f);
             titleGlow = name.gameObject.AddComponent<Shadow>();
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -5f);
-            TitleLine(title, "Subtitle", "of the Realm", 32, -72f, 36f);
+            TitleLine(title, "Subtitle", Core.Localization.Loc.Get("game.title_2"), 32, -72f, 36f);
 
             fade = UiFactory.CreateFadeOverlay(transform);
         }

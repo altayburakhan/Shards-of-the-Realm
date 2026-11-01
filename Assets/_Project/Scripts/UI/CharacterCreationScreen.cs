@@ -19,11 +19,6 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class CharacterCreationScreen : MonoBehaviour
     {
-        public const string Title = "Karakterini Yarat";
-        public const string PanelTitle = "Görünüm";
-        public const string StartLabel = "Maceraya Başla";
-        public const string RandomLabel = "Rastgele";
-        public const string BackLabel = "Geri";
         public const float SceneFadeSeconds = 0.4f;
         /// <summary>Önizlemede karakterin büyütmesi (sprite pikseli başına arayüz birimi).</summary>
         public const int PreviewScale = 3;
@@ -364,12 +359,12 @@ namespace ShardsOfTheRealm.UI
 
             var title = HudFactory.Label(root, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
             Place(title.rectTransform, new Vector2(0f, 160f), new Vector2(600f, 20f));
-            title.text = Title;
+            LocalizedText.Set(title, "creation.title");
 
             BuildPreview(root);
             BuildPanel(root);
 
-            backButton = CreateButton(root, "Back", BackLabel, new Vector2(-282f, 160f), new Vector2(60f, 20f));
+            backButton = CreateButton(root, "Back", string.Empty, new Vector2(-282f, 160f), new Vector2(60f, 20f), "common.back");
 
             fade = UiFactory.CreateFadeOverlay(root);
             fade.alpha = 0f;
@@ -403,12 +398,12 @@ namespace ShardsOfTheRealm.UI
             var plank = PanelSize.y * 0.5f - 21f;
             var heading = HudFactory.Label(window, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
             Place(heading.rectTransform, new Vector2(0f, plank), new Vector2(PanelSize.x, 20f));
-            heading.text = PanelTitle;
+            LocalizedText.Set(heading, "creation.appearance");
 
             // Satırlar: başlık ve altında seçim (kâğıdın üstünden aşağı, RowStep arayla).
             var top = PanelSize.y * 0.5f - 56f;
             var styleRow = top;
-            Label(window, "StyleLabel", "Saç", styleRow);
+            Label(window, "StyleLabel", "creation.hair", styleRow);
             styleArrows = new[]
             {
                 CreateButton(window, "StylePrev", "<", new Vector2(-80f, styleRow - 18f), new Vector2(20f, 20f)),
@@ -418,18 +413,18 @@ namespace ShardsOfTheRealm.UI
 
             var hairRow = HudFactory.Rect(window, "HairColorRow", new Vector2(0.5f, 0.5f), Vector2.zero, PanelSize);
             hairColorRow = hairRow.gameObject.AddComponent<CanvasGroup>();
-            Label(hairRow, "HairColorLabel", "Saç Rengi", top - RowStep);
+            Label(hairRow, "HairColorLabel", "creation.hair_color", top - RowStep);
             hairSwatches = Swatches(hairRow, "Hair", AppearancePalette.HairColors, top - RowStep - 18f);
 
-            Label(window, "EyeColorLabel", "Göz Rengi", top - RowStep * 2f);
+            Label(window, "EyeColorLabel", "creation.eye_color", top - RowStep * 2f);
             eyeSwatches = Swatches(window, "Eye", AppearancePalette.EyeColors, top - RowStep * 2f - 18f);
 
-            Label(window, "SkinColorLabel", "Ten Rengi", top - RowStep * 3f);
+            Label(window, "SkinColorLabel", "creation.skin_color", top - RowStep * 3f);
             skinSwatches = Swatches(window, "Skin", AppearancePalette.SkinTones, top - RowStep * 3f - 18f);
 
             var bottom = -PanelSize.y * 0.5f + 22f;
-            randomButton = CreateButton(window, "Random", RandomLabel, new Vector2(-70f, bottom), new Vector2(90f, 22f));
-            startButton = CreateButton(window, "Start", StartLabel, new Vector2(46f, bottom), new Vector2(130f, 22f));
+            randomButton = CreateButton(window, "Random", string.Empty, new Vector2(-70f, bottom), new Vector2(90f, 22f), "creation.random");
+            startButton = CreateButton(window, "Start", string.Empty, new Vector2(46f, bottom), new Vector2(130f, 22f), "creation.start");
         }
 
         /// <summary>Renk seçenekleri: her biri koyu kutuda renk; seçilenin çevresinde altın çerçeve.</summary>
@@ -459,8 +454,12 @@ namespace ShardsOfTheRealm.UI
             frame.gameObject.SetActive(false);
         }
 
-        private Button CreateButton(RectTransform parent, string name, string label, Vector2 center, Vector2 size)
+        /// <summary>label: sabit yazı (ör. ok); labelKey doluysa yazı tr.txt'den gelir.</summary>
+        private Button CreateButton(RectTransform parent, string name, string label, Vector2 center, Vector2 size,
+            string labelKey = null)
         {
+            if (!string.IsNullOrEmpty(labelKey))
+                label = labelKey;
             var rect = HudFactory.Rect(parent, name, new Vector2(0.5f, 0.5f), center, size);
             var image = rect.gameObject.AddComponent<Image>();
             if (slotSprite != null)
@@ -477,13 +476,17 @@ namespace ShardsOfTheRealm.UI
             {
                 var text = HudFactory.Label(rect, "Label", font, FontSize, TextAnchor.MiddleCenter, Gold);
                 Place(text.rectTransform, Vector2.zero, size);
-                text.text = label;
+                if (string.IsNullOrEmpty(labelKey))
+                    text.text = label;
+                else
+                    LocalizedText.Set(text, labelKey);
             }
             return button;
         }
 
-        private void Label(RectTransform parent, string name, string content, float y) =>
-            Ink(parent, name, content, Heading, new Vector2(0f, y), new Vector2(PanelSize.x - 92f, 10f));
+        private void Label(RectTransform parent, string name, string contentKey, float y) =>
+            LocalizedText.Set(Ink(parent, name, string.Empty, Heading, new Vector2(0f, y), new Vector2(PanelSize.x - 92f, 10f)),
+                contentKey);
 
         /// <summary>Parşömen üstüne mürekkeple yazı (gölgesiz).</summary>
         private Text Ink(RectTransform parent, string name, string content, Color color, Vector2 center, Vector2 size)

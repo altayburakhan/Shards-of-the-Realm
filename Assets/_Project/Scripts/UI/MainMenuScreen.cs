@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -15,7 +16,6 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class MainMenuScreen : MonoBehaviour
     {
-        public const string GameTitle = "Shards of the Realm";
         public const float PanelFadeSeconds = 0.2f;
         public const float SceneFadeSeconds = 0.4f;
 
@@ -127,8 +127,8 @@ namespace ShardsOfTheRealm.UI
             Camp,
         }
 
-        public const string AdventureTitle = "Sınıf seç";
-        public const string CampTitle = "Kamp için sınıf seç";
+        public static string AdventureTitle => Loc.Get("menu.class_select");
+        public static string CampTitle => Loc.Get("menu.class_select_camp");
 
         public ClassSelectFor SelectFor { get; private set; } = ClassSelectFor.Adventure;
 
@@ -230,6 +230,8 @@ namespace ShardsOfTheRealm.UI
                     hover.Exited = () => ShowClassDescription(-1);
                 }
             }
+            // Sahnede kurulurken yazılan ipucu: seçili dilde yeniden.
+            ShowClassDescription(-1);
             ShowMain();
         }
 
@@ -315,15 +317,15 @@ namespace ShardsOfTheRealm.UI
                 var emblem = HudFactory.Icon(titleGroup, "Emblem", emblemSprite, Vector2.one * EmblemSize);
                 Place(emblem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 0f), Vector2.one * EmblemSize);
             }
-            var title = LogoLine(titleGroup, "Name", "Shards", 48, -EmblemSize - 6f, 52f);
+            var title = LogoLine(titleGroup, "Name", "game.title_1", 48, -EmblemSize - 6f, 52f);
             titleGlow = title.gameObject.AddComponent<Shadow>();
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
-            LogoLine(titleGroup, "Subtitle", "of the Realm", 24, -EmblemSize - 62f, 28f);
+            LogoLine(titleGroup, "Subtitle", "game.title_2", 24, -EmblemSize - 62f, 28f);
 
-            startButton = CreateMenuButton(panel, "Start", "Başla", 0);
-            campButton = CreateMenuButton(panel, "Camp", "Kamp", 1);
-            quitButton = CreateMenuButton(panel, "Quit", "Çıkış", 2);
+            startButton = CreateMenuButton(panel, "Start", "menu.start", 0);
+            campButton = CreateMenuButton(panel, "Camp", "menu.camp", 1);
+            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 2);
         }
 
         private const float CardWidth = 280f;
@@ -331,7 +333,7 @@ namespace ShardsOfTheRealm.UI
         private const float CardGap = 24f;
         private const float CrestSize = 128f;
         private const float DescriptionHeight = 110f;
-        public const string DescriptionHint = "Bir sınıfın üstüne gel.";
+        public static string DescriptionHint => Loc.Get("menu.class_hint");
         private static readonly Color CardGold = new Color(1f, 0.85f, 0.4f);
         private static readonly Color DescriptionColor = new Color(0.9f, 0.86f, 0.78f);
         private static readonly Color LockedCrest = new Color(0.16f, 0.13f, 0.2f, 1f);
@@ -399,7 +401,7 @@ namespace ShardsOfTheRealm.UI
             classDescription.rectTransform.offsetMax = new Vector2(-24f, -10f);
             ShowClassDescription(-1);
 
-            backButton = CreateFramedButton(panel, "Back", "Geri", 16, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
+            backButton = CreateFramedButton(panel, "Back", "common.back", 16, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
                 new Vector2(160f, 40f));
         }
 
@@ -438,7 +440,7 @@ namespace ShardsOfTheRealm.UI
 
             // Ad: MenuButton üstüne gelince altına boyar.
             var name = HudFactory.Label(rect, "Name", font, 24, TextAnchor.MiddleCenter, CardGold);
-            name.text = option.Name;
+            LocalizedText.Set(name, option.NameKey);
             Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 36f), new Vector2(CardWidth, 30f));
             var outline = name.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
@@ -458,10 +460,10 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Logonun bir satırı: altın yazı, koyu kalın dış çizgi; top: grubun üstünden aşağı.</summary>
-        private Text LogoLine(RectTransform group, string name, string text, int size, float top, float height)
+        private Text LogoLine(RectTransform group, string name, string textKey, int size, float top, float height)
         {
             var label = HudFactory.Label(group, name, font, size, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
-            label.text = text;
+            LocalizedText.Set(label, textKey);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(MenuWidth, height));
             var outline = label.gameObject.AddComponent<Outline>();
@@ -470,14 +472,20 @@ namespace ShardsOfTheRealm.UI
             return label;
         }
 
-        private Button CreateMenuButton(RectTransform panel, string name, string label, int index) =>
-            CreateFramedButton(panel, name, label, ButtonFontSize, new Vector2(0.5f, 1f),
+        private Button CreateMenuButton(RectTransform panel, string name, string labelKey, int index) =>
+            CreateFramedButton(panel, name, labelKey, ButtonFontSize, new Vector2(0.5f, 1f),
                 new Vector2(0f, -350f - index * (ButtonHeight + ButtonGap)), new Vector2(ButtonWidth, ButtonHeight));
 
-        private Button CreateFramedButton(RectTransform parent, string name, string label, int size, Vector2 anchor,
-            Vector2 position, Vector2 dimensions) =>
-            MenuWidgets.FramedButton(parent, name, label, font, size, frameSprite, emblemSprite, PixelScale, anchor, position,
-                dimensions, dimensions.y <= ButtonHeight);
+        /// <summary>labelKey: tr.txt anahtarı (boşsa yazısız düğme).</summary>
+        private Button CreateFramedButton(RectTransform parent, string name, string labelKey, int size, Vector2 anchor,
+            Vector2 position, Vector2 dimensions)
+        {
+            var button = MenuWidgets.FramedButton(parent, name, string.Empty, font, size, frameSprite, emblemSprite, PixelScale,
+                anchor, position, dimensions, dimensions.y <= ButtonHeight);
+            if (!string.IsNullOrEmpty(labelKey))
+                LocalizedText.Set(button, labelKey);
+            return button;
+        }
 
         private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
         {

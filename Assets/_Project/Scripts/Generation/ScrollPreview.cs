@@ -61,9 +61,9 @@ namespace ShardsOfTheRealm.Generation
         }
 
         public static string SynergyLine(ScrollSynergy synergy) =>
-            string.IsNullOrEmpty(synergy.description)
-                ? $"Sinerji: {synergy.displayName}"
-                : $"Sinerji: {synergy.displayName} - {synergy.description}";
+            string.IsNullOrEmpty(synergy.Description)
+                ? $"Sinerji: {synergy.Name}"
+                : $"Sinerji: {synergy.Name} - {synergy.Description}";
 
         public static string Label(GenerationParameter parameter)
         {

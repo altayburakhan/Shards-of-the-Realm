@@ -1,16 +1,22 @@
+using ShardsOfTheRealm.Core.Localization;
+
 namespace ShardsOfTheRealm.UI
 {
     public readonly struct SubclassInfo
     {
         public readonly string Id;
-        public readonly string Name;
-        public readonly string Description;
+        private readonly string nameKey;
+        private readonly string descriptionKey;
 
-        public SubclassInfo(string id, string name, string description)
+        public string Name => nameKey == null ? Id : Loc.Get(nameKey);
+        public string Description => descriptionKey == null ? string.Empty : Loc.Get(descriptionKey);
+
+        /// <summary>nameKey / descriptionKey: tr.txt anahtarları (null: adı kimliği, açıklaması boş).</summary>
+        public SubclassInfo(string id, string nameKey, string descriptionKey)
         {
             Id = id;
-            Name = name;
-            Description = description;
+            this.nameKey = nameKey;
+            this.descriptionKey = descriptionKey;
         }
     }
 
@@ -22,8 +28,8 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly SubclassInfo[] All =
         {
-            new SubclassInfo("Fighter", "Dövüşçü", "Saldırı ve hasar odaklı yol."),
-            new SubclassInfo("Sentinel", "Muhafız", "Savunma ve karşı saldırı odaklı yol."),
+            new SubclassInfo("Fighter", Loc.Key("subclass.fighter.name"), Loc.Key("subclass.fighter.description")),
+            new SubclassInfo("Sentinel", Loc.Key("subclass.sentinel.name"), Loc.Key("subclass.sentinel.description")),
         };
 
         /// <summary>Bilinmeyen alt dal için adı kimliği, açıklaması boş.</summary>
@@ -34,7 +40,7 @@ namespace ShardsOfTheRealm.UI
                 if (info.Id == id)
                     return info;
             }
-            return new SubclassInfo(id, id, string.Empty);
+            return new SubclassInfo(id, null, null);
         }
 
         /// <summary>Ana sınıfın menüdeki adı (ör. "warrior" -> "Savaşçı"); bilinmiyorsa "Sınıf".</summary>
@@ -45,7 +51,7 @@ namespace ShardsOfTheRealm.UI
                 if (option.Id == classId)
                     return option.Name;
             }
-            return "Sınıf";
+            return Loc.Get("class.unknown");
         }
     }
 }

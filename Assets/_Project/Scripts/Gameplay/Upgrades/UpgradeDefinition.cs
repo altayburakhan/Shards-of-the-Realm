@@ -99,6 +99,21 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         public bool IsTiered => tiers != null && tiers.Count > 0;
 
+        // Oyunda görünen yazılar tr.txt'den (upgrade.<id>.name, .description, .tier1...); alanlar yedektir.
+        public string Name => Core.Localization.Loc.GetOr($"upgrade.{id}.name", displayName);
+
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"upgrade.{id}.name", displayName);
+            if (!IsTiered)
+            {
+                yield return ($"upgrade.{id}.description", description);
+                yield break;
+            }
+            for (var i = 0; i < tiers.Count; i++)
+                yield return ($"upgrade.{id}.tier{i + 1}", tiers[i].description);
+        }
+
         /// <summary>En fazla kaç kez alınabilir (tier'lıda tier sayısı).</summary>
         public int MaxLevel => IsTiered ? tiers.Count : Mathf.Max(1, maxStacks);
 
@@ -107,8 +122,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             IsTiered ? tiers[Mathf.Clamp(level, 1, tiers.Count) - 1].modifiers : modifiers;
 
         /// <summary>level. alışta (1 = ilk) kartta görünen açıklama.</summary>
-        public string DescriptionAt(int level) =>
-            IsTiered ? tiers[Mathf.Clamp(level, 1, tiers.Count) - 1].description : description;
+        public string DescriptionAt(int level)
+        {
+            if (!IsTiered)
+                return Core.Localization.Loc.GetOr($"upgrade.{id}.description", description);
+            var tier = Mathf.Clamp(level, 1, tiers.Count);
+            return Core.Localization.Loc.GetOr($"upgrade.{id}.tier{tier}", tiers[tier - 1].description);
+        }
 
         /// <summary>Bu sınıfın oyuncusuna çıkabilir mi?</summary>
         public bool IsAvailableFor(string playerClassId) =>

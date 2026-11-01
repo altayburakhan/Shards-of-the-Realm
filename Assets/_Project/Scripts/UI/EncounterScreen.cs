@@ -120,10 +120,10 @@ namespace ShardsOfTheRealm.UI
         public static bool TryCreate(EnemyDefinition definition, out Encounter encounter)
         {
             encounter = default;
-            if (definition == null || string.IsNullOrWhiteSpace(definition.encounterText))
+            if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
-            encounter = new Encounter(definition.id, definition.displayName, "Yeni düşman", definition.encounterText,
-                definition.encounterTip, definition.sprite, definition.tint);
+            encounter = new Encounter(definition.id, definition.Name, "Yeni düşman", definition.EncounterText,
+                definition.EncounterTip, definition.sprite, definition.tint);
             return true;
         }
 
@@ -131,10 +131,10 @@ namespace ShardsOfTheRealm.UI
         public static bool TryCreate(BossDefinition definition, Sprite bossSprite, out Encounter encounter)
         {
             encounter = default;
-            if (definition == null || string.IsNullOrWhiteSpace(definition.encounterText))
+            if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
-            encounter = new Encounter(BossPrefix + definition.name, definition.displayName, "Boss", definition.encounterText,
-                definition.encounterTip, bossSprite, Color.white);
+            encounter = new Encounter(BossPrefix + definition.name, definition.Name, "Boss", definition.EncounterText,
+                definition.EncounterTip, bossSprite, Color.white);
             return true;
         }
 

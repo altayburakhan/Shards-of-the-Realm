@@ -104,10 +104,10 @@ namespace ShardsOfTheRealm.UI
         public static string CardText(UpgradeDefinition upgrade, int owned)
         {
             if (!upgrade.IsTiered)
-                return $"{upgrade.displayName}\n\n{upgrade.description}\n\nSahip: {owned}/{upgrade.MaxLevel}";
+                return $"{upgrade.Name}\n\n{upgrade.DescriptionAt(1)}\n\nSahip: {owned}/{upgrade.MaxLevel}";
             var next = Mathf.Min(owned + 1, upgrade.MaxLevel);
             var subclass = string.IsNullOrEmpty(upgrade.subclass) ? "" : $" [{upgrade.subclass}]";
-            return $"{upgrade.displayName}{subclass}\nTier {next}/{upgrade.MaxLevel}\n\n{upgrade.DescriptionAt(next)}";
+            return $"{upgrade.Name}{subclass}\nTier {next}/{upgrade.MaxLevel}\n\n{upgrade.DescriptionAt(next)}";
         }
 
         /// <summary>Kartın üstündeki tür satırı: genel, silah ya da ana sınıfın adı (alt dalı arması gösterir).</summary>
@@ -287,7 +287,7 @@ namespace ShardsOfTheRealm.UI
             kinds[index].text = KindText(upgrade);
             icons[index].sprite = upgrade.icon;
             icons[index].enabled = upgrade.icon != null;
-            names[index].text = upgrade.displayName;
+            names[index].text = upgrade.Name;
             levels[index].text = LevelText(upgrade, owned);
             BuildPips(pipRows[index], upgrade.IsTiered ? upgrade.MaxLevel : 0, owned);
             var emblem = string.IsNullOrEmpty(upgrade.subclass) ? null : SubclassIcon(upgrade.subclass);

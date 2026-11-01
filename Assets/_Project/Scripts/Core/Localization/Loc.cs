@@ -1,0 +1,264 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace ShardsOfTheRealm.Core.Localization
+{
+    /// <summary>
+    /// Oyundaki bütün yazılar: StreamingAssets/Languages/&lt;dil&gt;.txt dosyalarından okunur (build'de
+    /// ShardsOfTheRealm_Data/StreamingAssets/Languages; Not Defteri ile düzenlenir, oyun yeniden açılınca gelir).
+    /// Satır biçimi "anahtar = metin"; # ile başlayan satır yorumdur; metinde \n yeni satır, {0} {1} yer tutucudur.
+    /// Seçili dilde olmayan anahtar Türkçeden (tr.txt) gelir, orada da yoksa "#anahtar" görünür.
+    /// Dil seçimi PlayerPrefs'te saklanır (LanguagePrefKey); ilk açılışta Türkçe.
+    /// </summary>
+    public static class Loc
+    {
+        public const string DefaultLanguage = "tr";
+        public const string FolderName = "Languages";
+        /// <summary>Android'de klasör listelenemez: dil kodları bu dosyada (build öncesi yazılır).</summary>
+        public const string IndexFileName = "languages.txt";
+        /// <summary>Her dil dosyasında dilin kendi adı (ör. "Türkçe", "English").</summary>
+        public const string LanguageNameKey = "language.name";
+        public const string LanguagePrefKey = "Shards.Language";
+
+        private static Dictionary<string, string> current;
+        private static Dictionary<string, string> fallback;
+        private static string language;
+
+        /// <summary>Dil değişti ya da dosyalar yeniden okundu (sahnedeki LocalizedText'ler yenilenir).</summary>
+        public static event Action Changed;
+
+        /// <summary>Boş değilse dosyalar bu klasörden okunur (testler için).</summary>
+        public static string FolderOverride { get; set; }
+
+        public static string Folder =>
+            string.IsNullOrEmpty(FolderOverride) ? Path.Combine(Application.streamingAssetsPath, FolderName) : FolderOverride;
+
+        public static string FilePath(string code) => Path.Combine(Folder, code + ".txt");
+
+        /// <summary>Seçili dilin kodu (ör. "tr", "en").</summary>
+        public static string Language
+        {
+            get
+            {
+                EnsureLoaded();
+                return language;
+            }
+        }
+
+        /// <summary>Anahtarın metni (seçili dil, yoksa Türkçe, o da yoksa "#anahtar").</summary>
+        public static string Get(string key)
+        {
+            EnsureLoaded();
+            if (key != null && current.TryGetValue(key, out var value))
+                return value;
+            if (key != null && fallback.TryGetValue(key, out value))
+                return value;
+            return "#" + key;
+        }
+
+        /// <summary>Anahtar yoksa fallbackText (ör. veri dosyasındaki eski metin).</summary>
+        public static string GetOr(string key, string fallbackText)
+        {
+            EnsureLoaded();
+            if (key != null && current.TryGetValue(key, out var value))
+                return value;
+            if (key != null && fallback.TryGetValue(key, out value))
+                return value;
+            return fallbackText;
+        }
+
+        /// <summary>
+        /// Anahtarı olduğu gibi döndürür: metin sonra Get ile alınacaksa (ör. tabloda saklanan anahtarlar) anahtarın
+        /// tr.txt'de olduğunu testler bu işaretten bilir.
+        /// </summary>
+        public static string Key(string key) => key;
+
+        /// <summary>Metindeki {0}, {1}... yer tutucularını doldurur (sayılar noktalı ondalıkla).</summary>
+        public static string Format(string key, params object[] args) => Fill(Get(key), args);
+
+        public static string Fill(string text, params object[] args)
+        {
+            if (args == null || args.Length == 0 || string.IsNullOrEmpty(text))
+                return text;
+            try
+            {
+                return string.Format(CultureInfo.InvariantCulture, text, args);
+            }
+            catch (FormatException)
+            {
+                return text;
+            }
+        }
+
+        public static bool Has(string key)
+        {
+            EnsureLoaded();
+            return key != null && (current.ContainsKey(key) || fallback.ContainsKey(key));
+        }
+
+        /// <summary>Dili değiştirir ve kaydeder; dosya yoksa bir şey yapmaz.</summary>
+        public static bool SetLanguage(string code)
+        {
+            if (string.IsNullOrEmpty(code) || ReadFile(code) == null)
+                return false;
+            PlayerPrefs.SetString(LanguagePrefKey, code);
+            PlayerPrefs.Save();
+            Load(code);
+            return true;
+        }
+
+        /// <summary>Dosyaları yeniden okur (ör. editörde tr.txt düzenlenince).</summary>
+        public static void Reload()
+        {
+            current = null;
+            EnsureLoaded();
+        }
+
+        /// <summary>Kullanılabilen diller: (kod, dilin kendi adı), Türkçe başta.</summary>
+        public static List<(string code, string name)> Available()
+        {
+            var codes = new List<string>();
+            try
+            {
+                if (Directory.Exists(Folder))
+                {
+                    foreach (var file in Directory.GetFiles(Folder, "*.txt"))
+                    {
+                        var name = Path.GetFileNameWithoutExtension(file);
+                        if (Path.GetFileName(file) != IndexFileName)
+                            codes.Add(name);
+                    }
+                }
+                else if (ReadText(Path.Combine(Folder, IndexFileName)) is { } index)
+                {
+                    foreach (var line in index.Split('\n'))
+                    {
+                        var code = line.Trim();
+                        if (code.Length > 0)
+                            codes.Add(code);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Diller listelenemedi: " + e.Message);
+            }
+            if (!codes.Contains(DefaultLanguage))
+                codes.Add(DefaultLanguage);
+            codes.Sort((a, b) => a == DefaultLanguage ? -1 : b == DefaultLanguage ? 1 : string.CompareOrdinal(a, b));
+            var result = new List<(string, string)>();
+            foreach (var code in codes)
+            {
+                var table = code == language && current != null ? current : ReadFile(code);
+                result.Add((code, table != null && table.TryGetValue(LanguageNameKey, out var name) ? name : code));
+            }
+            return result;
+        }
+
+        /// <summary>"anahtar = metin" satırlarını okur; # yorum, boş satır atlanır; \n yeni satır, \\ ters bölü.</summary>
+        public static Dictionary<string, string> Parse(string text)
+        {
+            var table = new Dictionary<string, string>();
+            if (string.IsNullOrEmpty(text))
+                return table;
+            foreach (var raw in text.Split('\n'))
+            {
+                var line = raw.TrimEnd('\r');
+                var trimmed = line.TrimStart();
+                if (trimmed.Length == 0 || trimmed[0] == '#')
+                    continue;
+                var equals = line.IndexOf('=');
+                if (equals <= 0)
+                    continue;
+                var key = line.Substring(0, equals).Trim();
+                if (key.Length == 0)
+                    continue;
+                table[key] = Unescape(line.Substring(equals + 1).Trim());
+            }
+            return table;
+        }
+
+        public static string Unescape(string value)
+        {
+            if (value.IndexOf('\\') < 0)
+                return value;
+            var builder = new StringBuilder(value.Length);
+            for (var i = 0; i < value.Length; i++)
+            {
+                var c = value[i];
+                if (c == '\\' && i + 1 < value.Length)
+                {
+                    var next = value[++i];
+                    builder.Append(next == 'n' ? '\n' : next == 't' ? '\t' : next);
+                }
+                else
+                {
+                    builder.Append(c);
+                }
+            }
+            return builder.ToString();
+        }
+
+        /// <summary>Metni dosyaya yazılacak hâle getirir (yeni satır \n olur).</summary>
+        public static string Escape(string value) =>
+            (value ?? string.Empty).Replace("\\", "\\\\").Replace("\r", string.Empty).Replace("\n", "\\n");
+
+        private static void EnsureLoaded()
+        {
+            if (current != null)
+                return;
+            var saved = PlayerPrefs.GetString(LanguagePrefKey, DefaultLanguage);
+            Load(string.IsNullOrEmpty(saved) ? DefaultLanguage : saved);
+        }
+
+        private static void Load(string code)
+        {
+            fallback = ReadFile(DefaultLanguage) ?? new Dictionary<string, string>();
+            if (fallback.Count == 0)
+                Debug.LogWarning("Türkçe metin dosyası bulunamadı: " + FilePath(DefaultLanguage));
+            var table = code == DefaultLanguage ? fallback : ReadFile(code);
+            if (table == null)
+            {
+                code = DefaultLanguage;
+                table = fallback;
+            }
+            language = code;
+            current = table;
+            Changed?.Invoke();
+        }
+
+        private static Dictionary<string, string> ReadFile(string code)
+        {
+            var text = ReadText(FilePath(code));
+            return text == null ? null : Parse(text);
+        }
+
+        /// <summary>Dosyayı okur; Android'de StreamingAssets APK içinde olduğu için web isteğiyle. Yoksa null.</summary>
+        private static string ReadText(string path)
+        {
+            try
+            {
+                if (path.Contains("://"))
+                {
+                    using var request = UnityWebRequest.Get(path);
+                    var operation = request.SendWebRequest();
+                    while (!operation.isDone)
+                    {
+                    }
+                    return request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : null;
+                }
+                return File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : null;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Metin dosyası okunamadı ({path}): {e.Message}");
+                return null;
+            }
+        }
+    }
+}

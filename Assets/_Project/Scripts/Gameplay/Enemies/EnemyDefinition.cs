@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ShardsOfTheRealm.Core.Audio;
 using UnityEngine;
 
@@ -77,6 +78,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [TextArea(2, 5)] public string encounterText;
         [Tooltip("Nasıl yenilir (pencerede ayrı renkte).")]
         [TextArea(1, 3)] public string encounterTip;
+
+        // Oyunda görünen yazılar tr.txt'den (enemy.<id>.name ...); alanlar yedektir.
+        public string Name => Core.Localization.Loc.GetOr($"enemy.{id}.name", displayName);
+        public string EncounterText => string.IsNullOrEmpty(encounterText)
+            ? string.Empty
+            : Core.Localization.Loc.GetOr($"enemy.{id}.encounter", encounterText);
+        public string EncounterTip => Core.Localization.Loc.GetOr($"enemy.{id}.tip", encounterTip);
+
+        /// <summary>Dil dosyasına yazılacak (anahtar, metin) çiftleri (tanıtımı olmayanın yalnızca adı).</summary>
+        public IEnumerable<(string key, string text)> LocalizableTexts()
+        {
+            yield return ($"enemy.{id}.name", displayName);
+            if (string.IsNullOrEmpty(encounterText))
+                yield break;
+            yield return ($"enemy.{id}.encounter", encounterText);
+            yield return ($"enemy.{id}.tip", encounterTip);
+        }
 
         [Header("Ses")]
         [Tooltip("Hasar alınca çıkardığı ses (goblin cırlaması gibi; genel inleme EnemyHurt).")]

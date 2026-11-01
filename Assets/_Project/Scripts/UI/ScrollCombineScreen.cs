@@ -215,7 +215,7 @@ namespace ShardsOfTheRealm.UI
             // Küçük kartlarda ad kartın altında yazmaz: açıklamanın başında.
             descriptionText.text = scroll == null
                 ? HintHover
-                : types.Count > CompactAfter ? $"{scroll.displayName}: {scroll.description}" : scroll.description;
+                : types.Count > CompactAfter ? $"{scroll.Name}: {scroll.Description}" : scroll.Description;
             Fit(descriptionText, DescriptionHeight);
         }
 
@@ -236,7 +236,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (scroll == null)
                 return string.Empty;
-            var name = scroll.displayName ?? string.Empty;
+            var name = scroll.Name ?? string.Empty;
             var space = name.IndexOf(' ');
             return space > 0 ? name.Substring(0, space) : name;
         }
@@ -257,7 +257,7 @@ namespace ShardsOfTheRealm.UI
             }
             foreach (var synergy in ScrollCombiner.ActiveSynergies(chosen, synergies))
             {
-                var line = compact ? $"Sinerji: {synergy.displayName}" : ScrollPreview.SynergyLine(synergy);
+                var line = compact ? $"Sinerji: {synergy.Name}" : ScrollPreview.SynergyLine(synergy);
                 text.Append($"<color={SynergyColor}>{line}</color>\n");
             }
             foreach (var change in ScrollPreview.Changes(baseSettings, chosen, synergies))

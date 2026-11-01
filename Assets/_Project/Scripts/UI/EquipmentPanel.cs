@@ -86,7 +86,7 @@ namespace ShardsOfTheRealm.UI
                 lines.Add("Takım bonusu: " + line);
             if (lines.Count == 1)
                 lines.Add("Ek özelliği yok");
-            return HudTooltip.Format(item.displayName, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
+            return HudTooltip.Format(item.Name, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
         }
 
         /// <summary>Parçanın özellikleri bölüm bölüm: değerler, tuşlu/özel yetenekler (Z:, R:, kalkan vuruşu...) ve takım bonusu.</summary>
