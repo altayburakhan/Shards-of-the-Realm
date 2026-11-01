@@ -416,8 +416,8 @@ namespace ShardsOfTheRealm.EditorTools
 
             // Fare ile butonlara tıklanabilmesi için (yeni Input System uyumlu).
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            // Oyun içi imleç henüz yok: menü imleci taşınmasın, sistem imleci.
-            CursorBuilder.Add(null, Vector2.zero);
+            // Oyun imleci: altın ok (nişan için ucu net).
+            CursorBuilder.AddGameCursor();
             AudioBuilder.AddPlayer();
             AudioBuilder.AddDungeonMusic(run, player.GetComponent<Health>());
 

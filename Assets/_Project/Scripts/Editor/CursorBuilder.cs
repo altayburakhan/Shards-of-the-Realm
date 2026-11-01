@@ -5,7 +5,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Fare imleçleri (PixelLab): menü ve karakter yaratma aynı imleci kullanır; oyun sahneleri şimdilik sistem imleci.
+    /// Fare imleçleri (PixelLab): menü ve karakter yaratma zırh eldiveni, oyun sahneleri (Zindan, Sandbox) altın ok
+    /// (Art/UI/Candidates/Cursors/00_gold_arrow_1; koyu zeminde ucu net, nişan için).
     /// İmleç dokusu 2 kat büyütülmüş (piksel tekrarı) PNG'dir; Unity onu "Cursor" tipinde, okunabilir alır.
     /// </summary>
     public static class CursorBuilder
@@ -43,6 +44,13 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Tıklama animasyonunun kareleri: basılı (eldiven bastırır) ve bırakış (parmak ucunda kıvılcım).</summary>
         public const string MenuPressedPath = "Assets/_Project/Art/UI/Cursors/cursor_menu_pressed.png";
         public const string MenuReleasedPath = "Assets/_Project/Art/UI/Cursors/cursor_menu_release.png";
+
+        /// <summary>Oyun imleci: altın ok (aday 00_gold_arrow_1, 2 kat büyütülmüş).</summary>
+        public const string GameCursorPath = "Assets/_Project/Art/UI/Cursors/cursor_game.png";
+        /// <summary>Okun ucu (büyütülmüş dokuda, sol üstten piksel): nişan buraya.</summary>
+        public static readonly Vector2 GameHotspot = new Vector2(8f, 6f);
+
+        public static SceneCursor AddGameCursor() => Add(LoadCursor(GameCursorPath), GameHotspot);
 
         public static SceneCursor AddMenuCursor()
         {

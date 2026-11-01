@@ -301,8 +301,8 @@ namespace ShardsOfTheRealm.EditorTools
             }
 
             BuildCamera(player.transform);
-            // Oyun içi imleç henüz yok: menü imleci taşınmasın, sistem imleci.
-            CursorBuilder.Add(null, Vector2.zero);
+            // Oyun imleci: altın ok (nişan için ucu net).
+            CursorBuilder.AddGameCursor();
             AudioBuilder.AddPlayer();
             AudioBuilder.AddDungeonMusic(null, player.GetComponent<Health>());
             LightingBuilder.BuildAmbient();
