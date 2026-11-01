@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 
 namespace ShardsOfTheRealm.Generation
 {
@@ -37,13 +38,13 @@ namespace ShardsOfTheRealm.Generation
         {
             switch (rule)
             {
-                case RoomRule.Darkness: return "Karanlık";
-                case RoomRule.GiantHunt: return "Dev Avı";
-                case RoomRule.BoneLegion: return "Kemik Ordusu";
-                case RoomRule.BloodMoon: return "Kan Ayı";
-                case RoomRule.GoldRush: return "Altın Ateşi";
-                case RoomRule.Relics: return "Kayıp Yadigârlar";
-                case RoomRule.Mystery: return "Bilinmeyen";
+                case RoomRule.Darkness: return Loc.Get("rule.name.darkness");
+                case RoomRule.GiantHunt: return Loc.Get("rule.name.giant_hunt");
+                case RoomRule.BoneLegion: return Loc.Get("rule.name.bone_legion");
+                case RoomRule.BloodMoon: return Loc.Get("rule.name.blood_moon");
+                case RoomRule.GoldRush: return Loc.Get("rule.name.gold_rush");
+                case RoomRule.Relics: return Loc.Get("rule.name.relics");
+                case RoomRule.Mystery: return Loc.Get("rule.name.mystery");
                 default: return string.Empty;
             }
         }
@@ -53,13 +54,13 @@ namespace ShardsOfTheRealm.Generation
         {
             switch (rule)
             {
-                case RoomRule.Darkness: return "Işıklar söner; düşmanlar 2 kat altın düşürür.";
-                case RoomRule.GiantHunt: return "Az düşman, hepsi elit. Temizleyince garanti parça.";
-                case RoomRule.BoneLegion: return "Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça.";
-                case RoomRule.BloodMoon: return "Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.";
-                case RoomRule.GoldRush: return "Süre sınırı! Yetişirsen altın ve garanti parça.";
-                case RoomRule.Relics: return "Harita açık. 3 yadigârı bul: her biri güç verir, üçü kasayı açar.";
-                case RoomRule.Mystery: return "Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü iki kat.";
+                case RoomRule.Darkness: return Loc.Get("rule.description.darkness");
+                case RoomRule.GiantHunt: return Loc.Get("rule.description.giant_hunt");
+                case RoomRule.BoneLegion: return Loc.Get("rule.description.bone_legion");
+                case RoomRule.BloodMoon: return Loc.Get("rule.description.blood_moon");
+                case RoomRule.GoldRush: return Loc.Get("rule.description.gold_rush");
+                case RoomRule.Relics: return Loc.Get("rule.description.relics");
+                case RoomRule.Mystery: return Loc.Get("rule.description.mystery");
                 default: return string.Empty;
             }
         }

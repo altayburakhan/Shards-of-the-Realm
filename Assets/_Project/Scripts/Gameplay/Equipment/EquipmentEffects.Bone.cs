@@ -28,10 +28,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public static string CompanionName(CompanionKind kind) => kind switch
         {
-            CompanionKind.Archer => "okçu iskelet",
-            CompanionKind.Giant => "dev iskelet",
-            CompanionKind.Small => "ufak iskelet",
-            _ => "iskelet",
+            CompanionKind.Archer => Core.Localization.Loc.Get("companion.archer"),
+            CompanionKind.Giant => Core.Localization.Loc.Get("companion.giant"),
+            CompanionKind.Small => Core.Localization.Loc.Get("companion.small"),
+            _ => Core.Localization.Loc.Get("companion.skeleton"),
         };
         public const float SmallScale = 0.7f;
         public const int MaxSmallSkeletons = 4;

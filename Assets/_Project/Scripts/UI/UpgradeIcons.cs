@@ -43,7 +43,7 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>Kutunun üstündeki harf: adın ilk harfi (büyük).</summary>
         public static string Initial(string displayName) =>
-            string.IsNullOrEmpty(displayName) ? "?" : char.ToUpper(displayName[0], new System.Globalization.CultureInfo("tr-TR")).ToString();
+            string.IsNullOrEmpty(displayName) ? "?" : char.ToUpper(displayName[0], Core.Localization.Loc.Culture).ToString();
 
         /// <summary>Aynı yükseltmeler tek kutuda: alınış sırasıyla (yükseltme, kaç kez).</summary>
         public static List<(UpgradeDefinition upgrade, int count)> Group(IReadOnlyList<UpgradeDefinition> owned)

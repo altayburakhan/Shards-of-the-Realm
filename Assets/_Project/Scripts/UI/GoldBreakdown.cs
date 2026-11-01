@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Localization;
 using System.Text;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -17,11 +18,11 @@ namespace ShardsOfTheRealm.UI
 
         public static readonly (GoldSource source, string label)[] Rows =
         {
-            (GoldSource.Enemy, "Düşmanlar"),
-            (GoldSource.Elite, "Elitler"),
-            (GoldSource.Chest, "Sandıklar"),
-            (GoldSource.Room, "Bölümler"),
-            (GoldSource.Boss, "Boss"),
+            (GoldSource.Enemy, Loc.Key("runend.row.enemies")),
+            (GoldSource.Elite, Loc.Key("runend.row.elites")),
+            (GoldSource.Chest, Loc.Key("runend.row.chests")),
+            (GoldSource.Room, Loc.Key("runend.row.rooms")),
+            (GoldSource.Boss, Loc.Key("runend.row.boss")),
         };
 
         /// <summary>Ekranda açılmış satır sayısı (kaynak satırları, varsa kayıp satırı; toplam en son).</summary>
@@ -58,7 +59,7 @@ namespace ShardsOfTheRealm.UI
             {
                 if (row++ >= shown)
                     return text.ToString();
-                text.Append(label).Append("  <color=").Append(GoldColor).Append(">+")
+                text.Append(Loc.Get(label)).Append("  <color=").Append(GoldColor).Append(">+")
                     .Append(report.EarnedFrom(source)).Append("</color>\n");
             }
 
@@ -66,7 +67,7 @@ namespace ShardsOfTheRealm.UI
             {
                 if (row++ >= shown)
                     return text.ToString();
-                text.Append("<color=").Append(LostColor).Append(">Ölüm: riskteki altının yarısı kayboldu  -")
+                text.Append("<color=").Append(LostColor).Append('>').Append(Loc.Get("runend.lost_half")).Append("  -")
                     .Append(report.Lost).Append("</color>\n");
             }
 
@@ -75,8 +76,8 @@ namespace ShardsOfTheRealm.UI
             var count = Mathf.Clamp01((elapsed - row * RowSeconds) / CountSeconds);
             var kept = Mathf.RoundToInt(report.Kept * count);
             var bank = report.BankAfter - report.Kept + kept;
-            text.Append("Kasaya  <color=").Append(GoldColor).Append(">+").Append(kept).Append("</color>")
-                .Append("     Kasa: <color=").Append(GoldColor).Append(">").Append(bank).Append("</color>");
+            text.Append(Loc.Get("runend.row.total")).Append("  <color=").Append(GoldColor).Append(">+").Append(kept).Append("</color>     ")
+                .Append(Loc.Format("runend.bank", $"<color={GoldColor}>{bank}</color>"));
             return text.ToString();
         }
     }

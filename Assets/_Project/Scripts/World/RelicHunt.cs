@@ -32,9 +32,9 @@ namespace ShardsOfTheRealm.World
         {
             switch (bonus)
             {
-                case RelicBonus.Speed: return "Rüzgâr Sandaleti";
-                case RelicBonus.Damage: return "Kadim Kabza";
-                default: return "Yakut Muska";
+                case RelicBonus.Speed: return Core.Localization.Loc.Get("relic.name.speed");
+                case RelicBonus.Damage: return Core.Localization.Loc.Get("relic.name.damage");
+                default: return Core.Localization.Loc.Get("relic.name.health");
             }
         }
 
@@ -43,9 +43,9 @@ namespace ShardsOfTheRealm.World
         {
             switch (bonus)
             {
-                case RelicBonus.Speed: return "+%1 hareket hızı";
-                case RelicBonus.Damage: return "+%1 kılıç hasarı";
-                default: return "+1 azami can";
+                case RelicBonus.Speed: return Core.Localization.Loc.Get("relic.effect.speed");
+                case RelicBonus.Damage: return Core.Localization.Loc.Get("relic.effect.damage");
+                default: return Core.Localization.Loc.Get("relic.effect.health");
             }
         }
 

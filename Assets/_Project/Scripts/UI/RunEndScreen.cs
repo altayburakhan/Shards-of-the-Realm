@@ -1,4 +1,5 @@
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -156,10 +157,10 @@ namespace ShardsOfTheRealm.UI
             killsValue.text = LastSummary.Kills.ToString();
             upgradesValue.text = LastSummary.Upgrades.Count.ToString();
             timeValue.text = FormatTime(Time.timeSinceLevelLoad);
-            causeLabel.text = victory ? "Bütün bölümler temizlendi" : "Öldüren: " + (lastHitBy ?? "bilinmeyen bir şey");
+            causeLabel.text = victory ? Loc.Get("runend.victory_cause") : Loc.Format("runend.killed_by", lastHitBy ?? Loc.Get("runend.unknown_killer"));
             causeLabel.color = victory ? CampScreen.GoldText : new Color(1f, 0.55f, 0.5f);
             FillBuild();
-            seedLabel.text = "Seed: " + LastSummary.Seed;
+            seedLabel.text = Loc.Format("runend.seed", LastSummary.Seed);
             // Kasa ölümü / zaferi bu ekrandan önce ya da sonra duymuş olabilir; Settle iki durumda da aynı dökümü verir.
             goldReport = run != null && run.TryGetComponent(out RunGoldKeeper keeper) ? keeper.Settle(victory) : null;
             shownAt = Time.unscaledTime;
@@ -293,18 +294,18 @@ namespace ShardsOfTheRealm.UI
                     return boss.Name;
                 if (source.TryGetComponent(out EnemyController enemy) && enemy.Definition != null)
                     return source.TryGetComponent(out EnemyElite elite)
-                        ? $"{enemy.Definition.Name} (Elit {EnemyElite.NameOf(elite.Element)})"
+                        ? Loc.Format("runend.elite_killer", enemy.Definition.Name, EnemyElite.NameOf(elite.Element))
                         : enemy.Definition.Name;
                 if (source.GetComponent<Trap>() != null)
-                    return "Tuzak";
+                    return Loc.Get("damage.trap");
             }
             switch (hit.Kind)
             {
-                case DamageKind.Poison: return "Zehir";
-                case DamageKind.Burn: return "Yanma";
-                case DamageKind.Bleed: return "Kanama";
-                case DamageKind.Rot: return "Çürüme";
-                case DamageKind.Lightning: return "Yıldırım";
+                case DamageKind.Poison: return Loc.Get("damage.poison");
+                case DamageKind.Burn: return Loc.Get("damage.burn");
+                case DamageKind.Bleed: return Loc.Get("damage.bleed");
+                case DamageKind.Rot: return Loc.Get("damage.rot");
+                case DamageKind.Lightning: return Loc.Get("damage.lightning");
                 default: return null;
             }
         }
@@ -367,7 +368,7 @@ namespace ShardsOfTheRealm.UI
             {
                 var (kept, bank) = GoldBreakdown.CountedTotal(goldReport, elapsed);
                 totalValue.text = "+" + kept;
-                bankValue.text = "Kasa: " + bank;
+                bankValue.text = Loc.Format("runend.bank", bank);
             }
 
             var opened = Mathf.Min(shown, listed + 1);
@@ -438,9 +439,9 @@ namespace ShardsOfTheRealm.UI
             Place(progress.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(InnerWidth, 18f));
 
             // İstatistikler: çerçeveli üç kutu, solda ad, sağda değer.
-            killsValue = BuildStat(window, "Kills", "Düşman", -120f);
-            upgradesValue = BuildStat(window, "Upgrades", "Yükseltme", 0f);
-            timeValue = BuildStat(window, "Time", "Süre", 120f);
+            killsValue = BuildStat(window, "Kills", "runend.stat.kills", -120f);
+            upgradesValue = BuildStat(window, "Upgrades", "runend.stat.upgrades", 0f);
+            timeValue = BuildStat(window, "Time", "runend.stat.time", 120f);
 
             causeLabel = HudFactory.Label(window, "Cause", font, 8, TextAnchor.MiddleCenter, Color.white);
             causeLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -458,7 +459,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < count; i++)
             {
                 var lost = i == GoldBreakdown.Rows.Length;
-                var label = lost ? "Ölüm: kaybolan yarı" : GoldBreakdown.Rows[i].label;
+                var label = lost ? Loc.Key("runend.row.lost") : GoldBreakdown.Rows[i].label;
                 var icon = lost ? lostIcon : i < sourceIcons.Length ? sourceIcons[i] : null;
                 var color = lost ? new Color(1f, 0.42f, 0.36f) : CampScreen.GoldText;
                 var row = BuildRow(window, "Row" + i, RowTop - i * RowStep, icon, 16f, label, color, out rowValues[i]);
@@ -469,7 +470,7 @@ namespace ShardsOfTheRealm.UI
             var line = HudFactory.Fill(window, "Line", new Color(0.85f, 0.65f, 0.3f, 0.7f));
             Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, lineY), new Vector2(InnerWidth, 1f));
 
-            totalRow = BuildRow(window, "Total", lineY - 14f, totalIcon, 20f, "Kasaya", CampScreen.GoldText, out totalValue);
+            totalRow = BuildRow(window, "Total", lineY - 14f, totalIcon, 20f, Loc.Key("runend.row.total"), CampScreen.GoldText, out totalValue);
             totalValue.fontSize = 16;
             bankValue = HudFactory.Label(totalRow.transform, "Bank", font, 8, TextAnchor.MiddleRight, new Color(0.85f, 0.82f, 0.9f));
             Place(bankValue.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, -18f), new Vector2(160f, 12f));
@@ -477,26 +478,30 @@ namespace ShardsOfTheRealm.UI
             // Düğmeler çerçevenin içinde, alt tahtanın hemen üstünde.
             const float buttonY = 40f;
             // Genişlikler yazıya göre (piksel font harf başına 8 birim + iki yanda 10'ar boşluk).
-            campButton = MenuWidgets.FramedButton(window, "Camp", "Kamp", font, 8, buttonFrame, null, 1f,
+            campButton = MenuWidgets.FramedButton(window, "Camp", Loc.Get("menu.camp"), font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 0f), new Vector2(-120f, buttonY), new Vector2(60f, 22f));
-            restartButton = MenuWidgets.FramedButton(window, "Restart", "Tekrar Oyna (R)", font, 8, buttonFrame, null, 1f,
+            restartButton = MenuWidgets.FramedButton(window, "Restart", Loc.Get("runend.restart"), font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 0f), new Vector2(-12f, buttonY), new Vector2(140f, 22f));
-            menuButton = MenuWidgets.FramedButton(window, "Menu", "Ana Menü", font, 8, buttonFrame, null, 1f,
+            menuButton = MenuWidgets.FramedButton(window, "Menu", Loc.Get("runend.main_menu"), font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 0f), new Vector2(108f, buttonY), new Vector2(84f, 22f));
             // Piksel font geniş: düğme yazıları alt satıra kaymasın.
+            LocalizedText.Set(campButton, "menu.camp");
+            LocalizedText.Set(restartButton, "runend.restart");
+            LocalizedText.Set(menuButton, "runend.main_menu");
             foreach (var button in new[] { campButton, restartButton, menuButton })
                 button.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
         /// <summary>Çerçeveli istatistik kutusu: solda soluk ad, sağda beyaz değer (değer yazısını verir).</summary>
-        private Text BuildStat(RectTransform window, string name, string label, float x)
+        /// <summary>labelKey: tr.txt anahtarı.</summary>
+        private Text BuildStat(RectTransform window, string name, string labelKey, float x)
         {
             var box = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(x, -64f), new Vector2(112f, 20f));
             HudFactory.Fill(box, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
             if (buttonFrame != null)
                 HudFactory.Sliced(box, "Frame", buttonFrame);
             var text = HudFactory.Label(box, "Label", font, 8, TextAnchor.MiddleLeft, new Color(0.7f, 0.66f, 0.62f));
-            text.text = label;
+            LocalizedText.Set(text, labelKey);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(80f, 10f));
             var value = HudFactory.Label(box, "Value", font, 8, TextAnchor.MiddleRight, Color.white);
@@ -504,8 +509,8 @@ namespace ShardsOfTheRealm.UI
             return value;
         }
 
-        /// <summary>Bir döküm satırı: solda simge ve ad, sağda değer (değeri out ile verir).</summary>
-        private GameObject BuildRow(RectTransform window, string name, float y, Sprite icon, float iconSize, string label,
+        /// <summary>Bir döküm satırı: solda simge ve ad (labelKey: tr.txt anahtarı), sağda değer (değeri out ile verir).</summary>
+        private GameObject BuildRow(RectTransform window, string name, float y, Sprite icon, float iconSize, string labelKey,
             Color valueColor, out Text value)
         {
             var row = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(InnerWidth - 10f, iconSize));
@@ -515,7 +520,7 @@ namespace ShardsOfTheRealm.UI
                 Place(image.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, Vector2.one * iconSize);
             }
             var text = HudFactory.Label(row, "Label", font, 8, TextAnchor.MiddleLeft, new Color(0.9f, 0.88f, 0.84f));
-            text.text = label;
+            LocalizedText.Set(text, labelKey);
             Place(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(iconSize + 8f, 0f), new Vector2(170f, 12f));
             value = HudFactory.Label(row, "Value", font, 8, TextAnchor.MiddleRight, valueColor);
             Place(value.rectTransform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(110f, 20f));

@@ -91,9 +91,9 @@ namespace ShardsOfTheRealm.World
         public static readonly ulong UpgradeStream = SeedHash.FromString("upgrades");
         public static readonly ulong UpgradeOrbStream = SeedHash.FromString("upgrade-orbs");
         /// <summary>Yükseltme seçim ekranının başlığı: sandıktan ya da özellik küresinden.</summary>
-        public const string ChestOfferTitle = "Sandıktan bir güç seç";
-        public const string OrbOfferTitle = "Bir özellik seç";
-        public const string AltarOfferTitle = "Kanla bir güç seç";
+        public static string ChestOfferTitle => Core.Localization.Loc.Get("upgrades.title");
+        public static string OrbOfferTitle => Core.Localization.Loc.Get("upgrades.title_orb");
+        public static string AltarOfferTitle => Core.Localization.Loc.Get("upgrades.title_altar");
         public static readonly ulong AltarOfferStream = SeedHash.FromString("altar-offers");
 
         public RunProgress Progress { get; private set; }
@@ -802,7 +802,8 @@ namespace ShardsOfTheRealm.World
         public ChallengeShrine Challenge { get; private set; }
 
         /// <summary>Meydan okuma dalgasının duyurusu: "1. Dalga", sonuncusu "3. Dalga (son)".</summary>
-        public static string WaveText(int wave, int total) => wave >= total ? $"{wave}. Dalga (son)" : $"{wave}. Dalga";
+        public static string WaveText(int wave, int total) =>
+            Core.Localization.Loc.Format(wave >= total ? "world.wave_last" : "world.wave", wave);
 
         /// <summary>Bu bölümdeki kan sunağı (yoksa null).</summary>
         public BloodAltar Altar { get; private set; }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
@@ -25,8 +26,8 @@ namespace ShardsOfTheRealm.UI
         public const string BossPrefix = "boss:";
         public const int SortingOrder = 95;
         public const float ScanSeconds = 0.2f;
-        public const string ContinueLabel = "Devam";
-        public const string KeyHint = "E / Boşluk";
+        public static string ContinueLabel => Loc.Get("encounter.continue");
+        public static string KeyHint => Loc.Get("encounter.key_hint");
         /// <summary>Ekran kenarına bu kadar (görüntü oranı) yakın düşman henüz "görülmüş" sayılmaz.</summary>
         public const float ViewportMargin = 0.06f;
 
@@ -122,7 +123,7 @@ namespace ShardsOfTheRealm.UI
             encounter = default;
             if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
-            encounter = new Encounter(definition.id, definition.Name, "Yeni düşman", definition.EncounterText,
+            encounter = new Encounter(definition.id, definition.Name, Loc.Get("encounter.kind.new_enemy"), definition.EncounterText,
                 definition.EncounterTip, definition.sprite, definition.tint);
             return true;
         }
@@ -133,7 +134,7 @@ namespace ShardsOfTheRealm.UI
             encounter = default;
             if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
-            encounter = new Encounter(BossPrefix + definition.name, definition.Name, "Boss", definition.EncounterText,
+            encounter = new Encounter(BossPrefix + definition.name, definition.Name, Loc.Get("encounter.kind.boss"), definition.EncounterText,
                 definition.EncounterTip, bossSprite, Color.white);
             return true;
         }
@@ -150,7 +151,7 @@ namespace ShardsOfTheRealm.UI
             var text = EliteText(element, EnemyBalance.Current);
             if (text == null)
                 return false;
-            encounter = new Encounter(EliteId(element), EliteTitle(element), "Elit düşman", text, EliteTip(element),
+            encounter = new Encounter(EliteId(element), EliteTitle(element), Loc.Get("encounter.kind.elite"), text, EliteTip(element),
                 eliteSprite, EnemyElite.ColorOf(element));
             return true;
         }
@@ -159,53 +160,35 @@ namespace ShardsOfTheRealm.UI
         {
             switch (element)
             {
-                case EliteElement.Fire: return "Ateş Eliti";
-                case EliteElement.Water: return "Su Eliti";
-                case EliteElement.Air: return "Hava Eliti";
-                case EliteElement.Earth: return "Toprak Eliti";
-                default: return "Elit";
+                case EliteElement.Fire: return Loc.Get("elite.fire.title");
+                case EliteElement.Water: return Loc.Get("elite.water.title");
+                case EliteElement.Air: return Loc.Get("elite.air.title");
+                case EliteElement.Earth: return Loc.Get("elite.earth.title");
+                default: return Loc.Get("elite.title");
             }
         }
 
         private static string Number(float value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         private static string Percent(float fraction) => "%" + Number(Mathf.Round(fraction * 1000f) / 10f);
 
-        private static readonly string[] DigitSuffixes = { "", "'ini", "'sini", "'ünü", "'ünü", "'ini", "'sını", "'sini", "'ini", "'unu" };
-        private static readonly string[] TensSuffixes = { "'ünü", "'unu", "'sini", "'unu", "'ını", "'sini", "'ını", "'ini", "'ini", "'ını" };
-
-        /// <summary>
-        /// Sayının okunuşuna göre "-(s)ını" eki: %5'ini, %6'sını, %10'unu, %100'ünü (ondalıkta son basamak: %2.5'ini).
-        /// </summary>
-        public static string AccusativeSuffix(float value)
-        {
-            var text = Number(Mathf.Round(value * 10f) / 10f);
-            var last = text[text.Length - 1] - '0';
-            if (text.Contains(".") || last != 0)
-                return DigitSuffixes[last];
-            var whole = Mathf.RoundToInt(value);
-            return whole % 100 == 0 ? TensSuffixes[0] : TensSuffixes[whole % 100 / 10];
-        }
-
         /// <summary>Elementin ne yaptığı, dengedeki sayılarla (yoksa null).</summary>
         public static string EliteText(EliteElement element, EnemyBalance balance)
         {
             if (balance == null)
                 return null;
-            var common = $"Elitler daha iri ve {Number(balance.eliteHealthMultiplier)} kat canlıdır. ";
+            var common = Loc.Format("elite.common", Number(balance.eliteHealthMultiplier)) + " ";
             switch (element)
             {
                 case EliteElement.Fire:
-                    return common + $"Ateş eliti: bloklanmayan her vuruşu (okları dahil) seni {Number(balance.burnSeconds)} sn " +
-                           $"yakar; {Number(balance.burnTickSeconds)} sn'de bir {balance.burnDamage} hasar.";
+                    return common + Loc.Format("elite.fire.text", Number(balance.burnSeconds), Number(balance.burnTickSeconds),
+                        balance.burnDamage);
                 case EliteElement.Water:
-                    return common + $"Su eliti: {Number(balance.regenTickSeconds)} sn'de bir azami canının " +
-                           $"{Percent(balance.regenFraction)}{AccusativeSuffix(balance.regenFraction * 100f)} yeniler; vurulsa da durmaz.";
+                    return common + Loc.Format("elite.water.text", Number(balance.regenTickSeconds), Percent(balance.regenFraction));
                 case EliteElement.Air:
-                    return common + $"Hava eliti: {Percent(balance.airSpeedMultiplier - 1f)} hızlı yürür, saldırıları " +
-                           $"arasında {Percent(1f - balance.airAttackTimeMultiplier)} daha az bekler.";
+                    return common + Loc.Format("elite.air.text", Percent(balance.airSpeedMultiplier - 1f),
+                        Percent(1f - balance.airAttackTimeMultiplier));
                 case EliteElement.Earth:
-                    return $"Toprak eliti öteki elitlerden de iri ve {Number(balance.earthHealthMultiplier)} kat canlıdır; " +
-                           $"vuruşlardan {Percent(1f - balance.earthDamageTaken)} az hasar alır.";
+                    return Loc.Format("elite.earth.text", Number(balance.earthHealthMultiplier), Percent(1f - balance.earthDamageTaken));
                 default:
                     return null;
             }
@@ -215,10 +198,10 @@ namespace ShardsOfTheRealm.UI
         {
             switch (element)
             {
-                case EliteElement.Fire: return "Kalkanını kaldır: bloklanan vuruş yakmaz.";
-                case EliteElement.Water: return "Yüklen ve hızlı bitir; ara verirsen canı dolar.";
-                case EliteElement.Air: return "Ondan kaçamazsın; blokla ve karşılık ver.";
-                case EliteElement.Earth: return "Zehir ve yanma azalmadan işler; süreli hasarla erit.";
+                case EliteElement.Fire: return Loc.Get("elite.fire.tip");
+                case EliteElement.Water: return Loc.Get("elite.water.tip");
+                case EliteElement.Air: return Loc.Get("elite.air.tip");
+                case EliteElement.Earth: return Loc.Get("elite.earth.tip");
                 default: return null;
             }
         }
@@ -227,7 +210,7 @@ namespace ShardsOfTheRealm.UI
         public static string BodyText(Encounter encounter) =>
             string.IsNullOrWhiteSpace(encounter.Tip)
                 ? encounter.Text
-                : $"{encounter.Text}\n\n<color={TipColor}>İpucu: {encounter.Tip}</color>";
+                : $"{encounter.Text}\n\n<color={TipColor}>{Loc.Format("encounter.tip", encounter.Tip)}</color>";
 
         // ---- Görülenler ----
 
@@ -491,7 +474,7 @@ namespace ShardsOfTheRealm.UI
             bodyText.supportRichText = true;
             hintText = Label(windowRect, "Hint", HintArea, TextAnchor.MiddleLeft, new Color(Ink.r, Ink.g, Ink.b, 0.55f),
                 SmallTextScale);
-            hintText.text = KeyHint;
+            LocalizedText.Set(hintText, "encounter.key_hint");
 
             // Tuş çizimde var; üstüne görünmez bir düğme ve yazı.
             var buttonRect = Area(windowRect, "Continue", ButtonArea);
@@ -506,7 +489,7 @@ namespace ShardsOfTheRealm.UI
             var hover = buttonRect.gameObject.AddComponent<HoverRelay>();
             hover.Entered = () => buttonLabel.color = ButtonHover;
             hover.Exited = () => buttonLabel.color = ButtonText;
-            buttonLabel.text = ContinueLabel;
+            LocalizedText.Set(buttonLabel, "encounter.continue");
         }
 
         private static RectTransform Area(RectTransform parent, string name, Rect area)

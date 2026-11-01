@@ -15,9 +15,9 @@ namespace ShardsOfTheRealm.World
     [RequireComponent(typeof(Collider2D))]
     public class EquipmentPickup : MonoBehaviour, IInteractable
     {
-        public const string PromptFormat = "[E] Al: {0}";
+        public static string PromptFormat => Core.Localization.Loc.Get("world.pickup.prompt");
         /// <summary>Çanta doluyken E basılınca yazan uyarı.</summary>
-        public const string BagFullText = "<color=#FF7A5C>Çanta dolu</color>";
+        public static string BagFullText => $"<color=#FF7A5C>{Core.Localization.Loc.Get("world.pickup.bag_full")}</color>";
         /// <summary>Takas edilen eski parçanın bırakılırken yaptığı küçük zıplama.</summary>
         public const float SwapHopHeight = 0.35f;
         public const float SwapHopSeconds = 0.3f;

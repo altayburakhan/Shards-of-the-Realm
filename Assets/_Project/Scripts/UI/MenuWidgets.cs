@@ -115,6 +115,15 @@ namespace ShardsOfTheRealm.UI
             return button;
         }
 
+        /// <summary>VolumeSlider; adı tr.txt anahtarından (labelKey) ve dil değişince yenilenir.</summary>
+        public static Slider LocalizedVolumeSlider(RectTransform window, string name, string labelKey, Font font, float y,
+            float scale = 1f)
+        {
+            var slider = VolumeSlider(window, name, Core.Localization.Loc.Get(labelKey), font, y, scale);
+            LocalizedText.Set(slider.transform.parent.Find("Label").GetComponent<Text>(), labelKey);
+            return slider;
+        }
+
         /// <summary>VolumeSlider satırının yüzde yazısını kaydırıcının değerine getirir.</summary>
         public static void ShowPercent(Slider slider)
         {

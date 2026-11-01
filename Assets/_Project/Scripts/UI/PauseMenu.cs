@@ -18,10 +18,10 @@ namespace ShardsOfTheRealm.UI
     public class PauseMenu : MonoBehaviour
     {
         public const int SortingOrder = 90;
-        public const string ResumeLabel = "Oyuna Dön";
-        public const string SettingsLabel = "Ayarlar";
-        public const string MainMenuLabel = "Ana Menüye Dön";
-        public const string ConfirmLabel = "Emin misin?";
+        public static string ResumeLabel => Core.Localization.Loc.Get("pause.resume");
+        public static string SettingsLabel => Core.Localization.Loc.Get("settings.title");
+        public static string MainMenuLabel => Core.Localization.Loc.Get("pause.main_menu");
+        public static string ConfirmLabel => Core.Localization.Loc.Get("pause.confirm");
         // Pencere düğmeleri geniş bir payla sarar (çerçeve düğmelere sıkışık durmasın).
         private const float MenuWidth = 260f;
         private const float MenuHeight = 200f;
@@ -233,27 +233,29 @@ namespace ShardsOfTheRealm.UI
             panel = dimRect.gameObject;
             HudFactory.Fill(dimRect, "Dim", new Color(0f, 0f, 0f, 0.6f)).raycastTarget = true;
 
-            var menu = Window(dimRect, "Menu", "Oyun Durdu", new Vector2(MenuWidth, MenuHeight));
+            var menu = Window(dimRect, "Menu", "pause.title", new Vector2(MenuWidth, MenuHeight));
             menuWindow = menu.gameObject;
-            resumeButton = MenuButton(menu, "Resume", ResumeLabel, 0);
-            settingsButton = MenuButton(menu, "Settings", SettingsLabel, 1);
-            mainMenuButton = MenuButton(menu, "MainMenu", MainMenuLabel, 2);
+            resumeButton = MenuButton(menu, "Resume", "pause.resume", 0);
+            settingsButton = MenuButton(menu, "Settings", "settings.title", 1);
+            mainMenuButton = MenuButton(menu, "MainMenu", "pause.main_menu", 2);
             mainMenuButton.GetComponentInChildren<Text>().color = WarningText;
 
-            var settings = Window(dimRect, "SettingsWindow", SettingsLabel, new Vector2(SettingsWidth, SettingsHeight));
+            var settings = Window(dimRect, "SettingsWindow", "settings.title", new Vector2(SettingsWidth, SettingsHeight));
             settingsWindow = settings.gameObject;
-            masterSlider = MenuWidgets.VolumeSlider(settings, "Master", "Ana Ses", font, RowTop);
-            effectsSlider = MenuWidgets.VolumeSlider(settings, "Effects", "Efekt Sesi", font, RowTop - RowStep);
-            enemiesSlider = MenuWidgets.VolumeSlider(settings, "Enemies", "Düşman Sesi", font, RowTop - RowStep * 2f);
-            musicSlider = MenuWidgets.VolumeSlider(settings, "Music", "Müzik", font, RowTop - RowStep * 3f);
-            backButton = MenuWidgets.FramedButton(settings, "Back", "Geri", font, 8, buttonFrame, null, 1f,
+            masterSlider = MenuWidgets.LocalizedVolumeSlider(settings, "Master", "settings.master", font, RowTop);
+            effectsSlider = MenuWidgets.LocalizedVolumeSlider(settings, "Effects", "settings.effects", font, RowTop - RowStep);
+            enemiesSlider = MenuWidgets.LocalizedVolumeSlider(settings, "Enemies", "settings.enemies", font, RowTop - RowStep * 2f);
+            musicSlider = MenuWidgets.LocalizedVolumeSlider(settings, "Music", "settings.music", font, RowTop - RowStep * 3f);
+            backButton = MenuWidgets.FramedButton(settings, "Back", Core.Localization.Loc.Get("common.back"), font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(84f, ButtonHeight));
+            LocalizedText.Set(backButton, "common.back");
             NoWrap(backButton);
             settingsWindow.SetActive(false);
         }
 
         /// <summary>Çerçeveli pencere; başlık pencerenin pirinç plakasında.</summary>
-        private RectTransform Window(RectTransform parent, string name, string titleText, Vector2 size)
+        /// <summary>titleKey: tr.txt anahtarı.</summary>
+        private RectTransform Window(RectTransform parent, string name, string titleKey, Vector2 size)
         {
             var window = HudFactory.Rect(parent, name, new Vector2(0.5f, 0.5f), Vector2.zero, size);
             if (windowSprite != null)
@@ -261,7 +263,7 @@ namespace ShardsOfTheRealm.UI
             else
                 HudFactory.Frame(window);
             var title = HudFactory.Label(window, "Title", font, 8, TextAnchor.MiddleCenter, TitleColor);
-            title.text = titleText;
+            LocalizedText.Set(title, titleKey);
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             var outline = title.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.1f, 0.05f, 0.02f);
@@ -275,10 +277,14 @@ namespace ShardsOfTheRealm.UI
             MenuTitleSpace + (MenuHeight - MenuTitleSpace - ((MenuButtonCount - 1) * ButtonStep + ButtonHeight)) / 2f;
 
         /// <summary>Menünün index'inci düğmesi (yukarıdan aşağı, ortalı).</summary>
-        private Button MenuButton(RectTransform window, string name, string label, int index)
+        /// <summary>labelKey: tr.txt anahtarı (ana menü düğmesini SetMainMenuLabel ayrıca değiştirir).</summary>
+        private Button MenuButton(RectTransform window, string name, string labelKey, int index)
         {
-            var button = MenuWidgets.FramedButton(window, name, label, font, 8, buttonFrame, null, 1f,
+            var button = MenuWidgets.FramedButton(window, name, Core.Localization.Loc.Get(labelKey), font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 1f), new Vector2(0f, -FirstButtonTop - index * ButtonStep), new Vector2(ButtonWidth, ButtonHeight));
+            // Ana menü düğmesinin yazısını SetMainMenuLabel yönetir (onay sorusu).
+            if (name != "MainMenu")
+                LocalizedText.Set(button, labelKey);
             NoWrap(button);
             return button;
         }

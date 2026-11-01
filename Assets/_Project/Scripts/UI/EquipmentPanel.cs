@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
@@ -83,9 +84,9 @@ namespace ShardsOfTheRealm.UI
             lines.AddRange(sections.Abilities);
             // Takım bonusları en sonda.
             foreach (var line in sections.SetBonus)
-                lines.Add("Takım bonusu: " + line);
+                lines.Add(Loc.Format("equipment.set_bonus_line", line));
             if (lines.Count == 1)
-                lines.Add("Ek özelliği yok");
+                lines.Add(Loc.Get("gamemenu.no_extras"));
             return HudTooltip.Format(item.Name, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
         }
 
@@ -99,7 +100,9 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>Tier satırı ("Mor tier", kendi renginde) ya da tiersiz parçada "Efsane (tieri yok)".</summary>
         public static string TierLabel(EquipmentDefinition item, EquipmentTier tier) =>
-            item.hasTiers ? EquipmentTiers.Colored(EquipmentTiers.NameOf(tier) + " tier", tier) : "Efsane (tieri yok)";
+            item.hasTiers
+                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier)
+                : Loc.Get("equipment.legendary");
 
         public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier)
         {
@@ -118,7 +121,7 @@ namespace ShardsOfTheRealm.UI
                 sections.Abilities.Add(ability);
             var chest = item.chestChanceBonus + item.EffectValue(EquipmentEffect.ChestChance, tier);
             if (chest > 0f)
-                sections.Stats.Add($"2. sandık şansı +%{Percent(chest)}");
+                sections.Stats.Add(Loc.Format("equipment.second_chest", Percent(chest)));
             foreach (EquipmentEffect effect in System.Enum.GetValues(typeof(EquipmentEffect)))
             {
                 var line = DescribeEffect(effect, item.EffectValue(effect, tier));
@@ -142,19 +145,19 @@ namespace ShardsOfTheRealm.UI
             switch (modifier.stat)
             {
                 case PlayerStat.AttackDamage:
-                    return add ? $"Hasar +{Number(modifier.value)}" : $"Hasar +%{Percent(modifier.value - 1f)}";
+                    return add ? Loc.Format("stat.damage", Number(modifier.value)) : Loc.Format("stat.damage_percent", Percent(modifier.value - 1f));
                 case PlayerStat.AttackRange:
-                    return add ? $"Menzil +{Number(modifier.value)} birim" : $"Menzil +%{Percent(modifier.value - 1f)}";
+                    return add ? Loc.Format("stat.range", Number(modifier.value)) : Loc.Format("stat.range_percent", Percent(modifier.value - 1f));
                 case PlayerStat.BlockReduction:
-                    return add ? $"Blok +%{Percent(modifier.value)}" : null;
+                    return add ? Loc.Format("stat.block", Percent(modifier.value)) : null;
                 case PlayerStat.AttackSpeed:
-                    return add ? null : $"Saldırı hızı +%{Percent(modifier.value - 1f)}";
+                    return add ? null : Loc.Format("stat.attack_speed_percent", Percent(modifier.value - 1f));
                 case PlayerStat.MaxHealth:
-                    return add ? $"Azami can +{Number(modifier.value)}" : $"Azami can +%{Percent(modifier.value - 1f)}";
+                    return add ? Loc.Format("stat.max_health", Number(modifier.value)) : Loc.Format("stat.max_health_percent", Percent(modifier.value - 1f));
                 case PlayerStat.MoveSpeed:
-                    return add ? null : $"Hareket hızı +%{Percent(modifier.value - 1f)}";
+                    return add ? null : Loc.Format("stat.move_speed_percent", Percent(modifier.value - 1f));
                 case PlayerStat.CritChance:
-                    return add ? $"Kritik ihtimali +%{Percent(modifier.value)}" : null;
+                    return add ? Loc.Format("stat.crit_chance", Percent(modifier.value)) : null;
                 default:
                     return null;
             }
@@ -167,276 +170,224 @@ namespace ShardsOfTheRealm.UI
                 return null;
             switch (effect)
             {
-                case EquipmentEffect.RoomGold: return $"Bölüm sonunda +{Number(value)} altın";
-                case EquipmentEffect.SetScrollsPerRoom: return $"her bölüm sonunda {Number(value)} rastgele parşömen";
-                case EquipmentEffect.SetFlatDamageReduction: return $"alınan hasar -{Number(value)}";
-                case EquipmentEffect.BashDamage: return $"Kalkan vuruşu +{Number(value)} hasar";
-                case EquipmentEffect.BashStunSeconds: return $"Kalkan vuruşu +{Number(value)} sn sersemletir";
-                case EquipmentEffect.TrapBlastDamage: return $"Kırılan tuzak patlar: {Number(value)} hasar";
-                case EquipmentEffect.TrapBlastRadius: return $"Patlama {Number(value)} birim çevreye yayılır";
-                case EquipmentEffect.TrapBlastChain: return "Patlama yakındaki tuzakları da patlatır (zincirleme)";
-                case EquipmentEffect.SetTrapBreakDamageBoost:
-                    return $"tuzak kırınca {Number(EquipmentEffects.BoostSeconds)} sn %{Percent(value)} fazla hasar";
-                case EquipmentEffect.WallSlow: return $"Duvarın çevresindeki düşmanlar %{Percent(value)} yavaşlar";
-                case EquipmentEffect.WallSlowRadius: return $"Yavaşlatma alanı duvardan {Number(value)} birim";
-                case EquipmentEffect.WallWidth: return $"Duvar {Number(value)} birimlik set olur";
-                case EquipmentEffect.WallExplodes: return "Duvar, Meteorit Kılıç'ın patlamasıyla patlar";
-                case EquipmentEffect.SetWallDamageBoost:
-                    return $"duvar dikince {Number(EquipmentEffects.BoostSeconds)} sn %{Percent(value)} fazla hasar";
-                case EquipmentEffect.HitSlow: return $"Vurduğun düşman %{Percent(value)} yavaşlar";
-                case EquipmentEffect.HitSlowSeconds: return $"Yavaşlatma {Number(value)} sn sürer";
-                case EquipmentEffect.IceWaveSeconds:
-                    return $"Z: önüne buz dalgası, {Number(value)} sn %{Percent(EquipmentEffects.IceWaveSlow)} yavaşlatır";
-                case EquipmentEffect.IceWaveFreezes: return "Buz dalgası zaten yavaş olanları dondurur";
-                case EquipmentEffect.SetSlowedDamageReduction: return $"yavaşlamış düşmanlardan alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.BlockFrost:
-                    return $"Blok saldırana buzlanma işler (her biri %{Percent(Gameplay.Combat.Chill.FrostSlowPerStack)} yavaşlatır, " +
-                           $"{Gameplay.Combat.Chill.FrostStacksToFreeze}'ü dondurur; boss donmaz, 2 sn %30 daha yavaşlar)";
-                case EquipmentEffect.FreezeSeconds: return $"Donma {Number(value)} sn sürer";
-                case EquipmentEffect.ThawDamage: return $"Donan düşman çözülürken {Number(value)} hasar alır";
-                case EquipmentEffect.HitRootChance: return $"Vuruş %{Percent(value)} ihtimalle düşmanı sabitler";
-                case EquipmentEffect.HitRootSeconds: return $"Sabitleme {Number(value)} sn sürer";
-                case EquipmentEffect.VineLashSeconds:
-                    return $"Z: imlece doğru sarmaşık, isabet edenleri {Number(value)} sn sabitler";
-                case EquipmentEffect.SetHealPerRoot: return $"sabitlenen düşman başına +{Number(value)} can";
-                case EquipmentEffect.BlockRootChance: return $"Bloklanan düşman %{Percent(value)} ihtimalle sabitlenir";
-                case EquipmentEffect.BlockRootSeconds: return $"Blok sabitlemesi {Number(value)} sn sürer";
-                case EquipmentEffect.CritDamageBonus: return $"Kritik hasar +{Number(value)}x";
-                case EquipmentEffect.BlockCritChance:
-                    return $"Bloktan sonra {Number(EquipmentEffects.BlockCritSeconds)} sn kritik ihtimali +%{Percent(value)}";
-                case EquipmentEffect.SetHealPerCrit: return $"kritik vuruş başına +{Number(value)} can";
-                case EquipmentEffect.HitBurnSeconds: return $"Vurduğun düşman {Number(value)} sn yanar";
-                case EquipmentEffect.HitBurnDamage: return $"Yanma saniyede {Number(value)} hasar";
-                case EquipmentEffect.MagmaSprayDamage:
-                    return $"Z: önüne koni şeklinde magma, {Number(value)} hasar ve {Number(EquipmentEffects.MagmaSprayBurnSeconds)} sn yanma";
-                case EquipmentEffect.MagmaSprayExtends: return "Magma, yanan düşmanın kalan süresine eklenir";
-                case EquipmentEffect.BlockBurnSeconds: return $"Bloklanan düşman {Number(value)} sn yanar";
-                case EquipmentEffect.BlockBurnDamage: return $"Blok yanması saniyede {Number(value)} hasar";
-                case EquipmentEffect.FireAura:
-                    return $"R: {Number(EquipmentEffects.FireAuraSeconds)} sn etrafını alev sarar, yakındaki düşmanlar yanar";
-                case EquipmentEffect.RiftEveryHits: return $"Her {Number(value)}. isabetli vuruşta hedefte hiçlik yarığı açılır";
-                case EquipmentEffect.RiftRadius: return $"Yarık {Number(value)} birim içindeki düşmanları çeker";
-                case EquipmentEffect.RiftCloseDamage: return $"Yarık kapanırken çevresine {Number(value)} hasar verir";
-                case EquipmentEffect.VoidStepDistance: return $"Z: imlece doğru {Number(value)} birim ışınlanma";
-                case EquipmentEffect.SetShieldPerPull:
-                    return $"yarığın çektiği düşman başına {Number(EquipmentEffects.ShieldPointSeconds)} sn {Number(value)} geçici kalkan";
-                case EquipmentEffect.BlockPullEvery: return $"Her {Number(value)} başarılı blokta çevredeki düşmanları kendine çekersin";
-                case EquipmentEffect.BlockPullRadius: return $"Çekiş {Number(value)} birim çevreye uzanır";
-                case EquipmentEffect.BlockPullSeconds: return $"Çekiş {Number(value)} sn sürer";
-                case EquipmentEffect.FullHealthDamageBonus: return $"Tam canlı düşmanlara %{Percent(value)} ek hasar";
-                case EquipmentEffect.FullHealthDamageReduction: return $"Tam canlı düşmanlardan alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.SetFullHealthKillInvulnerable:
-                    return $"tam canlı düşmanı öldürünce {Number(value)} sn hasar almazsın";
-                case EquipmentEffect.WarStackDamage: return $"Art arda her saldırı Savaş Yükü verir: yük başına +{Number(value)} hasar";
-                case EquipmentEffect.WarStackMax: return $"En fazla {Number(value)} yük";
-                case EquipmentEffect.WarStackSeconds: return $"Yükler son saldırıdan {Number(value)} sn sonra sıfırlanır";
-                case EquipmentEffect.SetDamageReductionPerStack: return $"Savaş Yükü başına alınan hasar -{Number(value)}";
-                case EquipmentEffect.HurtDamageReduction:
-                    return $"Hasar aldıktan sonra {Number(EquipmentEffects.HurtReductionSeconds)} sn alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.ElfDashDistance: return $"Z: imlece doğru {Number(value)} birim atılma";
-                case EquipmentEffect.ElfDashDamage: return $"Atılma yoldaki düşmanlara {Number(value)} hasar verir";
-                case EquipmentEffect.SetDashSpeedBoost: return $"atılma ve takladan sonra hareket hızı +%{Percent(value)}";
-                case EquipmentEffect.SetDashSpeedSeconds: return $"hızlanma {Number(value)} sn sürer";
-                case EquipmentEffect.ExtraDodgeCharges: return $"+{Number(value)} takla hakkı";
-                case EquipmentEffect.ChainLightningChance:
-                    return $"Vuruş %{Percent(value)} ihtimalle zincirleme yıldırım: vuruşun yarısı kadar hasar";
-                case EquipmentEffect.ChainLightningTargets: return $"Zincir en fazla {Number(value)} düşman arasında atlar";
-                case EquipmentEffect.LightningStrikeChance: return $"Vuruş %{Percent(value)} ihtimalle hedefe yıldırım düşürür";
-                case EquipmentEffect.LightningStrikeDamage: return $"Düşen yıldırım {Number(value)} ek hasar, yakındakilere yarısı";
-                case EquipmentEffect.LightningStrikeJumps: return $"Düşen yıldırım {Number(value)} düşmana sıçrar";
-                case EquipmentEffect.StormSurgeBonus: return $"Z: yıldırım ihtimalleri +%{Percent(value)}";
-                case EquipmentEffect.StormSurgeSeconds: return $"Fırtına {Number(value)} sn sürer";
-                case EquipmentEffect.SetChainLinkSeconds:
-                    return $"zincirin bağladığı düşmanlar {Number(value)} sn bağlı kalır, birine verilen hasar hepsine";
-                case EquipmentEffect.LightningResistance: return $"Yıldırım direnci %{Percent(value)}";
-                case EquipmentEffect.BlockLightningBonus: return $"Her blok yıldırım hasarını %{Percent(value)} artırır";
-                case EquipmentEffect.BlockLightningSeconds: return $"Blok yükleri {Number(value)} sn sürer";
-                case EquipmentEffect.BlockLightningStacks: return $"En fazla {Number(value)} yük birikir";
-                case EquipmentEffect.Lifesteal: return $"Vuruş hasarının %{Percent(value)} kadarı can olur (eksik canın her %5'i +%1)";
-                case EquipmentEffect.BloodDrain:
-                    return $"Düşmana {Number(EquipmentEffects.BloodDrainDelay)} sn vurmazsan saniyede azami canın " +
-                           $"%{Percent(EquipmentEffects.BloodDrainFraction)} kadarı gider (öldürebilir!)";
-                case EquipmentEffect.BloodWaveDamage: return $"Z: öne kan dalgası, {Number(value)} hasar";
-                case EquipmentEffect.BloodWaveHeal: return $"Kan dalgasının hasarının %{Percent(value)} kadarı can olur";
-                case EquipmentEffect.SetLowHealthThreshold: return $"can %{Percent(value)} altındayken";
-                case EquipmentEffect.SetLowHealthReduction: return $"düşük canda alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.BlockHealLowHealth:
-                    return $"Can %50'nin altındayken blok kayıp canın %{Percent(value)} kadarını geri verir";
-                case EquipmentEffect.LowHealthBlockBonus: return $"Can %50'nin altındayken blok +%{Percent(value)}";
-                case EquipmentEffect.HighHealthBlockPenalty: return $"Can %50'nin üstündeyken blok -%{Percent(value)}";
-                case EquipmentEffect.LowHealthDamageReduction: return $"Can %30'un altındayken alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.SummonSkeleton: return "Z: iskelet yoldaş çağırır (can 2x, hasar 0.5x senin hasarın)";
-                case EquipmentEffect.SummonArcher: return "Z: okçu iskelet yoldaş çağırır (can 1x, hasar 0.5x)";
-                case EquipmentEffect.SummonGiant: return "Z: dev iskelet yoldaş çağırır (can 3x, hasar 1x)";
-                case EquipmentEffect.CompanionAttackSpeed: return $"İskelet yoldaşların saldırı hızı +%{Percent(value)}";
-                case EquipmentEffect.SetCompanionAttackSpeed: return $"iskeletlerin saldırı hızı toplamda +%{Percent(value)}";
-                case EquipmentEffect.SetCompanionHealth: return $"iskeletlerin canı +%{Percent(value)}";
-                case EquipmentEffect.CorpseSkeletonChance:
-                    return $"Öldürülen düşman %{Percent(value)} ihtimalle ufak iskelet yoldaşa döner (can bölüm x2, hasar bölüm)";
-                case EquipmentEffect.RotSeconds: return $"Vuruş {Number(value)} sn çürüme bulaştırır";
-                case EquipmentEffect.RotDamage: return $"Çürüme saniyede {Number(value)} hasar";
-                case EquipmentEffect.RotSpreadTargets:
-                    return value >= 99f ? "Çürümüş düşman ölünce çürüme yakındaki düşmanlara bulaşır"
-                        : $"Çürümüş düşman ölünce çürüme yakındaki {Number(value)} düşmana bulaşır";
-                case EquipmentEffect.RotDamageReduction: return $"Çürümüş düşmanlardan alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.SetRotDamageReduction: return $"çürümüş düşmanlardan alınan hasar -%{Percent(value)} daha";
-                case EquipmentEffect.RotKillReduction: return $"Çürümüş düşmanı öldürünce kısa süre alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.RotKillReductionSeconds: return $"Bu azaltma {Number(value)} sn sürer";
-                case EquipmentEffect.StarBurstDamage:
-                    return $"Yıldız patlaması: {Number(value)} ek hasar, yakındakilere yarısı";
-                case EquipmentEffect.StarEnergyMax: return $"Her saldırı 1 Yıldız Enerjisi, {Number(value)} enerjide sonraki saldırı patlar";
-                case EquipmentEffect.StarFallDamage: return $"Z: imlecin olduğu yere yıldız düşer, {Number(value)} hasar";
-                case EquipmentEffect.SetShieldPerStarBurst:
-                    return $"yıldız patlaması başına {Number(EquipmentEffects.ShieldPointSeconds)} sn {Number(value)} geçici kalkan";
-                case EquipmentEffect.SetShieldPointCap: return $"geçici kalkan en fazla {Number(value)} puan";
-                case EquipmentEffect.KillShieldPoints: return $"Düşman öldürünce {Number(value)} geçici kalkan puanı";
-                case EquipmentEffect.KillShieldSeconds: return $"Puanlar {Number(value)} sn sürer";
-                case EquipmentEffect.ShieldPointCap: return $"En fazla {Number(value)} puan birikir";
-                case EquipmentEffect.EchoPercent:
-                    return $"Yankı: {Number(EquipmentEffects.EchoSeconds)} sn içinde aynı düşmana tekrar vurunca önceki vuruşun %{Percent(value)} kadarı ek hasar, etkiler yeniden";
-                case EquipmentEffect.EchoNearbyDamage: return $"Yankı yakındakilere {Number(value)} hasar verir";
-                case EquipmentEffect.SoundWaveDamage: return $"Z: önüne geniş ses dalgası, {Number(value)} hasar";
-                case EquipmentEffect.SoundWaveStun: return $"Ses dalgası {Number(value)} sn sersemletir";
-                case EquipmentEffect.SetEchoDisarmSeconds: return $"yankı tetiklenince düşman {Number(value)} sn saldıramaz";
-                case EquipmentEffect.CounterSoundPercent:
-                    return $"Bloktan sonraki {Number(EquipmentEffects.CounterSeconds)} sn içindeki ilk saldırı %{Percent(value)} kadar ek ses hasarı verir";
-                case EquipmentEffect.CounterSoundSplash: return "Ses hasarının yarısı ana hedefin yakınındakilere de";
-                case EquipmentEffect.CounterSoundSpread: return "Ses hasarı o savurmada vurulan bütün düşmanlara yayılır";
-                case EquipmentEffect.HolyBlade: return "Ölümsüzlere %200 fazla, canlılara %50 az hasar";
-                case EquipmentEffect.UndeadHealBlockRadius: return $"{Number(value)} birim içindeki ölümsüzler can yenileyemez";
-                case EquipmentEffect.UndeadKillBlast:
-                    return $"Ölümsüz öldürünce {Number(EquipmentEffects.UndeadKillBlastRadius)} birim içindeki ölümsüzler {Number(value)} hasar alır";
-                case EquipmentEffect.UndeadKillHeal: return $"Ölümsüz öldürmek {Number(value)} can yeniler";
-                case EquipmentEffect.UndeadFearRadius: return $"Ölümsüzler {Number(value)} birim yakına gelemez, kaçar";
-                case EquipmentEffect.SetUndeadDamageReduction:
-                    return value >= 1f ? "ölümsüzler sana hasar veremez" : $"ölümsüzlerin hasarı -%{Percent(value)}";
-                case EquipmentEffect.UndeadDamageReduction: return $"Ölümsüzlerden alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.UndeadHitSpeed: return $"Ölümsüz vurunca hareket hızı +%{Percent(value)}";
-                case EquipmentEffect.UndeadHitSpeedSeconds: return $"Hızlanma {Number(value)} sn sürer";
-                case EquipmentEffect.UndeadBlockHeal: return "Bloklanan ölümsüz saldırısı hasarı kadar iyileştirir";
-                case EquipmentEffect.WaterStackMax:
-                    return $"Her saldırı 1 Su Yükü, {Number(value)} yükte sonraki saldırı Su Yenilemesi başlatır";
-                case EquipmentEffect.WaterBurstDamage: return $"Yükler dolunca saldırı {Number(value)} ek hasar verir";
-                case EquipmentEffect.WaterRegenPerSecond: return $"Su Yenilemesi saniyede {Number(value)} can";
-                case EquipmentEffect.WaterRegenSeconds: return $"Su Yenilemesi {Number(value)} sn sürer";
-                case EquipmentEffect.WaterJetDamage:
-                    return $"Z: imleç yönünde delip geçen su jeti, {Number(value)} hasar, her isabet Su Yenilemesi";
-                case EquipmentEffect.SetWaterRegenSeconds: return $"Su Yenilemesi {Number(value)} sn uzar";
-                case EquipmentEffect.BlockPushDistance: return $"Bloklanan saldırgan {Number(value)} birim geri itilir";
-                case EquipmentEffect.EmberBurstDamage:
-                    return $"Her vuruş 1 köz yükü, {EquipmentEffects.EmberStacksToBurst} yükte hedef patlar: {Number(value)} hasar";
-                case EquipmentEffect.EmberBurstMaxHealth: return $"Köz patlaması azami canın %{Percent(value)} kadarı daha";
-                case EquipmentEffect.EmberAllTargets: return "Köz yükü vurulan bütün düşmanlara işler";
-                case EquipmentEffect.SetEmberBoost: return $"köz patlamasından sonra %{Percent(value)} fazla hasar";
-                case EquipmentEffect.SetEmberBoostSeconds: return $"hasar artışı {Number(value)} sn sürer";
-                case EquipmentEffect.EmberRetaliateMax: return $"Hasar alınca vurana köz yükü bırakılır (en fazla {Number(value)})";
-                case EquipmentEffect.EmberFireVulnerability: return $"Köz yükü başına düşmanın ateş direnci -%{Percent(value)}";
-                case EquipmentEffect.DiseaseSeconds: return $"Saldırı {Number(value)} sn Bataklık Hastalığı bulaştırır";
-                case EquipmentEffect.DiseaseDamage: return $"Hastalık saniyede {Number(value)} zehir hasarı";
-                case EquipmentEffect.DiseaseSpreadTargets:
-                    return value >= 99f ? "Hasta düşman ölünce hastalık çevresindeki düşmanlara bulaşır"
-                        : $"Hasta düşman ölünce hastalık yakındaki {Number(value)} düşmana bulaşır";
-                case EquipmentEffect.DiseaseSpreadRadius: return $"Bulaşma {Number(value)} birim çevreye";
-                case EquipmentEffect.SetDiseasedDamageBonus: return $"hastalıklı düşmanlara verilen hasar +%{Percent(value)}";
-                case EquipmentEffect.BlockDiseaseSeconds: return $"Blok saldırana {Number(value)} sn hastalık ve 1 yük işler";
-                case EquipmentEffect.DiseaseSlow:
-                    return $"{EquipmentEffects.DiseaseStacksToSlow} yük biriktiren düşman %{Percent(value)} yavaşlar";
-                case EquipmentEffect.SetKnightChargeDamage:
-                    return $"Z (bloklarken): duvara kadar hücum, önündekilere {Number(value)} hasar";
-                case EquipmentEffect.SetKnightChargeStun: return $"hücum {Number(value)} sn sersemletir";
-                case EquipmentEffect.SetKnightChargeInvulnerable: return "hücum sırasında hasar almazsın";
-                case EquipmentEffect.DwarvenStunEvery:
-                    return $"Her {Number(value)}. saldırı {Number(EquipmentEffects.DwarvenStunSeconds)} sn sersemletir";
-                case EquipmentEffect.DwarvenBlockStunEvery:
-                    return $"Her {Number(value)}. blok saldırganı {Number(EquipmentEffects.DwarvenStunSeconds)} sn sersemletir";
-                case EquipmentEffect.DwarfSlamDamage: return $"Z: önüne yer vuruşu, {Number(value)} hasar";
-                case EquipmentEffect.DwarfSlamStun: return $"Yer vuruşu boss olmayanları {Number(value)} sn sersemletir";
-                case EquipmentEffect.ShieldSlamStun: return $"R: kalkanla yer vuruşu, önündekiler {Number(value)} sn sersemler";
-                case EquipmentEffect.SetStunnedDamageBonus: return $"sersemlemiş düşmanlara verilen hasar +%{Percent(value)}";
-                case EquipmentEffect.ArcaneCircle: return "Saldırı koni yerine bütün çevrene vurur (açı artışı dairenin çapını büyütür)";
-                case EquipmentEffect.ArcaneSwingDamage: return $"Saldırı hasarının %{Percent(value)}'ini verir";
-                case EquipmentEffect.ArcaneWaveDamage: return $"Z: imlece büyü dalgası, içinden geçtiği her düşmana {Number(value)} hasar";
-                case EquipmentEffect.ArcaneWaveSlow: return $"Dalga isabet edenleri {Number(value)} sn yavaşlatır";
-                case EquipmentEffect.ArcaneEchoDamage: return $"Dalga vurduklarının arkasında ikinci dalga: {Number(value)} hasar";
-                case EquipmentEffect.SetArcaneShieldChance:
-                    return $"büyü dalgası hasar verince %{Percent(value)} olasılıkla {EquipmentEffects.ArcaneShieldPoints} geçici kalkan puanı";
-                case EquipmentEffect.ArcaneBlockAll: return "Blok her yönden gelen saldırıyı karşılar";
-                case EquipmentEffect.BlockEfficiency: return $"Blok verimi %{Percent(value)}";
-                case EquipmentEffect.BlockSensitize:
-                    return $"Bloklanan saldırgan {Number(EquipmentEffects.SensitizeSeconds)} sn %{Percent(value)} fazla hasar alır";
-                case EquipmentEffect.FireResistance:
-                    return value >= 1f ? "Ateş hasarı almazsın" : $"Ateş direnci %{Percent(value)}";
-                case EquipmentEffect.BurnDamageReduction: return $"Yanma hasarı -%{Percent(value)}";
-                case EquipmentEffect.BurnImmunity: return "Yanmaya bağışıklık";
-                case EquipmentEffect.BurnHeals: return "Yanmak hasar yerine aynı miktarda iyileştirir";
-                case EquipmentEffect.SetFireHeal: return $"ateş hasarı almak {Number(value)} iyileştirir";
-                case EquipmentEffect.FlyingDamageBonus: return $"Uçan yaratıklara verilen hasar +%{Percent(value)}";
-                case EquipmentEffect.FlyingSlow: return $"Bütün uçan yaratıklar %{Percent(value)} yavaş (uzaklık fark etmez)";
-                case EquipmentEffect.FlyingExtraGold: return $"Uçan yaratıklar fazladan {Number(value)} altın düşürür";
-                case EquipmentEffect.FlyingDamageReduction: return $"Uçan yaratıklardan alınan hasar -%{Percent(value)}";
-                case EquipmentEffect.FlyingFlatReduction: return $"Uçan yaratıkların hasarı -{Number(value)} (uzaklık fark etmez)";
-                case EquipmentEffect.PowerOrbChance:
-                    return $"Uçan yaratıklar %{Percent(value)} olasılıkla güç küresi düşürür " +
-                           $"({Number(EquipmentEffects.PowerOrbSeconds)} sn rastgele güçlenme)";
-                case EquipmentEffect.SetFlyingDamageReduction: return $"uçan yaratıkların hasarı -%{Percent(value)}";
-                case EquipmentEffect.PhoenixFlameMax:
-                    return $"İsabet eden her saldırı 1 Alev (en fazla {Number(value)}); dolunca sonraki saldırı patlar";
-                case EquipmentEffect.PhoenixBlastDamage: return $"Alev patlaması {Number(value)} ateş hasarı (ana hedef ve çevresi)";
-                case EquipmentEffect.PhoenixFlameOnKill: return $"Patlamada ölen başına {Number(value)} Alev geri gelir";
-                case EquipmentEffect.PhoenixIgnoreResist: return "Patlama ateş direncini ve zırhı yoksayar";
-                case EquipmentEffect.PhoenixKillBoost:
-                    return $"Patlamada ölen her düşman {Number(EquipmentEffects.PhoenixKillBoostSeconds)} sn sonraki patlamaya " +
-                           $"+%{Percent(value)} (en fazla {EquipmentEffects.PhoenixKillBoostMax})";
-                case EquipmentEffect.PhoenixBoltDamage: return $"Z: imlece Anka, yolundakilere {Number(value)} hasar";
-                case EquipmentEffect.PhoenixBoltBurn:
-                    return $"Anka {Number(EquipmentEffects.PhoenixBoltBurnSeconds)} sn saniyede {Number(value)} yakar";
-                case EquipmentEffect.PhoenixBoltTriggers: return "Anka, Alevler doluysa patlamayı tetikler";
-                case EquipmentEffect.PhoenixRevive: return "Ölünce bir kez dirilirsin (sonraki boss yenilince yeniden)";
-                case EquipmentEffect.PhoenixDeathBlastDamage: return $"Ölümcül hasarda çevreye {Number(value)} ateş hasarı";
-                case EquipmentEffect.PhoenixDeathBlastRadius: return $"Ölüm patlaması {Number(value)} birim (ölenlerin altını toplanır)";
-                case EquipmentEffect.PhoenixAshEnergy:
-                    return $"Aldığın her hasar 1 Kül Enerjisi (en fazla {EquipmentEffects.AshEnergyMax})";
-                case EquipmentEffect.AshReflectSeconds: return $"R: bütün Kül Enerjisini harca, {Number(value)} sn yansıma";
-                case EquipmentEffect.AshReflectPerEnergy: return $"enerji başına +{Number(value)} sn";
-                case EquipmentEffect.AshReflectFraction: return $"aldığın hasarın %{Percent(value)}'i saldırgana ateş olur";
-                case EquipmentEffect.AshReflectEnergyBonus: return $"her Kül Enerjisi yansımayı +%{Percent(value)} artırır";
-                case EquipmentEffect.CursedSoulSteal:
-                    return "Öldürdüğün her düşman 1 Ruh Laneti: verdiğin hasar +1, aldığın hasar +0.5 (sınırsız; " +
-                           "silahı değiştirince lanet kalır)";
-                case EquipmentEffect.ThornDamage: return $"Sana saldıran düşman {Number(value)} hasar alır";
-                case EquipmentEffect.ThornSlow:
-                    return $"Sana saldıran düşman {Number(EquipmentEffects.ThornSlowSeconds)} sn %{Percent(value)} yavaşlar";
-                case EquipmentEffect.ThornAttackerDamage: return $"Sana saldıran düşmana verdiğin hasar +{Number(value)}";
-                case EquipmentEffect.ThornBleedSeconds: return $"Sana saldıran düşman {Number(value)} sn kanar";
-                case EquipmentEffect.ThornBleedDamage: return $"Kanama saniyede {Number(value)} hasar";
-                case EquipmentEffect.ThornBleedAttackSlow: return $"Kanarken saldırı hızı -%{Percent(value)}";
-                case EquipmentEffect.SetThornSpikeDamage:
-                    return $"yakın dövüşle hasar alınca dikenler saldırgana {Number(value)} hasar verir";
-                case EquipmentEffect.SetThornPoisonSeconds: return $"dikenler {Number(value)} sn zehirler";
-                case EquipmentEffect.SetThornPoisonDamage: return $"diken zehri saniyede {Number(value)} hasar";
-                case EquipmentEffect.GhostPassEnemies: return "Düşmanların içinden geçersin";
-                case EquipmentEffect.GhostPhaseSeconds: return $"Z: {Number(value)} sn duvarların içinden geçersin";
-                case EquipmentEffect.GhostPhaseDamage: return $"Z sırasında içinden geçtiğin düşmana {Number(value)} hasar";
-                case EquipmentEffect.SetGhostPhaseSpeed: return $"Z süresince hareket hızı +%{Percent(value)}";
-                case EquipmentEffect.GhostDashDistance: return $"R: {Number(value)} birim ileri atılır, geride hayaletini bırakırsın";
-                case EquipmentEffect.GhostReturnSeconds: return $"{Number(value)} sn sonra hayaletine dönersin";
-                case EquipmentEffect.GhostRecall: return "R'ye yeniden basınca hayaletine hemen dönersin";
-                case EquipmentEffect.IgnoreArmor: return "Düşmanın zırhını ve kalkanını yoksayar";
-                case EquipmentEffect.ArmorFraction: return $"Zırh: gelen hasar -%{Percent(value)}";
-                case EquipmentEffect.SetBossDamageBonus: return $"bosslara verilen bütün hasar +%{Percent(value)}";
-                case EquipmentEffect.AncientSwordSeconds: return $"Her {Number(value)} sn Kadim Enerji: sonraki saldırı güçlenir";
-                case EquipmentEffect.AncientBonusDamage: return $"Güçlendirilmiş saldırı {Number(value)} ek hasar";
-                case EquipmentEffect.AncientSplashDamage: return $"Güçlendirilmiş saldırı yakındakilere {Number(value)} hasar yayar";
-                case EquipmentEffect.AncientSwordSpeed:
-                    return $"Güçlendirilmiş saldırıdan sonra {Number(EquipmentEffects.AncientSwordSpeedSeconds)} sn hareket hızı +%{Percent(value)}";
-                case EquipmentEffect.SetAncientHazardImmunity:
-                    return $"güçlendirilmiş saldırıdan sonra {Number(value)} sn tuzaklar ve çukurlar etkilemez";
-                case EquipmentEffect.AncientShieldSeconds: return $"Her {Number(value)} sn Kadim Enerji: alınan sonraki hasar 0 olur";
-                case EquipmentEffect.AncientShieldHeal: return $"Hasar sıfırlanınca {Number(value)} can";
-                case EquipmentEffect.AncientShieldSpeed: return $"Hasar sıfırlanınca hareket hızı +%{Percent(value)}";
-                case EquipmentEffect.AncientShieldSpeedSeconds: return $"Hızlanma {Number(value)} sn sürer";
-                case EquipmentEffect.SetBurnMaxHealthDamage:
-                    return $"yanan düşmanlar her saniye azami canlarının %{Percent(value)} kadarı ek hasar alır";
+                case EquipmentEffect.RoomGold: return Loc.Format("effect.room_gold", Number(value));
+                case EquipmentEffect.SetScrollsPerRoom: return Loc.Format("effect.set_scrolls_per_room", Number(value));
+                case EquipmentEffect.SetFlatDamageReduction: return Loc.Format("effect.set_flat_damage_reduction", Number(value));
+                case EquipmentEffect.BashDamage: return Loc.Format("effect.bash_damage", Number(value));
+                case EquipmentEffect.BashStunSeconds: return Loc.Format("effect.bash_stun_seconds", Number(value));
+                case EquipmentEffect.TrapBlastDamage: return Loc.Format("effect.trap_blast_damage", Number(value));
+                case EquipmentEffect.TrapBlastRadius: return Loc.Format("effect.trap_blast_radius", Number(value));
+                case EquipmentEffect.TrapBlastChain: return Loc.Get("effect.trap_blast_chain");
+                case EquipmentEffect.SetTrapBreakDamageBoost: return Loc.Format("effect.set_trap_break_damage_boost", Number(EquipmentEffects.BoostSeconds), Percent(value));
+                case EquipmentEffect.WallSlow: return Loc.Format("effect.wall_slow", Percent(value));
+                case EquipmentEffect.WallSlowRadius: return Loc.Format("effect.wall_slow_radius", Number(value));
+                case EquipmentEffect.WallWidth: return Loc.Format("effect.wall_width", Number(value));
+                case EquipmentEffect.WallExplodes: return Loc.Get("effect.wall_explodes");
+                case EquipmentEffect.SetWallDamageBoost: return Loc.Format("effect.set_wall_damage_boost", Number(EquipmentEffects.BoostSeconds), Percent(value));
+                case EquipmentEffect.HitSlow: return Loc.Format("effect.hit_slow", Percent(value));
+                case EquipmentEffect.HitSlowSeconds: return Loc.Format("effect.hit_slow_seconds", Number(value));
+                case EquipmentEffect.IceWaveSeconds: return Loc.Format("effect.ice_wave_seconds", Number(value), Percent(EquipmentEffects.IceWaveSlow));
+                case EquipmentEffect.IceWaveFreezes: return Loc.Get("effect.ice_wave_freezes");
+                case EquipmentEffect.SetSlowedDamageReduction: return Loc.Format("effect.set_slowed_damage_reduction", Percent(value));
+                case EquipmentEffect.BlockFrost: return Loc.Format("effect.block_frost", Percent(Gameplay.Combat.Chill.FrostSlowPerStack), Gameplay.Combat.Chill.FrostStacksToFreeze);
+                case EquipmentEffect.FreezeSeconds: return Loc.Format("effect.freeze_seconds", Number(value));
+                case EquipmentEffect.ThawDamage: return Loc.Format("effect.thaw_damage", Number(value));
+                case EquipmentEffect.HitRootChance: return Loc.Format("effect.hit_root_chance", Percent(value));
+                case EquipmentEffect.HitRootSeconds: return Loc.Format("effect.hit_root_seconds", Number(value));
+                case EquipmentEffect.VineLashSeconds: return Loc.Format("effect.vine_lash_seconds", Number(value));
+                case EquipmentEffect.SetHealPerRoot: return Loc.Format("effect.set_heal_per_root", Number(value));
+                case EquipmentEffect.BlockRootChance: return Loc.Format("effect.block_root_chance", Percent(value));
+                case EquipmentEffect.BlockRootSeconds: return Loc.Format("effect.block_root_seconds", Number(value));
+                case EquipmentEffect.CritDamageBonus: return Loc.Format("effect.crit_damage_bonus", Number(value));
+                case EquipmentEffect.BlockCritChance: return Loc.Format("effect.block_crit_chance", Number(EquipmentEffects.BlockCritSeconds), Percent(value));
+                case EquipmentEffect.SetHealPerCrit: return Loc.Format("effect.set_heal_per_crit", Number(value));
+                case EquipmentEffect.HitBurnSeconds: return Loc.Format("effect.hit_burn_seconds", Number(value));
+                case EquipmentEffect.HitBurnDamage: return Loc.Format("effect.hit_burn_damage", Number(value));
+                case EquipmentEffect.MagmaSprayDamage: return Loc.Format("effect.magma_spray_damage", Number(value), Number(EquipmentEffects.MagmaSprayBurnSeconds));
+                case EquipmentEffect.MagmaSprayExtends: return Loc.Get("effect.magma_spray_extends");
+                case EquipmentEffect.BlockBurnSeconds: return Loc.Format("effect.block_burn_seconds", Number(value));
+                case EquipmentEffect.BlockBurnDamage: return Loc.Format("effect.block_burn_damage", Number(value));
+                case EquipmentEffect.FireAura: return Loc.Format("effect.fire_aura", Number(EquipmentEffects.FireAuraSeconds));
+                case EquipmentEffect.RiftEveryHits: return Loc.Format("effect.rift_every_hits", Number(value));
+                case EquipmentEffect.RiftRadius: return Loc.Format("effect.rift_radius", Number(value));
+                case EquipmentEffect.RiftCloseDamage: return Loc.Format("effect.rift_close_damage", Number(value));
+                case EquipmentEffect.VoidStepDistance: return Loc.Format("effect.void_step_distance", Number(value));
+                case EquipmentEffect.SetShieldPerPull: return Loc.Format("effect.set_shield_per_pull", Number(EquipmentEffects.ShieldPointSeconds), Number(value));
+                case EquipmentEffect.BlockPullEvery: return Loc.Format("effect.block_pull_every", Number(value));
+                case EquipmentEffect.BlockPullRadius: return Loc.Format("effect.block_pull_radius", Number(value));
+                case EquipmentEffect.BlockPullSeconds: return Loc.Format("effect.block_pull_seconds", Number(value));
+                case EquipmentEffect.FullHealthDamageBonus: return Loc.Format("effect.full_health_damage_bonus", Percent(value));
+                case EquipmentEffect.FullHealthDamageReduction: return Loc.Format("effect.full_health_damage_reduction", Percent(value));
+                case EquipmentEffect.SetFullHealthKillInvulnerable: return Loc.Format("effect.set_full_health_kill_invulnerable", Number(value));
+                case EquipmentEffect.WarStackDamage: return Loc.Format("effect.war_stack_damage", Number(value));
+                case EquipmentEffect.WarStackMax: return Loc.Format("effect.war_stack_max", Number(value));
+                case EquipmentEffect.WarStackSeconds: return Loc.Format("effect.war_stack_seconds", Number(value));
+                case EquipmentEffect.SetDamageReductionPerStack: return Loc.Format("effect.set_damage_reduction_per_stack", Number(value));
+                case EquipmentEffect.HurtDamageReduction: return Loc.Format("effect.hurt_damage_reduction", Number(EquipmentEffects.HurtReductionSeconds), Percent(value));
+                case EquipmentEffect.ElfDashDistance: return Loc.Format("effect.elf_dash_distance", Number(value));
+                case EquipmentEffect.ElfDashDamage: return Loc.Format("effect.elf_dash_damage", Number(value));
+                case EquipmentEffect.SetDashSpeedBoost: return Loc.Format("effect.set_dash_speed_boost", Percent(value));
+                case EquipmentEffect.SetDashSpeedSeconds: return Loc.Format("effect.set_dash_speed_seconds", Number(value));
+                case EquipmentEffect.ExtraDodgeCharges: return Loc.Format("effect.extra_dodge_charges", Number(value));
+                case EquipmentEffect.ChainLightningChance: return Loc.Format("effect.chain_lightning_chance", Percent(value));
+                case EquipmentEffect.ChainLightningTargets: return Loc.Format("effect.chain_lightning_targets", Number(value));
+                case EquipmentEffect.LightningStrikeChance: return Loc.Format("effect.lightning_strike_chance", Percent(value));
+                case EquipmentEffect.LightningStrikeDamage: return Loc.Format("effect.lightning_strike_damage", Number(value));
+                case EquipmentEffect.LightningStrikeJumps: return Loc.Format("effect.lightning_strike_jumps", Number(value));
+                case EquipmentEffect.StormSurgeBonus: return Loc.Format("effect.storm_surge_bonus", Percent(value));
+                case EquipmentEffect.StormSurgeSeconds: return Loc.Format("effect.storm_surge_seconds", Number(value));
+                case EquipmentEffect.SetChainLinkSeconds: return Loc.Format("effect.set_chain_link_seconds", Number(value));
+                case EquipmentEffect.LightningResistance: return Loc.Format("effect.lightning_resistance", Percent(value));
+                case EquipmentEffect.BlockLightningBonus: return Loc.Format("effect.block_lightning_bonus", Percent(value));
+                case EquipmentEffect.BlockLightningSeconds: return Loc.Format("effect.block_lightning_seconds", Number(value));
+                case EquipmentEffect.BlockLightningStacks: return Loc.Format("effect.block_lightning_stacks", Number(value));
+                case EquipmentEffect.Lifesteal: return Loc.Format("effect.lifesteal", Percent(value));
+                case EquipmentEffect.BloodDrain: return Loc.Format("effect.blood_drain", Number(EquipmentEffects.BloodDrainDelay), Percent(EquipmentEffects.BloodDrainFraction));
+                case EquipmentEffect.BloodWaveDamage: return Loc.Format("effect.blood_wave_damage", Number(value));
+                case EquipmentEffect.BloodWaveHeal: return Loc.Format("effect.blood_wave_heal", Percent(value));
+                case EquipmentEffect.SetLowHealthThreshold: return Loc.Format("effect.set_low_health_threshold", Percent(value));
+                case EquipmentEffect.SetLowHealthReduction: return Loc.Format("effect.set_low_health_reduction", Percent(value));
+                case EquipmentEffect.BlockHealLowHealth: return Loc.Format("effect.block_heal_low_health", Percent(value));
+                case EquipmentEffect.LowHealthBlockBonus: return Loc.Format("effect.low_health_block_bonus", Percent(value));
+                case EquipmentEffect.HighHealthBlockPenalty: return Loc.Format("effect.high_health_block_penalty", Percent(value));
+                case EquipmentEffect.LowHealthDamageReduction: return Loc.Format("effect.low_health_damage_reduction", Percent(value));
+                case EquipmentEffect.SummonSkeleton: return Loc.Get("effect.summon_skeleton");
+                case EquipmentEffect.SummonArcher: return Loc.Get("effect.summon_archer");
+                case EquipmentEffect.SummonGiant: return Loc.Get("effect.summon_giant");
+                case EquipmentEffect.CompanionAttackSpeed: return Loc.Format("effect.companion_attack_speed", Percent(value));
+                case EquipmentEffect.SetCompanionAttackSpeed: return Loc.Format("effect.set_companion_attack_speed", Percent(value));
+                case EquipmentEffect.SetCompanionHealth: return Loc.Format("effect.set_companion_health", Percent(value));
+                case EquipmentEffect.CorpseSkeletonChance: return Loc.Format("effect.corpse_skeleton_chance", Percent(value));
+                case EquipmentEffect.RotSeconds: return Loc.Format("effect.rot_seconds", Number(value));
+                case EquipmentEffect.RotDamage: return Loc.Format("effect.rot_damage", Number(value));
+                case EquipmentEffect.RotSpreadTargets: return value >= 99f ? Loc.Get("effect.rot_spread_targets_max") : Loc.Format("effect.rot_spread_targets", Number(value));
+                case EquipmentEffect.RotDamageReduction: return Loc.Format("effect.rot_damage_reduction", Percent(value));
+                case EquipmentEffect.SetRotDamageReduction: return Loc.Format("effect.set_rot_damage_reduction", Percent(value));
+                case EquipmentEffect.RotKillReduction: return Loc.Format("effect.rot_kill_reduction", Percent(value));
+                case EquipmentEffect.RotKillReductionSeconds: return Loc.Format("effect.rot_kill_reduction_seconds", Number(value));
+                case EquipmentEffect.StarBurstDamage: return Loc.Format("effect.star_burst_damage", Number(value));
+                case EquipmentEffect.StarEnergyMax: return Loc.Format("effect.star_energy_max", Number(value));
+                case EquipmentEffect.StarFallDamage: return Loc.Format("effect.star_fall_damage", Number(value));
+                case EquipmentEffect.SetShieldPerStarBurst: return Loc.Format("effect.set_shield_per_star_burst", Number(EquipmentEffects.ShieldPointSeconds), Number(value));
+                case EquipmentEffect.SetShieldPointCap: return Loc.Format("effect.set_shield_point_cap", Number(value));
+                case EquipmentEffect.KillShieldPoints: return Loc.Format("effect.kill_shield_points", Number(value));
+                case EquipmentEffect.KillShieldSeconds: return Loc.Format("effect.kill_shield_seconds", Number(value));
+                case EquipmentEffect.ShieldPointCap: return Loc.Format("effect.shield_point_cap", Number(value));
+                case EquipmentEffect.EchoPercent: return Loc.Format("effect.echo_percent", Number(EquipmentEffects.EchoSeconds), Percent(value));
+                case EquipmentEffect.EchoNearbyDamage: return Loc.Format("effect.echo_nearby_damage", Number(value));
+                case EquipmentEffect.SoundWaveDamage: return Loc.Format("effect.sound_wave_damage", Number(value));
+                case EquipmentEffect.SoundWaveStun: return Loc.Format("effect.sound_wave_stun", Number(value));
+                case EquipmentEffect.SetEchoDisarmSeconds: return Loc.Format("effect.set_echo_disarm_seconds", Number(value));
+                case EquipmentEffect.CounterSoundPercent: return Loc.Format("effect.counter_sound_percent", Number(EquipmentEffects.CounterSeconds), Percent(value));
+                case EquipmentEffect.CounterSoundSplash: return Loc.Get("effect.counter_sound_splash");
+                case EquipmentEffect.CounterSoundSpread: return Loc.Get("effect.counter_sound_spread");
+                case EquipmentEffect.HolyBlade: return Loc.Get("effect.holy_blade");
+                case EquipmentEffect.UndeadHealBlockRadius: return Loc.Format("effect.undead_heal_block_radius", Number(value));
+                case EquipmentEffect.UndeadKillBlast: return Loc.Format("effect.undead_kill_blast", Number(EquipmentEffects.UndeadKillBlastRadius), Number(value));
+                case EquipmentEffect.UndeadKillHeal: return Loc.Format("effect.undead_kill_heal", Number(value));
+                case EquipmentEffect.UndeadFearRadius: return Loc.Format("effect.undead_fear_radius", Number(value));
+                case EquipmentEffect.SetUndeadDamageReduction: return value >= 1f ? Loc.Get("effect.set_undead_damage_reduction_max") : Loc.Format("effect.set_undead_damage_reduction", Percent(value));
+                case EquipmentEffect.UndeadDamageReduction: return Loc.Format("effect.undead_damage_reduction", Percent(value));
+                case EquipmentEffect.UndeadHitSpeed: return Loc.Format("effect.undead_hit_speed", Percent(value));
+                case EquipmentEffect.UndeadHitSpeedSeconds: return Loc.Format("effect.undead_hit_speed_seconds", Number(value));
+                case EquipmentEffect.UndeadBlockHeal: return Loc.Get("effect.undead_block_heal");
+                case EquipmentEffect.WaterStackMax: return Loc.Format("effect.water_stack_max", Number(value));
+                case EquipmentEffect.WaterBurstDamage: return Loc.Format("effect.water_burst_damage", Number(value));
+                case EquipmentEffect.WaterRegenPerSecond: return Loc.Format("effect.water_regen_per_second", Number(value));
+                case EquipmentEffect.WaterRegenSeconds: return Loc.Format("effect.water_regen_seconds", Number(value));
+                case EquipmentEffect.WaterJetDamage: return Loc.Format("effect.water_jet_damage", Number(value));
+                case EquipmentEffect.SetWaterRegenSeconds: return Loc.Format("effect.set_water_regen_seconds", Number(value));
+                case EquipmentEffect.BlockPushDistance: return Loc.Format("effect.block_push_distance", Number(value));
+                case EquipmentEffect.EmberBurstDamage: return Loc.Format("effect.ember_burst_damage", EquipmentEffects.EmberStacksToBurst, Number(value));
+                case EquipmentEffect.EmberBurstMaxHealth: return Loc.Format("effect.ember_burst_max_health", Percent(value));
+                case EquipmentEffect.EmberAllTargets: return Loc.Get("effect.ember_all_targets");
+                case EquipmentEffect.SetEmberBoost: return Loc.Format("effect.set_ember_boost", Percent(value));
+                case EquipmentEffect.SetEmberBoostSeconds: return Loc.Format("effect.set_ember_boost_seconds", Number(value));
+                case EquipmentEffect.EmberRetaliateMax: return Loc.Format("effect.ember_retaliate_max", Number(value));
+                case EquipmentEffect.EmberFireVulnerability: return Loc.Format("effect.ember_fire_vulnerability", Percent(value));
+                case EquipmentEffect.DiseaseSeconds: return Loc.Format("effect.disease_seconds", Number(value));
+                case EquipmentEffect.DiseaseDamage: return Loc.Format("effect.disease_damage", Number(value));
+                case EquipmentEffect.DiseaseSpreadTargets: return value >= 99f ? Loc.Get("effect.disease_spread_targets_max") : Loc.Format("effect.disease_spread_targets", Number(value));
+                case EquipmentEffect.DiseaseSpreadRadius: return Loc.Format("effect.disease_spread_radius", Number(value));
+                case EquipmentEffect.SetDiseasedDamageBonus: return Loc.Format("effect.set_diseased_damage_bonus", Percent(value));
+                case EquipmentEffect.BlockDiseaseSeconds: return Loc.Format("effect.block_disease_seconds", Number(value));
+                case EquipmentEffect.DiseaseSlow: return Loc.Format("effect.disease_slow", EquipmentEffects.DiseaseStacksToSlow, Percent(value));
+                case EquipmentEffect.SetKnightChargeDamage: return Loc.Format("effect.set_knight_charge_damage", Number(value));
+                case EquipmentEffect.SetKnightChargeStun: return Loc.Format("effect.set_knight_charge_stun", Number(value));
+                case EquipmentEffect.SetKnightChargeInvulnerable: return Loc.Get("effect.set_knight_charge_invulnerable");
+                case EquipmentEffect.DwarvenStunEvery: return Loc.Format("effect.dwarven_stun_every", Number(value), Number(EquipmentEffects.DwarvenStunSeconds));
+                case EquipmentEffect.DwarvenBlockStunEvery: return Loc.Format("effect.dwarven_block_stun_every", Number(value), Number(EquipmentEffects.DwarvenStunSeconds));
+                case EquipmentEffect.DwarfSlamDamage: return Loc.Format("effect.dwarf_slam_damage", Number(value));
+                case EquipmentEffect.DwarfSlamStun: return Loc.Format("effect.dwarf_slam_stun", Number(value));
+                case EquipmentEffect.ShieldSlamStun: return Loc.Format("effect.shield_slam_stun", Number(value));
+                case EquipmentEffect.SetStunnedDamageBonus: return Loc.Format("effect.set_stunned_damage_bonus", Percent(value));
+                case EquipmentEffect.ArcaneCircle: return Loc.Get("effect.arcane_circle");
+                case EquipmentEffect.ArcaneSwingDamage: return Loc.Format("effect.arcane_swing_damage", Percent(value));
+                case EquipmentEffect.ArcaneWaveDamage: return Loc.Format("effect.arcane_wave_damage", Number(value));
+                case EquipmentEffect.ArcaneWaveSlow: return Loc.Format("effect.arcane_wave_slow", Number(value));
+                case EquipmentEffect.ArcaneEchoDamage: return Loc.Format("effect.arcane_echo_damage", Number(value));
+                case EquipmentEffect.SetArcaneShieldChance: return Loc.Format("effect.set_arcane_shield_chance", Percent(value), EquipmentEffects.ArcaneShieldPoints);
+                case EquipmentEffect.ArcaneBlockAll: return Loc.Get("effect.arcane_block_all");
+                case EquipmentEffect.BlockEfficiency: return Loc.Format("effect.block_efficiency", Percent(value));
+                case EquipmentEffect.BlockSensitize: return Loc.Format("effect.block_sensitize", Number(EquipmentEffects.SensitizeSeconds), Percent(value));
+                case EquipmentEffect.FireResistance: return value >= 1f ? Loc.Get("effect.fire_resistance_max") : Loc.Format("effect.fire_resistance", Percent(value));
+                case EquipmentEffect.BurnDamageReduction: return Loc.Format("effect.burn_damage_reduction", Percent(value));
+                case EquipmentEffect.BurnImmunity: return Loc.Get("effect.burn_immunity");
+                case EquipmentEffect.BurnHeals: return Loc.Get("effect.burn_heals");
+                case EquipmentEffect.SetFireHeal: return Loc.Format("effect.set_fire_heal", Number(value));
+                case EquipmentEffect.FlyingDamageBonus: return Loc.Format("effect.flying_damage_bonus", Percent(value));
+                case EquipmentEffect.FlyingSlow: return Loc.Format("effect.flying_slow", Percent(value));
+                case EquipmentEffect.FlyingExtraGold: return Loc.Format("effect.flying_extra_gold", Number(value));
+                case EquipmentEffect.FlyingDamageReduction: return Loc.Format("effect.flying_damage_reduction", Percent(value));
+                case EquipmentEffect.FlyingFlatReduction: return Loc.Format("effect.flying_flat_reduction", Number(value));
+                case EquipmentEffect.PowerOrbChance: return Loc.Format("effect.power_orb_chance", Percent(value), Number(EquipmentEffects.PowerOrbSeconds));
+                case EquipmentEffect.SetFlyingDamageReduction: return Loc.Format("effect.set_flying_damage_reduction", Percent(value));
+                case EquipmentEffect.PhoenixFlameMax: return Loc.Format("effect.phoenix_flame_max", Number(value));
+                case EquipmentEffect.PhoenixBlastDamage: return Loc.Format("effect.phoenix_blast_damage", Number(value));
+                case EquipmentEffect.PhoenixFlameOnKill: return Loc.Format("effect.phoenix_flame_on_kill", Number(value));
+                case EquipmentEffect.PhoenixIgnoreResist: return Loc.Get("effect.phoenix_ignore_resist");
+                case EquipmentEffect.PhoenixKillBoost: return Loc.Format("effect.phoenix_kill_boost", Number(EquipmentEffects.PhoenixKillBoostSeconds), Percent(value), EquipmentEffects.PhoenixKillBoostMax);
+                case EquipmentEffect.PhoenixBoltDamage: return Loc.Format("effect.phoenix_bolt_damage", Number(value));
+                case EquipmentEffect.PhoenixBoltBurn: return Loc.Format("effect.phoenix_bolt_burn", Number(EquipmentEffects.PhoenixBoltBurnSeconds), Number(value));
+                case EquipmentEffect.PhoenixBoltTriggers: return Loc.Get("effect.phoenix_bolt_triggers");
+                case EquipmentEffect.PhoenixRevive: return Loc.Get("effect.phoenix_revive");
+                case EquipmentEffect.PhoenixDeathBlastDamage: return Loc.Format("effect.phoenix_death_blast_damage", Number(value));
+                case EquipmentEffect.PhoenixDeathBlastRadius: return Loc.Format("effect.phoenix_death_blast_radius", Number(value));
+                case EquipmentEffect.PhoenixAshEnergy: return Loc.Format("effect.phoenix_ash_energy", EquipmentEffects.AshEnergyMax);
+                case EquipmentEffect.AshReflectSeconds: return Loc.Format("effect.ash_reflect_seconds", Number(value));
+                case EquipmentEffect.AshReflectPerEnergy: return Loc.Format("effect.ash_reflect_per_energy", Number(value));
+                case EquipmentEffect.AshReflectFraction: return Loc.Format("effect.ash_reflect_fraction", Percent(value));
+                case EquipmentEffect.AshReflectEnergyBonus: return Loc.Format("effect.ash_reflect_energy_bonus", Percent(value));
+                case EquipmentEffect.CursedSoulSteal: return Loc.Get("effect.cursed_soul_steal");
+                case EquipmentEffect.ThornDamage: return Loc.Format("effect.thorn_damage", Number(value));
+                case EquipmentEffect.ThornSlow: return Loc.Format("effect.thorn_slow", Number(EquipmentEffects.ThornSlowSeconds), Percent(value));
+                case EquipmentEffect.ThornAttackerDamage: return Loc.Format("effect.thorn_attacker_damage", Number(value));
+                case EquipmentEffect.ThornBleedSeconds: return Loc.Format("effect.thorn_bleed_seconds", Number(value));
+                case EquipmentEffect.ThornBleedDamage: return Loc.Format("effect.thorn_bleed_damage", Number(value));
+                case EquipmentEffect.ThornBleedAttackSlow: return Loc.Format("effect.thorn_bleed_attack_slow", Percent(value));
+                case EquipmentEffect.SetThornSpikeDamage: return Loc.Format("effect.set_thorn_spike_damage", Number(value));
+                case EquipmentEffect.SetThornPoisonSeconds: return Loc.Format("effect.set_thorn_poison_seconds", Number(value));
+                case EquipmentEffect.SetThornPoisonDamage: return Loc.Format("effect.set_thorn_poison_damage", Number(value));
+                case EquipmentEffect.GhostPassEnemies: return Loc.Get("effect.ghost_pass_enemies");
+                case EquipmentEffect.GhostPhaseSeconds: return Loc.Format("effect.ghost_phase_seconds", Number(value));
+                case EquipmentEffect.GhostPhaseDamage: return Loc.Format("effect.ghost_phase_damage", Number(value));
+                case EquipmentEffect.SetGhostPhaseSpeed: return Loc.Format("effect.set_ghost_phase_speed", Percent(value));
+                case EquipmentEffect.GhostDashDistance: return Loc.Format("effect.ghost_dash_distance", Number(value));
+                case EquipmentEffect.GhostReturnSeconds: return Loc.Format("effect.ghost_return_seconds", Number(value));
+                case EquipmentEffect.GhostRecall: return Loc.Get("effect.ghost_recall");
+                case EquipmentEffect.IgnoreArmor: return Loc.Get("effect.ignore_armor");
+                case EquipmentEffect.ArmorFraction: return Loc.Format("effect.armor_fraction", Percent(value));
+                case EquipmentEffect.SetBossDamageBonus: return Loc.Format("effect.set_boss_damage_bonus", Percent(value));
+                case EquipmentEffect.AncientSwordSeconds: return Loc.Format("effect.ancient_sword_seconds", Number(value));
+                case EquipmentEffect.AncientBonusDamage: return Loc.Format("effect.ancient_bonus_damage", Number(value));
+                case EquipmentEffect.AncientSplashDamage: return Loc.Format("effect.ancient_splash_damage", Number(value));
+                case EquipmentEffect.AncientSwordSpeed: return Loc.Format("effect.ancient_sword_speed", Number(EquipmentEffects.AncientSwordSpeedSeconds), Percent(value));
+                case EquipmentEffect.SetAncientHazardImmunity: return Loc.Format("effect.set_ancient_hazard_immunity", Number(value));
+                case EquipmentEffect.AncientShieldSeconds: return Loc.Format("effect.ancient_shield_seconds", Number(value));
+                case EquipmentEffect.AncientShieldHeal: return Loc.Format("effect.ancient_shield_heal", Number(value));
+                case EquipmentEffect.AncientShieldSpeed: return Loc.Format("effect.ancient_shield_speed", Percent(value));
+                case EquipmentEffect.AncientShieldSpeedSeconds: return Loc.Format("effect.ancient_shield_speed_seconds", Number(value));
+                case EquipmentEffect.SetBurnMaxHealthDamage: return Loc.Format("effect.set_burn_max_health_damage", Percent(value));
                 default: return null;
             }
         }
@@ -445,9 +396,9 @@ namespace ShardsOfTheRealm.UI
         {
             switch (ability)
             {
-                case EquipmentAbility.ShieldBash: return "Kalkan vuruşu: sağ tık basılıyken sol tık";
-                case EquipmentAbility.BreakTraps: return "Kılıcın değdiği tuzakları kırar";
-                case EquipmentAbility.PlaceableWall: return "R: yere duvar olarak dikilir, R ile geri alınır";
+                case EquipmentAbility.ShieldBash: return Loc.Get("ability.shield_bash");
+                case EquipmentAbility.BreakTraps: return Loc.Get("ability.break_traps");
+                case EquipmentAbility.PlaceableWall: return Loc.Get("ability.placeable_wall");
                 default: return null;
             }
         }

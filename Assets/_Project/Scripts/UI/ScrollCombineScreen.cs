@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.World;
 using UnityEngine;
@@ -18,13 +19,10 @@ namespace ShardsOfTheRealm.UI
     public class ScrollCombineScreen : MonoBehaviour
     {
         // Piksel fontta büyük "İ" yok: başlıklar büyük-küçük harfle.
-        public const string Title = "Parşömenleri Birleştir";
-        public const string CombineLabel = "Birleştir ve Devam";
-        public const string SkipLabel = "Parşömensiz Devam";
-        public const string HintNoSelection = "Birleştirmek için 2 veya 3 parşömen seç.";
-        public const string HintOneMore = "En az bir parşömen daha seç.";
-        public const string HintHover = "Bir parşömenin üstüne gel: ne yaptığını gör. Tıkla: seç.";
-        public const string NoChange = "(ayarlarda değişiklik yok)";
+        public static string HintNoSelection => Loc.Get("scrolls.hint_no_selection");
+        public static string HintOneMore => Loc.Get("scrolls.hint_one_more");
+        public static string HintHover => Loc.Get("scrolls.hint_hover");
+        public static string NoChange => Loc.Get("scrolls.no_change");
         /// <summary>Kanvasın referans yüksekliği (CanvasScaler 640x360); ekran buna sığmalı.</summary>
         public const float ReferenceHeight = 360f;
         public static readonly Vector2 WindowSize = new Vector2(600f, 340f);
@@ -252,12 +250,13 @@ namespace ShardsOfTheRealm.UI
             // Önce bölümün kuralları: gözle görülür değişiklikler.
             foreach (var rule in RoomRules.Collect(chosen))
             {
-                var line = compact ? $"Kural: {RoomRules.NameOf(rule)}" : $"{RoomRules.NameOf(rule)}: {RoomRules.DescriptionOf(rule)}";
+                var line = compact ? Loc.Format("scrolls.rule_short", RoomRules.NameOf(rule))
+                    : Loc.Format("scrolls.rule_line", RoomRules.NameOf(rule), RoomRules.DescriptionOf(rule));
                 text.Append($"<color={RuleColor}>{line}</color>\n");
             }
             foreach (var synergy in ScrollCombiner.ActiveSynergies(chosen, synergies))
             {
-                var line = compact ? $"Sinerji: {synergy.Name}" : ScrollPreview.SynergyLine(synergy);
+                var line = compact ? Loc.Format("scrolls.synergy_short", synergy.Name) : ScrollPreview.SynergyLine(synergy);
                 text.Append($"<color={SynergyColor}>{line}</color>\n");
             }
             foreach (var change in ScrollPreview.Changes(baseSettings, chosen, synergies))
@@ -274,6 +273,9 @@ namespace ShardsOfTheRealm.UI
         {
             EnsureBuilt();
             WireButtons();
+            // Sahnede kurulurken yazılan ipucu seçili dilde.
+            if (descriptionText != null)
+                descriptionText.text = HintHover;
             Hide();
         }
 
@@ -409,7 +411,7 @@ namespace ShardsOfTheRealm.UI
 
             var title = HudFactory.Label(window, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
             Place(title.rectTransform, new Vector2(0f, PlankY), new Vector2(WindowSize.x, 24f));
-            title.text = Title;
+            LocalizedText.Set(title, "scrolls.title");
 
             // Sütunları ayıran mürekkep çizgisi.
             var divider = HudFactory.Rect(window, "Divider", new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(1f, 232f));
@@ -418,13 +420,13 @@ namespace ShardsOfTheRealm.UI
             BuildInventory(window);
             BuildSelection(window);
 
-            combineButton = CreateButton(window, "Combine", CombineLabel, new Vector2(-92f, -PlankY));
-            skipButton = CreateButton(window, "Skip", SkipLabel, new Vector2(92f, -PlankY));
+            combineButton = CreateButton(window, "Combine", "scrolls.combine", new Vector2(-92f, -PlankY));
+            skipButton = CreateButton(window, "Skip", "scrolls.skip", new Vector2(92f, -PlankY));
         }
 
         private void BuildInventory(RectTransform window)
         {
-            Ink(window, "InventoryLabel", "Envanter", Heading, TextAnchor.MiddleCenter,
+            InkKey(window, "InventoryLabel", "scrolls.inventory", Heading, TextAnchor.MiddleCenter,
                 new Vector2(-ColumnX, HeaderY), new Vector2(ColumnWidth, 10f));
 
             var count = types.Count;
@@ -476,7 +478,7 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildSelection(RectTransform window)
         {
-            Ink(window, "SlotsLabel", "Seçilenler", Heading, TextAnchor.MiddleCenter,
+            InkKey(window, "SlotsLabel", "scrolls.selected", Heading, TextAnchor.MiddleCenter,
                 new Vector2(ColumnX, HeaderY), new Vector2(ColumnWidth, 10f));
 
             slotButtons = new Button[ScrollInventory.MaxCombine];
@@ -494,7 +496,7 @@ namespace ShardsOfTheRealm.UI
                 slotPlus[i].text = "+";
             }
 
-            Ink(window, "EffectsLabel", "Etkiler", Heading, TextAnchor.MiddleCenter,
+            InkKey(window, "EffectsLabel", "scrolls.effects", Heading, TextAnchor.MiddleCenter,
                 new Vector2(ColumnX, 14f), new Vector2(ColumnWidth, 10f));
             // Başlığın altından alt tahtaya kadar.
             previewText = Ink(window, "Preview", HintNoSelection, InkColor, TextAnchor.UpperLeft,
@@ -522,17 +524,23 @@ namespace ShardsOfTheRealm.UI
             return button;
         }
 
-        private Button CreateButton(RectTransform window, string name, string label, Vector2 center)
+        /// <summary>labelKey: tr.txt anahtarı.</summary>
+        private Button CreateButton(RectTransform window, string name, string labelKey, Vector2 center)
         {
             var button = CreateSlot(window, name, center);
             ((RectTransform)button.transform).sizeDelta = new Vector2(164f, 24f);
             var text = HudFactory.Label(button.transform, "Label", font, FontSize, TextAnchor.MiddleCenter, Gold);
             Place(text.rectTransform, Vector2.zero, new Vector2(164f, 24f));
-            text.text = label;
+            LocalizedText.Set(text, labelKey);
             return button;
         }
 
         /// <summary>Parşömen üstüne mürekkeple yazı (gölgesiz).</summary>
+        /// <summary>Sabit başlık: yazısı tr.txt'den (dil değişince yenilenir).</summary>
+        private Text InkKey(RectTransform parent, string name, string key, Color color, TextAnchor alignment,
+            Vector2 center, Vector2 size) =>
+            LocalizedText.Set(Ink(parent, name, Loc.Get(key), color, alignment, center, size), key);
+
         private Text Ink(RectTransform parent, string name, string content, Color color, TextAnchor alignment,
             Vector2 center, Vector2 size)
         {

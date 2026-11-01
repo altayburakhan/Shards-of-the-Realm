@@ -77,9 +77,9 @@ namespace ShardsOfTheRealm.World
         /// <summary>Saklı Zenginlik (Hazine + Keşif): yadigârlar harita parçasıdır; DungeonRun her bölümde ayarlar.</summary>
         public bool MapFragments { get; set; }
         public const int FragmentGold = 10;
-        public const string TreasureMapMessage = "Hazine haritası tamam: saklı sandığın yeri haritada!";
+        public static string TreasureMapMessage => Core.Localization.Loc.Get("rules.treasure_map");
 
-        public const string VaultMessage = "Kasa açıldı! Çıkışın yanında sandıklar ve bir iksir seni bekliyor.";
+        public static string VaultMessage => Core.Localization.Loc.Get("rules.vault");
 
         public void Configure(SpawnDirector director, Light2D ambientLight, Transform playerTransform)
         {
@@ -158,7 +158,7 @@ namespace ShardsOfTheRealm.World
                     choices.Add(rule);
             }
             if (choices.Count == 0)
-                return "Kehanet susuyor";
+                return Core.Localization.Loc.Get("world.oracle.silent");
             var chosen = new SeededRandom(SeedHash.Combine(roomSeed, OracleStone.OracleStream)).Pick(choices);
             OracleRule = chosen;
             active.Add(chosen);
@@ -191,8 +191,8 @@ namespace ShardsOfTheRealm.World
             rewardPending = remaining > 0 && HasReward();
             RulesStarted?.Invoke(active);
             var name = RoomRules.NameOf(chosen);
-            Announced?.Invoke($"Kehanet: {name}! Temizlersen ödülü iki kat.");
-            return "Kehanet: " + name;
+            Announced?.Invoke(Core.Localization.Loc.Format("rules.oracle_announce", name));
+            return Core.Localization.Loc.Format("rules.oracle_result", name);
         }
 
         private void BeginRelicHunt()
@@ -224,13 +224,14 @@ namespace ShardsOfTheRealm.World
                 if (spawnDirector != null)
                     spawnDirector.DropGold(FragmentGold, relic.transform.position,
                         SeedHash.Combine(roomSeed, RelicHunt.RelicStream, (ulong)RelicsFound), GoldSource.Chest);
-                line = $"Harita parçası: +{FragmentGold} altın  ({RelicsFound}/{RelicsTotal})";
+                line = Core.Localization.Loc.Format("rules.map_fragment", FragmentGold, RelicsFound, RelicsTotal);
             }
             else
             {
                 runRelics.Add(relic.Bonus);
                 ApplyRelics();
-                line = $"{RelicHunt.NameOf(relic.Bonus)}: {RelicHunt.EffectOf(relic.Bonus)}  ({RelicsFound}/{RelicsTotal})";
+                line = Core.Localization.Loc.Format("rules.relic_found", RelicHunt.NameOf(relic.Bonus), RelicHunt.EffectOf(relic.Bonus), RelicsFound,
+                    RelicsTotal);
             }
             if (RelicsFound >= RelicsTotal)
             {
@@ -299,7 +300,7 @@ namespace ShardsOfTheRealm.World
             if (TimeLeft > 0f)
                 return;
             IsTimerRunning = false;
-            Announced?.Invoke("Süre doldu! Altın Ateşi'nin ödülü kaçtı.");
+            Announced?.Invoke(Core.Localization.Loc.Get("rules.gold_rush_failed"));
         }
 
         private void Update() => Tick(Time.deltaTime);
@@ -335,17 +336,16 @@ namespace ShardsOfTheRealm.World
                         spawnDirector.DropGold(GoldRushGold, at, SeedHash.Combine(each, 2UL), GoldSource.Chest);
                 }
             }
-            var count = times > 1 ? times + " " : string.Empty;
             if (gear)
-                lines.Add(count + "garanti parça");
+                lines.Add(times > 1 ? Core.Localization.Loc.Format("rules.reward.gear_many", times) : Core.Localization.Loc.Get("rules.reward.gear"));
             if (Has(RoomRule.BloodMoon))
-                lines.Add(count + "özellik küresi");
+                lines.Add(times > 1 ? Core.Localization.Loc.Format("rules.reward.orb_many", times) : Core.Localization.Loc.Get("rules.reward.orb"));
             if (Has(RoomRule.GoldRush) && goldRushWon)
-                lines.Add(GoldRushGold * times + " altın");
+                lines.Add(Core.Localization.Loc.Format("common.gold_amount", GoldRushGold * times));
             if (lines.Count == 0)
                 return;
             SfxPlayer.Play(SfxId.Victory, at);
-            Announced?.Invoke("Bölüm ödülü: " + string.Join(", ", lines));
+            Announced?.Invoke(Core.Localization.Loc.Format("rules.reward", string.Join(", ", lines)));
         }
 
         private void ApplyLighting()

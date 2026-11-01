@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using ShardsOfTheRealm.Gameplay.Player;
@@ -231,91 +232,80 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             get
             {
                 string text;
+                float E(EquipmentEffect effect) => Equipment.Effect(effect);
                 switch (Special)
                 {
                     case SwordSpecial.IceWave:
-                        text = $"Buz dalgası: önündeki düşmanları {Equipment.Effect(EquipmentEffect.IceWaveSeconds):0.#} sn " +
-                               $"%{Mathf.RoundToInt(IceWaveSlow * 100f)} yavaşlatır";
-                        if (Equipment.Effect(EquipmentEffect.IceWaveFreezes) > 0f)
-                            text += "\nzaten yavaş olanlar donar";
+                        text = Loc.Format("skill.ice_wave", F(E(EquipmentEffect.IceWaveSeconds)), Mathf.RoundToInt(IceWaveSlow * 100f));
+                        if (E(EquipmentEffect.IceWaveFreezes) > 0f)
+                            text += "\n" + Loc.Get("skill.ice_wave.freezes");
                         break;
                     case SwordSpecial.VineLash:
-                        text = $"Sarmaşık: imlece doğru {VineLashRange:0.#} birim uzanır,\nisabet edenleri " +
-                               $"{Equipment.Effect(EquipmentEffect.VineLashSeconds):0.#} sn sabitler";
+                        text = Loc.Format("skill.vine_lash", F(VineLashRange), F(E(EquipmentEffect.VineLashSeconds)));
                         break;
                     case SwordSpecial.MagmaSpray:
-                        text = $"Magma: önüne koni şeklinde magma, {Equipment.Effect(EquipmentEffect.MagmaSprayDamage):0} hasar " +
-                               $"ve {MagmaSprayBurnSeconds:0} sn yanma";
-                        if (Equipment.Effect(EquipmentEffect.MagmaSprayExtends) > 0f)
-                            text += "\nyananın süresine eklenir";
+                        text = Loc.Format("skill.magma_spray", F(E(EquipmentEffect.MagmaSprayDamage), "0"), F(MagmaSprayBurnSeconds, "0"));
+                        if (E(EquipmentEffect.MagmaSprayExtends) > 0f)
+                            text += "\n" + Loc.Get("skill.magma_spray.extends");
                         break;
                     case SwordSpecial.VoidStep:
-                        text = $"Işınlanma: imlece doğru {Equipment.Effect(EquipmentEffect.VoidStepDistance):0.#} birim\n" +
-                               "(duvarın önünde durur)";
+                        text = Loc.Format("skill.void_step", F(E(EquipmentEffect.VoidStepDistance)));
                         break;
                     case SwordSpecial.ElfDash:
-                        text = $"Atılma: imlece doğru {Equipment.Effect(EquipmentEffect.ElfDashDistance):0.#} birim atılır,\n" +
-                               $"yoldaki düşmanlara {Equipment.Effect(EquipmentEffect.ElfDashDamage):0} hasar";
+                        text = Loc.Format("skill.elf_dash", F(E(EquipmentEffect.ElfDashDistance)), F(E(EquipmentEffect.ElfDashDamage), "0"));
                         break;
                     case SwordSpecial.StormSurge:
-                        text = $"Fırtına: {Equipment.Effect(EquipmentEffect.StormSurgeSeconds):0} sn yıldırım olasılıkları " +
-                               $"+%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.StormSurgeBonus) * 100f)}";
+                        text = Loc.Format("skill.storm_surge", F(E(EquipmentEffect.StormSurgeSeconds), "0"),
+                            Mathf.RoundToInt(E(EquipmentEffect.StormSurgeBonus) * 100f));
                         break;
                     case SwordSpecial.BloodWave:
-                        text = $"Kan dalgası: önüne {Equipment.Effect(EquipmentEffect.BloodWaveDamage):0} hasar,\nhasarın " +
-                               $"%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.BloodWaveHeal) * 100f)} kadarı can olur";
+                        text = Loc.Format("skill.blood_wave", F(E(EquipmentEffect.BloodWaveDamage), "0"),
+                            Mathf.RoundToInt(E(EquipmentEffect.BloodWaveHeal) * 100f));
                         break;
                     case SwordSpecial.SummonSkeletons:
-                        text = "İskelet çağır: " + string.Join(", ", System.Linq.Enumerable.Select(SummonKinds(), CompanionName)) +
-                               "\nölene kadar kalır, Z ölenleri yeniden çağırır";
+                        text = Loc.Format("skill.summon_skeletons",
+                            string.Join(", ", System.Linq.Enumerable.Select(SummonKinds(), CompanionName)));
                         break;
                     case SwordSpecial.StarFall:
-                        text = $"Yıldız düşüşü: imlecin olduğu yere yıldız düşer,\n" +
-                               $"{Equipment.Effect(EquipmentEffect.StarFallDamage):0} hasar";
+                        text = Loc.Format("skill.star_fall", F(E(EquipmentEffect.StarFallDamage), "0"));
                         break;
                     case SwordSpecial.SoundWave:
-                        text = $"Ses dalgası: önüne geniş dalga, {Equipment.Effect(EquipmentEffect.SoundWaveDamage):0} hasar,\n" +
-                               $"{Equipment.Effect(EquipmentEffect.SoundWaveStun):0.#} sn sersemletir";
+                        text = Loc.Format("skill.sound_wave", F(E(EquipmentEffect.SoundWaveDamage), "0"), F(E(EquipmentEffect.SoundWaveStun)));
                         break;
                     case SwordSpecial.WaterJet:
-                        text = $"Su jeti: imleç yönünde delip geçer, {Equipment.Effect(EquipmentEffect.WaterJetDamage):0} hasar,\n" +
-                               "her isabet Su Yenilemesi başlatır";
+                        text = Loc.Format("skill.water_jet", F(E(EquipmentEffect.WaterJetDamage), "0"));
                         break;
                     case SwordSpecial.DwarfSlam:
-                        text = $"Yer vuruşu: önündeki küçük alana {Equipment.Effect(EquipmentEffect.DwarfSlamDamage):0} hasar,\n" +
-                               $"boss olmayanlar {Equipment.Effect(EquipmentEffect.DwarfSlamStun):0.#} sn sersemler";
+                        text = Loc.Format("skill.dwarf_slam", F(E(EquipmentEffect.DwarfSlamDamage), "0"), F(E(EquipmentEffect.DwarfSlamStun)));
                         break;
                     case SwordSpecial.ArcaneWave:
-                        text = $"Büyü dalgası: imlece doğru düşmanların içinden geçer,\nher birine " +
-                               $"{Equipment.Effect(EquipmentEffect.ArcaneWaveDamage):0} hasar";
-                        if (Equipment.Effect(EquipmentEffect.ArcaneWaveSlow) > 0f)
-                            text += $", {Equipment.Effect(EquipmentEffect.ArcaneWaveSlow):0.#} sn yavaşlatır";
-                        if (Equipment.Effect(EquipmentEffect.ArcaneEchoDamage) > 0f)
-                            text += $"\narkalarında ikinci dalga: {Equipment.Effect(EquipmentEffect.ArcaneEchoDamage):0} hasar";
+                        text = Loc.Format("skill.arcane_wave", F(E(EquipmentEffect.ArcaneWaveDamage), "0"));
+                        if (E(EquipmentEffect.ArcaneWaveSlow) > 0f)
+                            text += Loc.Format("skill.arcane_wave.slow", F(E(EquipmentEffect.ArcaneWaveSlow)));
+                        if (E(EquipmentEffect.ArcaneEchoDamage) > 0f)
+                            text += "\n" + Loc.Format("skill.arcane_wave.echo", F(E(EquipmentEffect.ArcaneEchoDamage), "0"));
                         break;
                     case SwordSpecial.PhoenixBolt:
-                        text = $"Anka: imlece doğru uçar, yolundakilere {Equipment.Effect(EquipmentEffect.PhoenixBoltDamage):0} " +
-                               $"hasar,\n{PhoenixBoltBurnSeconds:0} sn saniyede {Equipment.Effect(EquipmentEffect.PhoenixBoltBurn):0} yanma";
-                        if (Equipment.Effect(EquipmentEffect.PhoenixBoltTriggers) > 0f)
-                            text += "\nAlevler doluysa patlamayı tetikler";
+                        text = Loc.Format("skill.phoenix_bolt", F(E(EquipmentEffect.PhoenixBoltDamage), "0"), F(PhoenixBoltBurnSeconds, "0"),
+                            F(E(EquipmentEffect.PhoenixBoltBurn), "0"));
+                        if (E(EquipmentEffect.PhoenixBoltTriggers) > 0f)
+                            text += "\n" + Loc.Get("skill.phoenix_bolt.triggers");
                         break;
                     case SwordSpecial.KnightCharge:
-                        text = "Hücum (bloklarken): duvara çarpana kadar düz koşarsın,\nönündekilere " +
-                               $"{Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage):0} hasar ve " +
-                               $"{Equipment.SetEffect(EquipmentEffect.SetKnightChargeStun):0} sn sersemletme";
+                        text = Loc.Format("skill.knight_charge", F(Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage), "0"),
+                            F(Equipment.SetEffect(EquipmentEffect.SetKnightChargeStun), "0"));
                         if (Equipment.SetEffect(EquipmentEffect.SetKnightChargeInvulnerable) > 0f)
-                            text += "\nkoşarken hasar almazsın";
+                            text += "\n" + Loc.Get("skill.knight_charge.invulnerable");
                         break;
                     case SwordSpecial.GhostPhase:
-                        text = $"Hayalet geçişi: {Equipment.Effect(EquipmentEffect.GhostPhaseSeconds):0} sn duvarların " +
-                               "içinden geçersin\n(süre bitince en yakın boş zemine çıkarsın)";
-                        if (Equipment.Effect(EquipmentEffect.GhostPhaseDamage) > 0f)
-                            text += $"\niçinden geçtiğin düşmana {Equipment.Effect(EquipmentEffect.GhostPhaseDamage):0} hasar";
+                        text = Loc.Format("skill.ghost_phase", F(E(EquipmentEffect.GhostPhaseSeconds), "0"));
+                        if (E(EquipmentEffect.GhostPhaseDamage) > 0f)
+                            text += "\n" + Loc.Format("skill.ghost_phase.damage", F(E(EquipmentEffect.GhostPhaseDamage), "0"));
                         break;
                     default:
                         return null;
                 }
-                return text + $"\nBekleme {SpecialCooldownSeconds:0.#} sn";
+                return text + "\n" + Loc.Format("skill.cooldown", F(SpecialCooldownSeconds));
             }
         }
 
@@ -419,22 +409,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>R yeteneğinin açıklaması (HUD); yoksa null.</summary>
         public string ShieldSpecialDescription => ShieldAbility switch
         {
-            ShieldSpecial.FireAura => $"Alev halkası: {FireAuraSeconds:0} sn etrafını alev sarar,\n{FireAuraRadius:0.#} birim " +
-                                      $"içindeki düşmanlar her saniye yanar\nBekleme {FireAuraCooldown:0} sn",
-            ShieldSpecial.GhostDash => $"Hayalet atılması: {Equipment.Effect(EquipmentEffect.GhostDashDistance):0.#} birim ileri " +
-                                       "atılırsın, geride hayaletin kalır;\n" +
-                                       $"{Equipment.Effect(EquipmentEffect.GhostReturnSeconds):0} sn sonra" +
-                                       (Equipment.Effect(EquipmentEffect.GhostRecall) > 0f ? " ya da yeniden R'yle" : "") +
-                                       $" ona dönersin\nBekleme {GhostDashCooldown:0} sn",
-            ShieldSpecial.ShieldSlam => "Kalkan vuruşu: önündeki küçük alandakiler " +
-                                        $"{Equipment.Effect(EquipmentEffect.ShieldSlamStun):0} sn sersemler\nBekleme {ShieldSlamCooldown:0} sn",
-            ShieldSpecial.AshReflect => $"Kül yansıması: bütün Kül Enerjisi ({AshEnergy}) harcanır,\n" +
-                                        $"{Equipment.Effect(EquipmentEffect.AshReflectSeconds):0} sn + enerji başına " +
-                                        $"{Equipment.Effect(EquipmentEffect.AshReflectPerEnergy):0} sn alınan hasarın " +
-                                        $"%{Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.AshReflectFraction) * 100f)}'i " +
-                                        $"saldırgana ateş olur\nBekleme {AshReflectCooldown:0} sn",
+            ShieldSpecial.FireAura => Loc.Format("skill.fire_aura", F(FireAuraSeconds, "0"), F(FireAuraRadius)) + "\n" +
+                                      Loc.Format("skill.cooldown", F(FireAuraCooldown, "0")),
+            ShieldSpecial.GhostDash => Loc.Format(Equipment.Effect(EquipmentEffect.GhostRecall) > 0f ? "skill.ghost_dash_recall" : "skill.ghost_dash",
+                                           F(Equipment.Effect(EquipmentEffect.GhostDashDistance)),
+                                           F(Equipment.Effect(EquipmentEffect.GhostReturnSeconds), "0")) + "\n" +
+                                       Loc.Format("skill.cooldown", F(GhostDashCooldown, "0")),
+            ShieldSpecial.ShieldSlam => Loc.Format("skill.shield_slam", F(Equipment.Effect(EquipmentEffect.ShieldSlamStun), "0")) + "\n" +
+                                        Loc.Format("skill.cooldown", F(ShieldSlamCooldown, "0")),
+            ShieldSpecial.AshReflect => Loc.Format("skill.ash_reflect", AshEnergy, F(Equipment.Effect(EquipmentEffect.AshReflectSeconds), "0"),
+                                            F(Equipment.Effect(EquipmentEffect.AshReflectPerEnergy), "0"),
+                                            Mathf.RoundToInt(Equipment.Effect(EquipmentEffect.AshReflectFraction) * 100f)) + "\n" +
+                                        Loc.Format("skill.cooldown", F(AshReflectCooldown, "0")),
             _ => null,
         };
+
+        /// <summary>Açıklamadaki sayı: noktalı ondalık, varsayılan en fazla bir hane.</summary>
+        private static string F(float value, string format = "0.#") =>
+            value.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>R: kalkanın yeteneği varsa ve bekleme bittiyse kullanır.</summary>
         public bool TryShieldSpecial()

@@ -16,8 +16,8 @@ namespace ShardsOfTheRealm.World
     [RequireComponent(typeof(Collider2D))]
     public class OracleStone : MonoBehaviour, IInteractable
     {
-        public const string PromptText = "[E] Kehanete dokun";
-        public const string SilentText = "Kehanet susuyor (bölüm temiz)";
+        public static string PromptText => Core.Localization.Loc.Get("world.oracle.prompt");
+        public static string SilentText => Core.Localization.Loc.Get("world.oracle.silent_clean");
         public static readonly ulong OracleStream = SeedHash.FromString("oracle");
         private static readonly Color SpentTint = new Color(0.55f, 0.55f, 0.6f);
 

@@ -214,11 +214,7 @@ namespace ShardsOfTheRealm.UI
             backButton.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
-        private Slider Row(RectTransform window, string name, string labelKey, int index)
-        {
-            var slider = MenuWidgets.VolumeSlider(window, name, Loc.Get(labelKey), font, (RowTop - RowStep * index) * Scale, Scale);
-            LocalizedText.Set(slider.transform.parent.Find("Label").GetComponent<Text>(), labelKey);
-            return slider;
-        }
+        private Slider Row(RectTransform window, string name, string labelKey, int index) =>
+            MenuWidgets.LocalizedVolumeSlider(window, name, labelKey, font, (RowTop - RowStep * index) * Scale, Scale);
     }
 }

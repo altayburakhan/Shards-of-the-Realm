@@ -55,9 +55,9 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNull(panel.Find("ScrollCounter"), "Parşömenler HUD'da yok");
             Assert.IsNull(panel.Find("Divider"), "Ayraç yok");
             Assert.AreEqual(SkillBar.SlotCount, skills.GetComponent<SkillBar>().BuiltSlots);
-            Assert.IsNotNull(panel.Find("SkillBar/Slot_Özel"), "Özel yetenek kutusu");
-            Assert.IsNotNull(panel.Find("SkillBar/Slot_Kalkan Özel"), "Kalkan özel (R) kutusu");
-            Assert.IsFalse(panel.Find("SkillBar/Slot_Özel/Icon").GetComponent<Image>().enabled, "Yetenek yokken boş (beyaz kare yok)");
+            Assert.IsNotNull(panel.Find("SkillBar/Slot_Special"), "Özel yetenek kutusu");
+            Assert.IsNotNull(panel.Find("SkillBar/Slot_ShieldSpecial"), "Kalkan özel (R) kutusu");
+            Assert.IsFalse(panel.Find("SkillBar/Slot_Special/Icon").GetComponent<Image>().enabled, "Yetenek yokken boş (beyaz kare yok)");
             Assert.Greater(panel.sizeDelta.x, SkillBar.Size.x, "Boyu içindekilere göre");
             Assert.Greater(panel.sizeDelta.y, SkillBar.Size.y);
         }
@@ -76,7 +76,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(tooltip.IsShown);
             Assert.AreEqual(panel.childCount - 1, tooltip.transform.GetSiblingIndex(), "En üstte çizilir");
 
-            var slot = panel.Find("SkillBar/Slot_Kalkan");
+            var slot = panel.Find("SkillBar/Slot_Shield");
             Assert.IsTrue(slot.Find("Frame").GetComponent<Image>().raycastTarget, "Kutu fareyi yakalar");
             slot.GetComponent<HudHoverTip>().Show();
             Assert.IsTrue(tooltip.IsShown);
@@ -99,10 +99,10 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(iron, EquipmentTier.Orange);
             bar.RefreshItems();
 
-            var swordIcon = panel.Find("SkillBar/Slot_Kılıç/Icon").GetComponent<Image>();
+            var swordIcon = panel.Find("SkillBar/Slot_Sword/Icon").GetComponent<Image>();
             Assert.AreSame(World.EquipmentPickup.IconOf(iron), swordIcon.sprite, "Eldeki kılıcın simgesi");
             Assert.AreSame(World.EquipmentPickup.IconOf(equipment.Shield),
-                panel.Find("SkillBar/Slot_Kalkan/Icon").GetComponent<Image>().sprite, "Eldeki kalkanın simgesi");
+                panel.Find("SkillBar/Slot_Shield/Icon").GetComponent<Image>().sprite, "Eldeki kalkanın simgesi");
 
             var tip = bar.TipFor(SkillBar.Sword);
             var orange = ColorUtility.ToHtmlStringRGB(EquipmentTiers.ColorOf(EquipmentTier.Orange));
@@ -113,7 +113,7 @@ namespace ShardsOfTheRealm.Tests
 
             equipment.UnequipShield();
             bar.RefreshItems();
-            Assert.IsFalse(panel.Find("SkillBar/Slot_Kalkan/Icon").GetComponent<Image>().enabled, "Kalkan yokken boş");
+            Assert.IsFalse(panel.Find("SkillBar/Slot_Shield/Icon").GetComponent<Image>().enabled, "Kalkan yokken boş");
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void SkillSlots_UseBronzeFrame_AndGlowWhileUsed()
         {
-            var frame = panel.Find("SkillBar/Slot_Kalkan/Frame").GetComponent<Image>();
+            var frame = panel.Find("SkillBar/Slot_Shield/Frame").GetComponent<Image>();
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.SlotSpritePath), frame.sprite);
             Assert.AreEqual(Image.Type.Sliced, frame.type);
             Assert.AreEqual(Color.white, frame.color, "Boşta renksiz");

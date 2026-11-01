@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.World
     [RequireComponent(typeof(Collider2D))]
     public class DeathAngel : MonoBehaviour, IInteractable
     {
-        public const string PromptText = "[E] Konuş";
+        public static string PromptText => Core.Localization.Loc.Get("world.angel.prompt");
         public const float SpeechSeconds = 2.5f;
         public const float FadeSeconds = 1.5f;
         private const float IdleFps = 5f;
@@ -23,10 +23,7 @@ namespace ShardsOfTheRealm.World
         /// <summary>Konuşunca söylediklerinden biri (bölüm seed'iyle seçilir).</summary>
         public static readonly string[] Lines =
         {
-            "Altının artık bende güvende, yolcu.",
-            "Ölüm seni bulsa da bu altın kaybolmaz.",
-            "Yükünü bana bırak. Yolun açık olsun.",
-            "Her ruh bir gün bana gelir. Altının şimdiden.",
+            Core.Localization.Loc.Key("world.angel.line1"), Core.Localization.Loc.Key("world.angel.line2"), Core.Localization.Loc.Key("world.angel.line3"), Core.Localization.Loc.Key("world.angel.line4"),
         };
 
         [SerializeField] private SpriteRenderer body;
@@ -80,13 +77,17 @@ namespace ShardsOfTheRealm.World
             SetFocused(false);
             if (speech == null)
                 return;
-            speech.text = secured > 0 ? $"{line}\n<color=#FFD45A>+{secured} güvende</color>" : line;
+            var said = Core.Localization.Loc.Get(line);
+            speech.text = secured > 0 ? $"{said}\n<color=#FFD45A>{Core.Localization.Loc.Format("world.angel.secured", secured)}</color>" : said;
             speech.gameObject.SetActive(true);
         }
 
         private void Awake()
         {
             GetComponent<Collider2D>().isTrigger = true;
+            // Sahneye kurulmuş yazı seçili dilde.
+            if (prompt != null)
+                prompt.text = PromptText;
             if (glow != null)
                 glowIntensity = glow.intensity;
             SetFocused(false);

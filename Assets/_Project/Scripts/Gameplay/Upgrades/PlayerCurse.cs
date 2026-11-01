@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Localization;
 using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Combat;
@@ -55,11 +56,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         {
             switch (curse)
             {
-                case CurseId.Frailty: return "Kırılganlık";
-                case CurseId.Weakness: return "Zayıflık";
-                case CurseId.Sluggish: return "Ağır Adımlar";
-                case CurseId.Withering: return "Solgunluk";
-                default: return "Kalabalık";
+                case CurseId.Frailty: return Loc.Get("curse.name.frailty");
+                case CurseId.Weakness: return Loc.Get("curse.name.weakness");
+                case CurseId.Sluggish: return Loc.Get("curse.name.sluggish");
+                case CurseId.Withering: return Loc.Get("curse.name.withering");
+                default: return Loc.Get("curse.name.horde");
             }
         }
 
@@ -67,11 +68,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         {
             switch (curse)
             {
-                case CurseId.Frailty: return "Alınan hasar +%30";
-                case CurseId.Weakness: return "Verilen hasar -%25";
-                case CurseId.Sluggish: return "Hareket hızı -%20";
-                case CurseId.Withering: return "Azami can -%25";
-                default: return "Düşman sayısı +%50";
+                case CurseId.Frailty: return Loc.Get("curse.description.frailty");
+                case CurseId.Weakness: return Loc.Get("curse.description.weakness");
+                case CurseId.Sluggish: return Loc.Get("curse.description.sluggish");
+                case CurseId.Withering: return Loc.Get("curse.description.withering");
+                default: return Loc.Get("curse.description.horde");
             }
         }
 

@@ -59,11 +59,11 @@ namespace ShardsOfTheRealm.World
         {
             switch (outcome)
             {
-                case MysteryOutcome.Treasure: return "Gizem Sandığı: değerli bir parça!";
-                case MysteryOutcome.GoldRain: return $"Gizem Sandığı: altın yağmuru! (+{GoldRainGold})";
-                case MysteryOutcome.Orb: return "Gizem Sandığı: özellik küresi!";
-                case MysteryOutcome.Mimic: return "Gizem Sandığı: mimik!";
-                default: return "Gizem Sandığı: lanet! Ama yanında güçlü bir silah var.";
+                case MysteryOutcome.Treasure: return Core.Localization.Loc.Get("mystery.treasure");
+                case MysteryOutcome.GoldRain: return Core.Localization.Loc.Format("mystery.gold_rain", GoldRainGold);
+                case MysteryOutcome.Orb: return Core.Localization.Loc.Get("mystery.orb");
+                case MysteryOutcome.Mimic: return Core.Localization.Loc.Get("mystery.mimic");
+                default: return Core.Localization.Loc.Get("mystery.curse");
             }
         }
 

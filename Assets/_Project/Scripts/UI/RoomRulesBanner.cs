@@ -49,11 +49,12 @@ namespace ShardsOfTheRealm.UI
         {
             var whole = Mathf.CeilToInt(Mathf.Max(0f, seconds));
             var clock = $"{whole / 60}:{whole % 60:00}";
-            return whole <= 10 ? $"Altın Ateşi <color={UrgentColor}>{clock}</color>" : $"Altın Ateşi {clock}";
+            var name = RoomRules.NameOf(RoomRule.GoldRush);
+            return whole <= 10 ? $"{name} <color={UrgentColor}>{clock}</color>" : $"{name} {clock}";
         }
 
         /// <summary>"Yadigârlar 1/3".</summary>
-        public static string FormatRelics(int found, int total) => $"Yadigârlar {found}/{total}";
+        public static string FormatRelics(int found, int total) => Core.Localization.Loc.Format("hud.relics", found, total);
 
         public void Bind(RoomRuleDirector director, Text titleText, Text timerText)
         {

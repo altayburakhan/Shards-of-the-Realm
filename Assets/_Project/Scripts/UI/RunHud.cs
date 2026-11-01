@@ -9,20 +9,21 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class RunHud : MonoBehaviour
     {
-        public const string CompletedText = "Zindan tamamlandı!";
-        public const string BossText = "Boss";
+        public static string CompletedText => Core.Localization.Loc.Get("hud.completed");
+        public static string BossText => Core.Localization.Loc.Get("hud.boss");
 
         [SerializeField] private DungeonRun run;
         [SerializeField] private Text label;
 
         public string Text => label != null ? label.text : string.Empty;
 
-        public const string ExitOpenText = "Çıkış açık";
+        public static string ExitOpenText => Core.Localization.Loc.Get("hud.exit_open");
 
-        public static string FormatRoom(int roomIndex) => $"Bölüm {roomIndex + 1}";
+        public static string FormatRoom(int roomIndex) => Core.Localization.Loc.Format("runend.room", roomIndex + 1);
 
         public static string FormatRoom(int roomIndex, int enemiesRemaining) =>
-            FormatRoom(roomIndex) + " · " + (enemiesRemaining > 0 ? $"Düşman: {enemiesRemaining}" : ExitOpenText);
+            FormatRoom(roomIndex) + " · " +
+            (enemiesRemaining > 0 ? Core.Localization.Loc.Format("hud.enemies_left", enemiesRemaining) : ExitOpenText);
 
         public void Bind(DungeonRun dungeonRun, Text text)
         {

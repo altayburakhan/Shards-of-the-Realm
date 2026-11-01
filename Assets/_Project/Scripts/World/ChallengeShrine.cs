@@ -27,8 +27,8 @@ namespace ShardsOfTheRealm.World
         public const int FromRoom = 3;
         public const float Chance = 0.25f;
         public const int RewardGold = 20;
-        public const string PromptText = "[E] Meydan oku";
-        public const string CursedPromptText = "[E] Lanetli Arenaya gir";
+        public static string PromptText => Core.Localization.Loc.Get("world.shrine.prompt");
+        public static string CursedPromptText => Core.Localization.Loc.Get("world.shrine.cursed_prompt");
         public static readonly int[] CursedWaveSizes = { 3, 4, 5 };
         /// <summary>Lanetli Arena'nın halkasının yarıçapı (dalgalar ChallengeSpawnRadius'ta çıkar, içeride kalır).</summary>
         public const float ArenaRadius = 4.2f;
@@ -151,7 +151,7 @@ namespace ShardsOfTheRealm.World
         {
             Wave = wave;
             if (prompt != null)
-                prompt.text = $"Dalga {wave + 1}/{Waves.Length}";
+                prompt.text = Core.Localization.Loc.Format("world.shrine.wave", wave + 1, Waves.Length);
             WaveStarted?.Invoke(wave + 1, Waves.Length);
             var spawned = SpawnWave?.Invoke(Waves[wave], wave);
             if (spawned == null)

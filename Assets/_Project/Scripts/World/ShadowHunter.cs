@@ -40,7 +40,7 @@ namespace ShardsOfTheRealm.World
             health = GetComponent<Health>();
             if (health != null)
                 health.CountsAsKill = false;
-            name = "Gölge Avcı";
+            name = "ShadowHunter";
             transform.localScale = Vector3.one * Scale;
             var body = GetComponentInChildren<SpriteRenderer>();
             if (body != null)

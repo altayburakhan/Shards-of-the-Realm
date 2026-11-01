@@ -11,6 +11,7 @@
 # ============================================================
 
 language.name = Türkçe
+language.culture = tr-TR
 
 # ------------------------------------------------------------
 # Ortak
@@ -18,6 +19,7 @@ language.name = Türkçe
 common.back = Geri
 common.cancel = Vazgeç
 common.gold_amount = {0} altın
+common.none = yok
 
 # ------------------------------------------------------------
 # Ayarlar
@@ -361,3 +363,586 @@ camp.reset_summary = Bu sınıfın bütün gelişimleri sıfırlanır.\nÜcret: 
 camp.reset_not_enough = Sıfırlamak için kasada {0} altın olmalı.
 camp.reset_done = Gelişimler sıfırlandı: {0} altın ödendi, {1} geri döndü.
 camp.nothing_to_reset = Sıfırlanacak gelişim yok.
+
+# ------------------------------------------------------------
+# Yuvalar
+# ------------------------------------------------------------
+slot.weapon = Kılıç
+slot.shield = Kalkan
+slot.armor = Zırh
+slot.head = Kask
+slot.necklace = Kolye
+slot.ring = Yüzük
+
+# ------------------------------------------------------------
+# Oyun menüsü
+# ------------------------------------------------------------
+gamemenu.title = Menü
+gamemenu.bar.inventory = Envanter
+gamemenu.bar.map = Harita (M)
+gamemenu.bar.skills = Yetenekler
+gamemenu.bar.settings = Ayarlar
+gamemenu.tab.inventory = Envanter
+gamemenu.tab.map = Harita
+gamemenu.tab.skills = Yetenekler
+gamemenu.tab.settings = Ayarlar
+gamemenu.slot_empty = {0} yok
+gamemenu.worn = Takılı:
+gamemenu.drag_to_equip = Takmak için karakterin üstüne sürükle
+gamemenu.slot_soon = Bu yuvaya takılacak eşyalar yakında.
+gamemenu.slot_drag = Boş: çantadan bir {0} sürükle.
+gamemenu.weapon_locked = Kılıç elden boşa çıkarılamaz; başka bir kılıçla değiştir.
+gamemenu.no_extras = Ek özelliği yok
+gamemenu.section.stats = Özellikler
+gamemenu.section.abilities = Yetenekler
+gamemenu.section.set_bonus = Takım Bonusu
+gamemenu.set_active = Etkin: kılıç ve kalkan aynı takımdan
+gamemenu.set_inactive = Aynı takımın kılıcı ve kalkanıyla etkinleşir
+gamemenu.scroll = Parşömen
+gamemenu.section.effect = Etkisi
+gamemenu.taken_times = {0} kez alındı
+gamemenu.tier = Kademe {0}/{1}
+gamemenu.section.now = Şu an
+gamemenu.section.next = Sonraki kademe
+gamemenu.max_tier = En üst kademeye ulaştın
+gamemenu.section.bag = Çanta
+gamemenu.section.scrolls = Parşömenler
+gamemenu.no_scrolls = Parşömen yok
+gamemenu.bag_hint = Sürükle-bırak: tak, çıkar, yer değiştir\nPencerenin dışına bırak: yere at
+gamemenu.no_map = Harita yok
+gamemenu.map.you = Sen
+gamemenu.map.exit = Çıkış
+gamemenu.map.relic = Yadigâr
+gamemenu.map.close = M: kapat
+gamemenu.no_skills = Bu run'da henüz yükseltme almadın.
+upgrade_category.weapon = Silah
+upgrade_category.class = Sınıf
+upgrade_category.general = Genel
+
+# ------------------------------------------------------------
+# Eşya etkileri
+# ------------------------------------------------------------
+effect.room_gold = Bölüm sonunda +{0} altın
+effect.set_scrolls_per_room = her bölüm sonunda {0} rastgele parşömen
+effect.set_flat_damage_reduction = alınan hasar -{0}
+effect.bash_damage = Kalkan vuruşu +{0} hasar
+effect.bash_stun_seconds = Kalkan vuruşu +{0} sn sersemletir
+effect.trap_blast_damage = Kırılan tuzak patlar: {0} hasar
+effect.trap_blast_radius = Patlama {0} birim çevreye yayılır
+effect.trap_blast_chain = Patlama yakındaki tuzakları da patlatır (zincirleme)
+effect.set_trap_break_damage_boost = tuzak kırınca {0} sn %{1} fazla hasar
+effect.wall_slow = Duvarın çevresindeki düşmanlar %{0} yavaşlar
+effect.wall_slow_radius = Yavaşlatma alanı duvardan {0} birim
+effect.wall_width = Duvar {0} birimlik set olur
+effect.wall_explodes = Duvar, Meteorit Kılıç'ın patlamasıyla patlar
+effect.set_wall_damage_boost = duvar dikince {0} sn %{1} fazla hasar
+effect.hit_slow = Vurduğun düşman %{0} yavaşlar
+effect.hit_slow_seconds = Yavaşlatma {0} sn sürer
+effect.ice_wave_seconds = Z: önüne buz dalgası, {0} sn %{1} yavaşlatır
+effect.ice_wave_freezes = Buz dalgası zaten yavaş olanları dondurur
+effect.set_slowed_damage_reduction = yavaşlamış düşmanlardan alınan hasar -%{0}
+effect.block_frost = Blok saldırana buzlanma işler (her biri %{0} yavaşlatır, {1}'ü dondurur; boss donmaz, 2 sn %30 daha yavaşlar)
+effect.freeze_seconds = Donma {0} sn sürer
+effect.thaw_damage = Donan düşman çözülürken {0} hasar alır
+effect.hit_root_chance = Vuruş %{0} ihtimalle düşmanı sabitler
+effect.hit_root_seconds = Sabitleme {0} sn sürer
+effect.vine_lash_seconds = Z: imlece doğru sarmaşık, isabet edenleri {0} sn sabitler
+effect.set_heal_per_root = sabitlenen düşman başına +{0} can
+effect.block_root_chance = Bloklanan düşman %{0} ihtimalle sabitlenir
+effect.block_root_seconds = Blok sabitlemesi {0} sn sürer
+effect.crit_damage_bonus = Kritik hasar +{0}x
+effect.block_crit_chance = Bloktan sonra {0} sn kritik ihtimali +%{1}
+effect.set_heal_per_crit = kritik vuruş başına +{0} can
+effect.hit_burn_seconds = Vurduğun düşman {0} sn yanar
+effect.hit_burn_damage = Yanma saniyede {0} hasar
+effect.magma_spray_damage = Z: önüne koni şeklinde magma, {0} hasar ve {1} sn yanma
+effect.magma_spray_extends = Magma, yanan düşmanın kalan süresine eklenir
+effect.block_burn_seconds = Bloklanan düşman {0} sn yanar
+effect.block_burn_damage = Blok yanması saniyede {0} hasar
+effect.fire_aura = R: {0} sn etrafını alev sarar, yakındaki düşmanlar yanar
+effect.rift_every_hits = Her {0}. isabetli vuruşta hedefte hiçlik yarığı açılır
+effect.rift_radius = Yarık {0} birim içindeki düşmanları çeker
+effect.rift_close_damage = Yarık kapanırken çevresine {0} hasar verir
+effect.void_step_distance = Z: imlece doğru {0} birim ışınlanma
+effect.set_shield_per_pull = yarığın çektiği düşman başına {0} sn {1} geçici kalkan
+effect.block_pull_every = Her {0} başarılı blokta çevredeki düşmanları kendine çekersin
+effect.block_pull_radius = Çekiş {0} birim çevreye uzanır
+effect.block_pull_seconds = Çekiş {0} sn sürer
+effect.full_health_damage_bonus = Tam canlı düşmanlara %{0} ek hasar
+effect.full_health_damage_reduction = Tam canlı düşmanlardan alınan hasar -%{0}
+effect.set_full_health_kill_invulnerable = tam canlı düşmanı öldürünce {0} sn hasar almazsın
+effect.war_stack_damage = Art arda her saldırı Savaş Yükü verir: yük başına +{0} hasar
+effect.war_stack_max = En fazla {0} yük
+effect.war_stack_seconds = Yükler son saldırıdan {0} sn sonra sıfırlanır
+effect.set_damage_reduction_per_stack = Savaş Yükü başına alınan hasar -{0}
+effect.hurt_damage_reduction = Hasar aldıktan sonra {0} sn alınan hasar -%{1}
+effect.elf_dash_distance = Z: imlece doğru {0} birim atılma
+effect.elf_dash_damage = Atılma yoldaki düşmanlara {0} hasar verir
+effect.set_dash_speed_boost = atılma ve takladan sonra hareket hızı +%{0}
+effect.set_dash_speed_seconds = hızlanma {0} sn sürer
+effect.extra_dodge_charges = +{0} takla hakkı
+effect.chain_lightning_chance = Vuruş %{0} ihtimalle zincirleme yıldırım: vuruşun yarısı kadar hasar
+effect.chain_lightning_targets = Zincir en fazla {0} düşman arasında atlar
+effect.lightning_strike_chance = Vuruş %{0} ihtimalle hedefe yıldırım düşürür
+effect.lightning_strike_damage = Düşen yıldırım {0} ek hasar, yakındakilere yarısı
+effect.lightning_strike_jumps = Düşen yıldırım {0} düşmana sıçrar
+effect.storm_surge_bonus = Z: yıldırım ihtimalleri +%{0}
+effect.storm_surge_seconds = Fırtına {0} sn sürer
+effect.set_chain_link_seconds = zincirin bağladığı düşmanlar {0} sn bağlı kalır, birine verilen hasar hepsine
+effect.lightning_resistance = Yıldırım direnci %{0}
+effect.block_lightning_bonus = Her blok yıldırım hasarını %{0} artırır
+effect.block_lightning_seconds = Blok yükleri {0} sn sürer
+effect.block_lightning_stacks = En fazla {0} yük birikir
+effect.lifesteal = Vuruş hasarının %{0} kadarı can olur (eksik canın her %5'i +%1)
+effect.blood_drain = Düşmana {0} sn vurmazsan saniyede azami canın %{1} kadarı gider (öldürebilir!)
+effect.blood_wave_damage = Z: öne kan dalgası, {0} hasar
+effect.blood_wave_heal = Kan dalgasının hasarının %{0} kadarı can olur
+effect.set_low_health_threshold = can %{0} altındayken
+effect.set_low_health_reduction = düşük canda alınan hasar -%{0}
+effect.block_heal_low_health = Can %50'nin altındayken blok kayıp canın %{0} kadarını geri verir
+effect.low_health_block_bonus = Can %50'nin altındayken blok +%{0}
+effect.high_health_block_penalty = Can %50'nin üstündeyken blok -%{0}
+effect.low_health_damage_reduction = Can %30'un altındayken alınan hasar -%{0}
+effect.summon_skeleton = Z: iskelet yoldaş çağırır (can 2x, hasar 0.5x senin hasarın)
+effect.summon_archer = Z: okçu iskelet yoldaş çağırır (can 1x, hasar 0.5x)
+effect.summon_giant = Z: dev iskelet yoldaş çağırır (can 3x, hasar 1x)
+effect.companion_attack_speed = İskelet yoldaşların saldırı hızı +%{0}
+effect.set_companion_attack_speed = iskeletlerin saldırı hızı toplamda +%{0}
+effect.set_companion_health = iskeletlerin canı +%{0}
+effect.corpse_skeleton_chance = Öldürülen düşman %{0} ihtimalle ufak iskelet yoldaşa döner (can bölüm x2, hasar bölüm)
+effect.rot_seconds = Vuruş {0} sn çürüme bulaştırır
+effect.rot_damage = Çürüme saniyede {0} hasar
+effect.rot_spread_targets_max = Çürümüş düşman ölünce çürüme yakındaki düşmanlara bulaşır
+effect.rot_spread_targets = Çürümüş düşman ölünce çürüme yakındaki {0} düşmana bulaşır
+effect.rot_damage_reduction = Çürümüş düşmanlardan alınan hasar -%{0}
+effect.set_rot_damage_reduction = çürümüş düşmanlardan alınan hasar -%{0} daha
+effect.rot_kill_reduction = Çürümüş düşmanı öldürünce kısa süre alınan hasar -%{0}
+effect.rot_kill_reduction_seconds = Bu azaltma {0} sn sürer
+effect.star_burst_damage = Yıldız patlaması: {0} ek hasar, yakındakilere yarısı
+effect.star_energy_max = Her saldırı 1 Yıldız Enerjisi, {0} enerjide sonraki saldırı patlar
+effect.star_fall_damage = Z: imlecin olduğu yere yıldız düşer, {0} hasar
+effect.set_shield_per_star_burst = yıldız patlaması başına {0} sn {1} geçici kalkan
+effect.set_shield_point_cap = geçici kalkan en fazla {0} puan
+effect.kill_shield_points = Düşman öldürünce {0} geçici kalkan puanı
+effect.kill_shield_seconds = Puanlar {0} sn sürer
+effect.shield_point_cap = En fazla {0} puan birikir
+effect.echo_percent = Yankı: {0} sn içinde aynı düşmana tekrar vurunca önceki vuruşun %{1} kadarı ek hasar, etkiler yeniden
+effect.echo_nearby_damage = Yankı yakındakilere {0} hasar verir
+effect.sound_wave_damage = Z: önüne geniş ses dalgası, {0} hasar
+effect.sound_wave_stun = Ses dalgası {0} sn sersemletir
+effect.set_echo_disarm_seconds = yankı tetiklenince düşman {0} sn saldıramaz
+effect.counter_sound_percent = Bloktan sonraki {0} sn içindeki ilk saldırı %{1} kadar ek ses hasarı verir
+effect.counter_sound_splash = Ses hasarının yarısı ana hedefin yakınındakilere de
+effect.counter_sound_spread = Ses hasarı o savurmada vurulan bütün düşmanlara yayılır
+effect.holy_blade = Ölümsüzlere %200 fazla, canlılara %50 az hasar
+effect.undead_heal_block_radius = {0} birim içindeki ölümsüzler can yenileyemez
+effect.undead_kill_blast = Ölümsüz öldürünce {0} birim içindeki ölümsüzler {1} hasar alır
+effect.undead_kill_heal = Ölümsüz öldürmek {0} can yeniler
+effect.undead_fear_radius = Ölümsüzler {0} birim yakına gelemez, kaçar
+effect.set_undead_damage_reduction_max = ölümsüzler sana hasar veremez
+effect.set_undead_damage_reduction = ölümsüzlerin hasarı -%{0}
+effect.undead_damage_reduction = Ölümsüzlerden alınan hasar -%{0}
+effect.undead_hit_speed = Ölümsüz vurunca hareket hızı +%{0}
+effect.undead_hit_speed_seconds = Hızlanma {0} sn sürer
+effect.undead_block_heal = Bloklanan ölümsüz saldırısı hasarı kadar iyileştirir
+effect.water_stack_max = Her saldırı 1 Su Yükü, {0} yükte sonraki saldırı Su Yenilemesi başlatır
+effect.water_burst_damage = Yükler dolunca saldırı {0} ek hasar verir
+effect.water_regen_per_second = Su Yenilemesi saniyede {0} can
+effect.water_regen_seconds = Su Yenilemesi {0} sn sürer
+effect.water_jet_damage = Z: imleç yönünde delip geçen su jeti, {0} hasar, her isabet Su Yenilemesi
+effect.set_water_regen_seconds = Su Yenilemesi {0} sn uzar
+effect.block_push_distance = Bloklanan saldırgan {0} birim geri itilir
+effect.ember_burst_damage = Her vuruş 1 köz yükü, {0} yükte hedef patlar: {1} hasar
+effect.ember_burst_max_health = Köz patlaması azami canın %{0} kadarı daha
+effect.ember_all_targets = Köz yükü vurulan bütün düşmanlara işler
+effect.set_ember_boost = köz patlamasından sonra %{0} fazla hasar
+effect.set_ember_boost_seconds = hasar artışı {0} sn sürer
+effect.ember_retaliate_max = Hasar alınca vurana köz yükü bırakılır (en fazla {0})
+effect.ember_fire_vulnerability = Köz yükü başına düşmanın ateş direnci -%{0}
+effect.disease_seconds = Saldırı {0} sn Bataklık Hastalığı bulaştırır
+effect.disease_damage = Hastalık saniyede {0} zehir hasarı
+effect.disease_spread_targets_max = Hasta düşman ölünce hastalık çevresindeki düşmanlara bulaşır
+effect.disease_spread_targets = Hasta düşman ölünce hastalık yakındaki {0} düşmana bulaşır
+effect.disease_spread_radius = Bulaşma {0} birim çevreye
+effect.set_diseased_damage_bonus = hastalıklı düşmanlara verilen hasar +%{0}
+effect.block_disease_seconds = Blok saldırana {0} sn hastalık ve 1 yük işler
+effect.disease_slow = {0} yük biriktiren düşman %{1} yavaşlar
+effect.set_knight_charge_damage = Z (bloklarken): duvara kadar hücum, önündekilere {0} hasar
+effect.set_knight_charge_stun = hücum {0} sn sersemletir
+effect.set_knight_charge_invulnerable = hücum sırasında hasar almazsın
+effect.dwarven_stun_every = Her {0}. saldırı {1} sn sersemletir
+effect.dwarven_block_stun_every = Her {0}. blok saldırganı {1} sn sersemletir
+effect.dwarf_slam_damage = Z: önüne yer vuruşu, {0} hasar
+effect.dwarf_slam_stun = Yer vuruşu boss olmayanları {0} sn sersemletir
+effect.shield_slam_stun = R: kalkanla yer vuruşu, önündekiler {0} sn sersemler
+effect.set_stunned_damage_bonus = sersemlemiş düşmanlara verilen hasar +%{0}
+effect.arcane_circle = Saldırı koni yerine bütün çevrene vurur (açı artışı dairenin çapını büyütür)
+effect.arcane_swing_damage = Saldırı hasarının %{0}'ini verir
+effect.arcane_wave_damage = Z: imlece büyü dalgası, içinden geçtiği her düşmana {0} hasar
+effect.arcane_wave_slow = Dalga isabet edenleri {0} sn yavaşlatır
+effect.arcane_echo_damage = Dalga vurduklarının arkasında ikinci dalga: {0} hasar
+effect.set_arcane_shield_chance = büyü dalgası hasar verince %{0} olasılıkla {1} geçici kalkan puanı
+effect.arcane_block_all = Blok her yönden gelen saldırıyı karşılar
+effect.block_efficiency = Blok verimi %{0}
+effect.block_sensitize = Bloklanan saldırgan {0} sn %{1} fazla hasar alır
+effect.fire_resistance_max = Ateş hasarı almazsın
+effect.fire_resistance = Ateş direnci %{0}
+effect.burn_damage_reduction = Yanma hasarı -%{0}
+effect.burn_immunity = Yanmaya bağışıklık
+effect.burn_heals = Yanmak hasar yerine aynı miktarda iyileştirir
+effect.set_fire_heal = ateş hasarı almak {0} iyileştirir
+effect.flying_damage_bonus = Uçan yaratıklara verilen hasar +%{0}
+effect.flying_slow = Bütün uçan yaratıklar %{0} yavaş (uzaklık fark etmez)
+effect.flying_extra_gold = Uçan yaratıklar fazladan {0} altın düşürür
+effect.flying_damage_reduction = Uçan yaratıklardan alınan hasar -%{0}
+effect.flying_flat_reduction = Uçan yaratıkların hasarı -{0} (uzaklık fark etmez)
+effect.power_orb_chance = Uçan yaratıklar %{0} olasılıkla güç küresi düşürür ({1} sn rastgele güçlenme)
+effect.set_flying_damage_reduction = uçan yaratıkların hasarı -%{0}
+effect.phoenix_flame_max = İsabet eden her saldırı 1 Alev (en fazla {0}); dolunca sonraki saldırı patlar
+effect.phoenix_blast_damage = Alev patlaması {0} ateş hasarı (ana hedef ve çevresi)
+effect.phoenix_flame_on_kill = Patlamada ölen başına {0} Alev geri gelir
+effect.phoenix_ignore_resist = Patlama ateş direncini ve zırhı yoksayar
+effect.phoenix_kill_boost = Patlamada ölen her düşman {0} sn sonraki patlamaya +%{1} (en fazla {2})
+effect.phoenix_bolt_damage = Z: imlece Anka, yolundakilere {0} hasar
+effect.phoenix_bolt_burn = Anka {0} sn saniyede {1} yakar
+effect.phoenix_bolt_triggers = Anka, Alevler doluysa patlamayı tetikler
+effect.phoenix_revive = Ölünce bir kez dirilirsin (sonraki boss yenilince yeniden)
+effect.phoenix_death_blast_damage = Ölümcül hasarda çevreye {0} ateş hasarı
+effect.phoenix_death_blast_radius = Ölüm patlaması {0} birim (ölenlerin altını toplanır)
+effect.phoenix_ash_energy = Aldığın her hasar 1 Kül Enerjisi (en fazla {0})
+effect.ash_reflect_seconds = R: bütün Kül Enerjisini harca, {0} sn yansıma
+effect.ash_reflect_per_energy = enerji başına +{0} sn
+effect.ash_reflect_fraction = aldığın hasarın %{0}'i saldırgana ateş olur
+effect.ash_reflect_energy_bonus = her Kül Enerjisi yansımayı +%{0} artırır
+effect.cursed_soul_steal = Öldürdüğün her düşman 1 Ruh Laneti: verdiğin hasar +1, aldığın hasar +0.5 (sınırsız; silahı değiştirince lanet kalır)
+effect.thorn_damage = Sana saldıran düşman {0} hasar alır
+effect.thorn_slow = Sana saldıran düşman {0} sn %{1} yavaşlar
+effect.thorn_attacker_damage = Sana saldıran düşmana verdiğin hasar +{0}
+effect.thorn_bleed_seconds = Sana saldıran düşman {0} sn kanar
+effect.thorn_bleed_damage = Kanama saniyede {0} hasar
+effect.thorn_bleed_attack_slow = Kanarken saldırı hızı -%{0}
+effect.set_thorn_spike_damage = yakın dövüşle hasar alınca dikenler saldırgana {0} hasar verir
+effect.set_thorn_poison_seconds = dikenler {0} sn zehirler
+effect.set_thorn_poison_damage = diken zehri saniyede {0} hasar
+effect.ghost_pass_enemies = Düşmanların içinden geçersin
+effect.ghost_phase_seconds = Z: {0} sn duvarların içinden geçersin
+effect.ghost_phase_damage = Z sırasında içinden geçtiğin düşmana {0} hasar
+effect.set_ghost_phase_speed = Z süresince hareket hızı +%{0}
+effect.ghost_dash_distance = R: {0} birim ileri atılır, geride hayaletini bırakırsın
+effect.ghost_return_seconds = {0} sn sonra hayaletine dönersin
+effect.ghost_recall = R'ye yeniden basınca hayaletine hemen dönersin
+effect.ignore_armor = Düşmanın zırhını ve kalkanını yoksayar
+effect.armor_fraction = Zırh: gelen hasar -%{0}
+effect.set_boss_damage_bonus = bosslara verilen bütün hasar +%{0}
+effect.ancient_sword_seconds = Her {0} sn Kadim Enerji: sonraki saldırı güçlenir
+effect.ancient_bonus_damage = Güçlendirilmiş saldırı {0} ek hasar
+effect.ancient_splash_damage = Güçlendirilmiş saldırı yakındakilere {0} hasar yayar
+effect.ancient_sword_speed = Güçlendirilmiş saldırıdan sonra {0} sn hareket hızı +%{1}
+effect.set_ancient_hazard_immunity = güçlendirilmiş saldırıdan sonra {0} sn tuzaklar ve çukurlar etkilemez
+effect.ancient_shield_seconds = Her {0} sn Kadim Enerji: alınan sonraki hasar 0 olur
+effect.ancient_shield_heal = Hasar sıfırlanınca {0} can
+effect.ancient_shield_speed = Hasar sıfırlanınca hareket hızı +%{0}
+effect.ancient_shield_speed_seconds = Hızlanma {0} sn sürer
+effect.set_burn_max_health_damage = yanan düşmanlar her saniye azami canlarının %{0} kadarı ek hasar alır
+ability.shield_bash = Kalkan vuruşu: sağ tık basılıyken sol tık
+ability.break_traps = Kılıcın değdiği tuzakları kırar
+ability.placeable_wall = R: yere duvar olarak dikilir, R ile geri alınır
+
+# ------------------------------------------------------------
+# Eşya açıklamaları
+# ------------------------------------------------------------
+equipment.set_bonus_line = Takım bonusu: {0}
+equipment.tier_label = {0} tier
+equipment.legendary = Efsane (tieri yok)
+equipment.second_chest = 2. sandık şansı +%{0}
+stat.damage = Hasar +{0}
+stat.damage_percent = Hasar +%{0}
+stat.range = Menzil +{0} birim
+stat.range_percent = Menzil +%{0}
+stat.block = Blok +%{0}
+stat.attack_speed_percent = Saldırı hızı +%{0}
+stat.max_health = Azami can +{0}
+stat.max_health_percent = Azami can +%{0}
+stat.move_speed_percent = Hareket hızı +%{0}
+stat.crit_chance = Kritik ihtimali +%{0}
+tier.white = Beyaz
+tier.green = Yeşil
+tier.blue = Mavi
+tier.purple = Mor
+tier.orange = Turuncu
+
+# ------------------------------------------------------------
+# Yetenekler (Z / R)
+# ------------------------------------------------------------
+skill.cooldown = Bekleme {0} sn
+skill.ice_wave = Buz dalgası: önündeki düşmanları {0} sn %{1} yavaşlatır
+skill.ice_wave.freezes = zaten yavaş olanlar donar
+skill.vine_lash = Sarmaşık: imlece doğru {0} birim uzanır,\nisabet edenleri {1} sn sabitler
+skill.magma_spray = Magma: önüne koni şeklinde magma, {0} hasar ve {1} sn yanma
+skill.magma_spray.extends = yananın süresine eklenir
+skill.void_step = Işınlanma: imlece doğru {0} birim\n(duvarın önünde durur)
+skill.elf_dash = Atılma: imlece doğru {0} birim atılır,\nyoldaki düşmanlara {1} hasar
+skill.storm_surge = Fırtına: {0} sn yıldırım olasılıkları +%{1}
+skill.blood_wave = Kan dalgası: önüne {0} hasar,\nhasarın %{1} kadarı can olur
+skill.summon_skeletons = İskelet çağır: {0}\nölene kadar kalır, Z ölenleri yeniden çağırır
+skill.star_fall = Yıldız düşüşü: imlecin olduğu yere yıldız düşer,\n{0} hasar
+skill.sound_wave = Ses dalgası: önüne geniş dalga, {0} hasar,\n{1} sn sersemletir
+skill.water_jet = Su jeti: imleç yönünde delip geçer, {0} hasar,\nher isabet Su Yenilemesi başlatır
+skill.dwarf_slam = Yer vuruşu: önündeki küçük alana {0} hasar,\nboss olmayanlar {1} sn sersemler
+skill.arcane_wave = Büyü dalgası: imlece doğru düşmanların içinden geçer,\nher birine {0} hasar
+skill.arcane_wave.slow = , {0} sn yavaşlatır
+skill.arcane_wave.echo = arkalarında ikinci dalga: {0} hasar
+skill.phoenix_bolt = Anka: imlece doğru uçar, yolundakilere {0} hasar,\n{1} sn saniyede {2} yanma
+skill.phoenix_bolt.triggers = Alevler doluysa patlamayı tetikler
+skill.knight_charge = Hücum (bloklarken): duvara çarpana kadar düz koşarsın,\nönündekilere {0} hasar ve {1} sn sersemletme
+skill.knight_charge.invulnerable = koşarken hasar almazsın
+skill.ghost_phase = Hayalet geçişi: {0} sn duvarların içinden geçersin\n(süre bitince en yakın boş zemine çıkarsın)
+skill.ghost_phase.damage = içinden geçtiğin düşmana {0} hasar
+skill.fire_aura = Alev halkası: {0} sn etrafını alev sarar,\n{1} birim içindeki düşmanlar her saniye yanar
+skill.ghost_dash = Hayalet atılması: {0} birim ileri atılırsın, geride hayaletin kalır;\n{1} sn sonra ona dönersin
+skill.ghost_dash_recall = Hayalet atılması: {0} birim ileri atılırsın, geride hayaletin kalır;\n{1} sn sonra ya da yeniden R'yle ona dönersin
+skill.shield_slam = Kalkan vuruşu: önündeki küçük alandakiler {0} sn sersemler
+skill.ash_reflect = Kül yansıması: bütün Kül Enerjisi ({0}) harcanır,\n{1} sn + enerji başına {2} sn alınan hasarın %{3}'i saldırgana ateş olur
+companion.skeleton = iskelet
+companion.archer = okçu iskelet
+companion.giant = dev iskelet
+companion.small = ufak iskelet
+
+# ------------------------------------------------------------
+# Run sonu
+# ------------------------------------------------------------
+runend.victory = Zafer!
+runend.defeat = Öldün
+runend.boss_room = Boss odası
+runend.room = Bölüm {0}
+runend.body = {0}   ·   {1} düşman\nYükseltmeler: {2}\nSeed: {3}
+runend.victory_cause = Bütün bölümler temizlendi
+runend.killed_by = Öldüren: {0}
+runend.unknown_killer = bilinmeyen bir şey
+runend.elite_killer = {0} (Elit {1})
+runend.seed = Seed: {0}
+runend.bank = Kasa: {0}
+runend.stat.kills = Düşman
+runend.stat.upgrades = Yükseltme
+runend.stat.time = Süre
+runend.row.enemies = Düşmanlar
+runend.row.elites = Elitler
+runend.row.chests = Sandıklar
+runend.row.rooms = Bölümler
+runend.row.boss = Boss
+runend.row.lost = Ölüm: kaybolan yarı
+runend.row.total = Kasaya
+runend.lost_half = Ölüm: riskteki altının yarısı kayboldu
+runend.restart = Tekrar Oyna (R)
+runend.main_menu = Ana Menü
+
+# ------------------------------------------------------------
+# Hasar türleri
+# ------------------------------------------------------------
+damage.trap = Tuzak
+damage.poison = Zehir
+damage.burn = Yanma
+damage.bleed = Kanama
+damage.rot = Çürüme
+damage.lightning = Yıldırım
+
+# ------------------------------------------------------------
+# Düşman tanıtımları
+# ------------------------------------------------------------
+encounter.continue = Devam
+encounter.key_hint = E / Boşluk
+encounter.kind.new_enemy = Yeni düşman
+encounter.kind.boss = Boss
+encounter.kind.elite = Elit düşman
+encounter.tip = İpucu: {0}
+elite.title = Elit
+elite.common = Elitler daha iri ve {0} kat canlıdır.
+elite.fire.name = Ateş
+elite.fire.title = Ateş Eliti
+elite.fire.text = Ateş eliti: bloklanmayan her vuruşu (okları dahil) seni {0} sn yakar; {1} sn'de bir {2} hasar.
+elite.fire.tip = Kalkanını kaldır: bloklanan vuruş yakmaz.
+elite.water.name = Su
+elite.water.title = Su Eliti
+elite.water.text = Su eliti: {0} sn'de bir azami canının {1} kadarını yeniler; vurulsa da durmaz.
+elite.water.tip = Yüklen ve hızlı bitir; ara verirsen canı dolar.
+elite.air.name = Hava
+elite.air.title = Hava Eliti
+elite.air.text = Hava eliti: {0} hızlı yürür, saldırıları arasında {1} daha az bekler.
+elite.air.tip = Ondan kaçamazsın; blokla ve karşılık ver.
+elite.earth.name = Toprak
+elite.earth.title = Toprak Eliti
+elite.earth.text = Toprak eliti öteki elitlerden de iri ve {0} kat canlıdır; vuruşlardan {1} az hasar alır.
+elite.earth.tip = Zehir ve yanma azalmadan işler; süreli hasarla erit.
+
+# ------------------------------------------------------------
+# Parşömen birleştirme
+# ------------------------------------------------------------
+param.width = Genişlik
+param.height = Yükseklik
+param.main_path_width = Yol genişliği
+param.main_path_wander = Yol kıvrımı
+param.room_count = Oda
+param.room_min_size = En küçük oda
+param.room_max_size = En büyük oda
+param.branch_count = Yan yol
+param.branch_min_length = En kısa yan yol
+param.branch_max_length = En uzun yan yol
+param.branch_room_chance = Yan yol sonu oda
+param.enemy_density = Düşman
+param.chest_chance = Sandık
+param.trap_chance = Tuzak
+param.secret_chance = Gizli geçit
+param.pit_chance = Çukur
+scrolls.title = Parşömenleri Birleştir
+scrolls.combine = Birleştir ve Devam
+scrolls.skip = Parşömensiz Devam
+scrolls.inventory = Envanter
+scrolls.selected = Seçilenler
+scrolls.effects = Etkiler
+scrolls.hint_no_selection = Birleştirmek için 2 veya 3 parşömen seç.
+scrolls.hint_one_more = En az bir parşömen daha seç.
+scrolls.hint_hover = Bir parşömenin üstüne gel: ne yaptığını gör. Tıkla: seç.
+scrolls.no_change = (ayarlarda değişiklik yok)
+scrolls.rule_short = Kural: {0}
+scrolls.rule_line = {0}: {1}
+scrolls.synergy_short = Sinerji: {0}
+scrolls.synergy_line = Sinerji: {0} - {1}
+scrolls.change_line = {0}: {1} → {2}
+
+# ------------------------------------------------------------
+# Yükseltme seçimi
+# ------------------------------------------------------------
+upgrades.title = Sandıktan bir güç seç
+upgrades.hint = Oyun seçim yapana kadar duraklatıldı.
+upgrades.reroll = Yeniden at ({0})
+upgrades.owned = Sahip: {0}/{1}
+upgrades.tier = Tier {0}/{1}
+upgrades.title_orb = Bir özellik seç
+upgrades.title_altar = Kanla bir güç seç
+
+# ------------------------------------------------------------
+# Yetenek çubuğu
+# ------------------------------------------------------------
+skillbar.key.sword = Sol Tık
+skillbar.key.shield = Sağ Tık
+skillbar.key.dodge = Boşluk
+skillbar.key.special = Z
+skillbar.key.shield_special = R
+skillbar.key.potion = Q
+skillbar.sword = Kılıç
+skillbar.shield = Kalkan
+skillbar.dodge = Yuvarlanma
+skillbar.special = Özel
+skillbar.shield_special = Kalkan Özel
+skillbar.potion = Can İksiri
+skillbar.sword.tip = Sol tık: nişana savurur
+skillbar.sword.values = Hasar {0}\nBekleme {1} sn
+skillbar.shield.tip = Sağ tık basılı:\nönden gelen vuruşu bloklar
+skillbar.shield.values = Bloklanan hasar -%{0}
+skillbar.dodge.tip = Boşluk: hareket yönüne takla\nkısa bir an hasar almaz
+skillbar.special.none = Z: kılıcın özel yeteneği\n(takılı eşyada yok)
+skillbar.shield_special.none = R: kalkanın özel yeteneği\n(takılı eşyada yok)
+skillbar.potion.tip = Q: iç, azami canın %{0} kadarını yeniler\nKemerde {1}/{2}\nDüşmanlardan ve sandıklardan düşer
+skillbar.wall.take_back = R: dikili duvarı geri alır\n(kalkan ele döner)
+skillbar.wall.place = R: kalkanı önüne duvar olarak diker\nGenişlik {0} birim
+
+# ------------------------------------------------------------
+# Duraklatma
+# ------------------------------------------------------------
+pause.title = Oyun Durdu
+pause.resume = Oyuna Dön
+pause.main_menu = Ana Menüye Dön
+pause.confirm = Emin misin?
+
+# ------------------------------------------------------------
+# Bölüm kuralları
+# ------------------------------------------------------------
+rule.name.darkness = Karanlık
+rule.name.giant_hunt = Dev Avı
+rule.name.bone_legion = Kemik Ordusu
+rule.name.blood_moon = Kan Ayı
+rule.name.gold_rush = Altın Ateşi
+rule.name.relics = Kayıp Yadigârlar
+rule.name.mystery = Bilinmeyen
+rule.description.darkness = Işıklar söner; düşmanlar 2 kat altın düşürür.
+rule.description.giant_hunt = Az düşman, hepsi elit. Temizleyince garanti parça.
+rule.description.bone_legion = Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça.
+rule.description.blood_moon = Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.
+rule.description.gold_rush = Süre sınırı! Yetişirsen altın ve garanti parça.
+rule.description.relics = Harita açık. 3 yadigârı bul: her biri güç verir, üçü kasayı açar.
+rule.description.mystery = Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü iki kat.
+
+# ------------------------------------------------------------
+# Lanetler
+# ------------------------------------------------------------
+curse.name.frailty = Kırılganlık
+curse.name.weakness = Zayıflık
+curse.name.sluggish = Ağır Adımlar
+curse.name.withering = Solgunluk
+curse.description.frailty = Alınan hasar +%30
+curse.description.weakness = Verilen hasar -%25
+curse.description.sluggish = Hareket hızı -%20
+curse.description.withering = Azami can -%25
+curse.name.horde = Kalabalık
+curse.description.horde = Düşman sayısı +%50
+
+# ------------------------------------------------------------
+# HUD
+# ------------------------------------------------------------
+hud.completed = Zindan tamamlandı!
+hud.boss = Boss
+hud.exit_open = Çıkış açık
+hud.enemies_left = Düşman: {0}
+hud.relics = Yadigârlar {0}/{1}
+hud.health = Can {0}/{1}
+hud.health_shield = Can {0}/{1} +{2}
+
+# ------------------------------------------------------------
+# Yadigârlar ve kurallar
+# ------------------------------------------------------------
+relic.name.speed = Rüzgâr Sandaleti
+relic.name.damage = Kadim Kabza
+relic.effect.speed = +%1 hareket hızı
+relic.effect.damage = +%1 kılıç hasarı
+relic.name.health = Yakut Muska
+relic.effect.health = +1 azami can
+mystery.treasure = Gizem Sandığı: değerli bir parça!
+mystery.gold_rain = Gizem Sandığı: altın yağmuru! (+{0})
+mystery.orb = Gizem Sandığı: özellik küresi!
+mystery.mimic = Gizem Sandığı: mimik!
+mystery.curse = Gizem Sandığı: lanet! Ama yanında güçlü bir silah var.
+rules.treasure_map = Hazine haritası tamam: saklı sandığın yeri haritada!
+rules.vault = Kasa açıldı! Çıkışın yanında sandıklar ve bir iksir seni bekliyor.
+rules.oracle_announce = Kehanet: {0}! Temizlersen ödülü iki kat.
+rules.oracle_result = Kehanet: {0}
+rules.map_fragment = Harita parçası: +{0} altın  ({1}/{2})
+rules.relic_found = {0}: {1}  ({2}/{3})
+rules.gold_rush_failed = Süre doldu! Altın Ateşi'nin ödülü kaçtı.
+rules.reward = Bölüm ödülü: {0}
+rules.reward.gear = garanti parça
+rules.reward.gear_many = {0} garanti parça
+rules.reward.orb = özellik küresi
+rules.reward.orb_many = {0} özellik küresi
+
+# ------------------------------------------------------------
+# Dünya
+# ------------------------------------------------------------
+world.altar.prompt = [E] Kan sun: bir güç
+world.altar.too_weak = Canın yetmez
+world.angel.prompt = [E] Konuş
+world.angel.line1 = Altının artık bende güvende, yolcu.
+world.angel.line2 = Ölüm seni bulsa da bu altın kaybolmaz.
+world.angel.line3 = Yükünü bana bırak. Yolun açık olsun.
+world.angel.line4 = Her ruh bir gün bana gelir. Altının şimdiden.
+world.angel.secured = +{0} güvende
+world.shrine.prompt = [E] Meydan oku
+world.shrine.cursed_prompt = [E] Lanetli Arenaya gir
+world.shrine.wave = Dalga {0}/{1}
+world.wave = {0}. Dalga
+world.wave_last = {0}. Dalga (son)
+world.oracle.prompt = [E] Kehanete dokun
+world.oracle.silent = Kehanet susuyor
+world.oracle.silent_clean = Kehanet susuyor (bölüm temiz)
+world.pickup.prompt = [E] Al: {0}
+world.pickup.bag_full = Çanta dolu
+world.cursed_chest.prompt = [E] Lanetli sandığı aç

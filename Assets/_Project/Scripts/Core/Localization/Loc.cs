@@ -24,10 +24,13 @@ namespace ShardsOfTheRealm.Core.Localization
         /// <summary>Her dil dosyasında dilin kendi adı (ör. "Türkçe", "English").</summary>
         public const string LanguageNameKey = "language.name";
         public const string LanguagePrefKey = "Shards.Language";
+        /// <summary>Büyük/küçük harf için dilin kültürü (ör. "tr-TR": i/İ doğru çevrilir); yoksa değişmez kültür.</summary>
+        public const string CultureKey = "language.culture";
 
         private static Dictionary<string, string> current;
         private static Dictionary<string, string> fallback;
         private static string language;
+        private static CultureInfo culture;
 
         /// <summary>Dil değişti ya da dosyalar yeniden okundu (sahnedeki LocalizedText'ler yenilenir).</summary>
         public static event Action Changed;
@@ -49,6 +52,33 @@ namespace ShardsOfTheRealm.Core.Localization
                 return language;
             }
         }
+
+        /// <summary>Seçili dilin kültürü (büyük/küçük harf dönüşümü için).</summary>
+        public static CultureInfo Culture
+        {
+            get
+            {
+                EnsureLoaded();
+                if (culture != null)
+                    return culture;
+                culture = CultureInfo.InvariantCulture;
+                if (current.TryGetValue(CultureKey, out var name) && !string.IsNullOrEmpty(name))
+                {
+                    try
+                    {
+                        culture = new CultureInfo(name);
+                    }
+                    catch (CultureNotFoundException)
+                    {
+                    }
+                }
+                return culture;
+            }
+        }
+
+        /// <summary>İlk harfi seçili dilin kurallarıyla büyütür.</summary>
+        public static string Capitalize(string text) =>
+            string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0], Culture) + text.Substring(1);
 
         /// <summary>Anahtarın metni (seçili dil, yoksa Türkçe, o da yoksa "#anahtar").</summary>
         public static string Get(string key)
@@ -229,6 +259,7 @@ namespace ShardsOfTheRealm.Core.Localization
             }
             language = code;
             current = table;
+            culture = null;
             Changed?.Invoke();
         }
 

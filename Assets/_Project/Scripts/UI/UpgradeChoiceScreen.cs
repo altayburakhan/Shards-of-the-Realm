@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
@@ -21,10 +22,10 @@ namespace ShardsOfTheRealm.UI
         public const int CardCount = UpgradeRoller.MaxOfferSize;
         /// <summary>Üçten fazla kart sunulunca sığsınlar diye bu kadar küçülür.</summary>
         public const float CrowdedCardScale = 0.78f;
-        public const string Title = "Sandıktan bir güç seç";
-        public const string Hint = "Oyun seçim yapana kadar duraklatıldı.";
+        public static string Title => Loc.Get("upgrades.title");
+        public static string Hint => Loc.Get("upgrades.hint");
         /// <summary>Kâhin (Kamp): "Yeniden at (1)".</summary>
-        public static string RerollText(int left) => $"Yeniden at ({left})";
+        public static string RerollText(int left) => Loc.Format("upgrades.reroll", left);
         public bool IsRerollShown => rerollButton != null && rerollButton.gameObject.activeSelf;
         public static readonly Vector2 CardSize = new Vector2(190f, 270f);
         /// <summary>Kart çiziminin 9-dilim kenarları: ahşap çerçeve ve pirinç köşeler.</summary>
@@ -104,17 +105,17 @@ namespace ShardsOfTheRealm.UI
         public static string CardText(UpgradeDefinition upgrade, int owned)
         {
             if (!upgrade.IsTiered)
-                return $"{upgrade.Name}\n\n{upgrade.DescriptionAt(1)}\n\nSahip: {owned}/{upgrade.MaxLevel}";
+                return $"{upgrade.Name}\n\n{upgrade.DescriptionAt(1)}\n\n{Loc.Format("upgrades.owned", owned, upgrade.MaxLevel)}";
             var next = Mathf.Min(owned + 1, upgrade.MaxLevel);
             var subclass = string.IsNullOrEmpty(upgrade.subclass) ? "" : $" [{upgrade.subclass}]";
-            return $"{upgrade.Name}{subclass}\nTier {next}/{upgrade.MaxLevel}\n\n{upgrade.DescriptionAt(next)}";
+            return $"{upgrade.Name}{subclass}\n{Loc.Format("upgrades.tier", next, upgrade.MaxLevel)}\n\n{upgrade.DescriptionAt(next)}";
         }
 
         /// <summary>Kartın üstündeki tür satırı: genel, silah ya da ana sınıfın adı (alt dalı arması gösterir).</summary>
         public static string KindText(UpgradeDefinition upgrade) =>
             upgrade.category == UpgradeCategory.Class
                 ? SubclassCatalog.ClassName(upgrade.classId)
-                : upgrade.category == UpgradeCategory.Weapon ? "Silah" : "Genel";
+                : upgrade.category == UpgradeCategory.Weapon ? Loc.Get("upgrade_category.weapon") : Loc.Get("upgrade_category.general");
 
         /// <summary>Armanın bilgi kutusu: alt dalın adı (altın) ve ne yaptığı.</summary>
         public static string TipText(string subclass)
@@ -135,8 +136,8 @@ namespace ShardsOfTheRealm.UI
         public static string LevelText(UpgradeDefinition upgrade, int owned)
         {
             if (upgrade.IsTiered)
-                return $"Kademe {Mathf.Min(owned + 1, upgrade.MaxLevel)}/{upgrade.MaxLevel}";
-            return upgrade.MaxLevel <= CountShownUpTo ? $"Sahip: {owned}/{upgrade.MaxLevel}" : string.Empty;
+                return Loc.Format("gamemenu.tier", Mathf.Min(owned + 1, upgrade.MaxLevel), upgrade.MaxLevel);
+            return upgrade.MaxLevel <= CountShownUpTo ? Loc.Format("upgrades.owned", owned, upgrade.MaxLevel) : string.Empty;
         }
 
         public string CardLabel(int index)
@@ -395,13 +396,13 @@ namespace ShardsOfTheRealm.UI
 
             var title = HudFactory.Label(root, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
             Place(title.rectTransform, new Vector2(0f, CardY + CardSize.y * 0.5f + 28f), new Vector2(600f, 20f));
-            title.text = Title;
+            LocalizedText.Set(title, "upgrades.title");
             titleText = title;
 
             var hint = HudFactory.Label(root, "Hint", font, FontSize, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.62f));
             // Başlığın altında (kartların altı HUD'a denk gelir).
             Place(hint.rectTransform, new Vector2(0f, CardY + CardSize.y * 0.5f + 12f), new Vector2(600f, 10f));
-            hint.text = Hint;
+            LocalizedText.Set(hint, "upgrades.hint");
 
             cards = new Button[CardCount];
             kinds = new Text[CardCount];

@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,7 +24,8 @@ namespace ShardsOfTheRealm.Generation
                 After = after;
             }
 
-            public override string ToString() => $"{Label(Parameter)}: {Format(Parameter, Before)} → {Format(Parameter, After)}";
+            public override string ToString() =>
+                Loc.Format("scrolls.change_line", Label(Parameter), Format(Parameter, Before), Format(Parameter, After));
         }
 
         /// <summary>Seçim uygulanınca değişen ayarlar (değişmeyenler listelenmez).</summary>
@@ -62,29 +64,29 @@ namespace ShardsOfTheRealm.Generation
 
         public static string SynergyLine(ScrollSynergy synergy) =>
             string.IsNullOrEmpty(synergy.Description)
-                ? $"Sinerji: {synergy.Name}"
-                : $"Sinerji: {synergy.Name} - {synergy.Description}";
+                ? Loc.Format("scrolls.synergy_short", synergy.Name)
+                : Loc.Format("scrolls.synergy_line", synergy.Name, synergy.Description);
 
         public static string Label(GenerationParameter parameter)
         {
             switch (parameter)
             {
-                case GenerationParameter.Width: return "Genişlik";
-                case GenerationParameter.Height: return "Yükseklik";
-                case GenerationParameter.MainPathWidth: return "Yol genişliği";
-                case GenerationParameter.MainPathWander: return "Yol kıvrımı";
-                case GenerationParameter.RoomCount: return "Oda";
-                case GenerationParameter.RoomMinSize: return "En küçük oda";
-                case GenerationParameter.RoomMaxSize: return "En büyük oda";
-                case GenerationParameter.BranchCount: return "Yan yol";
-                case GenerationParameter.BranchMinLength: return "En kısa yan yol";
-                case GenerationParameter.BranchMaxLength: return "En uzun yan yol";
-                case GenerationParameter.BranchRoomChance: return "Yan yol sonu oda";
-                case GenerationParameter.EnemyDensity: return "Düşman";
-                case GenerationParameter.ChestChance: return "Sandık";
-                case GenerationParameter.TrapChance: return "Tuzak";
-                case GenerationParameter.SecretChance: return "Gizli geçit";
-                case GenerationParameter.PitChance: return "Çukur";
+                case GenerationParameter.Width: return Loc.Get("param.width");
+                case GenerationParameter.Height: return Loc.Get("param.height");
+                case GenerationParameter.MainPathWidth: return Loc.Get("param.main_path_width");
+                case GenerationParameter.MainPathWander: return Loc.Get("param.main_path_wander");
+                case GenerationParameter.RoomCount: return Loc.Get("param.room_count");
+                case GenerationParameter.RoomMinSize: return Loc.Get("param.room_min_size");
+                case GenerationParameter.RoomMaxSize: return Loc.Get("param.room_max_size");
+                case GenerationParameter.BranchCount: return Loc.Get("param.branch_count");
+                case GenerationParameter.BranchMinLength: return Loc.Get("param.branch_min_length");
+                case GenerationParameter.BranchMaxLength: return Loc.Get("param.branch_max_length");
+                case GenerationParameter.BranchRoomChance: return Loc.Get("param.branch_room_chance");
+                case GenerationParameter.EnemyDensity: return Loc.Get("param.enemy_density");
+                case GenerationParameter.ChestChance: return Loc.Get("param.chest_chance");
+                case GenerationParameter.TrapChance: return Loc.Get("param.trap_chance");
+                case GenerationParameter.SecretChance: return Loc.Get("param.secret_chance");
+                case GenerationParameter.PitChance: return Loc.Get("param.pit_chance");
                 default: return parameter.ToString();
             }
         }

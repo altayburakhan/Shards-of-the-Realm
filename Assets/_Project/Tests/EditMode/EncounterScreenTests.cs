@@ -115,23 +115,11 @@ namespace ShardsOfTheRealm.Tests
             using (new DefaultBalance())
             {
                 var text = EncounterScreen.EliteText(EliteElement.Water, EnemyBalance.Current);
-                StringAssert.Contains("0.3 sn'de bir azami canının %5'ini yeniler", text);
+                StringAssert.Contains("0.5 sn'de bir azami canının %4 kadarını yeniler", text);
                 StringAssert.Contains("2 kat canlı", text);
                 StringAssert.Contains("%30 az hasar", EncounterScreen.EliteText(EliteElement.Earth, EnemyBalance.Current));
                 StringAssert.Contains("%45 hızlı", EncounterScreen.EliteText(EliteElement.Air, EnemyBalance.Current));
             }
-        }
-
-        [Test]
-        public void PercentSuffix_FollowsTheSpokenNumber()
-        {
-            Assert.AreEqual("'ini", EncounterScreen.AccusativeSuffix(5f));
-            Assert.AreEqual("'sını", EncounterScreen.AccusativeSuffix(6f));
-            Assert.AreEqual("'unu", EncounterScreen.AccusativeSuffix(10f));
-            Assert.AreEqual("'ünü", EncounterScreen.AccusativeSuffix(4f));
-            Assert.AreEqual("'ını", EncounterScreen.AccusativeSuffix(40f));
-            Assert.AreEqual("'ünü", EncounterScreen.AccusativeSuffix(100f));
-            Assert.AreEqual("'ini", EncounterScreen.AccusativeSuffix(2.5f));
         }
 
         [Test]

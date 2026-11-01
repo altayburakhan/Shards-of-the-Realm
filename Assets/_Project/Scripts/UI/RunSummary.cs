@@ -1,3 +1,4 @@
+using ShardsOfTheRealm.Core.Localization;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,8 +10,8 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class RunSummary
     {
-        public const string VictoryTitle = "Zafer!";
-        public const string DefeatTitle = "Öldün";
+        public static string VictoryTitle => Loc.Get("runend.victory");
+        public static string DefeatTitle => Loc.Get("runend.defeat");
 
         public bool Victory;
         public int RoomNumber;
@@ -26,7 +27,7 @@ namespace ShardsOfTheRealm.UI
         public static string FormatUpgrades(IReadOnlyList<string> names)
         {
             if (names.Count == 0)
-                return "yok";
+                return Loc.Get("common.none");
 
             var order = new List<string>();
             var counts = new Dictionary<string, int>();
@@ -55,11 +56,9 @@ namespace ShardsOfTheRealm.UI
             return text.ToString();
         }
 
-        public string Progress => BossReached ? "Boss odası" : $"Bölüm {RoomNumber}";
+        public string Progress => BossReached ? Loc.Get("runend.boss_room") : Loc.Format("runend.room", RoomNumber);
 
         public string Body() =>
-            $"{Progress}   ·   {Kills} düşman\n" +
-            $"Yükseltmeler: {FormatUpgrades(Upgrades)}\n" +
-            $"Seed: {Seed}";
+            Loc.Format("runend.body", Progress, Kills, FormatUpgrades(Upgrades), Seed);
     }
 }

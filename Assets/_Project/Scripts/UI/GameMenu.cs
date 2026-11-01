@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
@@ -37,15 +38,23 @@ namespace ShardsOfTheRealm.UI
         }
 
         public const int SortingOrder = 88;
-        public const string ButtonLabel = "Menü";
-        /// <summary>Şeritteki düğmelerin adı (fare üstüne gelince) ve kısayolu.</summary>
-        public static readonly string[] BarTips = { "Envanter", "Harita (M)", "Yetenekler", "Ayarlar" };
+        public static string ButtonLabel => Loc.Get("gamemenu.title");
+        /// <summary>Şeritteki düğmelerin adı (fare üstüne gelince) ve kısayolu: tr.txt anahtarları.</summary>
+        public static readonly string[] BarTips =
+        {
+            Loc.Key("gamemenu.bar.inventory"), Loc.Key("gamemenu.bar.map"), Loc.Key("gamemenu.bar.skills"),
+            Loc.Key("gamemenu.bar.settings"),
+        };
         private const float BarSlotSize = 36f;
         private const float BarIconSize = 28f;
         private const float BarSpacing = 6f;
         /// <summary>Şerit alt HUD ile aynı ölçekte çizilir.</summary>
         public const float BarScale = 2f / 3f;
-        private static readonly string[] TabLabels = { "Envanter", "Harita", "Yetenekler", "Ayarlar" };
+        private static readonly string[] TabLabels =
+        {
+            Loc.Key("gamemenu.tab.inventory"), Loc.Key("gamemenu.tab.map"), Loc.Key("gamemenu.tab.skills"),
+            Loc.Key("gamemenu.tab.settings"),
+        };
         private const float WindowWidth = 560f;
         private const float WindowHeight = 320f;
 
@@ -106,7 +115,8 @@ namespace ShardsOfTheRealm.UI
         private static readonly Color CloseRed = new Color(0.95f, 0.26f, 0.2f);
         private static readonly Color LockedTint = new Color(0.55f, 0.52f, 0.5f, 0.8f);
 
-        private static readonly string[] SlotNames = { "Kılıç", "Kalkan", "Zırh" };
+        /// <summary>Yuva adlarının tr.txt anahtarları (EquipmentSlot sırasıyla).</summary>
+        private static readonly string[] SlotNames = { Loc.Key("slot.weapon"), Loc.Key("slot.shield"), Loc.Key("slot.armor") };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor };
 
         /// <summary>Karakterin üstündeki yuvalar (kimlikleri de bu sıra).</summary>
@@ -121,7 +131,11 @@ namespace ShardsOfTheRealm.UI
             RingRight,
         }
 
-        private static readonly string[] DollNames = { "Kask", "Kolye", "Zırh", "Kılıç", "Kalkan", "Yüzük", "Yüzük" };
+        private static readonly string[] DollNames =
+        {
+            Loc.Key("slot.head"), Loc.Key("slot.necklace"), Loc.Key("slot.armor"), Loc.Key("slot.weapon"), Loc.Key("slot.shield"),
+            Loc.Key("slot.ring"), Loc.Key("slot.ring"),
+        };
         /// <summary>Yuvaların siluetin ortasına göre yeri: kask başta, kolye boynun yanında, zırh göğüste, kılıç ve kalkan
         /// ellerin yanında, yüzükler onların altında.</summary>
         private static readonly Vector2[] DollPositions =
@@ -356,7 +370,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < Slots.Length; i++)
             {
                 var item = ItemIn(Slots[i]);
-                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i])) : SlotNames[i] + " yok";
+                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", Loc.Get(SlotNames[i]));
             }
             for (var i = 0; i < bagSlots.Length; i++)
             {
@@ -679,29 +693,29 @@ namespace ShardsOfTheRealm.UI
                 if (worn != null)
                 {
                     var tier = worn.TierFor(equipment.TierOf(entry.item.slot));
-                    Paragraph(content, Colored("Takılı: ", DimText) + Colored(worn.Name, EquipmentTiers.ColorOf(tier)), DimText);
+                    Paragraph(content, Colored(Loc.Get("gamemenu.worn") + " ", DimText) + Colored(worn.Name, EquipmentTiers.ColorOf(tier)), DimText);
                 }
-                Paragraph(content, Colored("Takmak için karakterin üstüne sürükle", DimText), DimText);
+                Paragraph(content, Colored(Loc.Get("gamemenu.drag_to_equip"), DimText), DimText);
                 return true;
             }
             var doll = (DollSlot)id;
             var slot = SlotOf(doll);
             if (!slot.HasValue)
             {
-                Section(content, DollNames[id], SectionColor);
-                Paragraph(content, "Bu yuvaya takılacak eşyalar yakında.", DimText);
+                Section(content, Loc.Get(DollNames[id]), SectionColor);
+                Paragraph(content, Loc.Get("gamemenu.slot_soon"), DimText);
                 return true;
             }
             var item = ItemIn(slot.Value);
             if (item == null)
             {
-                Section(content, DollNames[id], SectionColor);
-                Paragraph(content, "Boş: çantadan bir " + DollNames[id].ToLower(new CultureInfo("tr-TR")) + " sürükle.", DimText);
+                Section(content, Loc.Get(DollNames[id]), SectionColor);
+                Paragraph(content, Loc.Format("gamemenu.slot_drag", Loc.Get(DollNames[id]).ToLower(Loc.Culture)), DimText);
                 return true;
             }
             DescribeItem(content, item, equipment.TierOf(slot.Value), true);
             if (!EquipmentBag.CanUnequip(slot.Value))
-                Paragraph(content, Colored("Kılıç elden boşa çıkarılamaz; başka bir kılıçla değiştir.", DimText), DimText);
+                Paragraph(content, Colored(Loc.Get("gamemenu.weapon_locked"), DimText), DimText);
             return true;
         }
 
@@ -709,24 +723,24 @@ namespace ShardsOfTheRealm.UI
         {
             tier = item.TierFor(tier);
             Header(content, EquipmentPickup.IconOf(item), item.Name, EquipmentTiers.ColorOf(tier),
-                Colored(SlotNames[(int)item.slot], DimText) + "  " + EquipmentPanel.TierLabel(item, tier));
+                Colored(Loc.Get(SlotNames[(int)item.slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier));
             Divider(content);
 
             var sections = EquipmentPanel.Sections(item, tier);
             if (sections.Stats.Count == 0 && sections.Abilities.Count == 0 && sections.SetBonus.Count == 0)
             {
-                Paragraph(content, "Ek özelliği yok", DimText);
+                Paragraph(content, Loc.Get("gamemenu.no_extras"), DimText);
                 return;
             }
             if (sections.Stats.Count > 0)
             {
-                Section(content, "Özellikler", SectionColor);
+                Section(content, Loc.Get("gamemenu.section.stats"), SectionColor);
                 foreach (var line in sections.Stats)
                     Bullet(content, line, BodyColor, EquipmentTiers.ColorOf(tier));
             }
             if (sections.Abilities.Count > 0)
             {
-                Section(content, "Yetenekler", SectionColor);
+                Section(content, Loc.Get("gamemenu.section.abilities"), SectionColor);
                 foreach (var line in sections.Abilities)
                 {
                     if (EquipmentPanel.IsKeyLine(line))
@@ -740,9 +754,8 @@ namespace ShardsOfTheRealm.UI
                 // Takım bonusu takılı kılıç ve kalkan aynı takımdansa işler.
                 var active = worn && equipment.HasFullSet && item.slot != EquipmentSlot.Armor;
                 var color = active ? SetActiveColor : DimText;
-                Section(content, "Takım Bonusu", color);
-                Paragraph(content, active ? "Etkin: kılıç ve kalkan aynı takımdan" : "Aynı takımın kılıcı ve kalkanıyla etkinleşir",
-                    DimText);
+                Section(content, Loc.Get("gamemenu.section.set_bonus"), color);
+                Paragraph(content, Loc.Get(active ? "gamemenu.set_active" : "gamemenu.set_inactive"), DimText);
                 foreach (var line in sections.SetBonus)
                     Bullet(content, Capitalize(line), active ? BodyColor : DimText, color);
             }
@@ -752,11 +765,11 @@ namespace ShardsOfTheRealm.UI
         {
             var count = run != null ? run.Inventory.CountOf(scroll.id) : 1;
             Header(content, scroll.icon, scroll.Name, TitleColor,
-                Colored("Parşömen", DimText) + (count > 1 ? Colored("  x" + count, TitleColor) : string.Empty));
+                Colored(Loc.Get("gamemenu.scroll"), DimText) + (count > 1 ? Colored("  x" + count, TitleColor) : string.Empty));
             Divider(content);
             if (!string.IsNullOrEmpty(scroll.Description))
             {
-                Section(content, "Etkisi", SectionColor);
+                Section(content, Loc.Get("gamemenu.section.effect"), SectionColor);
                 Paragraph(content, scroll.Description, BodyColor);
             }
         }
@@ -954,7 +967,7 @@ namespace ShardsOfTheRealm.UI
             Clear(content);
             var categoryColor = UpgradeIcons.ColorFor(upgrade.category);
             var subtitle = Colored(CategoryName(upgrade.category), categoryColor) + "  " +
-                           Colored(max > MaxPips ? $"{level} kez alındı" : $"Kademe {level}/{max}", DimText);
+                           Colored(max > MaxPips ? Loc.Format("gamemenu.taken_times", level) : Loc.Format("gamemenu.tier", level, max), DimText);
             Header(content, upgrade.icon, upgrade.Name, TitleColor, subtitle);
             if (max <= MaxPips)
                 Pips(content, level, max, 14f, 8f);
@@ -963,7 +976,7 @@ namespace ShardsOfTheRealm.UI
             var now = upgrade.DescriptionAt(level);
             if (!string.IsNullOrEmpty(now))
             {
-                Section(content, "Şu an", SectionColor);
+                Section(content, Loc.Get("gamemenu.section.now"), SectionColor);
                 foreach (var line in Lines(now))
                     Bullet(content, line, BodyColor, categoryColor);
             }
@@ -972,13 +985,13 @@ namespace ShardsOfTheRealm.UI
                 var next = upgrade.DescriptionAt(level + 1);
                 if (!string.IsNullOrEmpty(next))
                 {
-                    Section(content, "Sonraki kademe", DimText);
+                    Section(content, Loc.Get("gamemenu.section.next"), DimText);
                     foreach (var line in Lines(next))
                         Bullet(content, line, DimText, PipEmpty);
                 }
             }
             else
-                Paragraph(content, "En üst kademeye ulaştın", TitleColor);
+                Paragraph(content, Loc.Get("gamemenu.max_tier"), TitleColor);
             Rebuild(skillDetail);
         }
 
@@ -1017,9 +1030,9 @@ namespace ShardsOfTheRealm.UI
         {
             switch (category)
             {
-                case UpgradeCategory.Weapon: return "Silah";
-                case UpgradeCategory.Class: return "Sınıf";
-                default: return "Genel";
+                case UpgradeCategory.Weapon: return Loc.Get("upgrade_category.weapon");
+                case UpgradeCategory.Class: return Loc.Get("upgrade_category.class");
+                default: return Loc.Get("upgrade_category.general");
             }
         }
 
@@ -1042,6 +1055,13 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            // Sahneye kurulmuş yazılar seçili dilde: bölüm çizgileri ve harita açıklaması yeniden ölçülür.
+            FitSectionLines();
+            foreach (var text in GetComponentsInChildren<Text>(true))
+            {
+                if (text.name == "Legend")
+                    text.text = MapLegend();
+            }
             panel.SetActive(false);
         }
 
@@ -1107,7 +1127,7 @@ namespace ShardsOfTheRealm.UI
             else
                 HudFactory.Frame(window);
             var title = HudFactory.Label(window, "Title", font, 8, TextAnchor.MiddleCenter, TitleColor);
-            title.text = ButtonLabel;
+            LocalizedText.Set(title, "gamemenu.title");
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -9f), new Vector2(76f, 18f));
 
@@ -1122,10 +1142,11 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < TabLabels.Length; i++)
             {
                 var tab = (Tab)i;
-                var button = MenuWidgets.FramedButton(inner, "Tab" + tab, TabLabels[i], font, BodySize, buttonFrame, null, Fine,
+                var button = MenuWidgets.FramedButton(inner, "Tab" + tab, Loc.Get(TabLabels[i]), font, BodySize, buttonFrame, null, Fine,
                     new Vector2(0.5f, 1f), new Vector2(-tabsWidth / 2f + TabWidth / 2f + i * (TabWidth + TabGap), TabY),
                     new Vector2(TabWidth, TabHeight));
                 var label = button.GetComponentInChildren<Text>();
+                LocalizedText.Set(label, TabLabels[i]);
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 if (i < barIcons.Length && barIcons[i] != null)
                 {
@@ -1214,7 +1235,7 @@ namespace ShardsOfTheRealm.UI
                 if (icon.sprite == null)
                 {
                     var fallback = HudFactory.Label(slot, "Label", font, 8, TextAnchor.MiddleCenter, MenuWidgets.ButtonText);
-                    fallback.text = TabLabels[i].Substring(0, 1);
+                    fallback.text = Loc.Get(TabLabels[i]).Substring(0, 1);
                     UiFactory.Stretch(fallback.rectTransform);
                 }
                 var button = slot.gameObject.AddComponent<Button>();
@@ -1244,7 +1265,7 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Şeridin üstündeki ad yazısı (index &lt; 0 gizler).</summary>
-        private void ShowBarTip(int index) => barTip.text = index >= 0 && index < BarTips.Length ? BarTips[index] : string.Empty;
+        private void ShowBarTip(int index) => barTip.text = index >= 0 && index < BarTips.Length ? Loc.Get(BarTips[index]) : string.Empty;
 
         private void BuildInventory(RectTransform page)
         {
@@ -1266,7 +1287,7 @@ namespace ShardsOfTheRealm.UI
             // Sağda çanta (Columns x Rows) ve altında parşömenler.
             var bagArea = HudFactory.Rect(page, "Bag", new Vector2(0f, 1f), new Vector2(DollWidth + 16f, 0f),
                 new Vector2(BagWidth, pageHeight));
-            StaticSection(bagArea, "Çanta", 0f, BagWidth - 70f);
+            StaticSection(bagArea, "gamemenu.section.bag", 0f, BagWidth - 70f);
             bagCount = HudFactory.Label(bagArea, "Count", font, BodySize, TextAnchor.LowerRight, DimText);
             Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(64f, 16f));
             var gridWidth = EquipmentBag.Columns * (CellSize + CellGap) - CellGap;
@@ -1280,22 +1301,22 @@ namespace ShardsOfTheRealm.UI
             }
 
             var scrollsTop = -24f - EquipmentBag.Rows * (CellSize + CellGap) - 10f;
-            StaticSection(bagArea, "Parşömenler", scrollsTop, BagWidth);
+            StaticSection(bagArea, "gamemenu.section.scrolls", scrollsTop, BagWidth);
             scrollRow = HudFactory.Rect(bagArea, "Scrolls", new Vector2(0f, 1f), new Vector2(left, scrollsTop - 24f),
                 new Vector2(gridWidth, ScrollCell));
             scrollEmpty = HudFactory.Label(bagArea, "NoScrolls", font, BodySize, TextAnchor.UpperLeft, DimText);
-            scrollEmpty.text = "Parşömen yok";
+            LocalizedText.Set(scrollEmpty, "gamemenu.no_scrolls");
             Place(scrollEmpty.rectTransform, new Vector2(0f, 1f), new Vector2(left, scrollsTop - 28f), new Vector2(gridWidth, 10f));
 
             var hint = HudFactory.Label(bagArea, "Hint", font, BodySize, TextAnchor.LowerLeft, DimText);
             hint.lineSpacing = 1.4f;
-            hint.text = "Sürükle-bırak: tak, çıkar, yer değiştir\nPencerenin dışına bırak: yere at";
+            LocalizedText.Set(hint, "gamemenu.bag_hint");
             Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(left, 0f), new Vector2(gridWidth, 30f));
         }
 
         /// <summary>
         /// Envanter kutusu: koyu zemin, çerçeve (wooden: ahşap; değilse ızgara çizgisi, bitişik kutular ince çizgiyle
-        /// ayrılır), simge, altında tier şeridi; label varsa altında adı.
+        /// ayrılır), simge, altında tier şeridi; label (tr.txt anahtarı) varsa altında adı.
         /// </summary>
         private InventorySlot CreateSlot(RectTransform parent, string name, int id, Vector2 anchor, Vector2 position, float size,
             string label, bool wooden = true)
@@ -1342,7 +1363,7 @@ namespace ShardsOfTheRealm.UI
             if (label != null)
             {
                 view.Label = HudFactory.Label(rect, "Label", font, BodySize, TextAnchor.UpperCenter, DimText);
-                view.Label.text = label;
+                LocalizedText.Set(view.Label, label);
                 Place(view.Label.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(120f, 10f));
                 view.Label.rectTransform.pivot = new Vector2(0.5f, 1f);
             }
@@ -1402,13 +1423,11 @@ namespace ShardsOfTheRealm.UI
             playerMarker = HudFactory.Fill(rect, "Player", PlayerColor);
             Place(playerMarker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
             mapEmpty = HudFactory.Label(page, "Empty", font, BodySize, TextAnchor.MiddleCenter, DimText);
-            mapEmpty.text = "Harita yok";
+            LocalizedText.Set(mapEmpty, "gamemenu.no_map");
             UiFactory.Stretch(mapEmpty.rectTransform);
             var legend = HudFactory.Label(page, "Legend", font, BodySize, TextAnchor.LowerRight, DimText);
             legend.supportRichText = true;
-            legend.text = $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColor)}>■</color> Sen   " +
-                          $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> Çıkış   " +
-                          $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> Yadigâr   M: kapat";
+            legend.text = MapLegend();
             UiFactory.Stretch(legend.rectTransform);
             legend.rectTransform.offsetMin = new Vector2(8f, 6f);
             legend.rectTransform.offsetMax = new Vector2(-8f, -6f);
@@ -1420,16 +1439,16 @@ namespace ShardsOfTheRealm.UI
             skillList.Content.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 4);
             skillDetail = BuildDetail(page, "Details", ListWidth + ListGap, 0f, true);
             skillsEmpty = HudFactory.Label(page, "Empty", font, BodySize, TextAnchor.MiddleCenter, DimText);
-            skillsEmpty.text = "Bu run'da henüz yükseltme almadın.";
+            LocalizedText.Set(skillsEmpty, "gamemenu.no_skills");
             UiFactory.Stretch(skillsEmpty.rectTransform);
         }
 
         private void BuildSettings(RectTransform page)
         {
-            masterSlider = MenuWidgets.VolumeSlider(page, "Master", "Ana Ses", font, -40f, Fine);
-            effectsSlider = MenuWidgets.VolumeSlider(page, "Effects", "Efekt Sesi", font, -104f, Fine);
-            enemiesSlider = MenuWidgets.VolumeSlider(page, "Enemies", "Düşman Sesi", font, -168f, Fine);
-            musicSlider = MenuWidgets.VolumeSlider(page, "Music", "Müzik", font, -232f, Fine);
+            masterSlider = VolumeRow(page, "Master", "settings.master", -40f);
+            effectsSlider = VolumeRow(page, "Effects", "settings.effects", -104f);
+            enemiesSlider = VolumeRow(page, "Enemies", "settings.enemies", -168f);
+            musicSlider = VolumeRow(page, "Music", "settings.music", -232f);
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
             Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
@@ -1541,11 +1560,39 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Sabit yerli bölüm başlığı: adı ve sağına uzanan ince çizgi.</summary>
-        private void StaticSection(RectTransform page, string label, float y, float width)
+        /// <summary>Sabit bölüm başlığı (sahneye kurulur): labelKey tr.txt anahtarı; dil değişince FitSectionLines yeniden ölçer.</summary>
+        private void StaticSection(RectTransform page, string labelKey, float y, float width)
         {
-            var row = HudFactory.Rect(page, "Section" + label, new Vector2(0f, 1f), new Vector2(0f, y), new Vector2(width, 16f));
-            SectionContent(row, label, SectionColor);
+            var row = HudFactory.Rect(page, "Section" + labelKey, new Vector2(0f, 1f), new Vector2(0f, y), new Vector2(width, 16f));
+            SectionContent(row, Loc.Get(labelKey), SectionColor);
+            LocalizedText.Set(row.Find("Label").GetComponent<Text>(), labelKey);
         }
+
+        /// <summary>Sabit bölüm başlıklarının çizgisini yazının (seçili dildeki) genişliğine göre yeniden yerleştirir.</summary>
+        private void FitSectionLines()
+        {
+            foreach (var localized in GetComponentsInChildren<LocalizedText>(true))
+            {
+                var row = localized.transform.parent;
+                if (row == null || !row.name.StartsWith("Section") || localized.name != "Label")
+                    continue;
+                localized.Refresh();
+                var text = localized.GetComponent<Text>();
+                text.rectTransform.offsetMax = new Vector2(text.preferredWidth, 0f);
+                var line = row.Find("Line") as RectTransform;
+                if (line != null)
+                    line.offsetMin = new Vector2(text.preferredWidth + 8f, line.offsetMin.y);
+            }
+        }
+
+        private string MapLegend() =>
+            $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColor)}>■</color> {Loc.Get("gamemenu.map.you")}   " +
+            $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> {Loc.Get("gamemenu.map.exit")}   " +
+            $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
+            Loc.Get("gamemenu.map.close");
+
+        private Slider VolumeRow(RectTransform page, string name, string labelKey, float y) =>
+            MenuWidgets.LocalizedVolumeSlider(page, name, labelKey, font, y, Fine);
 
         /// <summary>Ayrıntı kartında bölüm başlığı (renkli) ve sağına uzanan çizgi.</summary>
         private void Section(RectTransform content, string label, Color color)
@@ -1711,8 +1758,7 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        private static string Capitalize(string text) =>
-            string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0], new CultureInfo("tr-TR")) + text.Substring(1);
+        private static string Capitalize(string text) => Loc.Capitalize(text);
 
         private static string Colored(string text, Color color) => $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>";
 

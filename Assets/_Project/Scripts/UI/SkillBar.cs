@@ -1,4 +1,5 @@
 using System.Globalization;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.World;
@@ -19,8 +20,21 @@ namespace ShardsOfTheRealm.UI
     {
         public const int SlotCount = 6;
         public const int Sword = 0, Shield = 1, Dodge = 2, Special = 3, ShieldSpecial = 4, Potion = 5;
-        public static readonly string[] Keys = { "Sol Tık", "Sağ Tık", "Boşluk", "Z", "R", "Q" };
-        public static readonly string[] Names = { "Kılıç", "Kalkan", "Yuvarlanma", "Özel", "Kalkan Özel", "Can İksiri" };
+        /// <summary>Kutuların değişmez adları (sahnedeki nesne adı: Slot_Sword ...).</summary>
+        public static readonly string[] SlotIds = { "Sword", "Shield", "Dodge", "Special", "ShieldSpecial", "Potion" };
+        private static readonly string[] KeyKeys =
+        {
+            Loc.Key("skillbar.key.sword"), Loc.Key("skillbar.key.shield"), Loc.Key("skillbar.key.dodge"),
+            Loc.Key("skillbar.key.special"), Loc.Key("skillbar.key.shield_special"), Loc.Key("skillbar.key.potion"),
+        };
+        private static readonly string[] NameKeys =
+        {
+            Loc.Key("skillbar.sword"), Loc.Key("skillbar.shield"), Loc.Key("skillbar.dodge"), Loc.Key("skillbar.special"),
+            Loc.Key("skillbar.shield_special"), Loc.Key("skillbar.potion"),
+        };
+        /// <summary>Kutuların altındaki tuş adları (seçili dilde).</summary>
+        public static string[] Keys => System.Array.ConvertAll(KeyKeys, Loc.Get);
+        public static string[] Names => System.Array.ConvertAll(NameKeys, Loc.Get);
 
         // Şerit eski genişliğinde (parşömenler ve ekipman varkenki gibi) dursun diye kutular büyük; 16 px simgeler
         // tam 2 kat (32) çizilir, pikseller keskin kalır.
@@ -104,24 +118,24 @@ namespace ShardsOfTheRealm.UI
             switch (index)
             {
                 case Sword:
-                    return WithItem(EquipmentSlot.Weapon, Names[Sword], "Sol tık: nişana savurur" + (combat == null ? string.Empty :
-                        $"\nHasar {Number(combat.AttackDamage)}\nBekleme {Number(combat.AttackCooldownSeconds)} sn"));
+                    return WithItem(EquipmentSlot.Weapon, Names[Sword], Loc.Get("skillbar.sword.tip") + (combat == null ? string.Empty :
+                        "\n" + Loc.Format("skillbar.sword.values", Number(combat.AttackDamage), Number(combat.AttackCooldownSeconds))));
                 case Shield:
-                    return WithItem(EquipmentSlot.Shield, Names[Shield], "Sağ tık basılı:\nönden gelen vuruşu bloklar" + (combat == null ? string.Empty :
-                        $"\nBloklanan hasar -%{Mathf.RoundToInt(combat.BlockReduction * 100f)}"));
+                    return WithItem(EquipmentSlot.Shield, Names[Shield], Loc.Get("skillbar.shield.tip") + (combat == null ? string.Empty :
+                        "\n" + Loc.Format("skillbar.shield.values", Mathf.RoundToInt(combat.BlockReduction * 100f))));
                 case Dodge:
-                    return HudTooltip.Format(Names[Dodge], "Boşluk: hareket yönüne takla\nkısa bir an hasar almaz" + (dodge == null ? string.Empty :
-                        $"\nBekleme {Number(dodge.CooldownSeconds)} sn"));
+                    return HudTooltip.Format(Names[Dodge], Loc.Get("skillbar.dodge.tip") + (dodge == null ? string.Empty :
+                        "\n" + Loc.Format("skill.cooldown", Number(dodge.CooldownSeconds))));
                 case Special:
                     var special = Effects != null ? Effects.SpecialDescription : null;
                     return HudTooltip.Format(Names[Special], special != null
                         ? "Z: " + special
-                        : "Z: kılıcın özel yeteneği\n(takılı eşyada yok)");
+                        : Loc.Get("skillbar.special.none"));
                 case ShieldSpecial:
                     return HudTooltip.Format(Names[ShieldSpecial], ShieldSpecialText());
                 case Potion:
-                    return HudTooltip.Format(Names[Potion], $"Q: iç, azami canın %{Mathf.RoundToInt(PotionBelt.HealFraction * 100f)}'i\n" +
-                        $"Kemerde {(Potions != null ? Potions.Count : 0)}/{(Potions != null ? Potions.Capacity : PotionBelt.DefaultCapacity)}\nDüşmanlardan ve sandıklardan düşer");
+                    return HudTooltip.Format(Names[Potion], Loc.Format("skillbar.potion.tip", Mathf.RoundToInt(PotionBelt.HealFraction * 100f),
+                        Potions != null ? Potions.Count : 0, Potions != null ? Potions.Capacity : PotionBelt.DefaultCapacity));
                 default:
                     return string.Empty;
             }
@@ -142,10 +156,10 @@ namespace ShardsOfTheRealm.UI
             if (special != null)
                 return "R: " + special;
             if (WallPlacer != null && WallPlacer.Wall != null)
-                return "R: dikili duvarı geri alır\n(kalkan ele döner)";
+                return Loc.Get("skillbar.wall.take_back");
             if (WallPlacer != null && WallPlacer.CanPlace)
-                return $"R: kalkanı önüne duvar olarak diker\nGenişlik {Number(WallPlacer.DesiredWidth)} birim";
-            return "R: kalkanın özel yeteneği\n(takılı eşyada yok)";
+                return Loc.Format("skillbar.wall.place", Number(WallPlacer.DesiredWidth));
+            return Loc.Get("skillbar.shield_special.none");
         }
 
         private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
@@ -166,7 +180,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < SlotCount; i++)
             {
                 var x = -width / 2f + SlotSize / 2f + i * (SlotSize + Gap);
-                var slot = HudFactory.Rect(transform, "Slot_" + Names[i], new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SlotSize, SlotSize));
+                var slot = HudFactory.Rect(transform, "Slot_" + SlotIds[i], new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SlotSize, SlotSize));
                 // Kutular üstte, tuş yazıları altta.
                 slot.anchoredPosition = new Vector2(x, KeyHeight / 2f);
 
@@ -192,7 +206,7 @@ namespace ShardsOfTheRealm.UI
                 keyRect.pivot = new Vector2(0.5f, 1f);
                 keyRect.anchoredPosition = new Vector2(0f, -1f);
                 keyRect.sizeDelta = new Vector2(SlotSize + Gap, 10f);
-                key.text = Keys[i];
+                LocalizedText.Set(key, KeyKeys[i]);
                 keys[i] = key;
 
                 // İksir: köşede kalan sayı.

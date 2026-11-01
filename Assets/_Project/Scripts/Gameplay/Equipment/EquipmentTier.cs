@@ -33,7 +33,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     {
         public const int Count = 5;
 
-        private static readonly string[] Names = { "Beyaz", "Yeşil", "Mavi", "Mor", "Turuncu" };
+        /// <summary>Tier adlarının tr.txt anahtarları.</summary>
+        private static readonly string[] Names =
+        {
+            Core.Localization.Loc.Key("tier.white"), Core.Localization.Loc.Key("tier.green"), Core.Localization.Loc.Key("tier.blue"),
+            Core.Localization.Loc.Key("tier.purple"), Core.Localization.Loc.Key("tier.orange"),
+        };
         private static readonly Color[] Colors =
         {
             new Color(0.92f, 0.92f, 0.9f),
@@ -43,7 +48,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             new Color(1f, 0.6f, 0.16f),
         };
 
-        public static string NameOf(EquipmentTier tier) => Names[Index(tier)];
+        public static string NameOf(EquipmentTier tier) => Core.Localization.Loc.Get(Names[Index(tier)]);
 
         public static Color ColorOf(EquipmentTier tier) => Colors[Index(tier)];
 

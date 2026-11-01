@@ -74,7 +74,8 @@ namespace ShardsOfTheRealm.World
         }
 
         public static string FormatPrompt(CurseId curse) =>
-            $"[E] Lanetli sandığı aç\n<color={CurseColor}>{PlayerCurse.NameOf(curse)}: {PlayerCurse.DescriptionOf(curse)}</color>";
+            Core.Localization.Loc.Get("world.cursed_chest.prompt") +
+            $"\n<color={CurseColor}>{PlayerCurse.NameOf(curse)}: {PlayerCurse.DescriptionOf(curse)}</color>";
 
         public void Configure(SpriteRenderer bodyRenderer, Sprite openedSprite, TextMeshPro promptText, Light2D light,
             EquipmentDefinition[] weaponPool, GameObject equipmentPickupPrefab)

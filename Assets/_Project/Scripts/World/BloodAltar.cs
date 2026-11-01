@@ -24,8 +24,8 @@ namespace ShardsOfTheRealm.World
 
         public static bool ShouldAppear(int roomNumber, ulong mapSeed) =>
             roomNumber >= FromRoom && new Core.SeededRandom(Core.SeedHash.Combine(mapSeed, AltarStream)).Chance(Chance);
-        public const string PromptText = "[E] Kan sun: bir güç";
-        public const string TooWeakText = "<color=#FF7A5C>Canın yetmez</color>";
+        public static string PromptText => Core.Localization.Loc.Get("world.altar.prompt");
+        public static string TooWeakText => $"<color=#FF7A5C>{Core.Localization.Loc.Get("world.altar.too_weak")}</color>";
         private static readonly Color SpentTint = new Color(0.45f, 0.42f, 0.42f);
 
         [SerializeField] private SpriteRenderer body;

@@ -111,7 +111,7 @@ namespace ShardsOfTheRealm.UI
             rootRect.anchoredPosition = new Vector2(0f, -30f);
             rootRect.sizeDelta = new Vector2(BarWidth, BarHeight + 20f);
 
-            label = UiFactory.CreateText(root.transform, "Name", BossController.DisplayName, font, 14, BarWidth, 18f);
+            label = UiFactory.CreateText(root.transform, "Name", string.Empty, font, 14, BarWidth, 18f);
             var labelRect = label.rectTransform;
             labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = new Vector2(0.5f, 1f);
             labelRect.anchoredPosition = Vector2.zero;

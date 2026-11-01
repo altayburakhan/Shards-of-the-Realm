@@ -23,7 +23,9 @@ namespace ShardsOfTheRealm.UI
         public float BarFraction => fill != null ? fill.anchorMax.x : 0f;
 
         public static string FormatHealth(int current, int max, int shield = 0) =>
-            shield > 0 ? $"Can {current}/{max} +{shield}" : $"Can {current}/{max}";
+            shield > 0
+                ? Core.Localization.Loc.Format("hud.health_shield", current, max, shield)
+                : Core.Localization.Loc.Format("hud.health", current, max);
 
         public void Bind(Health health, Text label, RectTransform barFill = null)
         {

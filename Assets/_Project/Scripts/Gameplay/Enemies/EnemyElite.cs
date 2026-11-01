@@ -116,10 +116,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             switch (element)
             {
-                case EliteElement.Fire: return "Ateş";
-                case EliteElement.Water: return "Su";
-                case EliteElement.Air: return "Hava";
-                case EliteElement.Earth: return "Toprak";
+                case EliteElement.Fire: return Core.Localization.Loc.Get("elite.fire.name");
+                case EliteElement.Water: return Core.Localization.Loc.Get("elite.water.name");
+                case EliteElement.Air: return Core.Localization.Loc.Get("elite.air.name");
+                case EliteElement.Earth: return Core.Localization.Loc.Get("elite.earth.name");
                 default: return string.Empty;
             }
         }
