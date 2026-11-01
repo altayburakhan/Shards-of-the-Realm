@@ -11,7 +11,9 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Giriş hikâyesi (giriş sahnesinde, amblemden önce): PixelLab resimleri tam ekran, yavaşça yakınlaşıp kayar; altta
     /// metin daktilo gibi yazılır (tr.txt: story.1 ...), sahneler kararıp geçer. Kristal parçalanma sahnesinde ekran
-    /// parlar ve sarsılır. Tık / Boşluk / Enter: yazıyı tamamlar, sonra sonraki sahne; Esc: hikâyeyi atlar.
+    /// parlar ve sarsılır (buz kırılması ve derin vuruş). Yazı akarken her harfte 8-bit bip. Arkada iki katmanlı müzik:
+    /// huzurlu sahnelerde aydınlık (DarkPanels dışı), parçalanma ve çarpıklaşmada karanlık ortam; aralarında yumuşak geçiş.
+    /// Tık / Boşluk / Enter: yazıyı tamamlar, sonra sonraki sahne; Esc: hikâyeyi atlar.
     /// İlk açılışta bir kez oynar (SeenPrefKey); ana menüdeki "Hikâye" düğmesi ReplayRequested ile yeniden oynatır.
     /// </summary>
     public class StoryScreen : MonoBehaviour
@@ -24,6 +26,10 @@ namespace ShardsOfTheRealm.UI
         public const float ZoomTo = 1.07f;
         /// <summary>Patlama (parlama ve sarsıntı) olan sahnenin sırası.</summary>
         public const int ShatterPanel = 1;
+        /// <summary>Karanlık müziğin çaldığı sahneler (parçalanma, çarpıklaşma).</summary>
+        public static readonly int[] DarkPanels = { 1, 2 };
+        /// <summary>İki müzik arasındaki geçiş süresi.</summary>
+        public const float MusicCrossfadeSeconds = 2.5f;
         private const float PanelWidth = 1280f;
         private const float PanelHeight = 720f;
         private static readonly Color TextColor = new Color(0.95f, 0.92f, 0.86f);
@@ -37,6 +43,17 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite[] panels = new Sprite[0];
         [SerializeField] private string[] textKeys = new string[0];
         [SerializeField] private Font font;
+        [SerializeField] private AudioClip lightMusic;
+        [SerializeField] private AudioClip darkMusic;
+        [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.5f;
+
+        private AudioSource lightSource;
+        private AudioSource darkSource;
+        /// <summary>Müziğin hedefi: 0 aydınlık, 1 karanlık; ses düzeyi (sonda sıfıra iner).</summary>
+        private float darkTarget;
+        private float darkMix;
+        private float musicLevel;
+        private float musicLevelTarget = 1f;
 
         private RectTransform root;
         private Image picture;
@@ -58,6 +75,43 @@ namespace ShardsOfTheRealm.UI
             font = labelFont;
         }
 
+        public void SetMusic(AudioClip light, AudioClip dark, float volume)
+        {
+            lightMusic = light;
+            darkMusic = dark;
+            musicVolume = Mathf.Clamp01(volume);
+        }
+
+        public bool HasMusic => lightMusic != null && darkMusic != null;
+
+        private AudioSource MusicSource(string name, AudioClip clip)
+        {
+            if (clip == null)
+                return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var source = go.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.volume = 0f;
+            source.Play();
+            return source;
+        }
+
+        private void UpdateMusic()
+        {
+            var step = Time.unscaledDeltaTime / MusicCrossfadeSeconds;
+            darkMix = Mathf.MoveTowards(darkMix, darkTarget, step);
+            musicLevel = Mathf.MoveTowards(musicLevel, musicLevelTarget, step);
+            var volume = musicVolume * AudioPrefs.Music * musicLevel;
+            if (lightSource != null)
+                lightSource.volume = volume * (1f - darkMix);
+            if (darkSource != null)
+                darkSource.volume = volume * darkMix;
+        }
+
         /// <summary>Hikâyeyi oynatır; bitince (ya da atlanınca) onDone çağrılır.</summary>
         public void Play(Action onDone)
         {
@@ -68,18 +122,28 @@ namespace ShardsOfTheRealm.UI
         private IEnumerator Run(Action onDone)
         {
             IsPlaying = true;
+            lightSource ??= MusicSource("StoryMusicLight", lightMusic);
+            darkSource ??= MusicSource("StoryMusicDark", darkMusic);
+            musicLevel = 0f;
+            musicLevelTarget = 1f;
+            darkMix = darkTarget = 0f;
             root.gameObject.SetActive(true);
             root.SetAsLastSibling();
             black.alpha = 1f;
             hint.text = Loc.Get("story.skip_hint");
             for (var i = 0; i < panels.Length && !skipAll; i++)
                 yield return ShowPanel(i);
-            // Kararıp biter.
-            for (var t = 0f; t < FadeSeconds; t += Time.unscaledDeltaTime)
+            // Kararıp biter; müzik de söner.
+            musicLevelTarget = 0f;
+            for (var t = 0f; t < MusicCrossfadeSeconds; t += Time.unscaledDeltaTime)
             {
                 black.alpha = Mathf.Max(black.alpha, t / FadeSeconds);
                 yield return null;
             }
+            if (lightSource != null)
+                lightSource.Stop();
+            if (darkSource != null)
+                darkSource.Stop();
             black.alpha = 1f;
             PlayerPrefs.SetInt(SeenPrefKey, 1);
             PlayerPrefs.Save();
@@ -93,6 +157,7 @@ namespace ShardsOfTheRealm.UI
         {
             picture.sprite = panels[index];
             caption.text = string.Empty;
+            darkTarget = System.Array.IndexOf(DarkPanels, index) >= 0 ? 1f : 0f;
             var full = index < textKeys.Length ? Loc.Get(textKeys[index]) : string.Empty;
             var pan = (index % 2 == 0 ? 1f : -1f) * 24f;
             var elapsed = 0f;
@@ -129,7 +194,11 @@ namespace ShardsOfTheRealm.UI
                     shownChars = full.Length;
                     advance = false;
                 }
-                caption.text = full.Substring(0, Mathf.Min(full.Length, Mathf.FloorToInt(shownChars)));
+                var visible = Mathf.Min(full.Length, Mathf.FloorToInt(shownChars));
+                // Yeni beliren her harfte (boşluk değilse) yazı bipi.
+                if (visible > caption.text.Length && !char.IsWhiteSpace(full[visible - 1]))
+                    SfxPlayer.Play(SfxId.StoryType);
+                caption.text = full.Substring(0, visible);
                 Animate();
                 yield return null;
             }
@@ -158,7 +227,9 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kristalin parçalanması: beyaz-mor parlama ve sönen sarsıntı.</summary>
         private IEnumerator Shatter()
         {
-            SfxPlayer.Play(SfxId.BossSlam, Vector3.zero);
+            // Kristal kırılır: buz parçalanması ve altında derin vuruş.
+            SfxPlayer.Play(SfxId.CrystalShatter);
+            SfxPlayer.Play(SfxId.BossSlam, 0.7f);
             flash.enabled = true;
             const float seconds = 0.8f;
             for (var t = 0f; t < seconds && !skipAll; t += Time.unscaledDeltaTime)
@@ -174,6 +245,7 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
+            UpdateMusic();
             if (!IsPlaying)
                 return;
             var keyboard = Keyboard.current;

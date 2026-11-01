@@ -10,3 +10,5 @@ CC0 (kamu malı, atıf zorunlu değil):
   sesle ortam katmanı (dark_cavern_ambient.ogg)
 - Emma_MA, "Determined Pursuit (epic orchestra loop)" (opengameart.org/content/determined-pursuit-epic-orchestra-loop):
   boss müziği (determined_pursuit.wav)
+- isaiah658, "Heavenly Loop" (opengameart.org/content/heavenly-loop): giriş hikâyesinin huzurlu sahnelerindeki müzik
+  (heavenly_loop.ogg); karanlık sahnelerde dark_cavern_ambient.ogg çalar

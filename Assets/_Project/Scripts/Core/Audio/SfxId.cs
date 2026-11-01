@@ -149,5 +149,10 @@ namespace ShardsOfTheRealm.Core.Audio
         MadSoldierHurt,
         MadSoldierStagger,
         MadSoldierDeath,
+
+        // Giriş hikâyesi: kristalin parçalanması (buz kırılması; derin vuruş BossSlam ile birlikte çalınır) ve yazının
+        // harf harf akarken çıkan 8-bit bip (Tools/audio/text_blip.py)
+        CrystalShatter,
+        StoryType,
     }
 }

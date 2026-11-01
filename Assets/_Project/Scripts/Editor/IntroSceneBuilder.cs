@@ -55,6 +55,8 @@ namespace ShardsOfTheRealm.EditorTools
                 .ToArray();
 
         public const string StoryFolder = "Assets/_Project/Art/UI/Story";
+        public const string StoryLightMusicPath = "Assets/_Project/Audio/Music/heavenly_loop.ogg";
+        public const float StoryMusicVolume = 0.55f;
 
         /// <summary>Hikâye sahnelerinin metin anahtarları (tr.txt), resimlerle aynı sırada.</summary>
         public static readonly string[] StoryKeys =
@@ -101,9 +103,11 @@ namespace ShardsOfTheRealm.EditorTools
             story.Bind(StoryPanels(), StoryKeys, HudBuilder.PixelFont());
             introGo.AddComponent<IntroScreen>().Bind(LoadFrames(), HudBuilder.PixelFont(), MainMenuSceneBuilder.ScenePath(root),
                 story);
-            // Hikâyenin altında menü müziği.
+            // Hikâyenin müziği: huzurlu sahnelerde aydınlık koro (isaiah658, "Heavenly Loop", CC0), parçalanma ve
+            // çarpıklaşmada zindanın karanlık ortamı; amblem sessiz, menü kendi müziğini açar.
+            story.SetMusic(AudioBuilder.LoadMusic(StoryLightMusicPath), AudioBuilder.LoadMusic(AudioBuilder.DungeonAmbiencePath),
+                StoryMusicVolume);
             AudioBuilder.AddPlayer();
-            AudioBuilder.AddMusic(AudioBuilder.MenuMusicPath);
             return scene;
         }
     }

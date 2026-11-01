@@ -48,6 +48,9 @@ Ses efektleri. Aşağıdakiler CC0 (kamu malı, ticari kullanım serbest, atıf 
   CC0 ve OGA-BY 3.0 çift lisanslı, CC0 seçildi); yalnızca 3. seslendirmenin klipleri, tek kanala indirildi, baştaki ve
   sondaki sessizlik kırpıldı, sonu yumuşatıldı
 
+- Kristalin parçalanması (CrystalShatter: crystalshatter_1, _2 = LedasLuzta33, LedasLuzta4): IgnasD, "Ice breaking/shattering"
+  (opengameart.org/content/ice-breakingshattering); dosya adları değiştirildi
+- Hikâye yazısının bipi (StoryType: storytype_1..4): oyun için sentezlendi (Tools/audio/text_blip.py), lisans gerekmez
 Atıf ZORUNLU olanlar (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunun jeneriğinde / credits sayfasında
 yazılmalı. Kısaltılıp sonları yumuşatıldı.
 

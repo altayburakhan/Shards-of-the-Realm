@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &116227872
+--- !u!1 &166779410
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,199 +127,61 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 116227874}
-  - component: {fileID: 116227873}
+  - component: {fileID: 166779411}
+  - component: {fileID: 166779412}
   m_Layer: 0
-  m_Name: Music
+  m_Name: StoryScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &116227873
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 116227872}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9ad5090e08b271a42abdf9560c38fe00, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ShardsOfTheRealm.Core::ShardsOfTheRealm.Core.Audio.MenuMusic
-  clip: {fileID: 8300000, guid: 6e396e8923102574ab7eb75783dda8e9, type: 3}
-  volume: 0.5
---- !u!4 &116227874
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 116227872}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &672119698
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 672119701}
-  - component: {fileID: 672119700}
-  - component: {fileID: 672119699}
-  m_Layer: 0
-  m_Name: UI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &672119699
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 672119698}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 100
-  m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1280, y: 720}
-  m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 1
-  m_PhysicalUnit: 3
-  m_FallbackScreenDPI: 96
-  m_DefaultSpriteDPI: 96
-  m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
---- !u!223 &672119700
-Canvas:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 672119698}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
-  m_PlaneDistance: 100
-  m_PixelPerfect: 0
-  m_ReceivesEvents: 1
-  m_OverrideSorting: 0
-  m_OverridePixelPerfect: 0
-  m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
-  m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
-  m_UpdateRectTransformForStandalone: 0
-  m_SortingLayerID: 0
-  m_SortingOrder: 0
-  m_TargetDisplay: 0
---- !u!224 &672119701
+--- !u!224 &166779411
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 672119698}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0, y: 0, z: 0}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 867527601}
-  - {fileID: 1590434615}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0, y: 0}
---- !u!1 &867527600
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 867527601}
-  - component: {fileID: 867527602}
-  m_Layer: 0
-  m_Name: IntroScreen
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &867527601
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 867527600}
+  m_GameObject: {fileID: 166779410}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 672119701}
+  m_Father: {fileID: 1308050267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &867527602
+--- !u!114 &166779412
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 867527600}
+  m_GameObject: {fileID: 166779410}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 524f6a934aacf004c9121ce02ef9b60c, type: 3}
+  m_Script: {fileID: 11500000, guid: 83c5b370a0bed3144a3431a4559c0eee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.IntroScreen
-  frames:
-  - {fileID: 21300000, guid: 18a9ade664f835c40a0e1b12a86292eb, type: 3}
-  - {fileID: 21300000, guid: 3541c46ce2a481c43bf9be1671e33ea4, type: 3}
-  - {fileID: 21300000, guid: 8e02298e9b005d245a66bb6df9816713, type: 3}
-  - {fileID: 21300000, guid: 63c4af167af39264c878efe37480989f, type: 3}
-  - {fileID: 21300000, guid: e2489de248d156e4d87e2c15d362d6b0, type: 3}
-  - {fileID: 21300000, guid: 67582b0509c489c45bb002b919d7c912, type: 3}
-  - {fileID: 21300000, guid: a53de2618d6a59c488a25b7b93a5c16c, type: 3}
-  - {fileID: 21300000, guid: 010e7d35e909c324bb5f4bf0c6721127, type: 3}
-  - {fileID: 21300000, guid: 5b9beceda3ac76a4186e9105ce9d7100, type: 3}
-  - {fileID: 21300000, guid: ba63f5c92cc51014eba00784d8a3fbe0, type: 3}
-  - {fileID: 21300000, guid: 3fcacaaf40c1d1b4f9cd55a327040fd6, type: 3}
-  - {fileID: 21300000, guid: 683ef8f9d69d2604bbd2d6b45d9f23e9, type: 3}
-  - {fileID: 21300000, guid: 6b9f6cc3387b29b49ab7e5bda2c23106, type: 3}
-  - {fileID: 21300000, guid: 656e48757317e504a9808e7cd411dff7, type: 3}
-  - {fileID: 21300000, guid: cb6430b24f17568449d44fe3bc347cf2, type: 3}
-  - {fileID: 21300000, guid: 209f1c2cc98dec64eb9e253833c38927, type: 3}
+  m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.StoryScreen
+  panels:
+  - {fileID: 21300000, guid: ba63167526551394db069e114c95d47d, type: 3}
+  - {fileID: 21300000, guid: 7dd733ffd8c0d3247910437be4e43f7b, type: 3}
+  - {fileID: 21300000, guid: 95098b14b1be0c841a79dccd1b5ef8e6, type: 3}
+  - {fileID: 21300000, guid: c45a6dda3400c364d88f3cd52c57f3dc, type: 3}
+  textKeys:
+  - story.1
+  - story.2
+  - story.3
+  - story.4
   font: {fileID: 12800000, guid: b1e8154c042c8a244bf7228c5658e6dc, type: 3}
-  nextScene: Assets/_Project/Scenes/MainMenu.unity
-  story: {fileID: 1590434616}
---- !u!1 &1434160731
+  lightMusic: {fileID: 8300000, guid: eb72f64465dcf3f479658a1cb03ed27c, type: 3}
+  darkMusic: {fileID: 8300000, guid: 9a66e508bb9191f48ab0fbfaf3e974a2, type: 3}
+  musicVolume: 0.55
+--- !u!1 &1086381603
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -327,9 +189,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1434160734}
-  - component: {fileID: 1434160733}
-  - component: {fileID: 1434160732}
+  - component: {fileID: 1086381606}
+  - component: {fileID: 1086381605}
+  - component: {fileID: 1086381604}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -337,21 +199,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &1434160732
+--- !u!81 &1086381604
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434160731}
+  m_GameObject: {fileID: 1086381603}
   m_Enabled: 1
---- !u!20 &1434160733
+--- !u!20 &1086381605
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434160731}
+  m_GameObject: {fileID: 1086381603}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -396,13 +258,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1434160734
+--- !u!4 &1086381606
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434160731}
+  m_GameObject: {fileID: 1086381603}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
@@ -411,7 +273,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1442212806
+--- !u!1 &1308050264
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -419,9 +281,95 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1442212809}
-  - component: {fileID: 1442212808}
-  - component: {fileID: 1442212807}
+  - component: {fileID: 1308050267}
+  - component: {fileID: 1308050266}
+  - component: {fileID: 1308050265}
+  m_Layer: 0
+  m_Name: UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1308050265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1308050264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1280, y: 720}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 1
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!223 &1308050266
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1308050264}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!224 &1308050267
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1308050264}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2039623232}
+  - {fileID: 166779411}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!1 &1338954922
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1338954925}
+  - component: {fileID: 1338954924}
+  - component: {fileID: 1338954923}
   m_Layer: 0
   m_Name: Sfx
   m_TagString: Untagged
@@ -429,25 +377,25 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1442212807
+--- !u!114 &1338954923
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1442212806}
+  m_GameObject: {fileID: 1338954922}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 12c37dc748ecc1a4abd553adf12533fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.UiSfx
---- !u!114 &1442212808
+--- !u!114 &1338954924
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1442212806}
+  m_GameObject: {fileID: 1338954922}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed5151c3e3ba6c842bc0f758064fd263, type: 3}
@@ -455,13 +403,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Core::ShardsOfTheRealm.Core.Audio.SfxPlayer
   library: {fileID: 11400000, guid: dc6a0295ac45c604fbad2b7d0138a72c, type: 2}
   masterVolume: 1
---- !u!4 &1442212809
+--- !u!4 &1338954925
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1442212806}
+  m_GameObject: {fileID: 1338954922}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -470,7 +418,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1590434614
+--- !u!1 &2039623231
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -478,62 +426,70 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1590434615}
-  - component: {fileID: 1590434616}
+  - component: {fileID: 2039623232}
+  - component: {fileID: 2039623233}
   m_Layer: 0
-  m_Name: StoryScreen
+  m_Name: IntroScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &1590434615
+--- !u!224 &2039623232
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1590434614}
+  m_GameObject: {fileID: 2039623231}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 672119701}
+  m_Father: {fileID: 1308050267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1590434616
+--- !u!114 &2039623233
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1590434614}
+  m_GameObject: {fileID: 2039623231}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83c5b370a0bed3144a3431a4559c0eee, type: 3}
+  m_Script: {fileID: 11500000, guid: 524f6a934aacf004c9121ce02ef9b60c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.StoryScreen
-  panels:
-  - {fileID: 21300000, guid: ba63167526551394db069e114c95d47d, type: 3}
-  - {fileID: 21300000, guid: 7dd733ffd8c0d3247910437be4e43f7b, type: 3}
-  - {fileID: 21300000, guid: 95098b14b1be0c841a79dccd1b5ef8e6, type: 3}
-  - {fileID: 21300000, guid: c45a6dda3400c364d88f3cd52c57f3dc, type: 3}
-  textKeys:
-  - story.1
-  - story.2
-  - story.3
-  - story.4
+  m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.IntroScreen
+  frames:
+  - {fileID: 21300000, guid: 18a9ade664f835c40a0e1b12a86292eb, type: 3}
+  - {fileID: 21300000, guid: 3541c46ce2a481c43bf9be1671e33ea4, type: 3}
+  - {fileID: 21300000, guid: 8e02298e9b005d245a66bb6df9816713, type: 3}
+  - {fileID: 21300000, guid: 63c4af167af39264c878efe37480989f, type: 3}
+  - {fileID: 21300000, guid: e2489de248d156e4d87e2c15d362d6b0, type: 3}
+  - {fileID: 21300000, guid: 67582b0509c489c45bb002b919d7c912, type: 3}
+  - {fileID: 21300000, guid: a53de2618d6a59c488a25b7b93a5c16c, type: 3}
+  - {fileID: 21300000, guid: 010e7d35e909c324bb5f4bf0c6721127, type: 3}
+  - {fileID: 21300000, guid: 5b9beceda3ac76a4186e9105ce9d7100, type: 3}
+  - {fileID: 21300000, guid: ba63f5c92cc51014eba00784d8a3fbe0, type: 3}
+  - {fileID: 21300000, guid: 3fcacaaf40c1d1b4f9cd55a327040fd6, type: 3}
+  - {fileID: 21300000, guid: 683ef8f9d69d2604bbd2d6b45d9f23e9, type: 3}
+  - {fileID: 21300000, guid: 6b9f6cc3387b29b49ab7e5bda2c23106, type: 3}
+  - {fileID: 21300000, guid: 656e48757317e504a9808e7cd411dff7, type: 3}
+  - {fileID: 21300000, guid: cb6430b24f17568449d44fe3bc347cf2, type: 3}
+  - {fileID: 21300000, guid: 209f1c2cc98dec64eb9e253833c38927, type: 3}
   font: {fileID: 12800000, guid: b1e8154c042c8a244bf7228c5658e6dc, type: 3}
+  nextScene: Assets/_Project/Scenes/MainMenu.unity
+  story: {fileID: 166779412}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1434160734}
-  - {fileID: 672119701}
-  - {fileID: 1442212809}
-  - {fileID: 116227874}
+  - {fileID: 1086381606}
+  - {fileID: 1308050267}
+  - {fileID: 1338954925}

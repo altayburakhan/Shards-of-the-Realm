@@ -113,6 +113,9 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.PowerOrb, new Tune(0.6f, 1.1f) },
             { SfxId.ArcaneWave, new Tune(0.65f) },
             { SfxId.ArcaneEcho, new Tune(0.5f) },
+            // Hikâye: kristal gür; yazı bipi kısık, perdesi hafif oynar, harf aralığından sık çalınabilir.
+            { SfxId.CrystalShatter, new Tune(1f, 0.9f, 0.04f, 0.2f) },
+            { SfxId.StoryType, new Tune(0.22f, 1f, 0.06f, 0.02f) },
             // Arayüz sesleri hep aynı tınlasın: tek klip, perde oynamaz.
             { SfxId.UiHover, new Tune(0.3f, 1f, 0f, 0.05f) },
             { SfxId.UiClick, new Tune(0.6f, 1f, 0f) },
