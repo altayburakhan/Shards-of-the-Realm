@@ -36,14 +36,14 @@ MonoBehaviour:
     - stat: 11
       operation: 0
       value: 0.5
-  - description: "D\xFC\u015Fman \xF6ld\xFCr\xFCnce 2 sn boyunca ald\u0131\u011F\u0131n hasar %90 azal\u0131r"
+  - description: "D\xFC\u015Fman \xF6ld\xFCr\xFCnce 2 sn boyunca ald\u0131\u011F\u0131n hasar %70 azal\u0131r"
     modifiers:
     - stat: 10
       operation: 0
       value: 2
     - stat: 11
       operation: 0
-      value: 0.9
+      value: 0.7
   modifiers: []
   healPercent: 0
   effect: 2

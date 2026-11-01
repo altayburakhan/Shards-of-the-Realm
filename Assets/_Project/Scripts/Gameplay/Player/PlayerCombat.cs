@@ -452,8 +452,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var direction = (Vector2)target.transform.position - origin;
             var wasAlive = !target.IsDead;
-            // Karşı Saldırı Tier 3: boss olmayan düşman tek vuruşta ölür.
-            if (swingExecute && target.GetComponent<Enemies.BossController>() == null)
+            // Karşı Saldırı Tier 3: boss ve elit olmayan düşman tek vuruşta ölür.
+            if (swingExecute && target.GetComponent<Enemies.BossController>() == null &&
+                target.GetComponent<Enemies.EnemyElite>() == null)
                 damage = Mathf.Max(damage, target.Current);
             foreach (var modifier in GetComponents<IOutgoingDamageModifier>())
                 damage = modifier.ModifyOutgoing(target, damage);

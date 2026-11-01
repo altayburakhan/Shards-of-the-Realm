@@ -14,27 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: sword_master
   displayName: "Usta Sava\u015F\xE7\u0131"
-  description: "K\u0131l\u0131\xE7 savurmadaki hasar azalmas\u0131 yar\u0131ya iner (her sonraki d\xFC\u015Fman %5 az)"
+  description: "K\u0131l\u0131\xE7 savurmadaki hasar azalmas\u0131 yar\u0131ya iner"
   icon: {fileID: 21300000, guid: c9cdfea4d7dd2264184ef1510dbdff9f, type: 3}
   category: 2
   classId: warrior
   subclass: Fighter
   tiers:
-  - description: "K\u0131l\u0131\xE7 savurmadaki hasar azalmas\u0131 yar\u0131ya iner (her sonraki d\xFC\u015Fman %5 az)"
+  - description: "K\u0131l\u0131\xE7 savurmadaki hasar azalmas\u0131 yar\u0131ya iner"
     modifiers:
     - stat: 21
-      operation: 0
-      value: -0.05
+      operation: 1
+      value: 0.5
   - description: "K\u0131l\u0131\xE7 savurmada her d\xFC\u015Fman ayn\u0131 hasar\u0131 al\u0131r"
     modifiers:
     - stat: 21
-      operation: 0
-      value: -0.1
+      operation: 1
+      value: 0
   - description: "K\u0131l\u0131\xE7 savurmada her d\xFC\u015Fman ayn\u0131 hasar\u0131 al\u0131r\nKombo (art arda 3. sald\u0131r\u0131): 2 birim ileri at\u0131l\u0131rs\u0131n"
     modifiers:
     - stat: 21
-      operation: 0
-      value: -0.1
+      operation: 1
+      value: 0
     - stat: 26
       operation: 0
       value: 2

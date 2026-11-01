@@ -58,19 +58,23 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void NextTier_ReplacesPrevious()
         {
+            // Temel değerler Unity'den (Player.prefab) ayarlanır: beklenenler onlara göre hesaplanır.
+            var baseKnockback = combat.Knockback;
+            var baseCooldown = combat.AttackCooldownSeconds;
             var heavy = Load("heavy_blow");
             Assert.IsTrue(upgrades.Apply(heavy));
             Assert.AreEqual(13f, combat.AttackDamage, 0.001f, "Tier 1: 10 × 1.3");
-            Assert.AreEqual(7f, combat.Knockback, 0.001f, "İtme 5 + 2");
+            Assert.AreEqual(baseKnockback + 2f, combat.Knockback, 0.001f, "İtme +2");
+            Assert.AreEqual(baseCooldown / 0.8f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı -%20");
 
             Assert.IsTrue(upgrades.Apply(heavy));
             Assert.AreEqual(16f, combat.AttackDamage, 0.001f, "Tier 2: 10 × 1.6 (Tier 1'in ×1.3'ü gider)");
-            Assert.AreEqual(8f, combat.Knockback, 0.001f, "İtme 5 + 3 (Tier 1'in +2'si gider)");
-            Assert.AreEqual(0.5f / 0.8f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı -%20");
+            Assert.AreEqual(baseKnockback + 3f, combat.Knockback, 0.001f, "İtme +3 (Tier 1'in +2'si gider)");
+            Assert.AreEqual(baseCooldown / 0.6f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı -%40");
 
             Assert.IsTrue(upgrades.Apply(heavy));
             Assert.AreEqual(20f, combat.AttackDamage, 0.001f, "Tier 3: ×2");
-            Assert.AreEqual(0.5f, combat.AttackCooldownSeconds, 0.001f, "Tier 3'te saldırı hızı cezası yok");
+            Assert.AreEqual(baseCooldown, combat.AttackCooldownSeconds, 0.001f, "Tier 3'te saldırı hızı cezası yok");
             Assert.IsFalse(upgrades.CanTake(heavy), "3 tier bitti");
         }
 
@@ -86,13 +90,15 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void WideRange_AndSturdyShield_ChangeReachAndBlock()
         {
+            var baseArc = combat.SwingArc;
+            var baseRange = combat.AttackRange;
             upgrades.Apply(Load("wide_range"));
             upgrades.Apply(Load("wide_range"));
-            Assert.AreEqual(150f, combat.SwingArc, 0.001f, "120 + 30");
-            Assert.AreEqual(2.1f, combat.AttackRange, 0.001f, "1.1 + 1");
+            Assert.AreEqual(baseArc + 30f, combat.SwingArc, 0.001f, "Açı +30");
+            Assert.AreEqual(baseRange + 1f, combat.AttackRange, 0.001f, "Menzil +1");
             upgrades.Apply(Load("wide_range"));
-            Assert.AreEqual(3.1f, combat.AttackRange, 0.001f, "Tier 3: 1.1 + 2");
-            Assert.AreEqual(200f, combat.SwingArc, 0.001f, "120 + 80");
+            Assert.AreEqual(baseRange + 2f, combat.AttackRange, 0.001f, "Tier 3: menzil +2");
+            Assert.AreEqual(baseArc + 80f, combat.SwingArc, 0.001f, "Tier 3: açı +80");
 
             upgrades.Apply(Load("sturdy_shield"));
             Assert.AreEqual(0.9f, combat.BlockReduction, 0.001f);
@@ -113,7 +119,7 @@ namespace ShardsOfTheRealm.Tests
             upgrades.Apply(Load("face_to_face"));
             upgrades.Apply(Load("face_to_face"));
             Assert.AreEqual(2f, shield.Seconds, 0.001f);
-            Assert.AreEqual(0.9f, shield.Reduction, 0.001f, "Tier 3");
+            Assert.AreEqual(0.7f, shield.Reduction, 0.001f, "Tier 3");
         }
 
         private Health Enemy(int hp, Vector3 position)
@@ -196,24 +202,25 @@ namespace ShardsOfTheRealm.Tests
             var attacker = Enemy(500, player.transform.position + Vector3.right);
 
             counter.OnBlocked(default);
-            Assert.AreEqual(2f, combat.PendingAttackMultiplier, 0.001f, "Tier 1: 2×");
+            Assert.AreEqual(1.5f, combat.PendingAttackMultiplier, 0.001f, "Tier 1: 1.5×");
             Assert.IsFalse(combat.PendingExecute);
 
             combat.PendingAttackMultiplier = 1f;
             upgrades.Apply(counterUpgrade);
             counter.OnBlocked(default);
-            Assert.AreEqual(3f, combat.PendingAttackMultiplier, 0.001f, "Tier 2: 3×");
+            Assert.AreEqual(2f, combat.PendingAttackMultiplier, 0.001f, "Tier 2: 2×");
 
             combat.PendingAttackMultiplier = 1f;
             upgrades.Apply(counterUpgrade);
             counter.OnBlocked(default);
-            Assert.AreEqual(5f, combat.PendingAttackMultiplier, 0.001f, "Tier 3: 5×");
-            Assert.IsTrue(combat.PendingExecute, "Tier 3: boss olmayanı doğrudan öldürür");
+            Assert.AreEqual(3f, combat.PendingAttackMultiplier, 0.001f, "Tier 3: 3×");
+            Assert.IsTrue(combat.PendingExecute, "Tier 3: boss ve elit olmayanı doğrudan öldürür");
         }
 
         [Test]
         public void CounterAttackKill_GrantsInvulnerabilityAndTemporarySpeed()
         {
+            var baseCooldown = combat.AttackCooldownSeconds;
             var counterUpgrade = Load("counter_attack");
             for (var i = 0; i < 3; i++)
                 upgrades.Apply(counterUpgrade);
@@ -229,7 +236,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(player.GetComponent<Health>().IsInvulnerable, "2 sn hasar almaz");
             Assert.IsTrue(counter.IsBuffActive);
             Assert.AreEqual(baseSpeed + 2f, movement.MoveSpeed, 0.001f, "Hareket hızı +2");
-            Assert.AreEqual(0.5f / 1.6f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı +%60");
+            Assert.AreEqual(baseCooldown / 1.6f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı +%60");
         }
 
         [Test]
@@ -237,9 +244,10 @@ namespace ShardsOfTheRealm.Tests
         {
             var master = Load("sword_master");
             Assert.AreEqual("Fighter", master.subclass);
-            Assert.AreEqual(0.1f, combat.CleaveFalloff, 0.001f, "Temel: her sonraki %10 az");
+            var baseFalloff = combat.CleaveFalloff;
+            Assert.Greater(baseFalloff, 0f, "Temel: her sonraki düşman biraz az hasar alır");
             upgrades.Apply(master);
-            Assert.AreEqual(0.05f, combat.CleaveFalloff, 0.001f, "Tier 1: azalma yarıya");
+            Assert.AreEqual(baseFalloff * 0.5f, combat.CleaveFalloff, 0.001f, "Tier 1: azalma yarıya");
             upgrades.Apply(master);
             Assert.AreEqual(0f, combat.CleaveFalloff, 0.001f, "Tier 2: herkes aynı hasar");
             Assert.IsNull(player.GetComponent<FighterEffects>(), "Tier 2'de atılma yok");

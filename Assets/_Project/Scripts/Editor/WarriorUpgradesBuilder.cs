@@ -25,22 +25,23 @@ namespace ShardsOfTheRealm.EditorTools
         public static void Apply()
         {
             Upgrade("heavy_blow", "Ağır Darbe", Fighter, UpgradeEffect.None,
-                Tier("Kılıç hasarı +%30\nSaldırı hızı -%10\nİtme +2 birim",
-                    Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 0.9f), Add(PlayerStat.Knockback, 2f)),
-                Tier("Kılıç hasarı +%60\nSaldırı hızı -%20\nİtme +3 birim\nİtilip yapıya çarpan düşman 30 ek hasar alır",
-                    Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.8f), Add(PlayerStat.Knockback, 3f),
+                Tier("Kılıç hasarı +%30\nSaldırı hızı -%20\nİtme +2 birim",
+                    Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 0.8f), Add(PlayerStat.Knockback, 2f)),
+                Tier("Kılıç hasarı +%60\nSaldırı hızı -%40\nİtme +3 birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman 30 ek hasar alır",
+                    Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.6f), Add(PlayerStat.Knockback, 3f),
                     Add(PlayerStat.WallSlamDamage, 30f)),
                 Tier("Kılıç hasarı +%100\nİtme +5 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır",
                     Mul(PlayerStat.AttackDamage, 2f), Add(PlayerStat.Knockback, 5f), Add(PlayerStat.WallSlamDamage, 50f)));
 
-            // Kılıç savurmada her sonraki düşman temelde %10 az hasar alır (CleaveFalloff 0.1).
+            // Kılıç savurmada her sonraki düşman temelde biraz az hasar alır (PlayerCombat.cleaveFalloff, Unity'den
+            // ayarlanır). Çarpanla: temel değer ne olursa olsun Tier 1 yarıya indirir, Tier 2-3 tamamen kaldırır.
             Upgrade("sword_master", "Usta Savaşçı", Fighter, UpgradeEffect.None,
-                Tier("Kılıç savurmadaki hasar azalması yarıya iner (her sonraki düşman %5 az)",
-                    Add(PlayerStat.CleaveFalloff, -0.05f)),
+                Tier("Kılıç savurmadaki hasar azalması yarıya iner",
+                    Mul(PlayerStat.CleaveFalloff, 0.5f)),
                 Tier("Kılıç savurmada her düşman aynı hasarı alır",
-                    Add(PlayerStat.CleaveFalloff, -0.1f)),
+                    Mul(PlayerStat.CleaveFalloff, 0f)),
                 Tier("Kılıç savurmada her düşman aynı hasarı alır\nKombo (art arda 3. saldırı): 2 birim ileri atılırsın",
-                    Add(PlayerStat.CleaveFalloff, -0.1f), Add(PlayerStat.ComboDash, 2f)));
+                    Mul(PlayerStat.CleaveFalloff, 0f), Add(PlayerStat.ComboDash, 2f)));
 
             Upgrade("blood_passion", "Kan Tutkusu", Fighter, UpgradeEffect.None,
                 Tier("Kılıç hasarı +%10\nVurduğun düşman 3 sn kanar (saniyede 5 hasar)",
@@ -75,19 +76,19 @@ namespace ShardsOfTheRealm.EditorTools
                     Add(PlayerStat.KillShieldSeconds, 1f), Add(PlayerStat.KillShieldReduction, 0.3f)),
                 Tier("Düşman öldürünce 2 sn boyunca aldığın hasar %50 azalır",
                     Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.5f)),
-                Tier("Düşman öldürünce 2 sn boyunca aldığın hasar %90 azalır",
-                    Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.9f)));
+                Tier("Düşman öldürünce 2 sn boyunca aldığın hasar %70 azalır",
+                    Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.7f)));
 
             Upgrade("counter_attack", "Karşı Saldırı", Sentinel, UpgradeEffect.CounterAttack,
-                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 2× hasar verir",
-                    Add(PlayerStat.CounterMultiplier, 2f)),
-                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 3× hasar verir\n" +
+                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 1.5× hasar verir",
+                    Add(PlayerStat.CounterMultiplier, 1.5f)),
+                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 2× hasar verir\n" +
                      "Karşı vuruş öldürürse 2 sn hasar almazsın",
-                    Add(PlayerStat.CounterMultiplier, 3f), Add(PlayerStat.CounterKillSeconds, 2f)),
-                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 5× hasar verir;\n" +
-                     "boss olmayan düşmanı doğrudan öldürür\n" +
+                    Add(PlayerStat.CounterMultiplier, 2f), Add(PlayerStat.CounterKillSeconds, 2f)),
+                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 3× hasar verir;\n" +
+                     "boss ve elit olmayan düşmanı doğrudan öldürür\n" +
                      "Karşı vuruş öldürürse 2 sn hasar almazsın, hareket hızın +2, saldırı hızın +%60",
-                    Add(PlayerStat.CounterMultiplier, 5f), Add(PlayerStat.CounterExecute, 1f),
+                    Add(PlayerStat.CounterMultiplier, 3f), Add(PlayerStat.CounterExecute, 1f),
                     Add(PlayerStat.CounterKillSeconds, 2f), Add(PlayerStat.CounterKillMoveSpeed, 2f),
                     Add(PlayerStat.CounterKillAttackSpeed, 0.6f)));
 
