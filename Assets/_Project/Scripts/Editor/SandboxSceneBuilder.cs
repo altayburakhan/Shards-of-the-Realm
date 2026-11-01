@@ -901,6 +901,8 @@ namespace ShardsOfTheRealm.EditorTools
                 LightingBuilder.HandLightRadius, LightingBuilder.HandLightIntensity, Vector2.zero);
             player.AddComponent<MasteryVisuals>().Configure(LightingBuilder.UnlitMaterial(), LightingBuilder.SilhouetteMaterial(),
                 body, rig.Weapon, handLight.gameObject, PixelArtTextureImporter.CharacterPixelsPerUnit);
+            // Büyü Kalkanı: blok tutulurken çevresinde mor balon (her yönden korunur).
+            player.AddComponent<ArcaneBubble>().Configure(body, LightingBuilder.UnlitMaterial());
             player.AddComponent<SentinelMasteryVisuals>().Configure(LightingBuilder.UnlitMaterial(), LightingBuilder.SilhouetteMaterial(),
                 LoadSprite(GuardShieldSpritePath), body, rig.Shield, PixelArtTextureImporter.CharacterPixelsPerUnit);
             // Meteorit Kalkan duvarı: R ile önüne dikilir, R ile (ya da yanına gelip E ile) geri alınır.
