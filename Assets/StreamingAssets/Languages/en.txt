@@ -1,0 +1,975 @@
+# ============================================================
+# SHARDS OF THE REALM - GAME TEXTS (English)
+# ============================================================
+# Every text in the game comes from these files. Edit, save, restart the game.
+#   - Line format:  key = text
+#   - Do not change the key (left of "="); only edit the text on the right.
+#   - \n is a new line. {0}, {1} ... are replaced by a number or a name; you may reorder them.
+#   - Lines starting with # are comments.
+# Any key missing here falls back to Turkish (tr.txt).
+# ============================================================
+
+language.name = English
+language.culture = en-US
+
+# ------------------------------------------------------------
+# Common
+# ------------------------------------------------------------
+common.back = Back
+common.cancel = Cancel
+common.gold_amount = {0} gold
+common.none = none
+
+# ------------------------------------------------------------
+# Settings
+# ------------------------------------------------------------
+settings.title = Settings
+settings.master = Master Volume
+settings.music = Music
+settings.effects = Effects
+settings.enemies = Enemy Sounds
+settings.language = Language
+
+# ------------------------------------------------------------
+# Game
+# ------------------------------------------------------------
+game.title_1 = Shards
+game.title_2 = of the Realm
+
+# ------------------------------------------------------------
+# Main menu
+# ------------------------------------------------------------
+menu.start = Start
+menu.camp = Camp
+menu.quit = Quit
+menu.class_select = Choose a class
+menu.class_select_camp = Choose a class for the Camp
+menu.class_hint = Hover over a class.
+
+# ------------------------------------------------------------
+# Classes
+# ------------------------------------------------------------
+class.warrior.name = Warrior
+class.warrior.description = Wields sword and shield. Excels at both attack and defense.
+class.mage.name = Mage
+class.ranger.name = Ranger
+class.locked = Coming soon.
+class.unknown = Class
+subclass.fighter.name = Fighter
+subclass.fighter.description = A path focused on attack and damage.
+subclass.sentinel.name = Sentinel
+subclass.sentinel.description = A path focused on defense and counterattacks.
+
+# ------------------------------------------------------------
+# Character creation
+# ------------------------------------------------------------
+creation.title = Create Your Character
+creation.appearance = Appearance
+creation.hair = Hair
+creation.hair_color = Hair Color
+creation.eye_color = Eye Color
+creation.skin_color = Skin Tone
+creation.random = Random
+creation.start = Begin Adventure
+hair.messy = Messy
+hair.topknot = Topknot
+hair.long = Long
+hair.ponytail = Ponytail
+hair.bald = Bald
+
+# ------------------------------------------------------------
+# Enemies
+# ------------------------------------------------------------
+enemy.Bat.name = Bat
+enemy.Bat.encounter = Flies through the air and is very fast. Its bite poisons you for a few seconds.
+enemy.Bat.tip = It flies over pits; watch for the moment it swoops in to bite.
+enemy.GiantSkeleton.name = Giant Skeleton
+enemy.GiantSkeleton.encounter = A huge, heavy skeleton. It strikes slowly, but a single hit hurts a lot.
+enemy.GiantSkeleton.tip = Roll away while it winds up, then strike from behind.
+enemy.Goblin.name = Goblin Raider
+enemy.Goblin.encounter = A fast and bold raider. It rushes you and strikes quickly and often, but has little health.
+enemy.Goblin.tip = They come in numbers; don't let them surround you, take them down one by one.
+enemy.GoblinArcher.name = Goblin Archer
+enemy.GoblinArcher.encounter = Shoots arrows from afar and won't come close; if you charge it, it backs off.
+enemy.GoblinArcher.tip = Catch the arrows with your shield and roll to close the gap fast.
+enemy.GoblinBomber.name = Goblin Bomber
+enemy.GoblinBomber.encounter = Runs at you and lights its fuse; the red circle growing on the ground is the blast area.
+enemy.GoblinBomber.tip = Kill it before the fuse burns or leave the circle; the blast hurts enemies too.
+enemy.Mimic.name = Mimic
+enemy.Mimic.encounter = A monster disguised as a chest! It comes alive when you try to open it and bites hard.
+enemy.Mimic.tip = When killed it opens like a real chest; don't miss the reward.
+enemy.Necromancer.name = Necromancer
+enemy.Necromancer.encounter = It never strikes itself; when it sees you it raises skeletons and keeps its distance.
+enemy.Necromancer.tip = Take it down first; its skeletons crumble when it dies.
+enemy.ShieldSoldier.name = Shield Soldier
+enemy.ShieldSoldier.encounter = Its shield stops most hits from the front; it stays open for a moment after attacking.
+enemy.ShieldSoldier.tip = Hit it from the side or behind; poison and burning ignore the shield.
+enemy.Skeleton.name = Skeleton
+enemy.Skeleton.encounter = Slow but sturdy. Its rusty sword hits hard and knocks you back.
+enemy.Skeleton.tip = Block or step back when it raises its sword, then strike back.
+enemy.SkeletonArcher.name = Skeleton Archer
+enemy.SkeletonArcher.encounter = A skeleton that shoots hard, fast arrows from afar; it keeps a set distance from you.
+enemy.SkeletonArcher.tip = Block its arrows and approach from behind cover.
+enemy.Slime.name = Slime
+enemy.Slime.encounter = Its bite poisons with acid. When it dies it splits into two small, fast slimes.
+enemy.Slime.tip = Clear the small ones right after the split, or they will surround you.
+enemy.SlimeSmall.name = Small Slime
+
+# ------------------------------------------------------------
+# Bosses
+# ------------------------------------------------------------
+boss.MadSoldier.name = Mad Soldier
+boss.MadSoldier.encounter = Swings his sword, slams the ground or charges into a wall; he warns before every attack. He enrages at half health.
+boss.MadSoldier.tip = Strike during the pause after his attacks; when enraged he is stunned after a charge.
+boss.Minotaur.name = Giant Minotaur
+boss.Minotaur.encounter = Strikes often with his axe; now and then he spins after you, charges, or sends shockwaves through the ground.
+boss.Minotaur.tip = He is stunned after spinning and charging: deal your heaviest damage then.
+
+# ------------------------------------------------------------
+# Equipment names
+# ------------------------------------------------------------
+equipment.amethyst_shield.name = Amethyst Shield
+equipment.amethyst_sword.name = Amethyst Sword
+equipment.ancient_shield.name = Ancient Shield
+equipment.ancient_sword.name = Ancient Sword
+equipment.arcane_shield.name = Arcane Shield
+equipment.arcane_sword.name = Arcane Sword
+equipment.ash_shield.name = Ash Shield
+equipment.ash_sword.name = Ash Sword
+equipment.blood_shield.name = Blood Shield
+equipment.blood_sword.name = Blood Sword
+equipment.bone_shield.name = Bone Shield
+equipment.bone_sword.name = Bone Sword
+equipment.brass_shield.name = Brass Shield
+equipment.brass_sword.name = Brass Sword
+equipment.bronze_shield.name = Bronze Shield
+equipment.bronze_sword.name = Bronze Sword
+equipment.chainmail.name = Chainmail
+equipment.crystal_shield.name = Crystal Shield
+equipment.crystal_sword.name = Crystal Sword
+equipment.cursed_shield.name = Cursed Shield
+equipment.cursed_sword.name = Cursed Sword
+equipment.dwarven_shield.name = Dwarven Shield
+equipment.dwarven_sword.name = Dwarven Sword
+equipment.elven_shield.name = Elven Shield
+equipment.elven_sword.name = Elven Sword
+equipment.ember_shield.name = Ember Shield
+equipment.ember_sword.name = Ember Sword
+equipment.frost_shield.name = Frost Shield
+equipment.frost_sword.name = Frost Sword
+equipment.gambeson.name = Gambeson
+equipment.ghost_shield.name = Ghost Shield
+equipment.ghost_sword.name = Ghost Sword
+equipment.gold_shield.name = Golden Shield
+equipment.gold_sword.name = Golden Sword
+equipment.holy_shield.name = Holy Shield
+equipment.holy_sword.name = Holy Sword
+equipment.iron_shield.name = Iron Shield
+equipment.iron_sword.name = Iron Sword
+equipment.knight_shield.name = Knight's Shield
+equipment.knight_sword.name = Knight's Sword
+equipment.leather_cuirass.name = Leather Cuirass
+equipment.magma_shield.name = Magma Shield
+equipment.magma_sword.name = Magma Sword
+equipment.meteorite_shield.name = Meteorite Shield
+equipment.meteorite_sword.name = Meteorite Sword
+equipment.phoenix_shield.name = Phoenix Shield
+equipment.phoenix_sword.name = Phoenix Sword
+equipment.rusted_shield.name = Rusted Shield
+equipment.rusted_sword.name = Rusted Sword
+equipment.sea_shield.name = Sea Shield
+equipment.sea_sword.name = Sea Sword
+equipment.shadow_shield.name = Shadow Shield
+equipment.shadow_sword.name = Shadow Sword
+equipment.silver_shield.name = Silver Shield
+equipment.silver_sword.name = Silver Sword
+equipment.star_shield.name = Star Shield
+equipment.star_sword.name = Star Sword
+equipment.storm_shield.name = Storm Shield
+equipment.storm_sword.name = Storm Sword
+equipment.swamp_shield.name = Swamp Shield
+equipment.swamp_sword.name = Swamp Sword
+equipment.thorn_shield.name = Thorn Shield
+equipment.thorn_sword.name = Thorn Sword
+equipment.vine_shield.name = Vine Shield
+equipment.vine_sword.name = Vine Sword
+equipment.void_shield.name = Void Shield
+equipment.void_sword.name = Void Sword
+equipment.wooden_shield.name = Wooden Shield
+equipment.wooden_sword.name = Wooden Sword
+
+# ------------------------------------------------------------
+# Traits
+# ------------------------------------------------------------
+upgrade.agility.name = Agility
+upgrade.agility.description = Movement speed +15%.
+upgrade.blood_passion.name = Bloodlust
+upgrade.blood_passion.tier1 = Sword damage +10%\nEnemies you hit bleed for 3 s (5 damage per second)
+upgrade.blood_passion.tier2 = Sword damage +10%\nAttack speed +20%\nEnemies you hit bleed for 3 s; each hit stacks bleeding up to 3 times
+upgrade.blood_passion.tier3 = Sword damage +30%\nAttack speed +40%\nEnemies you hit bleed for 3 s; each hit stacks bleeding up to 3 times\nYou heal for 10% of bleed damage
+upgrade.counter_attack.name = Counterattack
+upgrade.counter_attack.tier1 = After blocking a frontal hit, your next sword hit deals 1.5× damage
+upgrade.counter_attack.tier2 = After blocking a frontal hit, your next sword hit deals 2× damage\nIf the counter kills, you take no damage for 2 s
+upgrade.counter_attack.tier3 = After blocking a frontal hit, your next sword hit deals 3× damage;\nit instantly kills enemies that are not bosses or elites\nIf the counter kills, you take no damage for 2 s, movement speed +2, attack speed +60%
+upgrade.face_to_face.name = Face to Face
+upgrade.face_to_face.tier1 = After a kill, damage taken is reduced by 30% for 1 s
+upgrade.face_to_face.tier2 = After a kill, damage taken is reduced by 50% for 2 s
+upgrade.face_to_face.tier3 = After a kill, damage taken is reduced by 70% for 2 s
+upgrade.healing.name = Healing
+upgrade.healing.description = Instantly heal 40% of your max health.
+upgrade.heavy_blow.name = Heavy Blow
+upgrade.heavy_blow.tier1 = Sword damage +30%\nAttack speed -20%\nKnockback +2 units
+upgrade.heavy_blow.tier2 = Sword damage +60%\nAttack speed -40%\nKnockback +3 units\nEnemies knocked into any structure (walls included) take 30 extra damage
+upgrade.heavy_blow.tier3 = Sword damage +100%\nKnockback +5 units\nEnemies knocked into a structure take 50 extra damage
+upgrade.keen_eye.name = Keen Eye
+upgrade.keen_eye.description = Critical hit chance +10% (critical hits deal 2× damage).
+upgrade.quick_blade.name = Quick Blade
+upgrade.quick_blade.description = Attack speed +15%.
+upgrade.strength.name = Strength
+upgrade.strength.description = Sword damage +20%.
+upgrade.sturdy_shield.name = Sturdy Shield
+upgrade.sturdy_shield.tier1 = Blocking stops 90% of frontal damage
+upgrade.sturdy_shield.tier2 = Blocking stops all frontal damage\nYou don't slow down while blocking
+upgrade.sturdy_shield.tier3 = Blocking stops all frontal damage\nYou don't slow down while blocking\nBlocked attackers are stunned for 1 s
+upgrade.sword_master.name = Sword Master
+upgrade.sword_master.tier1 = Damage falloff across a swing is halved
+upgrade.sword_master.tier2 = Every enemy in a swing takes the same damage
+upgrade.sword_master.tier3 = Every enemy in a swing takes the same damage\nCombo (3rd attack in a row): you lunge 2 units forward
+upgrade.turtle.name = Turtle Shield
+upgrade.turtle.tier1 = Shield angle +30°
+upgrade.turtle.tier2 = Shield angle +120°\nBlocked attackers take 5 damage
+upgrade.turtle.tier3 = Shield angle +210° (all directions)\nBlocked attackers take damage equal to 10% of your max health
+upgrade.vitality.name = Vitality
+upgrade.vitality.description = Max health +20.
+upgrade.wide_range.name = Wide Arc
+upgrade.wide_range.tier1 = Swing angle +10°\nAttack range +0.5 units
+upgrade.wide_range.tier2 = Swing angle +30°\nAttack range +1 unit
+upgrade.wide_range.tier3 = Swing angle +80°\nAttack range +2 units
+
+# ------------------------------------------------------------
+# Camp upgrades
+# ------------------------------------------------------------
+meta.attack.name = Attack
+meta.attack.description = +{0} sword damage
+meta.blast_roll.name = Blast Roll
+meta.blast_roll.description = {0} damage around you when a roll ends
+meta.blood_leech.name = Blood Leech
+meta.blood_leech.description = Combo: heal for {0}% of the damage dealt
+meta.damage_reduction.name = Damage Reduction
+meta.damage_reduction.description = Take {0}% less damage
+meta.giant_heart.name = Giant Heart
+meta.giant_heart.description = +{0} max health
+meta.gold_scent.name = Scent of Gold
+meta.gold_scent.description = +{0}% gold
+meta.health.name = Vitality
+meta.health.description = +{0} max health
+meta.keen_eye.name = Keen Eye
+meta.keen_eye.description = +{0}% critical hit chance
+meta.last_breath.name = Last Breath
+meta.last_breath.description = Survives one lethal hit per floor
+meta.lucky_chest.name = Lucky Chest
+meta.lucky_chest.description = {0}% chance for a 4th choice in chests
+meta.lucky_escape.name = Lucky Escape
+meta.lucky_escape.description = Each hit dodged with a roll drops {0} gold
+meta.master_blade.name = Master Blade
+meta.master_blade.description = +{0} sword damage
+meta.nimble_body.name = Nimble Body
+meta.nimble_body.description = Roll cooldown -{0} s
+meta.oracle.name = Oracle
+meta.oracle.description = Reroll chest choices {0} time(s) per floor
+meta.prepared.name = Prepared
+meta.prepared.description = Start a run with +{0} random scroll(s)
+meta.recovery.name = Recovery
+meta.recovery.description = +{0}% healing after a boss
+meta.roll.name = Roll Master
+meta.roll.description = Roll cooldown -{0} s
+meta.roll_guard.name = Untouchable
+meta.roll_guard.description = +{0} s invulnerability while rolling
+meta.roll_tackle.name = Roll Tackle
+meta.roll_tackle.description = {0} damage to enemies you roll into
+meta.second_wind.name = Second Wind
+meta.second_wind.description = At low health, heal {0}% over 3 s
+meta.secret_sense.name = Secret Sense
+meta.secret_sense.description = Hidden walls show on the map
+meta.shadow_step.name = Shadow Step
+meta.shadow_step.description = The first hit within {0} s after a roll is a critical hit
+meta.shockwave.name = Shockwave
+meta.shockwave.description = Combo sends a wave that passes through walls ({0}% damage)
+meta.stone_skin.name = Stone Skin
+meta.stone_skin.description = Take {0}% less damage
+meta.swift_hand.name = Swift Hand
+meta.swift_hand.description = +{0}% attack speed
+meta.third_hit.name = Third Strike
+meta.third_hit.description = Combo hit +{0} damage
+meta.treasure.name = Treasure Hunter
+meta.treasure.description = +{0}% gold
+meta.wall_strike.name = Beyond the Wall
+meta.wall_strike.description = Your sword reaches behind walls
+meta.wind_stride.name = Wind Stride
+meta.wind_stride.description = +{0}% movement speed
+
+# ------------------------------------------------------------
+# Scrolls
+# ------------------------------------------------------------
+scroll.blood_moon.name = Blood Moon Scroll
+scroll.blood_moon.description = Enemies are 25% faster and tougher. Clear the floor for a trait orb.
+scroll.bone_legion.name = Bone Legion Scroll
+scroll.bone_legion.description = Undead only, and lots of them. Clear the floor for a guaranteed item.
+scroll.darkness.name = Darkness Scroll
+scroll.darkness.description = The lights go out; enemies drop double gold.
+scroll.exploration.name = Exploration Scroll
+scroll.exploration.description = A wide, branching area. The map is revealed. Find 3 relics: each grants power, all three open the vault.
+scroll.giant_hunt.name = Giant Hunt Scroll
+scroll.giant_hunt.description = Few enemies, all elites. Clear the floor for a guaranteed item.
+scroll.gold_rush.name = Gold Rush Scroll
+scroll.gold_rush.description = Time limit! Make it in time for gold and a guaranteed item.
+scroll.mystery.name = Mystery Scroll
+scroll.mystery.description = More secret passages and traps. Chests are mysterious. Touch the Oracle Stone for a random rule and a doubled reward.
+scroll.treasure.name = Treasure Scroll
+scroll.treasure.description = Raises the chance of chests and loot; fewer enemies and traps.
+scroll.war.name = War Scroll
+scroll.war.description = More enemies and traps, fewer pits; tougher encounters.
+
+# ------------------------------------------------------------
+# Synergies
+# ------------------------------------------------------------
+synergy.dangerous_labyrinth.name = Dangerous Labyrinth
+synergy.dangerous_labyrinth.description = A large, branching area; every enemy knows where you are. An unkillable Shadow Hunter chases you: it retreats after 3 hits, drops gold, and returns after a while.
+synergy.dangerous_mystery.name = Dangerous Mystery
+synergy.dangerous_mystery.description = A few more elite enemies and a Cursed Arena: step inside and a crimson ring closes, then 3 waves arrive (one at a time). Finish it for an uncursed weapon of cursed-chest tier and 40 gold.
+synergy.guarded_treasure.name = Guarded Treasure
+synergy.guarded_treasure.description = An elite guardian waits by every chest; the chest stays locked until it dies. Opening it also gives an item one tier higher.
+synergy.hidden_riches.name = Hidden Riches
+synergy.hidden_riches.description = Relics become map pieces (10 gold each). All three reveal the hidden chest on the map; open it with your sword.
+synergy.lost_ruins.name = Lost Ruins
+synergy.lost_ruins.description = Linked teleport gates on the map: they connect distant ends to nearby ones. The ruin's chest waits by the farthest gate.
+
+# ------------------------------------------------------------
+# Camp
+# ------------------------------------------------------------
+camp.title = Camp · {0}
+camp.hint = Hover over an upgrade · Drag to pan, scroll to zoom.
+camp.requirement = {0} level {1}
+camp.requirement_and = {0} and {1}
+camp.locked = Locked: requires {0}
+camp.per_level = {0} / level
+camp.max_level = Max level
+camp.price = Price: {0} gold
+camp.reset_button = Reset ({0})
+camp.reset_title = Reset upgrades?
+camp.reset_confirm = Reset
+camp.reset_summary = All upgrades of this class will be reset.\nFee: {0}. Half of what you spent is returned: {1}\nVault: {2}  →  {3}
+camp.reset_not_enough = You need {0} gold in the vault to reset.
+camp.reset_done = Upgrades reset: paid {0} gold, {1} returned.
+camp.nothing_to_reset = There are no upgrades to reset.
+
+# ------------------------------------------------------------
+# Slots
+# ------------------------------------------------------------
+slot.weapon = Sword
+slot.shield = Shield
+slot.armor = Armor
+slot.head = Helmet
+slot.necklace = Necklace
+slot.ring = Ring
+
+# ------------------------------------------------------------
+# Game menu
+# ------------------------------------------------------------
+gamemenu.title = Menu
+gamemenu.bar.inventory = Inventory
+gamemenu.bar.map = Map (M)
+gamemenu.bar.skills = Skills
+gamemenu.bar.settings = Settings
+gamemenu.tab.inventory = Inventory
+gamemenu.tab.map = Map
+gamemenu.tab.skills = Skills
+gamemenu.tab.settings = Settings
+gamemenu.slot_empty = No {0}
+gamemenu.worn = Equipped:
+gamemenu.drag_to_equip = Drag onto the character to equip
+gamemenu.slot_soon = Items for this slot are coming soon.
+gamemenu.slot_drag = Empty: drag a {0} from the bag.
+gamemenu.weapon_locked = The sword can't be unequipped; swap it with another sword.
+gamemenu.no_extras = No extra properties
+gamemenu.section.stats = Stats
+gamemenu.section.abilities = Abilities
+gamemenu.section.set_bonus = Set Bonus
+gamemenu.set_active = Active: sword and shield from the same set
+gamemenu.set_inactive = Activates with the sword and shield of the same set
+gamemenu.scroll = Scroll
+gamemenu.section.effect = Effect
+gamemenu.taken_times = Taken {0} times
+gamemenu.tier = Tier {0}/{1}
+gamemenu.section.now = Current
+gamemenu.section.next = Next tier
+gamemenu.max_tier = You reached the highest tier
+gamemenu.section.bag = Bag
+gamemenu.section.scrolls = Scrolls
+gamemenu.no_scrolls = No scrolls
+gamemenu.bag_hint = Drag and drop: equip, unequip, swap\nDrop outside the window: throw away
+gamemenu.no_map = No map
+gamemenu.map.you = You
+gamemenu.map.exit = Exit
+gamemenu.map.relic = Relic
+gamemenu.map.close = M: close
+gamemenu.no_skills = You haven't taken any upgrades this run.
+upgrade_category.weapon = Weapon
+upgrade_category.class = Class
+upgrade_category.general = General
+
+# ------------------------------------------------------------
+# Item effects
+# ------------------------------------------------------------
+effect.room_gold = +{0} gold at the end of each floor
+effect.set_scrolls_per_room = {0} random scroll(s) at the end of each floor
+effect.set_flat_damage_reduction = damage taken -{0}
+effect.bash_damage = Shield bash +{0} damage
+effect.bash_stun_seconds = Shield bash stuns for +{0} s
+effect.trap_blast_damage = Broken traps explode: {0} damage
+effect.trap_blast_radius = The blast spreads {0} units around
+effect.trap_blast_chain = The blast also sets off nearby traps (chain)
+effect.set_trap_break_damage_boost = breaking a trap gives {1}% more damage for {0} s
+effect.wall_slow = Enemies around the wall are slowed by {0}%
+effect.wall_slow_radius = Slow area reaches {0} units from the wall
+effect.wall_width = The wall becomes a {0}-unit barrier
+effect.wall_explodes = The wall explodes with the Meteorite Sword's blast
+effect.set_wall_damage_boost = placing a wall gives {1}% more damage for {0} s
+effect.hit_slow = Enemies you hit are slowed by {0}%
+effect.hit_slow_seconds = Slow lasts {0} s
+effect.ice_wave_seconds = Z: an ice wave ahead, slows by {1}% for {0} s
+effect.ice_wave_freezes = The ice wave freezes enemies that are already slowed
+effect.set_slowed_damage_reduction = damage from slowed enemies -{0}%
+effect.block_frost = Blocking chills the attacker (each stack slows by {0}%, {1} stacks freeze; bosses don't freeze but are slowed 30% more for 2 s)
+effect.freeze_seconds = Freeze lasts {0} s
+effect.thaw_damage = Frozen enemies take {0} damage when they thaw
+effect.hit_root_chance = Hits have a {0}% chance to root the enemy
+effect.hit_root_seconds = Root lasts {0} s
+effect.vine_lash_seconds = Z: a vine toward the cursor roots enemies it hits for {0} s
+effect.set_heal_per_root = +{0} health per rooted enemy
+effect.block_root_chance = Blocked enemies have a {0}% chance to be rooted
+effect.block_root_seconds = Block root lasts {0} s
+effect.crit_damage_bonus = Critical damage +{0}x
+effect.block_crit_chance = Critical chance +{1}% for {0} s after a block
+effect.set_heal_per_crit = +{0} health per critical hit
+effect.hit_burn_seconds = Enemies you hit burn for {0} s
+effect.hit_burn_damage = Burning deals {0} damage per second
+effect.magma_spray_damage = Z: a cone of magma ahead, {0} damage and {1} s of burning
+effect.magma_spray_extends = Magma adds to a burning enemy's remaining time
+effect.block_burn_seconds = Blocked enemies burn for {0} s
+effect.block_burn_damage = Block burn deals {0} damage per second
+effect.fire_aura = R: flames surround you for {0} s, burning nearby enemies
+effect.rift_every_hits = Every {0}th hit opens a void rift on the target
+effect.rift_radius = The rift pulls in enemies within {0} units
+effect.rift_close_damage = The rift deals {0} damage around it when it closes
+effect.void_step_distance = Z: teleport {0} units toward the cursor
+effect.set_shield_per_pull = {1} temporary shield for {0} s per enemy pulled by the rift
+effect.block_pull_every = Every {0} successful blocks pull nearby enemies toward you
+effect.block_pull_radius = The pull reaches {0} units around
+effect.block_pull_seconds = The pull lasts {0} s
+effect.full_health_damage_bonus = {0}% extra damage to enemies at full health
+effect.full_health_damage_reduction = Damage from enemies at full health -{0}%
+effect.set_full_health_kill_invulnerable = killing an enemy at full health makes you invulnerable for {0} s
+effect.war_stack_damage = Each consecutive attack gives a War Stack: +{0} damage per stack
+effect.war_stack_max = Up to {0} stacks
+effect.war_stack_seconds = Stacks reset {0} s after the last attack
+effect.set_damage_reduction_per_stack = Damage taken -{0} per War Stack
+effect.hurt_damage_reduction = Damage taken -{1}% for {0} s after being hit
+effect.elf_dash_distance = Z: dash {0} units toward the cursor
+effect.elf_dash_damage = The dash deals {0} damage to enemies in the way
+effect.set_dash_speed_boost = movement speed +{0}% after dashes and rolls
+effect.set_dash_speed_seconds = the speed boost lasts {0} s
+effect.extra_dodge_charges = +{0} roll charge(s)
+effect.chain_lightning_chance = Hits have a {0}% chance for chain lightning: half the hit's damage
+effect.chain_lightning_targets = The chain jumps between up to {0} enemies
+effect.lightning_strike_chance = Hits have a {0}% chance to call lightning on the target
+effect.lightning_strike_damage = The lightning deals {0} extra damage, half to nearby enemies
+effect.lightning_strike_jumps = The lightning jumps to {0} enemies
+effect.storm_surge_bonus = Z: lightning chances +{0}%
+effect.storm_surge_seconds = The storm lasts {0} s
+effect.set_chain_link_seconds = enemies linked by the chain stay linked for {0} s; damage to one hits them all
+effect.lightning_resistance = Lightning resistance {0}%
+effect.block_lightning_bonus = Each block increases lightning damage by {0}%
+effect.block_lightning_seconds = Block stacks last {0} s
+effect.block_lightning_stacks = Up to {0} stacks
+effect.lifesteal = {0}% of hit damage becomes health (+1% for every 5% of missing health)
+effect.blood_drain = If you don't hit an enemy for {0} s, you lose {1}% of your max health per second (can kill!)
+effect.blood_wave_damage = Z: a blood wave ahead, {0} damage
+effect.blood_wave_heal = {0}% of the blood wave's damage becomes health
+effect.set_low_health_threshold = while health is below {0}%
+effect.set_low_health_reduction = damage taken at low health -{0}%
+effect.block_heal_low_health = Below 50% health, blocking restores {0}% of missing health
+effect.low_health_block_bonus = Block +{0}% below 50% health
+effect.high_health_block_penalty = Block -{0}% above 50% health
+effect.low_health_damage_reduction = Damage taken -{0}% below 30% health
+effect.summon_skeleton = Z: summons a skeleton companion (2x health, 0.5x your damage)
+effect.summon_archer = Z: summons a skeleton archer companion (1x health, 0.5x damage)
+effect.summon_giant = Z: summons a giant skeleton companion (3x health, 1x damage)
+effect.companion_attack_speed = Skeleton companions' attack speed +{0}%
+effect.set_companion_attack_speed = skeletons' total attack speed +{0}%
+effect.set_companion_health = skeletons' health +{0}%
+effect.corpse_skeleton_chance = Slain enemies have a {0}% chance to rise as a small skeleton companion (health floor x2, damage floor)
+effect.rot_seconds = Hits inflict rot for {0} s
+effect.rot_damage = Rot deals {0} damage per second
+effect.rot_spread_targets_max = When a rotting enemy dies, the rot spreads to nearby enemies
+effect.rot_spread_targets = When a rotting enemy dies, the rot spreads to {0} nearby enemies
+effect.rot_damage_reduction = Damage from rotting enemies -{0}%
+effect.set_rot_damage_reduction = damage from rotting enemies a further -{0}%
+effect.rot_kill_reduction = Killing a rotting enemy briefly reduces damage taken by {0}%
+effect.rot_kill_reduction_seconds = This reduction lasts {0} s
+effect.star_burst_damage = Star burst: {0} extra damage, half to nearby enemies
+effect.star_energy_max = Each attack gives 1 Star Energy; at {0} energy the next attack bursts
+effect.star_fall_damage = Z: a star falls at the cursor, {0} damage
+effect.set_shield_per_star_burst = {1} temporary shield for {0} s per star burst
+effect.set_shield_point_cap = temporary shield up to {0} points
+effect.kill_shield_points = {0} temporary shield points per kill
+effect.kill_shield_seconds = Points last {0} s
+effect.shield_point_cap = Up to {0} points
+effect.echo_percent = Echo: hitting the same enemy again within {0} s deals {1}% of the previous hit as extra damage and reapplies effects
+effect.echo_nearby_damage = The echo deals {0} damage to nearby enemies
+effect.sound_wave_damage = Z: a wide sound wave ahead, {0} damage
+effect.sound_wave_stun = The sound wave stuns for {0} s
+effect.set_echo_disarm_seconds = when an echo triggers, the enemy can't attack for {0} s
+effect.counter_sound_percent = The first attack within {0} s after a block deals {1}% extra sound damage
+effect.counter_sound_splash = Half of the sound damage also hits enemies near the main target
+effect.counter_sound_spread = Sound damage spreads to every enemy hit by that swing
+effect.holy_blade = 200% more damage to the undead, 50% less to the living
+effect.undead_heal_block_radius = Undead within {0} units can't regenerate
+effect.undead_kill_blast = Killing an undead deals {1} damage to undead within {0} units
+effect.undead_kill_heal = Killing an undead restores {0} health
+effect.undead_fear_radius = The undead can't come within {0} units and flee
+effect.set_undead_damage_reduction_max = the undead can't damage you
+effect.set_undead_damage_reduction = damage from the undead -{0}%
+effect.undead_damage_reduction = Damage from the undead -{0}%
+effect.undead_hit_speed = Hitting an undead gives +{0}% movement speed
+effect.undead_hit_speed_seconds = The speed boost lasts {0} s
+effect.undead_block_heal = Blocked undead attacks heal you for their damage
+effect.water_stack_max = Each attack gives 1 Water Stack; at {0} stacks the next attack starts Water Renewal
+effect.water_burst_damage = When the stacks are full, the attack deals {0} extra damage
+effect.water_regen_per_second = Water Renewal restores {0} health per second
+effect.water_regen_seconds = Water Renewal lasts {0} s
+effect.water_jet_damage = Z: a piercing water jet toward the cursor, {0} damage, every hit starts Water Renewal
+effect.set_water_regen_seconds = Water Renewal lasts {0} s longer
+effect.block_push_distance = Blocked attackers are pushed back {0} units
+effect.ember_burst_damage = Each hit adds 1 ember stack; at {0} stacks the target bursts: {1} damage
+effect.ember_burst_max_health = The ember burst also deals {0}% of max health
+effect.ember_all_targets = Ember stacks apply to every enemy hit
+effect.set_ember_boost = {0}% more damage after an ember burst
+effect.set_ember_boost_seconds = the damage boost lasts {0} s
+effect.ember_retaliate_max = When hit, an ember stack is left on the attacker (up to {0})
+effect.ember_fire_vulnerability = Enemy fire resistance -{0}% per ember stack
+effect.disease_seconds = Attacks inflict Swamp Disease for {0} s
+effect.disease_damage = The disease deals {0} poison damage per second
+effect.disease_spread_targets_max = When a diseased enemy dies, the disease spreads to enemies around it
+effect.disease_spread_targets = When a diseased enemy dies, the disease spreads to {0} nearby enemies
+effect.disease_spread_radius = It spreads {0} units around
+effect.set_diseased_damage_bonus = damage to diseased enemies +{0}%
+effect.block_disease_seconds = Blocking inflicts {0} s of disease and 1 stack on the attacker
+effect.disease_slow = Enemies with {0} stacks are slowed by {1}%
+effect.set_knight_charge_damage = Z (while blocking): charge up to a wall, {0} damage to enemies in front
+effect.set_knight_charge_stun = the charge stuns for {0} s
+effect.set_knight_charge_invulnerable = you take no damage while charging
+effect.dwarven_stun_every = Every {0}th attack stuns for {1} s
+effect.dwarven_block_stun_every = Every {0}th block stuns the attacker for {1} s
+effect.dwarf_slam_damage = Z: a ground slam ahead, {0} damage
+effect.dwarf_slam_stun = The ground slam stuns non-boss enemies for {0} s
+effect.shield_slam_stun = R: slam the ground with your shield, enemies in front are stunned for {0} s
+effect.set_stunned_damage_bonus = damage to stunned enemies +{0}%
+effect.arcane_circle = Attacks hit all around you instead of a cone (more angle means a wider circle)
+effect.arcane_swing_damage = Deals {0}% of attack damage
+effect.arcane_wave_damage = Z: an arcane wave toward the cursor, {0} damage to every enemy it passes through
+effect.arcane_wave_slow = The wave slows enemies it hits for {0} s
+effect.arcane_echo_damage = A second wave behind those it hits: {0} damage
+effect.set_arcane_shield_chance = when the arcane wave deals damage, {0}% chance for {1} temporary shield points
+effect.arcane_block_all = Blocking stops attacks from every direction
+effect.block_efficiency = Block efficiency {0}%
+effect.block_sensitize = Blocked attackers take {1}% more damage for {0} s
+effect.fire_resistance_max = You take no fire damage
+effect.fire_resistance = Fire resistance {0}%
+effect.burn_damage_reduction = Burn damage -{0}%
+effect.burn_immunity = Immune to burning
+effect.burn_heals = Burning heals you by the same amount instead of hurting
+effect.set_fire_heal = taking fire damage heals {0}
+effect.flying_damage_bonus = Damage to flying creatures +{0}%
+effect.flying_slow = All flying creatures are {0}% slower (regardless of distance)
+effect.flying_extra_gold = Flying creatures drop {0} extra gold
+effect.flying_damage_reduction = Damage from flying creatures -{0}%
+effect.flying_flat_reduction = Flying creatures' damage -{0} (regardless of distance)
+effect.power_orb_chance = Flying creatures have a {0}% chance to drop a power orb ({1} s random boost)
+effect.set_flying_damage_reduction = flying creatures' damage -{0}%
+effect.phoenix_flame_max = Each attack that hits gives 1 Flame (up to {0}); when full, the next attack bursts
+effect.phoenix_blast_damage = The flame burst deals {0} fire damage (main target and around it)
+effect.phoenix_flame_on_kill = {0} Flame returned per enemy killed by the burst
+effect.phoenix_ignore_resist = The burst ignores fire resistance and armor
+effect.phoenix_kill_boost = Each enemy killed by the burst gives +{1}% to the next burst for {0} s (up to {2})
+effect.phoenix_bolt_damage = Z: a phoenix toward the cursor, {0} damage to enemies in its path
+effect.phoenix_bolt_burn = The phoenix burns for {1} per second for {0} s
+effect.phoenix_bolt_triggers = The phoenix triggers the burst if Flames are full
+effect.phoenix_revive = You revive once when you die (again after the next boss is defeated)
+effect.phoenix_death_blast_damage = On lethal damage, {0} fire damage around you
+effect.phoenix_death_blast_radius = Death blast of {0} units (gold of the slain is collected)
+effect.phoenix_ash_energy = Every hit you take gives 1 Ash Energy (up to {0})
+effect.ash_reflect_seconds = R: spend all Ash Energy to reflect for {0} s
+effect.ash_reflect_per_energy = +{0} s per energy
+effect.ash_reflect_fraction = {0}% of damage taken returns to the attacker as fire
+effect.ash_reflect_energy_bonus = each Ash Energy increases the reflection by +{0}%
+effect.cursed_soul_steal = Each enemy you kill adds 1 Soul Curse: damage dealt +1, damage taken +0.5 (unlimited; the curse stays when you swap weapons)
+effect.thorn_damage = Enemies that attack you take {0} damage
+effect.thorn_slow = Enemies that attack you are slowed by {1}% for {0} s
+effect.thorn_attacker_damage = Damage to enemies that attacked you +{0}
+effect.thorn_bleed_seconds = Enemies that attack you bleed for {0} s
+effect.thorn_bleed_damage = Bleeding deals {0} damage per second
+effect.thorn_bleed_attack_slow = Attack speed -{0}% while bleeding
+effect.set_thorn_spike_damage = when hit in melee, thorns deal {0} damage to the attacker
+effect.set_thorn_poison_seconds = thorns poison for {0} s
+effect.set_thorn_poison_damage = thorn poison deals {0} damage per second
+effect.ghost_pass_enemies = You pass through enemies
+effect.ghost_phase_seconds = Z: pass through walls for {0} s
+effect.ghost_phase_damage = {0} damage to enemies you pass through during Z
+effect.set_ghost_phase_speed = movement speed +{0}% during Z
+effect.ghost_dash_distance = R: dash {0} units forward, leaving your ghost behind
+effect.ghost_return_seconds = You return to your ghost after {0} s
+effect.ghost_recall = Press R again to return to your ghost at once
+effect.ignore_armor = Ignores the enemy's armor and shield
+effect.armor_fraction = Armor: incoming damage -{0}%
+effect.set_boss_damage_bonus = all damage to bosses +{0}%
+effect.ancient_sword_seconds = Every {0} s, Ancient Energy: the next attack is empowered
+effect.ancient_bonus_damage = The empowered attack deals {0} extra damage
+effect.ancient_splash_damage = The empowered attack splashes {0} damage to nearby enemies
+effect.ancient_sword_speed = Movement speed +{1}% for {0} s after an empowered attack
+effect.set_ancient_hazard_immunity = traps and pits don't affect you for {0} s after an empowered attack
+effect.ancient_shield_seconds = Every {0} s, Ancient Energy: the next damage you take becomes 0
+effect.ancient_shield_heal = {0} health when damage is negated
+effect.ancient_shield_speed = Movement speed +{0}% when damage is negated
+effect.ancient_shield_speed_seconds = The speed boost lasts {0} s
+effect.set_burn_max_health_damage = burning enemies take {0}% of their max health as extra damage every second
+ability.shield_bash = Shield bash: left click while holding right click
+ability.break_traps = Breaks the traps your sword touches
+ability.placeable_wall = R: plant it as a wall, take it back with R
+
+# ------------------------------------------------------------
+# Item descriptions
+# ------------------------------------------------------------
+equipment.set_bonus_line = Set bonus: {0}
+equipment.tier_label = {0} tier
+equipment.legendary = Legendary (no tier)
+equipment.second_chest = 2nd chest chance +{0}%
+stat.damage = Damage +{0}
+stat.damage_percent = Damage +{0}%
+stat.range = Range +{0} units
+stat.range_percent = Range +{0}%
+stat.block = Block +{0}%
+stat.attack_speed_percent = Attack speed +{0}%
+stat.max_health = Max health +{0}
+stat.max_health_percent = Max health +{0}%
+stat.move_speed_percent = Movement speed +{0}%
+stat.crit_chance = Critical chance +{0}%
+tier.white = White
+tier.green = Green
+tier.blue = Blue
+tier.purple = Purple
+tier.orange = Orange
+
+# ------------------------------------------------------------
+# Skills (Z / R)
+# ------------------------------------------------------------
+skill.cooldown = Cooldown {0} s
+skill.ice_wave = Ice wave: slows enemies ahead by {1}% for {0} s
+skill.ice_wave.freezes = enemies already slowed freeze
+skill.vine_lash = Vine: reaches {0} units toward the cursor,\nroots enemies it hits for {1} s
+skill.magma_spray = Magma: a cone of magma ahead, {0} damage and {1} s of burning
+skill.magma_spray.extends = adds to the burning time
+skill.void_step = Void step: {0} units toward the cursor\n(stops in front of walls)
+skill.elf_dash = Dash: dashes {0} units toward the cursor,\n{1} damage to enemies in the way
+skill.storm_surge = Storm: lightning chances +{1}% for {0} s
+skill.blood_wave = Blood wave: {0} damage ahead,\n{1}% of the damage becomes health
+skill.summon_skeletons = Summon skeletons: {0}\nthey stay until they die; Z resummons the fallen
+skill.star_fall = Star fall: a star falls at the cursor,\n{0} damage
+skill.sound_wave = Sound wave: a wide wave ahead, {0} damage,\nstuns for {1} s
+skill.water_jet = Water jet: pierces toward the cursor, {0} damage,\nevery hit starts Water Renewal
+skill.dwarf_slam = Ground slam: {0} damage in a small area ahead,\nnon-boss enemies are stunned for {1} s
+skill.arcane_wave = Arcane wave: passes through enemies toward the cursor,\n{0} damage to each
+skill.arcane_wave.slow = , slows for {0} s
+skill.arcane_wave.echo = a second wave behind them: {0} damage
+skill.phoenix_bolt = Phoenix: flies toward the cursor, {0} damage to enemies in its path,\n{2} burning per second for {1} s
+skill.phoenix_bolt.triggers = triggers the burst if Flames are full
+skill.knight_charge = Charge (while blocking): run straight until you hit a wall,\n{0} damage and a {1} s stun to enemies in front
+skill.knight_charge.invulnerable = you take no damage while charging
+skill.ghost_phase = Ghost phase: pass through walls for {0} s\n(when it ends you come out on the nearest free ground)
+skill.ghost_phase.damage = {0} damage to enemies you pass through
+skill.fire_aura = Ring of fire: flames surround you for {0} s,\nenemies within {1} units burn every second
+skill.ghost_dash = Ghost dash: dash {0} units forward, leaving your ghost behind;\nyou return to it after {1} s
+skill.ghost_dash_recall = Ghost dash: dash {0} units forward, leaving your ghost behind;\nyou return to it after {1} s or by pressing R again
+skill.shield_slam = Shield slam: enemies in a small area ahead are stunned for {0} s
+skill.ash_reflect = Ash reflection: spends all Ash Energy ({0}),\nfor {1} s + {2} s per energy, {3}% of damage taken returns to the attacker as fire
+companion.skeleton = skeleton
+companion.archer = skeleton archer
+companion.giant = giant skeleton
+companion.small = small skeleton
+
+# ------------------------------------------------------------
+# Run end
+# ------------------------------------------------------------
+runend.victory = Victory!
+runend.defeat = You Died
+runend.boss_room = Boss room
+runend.room = Floor {0}
+runend.body = {0}   ·   {1} enemies\nUpgrades: {2}\nSeed: {3}
+runend.victory_cause = All floors cleared
+runend.killed_by = Killed by: {0}
+runend.unknown_killer = something unknown
+runend.elite_killer = {0} ({1} Elite)
+runend.seed = Seed: {0}
+runend.bank = Vault: {0}
+runend.stat.kills = Enemies
+runend.stat.upgrades = Upgrades
+runend.stat.time = Time
+runend.row.enemies = Enemies
+runend.row.elites = Elites
+runend.row.chests = Chests
+runend.row.rooms = Floors
+runend.row.boss = Boss
+runend.row.lost = Death: half lost
+runend.row.total = To the vault
+runend.lost_half = Death: half of the gold at risk was lost
+runend.restart = Play Again (R)
+runend.main_menu = Main Menu
+
+# ------------------------------------------------------------
+# Damage types
+# ------------------------------------------------------------
+damage.trap = Trap
+damage.poison = Poison
+damage.burn = Burning
+damage.bleed = Bleeding
+damage.rot = Rot
+damage.lightning = Lightning
+
+# ------------------------------------------------------------
+# Enemy introductions
+# ------------------------------------------------------------
+encounter.continue = Continue
+encounter.key_hint = E / Space
+encounter.kind.new_enemy = New enemy
+encounter.kind.boss = Boss
+encounter.kind.elite = Elite enemy
+encounter.tip = Tip: {0}
+elite.title = Elite
+elite.common = Elites are bigger and have {0}x health.
+elite.fire.name = Fire
+elite.fire.title = Fire Elite
+elite.fire.text = Fire elite: every unblocked hit (arrows included) burns you for {0} s; {2} damage every {1} s.
+elite.fire.tip = Raise your shield: blocked hits don't burn.
+elite.water.name = Water
+elite.water.title = Water Elite
+elite.water.text = Water elite: restores {1} of its max health every {0} s; it keeps going even while hit.
+elite.water.tip = Press the attack and finish it fast; if you pause, it heals.
+elite.air.name = Air
+elite.air.title = Air Elite
+elite.air.text = Air elite: walks {0} faster and waits {1} less between attacks.
+elite.air.tip = You can't outrun it; block and strike back.
+elite.earth.name = Earth
+elite.earth.title = Earth Elite
+elite.earth.text = Earth elite is even bigger than other elites and has {0}x health; it takes {1} less damage from hits.
+elite.earth.tip = Poison and burning hit it in full; melt it with damage over time.
+
+# ------------------------------------------------------------
+# Scroll combining
+# ------------------------------------------------------------
+param.width = Width
+param.height = Height
+param.main_path_width = Path width
+param.main_path_wander = Path winding
+param.room_count = Rooms
+param.room_min_size = Smallest room
+param.room_max_size = Largest room
+param.branch_count = Side paths
+param.branch_min_length = Shortest side path
+param.branch_max_length = Longest side path
+param.branch_room_chance = Room at side path end
+param.enemy_density = Enemies
+param.chest_chance = Chests
+param.trap_chance = Traps
+param.secret_chance = Secret passages
+param.pit_chance = Pits
+scrolls.title = Combine Scrolls
+scrolls.combine = Combine and Continue
+scrolls.skip = Continue Without Scrolls
+scrolls.inventory = Inventory
+scrolls.selected = Selected
+scrolls.effects = Effects
+scrolls.hint_no_selection = Select 2 or 3 scrolls to combine.
+scrolls.hint_one_more = Select at least one more scroll.
+scrolls.hint_hover = Hover over a scroll to see what it does. Click to select.
+scrolls.no_change = (no change to the settings)
+scrolls.rule_short = Rule: {0}
+scrolls.rule_line = {0}: {1}
+scrolls.synergy_short = Synergy: {0}
+scrolls.synergy_line = Synergy: {0} - {1}
+scrolls.change_line = {0}: {1} → {2}
+
+# ------------------------------------------------------------
+# Upgrade choice
+# ------------------------------------------------------------
+upgrades.title = Choose a power from the chest
+upgrades.hint = The game is paused until you choose.
+upgrades.reroll = Reroll ({0})
+upgrades.owned = Owned: {0}/{1}
+upgrades.tier = Tier {0}/{1}
+upgrades.title_orb = Choose a trait
+upgrades.title_altar = Choose a power for blood
+
+# ------------------------------------------------------------
+# Skill bar
+# ------------------------------------------------------------
+skillbar.key.sword = LMB
+skillbar.key.shield = RMB
+skillbar.key.dodge = Space
+skillbar.key.special = Z
+skillbar.key.shield_special = R
+skillbar.key.potion = Q
+skillbar.sword = Sword
+skillbar.shield = Shield
+skillbar.dodge = Roll
+skillbar.special = Special
+skillbar.shield_special = Shield Special
+skillbar.potion = Health Potion
+skillbar.sword.tip = Left click: swing toward your aim
+skillbar.sword.values = Damage {0}\nCooldown {1} s
+skillbar.shield.tip = Hold right click:\nblocks hits from the front
+skillbar.shield.values = Blocked damage -{0}%
+skillbar.dodge.tip = Space: roll in your movement direction\nbriefly invulnerable
+skillbar.special.none = Z: the sword's special ability\n(none on the equipped item)
+skillbar.shield_special.none = R: the shield's special ability\n(none on the equipped item)
+skillbar.potion.tip = Q: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests
+skillbar.wall.take_back = R: takes back the planted wall\n(the shield returns to your hand)
+skillbar.wall.place = R: plants the shield as a wall in front of you\nWidth {0} units
+
+# ------------------------------------------------------------
+# Pause
+# ------------------------------------------------------------
+pause.title = Paused
+pause.resume = Resume
+pause.main_menu = Back to Main Menu
+pause.confirm = Are you sure?
+
+# ------------------------------------------------------------
+# Floor rules
+# ------------------------------------------------------------
+rule.name.darkness = Darkness
+rule.name.giant_hunt = Giant Hunt
+rule.name.bone_legion = Bone Legion
+rule.name.blood_moon = Blood Moon
+rule.name.gold_rush = Gold Rush
+rule.name.relics = Lost Relics
+rule.name.mystery = The Unknown
+rule.description.darkness = The lights go out; enemies drop double gold.
+rule.description.giant_hunt = Few enemies, all elites. Clear the floor for a guaranteed item.
+rule.description.bone_legion = Undead only, and lots of them. Clear the floor for a guaranteed item.
+rule.description.blood_moon = Enemies are 25% faster and tougher. Clear the floor for a trait orb.
+rule.description.gold_rush = Time limit! Make it in time for gold and a guaranteed item.
+rule.description.relics = The map is revealed. Find 3 relics: each grants power, all three open the vault.
+rule.description.mystery = Chests are mysterious. Touch the Oracle Stone for a random rule and a doubled reward.
+
+# ------------------------------------------------------------
+# Curses
+# ------------------------------------------------------------
+curse.name.frailty = Frailty
+curse.name.weakness = Weakness
+curse.name.sluggish = Heavy Steps
+curse.name.withering = Withering
+curse.description.frailty = Damage taken +30%
+curse.description.weakness = Damage dealt -25%
+curse.description.sluggish = Movement speed -20%
+curse.description.withering = Max health -25%
+curse.name.horde = Horde
+curse.description.horde = Enemy count +50%
+
+# ------------------------------------------------------------
+# HUD
+# ------------------------------------------------------------
+hud.completed = Dungeon complete!
+hud.boss = Boss
+hud.exit_open = Exit open
+hud.enemies_left = Enemies: {0}
+hud.relics = Relics {0}/{1}
+hud.health = HP {0}/{1}
+hud.health_shield = HP {0}/{1} +{2}
+hud.curse = Curse: {0}
+hud.curse_rooms = {0} floors
+mobile.attack = Attack
+mobile.block = Block
+mobile.dodge = Roll
+mobile.potion = Potion
+mobile.interact = Use
+
+# ------------------------------------------------------------
+# Relics and rules
+# ------------------------------------------------------------
+relic.name.speed = Wind Sandals
+relic.name.damage = Ancient Hilt
+relic.effect.speed = +1% movement speed
+relic.effect.damage = +1% sword damage
+relic.name.health = Ruby Amulet
+relic.effect.health = +1 max health
+mystery.treasure = Mystery Chest: a valuable item!
+mystery.gold_rain = Mystery Chest: gold rain! (+{0})
+mystery.orb = Mystery Chest: a trait orb!
+mystery.mimic = Mystery Chest: a mimic!
+mystery.curse = Mystery Chest: a curse! But a powerful weapon lies beside it.
+rules.treasure_map = Treasure map complete: the hidden chest is marked on the map!
+rules.vault = The vault is open! Chests and a potion await you by the exit.
+rules.oracle_announce = Prophecy: {0}! Clear the floor for a double reward.
+rules.oracle_result = Prophecy: {0}
+rules.map_fragment = Map piece: +{0} gold  ({1}/{2})
+rules.relic_found = {0}: {1}  ({2}/{3})
+rules.gold_rush_failed = Time's up! The Gold Rush reward slipped away.
+rules.reward = Floor reward: {0}
+rules.reward.gear = guaranteed item
+rules.reward.gear_many = {0} guaranteed items
+rules.reward.orb = trait orb
+rules.reward.orb_many = {0} trait orbs
+
+# ------------------------------------------------------------
+# World
+# ------------------------------------------------------------
+world.altar.prompt = [E] Offer blood: a power
+world.altar.too_weak = Not enough health
+world.angel.prompt = [E] Talk
+world.angel.line1 = Your gold is safe with me now, traveler.
+world.angel.line2 = Even if death finds you, this gold will not be lost.
+world.angel.line3 = Leave your burden with me. May your path be clear.
+world.angel.line4 = Every soul comes to me one day. Your gold already has.
+world.angel.secured = +{0} secured
+world.shrine.prompt = [E] Take the challenge
+world.shrine.cursed_prompt = [E] Enter the Cursed Arena
+world.shrine.wave = Wave {0}/{1}
+world.wave = Wave {0}
+world.wave_last = Wave {0} (final)
+world.oracle.prompt = [E] Touch the prophecy
+world.oracle.silent = The oracle is silent
+world.oracle.silent_clean = The oracle is silent (floor cleared)
+world.pickup.prompt = [E] Take: {0}
+world.pickup.bag_full = Bag full
+world.cursed_chest.prompt = [E] Open the cursed chest
+
+# ------------------------------------------------------------
+# Sandbox cheat panel
+# ------------------------------------------------------------
+sandbox.open_hint = F1: Cheat panel
+sandbox.player = <b>Player</b>  (F1 closes)
+sandbox.heal = Heal
+sandbox.god_mode = God mode
+sandbox.clear_upgrades = Reset upgrades
+sandbox.give_potion = Give potion (+1)
+sandbox.reset_encounters = Reset enemy introductions
+sandbox.upgrades = <b>Upgrades</b>  (click: +1 tier, Max: last tier)
+sandbox.last_tier = Max
+sandbox.equipment = <b>Equipment</b>  (chest chance +{0}%)
+sandbox.tier_to_equip = Tier to equip
+sandbox.remove_armor = Remove armor (leather clothes)
+sandbox.world = <b>World</b>  (placed toward your aim)
+sandbox.breakables = Breakables
+sandbox.place_trap = Place trap
+sandbox.clear_world = Clear (enemies, traps)
+sandbox.game_over = You Died\n<size=16>Press R to restart</size>
