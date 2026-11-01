@@ -61,7 +61,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Bomber_IsBuiltFromGoblinArt_WithBombAndTint()
+        public void Bomber_IsBuiltFromItsOwnArt_WithBomb()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 SandboxSceneBuilder.EnemyPrefabPath(SandboxSceneBuilder.DefaultRoot, SandboxSceneBuilder.GoblinBomberId));
@@ -70,7 +70,8 @@ namespace ShardsOfTheRealm.Tests
             var definition = prefab.GetComponent<EnemyController>().Definition;
             Assert.AreEqual("Bombacı Goblin", definition.displayName);
             Assert.AreEqual(5, definition.firstRoom);
-            Assert.AreEqual(SandboxSceneBuilder.GoblinBomberTint, definition.tint);
+            Assert.AreEqual(Color.white, definition.tint, "Kendi çizimi var, boyanmaz");
+            StringAssert.StartsWith("goblin_bomber_", definition.sprite.name);
             Assert.IsTrue(definition.Has(EnemyTags.Goblin));
         }
     }

@@ -14,6 +14,9 @@ source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-wes
                      Balçık: eski tek çizim referans verilerek v3 karakter (48 px) + v3 animasyon (run: zıplama, attack:
                      şişip atılma, 4 kare); batı koşusu önden döndüğü için yeniden üretildi (eski kareler source/slime/rejected/).
                      export: 64 px tuval (küçük balçık aynı kareleri 0.6 boyda kullanır).
+                     Bombacı goblin: goblin karakterinin PixelLab durumu ("Bomber": kırmızı bandana, elinde fitilli bomba)
+                     + pixminimax (run: bombayla koşu, attack: bombayı başının üstüne kaldırma, 4 kare); güneybatı
+                     koşusunun 1-3. karelerinde turuncu çıkan bomba yerelde siyaha boyandı. export: 88 px tuval.
 export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).

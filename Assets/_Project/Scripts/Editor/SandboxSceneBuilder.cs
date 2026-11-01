@@ -159,9 +159,9 @@ namespace ShardsOfTheRealm.EditorTools
             return SavePrefab(enemy, EnemyPrefabPath(root, MimicId));
         }
 
-        /// <summary>Bombacı goblin: goblin çizimi kırmızımsı; yaklaşınca fitili yanar ve patlar (EnemyBomb).</summary>
+        /// <summary>Bombacı goblin: kendi çizimi (goblinin PixelLab "Bomber" durumu, elinde bomba); yaklaşınca fitili yanar
+        /// ve patlar (EnemyBomb).</summary>
         public const string GoblinBomberId = "GoblinBomber";
-        public static readonly Color GoblinBomberTint = new Color(1f, 0.48f, 0.4f);
 
         /// <summary>Ölümsüz düşmanlar (Kutsal takımı): iskeletler.</summary>
         public static readonly string[] UndeadIds = { SkeletonId, SkeletonArcherId, GiantSkeletonId };
@@ -201,7 +201,7 @@ namespace ShardsOfTheRealm.EditorTools
             (BatId, "Bat", "bat"),
             (SkeletonArcherId, "SkeletonArcher", "skeleton_archer"),
             (GiantSkeletonId, "GiantSkeleton", "giant_skeleton"),
-            (GoblinBomberId, "Goblin", "goblin"),
+            (GoblinBomberId, "GoblinBomber", "goblin_bomber"),
             (ShieldSoldierId, "ShieldSoldier", "shield_soldier"),
             (NecromancerId, "Necromancer", "necromancer"),
             (SlimeId, "Slime", "slime"),
@@ -562,7 +562,7 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     defaults[id](d);
                     d.tags = EnemyTagsOf[id];
-                    d.tint = id == GoblinBomberId ? GoblinBomberTint : Color.white;
+                    d.tint = Color.white;
                 });
                 definition.undead = UndeadIds.Contains(id);
                 // Görsel ve ok her kurulumda yenilenir (sayısal ayarlar Inspector'da kalır).
