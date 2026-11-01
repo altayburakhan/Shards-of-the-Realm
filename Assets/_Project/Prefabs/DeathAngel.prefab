@@ -62,7 +62,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -5502431918970027704, guid: cdf26d82fb317b54a9ac16a32153bd63, type: 2}
+  - {fileID: -1661742453447767, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -108,8 +108,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: cdf26d82fb317b54a9ac16a32153bd63, type: 2}
-  m_sharedMaterial: {fileID: -5502431918970027704, guid: cdf26d82fb317b54a9ac16a32153bd63, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
+  m_sharedMaterial: {fileID: -1661742453447767, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -243,7 +243,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -5502431918970027704, guid: cdf26d82fb317b54a9ac16a32153bd63, type: 2}
+  - {fileID: -1661742453447767, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -289,8 +289,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "[E] Konu\u015F"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: cdf26d82fb317b54a9ac16a32153bd63, type: 2}
-  m_sharedMaterial: {fileID: -5502431918970027704, guid: cdf26d82fb317b54a9ac16a32153bd63, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
+  m_sharedMaterial: {fileID: -1661742453447767, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -412,7 +412,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 7104565474299478606
+    rid: 7104565474299478709
   m_FalloffIntensity: 0.7
   m_Color: {r: 0.55, g: 0.75, b: 1, a: 1}
   m_Intensity: 0.7
@@ -458,7 +458,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7104565474299478606
+    - rid: 7104565474299478709
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
