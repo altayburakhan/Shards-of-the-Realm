@@ -57,6 +57,9 @@ namespace ShardsOfTheRealm.EditorTools
             var scene = Build(root);
             EditorSceneManager.SaveScene(scene, scenePath);
             PutFirstInBuildSettings(scenePath);
+            // Giriş sahnesi varsa oyun yine onunla açılsın (menü ikinci sırada).
+            if (File.Exists(IntroSceneBuilder.ScenePath(root)))
+                PutFirstInBuildSettings(IntroSceneBuilder.ScenePath(root));
             Debug.Log($"Ana menü sahnesi oluşturuldu: {scenePath}");
         }
 
