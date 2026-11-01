@@ -61,8 +61,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string ChallengeSpritePath = "Assets/_Project/Art/Biomes/Dungeon/challenge_shrine.png";
         public static readonly Color ChallengeGlowColor = new Color(0.4f, 0.65f, 1f);
         public static string CursedChestPrefabPath(string root) => root + "/Prefabs/CursedChest.prefab";
-        /// <summary>Lanetli sandık: normal sandık çizimi mora boyanır, mor ışık.</summary>
-        public static readonly Color CursedChestTint = new Color(0.72f, 0.5f, 1f);
+        /// <summary>Lanetli sandık: kendi çizimi (zincirli, mor runlu; CursedChestSpritePath), mor ışık.</summary>
         public static readonly Color CursedGlowColor = new Color(0.62f, 0.3f, 1f);
         public static string TrapPrefabPath(string root) => root + "/Prefabs/Trap.prefab";
         public static string SecretWallPrefabPath(string root) => root + "/Prefabs/SecretWall.prefab";
@@ -96,8 +95,13 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ShieldWallPrefabPath(string root) => root + "/Prefabs/ShieldWall.prefab";
         /// <summary>Kenney setinde parşömen olmadığı için aynı tarzda çizilmiş 16x16 görsel.</summary>
         public const string ScrollSpritePath = "Assets/_Project/Art/Generated/scroll_pickup.png";
-        public const string ChestSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0089.png";
-        public const string ChestOpenSpritePath = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/tile_0091.png";
+        // Sandıklar (PixelLab, 32x32; açık, mimik ve lanetli hâller kapalı sandıktan düzenlenerek üretildi, biçimleri aynı).
+        public const string ChestSpritePath = "Assets/_Project/Art/Biomes/Dungeon/chest_closed.png";
+        public const string ChestOpenSpritePath = "Assets/_Project/Art/Biomes/Dungeon/chest_open.png";
+        /// <summary>Mimiğin ağzı açık hâli (dişler, dil, gözler); kapalısı normal sandığın aynısı.</summary>
+        public const string MimicOpenSpritePath = "Assets/_Project/Art/Biomes/Dungeon/mimic_open.png";
+        public const string CursedChestSpritePath = "Assets/_Project/Art/Biomes/Dungeon/cursed_chest_closed.png";
+        public const string CursedChestOpenSpritePath = "Assets/_Project/Art/Biomes/Dungeon/cursed_chest_open.png";
         /// <summary>Zindan setinin dikenleri: beklerken yerde küçük uçlar, tetiklenince tam boy.</summary>
         public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_15_02.png";
         public const string TrapFiredSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_12_02.png";
@@ -1040,13 +1044,12 @@ namespace ShardsOfTheRealm.EditorTools
             var pickup = AssetDatabase.LoadAssetAtPath<GameObject>(EquipmentPickupPrefabPath(root));
             if (pickup == null)
                 pickup = CreateEquipmentPickupPrefab(root, EquipmentPickupPrefabPath(root));
-            var chest = BuildShrine("CursedChest", ChestSpritePath, string.Empty, CursedGlowColor, root,
+            var chest = BuildShrine("CursedChest", CursedChestSpritePath, string.Empty, CursedGlowColor, root,
                 out var body, out var prompt, out var glow);
-            body.color = CursedChestTint;
             prompt.transform.localPosition = new Vector3(0f, -0.95f, 0f);
             var weapons = EquipmentBuilder.LootSets()
                 .Where(e => e != null && e.slot == Gameplay.Equipment.EquipmentSlot.Weapon).ToArray();
-            chest.AddComponent<CursedChest>().Configure(body, SandboxSceneBuilder.LoadSprite(ChestOpenSpritePath), prompt, glow,
+            chest.AddComponent<CursedChest>().Configure(body, SandboxSceneBuilder.LoadSprite(CursedChestOpenSpritePath), prompt, glow,
                 weapons, pickup);
             return SandboxSceneBuilder.SavePrefab(chest, CursedChestPrefabPath(root));
         }

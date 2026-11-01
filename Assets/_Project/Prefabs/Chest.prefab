@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 6004726093148896001, guid: 2181a95e1f3d72941a2250bbabd63a94, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7116c606f3da8254babff4b0cff75076, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 0.9375}
+  m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -142,7 +142,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 2564936358061932706
+    rid: 2564936358061932807
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.45, a: 1}
   m_Intensity: 0.6
@@ -188,7 +188,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2564936358061932706
+    - rid: 2564936358061932807
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -290,4 +290,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.Chest
   spriteRenderer: {fileID: 1124580230235730029}
-  openSprite: {fileID: 8724667134466148687, guid: 9328a508ca23c7642a6fa1bb6bccbbe2, type: 3}
+  openSprite: {fileID: 21300000, guid: ce2c1500a113a0349a6a0fc5a27b81d4, type: 3}

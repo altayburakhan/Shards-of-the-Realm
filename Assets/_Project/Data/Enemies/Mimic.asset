@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
   id: Mimic
   displayName: Mimik
-  sprite: {fileID: 6004726093148896001, guid: 2181a95e1f3d72941a2250bbabd63a94, type: 3}
+  sprite: {fileID: 21300000, guid: 7116c606f3da8254babff4b0cff75076, type: 3}
   tint: {r: 1, g: 1, b: 1, a: 1}
   tags: 0
   firstRoom: 99

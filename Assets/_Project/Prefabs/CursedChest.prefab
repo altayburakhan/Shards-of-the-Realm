@@ -154,7 +154,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.CursedChest
   body: {fileID: 2830056831392109380}
-  openSprite: {fileID: 8724667134466148687, guid: 9328a508ca23c7642a6fa1bb6bccbbe2, type: 3}
+  openSprite: {fileID: 21300000, guid: a4baad3c4937ac142a281b2bebf39dde, type: 3}
   prompt: {fileID: 1039254183339247579}
   glow: {fileID: 5821955177321019541}
   weapons:
@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 2564936358061932786
+    rid: 2564936358061932879
   m_FalloffIntensity: 0.7
   m_Color: {r: 0.62, g: 0.3, b: 1, a: 1}
   m_Intensity: 0.7
@@ -287,7 +287,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2564936358061932786
+    - rid: 2564936358061932879
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -376,12 +376,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 6004726093148896001, guid: 2181a95e1f3d72941a2250bbabd63a94, type: 3}
-  m_Color: {r: 0.72, g: 0.5, b: 1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: da8c9ba3b761e2045be779cc5f3a4f7e, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 0.9375}
+  m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

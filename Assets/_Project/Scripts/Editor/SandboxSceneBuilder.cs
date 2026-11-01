@@ -153,7 +153,7 @@ namespace ShardsOfTheRealm.EditorTools
             enemy.AddComponent<Health>().Configure(definition.maxHealth, Faction.Enemy, 0.15f);
             var controller = enemy.AddComponent<EnemyController>();
             controller.SetDefinition(definition);
-            enemy.AddComponent<MimicJaw>().Configure(body, closed, LoadSprite(DungeonSceneBuilder.ChestOpenSpritePath));
+            enemy.AddComponent<MimicJaw>().Configure(body, closed, LoadSprite(DungeonSceneBuilder.MimicOpenSpritePath));
             enemy.AddComponent<HitFlash>();
             enemy.AddComponent<DeathHandler>().Configure(0.4f, controller);
             return SavePrefab(enemy, EnemyPrefabPath(root, MimicId));

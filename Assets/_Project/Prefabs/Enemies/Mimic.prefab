@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 6004726093148896001, guid: 2181a95e1f3d72941a2250bbabd63a94, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7116c606f3da8254babff4b0cff75076, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 0.9375}
+  m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -251,8 +251,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.MimicJaw
   body: {fileID: 7597034287419910248}
-  closed: {fileID: 6004726093148896001, guid: 2181a95e1f3d72941a2250bbabd63a94, type: 3}
-  open: {fileID: 8724667134466148687, guid: 9328a508ca23c7642a6fa1bb6bccbbe2, type: 3}
+  closed: {fileID: 21300000, guid: 7116c606f3da8254babff4b0cff75076, type: 3}
+  open: {fileID: 21300000, guid: 4eec2db5a4fecfd429fcf310252d9b7a, type: 3}
 --- !u!114 &3853267118523486022
 MonoBehaviour:
   m_ObjectHideFlags: 0
