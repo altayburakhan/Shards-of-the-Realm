@@ -31,6 +31,11 @@ namespace ShardsOfTheRealm.Tests
                 health.Configure(10, Faction.Enemy, 0f);
                 health.TakeDamage(new DamageInfo(100, Vector2.right));
                 Assert.AreEqual(1 + EnemySlime.SplitCount, parent.transform.childCount, "Ölünce iki küçük balçık");
+                foreach (Transform child in parent.transform)
+                {
+                    if (child.gameObject != slime)
+                        Assert.IsTrue(child.GetComponent<Health>().IsInvulnerable, "Bölünürken hasar almaz");
+                }
             }
             finally
             {

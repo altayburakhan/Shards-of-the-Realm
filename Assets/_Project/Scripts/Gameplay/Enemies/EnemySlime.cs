@@ -7,13 +7,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     /// Balçık: 8 yönlü kareleri varsa (SpriteFrameAnimator) zıplaması ve saldırısı karelerde; yoksa (tek çizim) yürürken
     /// kodla zıplar, yere inişte ezilip yukarıda uzar, saldırı hazırlığında şişer.
     /// splitPrefab doluysa (büyük balçık) ölünce yerinde SplitCount küçük balçığa bölünür; küçükler iki yana savrulur
-    /// ve hemen kovalar. Bölünenler bölümün düşman sayısına katılmaz.
+    /// ve hemen kovalar; çıktıktan sonra SplitGraceSeconds hasar almazlar. Bölünenler bölümün düşman sayısına katılmaz.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     public class EnemySlime : MonoBehaviour
     {
         public const int SplitCount = 2;
         public const float SplitSpread = 0.45f;
+        /// <summary>Küçük balçıklar çıktıktan sonra bu kadar hasar almaz: büyüğü öldüren vuruş / patlama onları da vurmasın.</summary>
+        public const float SplitGraceSeconds = 0.5f;
         private const float HopSeconds = 0.35f;
         private const float HopHeight = 0.1f;
         private const float Squash = 0.18f;
@@ -79,6 +81,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     at = center;
                 var child = Instantiate(splitPrefab, at, Quaternion.identity, transform.parent);
                 child.SetActive(true);
+                if (child.TryGetComponent(out Health childHealth))
+                    childHealth.GrantInvulnerability(SplitGraceSeconds);
                 if (child.TryGetComponent(out EnemyController brain))
                 {
                     brain.Navigation = Controller.Navigation;

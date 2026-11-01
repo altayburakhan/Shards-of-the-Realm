@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.Tests
     public class PotionTests
     {
         [Test]
-        public void Drink_HealsThirtyFivePercent_NotAtFullHealth_CapacityThree()
+        public void Drink_HealsThirtyFivePercent_NotAtFullHealth_CapacityLimited()
         {
             var go = new GameObject("Player");
             try
@@ -30,10 +30,13 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(0, belt.Count);
                 Assert.AreEqual(0, belt.TryDrink(), "İksir yokken içilmez");
 
+                Assert.AreEqual(PotionBelt.DefaultCapacity, belt.Capacity);
+                Assert.IsTrue(belt.TryAdd());
+                Assert.IsFalse(belt.TryAdd(), "Varsayılan en fazla 1");
+                belt.SetCapacity(3);
                 Assert.IsTrue(belt.TryAdd());
                 Assert.IsTrue(belt.TryAdd());
-                Assert.IsTrue(belt.TryAdd());
-                Assert.IsFalse(belt.TryAdd(), "En fazla 3");
+                Assert.IsFalse(belt.TryAdd(), "Kapasite artınca en fazla 3");
                 Assert.AreEqual(0, belt.TryDrink(), "Bekleme bitmeden ikincisi içilmez");
             }
             finally
@@ -54,9 +57,9 @@ namespace ShardsOfTheRealm.Tests
             {
                 player.AddComponent<Health>().Configure(100, Faction.Player, 0f);
                 var belt = player.AddComponent<PotionBelt>();
-                belt.SetCount(PotionBelt.Capacity - 1);
+                belt.SetCount(belt.Capacity - 1);
                 Assert.IsTrue(first.GetComponent<PotionPickup>().Collect(player));
-                Assert.AreEqual(PotionBelt.Capacity, belt.Count);
+                Assert.AreEqual(belt.Capacity, belt.Count);
                 Assert.IsFalse(second.GetComponent<PotionPickup>().Collect(player), "Kemer doluyken yerde kalır");
                 Assert.IsTrue(second.activeSelf);
             }

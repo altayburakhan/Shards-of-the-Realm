@@ -30,7 +30,7 @@ namespace ShardsOfTheRealm.World
         public const float BoneLegionTierLuck = 0.5f;
         public const float GoldRushTierLuck = 1f;
         public const int GoldRushGold = 30;
-        public const float GoldRushBaseSeconds = 25f;
+        public const float GoldRushBaseSeconds = 35f;
         public const float GoldRushSecondsPerEnemy = 3f;
         public static readonly ulong RewardStream = SeedHash.FromString("room-rule-reward");
 

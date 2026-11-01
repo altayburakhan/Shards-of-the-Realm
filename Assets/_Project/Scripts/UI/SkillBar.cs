@@ -121,7 +121,7 @@ namespace ShardsOfTheRealm.UI
                     return HudTooltip.Format(Names[ShieldSpecial], ShieldSpecialText());
                 case Potion:
                     return HudTooltip.Format(Names[Potion], $"Q: iç, azami canın %{Mathf.RoundToInt(PotionBelt.HealFraction * 100f)}'i\n" +
-                        $"Kemerde {(Potions != null ? Potions.Count : 0)}/{PotionBelt.Capacity}\nDüşmanlardan ve sandıklardan düşer");
+                        $"Kemerde {(Potions != null ? Potions.Count : 0)}/{(Potions != null ? Potions.Capacity : PotionBelt.DefaultCapacity)}\nDüşmanlardan ve sandıklardan düşer");
                 default:
                     return string.Empty;
             }

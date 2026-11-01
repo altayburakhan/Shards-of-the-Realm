@@ -6,19 +6,21 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
-    /// Oyuncunun iksirleri: en fazla Capacity can iksiri taşır, run StartCount ile başlar. Q (PlayerInputReader) ile içilir:
+    /// Oyuncunun iksirleri: en fazla Capacity can iksiri taşır (varsayılan DefaultCapacity; ileride kalıcı gelişimlerle
+    /// SetCapacity ile artar), run StartCount ile başlar. Q (PlayerInputReader) ile içilir:
     /// azami canın HealFraction'ı kadar iyileştirir (yukarı yuvarlanır); can doluyken içilmez (boşa gitmesin), iki iksir
     /// arasında CooldownSeconds. Yerden alınan iksir (PotionPickup) kemer doluysa yerde kalır.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class PotionBelt : MonoBehaviour
     {
-        public const int Capacity = 3;
+        public const int DefaultCapacity = 1;
         public const int StartCount = 1;
         public const float HealFraction = 0.35f;
         public const float CooldownSeconds = 1f;
 
         [SerializeField] private int count = StartCount;
+        [SerializeField] private int capacity = DefaultCapacity;
 
         private float readyAt;
         private Health health;
@@ -27,7 +29,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public event Action<int> Changed;
 
         public int Count => count;
-        public bool IsFull => count >= Capacity;
+        public int Capacity => capacity;
+        public bool IsFull => count >= capacity;
         public float CooldownRemaining => Mathf.Max(0f, readyAt - Time.time);
 
         private Health Health => health != null ? health : health = GetComponent<Health>();
@@ -55,6 +58,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
             SfxPlayer.Play(SfxId.Regen, transform.position);
             Changed?.Invoke(count);
             return healed;
+        }
+
+        /// <summary>Kemerin taşıyabileceği iksir sayısını değiştirir (en az 1); fazlası atılır.</summary>
+        public void SetCapacity(int value)
+        {
+            capacity = Mathf.Max(1, value);
+            if (count > capacity)
+            {
+                count = capacity;
+                Changed?.Invoke(count);
+            }
         }
 
         /// <summary>Sandbox ve testler için: sayıyı doğrudan ayarlar (0..Capacity).</summary>
