@@ -11,9 +11,10 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Kamp: run'lar arasında altınla kalıcı gelişim alınan yetenek ağacı. Dört sütun (Dayanıklılık, Saldırı, Hazine, Takla);
-    /// her dalın temeli altta, ön koşullu düğümler üstte, aralarında çizgi. Düğümde simge, ad, seviye kutucukları ve fiyat;
-    /// kilitli düğüm soluk, alınamayanın fiyatı kırmızı, son seviyedeki "MAKS". Üstüne gelince altta etkisi ("+20 → +30
-    /// azami can") ve fiyatı ya da kilidi yazar; tıklayınca alınır (ses, kısa parıltı), kasa düşer, kaydedilir.
+    /// her dalın temeli altta, ön koşullu düğümler üstte, aralarında çizgi. Düğümde yalnızca simge ve seviye kutucukları;
+    /// kilitli düğüm soluk, alınabilenin çerçevesi yeşil, son seviyedeki altın. Ağaç bir pencerede (SkillTreeView):
+    /// sürükleyince kayar, tekerlekle yakınlaşır. Üstüne gelince yanında bir pencere adını, etkisini ("+20 → +30 azami can")
+    /// ve fiyatını ya da kilidini yazar; tıklayınca alınır (ses, kısa parıltı), kasa düşer, kaydedilir.
     /// [Maceraya Başla] karakter yaratma ekranını, [Geri] ana menüyü açar.
     /// </summary>
     public class CampScreen : MonoBehaviour
@@ -26,23 +27,24 @@ namespace ShardsOfTheRealm.UI
             Maxed,
         }
 
-        public const string MaxedText = "MAKS";
         public static readonly Color GoldText = new Color(1f, 0.83f, 0.35f);
         public static readonly Color CantAfford = new Color(1f, 0.42f, 0.36f);
         public static readonly Color CanAfford = new Color(0.55f, 1f, 0.5f);
         public static readonly Color LineLocked = new Color(0.35f, 0.3f, 0.26f, 0.7f);
         public static readonly Color LineOpen = new Color(0.95f, 0.78f, 0.4f, 0.9f);
 
-        // Üst sırada 8 düğüm: 132 geniş, aralarında 20 boşluk (sütun 2 × 76 + 152).
-        // Üç sıra: temel, üstü ve kesişimler. Üst sıradaki 8 düğüm eşit aralıklı (2 × UpperSpread); kesişimler iki
-        // komşunun tam ortasında, uçtakiler dışa bir adım.
-        private const float ColumnWidth = 280f;
-        private const float BaseRowY = -132f;
-        private const float UpperRowY = 22f;
-        private const float UpperSpread = 70f;
-        private const float NodeWidth = 120f;
-        private const float NodeHeight = 120f;
-        private const float IconSize = 48f;
+        // Sıralar RowStep aralıklı; üst sıradaki 8 düğüm eşit aralıklı (2 × UpperSpread, sütun 4 × UpperSpread), kesişimler
+        // iki komşunun tam ortasında, uçtakiler dışa bir adım. Ağaç pencereden büyürse kaydırılır.
+        private const float ColumnWidth = 160f;
+        private const float BaseRowY = 0f;
+        private const float RowStep = 84f;
+        private const float UpperSpread = 40f;
+        private const float NodeSize = 52f;
+        private const float IconSize = 36f;
+        private const float TooltipWidth = 420f;
+        private const float TooltipMinHeight = 56f;
+        public const string HintText = "Bir gelişimin üstüne gel · Sürükleyerek kaydır, tekerlekle yakınlaştır.";
+        public static readonly Color FrameAffordable = new Color(0.55f, 1f, 0.5f);
         private const float PunchSeconds = 0.25f;
         /// <summary>Kamp 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
         public const float PixelScale = 2f;
@@ -65,6 +67,9 @@ namespace ShardsOfTheRealm.UI
         private Text bankLabel;
         private Text detail;
         private RectTransform tree;
+        private RectTransform tooltip;
+        private Text tooltipText;
+        private Node hovered;
         private AudioSource audioSource;
         private MetaUpgradeCatalog catalog;
         private CanvasGroup fade;
@@ -75,8 +80,6 @@ namespace ShardsOfTheRealm.UI
             public RectTransform Rect;
             public Image Frame;
             public Image Icon;
-            public Text Name;
-            public Text Cost;
             public Image[] Pips;
             public float PunchedAt = -10f;
         }
@@ -84,6 +87,7 @@ namespace ShardsOfTheRealm.UI
         public int Bank => data != null ? data.bank : 0;
         public int NodeCount => nodes.Count;
         public string DetailText => detail != null ? detail.text : string.Empty;
+        public string TooltipText => tooltipText != null ? tooltipText.text : string.Empty;
 
         public void Configure(MetaUpgradeCatalog[] upgrades, Sprite backgroundSprite, Sprite frameSprite, Sprite coinSprite,
             AudioClip sound, Font labelFont)
@@ -191,8 +195,8 @@ namespace ShardsOfTheRealm.UI
             if (audioSource != null && buySound != null)
                 audioSource.PlayOneShot(buySound, AudioPrefs.Effects);
             Refresh();
-            if (detail != null)
-                detail.text = Detail(upgrade, data);
+            if (tooltipText != null)
+                tooltipText.text = Detail(upgrade, data);
             return true;
         }
 
@@ -319,29 +323,11 @@ namespace ShardsOfTheRealm.UI
                 var state = StateOf(node.Upgrade, data);
                 var level = MetaShop.LevelOf(node.Upgrade, data);
                 var dim = state == NodeState.Locked ? 0.4f : 1f;
-                node.Frame.color = new Color(1f, 1f, 1f, dim);
+                var tint = state == NodeState.Maxed ? GoldText : state == NodeState.Affordable ? FrameAffordable : Color.white;
+                node.Frame.color = new Color(tint.r, tint.g, tint.b, dim);
                 node.Icon.color = new Color(dim, dim, dim, state == NodeState.Locked ? 0.6f : 1f);
-                node.Name.color = state == NodeState.Locked ? new Color(0.6f, 0.55f, 0.5f) : HudFactory.KeyText;
                 for (var i = 0; i < node.Pips.Length; i++)
                     node.Pips[i].color = i < level ? GoldText : new Color(0.25f, 0.22f, 0.2f, 0.9f);
-                switch (state)
-                {
-                    case NodeState.Maxed:
-                        node.Cost.text = MaxedText;
-                        node.Cost.fontSize = 8;
-                        node.Cost.color = GoldText;
-                        break;
-                    case NodeState.Locked:
-                        node.Cost.text = "Kilitli";
-                        node.Cost.fontSize = 8;
-                        node.Cost.color = new Color(0.6f, 0.55f, 0.5f);
-                        break;
-                    default:
-                        node.Cost.text = MetaShop.NextCost(node.Upgrade, data).ToString();
-                        node.Cost.fontSize = 16;
-                        node.Cost.color = state == NodeState.Affordable ? CanAfford : CantAfford;
-                        break;
-                }
             }
             foreach (var (line, parent) in lines)
                 line.color = MetaShop.LevelOf(parent, data) > 0 ? LineOpen : LineLocked;
@@ -368,7 +354,14 @@ namespace ShardsOfTheRealm.UI
 
             BuildBank(root);
 
-            tree = HudFactory.Rect(root, "Tree", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), Vector2.zero);
+            // Ağaç penceresi: başlığın altından ayrıntı panelinin üstüne; dışı kırpılır, sürükleme ve tekerlek burada.
+            var viewport = HudFactory.Rect(root, "TreeView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(viewport);
+            viewport.offsetMin = new Vector2(24f, 150f);
+            viewport.offsetMax = new Vector2(-24f, -76f);
+            HudFactory.Fill(viewport, "Catcher", new Color(0f, 0f, 0f, 0f)).raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            tree = HudFactory.Rect(viewport, "Tree", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             if (catalog != null)
             {
                 foreach (var upgrade in catalog.upgrades)
@@ -392,6 +385,7 @@ namespace ShardsOfTheRealm.UI
                     }
                 }
             }
+            viewport.gameObject.AddComponent<SkillTreeView>().Bind(tree, Bounds());
 
             // Ayrıntı: çerçeveli koyu panelde, küçük ve satır aralığı geniş (arka planın üstünde okunsun).
             var panel = HudFactory.Rect(root, "DetailPanel", new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(720f, 84f));
@@ -405,7 +399,7 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(detail.rectTransform);
             detail.rectTransform.offsetMin = new Vector2(16f, 8f);
             detail.rectTransform.offsetMax = new Vector2(-16f, -8f);
-            detail.text = "Bir gelişimin üstüne gel.";
+            detail.text = HintText;
 
             var start = MenuWidgets.FramedButton(root, "Start", "Maceraya Başla", font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(150f, 34f), new Vector2(280f, 46f));
@@ -419,6 +413,7 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(270f, 36f));
             ((RectTransform)reset.transform).pivot = new Vector2(0f, 1f);
             reset.onClick.AddListener(AskReset);
+            BuildTooltip(root);
             BuildConfirm(root);
 
             // En son: her şeyin üstünde; açılışta siyah.
@@ -471,7 +466,7 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Ağaçtaki yer: dal sütunu, temel altta; üst satırdaki düğümler sütunda yan yana. Kesişimler (tier 2) iki
+        /// Ağaçtaki yer: dal sütunu, temel altta; üst satırdaki düğümler sütunda yan yana. Kesişimler (tier 2 ve 3) iki
         /// ön koşulunun ortasında; tek ön koşulluysa (uç) onun bir adım dışında (sol dal sola, sağ dal sağa).
         /// </summary>
         private Vector2 NodePosition(MetaUpgradeDefinition upgrade)
@@ -479,7 +474,7 @@ namespace ShardsOfTheRealm.UI
             var x = (upgrade.branch - 1.5f) * ColumnWidth;
             if (upgrade.tier <= 0)
                 return new Vector2(x, BaseRowY);
-            var y = BaseRowY + upgrade.tier * (UpperRowY - BaseRowY);
+            var y = BaseRowY + upgrade.tier * RowStep;
             if (upgrade.tier >= 2 && upgrade.requires != null)
             {
                 var a = NodePosition(upgrade.requires).x;
@@ -498,39 +493,100 @@ namespace ShardsOfTheRealm.UI
         private Node BuildNode(MetaUpgradeDefinition upgrade, Vector2 position)
         {
             var rect = HudFactory.Rect(tree, "Node_" + upgrade.id, new Vector2(0.5f, 0.5f), position,
-                new Vector2(NodeWidth, NodeHeight));
+                new Vector2(NodeSize, NodeSize));
             var node = new Node { Upgrade = upgrade, Rect = rect };
             node.Frame = frame != null ? HudFactory.Sliced(rect, "Frame", frame, false, PixelScale) : HudFactory.Fill(rect, "Frame", HudFactory.Panel);
             node.Frame.raycastTarget = true;
 
-            // Üstten alta: simge, ad, seviye kutucukları, fiyat.
+            // Yalnızca simge; seviye kutucukları çerçevenin altında.
             node.Icon = HudFactory.Icon(rect, "Icon", upgrade.icon, new Vector2(IconSize, IconSize));
-            Place(node.Icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(IconSize, IconSize));
-
-            node.Name = HudFactory.Label(rect, "Name", font, 8, TextAnchor.MiddleCenter, HudFactory.KeyText);
-            node.Name.text = upgrade.displayName;
-            node.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(node.Name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(NodeWidth - 10f, 20f));
+            Place(node.Icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(IconSize, IconSize));
 
             node.Pips = new Image[upgrade.MaxLevel];
-            const float pip = 8f;
+            const float pip = 5f;
             for (var i = 0; i < node.Pips.Length; i++)
             {
                 node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, Color.gray);
-                Place(node.Pips[i].rectTransform, new Vector2(0.5f, 1f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 4f), -80f), new Vector2(pip, pip));
+                Place(node.Pips[i].rectTransform, new Vector2(0.5f, 0f),
+                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 2f), -4f), new Vector2(pip, pip));
             }
-
-            node.Cost = HudFactory.Label(rect, "Cost", font, 16, TextAnchor.MiddleCenter, CanAfford);
-            Place(node.Cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(NodeWidth - 8f, 20f));
 
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = node.Frame;
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => TryBuy(upgrade));
             var hover = rect.gameObject.AddComponent<HoverRelay>();
-            hover.Entered += () => detail.text = Detail(upgrade, data);
+            hover.Entered += () => ShowTooltip(node);
+            hover.Exited += () => HideTooltip(node);
             return node;
+        }
+
+        /// <summary>Düğümlerin ağaçta kapladığı alan (pencere sınırı ve ilk ortalama için).</summary>
+        private Rect Bounds()
+        {
+            if (nodes.Count == 0)
+                return new Rect(-NodeSize, -NodeSize, NodeSize * 2f, NodeSize * 2f);
+            var min = nodes[0].Rect.anchoredPosition;
+            var max = min;
+            foreach (var node in nodes)
+            {
+                min = Vector2.Min(min, node.Rect.anchoredPosition);
+                max = Vector2.Max(max, node.Rect.anchoredPosition);
+            }
+            var pad = Vector2.one * NodeSize;
+            return Rect.MinMaxRect(min.x - pad.x, min.y - pad.y, max.x + pad.x, max.y + pad.y);
+        }
+
+        /// <summary>Üstüne gelinen düğümün yanında açılan pencere (ağacın kırpmasının dışında, her şeyin üstünde).</summary>
+        private void BuildTooltip(RectTransform root)
+        {
+            tooltip = HudFactory.Rect(root, "Tooltip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TooltipWidth, TooltipMinHeight));
+            HudFactory.Fill(tooltip, "Dim", new Color(0.04f, 0.03f, 0.06f, 0.94f), 2f);
+            if (frame != null)
+                HudFactory.Sliced(tooltip, "Frame", frame, false, PixelScale);
+            tooltipText = HudFactory.Label(tooltip, "Text", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
+            tooltipText.supportRichText = true;
+            tooltipText.lineSpacing = 1.45f;
+            tooltipText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiFactory.Stretch(tooltipText.rectTransform);
+            tooltipText.rectTransform.offsetMin = new Vector2(14f, 10f);
+            tooltipText.rectTransform.offsetMax = new Vector2(-14f, -10f);
+            foreach (var graphic in tooltip.GetComponentsInChildren<Graphic>())
+                graphic.raycastTarget = false;
+            tooltip.gameObject.SetActive(false);
+        }
+
+        /// <summary>Pencereyi düğümün sağına (sığmazsa soluna) koyar ve ayrıntıyı yazar.</summary>
+        private void ShowTooltip(Node node)
+        {
+            hovered = node;
+            if (tooltip == null)
+                return;
+            tooltipText.text = Detail(node.Upgrade, data);
+            // Yükseklik yazıya göre (genişlik sabit, satırlar kaydırılır).
+            tooltip.sizeDelta = new Vector2(TooltipWidth, TooltipMinHeight);
+            tooltip.sizeDelta = new Vector2(TooltipWidth, Mathf.Max(TooltipMinHeight, tooltipText.preferredHeight + 20f));
+            var height = tooltip.sizeDelta.y;
+            var root = (RectTransform)transform;
+            var half = NodeSize / 2f * node.Rect.lossyScale.x / root.lossyScale.x;
+            var center = (Vector2)root.InverseTransformPoint(node.Rect.position);
+            var right = center.x + half + 8f + TooltipWidth <= root.rect.xMax;
+            tooltip.pivot = new Vector2(right ? 0f : 1f, 0.5f);
+            var y = Mathf.Clamp(center.y, root.rect.yMin + height / 2f, root.rect.yMax - height / 2f);
+            tooltip.anchoredPosition = new Vector2(center.x + (right ? half + 8f : -half - 8f), y);
+            tooltip.gameObject.SetActive(true);
+            tooltip.SetAsLastSibling();
+            if (fade != null)
+                fade.transform.SetAsLastSibling();
+        }
+
+        private void HideTooltip(Node node)
+        {
+            if (hovered != node)
+                return;
+            hovered = null;
+            if (tooltip != null)
+                tooltip.gameObject.SetActive(false);
         }
 
         private Image BuildLine(Vector2 from, Vector2 to)
@@ -542,7 +598,7 @@ namespace ShardsOfTheRealm.UI
             rect.pivot = new Vector2(0.5f, 0.5f);
             var delta = to - from;
             rect.anchoredPosition = (from + to) / 2f;
-            rect.sizeDelta = new Vector2(delta.magnitude, 4f);
+            rect.sizeDelta = new Vector2(delta.magnitude, 3f);
             rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             return line;
         }
