@@ -230,33 +230,8 @@ namespace ShardsOfTheRealm.UI
                     hover.Exited = () => ShowClassDescription(-1);
                 }
             }
-#if UNITY_EDITOR
-            AddEditorResetButton();
-#endif
             ShowMain();
         }
-
-#if UNITY_EDITOR
-        public const string EditorResetLabel = "İlerlemeyi Sıfırla";
-
-        /// <summary>
-        /// Yalnızca Unity editöründe (build'e girmez): düğmelerin altında kalıcı ilerlemeyi (kasa, Kamp gelişimleri;
-        /// progress.json) siler ve menüyü yeniden yükler. Sahneye kaydedilmez, her açılışta kurulur.
-        /// </summary>
-        private void AddEditorResetButton()
-        {
-            if (!Application.isPlaying || mainPanel == null || mainPanel.transform.Find("EditorReset") != null)
-                return;
-            var button = CreateFramedButton((RectTransform)mainPanel.transform, "EditorReset", EditorResetLabel, 18,
-                new Vector2(0.5f, 1f), new Vector2(0f, -350f - 3 * (ButtonHeight + ButtonGap)), new Vector2(ButtonWidth, 40f));
-            button.onClick.AddListener(() =>
-            {
-                ShardsOfTheRealm.World.ProgressStore.Reset();
-                Debug.Log("İlerleme sıfırlandı: " + ShardsOfTheRealm.World.ProgressStore.FilePath);
-                StartCoroutine(FadeOutAndLoad(gameObject.scene.path));
-            });
-        }
-#endif
 
         // Menüye (ör. run sonundan) dönüldüğünde siyahtan açılır.
         private void Start() => StartCoroutine(FadeIn());
