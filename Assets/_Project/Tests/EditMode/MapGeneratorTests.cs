@@ -12,13 +12,13 @@ namespace ShardsOfTheRealm.Tests
         /// Seed 12345 + varsayılan ayarların parmak izi. Bu test kırılırsa algoritma değişmiş demektir:
         /// bilerek yapıldıysa MapGenerator.GeneratorVersion artırılıp bu değer güncellenmeli.
         /// </summary>
-        private const ulong GoldenHash12345 = 14113677802767374772UL;
+        private const ulong GoldenHash12345 = 2671408253386774189UL;
 
         [Test]
         public void GeneratorVersion_MatchesGoldenHash()
         {
             // Sabit değer güncellendiyse sürüm de artırılmış olmalı (v6: geniş harita, 2 hücrelik dallar).
-            Assert.AreEqual(6UL, MapGenerator.GeneratorVersion);
+            Assert.AreEqual(7UL, MapGenerator.GeneratorVersion);
         }
 
         [Test]

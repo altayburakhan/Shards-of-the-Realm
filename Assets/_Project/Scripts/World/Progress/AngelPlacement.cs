@@ -59,6 +59,9 @@ namespace ShardsOfTheRealm.World
             foreach (var d in distance)
                 farthest = Mathf.Max(farthest, d);
 
+            // Önce üst duvarın (tuğla yüzün) önü: yan duvara yaslanan nesne 3/4 bakışta duvarın üstüne binmiş gibi görünür.
+            var frontPreferred = new List<Vector2Int>();
+            var front = new List<Vector2Int>();
             var preferred = new List<Vector2Int>();
             var fallback = new List<Vector2Int>();
             for (var y = 0; y < map.Height; y++)
@@ -69,19 +72,36 @@ namespace ShardsOfTheRealm.World
                     var steps = distance[y * map.Width + x];
                     if (steps < 0 || !map.IsInterior(cell) || blocked.Contains(cell) || !IsWallSide(map, cell))
                         continue;
-                    fallback.Add(cell);
                     var share = farthest > 0 ? steps / (float)farthest : 0f;
-                    if (share >= DistanceShare.x && share <= DistanceShare.y)
+                    var inShare = share >= DistanceShare.x && share <= DistanceShare.y;
+                    var isFront = IsInFrontOfWall(map, cell);
+                    fallback.Add(cell);
+                    if (inShare)
                         preferred.Add(cell);
+                    if (isFront)
+                        front.Add(cell);
+                    if (isFront && inShare)
+                        frontPreferred.Add(cell);
                 }
             }
 
-            var pool = preferred.Count > 0 ? preferred : fallback;
+            var pool = frontPreferred.Count > 0 ? frontPreferred
+                : front.Count > 0 ? front
+                : preferred.Count > 0 ? preferred
+                : fallback;
             if (pool.Count == 0)
                 return null;
             var random = new SeededRandom(SeedHash.Combine(mapSeed, stream, 1UL));
             return pool[random.Range(0, pool.Count)];
         }
+
+        /// <summary>
+        /// Yalnız üstü duvar (tuğla yüzün önü), sağı, solu ve altı açık: nesne duvara yaslanır ama yan duvarın ya da alt
+        /// duvarın üstüne taşmaz.
+        /// </summary>
+        public static bool IsInFrontOfWall(MapData map, Vector2Int cell) =>
+            map.Get(cell + Vector2Int.up) == CellType.Wall && map.Get(cell + Vector2Int.left) != CellType.Wall &&
+            map.Get(cell + Vector2Int.right) != CellType.Wall && map.Get(cell + Vector2Int.down) != CellType.Wall;
 
         /// <summary>
         /// Odanın kenarı mı: oda zemini, en az bir yanı duvar, çevresinde koridor / kapı / çukur yok (geçit ağzını

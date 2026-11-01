@@ -25,8 +25,9 @@ namespace ShardsOfTheRealm.Generation
         /// 1: yalnızca ana yol. 2: odalar ve yan dallar eklendi. 3: odalarda çukurlar. 4: büyük, birbirine binmeyen odalar.
         /// 5: boş kayaya uzanan, hiçbir alana değmeyen, ikinci kola ayrılan dallar.
         /// 6: daha geniş harita: 2 hücrelik dallar, 3 hücrelik ana yol, büyük odalar.
+        /// 7: altı ve üstü açık, en fazla 2 sıralık ince duvarlar açılır (ThinWallCleaner).
         /// </summary>
-        public const ulong GeneratorVersion = 6;
+        public const ulong GeneratorVersion = 7;
 
         public const int MaxAttempts = 8;
 
@@ -81,6 +82,9 @@ namespace ShardsOfTheRealm.Generation
                 if (branch.Room.HasValue)
                     map.Rooms.Add(branch.Room.Value);
             }
+
+            // Koridorla oda arasında kalan tek sıralık duvarlar havada asılı görünür: açılır (gizli odalardan önce).
+            ThinWallCleaner.Clean(map);
 
             // Gizli geçit şansı 0 iken hiç çalışmaz: normal bölümlerin haritası değişmez.
             if (settings.secretChance > 0f)
