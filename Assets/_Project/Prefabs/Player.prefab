@@ -218,6 +218,7 @@ GameObject:
   - component: {fileID: 2346603735024183448}
   - component: {fileID: 1531048113878724283}
   - component: {fileID: 4464549729940091930}
+  - component: {fileID: 6442112991480373559}
   - component: {fileID: 4460758488915808415}
   - component: {fileID: 8777938596756549173}
   m_Layer: 0
@@ -366,13 +367,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerCombat
   attackDamage: 10
-  attackCooldown: 0.5
+  attackCooldown: 0.7
   attackRange: 1.1
-  attackArc: 120
-  bladeWidth: 0.45
+  attackArc: 110
+  bladeWidth: 0.4
   bladeHilt: 0.1
-  attackKnockback: 5
-  cleaveFalloff: 0.1
+  attackKnockback: 4
+  cleaveFalloff: 0.3
   blockReduction: 0.75
   blockArc: 150
   blockMoveMultiplier: 0.5
@@ -398,7 +399,7 @@ MonoBehaviour:
   speed: 11
   duration: 0.2
   invulnerableSeconds: 0.25
-  cooldown: 2
+  cooldown: 3
 --- !u!114 &1711300988182534135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1601,6 +1602,20 @@ MonoBehaviour:
   glowAlpha: {x: 0.2, y: 0.4}
   windTurns: 1.2
   windFlatten: 0.45
+--- !u!114 &6442112991480373559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9691a3acf1e99b2439ea1c555db904c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.ArcaneBubble
+  body: {fileID: 4682446039735623546}
+  material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
 --- !u!114 &4460758488915808415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2007,7 +2022,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 2564936358061932643
+    rid: 2564936358061933297
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -2053,7 +2068,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2564936358061932643
+    - rid: 2564936358061933297
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

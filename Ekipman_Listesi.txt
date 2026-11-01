@@ -1,0 +1,704 @@
+SHARDS OF THE REALM - EKİPMAN LİSTESİ
+============================================================
+Başlangıç takımı (Tahta) düşmez; diğer bütün kılıç ve kalkanlar düşebilir; zırhlar şimdilik düşmez.
+
+
+############################################################
+KILIÇLAR
+############################################################
+
+1. Tahta Kılıç   (wooden_sword)
+   Şu anki değerler : -
+   Yeni ad          : -
+   Özellikler       : -
+   Özel yetenek (Z) : -
+
+2. Demir Kılıç   (iron_sword)
+   Şu anki değerler : Hasar +3, Menzil +0.2 birim 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +5 Hasar
+      Mavi    : +12 Hasar
+      Mor    : +22 Hasar, [Demir kalkan da varsa] : Alınan toplam hasar 6 azalır.
+      Turuncu : +40 Hasar,  [Demir kalkan da varsa] : Alınan toplam hasar 10 azalır. 
+
+3. Altın Kılıç   (gold_sword)
+   Şu anki değerler : esktra sandık şansı +%5
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : esktra sandık şansı +%2
+      Mavi    : esktra sandık şansı +%3, bölüm sonunda ekstra 2 altın
+      Mor    : esktra sandık şansı +%5, bölüm sonunda ekstra 3 altın [Altin kalkan da varsa] : her bölüm sonrası rastgele parşömen kazanırsın.
+      Turuncu : esktra sandık şansı +%10, bölüm sonunda ekstra 5 altın [Altin kalkan da varsa] : her bölüm sonrası rastgele 2 parşömen kazanırsın.
+
+4. Meteorit Kılıç   (meteorite_sword)
+   Şu anki değerler : Kılıcın değdiği tuzakları kırar
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +2 Hasar  
+      Mavi    : +5 Hasar, Kirilan tuzaklar 2 birimlik cevreye 2 hasar veren parcaciklar sacar. 
+      Mor     : +10 Hasar, Kılıç bir tuzağı kırdığında daha büyük bir patlama meydana gelir(5 birim). Patlama çevresindeki düşmanlara 10 hasar verir. [Meteorit Kalkan varsa] : Oyuncu 3 saniyeliğine %20 daha fazla hasar verir.
+      Turuncu : +20 Hasar, Kırılan tuzaklar, yakınlarındaki diğer tuzakları da tetikleyen zincirleme patlamalar oluşturur Patlama hasari 20 olur Meteorit Kalkan varsa] :Oyuncu 3 saniyeliğine %30 daha fazla hasar verir.
+
+5. Buz Kılıcı   (frost_sword)
+   Görsel           : ekipman_adaylari f_8
+   Şu anki değerler : Kılıctan hasar alan dusmanlar %20 yavaslarlar.
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 Hasar
+      Mavi    : +10 Hasar. Yavaslama artarak %35 olur.
+      Mor     : +18 Hasar. Z Yetenegi : Onundeki konik bir alana buz dalgasi gonderir 1 saniyeligine %50 yavaslatir. [Buz Kalkanı varsa] Yavaşlamış düşmanlardan alınan hasar %5 azalır.
+      Turuncu : +30 Hasar Z Yetenegi : Onundeki konik bir alana buz dalgasi gonderir 3 saniyeligine %50 yavaslatir. Zaten yavas olan rakipler ayni sure donar. [Buz Kalkanı varsa] Yavaşlamış düşmanlardan alınan hasar %10 azalır. 
+
+6. Sarmaşık Kılıcı   (vine_sword)
+   Görsel           : ekipman_adaylari f_10
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +3 Hasar artışı
+      Mavi    : +8 Hasar artışı. Normal saldırıların %15 ihtimalle düşmanı 0.4 saniyeligine sabitler
+      Mor     : +15 Hasar artışı. Normal saldırıların %20 ihtimalle düşmanı 0.5 saniyeligine sabitler. Z Yetenegi : İmlece doğru ince, çizgisel bir sarmaşık gönderir; isabet eden rakipleri 1 saniye sabitler. [Sarmaşık Kalkanı varsa] : Sabitlenen düşman başına oyuncu 1 can yeniler.
+      Turuncu : +30 Hasar artışı. Normal saldırıların %40 ihtimalle düşmanı 0.8 saniyeligine sabitler. Z Yetenegi : İmlece doğru ince, çizgisel bir sarmaşık gönderir; isabet eden rakipleri 2 saniye sabitler. [Sarmaşık Kalkanı varsa] : Sabitlenen düşman başına oyuncu 2 can yeniler.
+
+7. Gölge Kılıcı   (shadow_sword)
+   Görsel           : ekipman_adaylari f_6
+   Şu anki değerler : Kritik vuruş ihtimali %5, kritik hasar ×1,5
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 Hasar
+      Mavi    : +10 Hasar, kritik vuruş ihtimali +%5
+      Mor     : +18 Hasar, kritik vuruş ihtimali +%10. [Gölge Kalkanı varsa] Kritik vuruşlar oyuncuya 1 can kazandırır.
+      Turuncu : +30 Hasar, kritik vuruş ihtimali +%15, kritik hasar ×2. [Gölge Kalkanı varsa] Kritik vuruşlar oyuncuya 2 can kazandırır.
+
+8. Magma Kılıcı   (magma_sword)
+   Görsel           : ekipman_adaylari f_12
+   Şu anki değerler : Kılıç isabetlerinde düşman 2 saniye boyunca yanar; saniyede 2 hasar alır.
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +4 Hasar
+      Mavi    : +10 Hasar. Yanma süresi 3 saniyeye çıkar.
+      Mor     : +18 Hasar. Z Yetenegi : İleri doğru koni şeklinde magma püskürtür, isabet eden düşmanlara 15 hasar verir ve 3 saniye yakar. [Magma Kalkanı varsa] Herhangi bir kaynaktan yanan dusmanlar yanma hasarinda ekstra azami canlarinin %2 i (en az 1) hasar alir.
+      Turuncu : +30 Hasar. Z Yetenegi : İleri doğru koni şeklinde magma püskürtür, isabet eden düşmanlara 20 hasar verir ve 3 saniye yakar(eger hedef zaten yaniyorsa bu sureyi kalan yanma suresine ekler). [Magma Kalkanı varsa] Herhangi bir kaynaktan yanan dusmanlar yanma hasarinda ekstra azami canlarinin %3 i (en az 1) hasar alir.
+
+9. Hiçlik Kılıcı   (void_sword)
+   Görsel           : ekipman_adaylari f_14
+   Şu anki değerler : 
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 Hasar
+      Mavi    : +10 Hasar. Her 5. vuruşta hedefin üzerinde küçük bir hiçlik yarığı açılır ve 1 birim icindeki düşmanları yariga doğru çeker.
+      Mor     : +18 Hasar. Yarık, 2 birim icindeki dusmanlari çeker. Z Yetenegi : Imleci dogrultusunda 5 birim isinlanir. [Hiçlik Kalkanı varsa] Yarık tarafından çekilen her düşman başına oyuncu 10 saniye etkin olan 3 geçici kalkan puanı kazanır.
+      Turuncu : +30 Hasar. Her 4. vuruşta yarık açılır ve kapanırken çevresindeki düşmanlara 15 hasar verir. Z Yetenegi : Imleci dogrultusunda 5 birim isinlanir. [Hiçlik Kalkanı varsa] Yarık tarafından çekilen her düşman başına oyuncu 10 saniye etkin olan 5 geçici kalkan puanı kazanır.
+
+10. Gümüş Kılıç   (silver_sword)
+   Görsel           : ekipman_adaylari f_16
+   Şu anki değerler : Tam canlı düşmanlara %10 ekstra hasar
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar
+      Mavi    : +12 hasar, Tam canlı düşmanlara %15 ekstra hasar
+      Mor     : +22 hasar, Tam canlı düşmanlara %20 ekstra hasar. [Gumus kalkan varsa] : Tam canlı dusmanları oldurmek 1 saniyeligine seni hasar almaz yapar.
+      Turuncu : +40 hasar, Tam canlı düşmanlara %50 ekstra hasar. [Gumus kalkan varsa] : Tam canlı dusmanları oldurmek 2 saniyeligine seni hasar almaz yapar.
+
+11. Bronz Kılıç   (bronze_sword)
+   Görsel           : ekipman_adaylari f_18
+   Şu anki değerler : 
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +3 Hasar
+      Mavi    : +8 Hasar. Arka arkaya yapılan her saldırı 1 Savaş Yükü kazandırır(2 saniye sonra yukler sifirlanir). Her yük saldırı hasarını +1 artırır. En fazla 5 yük birikir.
+      Mor     : +15 Hasar. Savaş Yükü başına +2 hasar kazanılır. [Bronz Kalkanı varsa] : Savaş Yükü basina alinan hasar 1 azalır.
+      Turuncu : +25 Hasar. Savaş Yükü başına +3 hasar kazanılır.Yukler 3 saniye sonra sifirlanir. Maksimum yük 7'ye çıkar. [Bronz Kalkanı varsa] : Savaş Yükü basina alinan hasar 2 azalır.
+
+12. Elf Kılıcı   (elven_sword)
+   Görsel           : ekipman_adaylari f_20
+   Şu anki değerler : %2 Saldiri hizi
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+
+      Yeşil   : +4 hasar
+      Mavi    : +10 hasar, saldırı hızı %8 artar
+      Mor     : +16 hasar, saldırı hızı %20 artar. Z: İmleç yönüne doğru kısa bir atılma yaparak yol üzerindeki düşmanlara 10 hasar verir. [Elf Kalkanı varsa] : Herhangi bir atilma hareketi sonrası 2 saniye boyunca %15 hareket hızı kazanır.
+      Turuncu : +28 hasar, saldırı hızı %30 artar. Z: Atılma mesafesi artar ve yol üzerindeki düşmanlara 20 hasar verir. [Elf Kalkanı varsa] Herhangi bir atilma hareketi sonrası 3 saniye boyunca %25 hareket hızı kazanır.
+
+13. Kemik Kılıç   (bone_sword)
+   Görsel           : ekipman_adaylari f_22
+   Bilgiler : 
+Normal iskelet : Can = toplam hasarin iki kati, Hasar = toplam hasarin yarisi.
+Okcu iskelet : Can = toplam hasar, Hasar = toplam hasarin yarisi.
+Dev Iskelet : Can = toplam hasarin uc kati, Hasar = toplam hasar.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+
+      Yeşil   : Z: Bir iskelet companion yaratir. Olene kadar durur [Kemik Kalkanı varsa]: Iskeletin saldiri hizi %30 artar.
+      Mavi    : Z: Bir okcu iskelet companion yaratir. Olene kadar durur [Kemik Kalkanı varsa]: Iskeletin saldiri hizi %40 artar. 
+      Mor     : Z: Bir okcu, bir normal iskelet yaratir. Olene kadar dururlar [Kemik Kalkanı varsa]: Iskeletlerin saldiri hizi %60 artar.
+      Turuncu : Z: Bir okcu, bir normal iskelet ve bir tane dev iskelet yaratir. Olene kadar dururlar [Kemik Kalkanı varsa]: Iskeletlerin saldiri hizi ve cani %100 artar.
+
+14. Şimşek Kılıcı   (storm_sword)
+   Görsel           : ekipman_adaylari f_24
+   Şu anki değerler : Saldırılar en fazla 5 düşman arasında %10 ihtimalle *Zincirleme Yıldırım* oluşturarark normal hasarin yarisi kadar hasar verir. 
+
+   Tierler (Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.
+      Mavi    : +10 hasar. Normal saldırıların %15 ihtimalle hedefe *Yıldırım Düşürerek* 8 ek hasar verir ve en fazla 2 yakındaki düşmana sıçrayarak onlara yarim hasar verir. Zincirleme Yildirim ihtimali %10 artar
+      Mor     : +18 hasar. *Yıldırım Dusurme* ihtimali %10 artar ve en fazla 3 düşmana sıçrar. *Zincirleme Yildirim* ihtimali %10 artar Z: *Yildirim Dusurme* ve *Zincirleme Yildirim* ihtimaller 6 saniyeligine %20 artar. [Şimşek Kalkanı varsa]: *Zincirleme yildirim* in baglandigi rakiplerin bagi 3 saniye kalir, birisine hasar vermek hepsine hasarin aynisini verir.
+      Turuncu : +30 hasar. *Yıldırım Dusurme* ihtimali %10 artar ve en fazla 5 düşmana sıçrar. *Zincirleme Yildirim* ihtimali %10 artar Z: *Yildirim Dusurme* ve *Zincirleme Yildirim* ihtimaller 10 saniyeligine %30 artar. [Şimşek Kalkanı varsa]: *Zincirleme yildirim* in baglandigi rakiplerin bagi 5 saniye kalir, birisine hasar vermek hepsine hasarin aynisini verir.
+
+15. Kan Kılıcı   (blood_sword)
+   Görsel           : ekipman_adaylari f_26
+   Şu anki değerler : %5 can calma Ancak dusmana vurulmayan her 2 saniye, saniyede %2 can kaybetmene neden olur(en az 2)[BU ETKI SENI OLDUREBILIR!]. Her %5 eksik can kazanilan cani %1 arttirir.
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.
+      Mavi    : +10 hasar, %3 can çalma.
+      Mor     : +18 hasar, %7 can çalma. Z: Öne doğru kan dalgası göndererek 20 hasar verir ve hasarın %10'unu can olarak geri kazandırır. [Kan Kalkanı varsa]: Canın %30'un altına düştüğünde %10 hasar azaltımı kazanırsın.
+      Turuncu : +30 hasar, %10 can çalma. Z: Kan dalgası 35 hasar verir ve hasarın %15'ini can olarak geri kazandırır. [Kan Kalkanı varsa]: Canın %50'nin altına düştüğünde %20 hasar azaltımı kazanırsın.
+
+16. Paslı Kılıç   (rusted_sword)
+   Görsel           : ekipman_adaylari f_28
+   Şu anki değerler : Her vuruş düşmana 2 saniyeliğine *Cürüme* bulaştırır; saniyede 1 hasar verir.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+
+      Yeşil   : +4 hasar. Çürüme süresi 3 saniyeye çıkar.
+      Mavi    : +10 hasar. Çürüme 4 saniye sürer ve saniyede 2 hasar verir. Çürümüş bir düşman ölürse yakındaki bir düşmana bulaşır.
+      Mor     : +18 hasar. Çürüme 5 saniye sürer ve saniyede 3 hasar verir. [Paslı Kalkan varsa]: Çürümüş düşmanlardan alınan hasar %10 azalır.
+      Turuncu : +30 hasar. Çürüme 6 saniye sürer ve saniyede 4 hasar verir. Çürümüş bir düşman öldüğünde yakındaki düşmanlara da bulaşır. [Paslı Kalkan varsa]: Çürümüş düşmanlardan alınan hasar %20 azalır.
+
+17. Yıldız Kılıcı   (star_sword)
+   Görsel           : ekipman_adaylari f_30
+   Şu anki değerler : Her saldırı 1 Yıldız Enerjisi kazandırır. 5 enerjiye ulaşınca sonraki saldırı 5 ek hasar verir ve yakındaki düşmanlara yarım hasar uygular.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+
+      Yeşil   : +4 hasar. Yıldız patlaması 8 ek hasar verir.
+      Mavi    : +10 hasar. Patlama 10 ek hasar verir.
+      Mor     : +18 hasar. Yıldız Enerjisi 4 saldırıda dolar. Patlama 20 ek hasar verir. Z: Hedef bölgeye yıldız düşürür, 25 hasar verir. [Yıldız Kalkanı varsa]: Yıldız patlaması başına 10 saniyeligine 1 geçici kalkan puanı kazanırsın.
+      Turuncu : +30 hasar. Her 3 saldırıda Yıldız Enerjisi dolar. Patlama 30 ek hasar verir. Z: Yıldız düşüşü 40 hasar verir. [Yıldız Kalkanı varsa]: Yıldız patlaması başına 10 saniyeligine 3 geçici kalkan puanı kazanırsın; en fazla 20 puan birikir.
+
+18. Pirinç Kılıç   (brass_sword)
+   Görsel           : ekipman_adaylari f_32
+   Şu anki değerler : Her saldırı düşmanda 2 saniyelik Yankı izi bırakır. Aynı düşmana bu sürede tekrar vurulursa önceki saldırının %5'i kadar ek hasar verir ve saldiri etkilerini tekrar uygular.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.  
+      Mavi    : +10 hasar. Yankı hasarı %8'e çıkar.
+      Mor     : +18 hasar. Yankı hasarı %10'a çıkar. Z: Kilici savurarak genis bir ses dalgası 10 hasar verir ve düşmanları 0,5 saniye sersemletir. [Pirinç Kalkan varsa]: Yankı tetiklendiğinde 3 saniye saldirmalarini engellersin.
+      Turuncu : +30 hasar. Yankı hasarı %15'e çıkar ve yakındaki düşmanlara 10 hasar verir. Z: Ses dalgası 35 hasar verir ve düşmanları 1 saniye sersemletir. [Pirinç Kalkan varsa]: Yankı tetiklendiğinde 6 saniye saldirmalarini engellersin.
+
+19. Kutsal Kılıç   (holy_sword)
+   Görsel           : ekipman_adaylari f_34
+   Şu anki değerler : Canli varliklara %50 az hasar verir. Ancak undeadlere %200 fazla hasar verir
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +2 hasar. Undead düşmanlar 8 birim yakinda can yenileyemezler.
+      Mavi    : +8 hasar. Undead dusmanlari oldurdugunde 6 birim icerisindeki tum undeadler 10 hasar alir. Undead oldurmek 3 can yeniler.
+      Mor     : +15 hasar. Undeadler bu kisinin 6 metre yakinina yaklasamazlar(oyuncu undeade yaklasirsa undeadler ondan kacar/saldiramazlar). Undead oldurmek 5 can yeniler. [Kutsal Kalkan varsa] : Undeadler %50 az hasar verir.
+      Turuncu : +20 hasar. Undeadler bu kisinin 8 metre yakinina yaklasamazlar(oyuncu undeade yaklasirsa undeadler ondan kacar/saldiramazlar). Undead oldurmek 10 can yeniler. [Kutsal Kalkan varsa] : Undeadler %100 az hasar verir.
+
+
+20. Deniz Kılıcı   (sea_sword)
+   Görsel           : ekipman_adaylari f_36
+   Şu anki değerler : -
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +4 hasar. Her saldırı 1 Su Yükü biriktirir. 8 yüke ulaşıldığında sonraki saldırı, Su Yenilemesi tetikleyerek 3 saniye boyunca saniyede 1 can yenilemeni saglar.
+      Mavi    : +10 hasar. yuk sayisi 6 olur, ekstra 8 hasar verir. Su Yenilemesi 5 saniye boyunca saniyede 1 can olur.
+      Mor     : +18 hasar. yuk sayisi 5 olur, ekstra 15 hasar verir. Z: İmleç yönünde yüksek basınçlı su jeti fırlatır; 25 hasar verir ve birden fazla düşmanı delip geçer. Her rakip icin Su Yenilemesi tetikler(can yenilemesi birikir) Su Yenilemesi 5 saniye boyunca saniyede 2 can olur. [Deniz Kalkanı varsa]: İyileşme süresi 2 saniye uzar.
+      Turuncu : +25 hasar.Ekstra 30 hasar verir. Z: İmleç yönünde yüksek basınçlı su jeti fırlatır; 40 hasar verir ve birden fazla düşmanı delip geçer. Her rakip icin Su Yenilemesi tetikler(can yenilemesi miktari birikir) Su Yenilemesi 6 saniye boyunca saniyede 4 can olur. [Deniz Kalkanı varsa]: İyileşme süresi 3 saniye uzar.
+
+21. Kor Kılıcı   (ember_sword)
+   Görsel           : ekipman_adaylari f_38
+   Şu anki değerler : Her vuruş 1 Köz yükü uygular. 4 yükte hedef patlar ve 6 hasar alır; yükler sıfırlanır. Yalnizca ana hedefe uygulanir.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar. Köz patlaması 10 hasar verir.
+      Mavi    : +10 hasar. Köz patlaması 15 hasar verir artik hasar alan tum hedeflere uygulanir.
+      Mor     : +18 hasar. Köz patlaması 22 hasar verir. [Kor Kalkanı varsa]: Köz patlaması gerçekleştiğinde 3 saniyeliğine %10 hasar artışı kazanırsın.
+      Turuncu : +30 hasar. Köz patlaması 30 hasar arti azami caninin %2 sini verir . [Kor Kalkanı varsa]: Patlama gerçekleştiğinde 4 saniyeliğine %20 hasar artışı kazanırsın.
+
+22. Bataklık Kılıcı   (swamp_sword)
+   Görsel           : ekipman_adaylari f_40
+   Şu anki değerler : -
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   :+4 hasar. Her saldırı hedefe 3 saniyeliğine Bataklık Hastalığı bulaştırır; saniyede 1 zehir hasari verir. 
+      Mavi    : +10 hasar. Hastalık 4 saniye sürer ve saniyede 2 hasar verir. Hastalıklı bir düşman öldüğünde hastalık yakındaki düşmanlardan birine bulaşır.
+      Mor     : +18 hasar. Hastalık 5 saniye sürer ve saniyede 3 hasar verir. Hastalık bulaşan düşmanlar öldüğünde 3 birim içindeki düşmanlara da bulaşır. [Bataklık Kalkanı varsa]: Hastalıklı düşmanlara verdiğin tum hasar %15 artar(en az 1).
+      Turuncu : +30 hasar. Hastalık 6 saniye sürer ve saniyede 4 hasar verir. Hastalık bulaşan bir düşman öldüğünde 5 birim içindeki tüm düşmanlara bulaşır. [Bataklık Kalkanı varsa]: Hastalıklı düşmanlara verdiğin hasar %25 artar.
+
+23. Kadim Kılıç   (ancient_sword)
+   Görsel           : ekipman_adaylari f_42
+   Şu anki değerler : -
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar. Her 5 saniyede bir Kadim Enerji kazanırsın. Sonraki saldırın 10 ek hasar verir.
+      Mavi    : +10 hasar. Kadim Enerji her 4 saniyede bir dolar; güçlendirilmiş saldırı 18 ek hasar verir ve 2 saniyeligine hareket hizini %15 arttirir.
+      Mor     : +18 hasar. Kadim Enerji her 3 saniyede bir dolar; güçlendirilmiş saldırı 28 ek hasar verir ve 2 saniyeligine hareket hizini %25 arttirir. [Kadim Kalkanı varsa]: Güçlendirilmiş saldırıdan sonra 3 saniyeliğine Tuzaklar ve delikler seni etkilemez.
+      Turuncu : +30 hasar. Kadim Enerji her 2 saniyede bir dolar; güçlendirilmiş saldırı 40 ek hasar verir ve hedefin yakınındaki düşmanlara 15 hasar yayar. [Kadim Kalkanı varsa]: Güçlendirilmiş saldırıdan sonra 5 saniyeliğine Tuzaklar ve delikler seni etkilemez.
+
+24. Kristal Kılıç   (crystal_sword)
+   Görsel           : ekipman_adaylari f_44
+   Şu anki değerler : Rakibin kalkanlarini ve zirhini yoksayar.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.
+      Mavi    : +10 hasar.
+      Mor     : +18 hasar. [Kristal Kalkanı varsa:] Bosslara karsi tum hasarin %15 artar.
+      Turuncu : +30 hasar. [Kristal Kalkanı varsa:] Bosslara karsi tum hasarin %25 artar.
+
+25. Hayalet Kılıcı   (ghost_sword)
+   Görsel           : ekipman_adaylari f_46
+   Şu anki değerler : Kisi dusmanlarin icinden gecebilir.
+   Tierler (Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.
+      Mavi    : +10 hasar. Hareket hizi %5 artar.
+      Mor     : +18 hasar. Z : 4 saniyeligine duvarlarin icinden gecebilmeni saglar.(Sure bittiginde duvar icerisindeysen en yakin yuzeye donersin) [Hayalet Kalkanı varsa:] Z sirasinda 4 saniyeliğine hareket hızın %20 artar.
+      Turuncu : +30 hasar.  Z sirasinda dusman icerisinden gecersen 20 hasar verirsin. [Hayalet Kalkanı varsa:] Z sirasinda 4 saniyeliğine hareket hızın %30 artar.
+
+26. Diken Kılıcı   (thorn_sword)
+   Görsel           : ekipman_adaylari f_48
+   Şu anki değerler : Sana saldiran dusmanlara 1 hasar verir.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.
+      Mavi    : +10 hasar. Sana saldiran düşmanları 2 saniyeliğine %15 yavaşlatır.
+      Mor     : +18 hasar. Sana saldiran düşmanları 2 saniyeliğine %50 yavaşlatır., Sana saldiran dusmana verilen hasar 3 artar. [Diken Kalkanı varsa:] Yakın dövüş saldırısıyla hasar aldığında çevrende dikenler çıkar ve saldırgana 10 hasar verir. Ayrica 2 saniyeligine zehirleyerek saniyede 2 hasar verir.
+      Turuncu : +30 hasar. Sana saldiran düşmanları 2 saniyeliğine %80 yavaşlatır., Sana saldiran dusmana verilen hasar 10 artar. [Diken Kalkanı varsa:] Yakın dövüş saldırısıyla hasar aldığında çevrende dikenler çıkar ve saldırgana 20 hasar verir. Ayrica 4 saniyeligine zehirleyerek saniyede 6 hasar verir.
+
+27. Anka Kılıcı[Efsane Kilic]   (phoenix_sword)
+   Görsel           : ekipman_adaylari f_50
+   Şu anki değerler : Düşmana isabet eden her saldırı 1 Alev kazandırır. En fazla 6 Alev biriktirilebilir. 6 Alevde sonraki saldırı bütün Alevleri tüketir, ana hedefe normal hasara ek olarak 15 ateş hasarı verir ve küçük bir alanda patlama oluşturur. Ayrica olursen tekrar dirilirsin(tekrar kullanabilmek icin bir sonraki bossu yenmek gerekir)
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +8 hasar. Alev Patlaması +20 ateş hasarı verir. Patlamada ölen düşman başına 1 Alev geri kazanırsın. Ayrica Ates direncini yoksayar.
+      Mavi    : +16 hasar. Alev sınırı 4 olur. Alev Patlaması 25 ateş hasarı verir.  
+      Mor     : +25 hasar. Alev Patlaması 35 ateş hasarı verir. Z : İmleç yönünde alevlerden oluşan bir Anka gönderirsin. Anka yolundaki düşmanlara 60 hasar verir; geçtiği düşmanları yakar ve 3 saniye boyunca saniyede 10 hasar verir. 
+      Turuncu : +40 hasar. Alev Patlaması 50 ateş hasarı verir. Alev patlamasi ile oldurulen her dusman, 10 saniyeligine bir sonraki patlamanin hasarini %10 arttirir (en fazla 10 yuk) Z : İmleç yönünde alevlerden oluşan bir Anka gönderirsin. Anka yolundaki düşmanlara 80 hasar verir; geçtiği düşmanları yakar ve 3 saniye boyunca saniyede 20 hasar verir. Alev Patlamasini tetikleyebilir.
+
+28. Cüce Kılıcı   (dwarven_sword)
+   Görsel           : ekipman_adaylari f_52
+   Şu anki değerler : Her 3. saldırı düşmanlari 0.2 saniye sersemletir.
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar.
+      Mavi    : +10 hasar. Her 3. saldırı yerine her 2. saldırı düşmanı sersemletir.
+      Mor     : +18 hasar. Z : Kılıcı yere indirerek önündeki küçük alanda 15 hasar verirsin. Alandaki normal düşmanlar 1 saniyeliğine sersemletirsin. [Cüce Kalkanı varsa:] Sersemlettigin düşmanlara %15 daha fazla hasar verirsin.
+      Turuncu : +30 hasar. Z : 40 hasar verir ve normal düşmanları 1,5 saniyeliğine sersemletir. [Cüce Kalkanı varsa:] Sersemlettigin düşmanlara %25 daha fazla hasar verirsin.
+
+29. Lanetli Kılıç[Efsane Kilic]   (cursed_sword)
+   Görsel           : ekipman_adaylari f_54
+   Şu anki değerler : Bir düşmanı öldürdüğünde ruhunu çalarsın ve Ruh Laneti kazanırsın. Her Ruh Laneti, verdiğin hasarı 1 artırır; aldığın hasarı da 0.5 artırır. Sinirsiz birikebilir. Silahi degistirmek laneti kaldirmaz sadece daha fazla lanet kazanamazsin.
+
+   Tierler 
+Bu silahin Tier seviyesi yok.
+
+
+30. Şövalye Kılıcı   (knight_sword)
+   Görsel           : ekipman_adaylari f_56
+   Şu anki değerler : azami can +10
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar. azami can +10
+      Mavi    : +10 hasar. azami can +40
+      Mor     : +18 hasar. azami can +100 [Şövalye Kalkanı varsa] : Z: Kalkanla bloklarken duz bir hatta kosmaya baslar, bir duvara carpana kadar kosar, onundeki tum dusmanlara 20 hasar verir ve 4 saniyeligine onlari sersemletir. 
+      Turuncu : +30 hasar. azami can +200 [Şövalye Kalkanı varsa] : Z: Kalkanla bloklarken duz bir hatta kosmaya baslar, bir duvara carpana kadar kosar, onundeki tum dusmanlara 40 hasar verir ve 6 saniyeligine onlari sersemletir. Bu sirada hasar almaz.
+
+31. Ametist Kılıç   (amethyst_sword)
+   Görsel           : ekipman_adaylari f_58
+   Şu anki değerler : Ucan yaratiklara %20 daha fazla hasar verir
+ 
+   Tierler (Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar. Ucan yaratiklarin hareket hizlari %25 azalir(mesafe fark etmez)
+      Mavi    : +10 hasar. Ucan yaratiklarin hareket hizlari %35 azalir(mesafe fark etmez), ucan yaratiklar ekstra 2 altin dusurur.
+      Mor     : +18 hasar. Ucan yaratiklara %20 daha fazla hasar verir, ucan yaratiklar ekstra 4 altin dusurur. [Ametist Kalkanı varsa:] Ucan yaratiklar %50 daha az hasar verir.
+      Turuncu : +30 hasar. Ucan yaratiklara %30 daha fazla hasar verir, ucan yaratiklar ekstra 6 altin dusurur. [Ametist Kalkanı varsa:] Ucan yaratiklar %60 daha az hasar verir.
+
+
+32. Kül Kılıcı   (ash_sword)
+   Görsel           : ekipman_adaylari f_60
+   Şu anki değerler : -
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+
+      Yeşil   : +4 hasar. %50 ates direnci
+      Mavi    : +10 hasar. %80 ates direnci
+      Mor     : +18 hasar. %80 ates direnci [Kül Kalkanı varsa] : Ates hasari almak seni 5 iyilestirir. 
+      Turuncu : +30 hasar. %100 ates direnci [Kül Kalkanı varsa] : Ates hasari almak seni 10 iyilestirir. 
+
+
+33. Büyü Kılıcı   (arcane_sword)
+   Görsel           : ekipman_adaylari f_62
+   Şu anki değerler : Verilen hasar bir koniye degil, Tum cevrene vurur(Vurma acisi gelistiren ozellikler dairenin capini arttirir.) ancak %80 hasar verir.
+ 
+   Tierler (Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +4 hasar. 
+      Mavi    : +10 hasar. Normal saldırı hasarının %90'ını verir. Z: İmleç yönüne doğru büyülü bir dalga gönderirsin. Dalga düşmanların içinden geçerek her birine 20 hasar verir..
+      Mor     : +18 hasar. Normal saldırı tum hasarı verir. Z : 40 hasar verir ve isabet eden düşmanları 1 saniyeliğine yavaşlatır. [Büyü Kalkanı varsa:] Büyü dalgasıyla hasar verdiğinde %10 ihtimalle 5 geçici kalkan puanı kazanırsın.
+      Turuncu : +30 hasar. Normal saldırı hasarının %120'sini verir. Z: 55 hasar verir ve isabet ettiği düşmanların arkasında ikinci bir dalga oluşturarak 25 ek hasar verir. [Büyü Kalkanı varsa:] Geçici kalkan kazanma ihtimali %40 olur.
+
+
+############################################################
+KALKANLAR
+############################################################
+
+1. Tahta Kalkan   (wooden_shield)
+   Şu anki değerler : -
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : 
+      Yeşil   : 
+      Mavi    : 
+      Mor     : 
+      Turuncu : 
+
+2. Demir Kalkan   (iron_shield)
+   Şu anki değerler : Blok +%5, Kalkan vuruşu (sağ tık basılıyken sol tık)
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+
+      Yeşil   : Shield bash ekstra 0.5 saniye sersemletir ve 5 fazladan hasar verir, Azami can +8
+      Mavi    : Shield bash ekstra 1 saniye sersemletir ve 20 fazladan hasar verir, Azami can +15
+      Mor     : Shield bash ekstra 2 saniye sersemletir ve 40 fazladan hasar verir, Azami can +50 [Demir kilic da varsa] : Alınan toplam hasar 6 azalır.
+      Turuncu : Shield bash ekstra 4 saniye sersemletir ve 60 fazladan hasar verir, Azami can +100 [Demir kilic da varsa] : Alınan toplam hasar 10 azalır.
+
+
+3. Altın Kalkan   (gold_shield)
+   Şu anki değerler :2. sandık şansı +%5
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : 2. sandık şansı +%2
+      Mavi    : 2. sandık şansı +%3, bölüm sonunda ekstra 2 altın
+      Mor    : 2. sandık şansı +%5, bölüm sonunda ekstra 3 altın [Altin kilic da varsa] : her bölüm sonrası rastgele parşömen kazanırsın.
+      Turuncu : 2. sandık şansı +%10, bölüm sonunda ekstra 5 altın [Altin kilic da varsa] : her bölüm sonrası rastgele 2 parşömen kazanırsın.
+
+4. Meteorit Kalkan   (meteorite_shield)
+   Şu anki değerler :R ile yere duvar olarak dikilir (R ile geri alınır)
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +5 Azami can  
+      Mavi    : +10 Azami can, Duvarin 1 birim cevresindeki rakipler %40 yavaslar. 
+      Mor     : +30 Azami can, Duvar 2 birimlik set olusturur ve cevresini %50 yavaslatir.[Meteorit Kilic varsa] : Oyuncu duvar yerlestirdiginde 3 saniyeliğine %20 daha fazla hasar verir.
+      Turuncu : +80 Azami can, Duvar 4 birimlik set olusturur ve cevresini %60 yavaslatir. Duvar Meteorit kilicin patlamasiyla patlayabilir. [Meteorit Kilic varsa] : Oyuncu duvar yerlestirdiginde 3 saniyeliğine %20 daha fazla hasar verir.
+
+5. Buz Kalkanı   (frost_shield)
+   Görsel           : ekipman_adaylari f_9
+   Şu anki değerler : Başarılı blok, saldıran düşmana 1 Buzlanma uygular her buzlanma %20 yavaslatir. 3 Buzlanma biriken düşman 1 saniyeliğine donar. Boss'lar donmak yerine 2 saniyeliğine ekstra %30 yavaşlar.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can,
+      Mavi    : +20 Azami can, Donma süresi 2 saniyeye çıkar.
+      Mor     : +30 Azami can, Donma süresi 4 saniyeye çıkar. Donan düşmanlar çözülürken 50 hasar alır. [Buz Kılıcı varken] : Yavaşlamış düşmanlardan alınan hasar %5 azalır.
+      Turuncu : +80 Azami can, Donma süresi 8 saniyeye çıkar. Donan düşmanlar çözülürken 80 hasar alır. [Buz Kılıcı varken] : Yavaşlamış düşmanlardan alınan hasar %10 azalır.
+
+6. Sarmaşık Kalkanı   (vine_shield)
+   Görsel           : ekipman_adaylari f_11
+   Şu anki değerler : -
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can, Bloklanan dusmanlar %25 ihtimalle 0.5 saniye sabitlenir.
+      Mavi    : +20 Azami can, Bloklanan dusmanlar %50 ihtimalle 1 saniye sabitlenir.
+      Mor     : +30 Azami can, Bloklanan dusmanlar %75 ihtimalle 2 saniye sabitlenir. [Sarmaşık Kılıcı ile] : Sabitlenen düşman başına oyuncu 1 can yeniler
+      Turuncu : +80 Azami can, Bloklanan dusmanlar %90 ihtimalle 3 saniye sabitlenir. [Sarmaşık Kılıcı ile] : Sabitlenen düşman başına oyuncu 3 can yeniler
+
+7. Gölge Kalkanı   (shadow_shield)
+   Görsel           : ekipman_adaylari f_7
+   Şu anki değerler : Başarılı blok yaptığında 1 saniyeliğine %5 kritik ihtimali kazanirsin.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. 
+      Mavi    : +20 Azami can, blok sonrasi kritik ihtimali %10 a cikar, kritik hasar %5 artar 
+      Mor     : +30 Azami can, blok sonrasi kritik ihtimali %20 a cikar, kritik hasar %15 artar [Gölge Kılıcı ile] : Kritik vuruşlar oyuncuya 1 can kazandırır.
+      Turuncu : +80 Azami can, blok sonrasi kritik ihtimali %40 a cikar, kritik hasar %25 artar [Gölge Kılıcı ile] : Kritik vuruşlar oyuncuya 2 can kazandırır.
+
+8. Magma Kalkanı   (magma_shield)
+   Görsel           : ekipman_adaylari f_13
+   Şu anki değerler : Başarılı blok yaptığında rakipleri 2 saniyeligine yakar; saniyede 1 hasar verir.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can.
+      Mavi    : +20 Azami can. Yanma süresi 3 saniyeye çıkar.
+      Mor     : +30 Azami can, R Yetenegi : Etrafini alevle sarar, yakindaki dusmanlar her saniye yanma hasari alir. [Magma Kilici varsa] Herhangi bir kaynaktan yanan dusmanlar yanma hasarinda ekstra azami canlarinin %2 i (en az 1) hasar alir.
+      Turuncu : +80 Azami can R Yetenegi :  Etrafini alevle sarar, yakindaki dusmanlar her saniye yanma hasari alir. [Magma Kilici varsa] Herhangi bir kaynaktan yanan dusmanlar yanma hasarinda ekstra azami canlarinin %3 i (en az 1) hasar alir.
+
+
+9. Hiçlik Kalkanı   (void_shield)
+   Görsel           : ekipman_adaylari f_15
+   Şu anki değerler : -
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. Başarılı blok yaptığında saldırının enerjisini hiçliğe çekersin. Her 3 başarılı blokta bir, 2 birim çevrendeki düşmanları 2 saniyeligine kendine doğru çekersin.
+      Mavi    : +20 Azami can. Başarılı blok yaptığında saldırının enerjisini hiçliğe çekersin. Her 3 başarılı blokta bir, 3 birim çevrendeki düşmanları 3 saniyeligine kendine doğru çekersin.
+      Mor     : +30 Azami can. Başarılı blok yaptığında saldırının enerjisini hiçliğe çekersin. Her 3 başarılı blokta bir, 3 birim çevrendeki düşmanları 4 saniyeligine kendine doğru çekersin. [Hiçlik Kilici varsa] Yarık tarafından çekilen her düşman başına oyuncu 10 saniye etkin olan 3 geçici kalkan puanı kazanır.
+      Turuncu : +80 Azami can. Başarılı blok yaptığında saldırının enerjisini hiçliğe çekersin. Her 2 başarılı blokta bir, 3 birim çevrendeki düşmanları 4 saniyeligine kendine doğru çekersin. [Hiçlik Kilici varsa] Yarık tarafından çekilen her düşman başına oyuncu 10 saniye etkin olan 5 geçici kalkan puanı kazanır.
+
+
+
+10. Gümüş Kalkan   (silver_shield)
+   Görsel           : ekipman_adaylari f_17
+   Şu anki değerler : Tam canlı düşmanlardan alınan hasar %5 azalır.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. Tam canlı düşmanlardan alınan hasar %10 azalır.
+      Mavi    : +20 Azami can. Tam canlı düşmanlardan alınan hasar %15 azalır.
+      Mor     : +30 Azami can. Tam canlı düşmanlardan alınan hasar %20 azalır. [Gümüş Kılıç ile] : Tam canlı düşmanları öldürmek 1 saniyeliğine seni hasar almaz yapar.
+      Turuncu : +80 Azami can. Tam canlı düşmanlardan alınan hasar %25 azalır. [Gümüş Kılıç ile] : Tam canlı düşmanları öldürmek 2 saniyeliğine seni hasar almaz yapar.
+
+11. Bronz Kalkan   (bronze_shield)
+   Görsel           : ekipman_adaylari f_19
+   Şu anki değerler : -
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +10 Azami can.
+      Mavi    : +20 Azami can. Hasar aldıktan sonra 2 saniyeliğine %5 hasar azaltma kazanırsın. Etki tekrar tetiklenirse süre yenilenir.
+      Mor     : +30 Azami can. Hasar aldıktan sonra kazanılan hasar azaltma %15 olur. [Bronz Kılıç ile] : Her Savaş Yükü başına alınan hasar 1 azalır.
+      Turuncu : +80 Azami can. Hasar aldıktan sonra kazanılan hasar azaltma %20 olur. [Bronz Kılıç ile] : Her Savaş Yükü başına alınan hasar 2 azalır.
+
+12. Elf Kalkanı   (elven_shield)
+   Görsel           : ekipman_adaylari f_21
+   Şu anki değerler : Ekstra takla atma hakki.
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 azami can, hareket hızı +%1.
+      Mavi    : +20 azami can, hareket hızı +%3.
+      Mor     : +30 azami can, hareket hızı +%5. [Elf Kılıcı varsa:] Herhangi bir atilma hareketi sonrası 2 saniye boyunca %15 hareket hızı kazanır.
+      Turuncu : +80 azami can, hareket hızı +%10.[Elf Kılıcı varsa:] Herhangi bir atilma hareketi sonrası 2 saniye boyunca %25 hareket hızı kazanır.
+
+13. Kemik Kalkan   (bone_shield)
+   Görsel           : ekipman_adaylari f_23
+   Şu anki değerler : Oldurulen dusmanlar %5 ihtimalle ufak iskelete donusur.
+Ufak iskelet : Can = Mevcut bolum sayisi x 2, Hasar = Mevcut Bolum sayisi
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 azami can. İskelet companion'ların saldırı hızı +%15.
+      Mavi    : +20 azami can. İskelet companion'ların saldırı hızı +%25.
+      Mor     : +30 azami can. İskelet companion'ların saldırı hızı +%40. [Kemik Kılıç varsa]: İskeletlerin saldırı hızı toplamda %60 artar.
+      Turuncu : +80 azami can. İskelet companion'ların saldırı hızı +%50. [Kemik Kılıç varsa]: İskeletlerin saldırı hızı ve canı %100 artar.
+
+14. Şimşek Kalkanı   (storm_shield)
+   Görsel           : ekipman_adaylari f_25
+   Şu anki değerler : Yildirim Direnci %50 artar.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 azami can. Her bloklama, yildirim hasarini 2 saniyeliğine %2 artırır. En fazla 3 kez birikir
+      Mavi    : +20 azami can. Her bloklama, yildirim hasarini 3 saniyeliğine %4 artırır. En fazla 3 kez birikir
+      Mor     : +30 azami can. Her bloklama, yildirim hasarini 4 saniyeliğine %5 artırır. En fazla 5 kez birikir [Şimşek Kalkanı varsa]: *Zincirleme yildirim* in baglandigi rakiplerin bagi 3 saniye kalir, birisine hasar vermek hepsine hasarin aynisini verir.
+      Turuncu : +80 azami can. Her bloklama, yildirim hasarini 5 saniyeliğine %5 artırır. En fazla 6 kez birikir [Şimşek Kalkanı varsa]: *Zincirleme yildirim* in baglandigi rakiplerin bagi 5 saniye kalir, birisine hasar vermek hepsine hasarin aynisini verir.
+
+15. Kan Kalkanı   (blood_shield)
+   Görsel           : ekipman_adaylari f_27
+   Şu anki değerler : Canın %50'nin altındayken bloklanan saldırılar, kaybettiğin canın %5'ini geri kazandırır.
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 azami can. Canın %50'nin altındayken blok +%5 artar., %50 ustunde -%10 blok
+      Mavi    : +20 azami can. Canın %50'nin altındayken blok +%10 artar. Canın %30'un altındayken alınan hasar %5 azalır. %50 ustunde -%20 blok
+      Mor     : +30 azami can. Canın %50'nin altındayken blok +%15 artar. Canın %30'un altındayken alınan hasar %10 azalır. [Kan Kılıcı varsa] : Canın %30'un altına düştüğünde %10 hasar azaltımı kazanırsın.
+      Turuncu : +80 azami can. Canın %50'nin altındayken blok +%20 artar. Canın %30'un altındayken alınan hasar %15 azalır. [Kan Kılıcı varsa] : Canın %50'nin altına düştüğünde %20 hasar azaltımı kazanırsın.
+
+16. Paslı Kalkan   (rusted_shield)
+   Görsel           : ekipman_adaylari f_29
+   Şu anki değerler : Çürümüş düşmanlardan alınan hasar %5 azalır.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +10 azami can. Çürümüş düşmanlardan alınan hasar %8 azalır.
+      Mavi    : +20 azami can. Çürümüş düşmanlardan alınan hasar %10 azalır. Çürümüş bir düşmanı öldürdüğünde 3 saniyeliğine %5 hasar azaltımı kazanırsın.
+      Mor     : +30 azami can. Çürümüş düşmanlardan alınan hasar %15 azalır. Çürümüş bir düşmanı öldürdüğünde 3 saniyeliğine %10 hasar azaltımı kazanırsın. [Paslı Kılıç varsa] : Çürümüş düşmanlardan alınan hasar %10 azalır.
+      Turuncu : +80 azami can. Çürümüş düşmanlardan alınan hasar %20 azalır. Çürümüş bir düşmanı öldürdüğünde 4 saniyeliğine %15 hasar azaltımı kazanırsın. Paslı Kılıç varsa: Çürümüş düşmanlardan alınan hasar %20 azalır.
+
+17. Yıldız Kalkanı   (star_shield)
+   Görsel           : ekipman_adaylari f_31
+   Şu anki değerler : Bir düşmanı öldürdüğünde 5 saniyeliğine 1 geçici kalkan puanı kazanırsın. En fazla 5 yuk birikir.
+
+   Tierler (Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +10 azami can. Öldürülen düşman başına kazanılan geçici kalkan puanı 2 olur.
+      Mavi    : +20 azami can. Öldürülen düşman başına 2 geçici kalkan puanı kazanırsın. Puanların süresi 7 saniyeye çıkar.
+      Mor     : +30 azami can. Öldürülen düşman başına 3 geçici kalkan puanı kazanırsın; süre 10 saniyedir ve en fazla 10 yuk birikir. [Yıldız Kılıcı varsa]: Yıldız patlaması başına 10 saniyeliğine 1 geçici kalkan puanı kazanırsın.
+      Turuncu : +80 azami can. Öldürülen düşman başına 3 geçici kalkan puanı kazanırsın; süre 10 saniyedir ve en fazla 20 puan birikir. [Yıldız Kılıcı varsa]: Yıldız patlaması başına 10 saniyeliğine 3 geçici kalkan puanı kazanırsın.
+
+18. Pirinç Kalkan   (brass_shield)
+   Görsel           : ekipman_adaylari f_33
+   Şu anki değerler : Başarılı bloklama, Sonraki 2 saniye içinde yaptığın ilk saldırı, ana hedefe verilen hasarın %5'i kadar ek ses hasarı verir.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 azami can. Blok sonrası karşı saldırının ek ses hasarı %8'e çıkar.
+      Mavi    : +20 azami can. Ek ses hasarı %10 olur. Blok sonrası karşı saldırı, ana hedefin yakınındaki düşmanlara ek hasarın %50'si kadar ses hasarı verir.
+      Mor     : +30 azami can. Ek ses hasarı %15 olur ve darbeden hasar alan diger düşmanlara da yayılır. [Pirinç Kılıç varsa]: Yankı tetiklendiğinde düşman 3 saniye boyunca saldıramaz.
+      Turuncu : +80 azami can. Ek ses hasarı %20 olur vedarbeden hasar alan diger düşmanlara da yayılır. [Pirinç Kılıç varsa]: Yankı tetiklendiğinde düşman 6 saniye boyunca saldıramaz.
+
+19. Kutsal Kalkan   (holy_shield)
+   Görsel           : ekipman_adaylari f_35
+   Şu anki değerler : Undead düşmanlardan alınan hasar %10 azalır.
+
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu): 
+      Yeşil   : +10 azami can. Undead düşmanlardan alınan hasar %15 azalır.
+      Mavi    : +20 azami can. Undead düşmanlardan alınan hasar %20 azalır. Undead düşmanların saldırıları oyuncuya 2 saniyeliğine %5 hareket hızı kazandırır.
+      Mor     : +30 azami can. Undead düşmanlardan alınan hasar %30 azalır. Undead düşmanların saldırıları oyuncuya 2 saniyeliğine %10 hareket hızı kazandırır. [Kutsal Kılıç varsa]: Undead düşmanlar %50 daha az hasar verir.
+      Turuncu : +80 azami can. Undead düşmanlarin hasari bloklanirsa oyuncu ayni hasar kadar iyilesir. Undead düşmanların saldırıları oyuncuya 3 saniyeliğine %15 hareket hızı kazandırır. [Kutsal Kılıç varsa]: Undead düşmanlar %100 daha az hasar verir.
+
+20. Deniz Kalkanı   (sea_shield)
+   Görsel           : ekipman_adaylari f_37
+   Şu anki değerler : Başarılı bloklama, saldıran düşmanı 1 birim geriye iter.
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 azami can.Başarılı bloklama düşmanları 1 birim daha uzağa iter.
+      Mavi    : +20 azami can.Başarılı bloklama düşmanları 2 birim daha uzağa iter.
+      Mor     : +30 azami can.Başarılı bloklama düşmanları 3 birim daha uzağa iter. [Deniz Kılıcı varsa]: Su Yenilemesi süresi 2 saniye uzar.
+      Turuncu : +80 azami can.Başarılı bloklama düşmanları 4 birim daha uzağa iter. [Deniz Kılıcı varsa]: Su Yenilemesi süresi 3 saniye uzar.
+
+21. Kor Kalkanı   (ember_shield)
+   Görsel           : ekipman_adaylari f_39
+   Şu anki değerler : -
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can.
+      Mavi    : +20 Azami can. Hasar almak, hasar veren dusmana 1 koz yuku birakir; en fazla 4 yuk, her yuk ates direncini %5 azaltir.
+      Mor     : +30 Azami can. Hasar almak, hasar veren dusmana 1 koz yuku birakir; en fazla 4 yuk, her yuk ates direncini %10 azaltir.[Kor Kılıcı varsa]: Kor patlaması gerçekleştiğinde 3 saniyeliğine %10 hasar artışı kazanırsın.
+      Turuncu : +80 Azami can. Hasar almak, hasar veren dusmana 1 koz yuku birakir; en fazla 5 yuk, her yuk ates direncini %20 azaltir.[Kor Kılıcı varsa]: Kor patlaması gerçekleştiğinde 4 saniyeliğine %20 hasar artışı kazanırsın.
+
+
+22. Bataklık Kalkanı   (swamp_shield)
+   Görsel           : ekipman_adaylari f_41 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : 
+      Yeşil   : +10 Azami can. Başarılı blok yaptığında saldıran düşman 2 saniyeliğine Bataklık Hastaligi uygular. 3 yük biriktiren düşman %40 yavaşlar.
+      Mavi    : +20 Azami can. Başarılı blok yaptığında saldıran düşman 4 saniyeliğine Bataklık Hastaligi uygular. 3 yük biriktiren düşman %50 yavaşlar.
+      Mor     :  Başarılı blok yaptığında saldıran düşman 5 saniyeliğine Bataklık Hastaligi uygular. 3 yük biriktiren düşman %60 yavaşlar.[Bataklık Kılıcı varsa]: Hastalıklı düşmanlara verdiğin tüm hasar %15 artar (en az 1).
+      Turuncu :  Başarılı blok yaptığında saldıran düşman 6 saniyeliğine Bataklık Hastaligi uygular. 3 yük biriktiren düşman %80 yavaşlar.[Bataklık Kılıcı varsa]: Hastalıklı düşmanlara verdiğin tüm hasar %25 artar (en az 1).
+
+23. Kadim Kalkan   (ancient_shield)
+   Görsel           : ekipman_adaylari f_43
+   Şu anki değerler : -
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+ 
+      Yeşil   : +10 Azami can. Her 5 saniyede bir Kadim Enerji kazanırsın. Alinan bir sonraki hasar 0 olur.
+      Mavi    : +20 Azami can. Kadim Enerji her 4 saniyede bir dolar; Alinan hasar 0 olur ve 2 saniyeligine hareket hizini %15 arttirir.
+      Mor     : +30 Azami can. Kadim Enerji her 3 saniyede bir dolar; Alinan hasar 0 olur, 5 can iyilestirir ve 3 saniyeligine hareket hizini %25 arttirir. [Kadim Kalkanı varsa]: Güçlendirilmiş saldırıdan sonra 3 saniyeliğine Tuzaklar ve delikler seni etkilemez.
+      Turuncu : +80 Azami can. Kadim Enerji her 3 saniyede bir dolar; Alinan hasar 0 olur, 10 can iyilestirir ve 4 saniyeligine hareket hizini %40 arttirir. [Kadim Kalkanı varsa]: Güçlendirilmiş saldırıdan sonra 3 saniyeliğine Tuzaklar ve delikler seni etkilemez.
+
+24. Kristal Kalkan   (crystal_shield)
+   Görsel           : ekipman_adaylari f_45
+   Şu anki değerler : %10 Zirh
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can.
+      Mavi    : +20 Azami can. 
+      Mor     : +30 Azami can.[Kristal Kalkanı varsa:] Bosslara karsi tum hasarin %15 artar.
+      Turuncu : +80 Azami can.[Kristal Kalkanı varsa:] Bosslara karsi tum hasarin %25 artar.
+
+25. Hayalet Kalkanı   (ghost_shield)
+   Görsel           : ekipman_adaylari f_47
+   Şu anki değerler : -
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. R : 2 birim ileri atilir ve arkanda kendi hayaletini birakirsin. 4 saniye sonra hayaletine geri donersin.
+      Mavi    : +20 Azami can. R : 3 birim ileri atilir ve arkanda kendi hayaletini birakirsin. 5 saniye sonra hayaletine geri donersin.
+      Mor     : +30 Azami can. R : 3 birim ileri atilir ve arkanda kendi hayaletini birakirsin. 5 saniye sonra ya da tekrar R ye basarak hayaletine geri donersin.[Hayalet Kalkanı varsa:] Z sirasinda 4 saniyeliğine hareket hızın %20 artar.
+      Turuncu : +80 Azami can. R : 4 birim ileri atilir ve arkanda kendi hayaletini birakirsin. 6 saniye sonra ya da tekrar R ye basarak hayaletine geri donersin.[Hayalet Kalkanı varsa:] Z sirasinda 4 saniyeliğine hareket hızın %30 artar.
+
+26. Diken Kalkanı   (thorn_shield)
+   Görsel           : ekipman_adaylari f_49
+   Şu anki değerler : Sana saldiran dusmanlari 1 saniyeligine kanatirsin; saniyede 1 hasar.
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. Kanatma suresi 2 saniye olur.
+      Mavi    : +20 Azami can. Kanatma suresi boyunca rakibin saldiri hizi %50 azalir.
+      Mor     : +30 Azami can. Kanatma suresi 3 saniye, hasari saniyede 2 olur. Saldiri hizi %60 azalir. [Diken Kalkanı varsa:] Yakın dövüş saldırısıyla hasar aldığında çevrende dikenler çıkar ve saldırgana 10 hasar verir. Ayrica 2 saniyeligine zehirleyerek saniyede 2 hasar verir.
+      Turuncu : +80 Azami can. Kanatma suresi 5 saniye, hasari saniyede 4 olur. Saldiri hizi %80 azalir. [Diken Kalkanı varsa:] Yakın dövüş saldırısıyla hasar aldığında çevrende dikenler çıkar ve saldırgana 20 hasar verir. Ayrica 4 saniyeligine zehirleyerek saniyede 6 hasar verir.
+
+27. Anka Kalkanı   (phoenix_shield)
+   Görsel           : ekipman_adaylari f_51
+   Şu anki değerler : Eger olursen, 3 birim cevrene devasa bir patlama yaratarak 100 ates hasari verirsin, olen dusmanlarin lootunu da alirsin. Aldigin her hasar kul enerjisi olarak birikir (en fazla 5 yuk).
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. R : tüm enerjiyi harcarsın ve 1 + her enerji yuku basina 1 saniye saniyeliğine aldığın hasarın %50'si saldırgana ateş hasarı olarak geri yansır. Patlama hasari 200 olur
+      Mavi    : +20 Azami can. R : tüm enerjiyi harcarsın ve 4 + her enerji yuku basina 1 saniye saniyeliğine aldığın hasarın %60'i saldırgana ateş hasarı olarak geri yansır. Patlama hasari 300 olur
+      Mor     : +30 Azami can. R : tüm enerjiyi harcarsın ve 5 + her enerji yuku basina 2 saniye saniyeliğine aldığın hasarın %80'i saldırgana ateş hasarı olarak geri yansır. Her 1 kul enerjisi toplam hasari %5 arttirir. Patlama hasari 500 olur
+      Turuncu : +80 Azami can. R : tüm enerjiyi harcarsın ve 5 + her enerji yuku basina 2 saniye saniyeliğine aldığın hasarın %100'u saldırgana ateş hasarı olarak geri yansır. Her 1 kul enerjisi toplam hasari %10 arttirir. Patlama hasari 1000 olur menzili ise 5 birim olur
+
+28. Cüce Kalkanı   (dwarven_shield)
+   Görsel           : ekipman_adaylari f_53
+   Şu anki değerler : Her 3. bloklanan darbe düşmanlari 0.2 saniye sersemletir. 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. 
+      Mavi    : +20 Azami can. Her 3. blok yerine her 2. blok düşmanı sersemletir.
+      Mor     : +30 Azami can. R : Kalkani yere indirerek önündeki küçük alandaki rakipleri 3 saniye sersemletirsin. [Cüce Kalkanı varsa:] Sersemlettigin düşmanlara %15 daha fazla hasar verirsin.
+      Turuncu : +80 Azami can. R : Kalkani yere indirerek önündeki küçük alandaki rakipleri 5 saniye sersemletirsin. [Cüce Kalkanı varsa:] Sersemlettigin düşmanlara %25 daha fazla hasar verirsin.
+
+
+29. Şövalye Kalkanı   (knight_shield)
+   Görsel           : ekipman_adaylari f_57
+   Şu anki değerler : +2 Hasar
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. +2 Hasar
+      Mavi    : +20 Azami can. +4 Hasar
+      Mor     : +30 Azami can. +10 Hasar. [Şövalye Kalkanı varsa] : Z: Kalkanla bloklarken duz bir hatta kosmaya baslar, bir duvara carpana kadar kosar, onundeki tum dusmanlara 20 hasar verir ve 4 saniyeligine onlari sersemletir. 
+      Turuncu : +80 Azami can. +20 Hasar. [Şövalye Kalkanı varsa] : Z: Kalkanla bloklarken duz bir hatta kosmaya baslar, bir duvara carpana kadar kosar, onundeki tum dusmanlara 40 hasar verir ve 6 saniyeligine onlari sersemletir. Bu sirada hasar almaz.
+
+30. Ametist Kalkan   (amethyst_shield)
+   Görsel           : ekipman_adaylari f_59
+   Şu anki değerler : Ucan yaratiklardan %20 daha az hasar alirsin
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. Ucan yaratiklarin hasari -2 (mesafe fark etmez)
+      Mavi    : +20 Azami can. Ucan yaratiklarin hasari -4 (mesafe fark etmez) 
+      Mor     : +30 Azami can. Ucan yaratiklarin hasari -8 (mesafe fark etmez),  ucan yaratiklar %5 guclendirme dusurebilir.[Ametist Kalkanı varsa:] Ucan yaratiklar %50 daha az hasar verir.
+      Turuncu : +80 Azami can. Ucan yaratiklarin hasari -10 (mesafe fark etmez), ucan yaratiklar %8 guclendirme dusurebilir.[Ametist Kalkanı varsa:] Ucan yaratiklar %60 daha az hasar verir.
+
+31. Kül Kalkanı   (ash_shield)
+   Görsel           : ekipman_adaylari f_61
+   Şu anki değerler : -
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can. Yanmaya karsi %50 hasar azaltma.
+      Mavi    : +20 Azami can. Yanmaya karsi bagisiklik.
+      Mor     : +30 Azami can. Yanmak hasar vermek yerine ayni miktarda iyilestirir. [Kül Kalkanı varsa] : Ates hasari almak seni 5 iyilestirir.
+      Turuncu : +80 Azami can. Yanmak hasar vermek yerine ayni miktarda iyilestirir. [Kül Kalkanı varsa] : Ates hasari almak seni 10 iyilestirir.
+
+
+32. Büyü Kalkanı   (arcane_shield)
+   Görsel           : ekipman_adaylari f_63
+   Şu anki değerler : Bloklama tum cevreyi etkiler.
+ 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Yeşil   : +10 Azami can.
+      Mavi    : +20 Azami can. Bloklaman %70 verimle calisir.
+      Mor     : +30 Azami can. Bloklaman %100 verimle calisir. [Büyü Kalkanı varsa:] Büyü dalgasıyla hasar verdiğinde %10 ihtimalle 5 geçici kalkan puanı kazanırsın.
+      Turuncu : +80 Azami can. Bloklaman %120 verimle calisir.Bloklamak, hasar veren dusmani %20 hasssaslastirir(%20 fazla hasar alir) [Büyü Kalkanı varsa:] Büyü dalgasıyla hasar verdiğinde %40 ihtimalle 5 geçici kalkan puanı kazanırsın.
+
+
+
+
+############################################################
+ZIRHLAR
+############################################################
+
+1. Gambeson   (gambeson)
+   Görünüş          : Kapitone kumaş, bej-kahve, elmas dikişli
+   Şu anki değerler : -
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : 
+      Yeşil   : 
+      Mavi    : 
+      Mor     : 
+      Turuncu : 
+
+2. Deri Zırh   (leather_cuirass)
+   Görünüş          : Sert koyu deri göğüslük, demir omuzluk ve bileklik
+   Şu anki değerler : -
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : 
+      Yeşil   : 
+      Mavi    : 
+      Mor     : 
+      Turuncu : 
+
+3. Zincir Zırh   (chainmail)
+   Görünüş          : Kısa kollu demir zincir gömlek, deri kemer
+   Şu anki değerler : -
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : 
+      Yeşil   : 
+      Mavi    : 
+      Mor     : 
+      Turuncu : 
+
+
+

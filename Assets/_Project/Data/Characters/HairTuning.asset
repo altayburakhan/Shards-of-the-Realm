@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b82b2bb18f9e1ff4e932faef8a4bf2e2, type: 3}
   m_Name: HairTuning
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Appearance.HairTuning
-  frontBackNudge: {x: -4.08, y: 2.12}
+  frontBackNudge: {x: -1.18, y: 0.43}
   sideNudge: {x: 0, y: 0}
   creationFrontBackNudge: {x: 0.05, y: 0}
   creationSideNudge: {x: 0.33333334, y: 0}

@@ -133,3 +133,23 @@ MonoBehaviour:
     weaponOffset: {x: 5.3, y: -2.56}
     weaponAngle: -92.3
     weaponLayer: 0
+  - note: 
+    direction: 6
+    pose: 0
+    shieldOffset: {x: -2.86, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: 3.08, y: -1.81}
+    weaponAngle: -79.2
+    weaponLayer: 0
+  - note: 
+    direction: 6
+    pose: 1
+    shieldOffset: {x: -2.86, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: 3.08, y: -1.81}
+    weaponAngle: -79.2
+    weaponLayer: 0

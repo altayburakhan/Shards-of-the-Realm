@@ -1,0 +1,46 @@
+(+)1- Her dusmanin elit versiyonu olacak spawn ihtimali dusuk elit versiyonlarin turleri var.
+(+)2- Tum dusmanlar bitince cikis kapisi ekranin kosesinde gozukecek okla
+(+)3- Her runda kalici bir para birimi topluyoruz ilerlemeye gore, run bitince o parayla kalici guclendirmeler aciyoruz.
+(+)4- Esyalarin tier leri olacak beyaz->yesil->mavi->mor->turuncu->kirmizi
+(+)5- Dusmanlar hareket halinde olsun.
+(+)6- Kirilabilir nesneler ve delige dusme animasyonu.
+(+)7- Hem Z hem de R ile ozellik kullanilabilir.
+(+)8- Map acilabilmeli.
+(+)9- Dusman sayisi biraz arttirilabilir.
+(+)10- Gizli gecit rework
+(+)11- curume simgesi,kor patlamasi daha belirgin olacak, su yenilemesi animasyonu, anka kilici z yetenegi sirasinda MissingReferenceException: The object of type 'ShardsOfTheRealm.Gameplay.Combat.Health' has been destroyed but you are still trying to access it, cuce vurusu menzili biraz daha uzun olmali, ametistte guclendirme kuresi ihtimali %20, buyu kilicinin normal vurus efekti degisir
+(+)12- Envanter sistemi getiricez.
+( )13- Tuccar: esya cesidi artinca eklenecek (iksir, silah/kalkan, parsomen satar; run altini harcanir).
+(+)15- Kesif Parsomeni yeniden: "Kayip Yadigarlar". Bolumun cikmaz uclarina 3 yadigar saklanir, haritada "?" ile isaretli.
+       Her biri alininca run boyunca kucuk bir bonus verir (rastgele: +%1 hiz, +%1 hasar, +1 can). Ucunu de toplarsan
+       cikista kilitli bir Kasa Odasi acilir: 2 sandik + iksir. Ayrica harita bu bolumde bastan acik gelir.
+(+)16- Gizem Parsomeni yeniden: "Bilinmeyen". Bolumdeki sandiklar soru isaretli Gizem Sandigi olur; acinca rastgele:
+       buyuk odul (bir tier yuksek parca) / altin yagmuru / ozellik kuresi / mimik / lanet. Ortaya bir Kehanet Tasi konur:
+       dokununca rastgele bir kural parsomeni (Karanlik, Kan Ayi...) bolume aninda uygulanir, temizlenince odul iki kat.
+(+)17- Sinerjiler yeniden (yeni mekaniklerle):
+       Korunan Hazine (Hazine+Savas): her sandigi bir elit muhafiz bekler; muhafiz olmeden sandik kilitli, olunce odul bir tier yuksek.
+       Sakli Zenginlik (Hazine+Kesif): yadigarlar harita parcasina doner; 3 parca gizli hazine odasinin yerini isaretler.
+       Tehlikeli Gizem (Savas+Gizem): Lanetli Arena; icine girince kapilar kapanir, 3 dalga dusman, bitince lanetsiz lanetli sandik.
+       Tehlikeli Labirent (Savas+Kesif+Gizem): Golge Avci; oldurulemeyen bir takipci seni yavasca kovalar, cikisa ulas.
+          3 kez vurursan bir sure kacar ve odul dusurur.
+       YENI Kayip Harabeler (Kesif+Gizem): haritaya birbirine bagli isinlanma kapisi ciftleri; biri gizli bir odaya cikar.
+(+)18- Kamp agacina yeni katman (kesisimler): ust sira 8 gelisimin ustune 9 yeni gelisim. Her kesisim komsu iki gelisimin
+       ikisi de en az 1. seviyedeyken acilir; uclardaki ikisi tek komsuya baglidir. Soldan saga:
+       Son Nefes (Hasar Azaltma): bolum basina bir kez olumcul hasarda 1 canla kalirsin.
+       Ikinci Ruzgar (Hasar Azaltma + Toparlanma): canin %25'in altina dusunce bolum basina bir kez 3 sn can yenilenir.
+       Kan Emici (Toparlanma + 3. Darbe): kombo vurusu verdigi hasarin %20'si kadar iyilestirir.
+       Sok Dalgasi (3. Darbe + Duvar Arkasi): kombo vurusu ileri, duvarlardan gecen bir sok dalgasi yollar.
+       Gizli Bilgi (Duvar Arkasi + Hazirlikli): gizli duvarlar haritada gorunur ve tek vurusta acilir.
+       Kahin (Hazirlikli + Sansli Sandik): sandik seciminde bolum basina bir kez secenekleri yeniden atma hakki.
+       Sansli Kacis (Sansli Sandik + Hasar Gormeme): taklayla atlattigin her vurus 1 altin dusurur.
+       Golge Adim (Hasar Gormeme + Takla Hasari): takla bittikten sonra 1 sn ilk vurusun kesin kritik.
+       Patlayan Takla (Takla Hasari): takla bitince cevreye kucuk bir patlama (10 hasar).
+       Kamp ekraninda yeni sira ve capraz baglanti cizgileri; simgeler PixelLab'den.
+(+)19- Oyuncunun ustunde de aldigi hasar yazsin.    
+(+)20- Slimelar pacalanirken hasar alabiliyor, daha bolunme sirasinda oluyorlar. Altin avi suresi +10 sn, iksir maksimum 1 tane tutulabiliyor(Kalici guclendirmelerle arttirilabilir daha sonra),bombaci goblin icin tasarim, su anda normal goblin kullaniliyor.
+(+)21- Kristal Parcalari (oyunun adi): her biyomu carpiklastiran bir kristal var, 3 parcasi biyomun 3 boss'unda (zindan: Deli Asker 8, Dev Minotor 16, son boss 24 - simdilik yok, tablet 2/3 kalir).
+       Boss yenilince parca duser; alinca kalici kaydedilir (sonra olsen de kaybolmaz), sonraki runlarda tekrar dusmez.
+       Alinca pop-up: ucgen tablet, parca yuvasina oturur (animasyon). Tablet Kamp/ana menude hep gorunur.
+       Ucgen tamamlaninca sandik havuzuna yeni temel ozellik eklenir: Fiziksel Direnc (alinan vurus hasari -%3, 10 kez).
+       Hikaye: kristaller dustukleri yerleri delirtti/carpiklastirdi; amac her bolgeyi carpiklastiran parcayi almak.
+(+)22- Hikaye sahneleri cok hizli geciyor oyuncu okuyup arkadaki gorseli inceleyemiyor +4 saniye ekle her sahneye lanet alinca sol ustteki lanet yazisini kucult. ayni sekilde parsomen kullaninca da yazilar kucuk olsun biraz daha, havayi karartan parsomen daha cok karartsin, belirli bir mesafe disini goremeyelim mesela cidden zifiri karanlik olsun. Bir bug olarak, 3 dalga gelen dusmanlarin spawn oldugu yerler duvar ici olabiliyor. Oyuncu oralara vuramiyor dogal oalrak, duvar icinde spawn olmasinlar,bolumlerde gelen dusman sayisini arttiralim su anki degerlerinin 1.3x kadari dusman gelsin. 

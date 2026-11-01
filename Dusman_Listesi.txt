@@ -1,0 +1,205 @@
+SHARDS OF THE REALM - DÜŞMAN LİSTESİ
+============================================================
+
+
+############################################################
+NORMAL DÜŞMANLAR
+############################################################
+
+1. Goblin Yağmacı   (Goblin)
+   Çıkış bölümü     : 1
+   Can              : 35
+   Hız              : 3.2
+   Fark etme menzili: 6
+   Saldırı          : Yakın dövüş, 8 hasar, menzil 1
+   Zamanlama        : Hazırlık 0.2 / toparlanma 0.3 / bekleme 0.6
+   Geri itme        : 3
+   Özellik          : -
+   Tür          : Canlı,Goblin
+
+2. İskelet   (Skeleton)
+   Çıkış bölümü     : 2
+   Can              : 55
+   Hız              : 1.8
+   Fark etme menzili: 6
+   Saldırı          : Yakın dövüş, 15 hasar, menzil 1
+   Zamanlama        : Hazırlık 0.4 / toparlanma 0.2 / bekleme 1
+   Geri itme        : 5
+   Özellik          : -
+   Tür          : Undead 
+
+3. Okçu Goblin   (GoblinArcher)
+   Çıkış bölümü     : 9
+   Can              : 25
+   Hız              : 2
+   Fark etme menzili: 8
+   Saldırı          : Uzaktan ok, 8 hasar, menzil 8, ok hızı 8
+   Zamanlama        : Hazırlık 0.6 / toparlanma 0.4 / bekleme 1.6
+   Geri itme        : 2
+   Özellik          : Oyuncuya 8 birimden fazla yaklaşmaz
+   Tür          : Canlı,Goblin,Menzilli
+
+4. Yarasa   (Bat)
+   Çıkış bölümü     : 12
+   Can              : 10
+   Hız              : 4
+   Fark etme menzili: 7
+   Saldırı          : Yakın dövüş (ısırık), 6 hasar, menzil 1
+   Zamanlama        : Hazırlık 0.25 / toparlanma 0.35 / bekleme 0.9
+   Geri itme        : 2
+   Özellik          : ısırık 3 sn zehirler (0.5 sn'de bir 2 hasar = toplam 12)
+   Tür          : Canlı,Hayvan,Uçan
+
+5. Okçu İskelet   (SkeletonArcher)
+   Çıkış bölümü     : 14
+   Can              : 40
+   Hız              : 1.5
+   Fark etme menzili: 8
+   Saldırı          : Uzaktan ok, 12 hasar, menzil 5, ok hızı 10
+   Zamanlama        : Hazırlık 0.6 / toparlanma 0.4 / bekleme 1.6
+   Geri itme        : 2
+   Özellik          : oyuncuya 5 birimden fazla yaklaşmaz
+   Tür          : Undead,Menzilli
+
+6. Dev İskelet   (GiantSkeleton)
+   Çıkış bölümü     : 17
+   Can              : 160
+   Hız              : 1.5
+   Fark etme menzili: 8
+   Saldırı          : Yakın dövüş, 30 hasar, menzil 1.4
+   Zamanlama        : Hazırlık 0.6 / toparlanma 0.6 / bekleme 2
+   Geri itme        : 3
+   Özellik          : -
+   Tür          : Undead
+
+7. Bölünen Balçık   (Slime)
+   Çıkış bölümü     : 3
+   Can              : 45
+   Hız              : 2
+   Fark etme menzili: 6
+   Saldırı          : Yakın dövüş, 10 hasar, menzil 0.8
+   Zamanlama        : Hazırlık 0.45 / toparlanma 0.4 / bekleme 1.1
+   Geri itme        : 3
+   Özellik          : Isırığı asit zehri bırakır (2 sn, 0.5 sn'de bir 1); ölünce 2 Küçük Balçığa bölünür
+                      (8 can, hız 3, 5 hasar, bölünmez; bölüm sayısına katılmaz)
+   Tür          : Canlı
+
+8. Bombacı Goblin   (GoblinBomber)
+   Çıkış bölümü     : 5
+   Can              : 12
+   Hız              : 3.6
+   Fark etme menzili: 7
+   Saldırı          : Patlama, 25 hasar, 1.6 birim çevresine (öteki düşmanlara yarı hasar); kendisi ölür
+   Zamanlama        : Fitil 0.9 (yerde büyüyen kırmızı daire), 1 birime gelince yanar
+   Geri itme        : 8
+   Özellik          : Fitil yanmadan öldürülürse patlamaz; kendi çizimi (kırmızı bandana, elinde fitilli bomba)
+   Tür          : Canlı,Goblin
+
+9. Kalkanlı Asker   (ShieldSoldier)
+   Çıkış bölümü     : 7
+   Can              : 40
+   Hız              : 1.6
+   Fark etme menzili: 7
+   Saldırı          : Mızrak, 14 hasar, menzil 1.3
+   Zamanlama        : Hazırlık 0.55 / toparlanma 0.8 / bekleme 1.4
+   Geri itme        : 5
+   Özellik          : Baktığı yönden (140 derece) gelen vuruşların yalnızca %20'si geçer; saldırı sonrası toparlanmada
+                      kalkan açık; yandan / arkadan vuruşlar ve süreli hasarlar tam işler
+   Tür          : Canlı
+
+10. Nekromant   (Necromancer)
+   Çıkış bölümü     : 10
+   Can              : 30
+   Hız              : 2.2
+   Fark etme menzili: 9
+   Saldırı          : Vurmaz; 6 birimden görünce 1 sn büyü, çevresinde 2 iskelet diriltir (en fazla 3 yardımcı)
+   Zamanlama        : Büyü 1 / toparlanma 0.6 / bekleme 7
+   Özellik          : Oyuncuyla arasını açık tutar; ölünce dirilttikleri de dağılır; dirilenler bölüm sayısına katılmaz
+   Tür          : Canlı,Menzilli
+
+11. Mimik   (Mimic)
+   Çıkış            : 4. bölümden itibaren normal sandıkların %20'si (Korunan Hazine'de %35) mimik sandıktır
+   Can              : 55
+   Hız              : 2.8
+   Fark etme menzili: 10
+   Saldırı          : Isırık, 18 hasar, menzil 0.9
+   Zamanlama        : Hazırlık 0.45 / toparlanma 0.4 / bekleme 1
+   Geri itme        : 6
+   Özellik          : Açılmak istenince canlanır; ölünce öldüğü yerde sandık açılır (altın ve yükseltme seçimi)
+   Tür          : -
+
+Hangi tür ne sıklıkla çıkar:
+   Açık olan türler açılış sırasına dizilir; en eskinin ağırlığı en yüksek, en son açılanın en düşük.
+   Açılış sırası: Goblin 1, İskelet 2, Balçık 3, Bombacı Goblin 5, Kalkanlı Asker 7, Okçu Goblin 9, Nekromant 10,
+   Yarasa 12, Okçu İskelet 14 (Mimik sandıklardan gelir).
+   Ör. 14. bölümden sonra 9 tür açık: Goblin %20, İskelet %18, Balçık %16, Bombacı %13, Kalkanlı %11, Okçu Goblin %9,
+   Nekromant %7, Yarasa %4, Okçu İskelet %2.
+
+Not : Her dusman, kendi cikma asamasindan itibaren her 3 bolumde bir %20 can artisi kazanir.
+
+############################################################
+ELİT DÜŞMANLAR
+############################################################
+
+Herhangi bir normal düşman elit olabilir.
+   Elit olma olasılığı : %3 
+   Element             : Ateş / Su / Hava / Toprak (eşit olasılıklı)
+   Boy                 : 1.3 kat (Toprak 1.6 kat)
+   Can                 : Normal can degerinin 2 kati
+
+   Ateş   : Bloklanmayan vuruşu (ok dahil) oyuncuyu 2 sn yakar (0.3 sn'de bir 1 ateş hasarı).
+   Su     : 0.5 sn'de bir azami canının %4'unu yeniler (vurulsa da durmaz).
+   Hava   : %45 hızlı yürür (en fazla oyuncu hızının 1.15 katı = 4.6); bekleme ve toparlanma süreleri %40 kısalır
+            (hazırlık aynı).
+   Toprak : 1.8 kat can(diger elementlerden daha fazla can yani 2.8 kati diyebiliriz); vuruşlardan %30 az hasar alır (en az 1; süreli hasar azalmaz).
+
+
+############################################################
+BOSSLAR
+############################################################
+
+1. Deli Asker   (ara boss, 8. bölümden sonra)
+   Can              : 600
+   Hız              : 2.5
+   Normal vuruş     : Yok; her seferinde rastgele üç saldırıdan birini seçer:
+      Kılıç savurma : 30 hasar, koni, menzil 2.5, uyarı 1 sn
+      Yere vuruş    : 40 hasar, çevresine, menzil 4, uyarı 1 sn
+      Hücum         : 40 hasar, duvara çarpana kadar koşar (en fazla 4 sn), yalnızca oyuncu 7 birim içindeyse, uyarı 1 sn
+   Toparlanma       : Her saldırıdan sonra 1.3 sn duraksar; duvara çarpınca sersemlemez.
+   Öfke (%50 can)   : Uyarı ve toparlanma 0.8 sn'ye iner; kilic savurma koni acisi 20 derece genisler ve menzili 2.6 olur. Hucum genisligi 1.4 katina cikar. her hücumdan sonra 3 sn sersemler.
+
+2. Dev Minotor   (son boss, 16. bölümden sonra)
+   Can              : 1200
+   Hız              : 3
+   Normal vuruş     : Balta, 40 hasar, koni, menzil 2.5; uyarı 0.7 sn + 0.6 sn ara (1.3 sn'de bir)
+   Özel saldırılar  : 3 sn arayla rastgele biri, ardından 2 sn duraksama:
+      Dönme         : 1.5 sn uyarı, 4 sn dönerek kovalar, 0.5 sn'de bir 20 hasar (yarıçap 2.5); sonra 2 sn sersemler
+      Hücum         : 60 hasar, 0.5 sn uyarı, duvara çarpana kadar (en fazla 4 sn); oyuncuyu kenara iter ve 1 sn
+                      sersemletir; sonra kendisi 2 sn sersemler
+      Yer sarsıntısı: 1.5 sn uyarı, ileri doğru ilerleyen 4 dalga (8 uzunluk, 2.8 genişlik), dalga başına 15 hasar,
+                      oyuncuyu 2 birim iter
+   Öfke             : Yok. Ağırdır, geri tepmeden etkilenmez.
+
+
+############################################################
+NE DÜŞÜRÜRLER
+############################################################
+
+                     Normal düşman   Elit düşman   Boss                             Kirilabilir Nesneler
+   Altın            1/2 altin         5 altin      Deli Asker 50, Dev Minotor 100           1
+   Parşömen          %6              %50           4 adet                                   %5
+   Can iksiri        %2              %15           2                                        %5
+   Kılıç/kalkan      %5              1             2                                         -
+   Ozellik           -               %5            1                                        -   
+
+   - Her düşman ayrı ayrı zar atar: bir düşman altınla birlikte hem parşömen hem ekipman düşürebilir.
+   - Sonuçlar bölümün seed'ine bağlıdır: aynı bölümde aynı düşman hep aynı şeyi düşürür.
+   - Parşömen: başlangıç parşömen havuzundan rastgele biri.
+   - Kılıç/kalkan: Tahta takım hariç bütün kılıç ve kalkanlardan (Ekipman_Listesi.txt) rastgele biri.
+   - Ekipman tieri: 1-2. bölüm beyaz %85, yeşil %12, mavi %3; 3-6. bölüm beyaz %60, yeşil %25, mavi %12, mor %2,
+     turuncu %1; 7-9. bölüm beyaz %50, yeşil %30, mavi %17, mor %2,turuncu %1; 10-16 bölüm beyaz %30, yeşil %30, mavi %25, mor %12,turuncu %3; 
+   - Özellik: yerdeki özellik küresi; üstünden geçince oyun durur ve sandıktaki gibi yükseltme seçimi açılır
+     ("Bir özellik seç").
+   - Altın Kılıç'ın ve diğer ekipman etkilerinin verdiği bonus altın düşman altınına eklenir.
+
+Diğer altın kaynakları (karşılaştırma için): sandık 10, gizli sandık 20, bölüm geçme 2 x bölüm numarası.
