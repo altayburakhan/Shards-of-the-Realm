@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.Tests
     public class PotionTests
     {
         [Test]
-        public void Drink_HealsThirtyFivePercent_NotAtFullHealth_CapacityLimited()
+        public void Drink_HealsFifteenPercent_NotAtFullHealth_CapacityLimited()
         {
             var go = new GameObject("Player");
             try
@@ -25,8 +25,8 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(1, belt.Count);
 
                 health.TakeDamage(new DamageInfo(60, Vector2.right));
-                Assert.AreEqual(35, belt.TryDrink(), "Azami canın %35'i");
-                Assert.AreEqual(75, health.Current);
+                Assert.AreEqual(15, belt.TryDrink(), "Azami canın %15'i");
+                Assert.AreEqual(55, health.Current);
                 Assert.AreEqual(0, belt.Count);
                 Assert.AreEqual(0, belt.TryDrink(), "İksir yokken içilmez");
 

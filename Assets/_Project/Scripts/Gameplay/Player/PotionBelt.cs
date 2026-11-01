@@ -16,7 +16,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
         public const int DefaultCapacity = 1;
         public const int StartCount = 1;
-        public const float HealFraction = 0.35f;
+        public const float HealFraction = 0.15f;
         public const float CooldownSeconds = 1f;
 
         [SerializeField] private int count = StartCount;
@@ -35,7 +35,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private Health Health => health != null ? health : health = GetComponent<Health>();
 
-        public static int HealFor(int maxHealth) => Mathf.Max(1, Mathf.CeilToInt(maxHealth * HealFraction));
+        /// <summary>İyileşen can: azami canın HealFraction'ı, yukarı yuvarlanır (100 × 0.15 kayan noktada 15.000001 olup 16'ya
+        /// yuvarlanmasın diye önce binde birlere yuvarlanır).</summary>
+        public static int HealFor(int maxHealth) =>
+            Mathf.Max(1, Mathf.CeilToInt(Mathf.Round(maxHealth * HealFraction * 1000f) / 1000f));
 
         /// <summary>Kemer dolu değilse bir iksir ekler.</summary>
         public bool TryAdd()
