@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// uyduruldu (aynı puntoda aynı boy), bu yüzden puntolar değişmeden kullanılır.
         /// </summary>
         public const string UiFontPath = "Assets/_Project/Fonts/VT323-UI.ttf";
-        public const string Characters = "0123456789!";
+        public const string Characters = "0123456789!+-";
         public const string PromptCharacters =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~çÇğĞıİöÖşŞüÜ";
 

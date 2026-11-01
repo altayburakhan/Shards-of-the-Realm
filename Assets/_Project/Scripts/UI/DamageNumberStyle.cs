@@ -29,6 +29,11 @@ namespace ShardsOfTheRealm.UI
 
         public static string HealText(int amount) => "+" + amount;
 
+        /// <summary>Oyuncunun aldığı hasar: "-12", kırmızı.</summary>
+        public static readonly Color PlayerHurtColor = new Color(1f, 0.3f, 0.3f);
+
+        public static string PlayerHurtText(int amount) => "-" + amount;
+
         private const float JumpSpeed = 2.6f;
         private const float Gravity = 5f;
         private const float PopSeconds = 0.12f;
