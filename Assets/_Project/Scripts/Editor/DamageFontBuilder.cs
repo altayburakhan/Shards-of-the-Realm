@@ -8,27 +8,33 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Press Start 2P (piksel font, OFL lisanslı) dosyasından TextMeshPro font varlığı üretir.
     /// Malzemesine siyah kontur ve aşağı-sağa gölge eklenir; hasar yazıları bu fontu kullanır.
-    /// Yerdeki eşyaların "[E] Al: ..." yazısı aynı tarzda, harfleri de içeren ayrı bir varlık kullanır.
+    /// Yerdeki eşyaların "[E] Al: ..." yazısı aynı malzemeyle, ince arayüz fontundan (UiFontPath) ayrı bir varlık kullanır.
     /// </summary>
     public static class DamageFontBuilder
     {
         public const string SourceFontPath = "Assets/_Project/Fonts/PressStart2P-Regular.ttf";
+        /// <summary>
+        /// Arayüz yazıları: VT323'ün (OFL) ince, tek piksel çizgili kopyası; ölçeği Press Start 2P'nin puntolarına
+        /// uyduruldu (aynı puntoda aynı boy), bu yüzden puntolar değişmeden kullanılır.
+        /// </summary>
+        public const string UiFontPath = "Assets/_Project/Fonts/VT323-UI.ttf";
         public const string Characters = "0123456789!";
         public const string PromptCharacters =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~çÇğĞıİöÖşŞüÜ";
 
         public static string FontAssetPath(string root) => root + "/Fonts/DamageFont SDF.asset";
-        public static string PromptFontAssetPath(string root) => root + "/Fonts/PromptFont SDF.asset";
+        public static string PromptFontAssetPath(string root) => root + "/Fonts/UiPromptFont SDF.asset";
 
         /// <summary>Sağlam bir font varlığı varsa onu döner; yoksa (veya eski/bozuksa) oluşturup kaydeder.</summary>
         public static TMP_FontAsset GetOrCreate(string root) =>
-            GetOrCreate(root, FontAssetPath(root), "DamageFont", Characters, 512);
+            GetOrCreate(root, FontAssetPath(root), "DamageFont", Characters, 512, SourceFontPath);
 
-        /// <summary>Eşya ipuçları için harfli font (aynı piksel font ve kontur).</summary>
+        /// <summary>Eşya ipuçları için harfli font (ince arayüz fontu, aynı kontur).</summary>
         public static TMP_FontAsset GetOrCreatePrompt(string root) =>
-            GetOrCreate(root, PromptFontAssetPath(root), "PromptFont", PromptCharacters, 1024);
+            GetOrCreate(root, PromptFontAssetPath(root), "UiPromptFont", PromptCharacters, 1024, UiFontPath);
 
-        private static TMP_FontAsset GetOrCreate(string root, string path, string name, string characters, int atlasSize)
+        private static TMP_FontAsset GetOrCreate(string root, string path, string name, string characters, int atlasSize,
+            string sourcePath)
         {
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
             if (IsUsable(existing, characters))
@@ -36,10 +42,10 @@ namespace ShardsOfTheRealm.EditorTools
             if (existing != null)
                 AssetDatabase.DeleteAsset(path);
 
-            var source = AssetDatabase.LoadAssetAtPath<Font>(SourceFontPath);
+            var source = AssetDatabase.LoadAssetAtPath<Font>(sourcePath);
             if (source == null)
             {
-                Debug.LogError($"Hasar fontu bulunamadı: {SourceFontPath}");
+                Debug.LogError($"Font bulunamadı: {sourcePath}");
                 return null;
             }
 

@@ -72,7 +72,7 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static Font PixelFont()
         {
-            var font = AssetDatabase.LoadAssetAtPath<Font>(DamageFontBuilder.SourceFontPath);
+            var font = AssetDatabase.LoadAssetAtPath<Font>(DamageFontBuilder.UiFontPath);
             return font != null ? font : UiFactory.DefaultFont();
         }
 
