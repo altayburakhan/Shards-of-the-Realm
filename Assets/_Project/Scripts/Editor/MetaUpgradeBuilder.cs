@@ -36,6 +36,15 @@ namespace ShardsOfTheRealm.EditorTools
         public const string LuckyEscape = "lucky_escape";
         public const string ShadowStep = "shadow_step";
         public const string BlastRoll = "blast_roll";
+        // Dördüncü sıra: iki komşu kesişimin ortası, temel değerlerin güçlü hâlleri; soldan sağa.
+        public const string GiantHeart = "giant_heart";
+        public const string StoneSkin = "stone_skin";
+        public const string MasterBlade = "master_blade";
+        public const string KeenEye = "keen_eye";
+        public const string GoldScent = "gold_scent";
+        public const string WindStride = "wind_stride";
+        public const string SwiftHand = "swift_hand";
+        public const string NimbleBody = "nimble_body";
 
         private struct Spec
         {
@@ -135,6 +144,40 @@ namespace ShardsOfTheRealm.EditorTools
             new Spec { Id = BlastRoll, Name = "Patlayan Takla", Description = "Takla bitince çevreye {0} hasar",
                 Effect = MetaEffect.DodgeBlast, Value = 10f, Costs = new[] { 300, 550 }, Branch = 3, Tier = 2,
                 Requires = RollTackle, RequiresLevel = 1, Icon = IconFolder + "meta_blast_roll.png" },
+
+            // Dördüncü sıra: iki komşu kesişimin ikisi de en az 1. seviyede; çok seviyeli, temel değerlerin güçlü hâlleri.
+            new Spec { Id = GiantHeart, Name = "Dev Yürek", Description = "+{0} azami can", Effect = MetaEffect.MaxHealth,
+                Value = 40f, Costs = new[] { 300, 500, 750, 1050, 1400 }, Branch = 0, Tier = 3,
+                Requires = LastBreath, RequiresLevel = 1, RequiresAlso = SecondWind, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_giant_heart.png" },
+            new Spec { Id = StoneSkin, Name = "Taş Beden", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
+                Value = 0.03f, Costs = new[] { 300, 500, 750, 1050, 1400 }, Branch = 0, Tier = 3,
+                Requires = SecondWind, RequiresLevel = 1, RequiresAlso = BloodLeech, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_stone_skin.png" },
+            new Spec { Id = MasterBlade, Name = "Usta Kılıç", Description = "+{0} kılıç hasarı", Effect = MetaEffect.AttackDamage,
+                Value = 3f, Costs = new[] { 350, 550, 800, 1100, 1450, 1850 }, Branch = 1, Tier = 3,
+                Requires = BloodLeech, RequiresLevel = 1, RequiresAlso = Shockwave, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_master_blade.png" },
+            new Spec { Id = KeenEye, Name = "Keskin Göz", Description = "+%{0} kritik vuruş şansı", Effect = MetaEffect.CritChance,
+                Value = 0.03f, Costs = new[] { 300, 500, 750, 1050, 1400 }, Branch = 1, Tier = 3,
+                Requires = Shockwave, RequiresLevel = 1, RequiresAlso = SecretSense, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_keen_eye.png" },
+            new Spec { Id = GoldScent, Name = "Altın Kokusu", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
+                Value = 0.15f, Costs = new[] { 300, 500, 750, 1050, 1400 }, Branch = 2, Tier = 3,
+                Requires = SecretSense, RequiresLevel = 1, RequiresAlso = Oracle, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_gold_scent.png" },
+            new Spec { Id = WindStride, Name = "Rüzgâr Adımı", Description = "+%{0} hareket hızı", Effect = MetaEffect.MoveSpeed,
+                Value = 0.04f, Costs = new[] { 300, 500, 750, 1050, 1400 }, Branch = 2, Tier = 3,
+                Requires = Oracle, RequiresLevel = 1, RequiresAlso = LuckyEscape, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_wind_stride.png" },
+            new Spec { Id = SwiftHand, Name = "Seri El", Description = "+%{0} saldırı hızı", Effect = MetaEffect.AttackSpeed,
+                Value = 0.05f, Costs = new[] { 300, 500, 750, 1050, 1400 }, Branch = 3, Tier = 3,
+                Requires = LuckyEscape, RequiresLevel = 1, RequiresAlso = ShadowStep, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_swift_hand.png" },
+            new Spec { Id = NimbleBody, Name = "Çevik Beden", Description = "Yuvarlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown,
+                Value = -0.1f, Costs = new[] { 300, 550, 850, 1200 }, Branch = 3, Tier = 3,
+                Requires = ShadowStep, RequiresLevel = 1, RequiresAlso = BlastRoll, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_nimble_body.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)

@@ -54,6 +54,67 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsNull(catalog.Find(MetaUpgradeBuilder.BlastRoll).requiresAlso, "Sağ uç tek komşulu");
         }
 
+        [Test]
+        public void Catalog_FourthRow_MergesNeighbouringIntersections_WithStrongBaseStats()
+        {
+            var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
+            var row = catalog.upgrades.FindAll(u => u != null && u.tier == 3);
+            Assert.AreEqual(8, row.Count, "Dokuz kesişimin arasında sekiz");
+            foreach (var upgrade in row)
+            {
+                Assert.IsNotNull(upgrade.requiresAlso, upgrade.id);
+                Assert.AreEqual(2, upgrade.requires.tier, upgrade.id);
+                Assert.AreEqual(2, upgrade.requiresAlso.tier, upgrade.id);
+                Assert.GreaterOrEqual(upgrade.MaxLevel, 4, "Çok seviyeli");
+            }
+            var heart = catalog.Find(MetaUpgradeBuilder.GiantHeart);
+            Assert.AreEqual(MetaUpgradeBuilder.LastBreath, heart.requires.id, "Son Nefes ile İkinci Rüzgâr birleşir");
+            Assert.AreEqual(MetaUpgradeBuilder.SecondWind, heart.requiresAlso.id);
+            Assert.AreEqual(MetaEffect.MaxHealth, heart.effect);
+            Assert.AreEqual(200f, heart.ValueAt(heart.MaxLevel), "5 seviyede +200 can");
+            var blade = catalog.Find(MetaUpgradeBuilder.MasterBlade);
+            Assert.AreEqual(6, blade.MaxLevel);
+            Assert.AreEqual(3f, blade.valuePerLevel, "Seviye başına +3 hasar");
+        }
+
+        [Test]
+        public void NewStats_BecomePlayerModifiers()
+        {
+            var catalog = ScriptableObject.CreateInstance<MetaUpgradeCatalog>();
+            var crit = Make("crit", MetaEffect.CritChance, 0.03f);
+            var speed = Make("speed", MetaEffect.MoveSpeed, 0.04f);
+            var swift = Make("swift", MetaEffect.AttackSpeed, 0.05f);
+            catalog.upgrades.AddRange(new[] { crit, speed, swift });
+            try
+            {
+                var modifiers = MetaProgression.Modifiers(catalog, _ => 2);
+                var stats = new PlayerStats();
+                stats.SetBase(PlayerStat.MoveSpeed, 5f);
+                stats.AddModifiers(modifiers);
+                Assert.AreEqual(0.06f, stats.Get(PlayerStat.CritChance), 0.0001f);
+                Assert.AreEqual(5f * 1.08f, stats.Get(PlayerStat.MoveSpeed), 0.0001f);
+                Assert.AreEqual(1.1f, stats.Get(PlayerStat.AttackSpeed), 0.0001f);
+                Assert.AreEqual("+%3 kritik", string.Format("+%{0} kritik", MetaUpgradeDefinition.FormatValue(crit.ShownValue)));
+            }
+            finally
+            {
+                Object.DestroyImmediate(crit);
+                Object.DestroyImmediate(speed);
+                Object.DestroyImmediate(swift);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        private static MetaUpgradeDefinition Make(string id, MetaEffect effect, float value)
+        {
+            var upgrade = ScriptableObject.CreateInstance<MetaUpgradeDefinition>();
+            upgrade.id = id;
+            upgrade.effect = effect;
+            upgrade.valuePerLevel = value;
+            upgrade.costs = new List<int> { 1, 1, 1 };
+            return upgrade;
+        }
+
         private static (GameObject go, Health health, MetaPerks perks) Player()
         {
             var go = new GameObject("Player", typeof(Rigidbody2D));

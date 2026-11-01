@@ -42,6 +42,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         DodgeCrit,
         /// <summary>Takla bitince çevreye bu kadar hasarlık patlama.</summary>
         DodgeBlast,
+        // Dördüncü sıra: iki komşu kesişimin ortası, temel değerlerin güçlü hâlleri (diğerleri MaxHealth, AttackDamage...).
+        /// <summary>Kritik vuruş şansı (+oran; 0.03 = %3).</summary>
+        CritChance,
+        /// <summary>Hareket hızı (+oran; 0.04 = %4).</summary>
+        MoveSpeed,
+        /// <summary>Saldırı hızı (+oran; 0.05 = %5).</summary>
+        AttackSpeed,
     }
 
     /// <summary>
@@ -61,7 +68,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public List<int> costs = new List<int>();
         [Tooltip("Ağaçtaki sütun (0 Dayanıklılık, 1 Saldırı, 2 Hazine, 3 Takla).")]
         public int branch;
-        [Tooltip("Ağaçtaki satır: 0 dalın temeli, 1 temelin üstü.")]
+        [Tooltip("Ağaçtaki satır: 0 dalın temeli, 1 temelin üstü, 2 ve 3 kesişimler.")]
         public int tier;
         [Tooltip("Açılmak için gereken gelişim (boş: hep açık).")]
         public MetaUpgradeDefinition requires;
@@ -83,7 +90,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public bool IsPercent => effect == MetaEffect.GoldBonus || effect == MetaEffect.DamageReduction ||
                                  effect == MetaEffect.BossHeal || effect == MetaEffect.ExtraChestOption ||
                                  effect == MetaEffect.SecondWind || effect == MetaEffect.ComboLifesteal ||
-                                 effect == MetaEffect.ComboShockwave;
+                                 effect == MetaEffect.ComboShockwave || effect == MetaEffect.CritChance ||
+                                 effect == MetaEffect.MoveSpeed || effect == MetaEffect.AttackSpeed;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);

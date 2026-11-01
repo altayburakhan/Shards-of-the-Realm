@@ -64,6 +64,15 @@ namespace ShardsOfTheRealm.World
                     case MetaEffect.DodgeCooldown:
                         modifiers.Add(new StatModifier(PlayerStat.DodgeCooldown, StatOperation.Add, value));
                         break;
+                    case MetaEffect.CritChance:
+                        modifiers.Add(new StatModifier(PlayerStat.CritChance, StatOperation.Add, value));
+                        break;
+                    case MetaEffect.AttackSpeed:
+                        modifiers.Add(new StatModifier(PlayerStat.AttackSpeed, StatOperation.Add, value));
+                        break;
+                    case MetaEffect.MoveSpeed:
+                        modifiers.Add(new StatModifier(PlayerStat.MoveSpeed, StatOperation.Multiply, 1f + value));
+                        break;
                 }
             }
             return modifiers;
