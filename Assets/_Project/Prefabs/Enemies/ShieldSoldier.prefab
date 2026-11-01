@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 6594459624410586692}
   - component: {fileID: 2531383625831108709}
   - component: {fileID: 1569947595928497094}
-  - component: {fileID: 4838016297887258506}
+  - component: {fileID: 8590959228507234552}
   m_Layer: 0
   m_Name: ShieldSoldier
   m_TagString: Untagged
@@ -283,7 +283,7 @@ MonoBehaviour:
   - {fileID: 5764097523125526674}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &4838016297887258506
+--- !u!114 &8590959228507234552
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
