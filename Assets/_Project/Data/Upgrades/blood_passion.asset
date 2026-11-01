@@ -66,4 +66,5 @@ MonoBehaviour:
   healPercent: 0
   effect: 0
   masteryVisual: 3
+  requiredTablet: 
   maxStacks: 3
