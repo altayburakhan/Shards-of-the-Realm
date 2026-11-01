@@ -991,3 +991,13 @@ shard.continue = Devam (E / Boşluk)
 camp.tablet_reward = Üç parça toplanınca açılır: {0}
 sandbox.give_shard = Kristal parçası ver
 sandbox.reset_shards = Parçaları sıfırla
+
+# ------------------------------------------------------------
+# Hikâye
+# ------------------------------------------------------------
+story.1 = Yüzyıllar boyunca Diyar Kristali bu toprakların üstünde parladı. Işığı ekinleri büyüttü, nehirleri berrak tuttu, karanlığı uzak tuttu.
+story.2 = Bir gece kristal çatladı ve gökte paramparça oldu. Parçaları ateşten izler bırakarak diyarın dört bir yanına düştü.
+story.3 = Parçaların düştüğü yerler çarpıklaştı. Zindanlar canavarlarla doldu; oraya girenler aklını ve insanlığını yitirdi.
+story.4 = Sen, o karanlığa girmeye cesaret eden tek kişisin. Her parçayı geri al, kristali yeniden birleştir ve diyarı kurtar.
+story.skip_hint = Esc: Atla
+menu.story = Hikâye

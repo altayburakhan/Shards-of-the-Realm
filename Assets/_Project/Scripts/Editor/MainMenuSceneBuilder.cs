@@ -99,6 +99,7 @@ namespace ShardsOfTheRealm.EditorTools
                 SandboxSceneBuilder.LoadSprite(ClassArtPath("padlock")));
             menu.Bind(CharacterCreationSceneBuilder.ScenePath(root), font);
             menu.SetCampScene(CampSceneBuilder.ScenePath(root));
+            menu.SetIntroScene(IntroSceneBuilder.ScenePath(root));
 
             // Sağ üstte çark: ses ayarları (Esc menüsünün penceresiyle aynı çerçeve). Kararma yine en üstte kalsın.
             var settingsGo = new GameObject("MenuSettings", typeof(RectTransform));

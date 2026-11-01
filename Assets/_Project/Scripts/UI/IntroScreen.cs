@@ -9,6 +9,7 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Oyun açılırken Unity logosunun yerine çıkan giriş: siyahta kristal amblem (PixelLab animasyonu) parlayarak büyür,
     /// altında oyunun adı belirir, sonra kararıp ana menüye geçer. Herhangi bir tuş, tık ya da dokunuş atlatır.
+    /// Hikâye (StoryScreen) oynanacaksa önce o oynar; menüden yeniden izlenince hikâyeden sonra doğrudan menüye dönülür.
     /// </summary>
     public class IntroScreen : MonoBehaviour
     {
@@ -24,6 +25,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite[] frames;
         [SerializeField] private Font font;
         [SerializeField] private string nextScene;
+        [SerializeField] private StoryScreen story;
 
         private Image emblem;
         private CanvasGroup emblemGroup;
@@ -36,12 +38,16 @@ namespace ShardsOfTheRealm.UI
         public string NextScene => nextScene;
         public int FrameCount => frames != null ? frames.Length : 0;
 
-        public void Bind(Sprite[] emblemFrames, Font titleFont, string sceneAfter)
+        public void Bind(Sprite[] emblemFrames, Font titleFont, string sceneAfter, StoryScreen storyScreen = null)
         {
             frames = emblemFrames;
             font = titleFont;
             nextScene = sceneAfter;
+            story = storyScreen;
         }
+
+        private bool storyPlaying;
+        private bool skipEmblem;
 
         private void Awake()
         {
@@ -80,10 +86,30 @@ namespace ShardsOfTheRealm.UI
             return label;
         }
 
-        private void Start() => startTime = Time.unscaledTime;
+        private void Start()
+        {
+            startTime = Time.unscaledTime;
+            if (story == null || !StoryScreen.ShouldPlay)
+                return;
+            var replay = StoryScreen.ReplayRequested;
+            storyPlaying = true;
+            story.Play(() =>
+            {
+                storyPlaying = false;
+                startTime = Time.unscaledTime;
+                // Menüden izlendiyse amblem yeniden oynamaz.
+                if (replay)
+                {
+                    skipEmblem = true;
+                    StartCoroutine(Leave());
+                }
+            });
+        }
 
         private void Update()
         {
+            if (storyPlaying || skipEmblem)
+                return;
             var time = Time.unscaledTime - startTime;
 
             if (frames != null && frames.Length > 0)

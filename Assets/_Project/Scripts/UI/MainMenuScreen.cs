@@ -25,6 +25,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private GameObject classPanel;
         [SerializeField] private Button startButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private Button storyButton;
+        [SerializeField] private string introScenePath;
         [SerializeField] private Button campButton;
         [SerializeField] private string campScenePath;
         [SerializeField] private Button backButton;
@@ -104,6 +106,21 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Kamp sahnesi (kalıcı gelişimler); build ayarlarında varsa "Kamp" düğmesi görünür.</summary>
+        /// <summary>"Hikâye" düğmesinin açtığı giriş sahnesi (hikâyeyi yeniden oynatır, sonra menüye döner).</summary>
+        public void SetIntroScene(string scenePath) => introScenePath = scenePath;
+
+        public Button StoryButton => storyButton;
+
+        /// <summary>Hikâyeyi yeniden izlemek için giriş sahnesine geçer.</summary>
+        public void ReplayStory()
+        {
+            if (string.IsNullOrEmpty(introScenePath) || IsFading)
+                return;
+            StoryScreen.ReplayRequested = true;
+            if (Application.isPlaying)
+                StartCoroutine(FadeOutAndLoad(introScenePath));
+        }
+
         public void SetCampScene(string scenePath)
         {
             campScenePath = scenePath;
@@ -205,6 +222,11 @@ namespace ShardsOfTheRealm.UI
             startButton.onClick.AddListener(() => FadeTo(() => ShowClassSelect(ClassSelectFor.Adventure)));
             quitButton.onClick.RemoveAllListeners();
             quitButton.onClick.AddListener(Quit);
+            if (storyButton != null)
+            {
+                storyButton.onClick.RemoveAllListeners();
+                storyButton.onClick.AddListener(ReplayStory);
+            }
             if (campButton != null)
             {
                 campButton.onClick.RemoveAllListeners();
@@ -325,7 +347,8 @@ namespace ShardsOfTheRealm.UI
 
             startButton = CreateMenuButton(panel, "Start", "menu.start", 0);
             campButton = CreateMenuButton(panel, "Camp", "menu.camp", 1);
-            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 2);
+            storyButton = CreateMenuButton(panel, "Story", "menu.story", 2);
+            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 3);
         }
 
         private const float CardWidth = 280f;

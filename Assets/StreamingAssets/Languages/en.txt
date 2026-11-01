@@ -990,3 +990,13 @@ shard.continue = Continue (E / Space)
 camp.tablet_reward = Unlocks when all three shards are collected: {0}
 sandbox.give_shard = Give crystal shard
 sandbox.reset_shards = Reset shards
+
+# ------------------------------------------------------------
+# Story
+# ------------------------------------------------------------
+story.1 = For centuries the Realm Crystal shone above these lands. Its light made the crops grow, kept the rivers clear and held the darkness at bay.
+story.2 = One night the crystal cracked and shattered across the sky. Its shards fell to every corner of the realm, leaving trails of fire behind them.
+story.3 = Wherever a shard fell, the land was warped. Dungeons filled with monsters; those who entered lost their minds and their humanity.
+story.4 = You are the only one who dares to enter that darkness. Reclaim every shard, make the crystal whole again, and save the realm.
+story.skip_hint = Esc: Skip
+menu.story = Story

@@ -54,6 +54,22 @@ namespace ShardsOfTheRealm.EditorTools
                 .Select(SandboxSceneBuilder.LoadSprite)
                 .ToArray();
 
+        public const string StoryFolder = "Assets/_Project/Art/UI/Story";
+
+        /// <summary>Hikâye sahnelerinin metin anahtarları (tr.txt), resimlerle aynı sırada.</summary>
+        public static readonly string[] StoryKeys =
+        {
+            Core.Localization.Loc.Key("story.1"), Core.Localization.Loc.Key("story.2"), Core.Localization.Loc.Key("story.3"),
+            Core.Localization.Loc.Key("story.4"),
+        };
+
+        /// <summary>
+        /// Hikâye resimleri (PixelLab, 320x180): 1 ve 2 menü arka planından düzenlendi (bütün kristal, parçalanma), 3 ve 4 aynı
+        /// stilde (çarpıklaşmış zindan girişi, kapının önündeki maceracı).
+        /// </summary>
+        public static Sprite[] StoryPanels() =>
+            Enumerable.Range(1, StoryKeys.Length).Select(i => SandboxSceneBuilder.LoadSprite($"{StoryFolder}/story_{i}.png")).ToArray();
+
         /// <summary>Sahneyi kurar, kaydetmez.</summary>
         public static Scene Build(string root)
         {
@@ -77,7 +93,17 @@ namespace ShardsOfTheRealm.EditorTools
             var introGo = new GameObject("IntroScreen", typeof(RectTransform));
             introGo.transform.SetParent(canvasGo.transform, false);
             UiFactory.Stretch((RectTransform)introGo.transform);
-            introGo.AddComponent<IntroScreen>().Bind(LoadFrames(), HudBuilder.PixelFont(), MainMenuSceneBuilder.ScenePath(root));
+            // Hikâye: amblemin üstünde ayrı katman (ilk açılışta ve menüden "Hikâye" ile oynar).
+            var storyGo = new GameObject("StoryScreen", typeof(RectTransform));
+            storyGo.transform.SetParent(canvasGo.transform, false);
+            UiFactory.Stretch((RectTransform)storyGo.transform);
+            var story = storyGo.AddComponent<StoryScreen>();
+            story.Bind(StoryPanels(), StoryKeys, HudBuilder.PixelFont());
+            introGo.AddComponent<IntroScreen>().Bind(LoadFrames(), HudBuilder.PixelFont(), MainMenuSceneBuilder.ScenePath(root),
+                story);
+            // Hikâyenin altında menü müziği.
+            AudioBuilder.AddPlayer();
+            AudioBuilder.AddMusic(AudioBuilder.MenuMusicPath);
             return scene;
         }
     }
