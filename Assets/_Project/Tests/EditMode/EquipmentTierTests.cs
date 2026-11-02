@@ -55,21 +55,43 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Luck_TurnsWhiteIntoGreen_NeverRaisesBlue()
+        public void Luck_EmptiesLowerTierFirst()
         {
             var base3 = EquipmentTierOdds.WeightsFor(3);
-            var reward = EquipmentTierOdds.Shift(base3, 1f);
-            Assert.AreEqual(base3[0] * 0.5f, reward[0], 0.001f, "garanti parça: beyazın yarısı");
-            Assert.AreEqual(base3[1] + base3[0] * 0.5f, reward[1], 0.001f, "yeşile geçer");
+            var half = EquipmentTierOdds.Shift(base3, 0.5f);
+            Assert.AreEqual(base3[0] * 0.5f, half[0], 0.001f, "0.5: beyazın yarısı yeşile");
             for (var i = 2; i < base3.Length; i++)
-                Assert.AreEqual(base3[i], reward[i], "mavi ve üstü değişmez");
-            Assert.Greater(reward[1], reward[2], "ödülde yeşil maviden çok");
+                Assert.AreEqual(base3[i], half[i], "luck 1'e kadar mavi ve üstü değişmez");
+            var past = EquipmentTierOdds.Shift(base3, 1.5f);
+            Assert.AreEqual(0f, past[0], "1'den sonra beyaz yok");
+            Assert.AreEqual((base3[0] + base3[1]) * 0.5f, past[1], 0.001f, "yeşilin yarısı maviye");
+            Assert.AreEqual(base3[3], past[3], "mor 2'ye kadar değişmez");
+            Assert.AreEqual(60f, EquipmentTierOdds.WeightsFor(3)[0], "dilim tablosu bozulmaz");
+        }
 
-            var great = EquipmentTierOdds.Shift(base3, EquipmentTierOdds.AtLeastGreen);
-            Assert.AreEqual(0f, great[0], "büyük ödül: beyaz yok");
+        [Test]
+        public void RewardLuck_GrowsWithRoom_GreatIsAtLeastGreen()
+        {
+            foreach (var grade in new[] { RewardGrade.Small, RewardGrade.Guaranteed, RewardGrade.Great })
+            {
+                for (var room = 2; room <= 30; room++)
+                    Assert.GreaterOrEqual(EquipmentTierOdds.RewardLuck(room, grade), EquipmentTierOdds.RewardLuck(room - 1, grade));
+                Assert.Greater(EquipmentTierOdds.RewardLuck(24, grade), EquipmentTierOdds.RewardLuck(1, grade));
+            }
+            Assert.Less(EquipmentTierOdds.RewardLuck(5, RewardGrade.Small), EquipmentTierOdds.RewardLuck(5, RewardGrade.Guaranteed));
+            Assert.Less(EquipmentTierOdds.RewardLuck(5, RewardGrade.Guaranteed), EquipmentTierOdds.RewardLuck(5, RewardGrade.Great));
+
+            var early = EquipmentTierOdds.RewardWeights(3, RewardGrade.Guaranteed);
+            Assert.Greater(early[1], early[0], "erken garanti parça: çoğunlukla yeşil");
+            Assert.AreEqual(EquipmentTierOdds.WeightsFor(3)[2], early[2], 0.001f, "erken ödül maviyi artırmaz");
+            var mid = EquipmentTierOdds.RewardWeights(11, RewardGrade.Guaranteed);
+            Assert.AreEqual(0f, mid[0], 0.001f, "11. bölümde garanti parça beyaz değil");
+            Assert.Greater(mid[2], EquipmentTierOdds.WeightsFor(11)[2], "11. bölümde mavi şansı artar");
+            var late = EquipmentTierOdds.RewardWeights(24, RewardGrade.Guaranteed);
+            Assert.Greater(late[2], late[1], "24. bölümde garanti parça çoğunlukla mavi");
+
             for (var seed = 0UL; seed < 500UL; seed++)
-                Assert.AreNotEqual(EquipmentTier.White, EquipmentTierOdds.Roll(2, seed, EquipmentTierOdds.AtLeastGreen));
-            Assert.AreEqual(base3[0], EquipmentTierOdds.WeightsFor(3)[0], "dilim tablosu bozulmaz");
+                Assert.AreNotEqual(EquipmentTier.White, EquipmentTierOdds.RollReward(1, seed, RewardGrade.Great));
         }
 
         [Test]

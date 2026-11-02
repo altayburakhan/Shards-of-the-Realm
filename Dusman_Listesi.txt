@@ -215,10 +215,22 @@ NE DÜŞÜRÜRLER
    - Kılıç/kalkan: Tahta takım hariç bütün kılıç ve kalkanlardan (Ekipman_Listesi.txt) rastgele biri.
    - Ekipman tieri: 1-2. bölüm beyaz %85, yeşil %12, mavi %3; 3-6. bölüm beyaz %60, yeşil %25, mavi %12, mor %2,
      turuncu %1; 7-9. bölüm beyaz %50, yeşil %30, mavi %17, mor %2,turuncu %1; 10-16 bölüm beyaz %30, yeşil %30, mavi %25, mor %12,turuncu %3; 17-24 bölüm beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6.
-   - Ödül tieri (parşömenler ve meydan okuma): ödül maviyi artırmaz, yalnızca beyazı yeşile çevirir.
-     Garanti parça (Dev Avı, Altın Ateşi, Meydan Okuma): beyazın yarısı yeşil olur; Kemik Ordusu: dörtte biri.
-     Büyük ödül (Gizem Sandığı, Korunan Hazine, Lanetli Arena): beyaz çıkmaz, en az yeşil.
-     Örnek 3-6. bölüm, garanti parça: beyaz %30, yeşil %55, mavi %12, mor %2, turuncu %1.
+   - Ödül tieri (parşömenler ve meydan okuma): bölüm ilerledikçe büyüyen bir "şans" (L) normal tabloyu yukarı iter.
+     Önce alttaki tier boşalır: L 0-1 arası beyazın L kadarı yeşile, 1-2 arası yeşilin (L-1) kadarı maviye,
+     2-3 arası mavinin (L-2) kadarı mora geçer. Böylece ödül yeşil görmeden maviye atlamaz.
+     Taban(bölüm) = 0.5 + 1.3 x (bölüm - 1) / 23   (1. bölüm 0.5, 24. bölüm 1.8; sonrası sabit)
+     Küçük ödül (Kemik Ordusu)                       : L = Taban x 0.5
+     Garanti parça (Dev Avı, Altın Ateşi, Meydan Okuma): L = Taban
+     Büyük ödül (Gizem Sandığı, Korunan Hazine, Lanetli Arena, gizem laneti): L = Taban + 0.3 (en az 1: beyaz çıkmaz)
+     Sonuç (beyaz / yeşil / mavi / mor / turuncu, %):
+       Bölüm   Normal              Küçük               Garanti             Büyük
+         1     85 12  3  0  0      64 33  3  0  0      42 54  3  0  0       0 97  3  0  0
+         6     60 25 12  2  1      37 48 12  2  1      13 72 12  2  1       0 78 19  2  1
+         7     50 30 17  2  1      29 51 17  2  1       8 72 17  2  1       0 69 28  2  1
+        11     30 30 25 12  3      14 46 25 12  3       0 56 29 12  3       0 38 47 12  3
+        17     20 30 28 16  6       6 44 28 16  6       0 30 48 16  6       0 15 63 16  6
+        24     20 30 28 16  6       2 48 28 16  6       0 10 68 16  6       0  0 70 24  6
+     Değerler kodda: EquipmentTierOdds (RewardLuckStart, RewardLuckEnd, SmallRewardScale, GreatRewardBonus).
      Lanetli sandığın kendisi (lanet karşılığı) değişmedi: en az mavi.
    - Özellik: yerdeki özellik küresi; üstünden geçince oyun durur ve sandıktaki gibi yükseltme seçimi açılır
      ("Bir özellik seç").

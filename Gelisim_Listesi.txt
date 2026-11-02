@@ -234,16 +234,16 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
    Etki             : Işıklar söner; düşmanlar 2 kat altın düşürür.
 
 6. Dev Avı Parşömeni   (giant_hunt)
-   Etki             : Az düşman, hepsi elit. Temizleyince garanti parça (beyaz yerine çoğunlukla yeşil; mavi şansı artmaz).
+   Etki             : Az düşman, hepsi elit. Temizleyince garanti parça (tieri bölümle iyileşir: başta çoğunlukla yeşil, 11. bölümden sonra mavi ağırlıklı).
 
 7. Kemik Ordusu Parşömeni   (bone_legion)
-   Etki             : Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça (beyaz yerine çoğunlukla yeşil; mavi şansı artmaz).
+   Etki             : Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça (küçük ödül: Dev Avı'nın yarısı kadar iyileşir).
 
 8. Kan Ayı Parşömeni   (blood_moon)
    Etki             : Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.
 
 9. Altın Ateşi Parşömeni   (gold_rush)
-   Etki             : Süre sınırı (35 sn + düşman başına 3 sn)! Yetişirsen altın ve garanti parça (beyaz yerine çoğunlukla yeşil; mavi şansı artmaz).
+   Etki             : Süre sınırı (35 sn + düşman başına 3 sn)! Yetişirsen altın ve garanti parça (tieri bölümle iyileşir: başta çoğunlukla yeşil, 11. bölümden sonra mavi ağırlıklı).
 
 --- SİNERJİLER (birlikte okunan parşömenlerin ek etkisi) ---
 

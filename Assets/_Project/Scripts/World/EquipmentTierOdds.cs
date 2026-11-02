@@ -7,10 +7,24 @@ namespace ShardsOfTheRealm.World
     /// Düşen eşyanın tieri (Dusman_Listesi.txt), bölüme göre beş dilim: 1-2 beyaz %85, yeşil %12, mavi %3; 3-6 beyaz %60,
     /// yeşil %25, mavi %12, mor %2, turuncu %1; 7-9 beyaz %50, yeşil %30, mavi %17, mor %2, turuncu %1; 10-16 beyaz %30,
     /// yeşil %30, mavi %25, mor %12, turuncu %3; 17-24 beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6.
-    /// luck ("iyi tier şansı": parşömen ödülleri, meydan okuma, ileride Kamp): beyazın luck × WhiteToGreenPerLuck'ını
-    /// yeşile çevirir (luck 1: beyazın yarısı, AtLeastGreen: hepsi). Mavi ve üstü değişmez; ödül maviyi kolaylaştırmaz,
-    /// envanter beyaz > yeşil > mavi sırasında dolar. Aynı seed hep aynı tier.
+    /// luck ("iyi tier şansı") basamak basamak yukarı iter: 0-1 arası beyazın luck kadarı yeşile geçer; 1-2 arası
+    /// beyazın hepsi yeşil olur, yeşilin (luck - 1) kadarı maviye geçer; 2-3 arası maviden mora... Önce alttaki tier
+    /// boşalır, böylece ödül yeşil görmeden maviye atlamaz.
+    /// Ödüllerin luck'ı bölümle büyür (RewardLuck): Taban(bölüm) = RewardLuckStart + (RewardLuckEnd - RewardLuckStart) ×
+    /// (bölüm - 1) / (RewardLuckEndRoom - 1). Küçük ödül Taban × SmallRewardScale, garanti parça Taban, büyük ödül
+    /// en az 1 olmak üzere Taban + GreatRewardBonus (beyaz çıkmaz). Aynı seed hep aynı tier.
     /// </summary>
+    public enum RewardGrade
+    {
+        /// <summary>Kemik Ordusu.</summary>
+        Small,
+        /// <summary>Dev Avı, Altın Ateşi, Meydan Okuma.</summary>
+        Guaranteed,
+        /// <summary>Gizem Sandığı, Korunan Hazine, Lanetli Arena, gizem laneti: en az yeşil.</summary>
+        Great,
+    }
+
+    /// <summary>Düşen eşyanın tieri: bölüm dilimleri ve bölümle büyüyen ödül formülü (yukarıdaki RewardGrade açıklaması).</summary>
     public static class EquipmentTierOdds
     {
         /// <summary>Lanetli sandıkta erken / geç ayrımı.</summary>
@@ -31,10 +45,37 @@ namespace ShardsOfTheRealm.World
         /// <summary>10. bölümden sonra: mavi %40, mor %40, turuncu %20.</summary>
         public static readonly float[] CursedLateWeights = { 0f, 0f, 40f, 40f, 20f };
 
-        /// <summary>luck başına yeşile dönen beyaz payı.</summary>
-        public const float WhiteToGreenPerLuck = 0.5f;
-        /// <summary>Büyük ödül (Gizem Sandığı, Korunan Hazine, Lanetli Arena): beyaz hiç çıkmaz, en az yeşil.</summary>
-        public const float AtLeastGreen = 1f / WhiteToGreenPerLuck;
+        /// <summary>Ödül formülü: 1. bölümde ve RewardLuckEndRoom'da garanti parçanın luck'ı (arası doğrusal, sonrası sabit).</summary>
+        public const float RewardLuckStart = 0.5f;
+        public const float RewardLuckEnd = 1.8f;
+        public const int RewardLuckEndRoom = 24;
+        /// <summary>Küçük ödül tabanın bu katı; büyük ödül tabanın bu kadar üstü (en az 1: beyaz yok).</summary>
+        public const float SmallRewardScale = 0.5f;
+        public const float GreatRewardBonus = 0.3f;
+
+        /// <summary>roomNumber'ıncı bölümde bu derecedeki ödülün luck'ı.</summary>
+        public static float RewardLuck(int roomNumber, RewardGrade grade)
+        {
+            var t = UnityEngine.Mathf.Clamp01((roomNumber - 1) / (float)(RewardLuckEndRoom - 1));
+            var baseLuck = RewardLuckStart + (RewardLuckEnd - RewardLuckStart) * t;
+            switch (grade)
+            {
+                case RewardGrade.Small:
+                    return baseLuck * SmallRewardScale;
+                case RewardGrade.Great:
+                    return UnityEngine.Mathf.Max(1f, baseLuck + GreatRewardBonus);
+                default:
+                    return baseLuck;
+            }
+        }
+
+        /// <summary>Ödül eşyasının tieri (bonusLuck: Kamp'tan gelecek ek şans).</summary>
+        public static EquipmentTier RollReward(int roomNumber, ulong seed, RewardGrade grade, float bonusLuck = 0f) =>
+            Roll(WeightsFor(roomNumber), seed, RewardLuck(roomNumber, grade) + bonusLuck);
+
+        /// <summary>roomNumber'ıncı bölümde bu derecedeki ödülün tier olasılıkları (yüzde; araç ve belge için).</summary>
+        public static float[] RewardWeights(int roomNumber, RewardGrade grade) =>
+            Shift(WeightsFor(roomNumber), RewardLuck(roomNumber, grade));
 
         public static readonly ulong TierStream = SeedHash.FromString("equip-tier");
 
@@ -79,15 +120,19 @@ namespace ShardsOfTheRealm.World
             return EquipmentTier.White;
         }
 
-        /// <summary>luck uygulanmış ağırlıklar: beyazın bir payı yeşile geçer, gerisi aynı.</summary>
+        /// <summary>luck uygulanmış ağırlıklar: alttan başlayarak her tierin bir payı bir üstüne geçer (sınıf açıklaması).</summary>
         public static float[] Shift(float[] weights, float luck)
         {
             var result = (float[])weights.Clone();
-            if (result.Length < 2)
-                return result;
-            var moved = result[0] * UnityEngine.Mathf.Clamp01(UnityEngine.Mathf.Max(0f, luck) * WhiteToGreenPerLuck);
-            result[0] -= moved;
-            result[1] += moved;
+            for (var i = 0; i < result.Length - 1; i++)
+            {
+                var fraction = UnityEngine.Mathf.Clamp01(luck - i);
+                if (fraction <= 0f)
+                    break;
+                var moved = result[i] * fraction;
+                result[i] -= moved;
+                result[i + 1] += moved;
+            }
             return result;
         }
     }

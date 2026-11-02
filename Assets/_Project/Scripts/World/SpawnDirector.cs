@@ -141,8 +141,6 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Meydan okuma dalgaları taşın bu uzaklığında çıkar.</summary>
         public const float ChallengeSpawnRadius = 2.5f;
-        /// <summary>Meydan okuma ödülünde iyi tier şansı (TierLuck'a eklenir).</summary>
-        public const float ChallengeTierLuck = 1f;
 
         /// <summary>Bu bölüme meydan okuma taşını koyar (meleğin kuralıyla, avoid hücreleri dışında); yer ya da prefab yoksa null.</summary>
         public ChallengeShrine SpawnChallenge(MapData map, ulong mapSeed, IEnumerable<Vector2Int> avoid, bool cursed = false)
@@ -162,9 +160,9 @@ namespace ShardsOfTheRealm.World
             shrine.Completed += done =>
             {
                 var at = done.transform.position + Vector3.down * 0.6f;
-                // Lanetli Arena: en az yeşil (büyük ödül), daha çok altın.
-                var tier = EquipmentTierOdds.Roll(RoomNumber, seed,
-                    TierLuck + (done.Cursed ? EquipmentTierOdds.AtLeastGreen : ChallengeTierLuck));
+                // Meydan okuma: garanti parça; Lanetli Arena: büyük ödül, daha çok altın.
+                var tier = EquipmentTierOdds.RollReward(RoomNumber, seed,
+                    done.Cursed ? RewardGrade.Great : RewardGrade.Guaranteed, TierLuck);
                 DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, SeedHash.Combine(seed, TossStream), tier);
                 DropGold(done.Cursed ? ChallengeShrine.CursedRewardGold : ChallengeShrine.RewardGold, at,
                     SeedHash.Combine(seed, GoldDrops.GoldStream), GoldSource.Chest);
@@ -411,7 +409,7 @@ namespace ShardsOfTheRealm.World
             switch (mystery.Outcome)
             {
                 case MysteryOutcome.Treasure:
-                    var tier = EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + EquipmentTierOdds.AtLeastGreen);
+                    var tier = EquipmentTierOdds.RollReward(RoomNumber, seed, RewardGrade.Great, TierLuck);
                     DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss, tier);
                     break;
                 case MysteryOutcome.GoldRain:
@@ -425,7 +423,7 @@ namespace ShardsOfTheRealm.World
                     if (curse != null)
                         curse.Apply(new SeededRandom(seed).Pick(Gameplay.Upgrades.PlayerCurse.Pool));
                     DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss,
-                        EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + EquipmentTierOdds.AtLeastGreen));
+                        EquipmentTierOdds.RollReward(RoomNumber, seed, RewardGrade.Great, TierLuck));
                     break;
             }
             MysteryRevealed?.Invoke(MysteryChest.Describe(mystery.Outcome));
@@ -610,7 +608,7 @@ namespace ShardsOfTheRealm.World
             glow.pointLightOuterRadius = 1.6f;
             chest.Opened += opened => DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), opened.transform.position,
                 SeedHash.Combine(seed, TossStream),
-                EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + EquipmentTierOdds.AtLeastGreen));
+                EquipmentTierOdds.RollReward(RoomNumber, seed, RewardGrade.Great, TierLuck));
             if (guardian == null)
             {
                 chest.Locked = false;
@@ -718,7 +716,7 @@ namespace ShardsOfTheRealm.World
 
         public int BreakablePrefabCount => breakablePrefabs != null ? breakablePrefabs.Length : 0;
 
-        /// <summary>İleride Kamp'tan gelecek iyi tier şansı (EquipmentTierOdds.Roll luck); şimdilik 0.</summary>
+        /// <summary>İleride Kamp'tan gelecek iyi tier şansı (her düşmeye eklenen luck); şimdilik 0.</summary>
         public float TierLuck { get; set; }
 
         public void SetHiddenChestPrefab(GameObject prefab) => hiddenChestPrefab = prefab;
@@ -785,10 +783,10 @@ namespace ShardsOfTheRealm.World
         /// <summary>Bölüm kuralı (Kemik Ordusu): yalnızca bu etiketleri taşıyan türler çıkar (None = hepsi).</summary>
         public EnemyTags RequiredEnemyTags { get; set; }
 
-        /// <summary>Bölüm kuralının ödülü: garanti bir parça (iyi tier şansıyla), oyuncunun yanına.</summary>
-        public EquipmentPickup DropRuleReward(Vector3 position, ulong seed, float tierLuck) =>
+        /// <summary>Bölüm kuralının ödülü: garanti bir parça (bölümle büyüyen ödül tieriyle), oyuncunun yanına.</summary>
+        public EquipmentPickup DropRuleReward(Vector3 position, ulong seed, RewardGrade grade) =>
             DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream),
-                EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + tierLuck));
+                EquipmentTierOdds.RollReward(RoomNumber, seed, grade, TierLuck));
 
         /// <summary>Eski nesneleri temizler, planı çıkarır ve nesneleri yerleştirir.</summary>
         public SpawnPlan Spawn(MapData map, ulong mapSeed, GenerationSettings settings, IReadOnlyList<ScrollSynergy> activeSynergies)

@@ -28,9 +28,10 @@ namespace ShardsOfTheRealm.World
         public const float BloodMoonSpeed = RuleValues.BloodMoonSpeed;
         public static readonly Color BloodMoonColor = new Color(1f, 0.38f, 0.36f);
         public const float BloodMoonAmbient = 1.25f;
-        public const float GiantHuntTierLuck = 1f;
-        public const float BoneLegionTierLuck = 0.5f;
-        public const float GoldRushTierLuck = 1f;
+        /// <summary>Kuralların ödül derecesi (EquipmentTierOdds.RewardLuck; birden çok kural varsa en iyisi).</summary>
+        public const RewardGrade GiantHuntReward = RewardGrade.Guaranteed;
+        public const RewardGrade BoneLegionReward = RewardGrade.Small;
+        public const RewardGrade GoldRushReward = RewardGrade.Guaranteed;
         public const int GoldRushGold = 30;
         public const float GoldRushBaseSeconds = 35f;
         public const float GoldRushSecondsPerEnemy = 3f;
@@ -313,13 +314,13 @@ namespace ShardsOfTheRealm.World
         private void GrantRewards(bool goldRushWon)
         {
             var at = player != null ? player.position : transform.position;
-            var luck = 0f;
-            if (Has(RoomRule.GiantHunt))
-                luck = Mathf.Max(luck, GiantHuntTierLuck);
-            if (Has(RoomRule.BoneLegion))
-                luck = Mathf.Max(luck, BoneLegionTierLuck);
-            if (Has(RoomRule.GoldRush) && goldRushWon)
-                luck = Mathf.Max(luck, GoldRushTierLuck);
+            var grade = RewardGrade.Small;
+            if (Has(RoomRule.GiantHunt) && GiantHuntReward > grade)
+                grade = GiantHuntReward;
+            if (Has(RoomRule.BoneLegion) && BoneLegionReward > grade)
+                grade = BoneLegionReward;
+            if (Has(RoomRule.GoldRush) && goldRushWon && GoldRushReward > grade)
+                grade = GoldRushReward;
             var gear = Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || (Has(RoomRule.GoldRush) && goldRushWon);
             var seed = SeedHash.Combine(roomSeed, RewardStream);
             var lines = new List<string>();
@@ -331,7 +332,7 @@ namespace ShardsOfTheRealm.World
                 {
                     var each = i == 0 ? seed : SeedHash.Combine(seed, 100UL + (ulong)i);
                     if (gear)
-                        spawnDirector.DropRuleReward(at, each, luck);
+                        spawnDirector.DropRuleReward(at, each, grade);
                     if (Has(RoomRule.BloodMoon))
                         spawnDirector.DropUpgradeOrb(at, SeedHash.Combine(each, 1UL));
                     if (Has(RoomRule.GoldRush) && goldRushWon)
