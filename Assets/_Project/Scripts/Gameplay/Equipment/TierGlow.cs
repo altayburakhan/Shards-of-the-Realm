@@ -5,8 +5,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 {
     /// <summary>
     /// Eşyanın tier efekti, piksel ölçekli (Shards/SpriteTierAura, Resources/TierAura): tier yükseldikçe katlanır.
-    ///   Yeşil   : 1 piksel net kenar, yavaş nabız.
-    ///   Mavi    : kenar + 1 piksel soluk parıltı + arada bir üstünden geçen ışık şeridi.
+    ///   Beyaz, yeşil, mavi: efekt yok (FirstGlowingTier).
     ///   Mor     : kenar + 2 piksel alev gibi titreyen parıltı + daha sık şerit + yükselen kıvılcımlar.
     ///   Turuncu : mordaki her şey daha yoğun, yıldız biçimli kıvılcımlar.
     /// Aura eşyanın hemen arkasında, şerit hemen önünde (aynı çizim sırası, derinlikle ayrılır; aradaki hiçbir şeyin
@@ -94,9 +93,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public SpriteRenderer Shine => shine;
         public int SparkleCount => sparkles.Count;
 
-        /// <summary>Bu eşya bu tierde efekt taşır mı: yeşilden itibaren, tahta eşyalar hariç.</summary>
+        /// <summary>İlk efektli tier: altındakiler (beyaz, yeşil, mavi) parlamaz; renkleri adda ve açıklamada görünür.</summary>
+        public const EquipmentTier FirstGlowingTier = EquipmentTier.Purple;
+
+        /// <summary>Bu eşya bu tierde efekt taşır mı: mor ve turuncu, tahta eşyalar hariç.</summary>
         public static bool Shows(EquipmentDefinition item, EquipmentTier tier) =>
-            item != null && item.tierGlow && tier != EquipmentTier.White;
+            item != null && item.tierGlow && tier >= FirstGlowingTier;
 
         /// <summary>Efektin malzemesi (Resources/TierAura; yoksa verilen yedek).</summary>
         public static Material LoadMaterial()

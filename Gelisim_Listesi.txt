@@ -205,7 +205,7 @@ Sıfırlama: 300 altın (kasada en az 300 olmalı); önce 300 ödenir, sonra gel
 PARŞÖMENLER (bir sonraki bölümü değiştirir)
 ############################################################
 
---- BAŞLANGIÇ PARŞÖMENLERİ (run'a her birinden 1 tane ile başlanır) ---
+--- TEMEL PARŞÖMENLER (run parşömensiz başlar; zindanda bulunur, Kamp'taki Hazırlıklı ek verir) ---
 
 1. Savaş Parşömeni   (war)
    Etki             : Düşman yoğunluğunu ve tuzakları artırır, çukurları azaltır; daha zor karşılaşmalar.

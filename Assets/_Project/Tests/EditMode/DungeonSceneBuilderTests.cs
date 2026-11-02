@@ -648,14 +648,10 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Run_StartsWithOneScrollOfEachType()
+        public void Run_StartsWithoutScrolls()
         {
             var run = level.GetComponent<DungeonRun>();
-            var ids = new System.Collections.Generic.List<string>();
-            foreach (var scroll in run.StartingScrolls)
-                ids.Add(scroll.id);
-
-            CollectionAssert.AreEquivalent(DungeonSceneBuilder.StartingScrollIds, ids);
+            Assert.AreEqual(0, run.StartingScrolls.Count, "parşömenler zindanda bulunur");
         }
 
         [Test]

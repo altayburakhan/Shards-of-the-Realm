@@ -39606,11 +39606,7 @@ MonoBehaviour:
   - {fileID: 429097933}
   startOnPlay: 1
   playtestRequest: {fileID: 11400000, guid: b1fe7779afd794449b6cd570124b2d5b, type: 2}
-  startingScrolls:
-  - {fileID: 11400000, guid: 7f9fd884a70ba81419acc6d88c8266a6, type: 2}
-  - {fileID: 11400000, guid: cec472e9ea7fc2e428a6df0b967f247e, type: 2}
-  - {fileID: 11400000, guid: 6d398deba912366499baef5f24551064, type: 2}
-  - {fileID: 11400000, guid: d2ae15cf8052ad043b0ce4ae37b6e911, type: 2}
+  startingScrolls: []
   synergies:
   - {fileID: 11400000, guid: a0289b99d589cee4fb5997ca0d0f8ccf, type: 2}
   - {fileID: 11400000, guid: 6a8a93972aa882841bbed656295ee1c3, type: 2}

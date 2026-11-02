@@ -208,7 +208,8 @@ namespace ShardsOfTheRealm.EditorTools
             var run = levelGo.AddComponent<DungeonRun>();
             run.Configure(level, DungeonRun.DefaultRoomCount, 0.6f, true, player.GetComponent<PlayerInputReader>());
             run.PlaytestRequest = MapPreviewPlaytest.GetOrCreateRequest();
-            run.SetStartingScrolls(LoadStartingScrolls());
+            // Run envanter boş başlar: parşömenler zindanda bulunur (Kamp'taki Hazırlıklı gelişimi ek verir).
+            run.SetStartingScrolls(System.Array.Empty<ScrollDefinition>());
             run.SetSynergies(LoadSynergies());
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
