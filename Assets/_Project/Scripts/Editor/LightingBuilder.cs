@@ -71,6 +71,23 @@ namespace ShardsOfTheRealm.EditorTools
             return material;
         }
 
+        public const string TierAuraShaderName = "Shards/SpriteTierAura";
+        public const string TierAuraMaterialPath = "Assets/_Project/Resources/TierAura.mat";
+
+        /// <summary>Eşya tier efektinin malzemesi (TierGlow Resources'tan yükler); yoksa oluşturulur.</summary>
+        public static Material TierAuraMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(TierAuraMaterialPath);
+            if (material != null)
+                return material;
+            var shader = Shader.Find(TierAuraShaderName);
+            if (shader == null)
+                return null;
+            material = new Material(shader) { name = "TierAura" };
+            AssetDatabase.CreateAsset(material, TierAuraMaterialPath);
+            return material;
+        }
+
         public static string WallTorchPrefabPath(string root) => root + "/Prefabs/WallTorch.prefab";
         public static string PostProcessProfilePath(string root) => root + "/Settings/DungeonPostProcess.asset";
 

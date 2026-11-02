@@ -803,6 +803,8 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<PlayerCurse>();
             playerEquipment.Configure(startWeapon, startShield);
             playerEquipment.SetTierGlowMaterial(LightingBuilder.SilhouetteMaterial());
+            // Tier efekti TierAura malzemesini Resources'tan yükler.
+            LightingBuilder.TierAuraMaterial();
             // Eşyaların tier ve takım etkileri (ör. Demir takımın hasar azaltması).
             var effects = player.AddComponent<EquipmentEffects>();
             effects.SetIceWaveFrames(EffectFrames("IceWave", "icewave"));

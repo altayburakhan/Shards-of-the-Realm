@@ -121,6 +121,25 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void TierGlowStyle_GrowsWithTier()
+        {
+            var green = TierGlow.StyleOf(EquipmentTier.Green);
+            var blue = TierGlow.StyleOf(EquipmentTier.Blue);
+            var purple = TierGlow.StyleOf(EquipmentTier.Purple);
+            var orange = TierGlow.StyleOf(EquipmentTier.Orange);
+            Assert.AreEqual(0, green.glowWidth);
+            Assert.AreEqual(0f, green.shinePeriod);
+            Assert.Greater(blue.glowWidth, green.glowWidth);
+            Assert.Greater(blue.shinePeriod, 0f);
+            Assert.IsTrue(purple.flicker);
+            Assert.Greater(purple.sparkles, 0);
+            Assert.Greater(orange.sparkles, purple.sparkles);
+            Assert.Less(orange.shinePeriod, purple.shinePeriod, "turuncuda şerit daha sık");
+            Assert.IsNotNull(TierGlow.LoadMaterial(), "Resources/TierAura malzemesi");
+            Assert.AreEqual("Shards/SpriteTierAura", TierGlow.LoadMaterial().shader.name);
+        }
+
+        [Test]
         public void TierGlow_FromGreenUp_NotOnWhiteOrWooden()
         {
             var iron = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>("Assets/_Project/Data/Equipment/iron_sword.asset");
@@ -141,13 +160,21 @@ namespace ShardsOfTheRealm.Tests
                 var glow = iconGo.GetComponent<TierGlow>();
                 Assert.IsTrue(glow.IsShown);
                 Assert.AreEqual(EquipmentTiers.ColorOf(EquipmentTier.Blue), glow.GlowColor);
-                var layers = iconGo.GetComponentsInChildren<SpriteRenderer>();
-                Assert.AreEqual(1 + TierGlow.Layers.Length, layers.Length, "İki katman aura");
-                Assert.Less(layers[1].sortingOrder, iconGo.GetComponent<SpriteRenderer>().sortingOrder, "Eşyanın arkasında");
+                var icon = iconGo.GetComponent<SpriteRenderer>();
+                Assert.IsTrue(glow.Aura.enabled, "kenar ve parıltı");
+                Assert.IsTrue(glow.Shine.enabled, "mavide ışık şeridi");
+                Assert.AreEqual(icon.sortingOrder, glow.Aura.sortingOrder, "aynı çizim sırası");
+                Assert.Greater(glow.Aura.transform.position.z, icon.transform.position.z, "aura arkada");
+                Assert.Less(glow.Shine.transform.position.z, icon.transform.position.z, "şerit önde");
+                Assert.AreEqual(0, glow.SparkleCount, "mavide kıvılcım yok");
+
+                pickup.SetItem(iron, EquipmentTier.Green);
+                Assert.IsTrue(glow.Aura.enabled);
+                Assert.IsFalse(glow.Shine.enabled, "yeşilde yalnızca kenar");
 
                 pickup.SetItem(iron, EquipmentTier.White);
                 Assert.IsFalse(glow.IsShown);
-                Assert.IsFalse(layers[1].enabled);
+                Assert.IsFalse(glow.Aura.enabled);
             }
             finally
             {
