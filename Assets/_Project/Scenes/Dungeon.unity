@@ -39630,6 +39630,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0d2e56c79720c1c4bae6da8d8601f6b6, type: 2}
   - {fileID: 11400000, guid: 67e71311758707d409b10d1cc8204d7b, type: 2}
   - {fileID: 11400000, guid: e2da70d112c566c4d9b4b0503803b75a, type: 2}
+  - {fileID: 11400000, guid: fd6c8bdbed59b1c40ab8eb47a643ed5d, type: 2}
+  - {fileID: 11400000, guid: 16b233f6177a7004888ee473fdce2644, type: 2}
   playerUpgrades: {fileID: 429097932}
   bossRoom: 1
   bossPrefab: {fileID: 1955677876312405265, guid: 891c27adcdf22a0449f1ff2dc3c924b1, type: 3}

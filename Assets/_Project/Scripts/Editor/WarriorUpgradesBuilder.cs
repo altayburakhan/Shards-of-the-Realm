@@ -126,6 +126,27 @@ namespace ShardsOfTheRealm.EditorTools
                 Tier(T("turtle.tier3"),
                     Add(PlayerStat.BlockArc, 210f), Add(PlayerStat.BlockReflectMaxHealth, 0.1f)));
 
+            // İsabet eden her savurma bir yük ekler; vuruş hasarı alınca ya da bir süre vurulmayınca yükler boşalır.
+            Upgrade("battle_rhythm", "Savaş Ritmi", Fighter, UpgradeEffect.BattleRhythm,
+                Tier(T("battle_rhythm.tier1"),
+                    Add(PlayerStat.RhythmMaxStacks, 5f), Add(PlayerStat.RhythmDamagePerStack, 0.02f)),
+                Tier(T("battle_rhythm.tier2"),
+                    Add(PlayerStat.RhythmMaxStacks, 10f), Add(PlayerStat.RhythmDamagePerStack, 0.02f),
+                    Add(PlayerStat.RhythmAttackSpeedPerStack, 0.02f)),
+                Tier(T("battle_rhythm.tier3"),
+                    Add(PlayerStat.RhythmMaxStacks, 10f), Add(PlayerStat.RhythmDamagePerStack, 0.03f),
+                    Add(PlayerStat.RhythmAttackSpeedPerStack, 0.02f), Add(PlayerStat.RhythmMaxCrit, 1f)));
+
+            // Kalkan vuruştan hemen önce (PerfectBlock.WindowSeconds) kaldırılırsa çevreye şok dalgası.
+            Upgrade("perfect_block", "Kusursuz Blok", Sentinel, UpgradeEffect.PerfectBlock,
+                Tier(T("perfect_block.tier1"),
+                    Add(PlayerStat.PerfectBlockKnockback, 6f)),
+                Tier(T("perfect_block.tier2"),
+                    Add(PlayerStat.PerfectBlockKnockback, 6f), Add(PlayerStat.PerfectBlockStunSeconds, 1f)),
+                Tier(T("perfect_block.tier3"),
+                    Add(PlayerStat.PerfectBlockKnockback, 8f), Add(PlayerStat.PerfectBlockStunSeconds, 1.5f),
+                    Add(PlayerStat.PerfectBlockDamage, 1f), Add(PlayerStat.PerfectBlockDodgeReset, 1f)));
+
             // Son tier alınınca karakterde görünen efektler.
             Mastery("heavy_blow", MasteryVisual.RedSwingCore);
             Mastery("sword_master", MasteryVisual.HandGlow);

@@ -62,6 +62,22 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         PhysicalResistance,
         /// <summary>Kan Tutkusu: kanamanın kat başına saniyelik hasarı.</summary>
         BleedDamage,
+        /// <summary>Savaş Ritmi: biriken en fazla yük (0 = yok).</summary>
+        RhythmMaxStacks,
+        /// <summary>Savaş Ritmi: yük başına kılıç hasarı artışı (0.02 = %2).</summary>
+        RhythmDamagePerStack,
+        /// <summary>Savaş Ritmi: yük başına saldırı hızı artışı (0.02 = %2).</summary>
+        RhythmAttackSpeedPerStack,
+        /// <summary>Savaş Ritmi: 1 ise yükler dolunca sıradaki savurma kesin kritik, ardından yükler boşalır.</summary>
+        RhythmMaxCrit,
+        /// <summary>Kusursuz Blok: şok dalgasının itme kuvveti (0 = yok).</summary>
+        PerfectBlockKnockback,
+        /// <summary>Kusursuz Blok: şok dalgasının sersemletme süresi (sn).</summary>
+        PerfectBlockStunSeconds,
+        /// <summary>Kusursuz Blok: şok dalgasının hasarı, kılıç hasarının oranı (1 = %100).</summary>
+        PerfectBlockDamage,
+        /// <summary>Kusursuz Blok: 1 ise şok dalgası yuvarlanma haklarını doldurur.</summary>
+        PerfectBlockDodgeReset,
     }
 
     public enum StatOperation
@@ -101,6 +117,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.CleaveFalloff:
                 case PlayerStat.BleedLifesteal:
                 case PlayerStat.PhysicalResistance:
+                case PlayerStat.RhythmDamagePerStack:
+                case PlayerStat.RhythmAttackSpeedPerStack:
+                case PlayerStat.PerfectBlockDamage:
                     return true;
                 default:
                     return false;

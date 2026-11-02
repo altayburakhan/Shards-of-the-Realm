@@ -79,6 +79,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool IsBlocking { get; private set; }
 
+        /// <summary>Kalkanın en son kaldırıldığı an (Kusursuz Blok).</summary>
+        public float BlockStartedAt { get; private set; } = float.NegativeInfinity;
+
+        /// <summary>Her saldırıda bir artar: aynı savurmanın vuruşlarını ayırt etmek için (Savaş Ritmi).</summary>
+        public int SwingIndex { get; private set; }
+
         /// <summary>Önden gelen bir vuruş bloklandı (Karşı Saldırı dinler).</summary>
         public event System.Action<DamageInfo> Blocked;
         /// <summary>Oyuncunun vuruşu bir düşmanı öldürdü (Kana Kana dinler).</summary>
@@ -218,7 +224,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             effectiveDamage = Mathf.Max(0f, damage);
             effectiveBlockReduction = Mathf.Clamp01(block);
             critChance = Mathf.Clamp01(crit);
+            // Saldırı hızı değişince (ör. Savaş Ritmi'nin her yükü) bekleme sıfırlanmasın: kalan süre taşınır.
+            var previous = attackTimer;
             attackTimer = new Cooldown(attackCooldown / Mathf.Max(0.1f, attackSpeed));
+            attackTimer.CarryRemaining(previous, Time.time);
         }
         /// <summary>İtme, savurma açısı, menzil ve blokta hareket hızı (yükseltmelerden; PlayerUpgrades çağırır).</summary>
         public void ApplyReach(float knockback, float arc, float range, float blockMove)
@@ -282,6 +291,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             PendingExecute = false;
 
             // Vuruşlar savurma boyunca, namlu düşmanın üstünden geçtiği anda iner.
+            SwingIndex++;
             swingActive = true;
             swingSweptT = 0f;
             swingHits.Clear();
@@ -303,6 +313,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public void SetBlocking(bool blocking)
         {
             blocking &= CanBlock;
+            if (blocking && !IsBlocking)
+                BlockStartedAt = Time.time;
             IsBlocking = blocking;
             if (movement == null)
                 movement = GetComponent<PlayerMovement>();

@@ -145,6 +145,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     if (GetComponent<CounterAttack>() == null)
                         gameObject.AddComponent<CounterAttack>();
                     break;
+                case UpgradeEffect.BattleRhythm:
+                    if (GetComponent<BattleRhythm>() == null)
+                        gameObject.AddComponent<BattleRhythm>();
+                    break;
+                case UpgradeEffect.PerfectBlock:
+                    if (GetComponent<PerfectBlock>() == null)
+                        gameObject.AddComponent<PerfectBlock>();
+                    break;
                 case UpgradeEffect.KillShield:
                     if (GetComponent<KillShield>() == null)
                         gameObject.AddComponent<KillShield>();

@@ -43,7 +43,8 @@ namespace ShardsOfTheRealm.Tests
             foreach (var (id, subclass) in new[] { ("heavy_blow", "Fighter"), ("wide_range", "Fighter"),
                          ("sturdy_shield", "Sentinel"), ("face_to_face", "Sentinel"),
                          ("counter_attack", "Sentinel"), ("turtle", "Sentinel"),
-                         ("sword_master", "Fighter"), ("blood_passion", "Fighter") })
+                         ("sword_master", "Fighter"), ("blood_passion", "Fighter"),
+                         ("battle_rhythm", "Fighter"), ("perfect_block", "Sentinel") })
             {
                 var upgrade = Load(id);
                 Assert.IsNotNull(upgrade, id);
@@ -175,6 +176,109 @@ namespace ShardsOfTheRealm.Tests
             var kept = BlockedHitFrom(behind);
             Assert.Less(kept.Amount, 10, "Arkadan gelen vuruş da bloklanır (360°)");
             Assert.AreEqual(40, behind.Current, "Tier 3: azami canın (100) %10'u = 10 hasar");
+        }
+
+        private static void Wake(Component component) =>
+            component.GetType().GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(component, null);
+
+        [Test]
+        public void BattleRhythm_StacksPerSwing_ResetsOnHit_Tier3CritsAtFull()
+        {
+            var rhythmUpgrade = Load("battle_rhythm");
+            var baseDamage = combat.AttackDamage;
+            var baseCooldown = combat.AttackCooldownSeconds;
+            upgrades.Apply(rhythmUpgrade);
+            var rhythm = player.GetComponent<BattleRhythm>();
+            Assert.IsNotNull(rhythm);
+            Wake(rhythm);
+
+            rhythm.OnHitLanded(null, Vector2.right, 0f, 5);
+            rhythm.OnHitLanded(null, Vector2.right, 0f, 5);
+            Assert.AreEqual(1, rhythm.Stacks, "Aynı savurmanın ikinci isabeti yük vermez");
+            for (var i = 0; i < 10; i++)
+                rhythm.AddStack();
+            Assert.AreEqual(5, rhythm.Stacks, "Tier 1: en fazla 5 yük");
+            Assert.AreEqual(baseDamage * 1.1f, combat.AttackDamage, 0.01f, "5 yük × %2");
+            Assert.IsFalse(rhythm.CritArmed, "Kritik yalnızca Tier 3'te");
+
+            rhythm.OnDamaged(new DamageInfo(5, Vector2.left, 0f, null), 5);
+            Assert.AreEqual(0, rhythm.Stacks, "Vuruş hasarı yükleri boşaltır");
+            Assert.AreEqual(baseDamage, combat.AttackDamage, 0.01f);
+            rhythm.AddStack();
+            rhythm.OnDamaged(new DamageInfo(0, Vector2.left, 0f, null), 0);
+            rhythm.OnDamaged(new DamageInfo(3, Vector2.zero, 0f, null, false, DamageKind.Poison), 3);
+            Assert.AreEqual(1, rhythm.Stacks, "Bloklanan vuruş ve süreli hasar yükleri bozmaz");
+
+            upgrades.Apply(rhythmUpgrade);
+            upgrades.Apply(rhythmUpgrade);
+            for (var i = 0; i < 12; i++)
+                rhythm.AddStack();
+            Assert.AreEqual(10, rhythm.Stacks, "Tier 3: en fazla 10 yük");
+            Assert.AreEqual(baseDamage * 1.3f, combat.AttackDamage, 0.01f, "10 yük × %3");
+            Assert.AreEqual(baseCooldown / 1.2f, combat.AttackCooldownSeconds, 0.001f, "10 yük × %2 saldırı hızı");
+            Assert.IsTrue(combat.ForceNextCrit, "Yükler dolunca sıradaki savurma kritik");
+
+            combat.ForceNextCrit = false; // savurma kritiği harcadı
+            rhythm.OnAttacked(1);
+            Assert.AreEqual(0, rhythm.Stacks, "Kritik savurmadan sonra yükler boşalır");
+            Assert.IsFalse(rhythm.CritArmed);
+        }
+
+        [Test]
+        public void AttackSpeedChange_KeepsRemainingCooldown()
+        {
+            var previous = new ShardsOfTheRealm.Core.Cooldown(1f);
+            previous.TryUse(10f);
+            var faster = new ShardsOfTheRealm.Core.Cooldown(0.5f);
+            faster.CarryRemaining(previous, 10.2f);
+            Assert.AreEqual(0.5f, faster.Remaining(10.2f), 0.001f, "Kalan süre yeni süreyi aşamaz");
+            var slower = new ShardsOfTheRealm.Core.Cooldown(2f);
+            slower.CarryRemaining(previous, 10.2f);
+            Assert.AreEqual(0.8f, slower.Remaining(10.2f), 0.001f, "Kalan süre taşınır, sıfırlanmaz");
+        }
+
+        [Test]
+        public void PerfectBlock_OnlyRightAfterRaisingShield_TiersAddStunDamageAndDodge()
+        {
+            Assert.IsTrue(PerfectBlock.IsPerfect(0.1f));
+            Assert.IsFalse(PerfectBlock.IsPerfect(0.5f), "Kalkan uzun süredir kalkıksa kusursuz değil");
+
+            var blockUpgrade = Load("perfect_block");
+            upgrades.Apply(blockUpgrade);
+            var perfect = player.GetComponent<PerfectBlock>();
+            Assert.IsNotNull(perfect);
+            Wake(perfect);
+            var attacker = Enemy(50, player.transform.position + Vector3.right);
+            attacker.gameObject.AddComponent<CircleCollider2D>().radius = 0.3f;
+            Physics2D.SyncTransforms();
+            var stagger = attacker.GetComponent<Stagger>();
+
+            BlockedHitFrom(attacker);
+            typeof(PlayerCombat).GetProperty("BlockStartedAt").SetValue(combat, Time.time - 1f);
+            perfect.OnBlocked(default);
+            Assert.IsFalse(stagger.IsStaggered, "Geç blok dalga çıkarmaz");
+
+            typeof(PlayerCombat).GetProperty("BlockStartedAt").SetValue(combat, Time.time);
+            perfect.OnBlocked(default);
+            Assert.IsTrue(stagger.IsStaggered, "Tier 1: yakındaki düşman itilir");
+            Assert.IsFalse(stagger.IsStunned, "Tier 1'de sersemletme yok");
+            Assert.AreEqual(50, attacker.Current, "Tier 1'de hasar yok");
+
+            upgrades.Apply(blockUpgrade);
+            perfect.Shockwave();
+            Assert.IsTrue(stagger.IsStunned, "Tier 2: sersemletir");
+            Assert.AreEqual(50, attacker.Current, "Tier 2'de hasar yok");
+
+            upgrades.Apply(blockUpgrade);
+            var dodge = player.GetComponent<PlayerDodge>();
+            var refills = (System.Collections.Generic.List<float>)typeof(PlayerDodge)
+                .GetField("refills", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(dodge);
+            refills.Add(Time.time + 5f);
+            Assert.AreEqual(0, dodge.Charges);
+            Assert.AreEqual(1, perfect.Shockwave(), "Bir düşman etkilendi");
+            Assert.AreEqual(50 - Mathf.RoundToInt(combat.AttackDamage), attacker.Current, "Tier 3: kılıç hasarının %100'ü");
+            Assert.AreEqual(dodge.MaxCharges, dodge.Charges, "Tier 3: yuvarlanma hakları dolar");
         }
 
         [Test]

@@ -85,6 +85,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
         }
 
+        /// <summary>Bütün yuvarlanma haklarını hemen doldurur (Kusursuz Blok).</summary>
+        public void RestoreCharges() => refills.Clear();
+
         /// <summary>Bekleme süresi dolduysa yuvarlanır ve true döner.</summary>
         public bool TryDodge(Vector2 moveInput)
         {

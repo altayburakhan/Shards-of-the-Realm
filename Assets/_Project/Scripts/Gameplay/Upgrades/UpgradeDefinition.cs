@@ -18,6 +18,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         CounterAttack,
         /// <summary>Düşman öldürünce kısa süre gelen hasar azalır.</summary>
         KillShield,
+        /// <summary>Savaş Ritmi: isabet eden savurmalar yük biriktirir (BattleRhythm).</summary>
+        BattleRhythm,
+        /// <summary>Kusursuz Blok: vuruştan hemen önce açılan blok şok dalgası çıkarır (PerfectBlock).</summary>
+        PerfectBlock,
     }
 
     /// <summary>Tier'lı yükseltmenin son tier'ı alınınca karakterde görünen efekt.</summary>

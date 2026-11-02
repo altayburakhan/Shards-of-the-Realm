@@ -31,5 +31,12 @@ namespace ShardsOfTheRealm.Core
         }
 
         public void Reset() => readyAt = float.NegativeInfinity;
+
+        /// <summary>Bekleme süresi değişirken kalan süreyi taşır (yeni süreden uzun olamaz).</summary>
+        public void CarryRemaining(Cooldown previous, float now)
+        {
+            if (previous != null)
+                readyAt = now + Mathf.Min(previous.Remaining(now), Duration);
+        }
     }
 }
