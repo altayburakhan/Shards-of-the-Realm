@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: strength
   displayName: "G\xFC\xE7"
-  description: "K\u0131l\u0131\xE7 hasar\u0131 +%20."
+  description: "K\u0131l\u0131\xE7 hasar\u0131 +%{0}"
   icon: {fileID: 21300000, guid: 6ae4471defd4ca342bc14c1554237df9, type: 3}
   category: 0
   classId: 
@@ -27,4 +27,5 @@ MonoBehaviour:
   healPercent: 0
   effect: 0
   masteryVisual: 0
+  requiredTablet: 
   maxStacks: 10

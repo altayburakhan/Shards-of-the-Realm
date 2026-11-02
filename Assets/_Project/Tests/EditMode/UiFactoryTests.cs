@@ -40,11 +40,10 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void UpgradeCard_ShowsNameDescriptionAndStacks()
         {
-            var upgrade = UpgradeDefinition.Create("strength", "Güç");
-            upgrade.description = "Kılıç hasarı +%20.";
+            var upgrade = UpgradeDefinition.Create("strength", "Güç", StatModifier.Multiply(PlayerStat.AttackDamage, 1.2f));
             upgrade.maxStacks = 5;
 
-            Assert.AreEqual("Güç\n\nKılıç hasarı +%20.\n\nSahip: 1/5", UpgradeChoiceScreen.CardText(upgrade, 1));
+            Assert.AreEqual("Güç\n\nKılıç hasarı +%20\n\nSahip: 1/5", UpgradeChoiceScreen.CardText(upgrade, 1), "Sayı değerden gelir");
             Object.DestroyImmediate(upgrade);
         }
 

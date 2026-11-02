@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: vitality
   displayName: "Dayan\u0131kl\u0131l\u0131k"
-  description: Azami can +20.
+  description: Azami can +{0}
   icon: {fileID: 21300000, guid: 5f82b66c5fcb6cc4d99ffa2d68317d95, type: 3}
   category: 0
   classId: 
@@ -27,4 +27,5 @@ MonoBehaviour:
   healPercent: 0
   effect: 0
   masteryVisual: 0
+  requiredTablet: 
   maxStacks: 10

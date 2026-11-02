@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: sturdy_shield
   displayName: "Sa\u011Flam Kalkan"
-  description: "Blok \xF6nden gelen hasar\u0131n %90'\u0131n\u0131 keser"
+  description: "Blok, \xF6nden gelen hasardan %{0} daha fazlas\u0131n\u0131 keser"
   icon: {fileID: 21300000, guid: 51e6e6e6d9ecf144fb69bd4fb0ed8784, type: 3}
   category: 2
   classId: warrior
   subclass: Sentinel
   tiers:
-  - description: "Blok \xF6nden gelen hasar\u0131n %90'\u0131n\u0131 keser"
+  - description: "Blok, \xF6nden gelen hasardan %{0} daha fazlas\u0131n\u0131 keser"
     modifiers:
     - stat: 5
       operation: 0
       value: 0.15
-  - description: "Blok \xF6nden gelen hasar\u0131n tamam\u0131n\u0131 keser\nBlok yaparken yava\u015Flamazs\u0131n"
+  - description: "Blok, \xF6nden gelen hasardan %{0} daha fazlas\u0131n\u0131 keser\nBlok yaparken %{1} daha h\u0131zl\u0131 y\xFCr\xFCrs\xFCn"
     modifiers:
     - stat: 5
       operation: 0
@@ -33,7 +33,7 @@ MonoBehaviour:
     - stat: 9
       operation: 0
       value: 0.5
-  - description: "Blok \xF6nden gelen hasar\u0131n tamam\u0131n\u0131 keser\nBlok yaparken yava\u015Flamazs\u0131n\nBloklanan sald\u0131rgan 1 sn sersemler"
+  - description: "Blok, \xF6nden gelen hasardan %{0} daha fazlas\u0131n\u0131 keser\nBlok yaparken %{1} daha h\u0131zl\u0131 y\xFCr\xFCrs\xFCn\nBloklanan sald\u0131rgan {2} sn sersemler"
     modifiers:
     - stat: 5
       operation: 0

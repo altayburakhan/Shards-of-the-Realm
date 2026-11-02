@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: turtle
   displayName: "Kaplumba\u011Fa Kalkan\u0131"
-  description: "Kalkan a\xE7\u0131s\u0131 +30\xB0"
+  description: "Kalkan a\xE7\u0131s\u0131 +{0}\xB0"
   icon: {fileID: 21300000, guid: 456af309b1e98c549be958460feb3c87, type: 3}
   category: 2
   classId: warrior
   subclass: Sentinel
   tiers:
-  - description: "Kalkan a\xE7\u0131s\u0131 +30\xB0"
+  - description: "Kalkan a\xE7\u0131s\u0131 +{0}\xB0"
     modifiers:
     - stat: 12
       operation: 0
       value: 30
-  - description: "Kalkan a\xE7\u0131s\u0131 +120\xB0\nBloklanan sald\u0131rgan 5 hasar al\u0131r"
+  - description: "Kalkan a\xE7\u0131s\u0131 +{0}\xB0\nBloklanan sald\u0131rgan {1} hasar al\u0131r"
     modifiers:
     - stat: 12
       operation: 0
@@ -33,7 +33,7 @@ MonoBehaviour:
     - stat: 14
       operation: 0
       value: 5
-  - description: "Kalkan a\xE7\u0131s\u0131 +210\xB0 (her y\xF6n)\nBloklanan sald\u0131rgan azami can\u0131n\u0131n %10'u kadar hasar al\u0131r"
+  - description: "Kalkan a\xE7\u0131s\u0131 +{0}\xB0\nBloklanan sald\u0131rgan senin azami can\u0131n\u0131n %{1} kadar hasar al\u0131r"
     modifiers:
     - stat: 12
       operation: 0

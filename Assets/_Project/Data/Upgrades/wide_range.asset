@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: wide_range
   displayName: "Geni\u015F Yelpaze"
-  description: "Savurma a\xE7\u0131s\u0131 +10\xB0\nSald\u0131r\u0131 menzili +0.5 birim"
+  description: "Savurma a\xE7\u0131s\u0131 +{0}\xB0\nSald\u0131r\u0131 menzili +{1} birim"
   icon: {fileID: 21300000, guid: 86c8c78c6c18daf45bbdf463d356f8df, type: 3}
   category: 2
   classId: warrior
   subclass: Fighter
   tiers:
-  - description: "Savurma a\xE7\u0131s\u0131 +10\xB0\nSald\u0131r\u0131 menzili +0.5 birim"
+  - description: "Savurma a\xE7\u0131s\u0131 +{0}\xB0\nSald\u0131r\u0131 menzili +{1} birim"
     modifiers:
     - stat: 7
       operation: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
     - stat: 8
       operation: 0
       value: 0.5
-  - description: "Savurma a\xE7\u0131s\u0131 +30\xB0\nSald\u0131r\u0131 menzili +1 birim"
+  - description: "Savurma a\xE7\u0131s\u0131 +{0}\xB0\nSald\u0131r\u0131 menzili +{1} birim"
     modifiers:
     - stat: 7
       operation: 0
@@ -36,7 +36,7 @@ MonoBehaviour:
     - stat: 8
       operation: 0
       value: 1
-  - description: "Savurma a\xE7\u0131s\u0131 +80\xB0\nSald\u0131r\u0131 menzili +2 birim"
+  - description: "Savurma a\xE7\u0131s\u0131 +{0}\xB0\nSald\u0131r\u0131 menzili +{1} birim"
     modifiers:
     - stat: 7
       operation: 0

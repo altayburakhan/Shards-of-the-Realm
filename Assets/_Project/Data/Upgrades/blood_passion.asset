@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: blood_passion
   displayName: Kan Tutkusu
-  description: "K\u0131l\u0131\xE7 hasar\u0131 +%10\nVurdu\u011Fun d\xFC\u015Fman 3 sn kanar (saniyede 5 hasar)"
+  description: "K\u0131l\u0131\xE7 hasar\u0131 +%{0}\nVurdu\u011Fun d\xFC\u015Fman {1} sn kanar (saniyede {3} hasar)"
   icon: {fileID: 21300000, guid: 5f178d822b789c04685f6190df334c34, type: 3}
   category: 2
   classId: warrior
   subclass: Fighter
   tiers:
-  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%10\nVurdu\u011Fun d\xFC\u015Fman 3 sn kanar (saniyede 5 hasar)"
+  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%{0}\nVurdu\u011Fun d\xFC\u015Fman {1} sn kanar (saniyede {3} hasar)"
     modifiers:
     - stat: 2
       operation: 1
@@ -31,7 +31,10 @@ MonoBehaviour:
     - stat: 24
       operation: 0
       value: 1
-  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%10\nSald\u0131r\u0131 h\u0131z\u0131 +%20\nVurdu\u011Fun d\xFC\u015Fman 3 sn kanar; her vuru\u015F kanamay\u0131 3 kata kadar art\u0131r\u0131r"
+    - stat: 29
+      operation: 0
+      value: 5
+  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%{0}\nSald\u0131r\u0131 h\u0131z\u0131 +%{1}\nVurdu\u011Fun d\xFC\u015Fman {2} sn kanar (saniyede {4} hasar); her vuru\u015F kanamay\u0131 {3} kata kadar art\u0131r\u0131r"
     modifiers:
     - stat: 2
       operation: 1
@@ -45,7 +48,10 @@ MonoBehaviour:
     - stat: 24
       operation: 0
       value: 3
-  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%30\nSald\u0131r\u0131 h\u0131z\u0131 +%40\nVurdu\u011Fun d\xFC\u015Fman 3 sn kanar; her vuru\u015F kanamay\u0131 3 kata kadar art\u0131r\u0131r\nKanama hasar\u0131n\u0131n %10'u kadar can yenilersin"
+    - stat: 29
+      operation: 0
+      value: 5
+  - description: "K\u0131l\u0131\xE7 hasar\u0131 +%{0}\nSald\u0131r\u0131 h\u0131z\u0131 +%{1}\nVurdu\u011Fun d\xFC\u015Fman {2} sn kanar (saniyede {5} hasar); her vuru\u015F kanamay\u0131 {3} kata kadar art\u0131r\u0131r\nKanama hasar\u0131n\u0131n %{4} kadar\u0131 can olarak sana d\xF6ner"
     modifiers:
     - stat: 2
       operation: 1
@@ -62,6 +68,9 @@ MonoBehaviour:
     - stat: 25
       operation: 0
       value: 0.1
+    - stat: 29
+      operation: 0
+      value: 5
   modifiers: []
   healPercent: 0
   effect: 0

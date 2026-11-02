@@ -22,6 +22,24 @@ namespace ShardsOfTheRealm.EditorTools
         private static StatModifier Mul(PlayerStat stat, float value) => StatModifier.Multiply(stat, value);
         private static StatModifier Add(PlayerStat stat, float value) => StatModifier.Add(stat, value);
 
+        private static Dictionary<string, string> turkish;
+
+        /// <summary>
+        /// Asset'teki yedek açıklama: tr.txt'deki metnin kendisi ({0}, {1}... ile). Oyunda dil dosyası kullanılır; metin
+        /// tek yerde (dil dosyasında) yazılır, burada kopyası yoktur.
+        /// </summary>
+        private static string T(string key)
+        {
+            if (turkish == null)
+            {
+                var path = Core.Localization.Loc.FilePath(Core.Localization.Loc.DefaultLanguage);
+                turkish = System.IO.File.Exists(path)
+                    ? Core.Localization.Loc.Parse(System.IO.File.ReadAllText(path))
+                    : new Dictionary<string, string>();
+            }
+            return turkish.TryGetValue("upgrade." + key, out var text) ? text : key;
+        }
+
         private static bool overwrite;
 
         /// <summary>
@@ -31,81 +49,81 @@ namespace ShardsOfTheRealm.EditorTools
         public static void Apply(bool resetValues = false)
         {
             overwrite = resetValues;
+            turkish = null;
+            // Açıklamalardaki {0}, {1}... kademenin değerleridir, burada yazıldıkları sırayla (UpgradeDefinition.DescriptionArgs).
             Upgrade("heavy_blow", "Ağır Darbe", Fighter, UpgradeEffect.None,
-                Tier("Kılıç hasarı +%30\nSaldırı hızı -%20\nİtme +2 birim",
+                Tier(T("heavy_blow.tier1"),
                     Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 0.8f), Add(PlayerStat.Knockback, 2f)),
-                Tier("Kılıç hasarı +%60\nSaldırı hızı -%40\nİtme +4 birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman 30 ek hasar alır",
+                Tier(T("heavy_blow.tier2"),
                     Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.6f), Add(PlayerStat.Knockback, 4f),
                     Add(PlayerStat.WallSlamDamage, 30f)),
-                Tier("Kılıç hasarı +%100\nSaldırı hızı -%60\nİtme +6 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır",
+                Tier(T("heavy_blow.tier3"),
                     Mul(PlayerStat.AttackDamage, 2f), Mul(PlayerStat.AttackSpeed, 0.4f), Add(PlayerStat.Knockback, 6f),
                     Add(PlayerStat.WallSlamDamage, 50f)));
 
             // Kılıç savurmada her sonraki düşman temelde biraz az hasar alır (PlayerCombat.cleaveFalloff, Unity'den
             // ayarlanır). Çarpanla: temel değer ne olursa olsun Tier 1 yarıya indirir, Tier 2-3 tamamen kaldırır.
             Upgrade("sword_master", "Usta Savaşçı", Fighter, UpgradeEffect.None,
-                Tier("Kılıç savurmadaki hasar azalması yarıya iner",
+                Tier(T("sword_master.tier1"),
                     Mul(PlayerStat.CleaveFalloff, 0.5f)),
-                Tier("Kılıç savurmada her düşman aynı hasarı alır",
+                Tier(T("sword_master.tier2"),
                     Mul(PlayerStat.CleaveFalloff, 0f)),
-                Tier("Kılıç savurmada her düşman aynı hasarı alır\nKombo (art arda 3. saldırı): hareket yönüne 2 birim atılırsın",
+                Tier(T("sword_master.tier3"),
                     Mul(PlayerStat.CleaveFalloff, 0f), Add(PlayerStat.ComboDash, 2f)));
 
             Upgrade("blood_passion", "Kan Tutkusu", Fighter, UpgradeEffect.None,
-                Tier("Kılıç hasarı +%10\nVurduğun düşman 3 sn kanar (saniyede 5 hasar)",
-                    Mul(PlayerStat.AttackDamage, 1.1f), Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 1f)),
-                Tier("Kılıç hasarı +%10\nSaldırı hızı +%20\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır",
+                Tier(T("blood_passion.tier1"),
+                    Mul(PlayerStat.AttackDamage, 1.1f), Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 1f),
+                    Add(PlayerStat.BleedDamage, 5f)),
+                Tier(T("blood_passion.tier2"),
                     Mul(PlayerStat.AttackDamage, 1.1f), Mul(PlayerStat.AttackSpeed, 1.2f),
-                    Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f)),
-                Tier("Kılıç hasarı +%30\nSaldırı hızı +%40\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır\n" +
-                     "Kanama hasarının %10'u kadar can yenilersin",
+                    Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedDamage, 5f)),
+                Tier(T("blood_passion.tier3"),
                     Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 1.4f),
-                    Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedLifesteal, 0.1f)));
+                    Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedLifesteal, 0.1f),
+                    Add(PlayerStat.BleedDamage, 5f)));
 
             Upgrade("wide_range", "Geniş Yelpaze", Fighter, UpgradeEffect.None,
-                Tier("Savurma açısı +10°\nSaldırı menzili +0.5 birim",
+                Tier(T("wide_range.tier1"),
                     Add(PlayerStat.AttackArc, 10f), Add(PlayerStat.AttackRange, 0.5f)),
-                Tier("Savurma açısı +30°\nSaldırı menzili +1 birim",
+                Tier(T("wide_range.tier2"),
                     Add(PlayerStat.AttackArc, 30f), Add(PlayerStat.AttackRange, 1f)),
-                Tier("Savurma açısı +80°\nSaldırı menzili +2 birim",
+                Tier(T("wide_range.tier3"),
                     Add(PlayerStat.AttackArc, 80f), Add(PlayerStat.AttackRange, 2f)));
 
             Upgrade("sturdy_shield", "Sağlam Kalkan", Sentinel, UpgradeEffect.None,
-                Tier("Blok önden gelen hasarın %90'ını keser",
+                Tier(T("sturdy_shield.tier1"),
                     Add(PlayerStat.BlockReduction, 0.15f)),
-                Tier("Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın",
+                Tier(T("sturdy_shield.tier2"),
                     Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f)),
-                Tier("Blok önden gelen hasarın tamamını keser\nBlok yaparken yavaşlamazsın\nBloklanan saldırgan 1 sn sersemler",
+                Tier(T("sturdy_shield.tier3"),
                     Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f),
                     Add(PlayerStat.BlockStunSeconds, 1f)));
 
             Upgrade("face_to_face", "Yüzyüze", Sentinel, UpgradeEffect.KillShield,
-                Tier("Düşman öldürünce 1 sn boyunca aldığın hasar %30 azalır",
+                Tier(T("face_to_face.tier1"),
                     Add(PlayerStat.KillShieldSeconds, 1f), Add(PlayerStat.KillShieldReduction, 0.3f)),
-                Tier("Düşman öldürünce 2 sn boyunca aldığın hasar %50 azalır",
+                Tier(T("face_to_face.tier2"),
                     Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.5f)),
-                Tier("Düşman öldürünce 2 sn boyunca aldığın hasar %70 azalır",
+                Tier(T("face_to_face.tier3"),
                     Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.7f)));
 
             Upgrade("counter_attack", "Karşı Saldırı", Sentinel, UpgradeEffect.CounterAttack,
-                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 1.5× hasar verir",
+                Tier(T("counter_attack.tier1"),
                     Add(PlayerStat.CounterMultiplier, 1.5f)),
-                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 2× hasar verir\n" +
-                     "Karşı vuruş öldürürse 2 sn hasar almazsın",
+                Tier(T("counter_attack.tier2"),
                     Add(PlayerStat.CounterMultiplier, 2f), Add(PlayerStat.CounterKillSeconds, 2f)),
-                Tier("Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 3× hasar verir;\n" +
-                     "boss ve elit olmayan düşmanı doğrudan öldürür\n" +
-                     "Karşı vuruş öldürürse 2 sn hasar almazsın, hareket hızın +2, saldırı hızın +%60",
+                Tier(T("counter_attack.tier3"),
                     Add(PlayerStat.CounterMultiplier, 3f), Add(PlayerStat.CounterExecute, 1f),
                     Add(PlayerStat.CounterKillSeconds, 2f), Add(PlayerStat.CounterKillMoveSpeed, 2f),
                     Add(PlayerStat.CounterKillAttackSpeed, 0.6f)));
 
             Upgrade("turtle", "Kaplumbağa Kalkanı", Sentinel, UpgradeEffect.None,
-                Tier("Kalkan açısı +30°",
+                Tier(T("turtle.tier1"),
                     Add(PlayerStat.BlockArc, 30f)),
-                Tier("Kalkan açısı +120°\nBloklanan saldırgan 5 hasar alır",
+                Tier(T("turtle.tier2"),
                     Add(PlayerStat.BlockArc, 120f), Add(PlayerStat.BlockReflectDamage, 5f)),
-                Tier("Kalkan açısı +210° (her yön)\nBloklanan saldırgan azami canının %10'u kadar hasar alır",
+                Tier(T("turtle.tier3"),
                     Add(PlayerStat.BlockArc, 210f), Add(PlayerStat.BlockReflectMaxHealth, 0.1f)));
 
             // Son tier alınınca karakterde görünen efektler.

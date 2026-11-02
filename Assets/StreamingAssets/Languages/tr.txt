@@ -8,6 +8,7 @@
 #   - Oyundaki bir değerden gelen sayı elle yazılmaz: {0}, {1} ... olur, oyun güncel değeri koyar. Böylece değer
 #     Unity'de (Tools/Shards/Gelişim Ayarları, Düşman Ayarları) değişince yazı da değişir.
 #   - Oyun yalnızca sayıyı verir; işaret (+/-), yüzde ve birim metinde yazılır. Türkçede yüzde önde: +%{0}, -%{0}.
+#     Sayıya ek getirme (sayı değişince ek tutmaz): "%{0}'ı kadar" değil "%{0} kadarı", "{0}'dan" değil "{0} birimden".
 #   - # ile başlayan satırlar yorumdur.
 # Yeni dil: bu dosyayı kopyala (ör. en.txt), "language.name" satırını ve metinleri çevir.
 # Ayarlar > Dil ile seçilir. Bir dilde olmayan metin Türkçeden gelir.
@@ -207,51 +208,51 @@ equipment.wooden_sword.name = Tahta Kılıç
 # Özellikler
 # ------------------------------------------------------------
 upgrade.agility.name = Çeviklik
-upgrade.agility.description = Hareket hızı +%15
+upgrade.agility.description = Hareket hızı +%{0}
 upgrade.blood_passion.name = Kan Tutkusu
-upgrade.blood_passion.tier1 = Kılıç hasarı +%10\nVurduğun düşman 3 sn kanar (saniyede 5 hasar)
-upgrade.blood_passion.tier2 = Kılıç hasarı +%10\nSaldırı hızı +%20\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır
-upgrade.blood_passion.tier3 = Kılıç hasarı +%30\nSaldırı hızı +%40\nVurduğun düşman 3 sn kanar; her vuruş kanamayı 3 kata kadar artırır\nKanama hasarının %10'u kadar can yenilersin
+upgrade.blood_passion.tier1 = Kılıç hasarı +%{0}\nVurduğun düşman {1} sn kanar (saniyede {3} hasar)
+upgrade.blood_passion.tier2 = Kılıç hasarı +%{0}\nSaldırı hızı +%{1}\nVurduğun düşman {2} sn kanar (saniyede {4} hasar); her vuruş kanamayı {3} kata kadar artırır
+upgrade.blood_passion.tier3 = Kılıç hasarı +%{0}\nSaldırı hızı +%{1}\nVurduğun düşman {2} sn kanar (saniyede {5} hasar); her vuruş kanamayı {3} kata kadar artırır\nKanama hasarının %{4} kadarı can olarak sana döner
 upgrade.counter_attack.name = Karşı Saldırı
-upgrade.counter_attack.tier1 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 1.5× hasar verir
-upgrade.counter_attack.tier2 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 2× hasar verir\nKarşı vuruş öldürürse 2 sn hasar almazsın
-upgrade.counter_attack.tier3 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 3× hasar verir;\nboss ve elit olmayan düşmanı doğrudan öldürür\nKarşı vuruş öldürürse 2 saniye hasar almazsın, hareket hızın +2, saldırı hızın +%60
+upgrade.counter_attack.tier1 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun {0}× hasar verir
+upgrade.counter_attack.tier2 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun {0}× hasar verir\nKarşı vuruş öldürürse {1} sn hasar almazsın
+upgrade.counter_attack.tier3 = Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun {0}× hasar verir;\nboss ve elit olmayan düşmanı doğrudan öldürür\nKarşı vuruş öldürürse {2} sn hasar almazsın, hareket hızın +{3}, saldırı hızın +%{4}
 upgrade.face_to_face.name = Yüzyüze
-upgrade.face_to_face.tier1 = Düşman öldürünce 1 sn boyunca aldığın hasar %30 azalır
-upgrade.face_to_face.tier2 = Düşman öldürünce 2 sn boyunca aldığın hasar %50 azalır
-upgrade.face_to_face.tier3 = Düşman öldürünce 2 sn boyunca aldığın hasar %70 azalır
+upgrade.face_to_face.tier1 = Düşman öldürünce {0} sn boyunca aldığın hasar %{1} azalır
+upgrade.face_to_face.tier2 = Düşman öldürünce {0} sn boyunca aldığın hasar %{1} azalır
+upgrade.face_to_face.tier3 = Düşman öldürünce {0} sn boyunca aldığın hasar %{1} azalır
 upgrade.healing.name = İyileşme
-upgrade.healing.description = Azami canın %40'ı kadar hemen iyileş
+upgrade.healing.description = Azami canının %{0} kadarını hemen yenilersin
 upgrade.heavy_blow.name = Ağır Darbe
-upgrade.heavy_blow.tier1 = Kılıç hasarı +%30\nSaldırı hızı -%20\nİtme +2 birim
-upgrade.heavy_blow.tier2 = Kılıç hasarı +%60\nSaldırı hızı -%40\nİtme +4 birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman 30 ek hasar alır
-upgrade.heavy_blow.tier3 = Kılıç hasarı +%100\nSaldırı hızı -%60\nİtme +6 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır
+upgrade.heavy_blow.tier1 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim
+upgrade.heavy_blow.tier2 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman {3} ek hasar alır
+upgrade.heavy_blow.tier3 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim\nİtilip yapıya çarpan düşman {3} ek hasar alır
 upgrade.keen_eye.name = Keskin Göz
-upgrade.keen_eye.description = Kritik vuruş şansı +%10.
+upgrade.keen_eye.description = Kritik vuruş şansı +%{0}
 upgrade.quick_blade.name = Seri Kılıç
-upgrade.quick_blade.description = Saldırı hızı +%15.
+upgrade.quick_blade.description = Saldırı hızı +%{0}
 upgrade.strength.name = Güç
-upgrade.strength.description = Kılıç hasarı +%20.
+upgrade.strength.description = Kılıç hasarı +%{0}
 upgrade.sturdy_shield.name = Sağlam Kalkan
-upgrade.sturdy_shield.tier1 = Blok hasarın %90'ını keser
-upgrade.sturdy_shield.tier2 = Blok hasarın tamamını keser\nBlok yaparken yavaşlamazsın
-upgrade.sturdy_shield.tier3 = Blok hasarın tamamını keser\nBlok yaparken yavaşlamazsın\nBloklanan saldırgan 1 sn sersemler
+upgrade.sturdy_shield.tier1 = Blok, önden gelen hasardan %{0} daha fazlasını keser
+upgrade.sturdy_shield.tier2 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBlok yaparken %{1} daha hızlı yürürsün
+upgrade.sturdy_shield.tier3 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBlok yaparken %{1} daha hızlı yürürsün\nBloklanan saldırgan {2} sn sersemler
 upgrade.sword_master.name = Usta Savaşçı
-upgrade.sword_master.tier1 = Kılıç savurmadaki hasar azalması yarıya iner
-upgrade.sword_master.tier2 = Kılıç savurmada her düşman aynı hasarı alır
-upgrade.sword_master.tier3 = Kılıç savurmada her düşman aynı hasarı alır\nKombo: hareket yönüne 2 birim atılırsın
+upgrade.sword_master.tier1 = Kılıç savurmada sonraki düşmanlardaki hasar kaybı %{0} azalır
+upgrade.sword_master.tier2 = Kılıç savurmada sonraki düşmanlardaki hasar kaybı %{0} azalır
+upgrade.sword_master.tier3 = Kılıç savurmada sonraki düşmanlardaki hasar kaybı %{0} azalır\nKombo: hareket yönüne {1} birim atılırsın
 upgrade.turtle.name = Kaplumbağa Kalkanı
-upgrade.turtle.tier1 = Kalkan açısı +30°
-upgrade.turtle.tier2 = Kalkan açısı +120°\nBloklanan saldırgan 5 hasar alır
-upgrade.turtle.tier3 = Kalkan açısı +210° (her yön)\nBloklanan saldırgan senin azami canının %10'u kadar hasar alır
+upgrade.turtle.tier1 = Kalkan açısı +{0}°
+upgrade.turtle.tier2 = Kalkan açısı +{0}°\nBloklanan saldırgan {1} hasar alır
+upgrade.turtle.tier3 = Kalkan açısı +{0}°\nBloklanan saldırgan senin azami canının %{1} kadar hasar alır
 upgrade.vitality.name = Dayanıklılık
-upgrade.vitality.description = Azami can +20.
+upgrade.vitality.description = Azami can +{0}
 upgrade.wide_range.name = Geniş Yelpaze
-upgrade.wide_range.tier1 = Savurma açısı +10°\nSaldırı menzili +0.5 birim
-upgrade.wide_range.tier2 = Savurma açısı +30°\nSaldırı menzili +1 birim
-upgrade.wide_range.tier3 = Savurma açısı +80°\nSaldırı menzili +2 birim
+upgrade.wide_range.tier1 = Savurma açısı +{0}°\nSaldırı menzili +{1} birim
+upgrade.wide_range.tier2 = Savurma açısı +{0}°\nSaldırı menzili +{1} birim
+upgrade.wide_range.tier3 = Savurma açısı +{0}°\nSaldırı menzili +{1} birim
 upgrade.physical_resistance.name = Fiziksel Direnç
-upgrade.physical_resistance.description = Alınan vuruş hasarı -%3.
+upgrade.physical_resistance.description = Alınan vuruş hasarı -%{0}
 
 # ------------------------------------------------------------
 # Kamp gelişimleri

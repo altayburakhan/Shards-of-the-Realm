@@ -53,7 +53,7 @@ namespace ShardsOfTheRealm.EditorTools
             upgrade.id = RewardUpgradeId;
             upgrade.name = RewardUpgradeId;
             upgrade.displayName = "Fiziksel Direnç";
-            upgrade.description = "Alınan vuruş hasarı -%3.";
+            upgrade.description = "Alınan vuruş hasarı -%{0}";
             upgrade.category = UpgradeCategory.General;
             upgrade.classId = string.Empty;
             upgrade.subclass = string.Empty;

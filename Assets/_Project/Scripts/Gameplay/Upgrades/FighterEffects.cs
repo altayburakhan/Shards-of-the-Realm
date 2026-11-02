@@ -24,11 +24,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public float WallSlamDamage { get; private set; }
         public float BleedSeconds { get; private set; }
         public int BleedMaxStacks { get; private set; }
+        public int BleedDamage { get; private set; } = Bleeding.DefaultDamagePerStack;
         public float Lifesteal { get; private set; }
         public float ComboDashDistance { get; private set; }
 
-        public void Configure(float wallSlamDamage, float bleedSeconds, int bleedMaxStacks, float lifesteal, float comboDash)
+        public void Configure(float wallSlamDamage, float bleedSeconds, int bleedMaxStacks, float lifesteal, float comboDash,
+            int bleedDamage = Bleeding.DefaultDamagePerStack)
         {
+            BleedDamage = Mathf.Max(0, bleedDamage);
             WallSlamDamage = Mathf.Max(0f, wallSlamDamage);
             BleedSeconds = Mathf.Max(0f, bleedSeconds);
             BleedMaxStacks = Mathf.Max(0, bleedMaxStacks);
@@ -73,7 +76,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     bleeding = target.gameObject.AddComponent<Bleeding>();
                 bleeding.Bled -= OnBled;
                 bleeding.Bled += OnBled;
-                bleeding.Apply(BleedSeconds, BleedMaxStacks, gameObject);
+                bleeding.Apply(BleedSeconds, BleedMaxStacks, gameObject, BleedDamage);
             }
         }
 

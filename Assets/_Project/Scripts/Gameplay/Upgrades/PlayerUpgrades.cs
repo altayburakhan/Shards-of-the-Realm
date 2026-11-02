@@ -133,7 +133,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 effects = gameObject.AddComponent<FighterEffects>();
             }
             effects.Configure(wallSlam, bleed, Mathf.RoundToInt(stats.Get(PlayerStat.BleedMaxStacks)),
-                stats.Get(PlayerStat.BleedLifesteal), dash);
+                stats.Get(PlayerStat.BleedLifesteal), dash, Mathf.RoundToInt(stats.Get(PlayerStat.BleedDamage)));
         }
 
         /// <summary>Özel etkinin bileşenini oyuncuya ekler (zaten varsa dokunmaz).</summary>

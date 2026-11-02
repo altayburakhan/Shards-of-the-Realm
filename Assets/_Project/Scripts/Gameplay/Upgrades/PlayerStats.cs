@@ -60,6 +60,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         DodgeCooldown,
         /// <summary>Fiziksel Direnç: vuruş hasarı bu oran kadar azalır (süreli hasar değil; 0.03 = %3).</summary>
         PhysicalResistance,
+        /// <summary>Kan Tutkusu: kanamanın kat başına saniyelik hasarı.</summary>
+        BleedDamage,
     }
 
     public enum StatOperation
@@ -84,6 +86,35 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         public static StatModifier Add(PlayerStat stat, float value) => new StatModifier(stat, StatOperation.Add, value);
         public static StatModifier Multiply(PlayerStat stat, float value) => new StatModifier(stat, StatOperation.Multiply, value);
+
+        /// <summary>Değeri oran olan (0.1 = %10) değerler: metinde yüzde olarak yazılır.</summary>
+        public static bool IsFraction(PlayerStat stat)
+        {
+            switch (stat)
+            {
+                case PlayerStat.CritChance:
+                case PlayerStat.BlockReduction:
+                case PlayerStat.BlockMoveMultiplier:
+                case PlayerStat.KillShieldReduction:
+                case PlayerStat.BlockReflectMaxHealth:
+                case PlayerStat.CounterKillAttackSpeed:
+                case PlayerStat.CleaveFalloff:
+                case PlayerStat.BleedLifesteal:
+                case PlayerStat.PhysicalResistance:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Açıklamada yazılan sayı (işaretsiz; işaret ve % metindedir): çarpan değişimin yüzdesi (×1.3 ve ×0.7 -> 30),
+        /// oran eklemesi yüzde (0.1 -> 10), öteki eklemeler olduğu gibi (+2 birim -> 2).
+        /// </summary>
+        public float ShownValue =>
+            operation == StatOperation.Multiply ? Mathf.Abs(value - 1f) * 100f
+            : IsFraction(stat) ? Mathf.Abs(value) * 100f
+            : Mathf.Abs(value);
     }
 
     /// <summary>

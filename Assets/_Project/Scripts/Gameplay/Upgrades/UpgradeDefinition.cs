@@ -103,6 +103,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public bool IsTiered => tiers != null && tiers.Count > 0;
 
         // Oyunda görünen yazılar tr.txt'den (upgrade.<id>.name, .description, .tier1...); alanlar yedektir.
+        // Açıklamadaki {0}, {1}... o kademenin değerleri, sırayla (StatModifier.ShownValue); iyileşmesi olanda sonuncusu
+        // healPercent. Böylece değer Gelişim Ayarları'nda değişince yazı da değişir.
         public string Name => Core.Localization.Loc.GetOr($"upgrade.{id}.name", displayName);
 
         public IEnumerable<(string key, string text)> LocalizableTexts()
@@ -124,13 +126,28 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public IReadOnlyList<StatModifier> ModifiersAt(int level) =>
             IsTiered ? tiers[Mathf.Clamp(level, 1, tiers.Count) - 1].modifiers : modifiers;
 
-        /// <summary>level. alışta (1 = ilk) kartta görünen açıklama.</summary>
-        public string DescriptionAt(int level)
+        /// <summary>level. alışta (1 = ilk) kartta görünen açıklama, değerleri doldurulmuş.</summary>
+        public string DescriptionAt(int level) =>
+            Core.Localization.Loc.Fill(DescriptionFormatAt(level), DescriptionArgs(level));
+
+        /// <summary>Doldurulmamış açıklama ({0}, {1}... ile).</summary>
+        public string DescriptionFormatAt(int level)
         {
             if (!IsTiered)
                 return Core.Localization.Loc.GetOr($"upgrade.{id}.description", description);
             var tier = Mathf.Clamp(level, 1, tiers.Count);
             return Core.Localization.Loc.GetOr($"upgrade.{id}.tier{tier}", tiers[tier - 1].description);
+        }
+
+        /// <summary>Açıklamanın {0}, {1}... değerleri: kademenin değerleri sırayla, varsa en sonda iyileşme yüzdesi.</summary>
+        public object[] DescriptionArgs(int level)
+        {
+            var args = new List<object>();
+            foreach (var modifier in ModifiersAt(level))
+                args.Add(Core.Localization.Loc.Number(modifier.ShownValue));
+            if (healPercent > 0f)
+                args.Add(Core.Localization.Loc.Percent(healPercent));
+            return args.ToArray();
         }
 
         /// <summary>Bu sınıfın oyuncusuna çıkabilir mi?</summary>
