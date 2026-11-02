@@ -113,6 +113,16 @@ namespace ShardsOfTheRealm.EditorTools
             { SfxId.PowerOrb, new Tune(0.6f, 1.1f) },
             { SfxId.ArcaneWave, new Tune(0.65f) },
             { SfxId.ArcaneEcho, new Tune(0.5f) },
+            // Lanetli Şövalye (Tools/audio/knight_voice.py): inleme seyrek çalınır (her vuruşta değil), kılıç ağır ve gür;
+            // yankı ve kılıç yağmuru sık tekrarlandığı için kısık.
+            { SfxId.KnightSwing, new Tune(0.8f, 1f, 0.06f, 0.1f) },
+            { SfxId.KnightHurt, new Tune(0.6f, 1f, 0.05f, 0.5f) },
+            { SfxId.KnightEcho, new Tune(0.55f, 1f, 0.06f, 0.1f) },
+            { SfxId.KnightPhantom, new Tune(0.6f, 1f, 0.05f, 0.1f) },
+            { SfxId.KnightBlade, new Tune(0.5f, 1f, 0.1f, 0.08f) },
+            { SfxId.KnightChain, new Tune(0.75f, 1f, 0.05f, 0.2f) },
+            { SfxId.KnightRage, new Tune(1f, 1f, 0f, 1f) },
+            { SfxId.KnightDeath, new Tune(1f, 1f, 0f, 1f) },
             // Hikâye: kristal gür; yazı bipi kısık, perdesi hafif oynar, harf aralığından sık çalınabilir.
             { SfxId.CrystalShatter, new Tune(1f, 0.9f, 0.04f, 0.2f) },
             { SfxId.StoryType, new Tune(0.22f, 1f, 0.06f, 0.02f) },

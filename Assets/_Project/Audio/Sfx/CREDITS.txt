@@ -59,3 +59,8 @@ yazılmalı. Kısaltılıp sonları yumuşatıldı.
 - spookymodem, "Goblin Death" (opengameart.org/content/goblin-death): GoblinDeath/goblindeath_1
 
 Her klasör bir SfxId; içindeki bütün klipler o olayda rastgele çalınır (AudioBuilder kütüphaneyi klasörlerden kurar).
+- Lanetli Şövalye (KnightSwing, KnightHurt, KnightEcho, KnightPhantom, KnightBlade, KnightChain, KnightRage,
+  KnightDeath): artisticdude, "RPG Sound Pack" (opengameart.org/content/rpg-sound-pack; CC0) inventory (armor-light,
+  chainmail, metal), battle (swing, sword-unsheathe) ve NPC (ogre, giant, gutteral beast, shade) seslerinden
+  Tools/audio/knight_voice.py ile işlendi: kalınlaştırıldı, miğfer içi boğukluk (alçak geçiren süzgeç, kısa geri
+  beslemeli gecikme), yankı; zırh ve inleme birleştirildi

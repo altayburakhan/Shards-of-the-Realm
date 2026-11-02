@@ -721,3 +721,67 @@ MonoBehaviour:
     pitch: 1
     pitchJitter: 0.06
     minInterval: 0.02
+  - id: 84
+    clips:
+    - {fileID: 8300000, guid: d3afcfd6da76cea48897fa47e729fee1, type: 3}
+    - {fileID: 8300000, guid: ca8e3941a5d4d8242b78a649f6fbd654, type: 3}
+    - {fileID: 8300000, guid: d7bd14dbe2245804196bc6e938b542f2, type: 3}
+    volume: 0.64571387
+    pitch: 1
+    pitchJitter: 0.06
+    minInterval: 0.1
+  - id: 85
+    clips:
+    - {fileID: 8300000, guid: a5c43172d7a22324cb11bfe9463cbee5, type: 3}
+    - {fileID: 8300000, guid: 9802cd36e59fd2640be788f1900e9966, type: 3}
+    volume: 0.45899963
+    pitch: 1
+    pitchJitter: 0.06
+    minInterval: 0.1
+  - id: 86
+    clips:
+    - {fileID: 8300000, guid: 65711333533204d44be92cfe142759f2, type: 3}
+    - {fileID: 8300000, guid: fa1b0c032475b574da82c1b9582add9b, type: 3}
+    volume: 0.37024063
+    pitch: 1
+    pitchJitter: 0.05
+    minInterval: 0.1
+  - id: 87
+    clips:
+    - {fileID: 8300000, guid: 8de9ead8cec6b3b40a40d2c78a815768, type: 3}
+    - {fileID: 8300000, guid: 4a2cc0657ec53ca4fa9f76f23acd56e9, type: 3}
+    volume: 0.4455154
+    pitch: 1
+    pitchJitter: 0.1
+    minInterval: 0.08
+  - id: 88
+    clips:
+    - {fileID: 8300000, guid: 8680e0aed748f1d4bbac39a1ae716c5d, type: 3}
+    - {fileID: 8300000, guid: 1e595d74434881a49aa5c73c98748eac, type: 3}
+    volume: 0.6192702
+    pitch: 1
+    pitchJitter: 0.05
+    minInterval: 0.2
+  - id: 89
+    clips:
+    - {fileID: 8300000, guid: bc4fff067d1d82f4cba365bc24f3afca, type: 3}
+    - {fileID: 8300000, guid: 415e9562263121d418df31c5c3357ee2, type: 3}
+    - {fileID: 8300000, guid: a5145b2531123b44280e7673cc634002, type: 3}
+    volume: 0.31223875
+    pitch: 1
+    pitchJitter: 0.05
+    minInterval: 0.5
+  - id: 90
+    clips:
+    - {fileID: 8300000, guid: 0a91027a720280d4493d6e22d6932ce5, type: 3}
+    volume: 0.48996666
+    pitch: 1
+    pitchJitter: 0
+    minInterval: 1
+  - id: 91
+    clips:
+    - {fileID: 8300000, guid: e13e7b82ccb41374fbd06e95368ebea3, type: 3}
+    volume: 0.7149071
+    pitch: 1
+    pitchJitter: 0
+    minInterval: 1
