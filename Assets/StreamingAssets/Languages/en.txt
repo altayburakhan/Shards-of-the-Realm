@@ -386,9 +386,9 @@ slot.ring = Ring
 # Game menu
 # ------------------------------------------------------------
 gamemenu.title = Menu
-gamemenu.bar.inventory = Inventory
+gamemenu.bar.inventory = Inventory (I)
 gamemenu.bar.map = Map (M)
-gamemenu.bar.skills = Skills
+gamemenu.bar.skills = Skills (T)
 gamemenu.bar.settings = Settings
 gamemenu.tab.inventory = Inventory
 gamemenu.tab.map = Map

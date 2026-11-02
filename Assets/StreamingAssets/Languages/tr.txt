@@ -388,9 +388,9 @@ slot.ring = Yüzük
 # Oyun menüsü
 # ------------------------------------------------------------
 gamemenu.title = Menü
-gamemenu.bar.inventory = Envanter
+gamemenu.bar.inventory = Envanter (I)
 gamemenu.bar.map = Harita (M)
-gamemenu.bar.skills = Yetenekler
+gamemenu.bar.skills = Yetenekler (T)
 gamemenu.bar.settings = Ayarlar
 gamemenu.tab.inventory = Envanter
 gamemenu.tab.map = Harita

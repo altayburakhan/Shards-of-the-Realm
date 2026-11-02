@@ -1079,13 +1079,41 @@ namespace ShardsOfTheRealm.UI
             var keyboard = Keyboard.current;
             if (keyboard != null)
             {
-                if (keyboard.mKey.wasPressedThisFrame)
-                    Toggle(Tab.Map);
+                var pressed = PressedTab(keyboard);
+                if (pressed.HasValue)
+                    Toggle(pressed.Value);
                 else if (IsOpen && keyboard.escapeKey.wasPressedThisFrame)
                     Close();
             }
             if (IsOpen && CurrentTab == Tab.Map)
                 RefreshMap();
+        }
+
+        /// <summary>
+        /// Sekmelerin kısayol tuşları (Tab sırasıyla; null: kısayol yok): I envanter, M harita, T yetenek ağacı. Açıkken
+        /// aynı tuş kapatır, başka sekmenin tuşu o sekmeye geçer. Şeritteki ipuçları (gamemenu.bar.*) bu tuşları yazar.
+        /// </summary>
+        public static readonly Key?[] TabKeys = { Key.I, Key.M, Key.T, null };
+
+        /// <summary>Tuşun açtığı sekme (yoksa null).</summary>
+        public static Tab? TabFor(Key key)
+        {
+            for (var i = 0; i < TabKeys.Length; i++)
+            {
+                if (TabKeys[i] == key)
+                    return (Tab)i;
+            }
+            return null;
+        }
+
+        private static Tab? PressedTab(Keyboard keyboard)
+        {
+            for (var i = 0; i < TabKeys.Length; i++)
+            {
+                if (TabKeys[i].HasValue && keyboard[TabKeys[i].Value].wasPressedThisFrame)
+                    return (Tab)i;
+            }
+            return null;
         }
 
         private void EnsureBuilt()

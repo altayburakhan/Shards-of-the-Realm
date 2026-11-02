@@ -14,6 +14,17 @@ namespace ShardsOfTheRealm.Tests
     /// <summary>M haritası (keşif) ve ekstra menü (envanter, harita, yetenekler, ayarlar).</summary>
     public class GameMenuTests
     {
+        [Test]
+        public void ShortcutKeys_OpenTheirTabs()
+        {
+            Assert.AreEqual(GameMenu.Tab.Inventory, GameMenu.TabFor(UnityEngine.InputSystem.Key.I));
+            Assert.AreEqual(GameMenu.Tab.Map, GameMenu.TabFor(UnityEngine.InputSystem.Key.M));
+            Assert.AreEqual(GameMenu.Tab.Skills, GameMenu.TabFor(UnityEngine.InputSystem.Key.T));
+            Assert.IsNull(GameMenu.TabFor(UnityEngine.InputSystem.Key.E), "etkileşim tuşu menü açmaz");
+            StringAssert.Contains("(I)", ShardsOfTheRealm.Core.Localization.Loc.Get(GameMenu.BarTips[0]));
+            StringAssert.Contains("(T)", ShardsOfTheRealm.Core.Localization.Loc.Get(GameMenu.BarTips[2]));
+        }
+
         private readonly List<Object> created = new List<Object>();
         private Tilemap floor;
         private Tilemap walls;
