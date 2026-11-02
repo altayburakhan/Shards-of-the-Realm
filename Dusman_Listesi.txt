@@ -135,7 +135,10 @@ Hangi tür ne sıklıkla çıkar:
    Ör. 14. bölümden sonra 9 tür açık: Goblin %20, İskelet %18, Balçık %16, Bombacı %13, Kalkanlı %11, Okçu Goblin %9,
    Nekromant %7, Yarasa %4, Okçu İskelet %2.
 
-Not : Her dusman, kendi cikma asamasindan itibaren her 3 bolumde bir %20 can artisi kazanir.
+Not : Her dusman, kendi cikma asamasindan sonraki her bolumde guclenir (Dusman Ayarlari > Denge'den duzenlenir):
+      can   = taban x (1 + 0.07 x (bolum - ilk bolum))     ornek Goblin: 15. bolumde x1.98, 24. bolumde x2.61
+      hasar = taban x (1 + 0.04 x (bolum - ilk bolum))     ornek Goblin: 15. bolumde x1.56, 24. bolumde x1.92
+      Kan Ayi gibi kurallar bunun ustune carpilir.
 
 ############################################################
 ELİT DÜŞMANLAR
@@ -231,6 +234,11 @@ NE DÜŞÜRÜRLER
         17     20 30 28 16  6       6 44 28 16  6       0 30 48 16  6       0 15 63 16  6
         24     20 30 28 16  6       2 48 28 16  6       0 10 68 16  6       0  0 70 24  6
      Değerler kodda: EquipmentTierOdds (RewardLuckStart, RewardLuckEnd, SmallRewardScale, GreatRewardBonus).
+   - Eşya seviyesi: her parça bulunduğu bölümün seviyesini taşır (menüde "Seviye 3"). Tierin değer eklemeleri
+     (ör. mavi Demir Kılıç'ın +12 hasarı) seviyeyle ölçeklenir; temel değerler ve etkiler (şans, süre, takım bonusu) aynı:
+       ölçek = 0.4 + 0.6 x min(1, seviye / 16)      1. bölüm %44, 4. bölüm %55, 8. bölüm %70, 12. bölüm %85, 16+ %100
+     Örnek mavi Demir Kılıç: 2. bölümde bulunursa +6 hasar (+3 temel ile +9), 16. bölümde +12 (+15).
+     Değerler kodda: ItemLevel (Full, Floor). Sandbox hile panelinde seviye seçilir.
      Lanetli sandığın kendisi (lanet karşılığı) değişmedi: en az mavi.
    - Özellik: yerdeki özellik küresi; üstünden geçince oyun durur ve sandıktaki gibi yükseltme seçimi açılır
      ("Bir özellik seç").

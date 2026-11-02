@@ -194,7 +194,7 @@ namespace ShardsOfTheRealm.World
                     controller.Navigation = navigation;
                     if (controller.Definition != null)
                         controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
-                    controller.Empower(EnemyDamageMultiplier, EnemySpeedMultiplier);
+                    controller.Empower(DamageMultiplierFor(controller), EnemySpeedMultiplier);
                     controller.Hunt();
                 }
                 result.Add(enemy);
@@ -485,7 +485,7 @@ namespace ShardsOfTheRealm.World
             {
                 controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
                 var speed = EnemyElite.PlayerBaseSpeed * ShadowHunter.SpeedOfPlayer / Mathf.Max(0.1f, controller.Definition.moveSpeed);
-                controller.Empower(EnemyDamageMultiplier, speed);
+                controller.Empower(DamageMultiplierFor(controller), speed);
             }
             var hunter = instance.AddComponent<ShadowHunter>();
             hunter.Dress();
@@ -575,7 +575,7 @@ namespace ShardsOfTheRealm.World
                 controller.Navigation = navigation;
                 if (controller.Definition != null)
                     controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
-                controller.Empower(EnemyDamageMultiplier, EnemySpeedMultiplier);
+                controller.Empower(DamageMultiplierFor(controller), EnemySpeedMultiplier);
                 MakeElite(guardian, (EliteElement)(1 + random.Range(0, SpawnPlanner.EliteElementCount)));
                 Lock(chest, guardian.GetComponent<Health>(), seed);
             }
@@ -777,6 +777,12 @@ namespace ShardsOfTheRealm.World
         /// <summary>Bölüm kuralları (RoomRuleDirector her bölümde ayarlar): düşmanların altın, hasar ve hız çarpanı.</summary>
         public float EnemyGoldMultiplier { get; set; } = 1f;
         public float EnemyDamageMultiplier { get; set; } = 1f;
+
+        /// <summary>Düşmanın bu bölümdeki hasar çarpanı: bölümle artış (EnemyRoster) × bölüm kuralı (Kan Ayı).</summary>
+        public float DamageMultiplierFor(EnemyController controller) =>
+            EnemyDamageMultiplier * (controller != null && controller.Definition != null
+                ? EnemyRoster.DamageMultiplier(controller.Definition.firstRoom, RoomNumber)
+                : 1f);
         public float EnemySpeedMultiplier { get; set; } = 1f;
         /// <summary>Bölüm kuralı (Dev Avı): her düşmanın en az bu olasılıkla elit olması.</summary>
         public float MinEliteChance { get; set; }
@@ -868,11 +874,11 @@ namespace ShardsOfTheRealm.World
                 {
                     if (navigation != null)
                         controller.Navigation = navigation;
-                    // Her 3 bölümde bir +%10 can (kendi ilk bölümünden itibaren); elit değerleri bunun üstüne.
+                    // Bölümle can ve hasar artışı (kendi ilk bölümünden itibaren, EnemyRoster); elit değerleri bunun üstüne.
                     if (controller.Definition != null)
                         controller.ScaleHealth(EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber));
                     // Bölüm kuralı (Kan Ayı): hızlı ve sert.
-                    controller.Empower(EnemyDamageMultiplier, EnemySpeedMultiplier);
+                    controller.Empower(DamageMultiplierFor(controller), EnemySpeedMultiplier);
                 }
                 if (point.Elite)
                     MakeElite(instance, point.Element);

@@ -72,16 +72,19 @@ namespace ShardsOfTheRealm.Tests
         }
     
         [Test]
-        public void Health_GrowsTwentyPercentEveryThreeRoomsFromFirstRoom()
+        public void HealthAndDamage_GrowEveryRoomFromFirstRoom()
         {
             using (new DefaultBalance())
             {
                 Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(1, 1), 1e-4f);
-                Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(1, 3), 1e-4f, "İlk üç bölüm taban can");
-                Assert.AreEqual(1.2f, EnemyRoster.HealthMultiplier(1, 4), 1e-4f);
-                Assert.AreEqual(2f, EnemyRoster.HealthMultiplier(1, 16), 1e-4f, "Goblin 16. bölümde ×2");
-                Assert.AreEqual(1.2f, EnemyRoster.HealthMultiplier(9, 12), 1e-4f, "Okçu goblin kendi ilk bölümünden sayar");
+                Assert.AreEqual(1.07f, EnemyRoster.HealthMultiplier(1, 2), 1e-4f, "her bölüm +%7");
+                Assert.AreEqual(1.98f, EnemyRoster.HealthMultiplier(1, 15), 1e-4f, "Goblin 15. bölümde ×1.98");
+                Assert.AreEqual(2.61f, EnemyRoster.HealthMultiplier(1, 24), 1e-4f);
+                Assert.AreEqual(1.21f, EnemyRoster.HealthMultiplier(9, 12), 1e-4f, "Okçu goblin kendi ilk bölümünden sayar");
                 Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(14, 13), 1e-4f);
+                Assert.AreEqual(1f, EnemyRoster.DamageMultiplier(1, 1), 1e-4f);
+                Assert.AreEqual(1.92f, EnemyRoster.DamageMultiplier(1, 24), 1e-4f, "her bölüm +%4");
+                Assert.AreEqual(1f, EnemyRoster.DamageMultiplier(14, 13), 1e-4f);
             }
         }
 
@@ -97,11 +100,11 @@ namespace ShardsOfTheRealm.Tests
             var balance = new DefaultBalance();
             try
             {
-                controller.ScaleHealth(EnemyRoster.HealthMultiplier(2, 8));
-                Assert.AreEqual(42, controller.Definition.maxHealth, "30 × 1.4");
+                controller.ScaleHealth(EnemyRoster.HealthMultiplier(2, 12));
+                Assert.AreEqual(51, controller.Definition.maxHealth, "30 × 1.7");
                 Assert.AreEqual(30, shared.maxHealth, "Ortak tanım değişmez");
                 go.AddComponent<Gameplay.Enemies.EnemyElite>().Configure(EliteElement.Earth, null);
-                Assert.AreEqual(118, controller.Definition.maxHealth, "Toprak eliti: 42 × 2.8");
+                Assert.AreEqual(143, controller.Definition.maxHealth, "Toprak eliti: 51 × 2.8");
             }
             finally
             {

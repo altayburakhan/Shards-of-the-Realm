@@ -21,17 +21,23 @@ namespace ShardsOfTheRealm.Generation
         /// <summary>Her bölümde düşman yoğunluğuna eklenen pay (0.07 = bölüm başına %7).</summary>
         public const float DensityGrowthPerRoom = 0.07f;
 
-        /// <summary>Düşmanın canı, kendi ilk bölümünden itibaren her HealthStepRooms bölümde bir bu kadar artar.</summary>
-        public static int HealthStepRooms => Mathf.Max(1, EnemyBalance.Current.healthStepRooms);
-        public static float HealthGrowthPerStep => EnemyBalance.Current.healthGrowthPerStep;
+        /// <summary>Bölüm başına can ve hasar artışı (EnemyBalance'tan, Düşman Ayarları sayfasında düzenlenir).</summary>
+        public static float HealthGrowthPerRoom => EnemyBalance.Current.healthGrowthPerRoom;
+        public static float DamageGrowthPerRoom => EnemyBalance.Current.damageGrowthPerRoom;
 
         /// <summary>
-        /// Düşmanın bu bölümdeki can çarpanı (Dusman_Listesi.txt; EnemyBalance'tan düzenlenir): ilk bölümünden itibaren her
-        /// 3 bölümde bir +%20 (taban canın):
-        ///     çarpan = 1 + 0.2 × ⌊(bölüm - ilk bölüm) / 3⌋        (goblin 1. bölümde ×1, 4. bölümde ×1.2, 16. bölümde ×2)
+        /// Düşmanın bu bölümdeki can çarpanı (Dusman_Listesi.txt): kendi ilk bölümünden sonraki her bölümde taban canın
+        /// HealthGrowthPerRoom'u kadar:
+        ///     çarpan = 1 + 0.07 × (bölüm - ilk bölüm)        (goblin 1. bölümde ×1, 15. bölümde ×1.98, 24. bölümde ×2.61)
         /// </summary>
         public static float HealthMultiplier(int firstRoom, int roomNumber) =>
-            1f + HealthGrowthPerStep * (Mathf.Max(0, roomNumber - Mathf.Max(1, firstRoom)) / HealthStepRooms);
+            1f + HealthGrowthPerRoom * RoomsSince(firstRoom, roomNumber);
+
+        /// <summary>Düşmanın bu bölümdeki hasar çarpanı: 1 + 0.04 × (bölüm - ilk bölüm) (goblin 24. bölümde ×1.92).</summary>
+        public static float DamageMultiplier(int firstRoom, int roomNumber) =>
+            1f + DamageGrowthPerRoom * RoomsSince(firstRoom, roomNumber);
+
+        private static int RoomsSince(int firstRoom, int roomNumber) => Mathf.Max(0, roomNumber - Mathf.Max(1, firstRoom));
 
         /// <summary>Bölümün (1'den sayılır) düşman yoğunluğu çarpanı.</summary>
         public static float DensityMultiplier(int roomNumber) => 1f + DensityGrowthPerRoom * Mathf.Max(0, roomNumber - 1);

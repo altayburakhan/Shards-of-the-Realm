@@ -14,10 +14,11 @@ namespace ShardsOfTheRealm.Core
         public const string ResourcePath = "EnemyBalance";
 
         [Header("Bölümle güçlenme")]
-        [Tooltip("Düşmanın canı, kendi ilk bölümünden itibaren her bu kadar bölümde bir artar.")]
-        [Min(1)] public int healthStepRooms = 3;
-        [Tooltip("Her adımda taban canın bu oranı kadar artış (0.2 = %20).")]
-        [Min(0f)] public float healthGrowthPerStep = 0.2f;
+        [Tooltip("Can: kendi ilk bölümünden sonraki her bölümde taban canın bu oranı kadar artış (0.07 = %7). " +
+                 "çarpan = 1 + bu × (bölüm - ilk bölüm)")]
+        [Min(0f)] public float healthGrowthPerRoom = 0.07f;
+        [Tooltip("Hasar: kendi ilk bölümünden sonraki her bölümde taban hasarın bu oranı kadar artış (0.04 = %4).")]
+        [Min(0f)] public float damageGrowthPerRoom = 0.04f;
 
         [Header("Elit")]
         [Tooltip("Bir düşmanın elit olma olasılığı (0.03 = %3).")]
