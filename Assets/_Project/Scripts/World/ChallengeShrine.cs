@@ -29,11 +29,11 @@ namespace ShardsOfTheRealm.World
         public const int RewardGold = 20;
         public static string PromptText => Core.Localization.Loc.Get("world.shrine.prompt");
         public static string CursedPromptText => Core.Localization.Loc.Get("world.shrine.cursed_prompt");
-        public static readonly int[] CursedWaveSizes = { 3, 4, 5 };
+        public static readonly int[] CursedWaveSizes = Generation.RuleValues.CursedArenaWaveSizes;
         /// <summary>Lanetli Arena'nın halkasının yarıçapı (dalgalar ChallengeSpawnRadius'ta çıkar, içeride kalır).</summary>
         public const float ArenaRadius = 4.2f;
         public static readonly Color CursedColor = new Color(1f, 0.25f, 0.2f);
-        public const int CursedRewardGold = 40;
+        public const int CursedRewardGold = Generation.RuleValues.CursedArenaGold;
         public static readonly ulong ShrineStream = Core.SeedHash.FromString("challenge");
 
         public enum Phase

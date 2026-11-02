@@ -64,15 +64,32 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             }
         }
 
-        public static string DescriptionOf(CurseId curse)
+        /// <summary>Lanetin açıklaması; {0} çarpanın değişim yüzdesi (×1.3 ve ×0.7 -> 30, işaret metinde).</summary>
+        public static string DescriptionOf(CurseId curse) =>
+            Loc.Format(DescriptionKeyOf(curse), Loc.Percent(Mathf.Abs(MultiplierOf(curse) - 1f)));
+
+        public static string DescriptionKeyOf(CurseId curse)
         {
             switch (curse)
             {
-                case CurseId.Frailty: return Loc.Get("curse.description.frailty");
-                case CurseId.Weakness: return Loc.Get("curse.description.weakness");
-                case CurseId.Sluggish: return Loc.Get("curse.description.sluggish");
-                case CurseId.Withering: return Loc.Get("curse.description.withering");
-                default: return Loc.Get("curse.description.horde");
+                case CurseId.Frailty: return "curse.description.frailty";
+                case CurseId.Weakness: return "curse.description.weakness";
+                case CurseId.Sluggish: return "curse.description.sluggish";
+                case CurseId.Withering: return "curse.description.withering";
+                default: return "curse.description.horde";
+            }
+        }
+
+        /// <summary>Lanetin çarpanı (alınan hasar, verilen hasar, hız, can ya da düşman yoğunluğu).</summary>
+        public static float MultiplierOf(CurseId curse)
+        {
+            switch (curse)
+            {
+                case CurseId.Frailty: return FrailtyMultiplier;
+                case CurseId.Weakness: return WeaknessMultiplier;
+                case CurseId.Sluggish: return SluggishMultiplier;
+                case CurseId.Withering: return WitheringMultiplier;
+                default: return HordeDensity;
             }
         }
 

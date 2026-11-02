@@ -54,13 +54,13 @@ namespace ShardsOfTheRealm.Generation
         {
             switch (rule)
             {
-                case RoomRule.Darkness: return Loc.Get("rule.description.darkness");
-                case RoomRule.GiantHunt: return Loc.Get("rule.description.giant_hunt");
-                case RoomRule.BoneLegion: return Loc.Get("rule.description.bone_legion");
-                case RoomRule.BloodMoon: return Loc.Get("rule.description.blood_moon");
-                case RoomRule.GoldRush: return Loc.Get("rule.description.gold_rush");
-                case RoomRule.Relics: return Loc.Get("rule.description.relics");
-                case RoomRule.Mystery: return Loc.Get("rule.description.mystery");
+                case RoomRule.Darkness: return RuleValues.Text("rule.description.darkness");
+                case RoomRule.GiantHunt: return RuleValues.Text("rule.description.giant_hunt");
+                case RoomRule.BoneLegion: return RuleValues.Text("rule.description.bone_legion");
+                case RoomRule.BloodMoon: return RuleValues.Text("rule.description.blood_moon");
+                case RoomRule.GoldRush: return RuleValues.Text("rule.description.gold_rush");
+                case RoomRule.Relics: return RuleValues.Text("rule.description.relics");
+                case RoomRule.Mystery: return RuleValues.Text("rule.description.mystery");
                 default: return string.Empty;
             }
         }

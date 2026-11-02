@@ -55,6 +55,36 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void CurseRelicRuleScrollAndSynergyTexts_TakeEveryNumberFromTheirValues()
+        {
+            foreach (var code in Languages())
+            {
+                var texts = Language(code);
+                foreach (var pair in texts)
+                {
+                    if (pair.Key.StartsWith("curse.description."))
+                        AssertFilled($"{code} {pair.Key}", pair.Value, 1);
+                    else if (pair.Key.StartsWith("relic.effect."))
+                        AssertFilled($"{code} {pair.Key}", pair.Value, 1);
+                    else if (pair.Key.StartsWith("rule.description.") ||
+                             (pair.Key.StartsWith("scroll.") && pair.Key.EndsWith(".description")) ||
+                             (pair.Key.StartsWith("synergy.") && pair.Key.EndsWith(".description")))
+                        AssertFilled($"{code} {pair.Key}", pair.Value, Generation.RuleValues.ArgsFor(pair.Key).Length);
+                }
+            }
+        }
+
+        [Test]
+        public void CurseAndRuleTexts_ShowTheirValues()
+        {
+            StringAssert.Contains(Loc.Percent(Gameplay.Upgrades.PlayerCurse.FrailtyMultiplier - 1f),
+                Gameplay.Upgrades.PlayerCurse.DescriptionOf(CurseId.Frailty));
+            StringAssert.Contains(Loc.Number(Generation.RuleValues.CursedArenaGold),
+                Generation.RuleValues.Text("synergy.dangerous_mystery.description"));
+            StringAssert.DoesNotContain("{", Generation.RoomRules.DescriptionOf(Generation.RoomRule.BloodMoon));
+        }
+
+        [Test]
         public void Number_AndPercent_GiveBareNumbers()
         {
             Assert.AreEqual("30", Loc.Number(30.000002f));

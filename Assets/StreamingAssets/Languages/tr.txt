@@ -320,19 +320,19 @@ meta.wind_stride.description = +%{0} hareket hızı
 # Parşömenler
 # ------------------------------------------------------------
 scroll.blood_moon.name = Kan Ayı Parşömeni
-scroll.blood_moon.description = Düşmanlar %25 hızlı ve güçlü. Temizleyince özellik küresi kazanırsın.
+scroll.blood_moon.description = Düşmanlar %{0} hızlı, %{1} güçlü. Temizleyince özellik küresi kazanırsın.
 scroll.bone_legion.name = Kemik Ordusu Parşömeni
 scroll.bone_legion.description = Yalnızca ölümsüz düşmanlar gelir, kalabalıklardır. Temizleyince garanti parça kazanırsın.
 scroll.darkness.name = Karanlık Parşömeni
-scroll.darkness.description = Işıklar söner; düşmanlar 2 kat altın düşürür.
+scroll.darkness.description = Işıklar söner; düşmanlar {0} kat altın düşürür.
 scroll.exploration.name = Keşif Parşömeni
-scroll.exploration.description = Geniş, dallanan bir bölge. Harita açık. 3 yadigârı bul: her biri güç verir, üçü birlikte ganimet kasasını açar.
+scroll.exploration.description = Geniş, dallanan bir bölge. Harita açık. {0} yadigârı bul: her biri güç verir, hepsi birlikte ganimet kasasını açar.
 scroll.giant_hunt.name = Dev Avı Parşömeni
 scroll.giant_hunt.description = Az düşman, hepsi elit. Temizleyince garanti parça kazanırsın.
 scroll.gold_rush.name = Altın Ateşi Parşömeni
 scroll.gold_rush.description = Süre sınırı! Yetişirsen altın ve garanti parça kazanırsın.
 scroll.mystery.name = Gizem Parşömeni
-scroll.mystery.description = Gizli geçit ve tuzak artar. Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü iki kat.
+scroll.mystery.description = Gizli geçit ve tuzak artar. Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü {0} kat.
 scroll.treasure.name = Hazine Parşömeni
 scroll.treasure.description = Ekstra sandık ve ganimet olasılığını artırır; daha az düşman ve tuzak.
 scroll.war.name = Savaş Parşömeni
@@ -342,13 +342,13 @@ scroll.war.description = Düşman yoğunluğunu ve tuzakları artırır, çukurl
 # Sinerjiler
 # ------------------------------------------------------------
 synergy.dangerous_labyrinth.name = Tehlikeli Labirent
-synergy.dangerous_labyrinth.description = Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı seni kovalar: 3 vuruşta yok olur, altın düşürür ve bir süre sonra döner.
+synergy.dangerous_labyrinth.description = Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı seni kovalar: {0} vuruşta yok olur, altın düşürür ve bir süre sonra döner.
 synergy.dangerous_mystery.name = Tehlikeli Gizem
-synergy.dangerous_mystery.description = Elit düşmanlar biraz artar ve bir Lanetli Arena: içine girince kızıl halka kapanır, 3 dalga gelir. Bitirirsen bir silah ve 40 altın.
+synergy.dangerous_mystery.description = Elit düşmanlar biraz artar ve bir Lanetli Arena: içine girince kızıl halka kapanır, {0} dalga gelir. Bitirirsen bir silah ve {1} altın.
 synergy.guarded_treasure.name = Korunan Hazine
 synergy.guarded_treasure.description = Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. Açınca ayrıca bir tier yüksek parça.
 synergy.hidden_riches.name = Saklı Zenginlik
-synergy.hidden_riches.description = Yadigârlar harita parçasına döner (her biri 10 altın). Üçü saklı sandığın yerini haritada gösterir; sandık kılıçla açılır.
+synergy.hidden_riches.description = Yadigârlar harita parçasına döner (her biri {0} altın). Hepsi saklı sandığın yerini haritada gösterir; sandık kılıçla açılır.
 synergy.lost_ruins.name = Kayıp Harabeler
 synergy.lost_ruins.description = Haritada birbirine bağlı ışınlanma kapıları: uzak uçları yakına bağlar. En uzak kapının yanında harabenin sandığı bekler.
 
@@ -871,13 +871,13 @@ rule.name.blood_moon = Kan Ayı
 rule.name.gold_rush = Altın Ateşi
 rule.name.relics = Kayıp Yadigârlar
 rule.name.mystery = Bilinmeyen
-rule.description.darkness = Işıklar söner; düşmanlar 2 kat altın düşürür.
+rule.description.darkness = Işıklar söner; düşmanlar {0} kat altın düşürür.
 rule.description.giant_hunt = Az düşman, hepsi elit. Temizleyince garanti parça.
 rule.description.bone_legion = Yalnızca ölümsüzler, kalabalıklar. Temizleyince garanti parça.
-rule.description.blood_moon = Düşmanlar %25 hızlı ve güçlü. Temizleyince özellik küresi.
+rule.description.blood_moon = Düşmanlar %{0} hızlı, %{1} güçlü. Temizleyince özellik küresi.
 rule.description.gold_rush = Süre sınırı! Yetişirsen altın ve garanti parça.
-rule.description.relics = Harita açık. 3 yadigârı bul: her biri güç verir, üçü kasayı açar.
-rule.description.mystery = Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü iki kat.
+rule.description.relics = Harita açık. {0} yadigârı bul: her biri güç verir, hepsi birlikte kasayı açar.
+rule.description.mystery = Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü {0} kat.
 
 # ------------------------------------------------------------
 # Lanetler
@@ -886,12 +886,12 @@ curse.name.frailty = Kırılganlık
 curse.name.weakness = Zayıflık
 curse.name.sluggish = Ağır Adımlar
 curse.name.withering = Solgunluk
-curse.description.frailty = Alınan hasar +%30
-curse.description.weakness = Verilen hasar -%25
-curse.description.sluggish = Hareket hızı -%20
-curse.description.withering = Azami can -%25
+curse.description.frailty = Alınan hasar +%{0}
+curse.description.weakness = Verilen hasar -%{0}
+curse.description.sluggish = Hareket hızı -%{0}
+curse.description.withering = Azami can -%{0}
 curse.name.horde = Kalabalık
-curse.description.horde = Düşman sayısı +%50
+curse.description.horde = Düşman sayısı +%{0}
 
 # ------------------------------------------------------------
 # HUD
@@ -916,10 +916,10 @@ mobile.interact = Kullan
 # ------------------------------------------------------------
 relic.name.speed = Rüzgâr Sandaleti
 relic.name.damage = Kadim Kabza
-relic.effect.speed = +%1 hareket hızı
-relic.effect.damage = +%1 kılıç hasarı
+relic.effect.speed = +%{0} hareket hızı
+relic.effect.damage = +%{0} kılıç hasarı
 relic.name.health = Yakut Muska
-relic.effect.health = +1 azami can
+relic.effect.health = +{0} azami can
 mystery.treasure = Gizem Sandığı: değerli bir parça!
 mystery.gold_rain = Gizem Sandığı: altın yağmuru! (+{0})
 mystery.orb = Gizem Sandığı: özellik küresi!

@@ -23,9 +23,9 @@ namespace ShardsOfTheRealm.World
         /// <summary>Karanlık: genel ışık neredeyse sıfır (zifiri), meşaleler DarknessTorchScale kadar daralır.</summary>
         public const float DarknessAmbient = 0.02f;
         public const float DarknessTorchScale = 0.42f;
-        public const float DarknessGold = 2f;
-        public const float BloodMoonDamage = 1.25f;
-        public const float BloodMoonSpeed = 1.25f;
+        public const float DarknessGold = RuleValues.DarknessGold;
+        public const float BloodMoonDamage = RuleValues.BloodMoonDamage;
+        public const float BloodMoonSpeed = RuleValues.BloodMoonSpeed;
         public static readonly Color BloodMoonColor = new Color(1f, 0.38f, 0.36f);
         public const float BloodMoonAmbient = 1.25f;
         public const float GiantHuntTierLuck = 1f;
@@ -71,14 +71,14 @@ namespace ShardsOfTheRealm.World
         /// <summary>Kehanet Taşı'nın getirebileceği kurallar (bölüm kurulduktan sonra da uygulanabilenler).</summary>
         public static readonly RoomRule[] OracleRules = { RoomRule.Darkness, RoomRule.BloodMoon, RoomRule.GiantHunt, RoomRule.GoldRush };
         /// <summary>Kehanetle gelen kuralın ödülü bu kat (Karanlık'ta altın çarpanı).</summary>
-        public const int OracleRewardMultiplier = 2;
+        public const int OracleRewardMultiplier = RuleValues.OracleRewardMultiplier;
         private int rewardMultiplier = 1;
         /// <summary>Bu bölümde kehanetle gelen kural (yoksa None).</summary>
         public RoomRule OracleRule { get; private set; }
 
         /// <summary>Saklı Zenginlik (Hazine + Keşif): yadigârlar harita parçasıdır; DungeonRun her bölümde ayarlar.</summary>
         public bool MapFragments { get; set; }
-        public const int FragmentGold = 10;
+        public const int FragmentGold = RuleValues.FragmentGold;
         public static string TreasureMapMessage => Core.Localization.Loc.Get("rules.treasure_map");
 
         public static string VaultMessage => Core.Localization.Loc.Get("rules.vault");

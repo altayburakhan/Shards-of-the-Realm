@@ -40,7 +40,7 @@ namespace ShardsOfTheRealm.Generation
 
         // Oyunda görünen yazılar tr.txt'den (synergy.<id>.name, .description); alanlar yedektir.
         public string Name => Core.Localization.Loc.GetOr($"synergy.{id}.name", displayName);
-        public string Description => Core.Localization.Loc.GetOr($"synergy.{id}.description", description);
+        public string Description => RuleValues.Text($"synergy.{id}.description", description ?? string.Empty);
 
         public IEnumerable<(string key, string text)> LocalizableTexts()
         {

@@ -14,7 +14,7 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public class ShadowHunter : MonoBehaviour, IIncomingDamageFilter, ILethalDamageGuard
     {
-        public const int HitsToRepel = 3;
+        public const int HitsToRepel = Generation.RuleValues.HunterHitsToRepel;
         public const float FleeSeconds = 15f;
         /// <summary>Hızı oyuncunun temel hızının bu katı (yavaş ama ısrarcı).</summary>
         public const float SpeedOfPlayer = 0.85f;

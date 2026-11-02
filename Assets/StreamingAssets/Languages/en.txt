@@ -318,19 +318,19 @@ meta.wind_stride.description = +{0}% movement speed
 # Scrolls
 # ------------------------------------------------------------
 scroll.blood_moon.name = Blood Moon Scroll
-scroll.blood_moon.description = Enemies are 25% faster and tougher. Clear the floor for a trait orb.
+scroll.blood_moon.description = Enemies are {0}% faster and {1}% tougher. Clear the floor for a trait orb.
 scroll.bone_legion.name = Bone Legion Scroll
 scroll.bone_legion.description = Undead only, and lots of them. Clear the floor for a guaranteed item.
 scroll.darkness.name = Darkness Scroll
-scroll.darkness.description = The lights go out; enemies drop double gold.
+scroll.darkness.description = The lights go out; enemies drop {0}× gold.
 scroll.exploration.name = Exploration Scroll
-scroll.exploration.description = A wide, branching area. The map is revealed. Find 3 relics: each grants power, all three open the vault.
+scroll.exploration.description = A wide, branching area. The map is revealed. Find {0} relics: each grants power, together they open the vault.
 scroll.giant_hunt.name = Giant Hunt Scroll
 scroll.giant_hunt.description = Few enemies, all elites. Clear the floor for a guaranteed item.
 scroll.gold_rush.name = Gold Rush Scroll
 scroll.gold_rush.description = Time limit! Make it in time for gold and a guaranteed item.
 scroll.mystery.name = Mystery Scroll
-scroll.mystery.description = More secret passages and traps. Chests are mysterious. Touch the Oracle Stone for a random rule and a doubled reward.
+scroll.mystery.description = More secret passages and traps. Chests are mysterious. Touch the Oracle Stone for a random rule and a {0}× reward.
 scroll.treasure.name = Treasure Scroll
 scroll.treasure.description = Raises the chance of chests and loot; fewer enemies and traps.
 scroll.war.name = War Scroll
@@ -340,13 +340,13 @@ scroll.war.description = More enemies and traps, fewer pits; tougher encounters.
 # Synergies
 # ------------------------------------------------------------
 synergy.dangerous_labyrinth.name = Dangerous Labyrinth
-synergy.dangerous_labyrinth.description = A large, branching area; every enemy knows where you are. An unkillable Shadow Hunter chases you: it retreats after 3 hits, drops gold, and returns after a while.
+synergy.dangerous_labyrinth.description = A large, branching area; every enemy knows where you are. An unkillable Shadow Hunter chases you: it retreats after {0} hits, drops gold, and returns after a while.
 synergy.dangerous_mystery.name = Dangerous Mystery
-synergy.dangerous_mystery.description = A few more elite enemies and a Cursed Arena: step inside and a crimson ring closes, then 3 waves arrive (one at a time). Finish it for an uncursed weapon of cursed-chest tier and 40 gold.
+synergy.dangerous_mystery.description = A few more elite enemies and a Cursed Arena: step inside and a crimson ring closes, then {0} waves arrive (one at a time). Finish it for an uncursed weapon of cursed-chest tier and {1} gold.
 synergy.guarded_treasure.name = Guarded Treasure
 synergy.guarded_treasure.description = An elite guardian waits by every chest; the chest stays locked until it dies. Opening it also gives an item one tier higher.
 synergy.hidden_riches.name = Hidden Riches
-synergy.hidden_riches.description = Relics become map pieces (10 gold each). All three reveal the hidden chest on the map; open it with your sword.
+synergy.hidden_riches.description = Relics become map pieces ({0} gold each). Together they reveal the hidden chest on the map; open it with your sword.
 synergy.lost_ruins.name = Lost Ruins
 synergy.lost_ruins.description = Linked teleport gates on the map: they connect distant ends to nearby ones. The ruin's chest waits by the farthest gate.
 
@@ -869,13 +869,13 @@ rule.name.blood_moon = Blood Moon
 rule.name.gold_rush = Gold Rush
 rule.name.relics = Lost Relics
 rule.name.mystery = The Unknown
-rule.description.darkness = The lights go out; enemies drop double gold.
+rule.description.darkness = The lights go out; enemies drop {0}× gold.
 rule.description.giant_hunt = Few enemies, all elites. Clear the floor for a guaranteed item.
 rule.description.bone_legion = Undead only, and lots of them. Clear the floor for a guaranteed item.
-rule.description.blood_moon = Enemies are 25% faster and tougher. Clear the floor for a trait orb.
+rule.description.blood_moon = Enemies are {0}% faster and {1}% tougher. Clear the floor for a trait orb.
 rule.description.gold_rush = Time limit! Make it in time for gold and a guaranteed item.
-rule.description.relics = The map is revealed. Find 3 relics: each grants power, all three open the vault.
-rule.description.mystery = Chests are mysterious. Touch the Oracle Stone for a random rule and a doubled reward.
+rule.description.relics = The map is revealed. Find {0} relics: each grants power, together they open the vault.
+rule.description.mystery = Chests are mysterious. Touch the Oracle Stone for a random rule and a {0}× reward.
 
 # ------------------------------------------------------------
 # Curses
@@ -884,12 +884,12 @@ curse.name.frailty = Frailty
 curse.name.weakness = Weakness
 curse.name.sluggish = Heavy Steps
 curse.name.withering = Withering
-curse.description.frailty = Damage taken +30%
-curse.description.weakness = Damage dealt -25%
-curse.description.sluggish = Movement speed -20%
-curse.description.withering = Max health -25%
+curse.description.frailty = Damage taken +{0}%
+curse.description.weakness = Damage dealt -{0}%
+curse.description.sluggish = Movement speed -{0}%
+curse.description.withering = Max health -{0}%
 curse.name.horde = Horde
-curse.description.horde = Enemy count +50%
+curse.description.horde = Enemy count +{0}%
 
 # ------------------------------------------------------------
 # HUD
@@ -914,10 +914,10 @@ mobile.interact = Use
 # ------------------------------------------------------------
 relic.name.speed = Wind Sandals
 relic.name.damage = Ancient Hilt
-relic.effect.speed = +1% movement speed
-relic.effect.damage = +1% sword damage
+relic.effect.speed = +{0}% movement speed
+relic.effect.damage = +{0}% sword damage
 relic.name.health = Ruby Amulet
-relic.effect.health = +1 max health
+relic.effect.health = +{0} max health
 mystery.treasure = Mystery Chest: a valuable item!
 mystery.gold_rain = Mystery Chest: gold rain! (+{0})
 mystery.orb = Mystery Chest: a trait orb!

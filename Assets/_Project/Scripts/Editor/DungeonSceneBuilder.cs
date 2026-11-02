@@ -579,18 +579,18 @@ namespace ShardsOfTheRealm.EditorTools
             return upgrades;
         }
 
-        /// <summary>Sinerji açıklamaları (id -> açıklama): kurulumda asset'e yazılır.</summary>
+        /// <summary>Sinerji açıklamaları (id -> açıklama; {0}... RuleValues.ArgsFor): kurulumda asset'e yazılır (yedek).</summary>
         public static readonly Dictionary<string, string> SynergyDescriptions = new Dictionary<string, string>
         {
             ["guarded_treasure"] = "Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. " +
                                    "Açınca ayrıca bir tier yüksek parça.",
             ["dangerous_mystery"] = "Elit düşmanlar biraz artar ve bir Lanetli Arena: içine girince kızıl halka kapanır, " +
-                                    "3 dalga gelir (biri bitmeden öteki gelmez). Bitirirsen lanetsiz, lanetli sandık tierinde bir silah ve 40 altın.",
+                                    "{0} dalga gelir (biri bitmeden öteki gelmez). Bitirirsen lanetsiz, lanetli sandık tierinde bir silah ve {1} altın.",
             ["dangerous_labyrinth"] = "Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı " +
-                                      "seni kovalar: 3 vuruşta püskürür, altın düşürür ve bir süre sonra döner.",
+                                      "seni kovalar: {0} vuruşta püskürür, altın düşürür ve bir süre sonra döner.",
             ["lost_ruins"] = "Haritada birbirine bağlı ışınlanma kapıları: uzak uçları yakına bağlar. En uzak kapının yanında " +
                              "harabenin sandığı bekler.",
-            ["hidden_riches"] = "Yadigârlar harita parçasına döner (her biri 10 altın). Üçü saklı sandığın yerini " +
+            ["hidden_riches"] = "Yadigârlar harita parçasına döner (her biri {0} altın). Hepsi saklı sandığın yerini " +
                                 "haritada gösterir; sandık kılıçla açılır.",
         };
 

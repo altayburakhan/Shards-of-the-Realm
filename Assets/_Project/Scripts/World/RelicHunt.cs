@@ -20,7 +20,7 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public static class RelicHunt
     {
-        public const int RelicCount = 3;
+        public const int RelicCount = Generation.RuleValues.RelicCount;
         /// <summary>Yadigârlar birbirine ve başlangıca en az bu kadar (hücre) uzak.</summary>
         public const int MinSpacing = 6;
         public const float SpeedBonus = 1.01f;
@@ -38,14 +38,17 @@ namespace ShardsOfTheRealm.World
             }
         }
 
-        /// <summary>"+%1 hareket hızı" gibi.</summary>
-        public static string EffectOf(RelicBonus bonus)
+        /// <summary>"+%1 hareket hızı" gibi; {0} yadigârın değeri (ModifierOf).</summary>
+        public static string EffectOf(RelicBonus bonus) =>
+            Core.Localization.Loc.Format(EffectKeyOf(bonus), Core.Localization.Loc.Number(ModifierOf(bonus).ShownValue));
+
+        public static string EffectKeyOf(RelicBonus bonus)
         {
             switch (bonus)
             {
-                case RelicBonus.Speed: return Core.Localization.Loc.Get("relic.effect.speed");
-                case RelicBonus.Damage: return Core.Localization.Loc.Get("relic.effect.damage");
-                default: return Core.Localization.Loc.Get("relic.effect.health");
+                case RelicBonus.Speed: return "relic.effect.speed";
+                case RelicBonus.Damage: return "relic.effect.damage";
+                default: return "relic.effect.health";
             }
         }
 

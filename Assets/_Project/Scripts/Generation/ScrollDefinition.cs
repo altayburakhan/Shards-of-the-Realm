@@ -22,7 +22,7 @@ namespace ShardsOfTheRealm.Generation
 
         // Oyunda görünen yazılar tr.txt'den (scroll.<id>.name, .description); alanlar yedektir.
         public string Name => Core.Localization.Loc.GetOr($"scroll.{id}.name", displayName);
-        public string Description => Core.Localization.Loc.GetOr($"scroll.{id}.description", description);
+        public string Description => RuleValues.Text($"scroll.{id}.description", description ?? string.Empty);
 
         public IEnumerable<(string key, string text)> LocalizableTexts()
         {
