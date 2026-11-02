@@ -29,3 +29,4 @@ MonoBehaviour:
   bosses:
   - {fileID: 11400000, guid: c292da282208b0d4b8b6f7cb6c534931, type: 2}
   - {fileID: 11400000, guid: 197d84e5d99b2b244a65e42ccdc0425e, type: 2}
+  - {fileID: 11400000, guid: 2450cc3c91bf0854e835ed3f47a136c7, type: 2}

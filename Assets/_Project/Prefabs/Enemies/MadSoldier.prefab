@@ -260,6 +260,19 @@ MonoBehaviour:
     stompWidth: 2.5
     stompWaveSpeed: 0
     stompWaveThickness: 1.5
+    basicComboHits: 1
+    enragedComboHits: 0
+    comboGapSeconds: 0.4
+    lungeTelegraph: 1
+    lungeSeconds: 0.4
+    lungeReach: 8
+    enragedLungeRepeats: 0
+    sealTelegraph: 1.5
+    sealRadius: 1.5
+    bashTelegraph: 0.5
+    bashReach: 2
+    throwTelegraph: 0.8
+    throwShieldOnEnrage: 0
   maxHealth: 600
   moveSpeed: 2.5
   chargeSpeed: 11
@@ -278,7 +291,31 @@ MonoBehaviour:
   enragedSlashArcBonus: 20
   enragedSlashReach: 2.6
   enragedChargeWidthMultiplier: 1.4
+  knight:
+    frontShield: 0
+    shieldPassThrough: 0.2
+    shieldArc: 140
+    enragedSpeedMultiplier: 1
+    lungeDamage: 35
+    lungeDistance: 6
+    trailDamage: 4
+    trailTickSeconds: 0.5
+    trailSeconds: 3
+    enragedTrailSeconds: 6
+    trailRadius: 0.6
+    sealDamage: 30
+    hexSeconds: 5
+    hexBonus: 0.2
+    bashDamage: 20
+    bashPushDistance: 4
+    bashStunSeconds: 0.8
+    bashArc: 120
+    throwDamage: 30
+    throwDistance: 7
+    throwSpeed: 12
+  thrownShieldSprite: {fileID: 0}
   telegraphColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  sealColor: {r: 0.65, g: 0.2, b: 0.95, a: 1}
   sounds:
     telegraph: 75
     strikeVoice: 76
@@ -692,6 +729,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: ff1d1046f24c884489d1951f952a747e, type: 3}
   - {fileID: 21300000, guid: 08a618c468688ac418a157806b138d69, type: 3}
   spin: []
+  clips: []
 --- !u!114 &7025740099198978041
 MonoBehaviour:
   m_ObjectHideFlags: 0
