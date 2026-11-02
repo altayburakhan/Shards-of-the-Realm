@@ -146,7 +146,7 @@ namespace ShardsOfTheRealm.Tests
         public void GoldTooltip_ShowsTotalChestChanceAndRoomGold()
         {
             var text = EquipmentPanel.Describe(Load("gold_shield"), EquipmentTier.Purple);
-            StringAssert.Contains("2. sandık şansı +%10", text);
+            StringAssert.Contains("İkinci sandık şansı +%10", text);
             StringAssert.Contains("Bölüm sonunda +3 altın", text);
             StringAssert.Contains("Takım bonusu: her bölüm sonunda 1 rastgele parşömen", text);
         }

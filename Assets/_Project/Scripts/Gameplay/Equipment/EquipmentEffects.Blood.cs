@@ -28,6 +28,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Kan Kalkanı'nın eşikleri: blok değişimi ve bloğun can kazandırması %50'de, hasar azaltması %30'da.</summary>
         public const float BloodBlockThreshold = 0.5f;
         public const float BloodLowThreshold = 0.3f;
+        /// <summary>Can çalma: eksik canın her LifestealRampStep'i için oran LifestealRampBonus artar.</summary>
+        public const float LifestealRampStep = 0.05f;
+        public const float LifestealRampBonus = 0.01f;
         public const string BloodBlockKey = "blood-block";
 
         [Tooltip("Kan dalgasının (Z) kareleri (sağa doğru, çapa ortada).")]
@@ -52,7 +55,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             get
             {
                 var rate = Equipment.Effect(EquipmentEffect.Lifesteal);
-                return rate <= 0f ? 0f : rate + Mathf.Floor((1f - HealthFraction) * 100f / 5f + 0.0001f) * 0.01f;
+                return rate <= 0f ? 0f : rate + Mathf.Floor((1f - HealthFraction) / LifestealRampStep + 0.0001f) * LifestealRampBonus;
             }
         }
 

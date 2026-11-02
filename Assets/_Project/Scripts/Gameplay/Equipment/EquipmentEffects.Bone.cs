@@ -35,6 +35,15 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         };
         public const float SmallScale = 0.7f;
         public const int MaxSmallSkeletons = 4;
+        /// <summary>Yoldaşların canı ve hasarı: oyuncunun kılıç hasarının katı (ufak iskelet: bölüm numarasının katı).</summary>
+        public const float SkeletonHealth = 2f;
+        public const float SkeletonDamage = 0.5f;
+        public const float ArcherHealth = 1f;
+        public const float ArcherDamage = 0.5f;
+        public const float GiantHealth = 3f;
+        public const float GiantDamage = 1f;
+        public const float SmallHealthPerRoom = 2f;
+        public const float SmallDamagePerRoom = 1f;
         public const float SummonFps = 12f;
         /// <summary>Yoldaş iskeletlerin tonu: düşman iskeletlerinden ayrılsınlar diye soluk yeşil-mavi.</summary>
         public static readonly Color CompanionTint = new Color(0.5f, 1f, 0.75f);
@@ -146,21 +155,21 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             switch (kind)
             {
                 case CompanionKind.Archer:
-                    health = PlayerDamage;
-                    damage = PlayerDamage * 0.5f;
+                    health = PlayerDamage * ArcherHealth;
+                    damage = PlayerDamage * ArcherDamage;
                     break;
                 case CompanionKind.Giant:
-                    health = PlayerDamage * 3f;
-                    damage = PlayerDamage;
+                    health = PlayerDamage * GiantHealth;
+                    damage = PlayerDamage * GiantDamage;
                     break;
                 case CompanionKind.Small:
-                    health = Mathf.Max(1, RoomNumber) * 2f;
-                    damage = Mathf.Max(1, RoomNumber);
+                    health = Mathf.Max(1, RoomNumber) * SmallHealthPerRoom;
+                    damage = Mathf.Max(1, RoomNumber) * SmallDamagePerRoom;
                     instance.transform.localScale = Vector3.one * SmallScale;
                     break;
                 default:
-                    health = PlayerDamage * 2f;
-                    damage = PlayerDamage * 0.5f;
+                    health = PlayerDamage * SkeletonHealth;
+                    damage = PlayerDamage * SkeletonDamage;
                     break;
             }
             ally.MakeAlly(transform, Mathf.RoundToInt(health * CompanionHealthMultiplier), Mathf.Max(1, Mathf.RoundToInt(damage)),

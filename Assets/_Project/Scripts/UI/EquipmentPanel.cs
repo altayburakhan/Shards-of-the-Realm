@@ -188,7 +188,8 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.IceWaveSeconds: return Loc.Format("effect.ice_wave_seconds", Number(value), Percent(EquipmentEffects.IceWaveSlow));
                 case EquipmentEffect.IceWaveFreezes: return Loc.Get("effect.ice_wave_freezes");
                 case EquipmentEffect.SetSlowedDamageReduction: return Loc.Format("effect.set_slowed_damage_reduction", Percent(value));
-                case EquipmentEffect.BlockFrost: return Loc.Format("effect.block_frost", Percent(Gameplay.Combat.Chill.FrostSlowPerStack), Gameplay.Combat.Chill.FrostStacksToFreeze);
+                case EquipmentEffect.BlockFrost: return Loc.Format("effect.block_frost", Percent(Gameplay.Combat.Chill.FrostSlowPerStack), Gameplay.Combat.Chill.FrostStacksToFreeze,
+                    Percent(Gameplay.Combat.Chill.ResistSlowBonus), Number(Gameplay.Combat.Chill.ResistSlowSeconds));
                 case EquipmentEffect.FreezeSeconds: return Loc.Format("effect.freeze_seconds", Number(value));
                 case EquipmentEffect.ThawDamage: return Loc.Format("effect.thaw_damage", Number(value));
                 case EquipmentEffect.HitRootChance: return Loc.Format("effect.hit_root_chance", Percent(value));
@@ -240,23 +241,24 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockLightningBonus: return Loc.Format("effect.block_lightning_bonus", Percent(value));
                 case EquipmentEffect.BlockLightningSeconds: return Loc.Format("effect.block_lightning_seconds", Number(value));
                 case EquipmentEffect.BlockLightningStacks: return Loc.Format("effect.block_lightning_stacks", Number(value));
-                case EquipmentEffect.Lifesteal: return Loc.Format("effect.lifesteal", Percent(value));
+                case EquipmentEffect.Lifesteal: return Loc.Format("effect.lifesteal", Percent(value), Percent(EquipmentEffects.LifestealRampStep), Percent(EquipmentEffects.LifestealRampBonus));
                 case EquipmentEffect.BloodDrain: return Loc.Format("effect.blood_drain", Number(EquipmentEffects.BloodDrainDelay), Percent(EquipmentEffects.BloodDrainFraction));
                 case EquipmentEffect.BloodWaveDamage: return Loc.Format("effect.blood_wave_damage", Number(value));
                 case EquipmentEffect.BloodWaveHeal: return Loc.Format("effect.blood_wave_heal", Percent(value));
                 case EquipmentEffect.SetLowHealthThreshold: return Loc.Format("effect.set_low_health_threshold", Percent(value));
                 case EquipmentEffect.SetLowHealthReduction: return Loc.Format("effect.set_low_health_reduction", Percent(value));
-                case EquipmentEffect.BlockHealLowHealth: return Loc.Format("effect.block_heal_low_health", Percent(value));
-                case EquipmentEffect.LowHealthBlockBonus: return Loc.Format("effect.low_health_block_bonus", Percent(value));
-                case EquipmentEffect.HighHealthBlockPenalty: return Loc.Format("effect.high_health_block_penalty", Percent(value));
-                case EquipmentEffect.LowHealthDamageReduction: return Loc.Format("effect.low_health_damage_reduction", Percent(value));
-                case EquipmentEffect.SummonSkeleton: return Loc.Get("effect.summon_skeleton");
-                case EquipmentEffect.SummonArcher: return Loc.Get("effect.summon_archer");
-                case EquipmentEffect.SummonGiant: return Loc.Get("effect.summon_giant");
+                case EquipmentEffect.BlockHealLowHealth: return Loc.Format("effect.block_heal_low_health", Percent(value), Percent(EquipmentEffects.BloodBlockThreshold));
+                case EquipmentEffect.LowHealthBlockBonus: return Loc.Format("effect.low_health_block_bonus", Percent(value), Percent(EquipmentEffects.BloodBlockThreshold));
+                case EquipmentEffect.HighHealthBlockPenalty: return Loc.Format("effect.high_health_block_penalty", Percent(value), Percent(EquipmentEffects.BloodBlockThreshold));
+                case EquipmentEffect.LowHealthDamageReduction: return Loc.Format("effect.low_health_damage_reduction", Percent(value), Percent(EquipmentEffects.BloodLowThreshold));
+                case EquipmentEffect.SummonSkeleton: return Loc.Format("effect.summon_skeleton", Number(EquipmentEffects.SkeletonHealth), Number(EquipmentEffects.SkeletonDamage));
+                case EquipmentEffect.SummonArcher: return Loc.Format("effect.summon_archer", Number(EquipmentEffects.ArcherHealth), Number(EquipmentEffects.ArcherDamage));
+                case EquipmentEffect.SummonGiant: return Loc.Format("effect.summon_giant", Number(EquipmentEffects.GiantHealth), Number(EquipmentEffects.GiantDamage));
                 case EquipmentEffect.CompanionAttackSpeed: return Loc.Format("effect.companion_attack_speed", Percent(value));
                 case EquipmentEffect.SetCompanionAttackSpeed: return Loc.Format("effect.set_companion_attack_speed", Percent(value));
                 case EquipmentEffect.SetCompanionHealth: return Loc.Format("effect.set_companion_health", Percent(value));
-                case EquipmentEffect.CorpseSkeletonChance: return Loc.Format("effect.corpse_skeleton_chance", Percent(value));
+                case EquipmentEffect.CorpseSkeletonChance: return Loc.Format("effect.corpse_skeleton_chance", Percent(value), Number(EquipmentEffects.SmallHealthPerRoom),
+                    Number(EquipmentEffects.SmallDamagePerRoom));
                 case EquipmentEffect.RotSeconds: return Loc.Format("effect.rot_seconds", Number(value));
                 case EquipmentEffect.RotDamage: return Loc.Format("effect.rot_damage", Number(value));
                 case EquipmentEffect.RotSpreadTargets: return value >= 99f ? Loc.Get("effect.rot_spread_targets_max") : Loc.Format("effect.rot_spread_targets", Number(value));
@@ -280,7 +282,7 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.CounterSoundPercent: return Loc.Format("effect.counter_sound_percent", Number(EquipmentEffects.CounterSeconds), Percent(value));
                 case EquipmentEffect.CounterSoundSplash: return Loc.Get("effect.counter_sound_splash");
                 case EquipmentEffect.CounterSoundSpread: return Loc.Get("effect.counter_sound_spread");
-                case EquipmentEffect.HolyBlade: return Loc.Get("effect.holy_blade");
+                case EquipmentEffect.HolyBlade: return Loc.Format("effect.holy_blade", Percent(EquipmentEffects.HolyUndeadMultiplier - 1f), Percent(1f - EquipmentEffects.HolyLivingMultiplier));
                 case EquipmentEffect.UndeadHealBlockRadius: return Loc.Format("effect.undead_heal_block_radius", Number(value));
                 case EquipmentEffect.UndeadKillBlast: return Loc.Format("effect.undead_kill_blast", Number(EquipmentEffects.UndeadKillBlastRadius), Number(value));
                 case EquipmentEffect.UndeadKillHeal: return Loc.Format("effect.undead_kill_heal", Number(value));
@@ -357,7 +359,7 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.AshReflectPerEnergy: return Loc.Format("effect.ash_reflect_per_energy", Number(value));
                 case EquipmentEffect.AshReflectFraction: return Loc.Format("effect.ash_reflect_fraction", Percent(value));
                 case EquipmentEffect.AshReflectEnergyBonus: return Loc.Format("effect.ash_reflect_energy_bonus", Percent(value));
-                case EquipmentEffect.CursedSoulSteal: return Loc.Get("effect.cursed_soul_steal");
+                case EquipmentEffect.CursedSoulSteal: return Loc.Format("effect.cursed_soul_steal", Number(EquipmentEffects.CurseDamagePerStack), Number(EquipmentEffects.CurseTakenPerStack));
                 case EquipmentEffect.ThornDamage: return Loc.Format("effect.thorn_damage", Number(value));
                 case EquipmentEffect.ThornSlow: return Loc.Format("effect.thorn_slow", Number(EquipmentEffects.ThornSlowSeconds), Percent(value));
                 case EquipmentEffect.ThornAttackerDamage: return Loc.Format("effect.thorn_attacker_damage", Number(value));

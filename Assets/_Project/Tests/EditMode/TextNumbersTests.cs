@@ -74,6 +74,29 @@ namespace ShardsOfTheRealm.Tests
             }
         }
 
+        /// <summary>
+        /// Sayı yazılabilen metinler: oyun değeri olmayanlar. Buraya eklemeden önce düşün: sayı bir değerden geliyorsa
+        /// {0} ile koddan doldur.
+        /// </summary>
+        private static bool MayHaveTypedNumbers(string key) =>
+            key == "meta.third_hit.name"      // gelişimin adı ("3. Darbe"), değer değil
+            || key.StartsWith("sandbox.");    // geliştirici paneli: tuş adı (F1) ve hile düğmeleri
+
+        [Test]
+        public void AllTexts_HaveNoTypedNumbers()
+        {
+            foreach (var code in Languages())
+            {
+                foreach (var pair in Language(code))
+                {
+                    if (MayHaveTypedNumbers(pair.Key))
+                        continue;
+                    var text = Regex.Replace(Placeholder.Replace(pair.Value, ""), @"<size=\d+>", "");
+                    Assert.IsFalse(Digit.IsMatch(text), $"{code} {pair.Key}: sayı elle yazılmış → {{0}} kullan: \"{pair.Value}\"");
+                }
+            }
+        }
+
         [Test]
         public void CurseAndRuleTexts_ShowTheirValues()
         {

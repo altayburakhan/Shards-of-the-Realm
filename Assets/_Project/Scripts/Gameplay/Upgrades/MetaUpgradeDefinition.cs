@@ -106,7 +106,29 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             yield return ($"meta.{id}.description", description);
         }
 
-        public string Describe() => Core.Localization.Loc.Fill(DescriptionFormat, FormatValue(ShownValue));
+        public string Describe() => DescribeValue(ShownValue);
+
+        /// <summary>İkinci Rüzgâr: can bu oranın altına inince, bu kadar saniyede iyileşir (MetaPerks bunları kullanır).</summary>
+        public const float SecondWindThreshold = 0.25f;
+        public const float SecondWindSeconds = 3f;
+
+        /// <summary>
+        /// Açıklama, {0} = verilen değer; bazı gelişimlerde ek değerler de gelir (İkinci Rüzgâr: {1} can eşiği yüzdesi,
+        /// {2} süre).
+        /// </summary>
+        public string DescribeValue(float shown) =>
+            Core.Localization.Loc.Fill(DescriptionFormat, DescriptionArgs(shown));
+
+        public object[] DescriptionArgs(float shown)
+        {
+            if (effect == MetaEffect.SecondWind)
+                return new object[]
+                {
+                    FormatValue(shown), Core.Localization.Loc.Percent(SecondWindThreshold),
+                    Core.Localization.Loc.Number(SecondWindSeconds),
+                };
+            return new object[] { FormatValue(shown) };
+        }
 
         public static string FormatValue(float value) => Core.Localization.Loc.Number(value);
     }

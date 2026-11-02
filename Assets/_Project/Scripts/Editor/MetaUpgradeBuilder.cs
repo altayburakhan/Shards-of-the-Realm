@@ -89,7 +89,7 @@ namespace ShardsOfTheRealm.EditorTools
             new Spec { Id = Prepared, Name = "Hazırlıklı", Description = "Run'a +{0} rastgele parşömenle başla", Effect = MetaEffect.StartingScroll,
                 Value = 1f, Costs = new[] { 120, 340 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
                 Icon = IconFolder + "meta_prepared.png" },
-            new Spec { Id = LuckyChest, Name = "Şanslı Sandık", Description = "Sandıkta %{0} şansla 4. seçenek", Effect = MetaEffect.ExtraChestOption,
+            new Spec { Id = LuckyChest, Name = "Şanslı Sandık", Description = "Sandıkta %{0} şansla fazladan bir seçenek", Effect = MetaEffect.ExtraChestOption,
                 Value = 0.25f, Costs = new[] { 150, 425 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
                 Icon = IconFolder + "meta_lucky_chest.png" },
 
@@ -113,7 +113,7 @@ namespace ShardsOfTheRealm.EditorTools
             new Spec { Id = LastBreath, Name = "Son Nefes", Description = "Bölüm başına bir ölümcül vuruşu savuşturur",
                 Effect = MetaEffect.LastBreath, Value = 1f, Costs = new[] { 500 }, Branch = 0, Tier = 2,
                 Requires = DamageReduction, RequiresLevel = 1, Icon = IconFolder + "meta_last_breath.png" },
-            new Spec { Id = SecondWind, Name = "İkinci Rüzgâr", Description = "Can azalınca 3 sn'de %{0} iyileş",
+            new Spec { Id = SecondWind, Name = "İkinci Rüzgâr", Description = "Can %{1} altına inince {2} sn içinde %{0} iyileş",
                 Effect = MetaEffect.SecondWind, Value = 0.15f, Costs = new[] { 300, 550 }, Branch = 0, Tier = 2,
                 Requires = DamageReduction, RequiresLevel = 1, RequiresAlso = Recovery, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_second_wind.png" },

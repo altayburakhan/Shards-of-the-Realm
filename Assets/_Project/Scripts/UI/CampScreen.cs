@@ -202,7 +202,7 @@ namespace ShardsOfTheRealm.UI
         {
             var value = upgrade.ValueAt(level);
             var shown = upgrade.IsPercent ? value * 100f : Mathf.Abs(value);
-            return Loc.Fill(upgrade.DescriptionFormat, MetaUpgradeDefinition.FormatValue(shown));
+            return upgrade.DescribeValue(shown);
         }
 
         /// <summary>"Kilitli: Toparlanma sv.1 ve 3. Darbe sv.1 gerekir".</summary>

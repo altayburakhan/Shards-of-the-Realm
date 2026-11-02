@@ -125,7 +125,7 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(1, node.tier, id);
                 Assert.IsNotNull(node.icon, id + " simgesi");
             }
-            Assert.AreEqual("Sandıkta %25 şansla 4. seçenek", catalog.Find(MetaUpgradeBuilder.LuckyChest).Describe());
+            Assert.AreEqual("Sandıkta %25 şansla fazladan bir seçenek", catalog.Find(MetaUpgradeBuilder.LuckyChest).Describe());
         }
 
         [Test]

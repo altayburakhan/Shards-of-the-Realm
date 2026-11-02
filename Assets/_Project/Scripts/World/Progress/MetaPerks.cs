@@ -2,6 +2,7 @@ using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.World
@@ -16,8 +17,8 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public class MetaPerks : MonoBehaviour, ILethalDamageGuard
     {
-        public const float SecondWindThreshold = 0.25f;
-        public const float SecondWindSeconds = 3f;
+        public const float SecondWindThreshold = MetaUpgradeDefinition.SecondWindThreshold;
+        public const float SecondWindSeconds = MetaUpgradeDefinition.SecondWindSeconds;
         public const float SecondWindTick = 0.5f;
         public const float ShockwaveLength = 5f;
         public const float ShockwaveWidth = 1.2f;
