@@ -27,6 +27,8 @@ namespace ShardsOfTheRealm.UI
         [Tooltip("Kırılabilir fıçı/küp/testi (BreakableProp).")]
         [SerializeField] private GameObject[] propPrefabs = new GameObject[0];
         [SerializeField] private EquipmentTier selectedTier = EquipmentTier.White;
+        [Tooltip("Ekipman düğmelerinin takacağı eşya seviyesi (ItemLevel).")]
+        [SerializeField] private int selectedLevel = ItemLevel.Max;
         [Tooltip("Düşman ve tuzağın oyuncunun nişan yönünde konacağı uzaklık (birim).")]
         [SerializeField] private float spawnDistance = 2f;
         [SerializeField] private bool open;
@@ -53,6 +55,13 @@ namespace ShardsOfTheRealm.UI
         {
             get => selectedTier;
             set => selectedTier = value;
+        }
+
+        /// <summary>Ekipman düğmelerinin takacağı eşya seviyesi.</summary>
+        public int SelectedLevel
+        {
+            get => selectedLevel;
+            set => selectedLevel = Mathf.Clamp(value, 1, ItemLevel.Full);
         }
 
         public void SetProps(GameObject[] props) => propPrefabs = props ?? new GameObject[0];
@@ -118,7 +127,7 @@ namespace ShardsOfTheRealm.UI
         public void Equip(EquipmentDefinition item)
         {
             if (player != null && player.TryGetComponent(out PlayerEquipment playerEquipment))
-                playerEquipment.Equip(item, selectedTier);
+                playerEquipment.Equip(item, selectedTier, selectedLevel);
         }
 
         /// <summary>Kemere bir can iksiri ekler (doluysa eklemez).</summary>
@@ -287,6 +296,14 @@ namespace ShardsOfTheRealm.UI
                 if (GUILayout.Button(label, RichButton()))
                     selectedTier = tier;
             }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("-", GUILayout.Width(28f)))
+                SelectedLevel = selectedLevel - 1;
+            GUILayout.Label(Loc.Format("equipment.item_level", Loc.Number(selectedLevel)) + "  " +
+                Loc.PercentText(ItemLevel.Scale(selectedLevel)));
+            if (GUILayout.Button("+", GUILayout.Width(28f)))
+                SelectedLevel = selectedLevel + 1;
             GUILayout.EndHorizontal();
             foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor })
             {

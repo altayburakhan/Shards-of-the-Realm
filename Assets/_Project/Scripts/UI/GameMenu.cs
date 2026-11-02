@@ -370,7 +370,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < Slots.Length; i++)
             {
                 var item = ItemIn(Slots[i]);
-                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", Loc.Get(SlotNames[i]));
+                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i]), equipment.LevelOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", Loc.Get(SlotNames[i]));
             }
             for (var i = 0; i < bagSlots.Length; i++)
             {
@@ -499,7 +499,7 @@ namespace ShardsOfTheRealm.UI
             else if (IsDoll(from) && SlotOf((DollSlot)from) is EquipmentSlot slot && EquipmentBag.CanUnequip(slot) &&
                      ItemIn(slot) != null)
             {
-                entry = new EquipmentBag.Entry(ItemIn(slot), equipment.TierOf(slot));
+                entry = new EquipmentBag.Entry(ItemIn(slot), equipment.TierOf(slot), equipment.LevelOf(slot));
                 equipped = slot;
             }
             else
@@ -536,7 +536,7 @@ namespace ShardsOfTheRealm.UI
                 DestroyImmediate(instance);
                 return false;
             }
-            pickup.SetItem(entry.item, entry.tier);
+            pickup.SetItem(entry.item, entry.tier, entry.level);
             // Hemen geri alınmasın: yerinde küçük bir zıplama.
             pickup.Toss().Begin(position, position, EquipmentPickup.SwapHopSeconds, EquipmentPickup.SwapHopHeight);
             return true;
@@ -687,7 +687,7 @@ namespace ShardsOfTheRealm.UI
                 var entry = Bag != null ? Bag[id - BagIdStart] : default;
                 if (entry.IsEmpty)
                     return false;
-                DescribeItem(content, entry.item, entry.tier, false);
+                DescribeItem(content, entry.item, entry.tier, false, entry.level);
                 // Karşılaştırma için o yuvada takılı olan.
                 var worn = ItemIn(entry.item.slot);
                 if (worn != null)
@@ -713,20 +713,21 @@ namespace ShardsOfTheRealm.UI
                 Paragraph(content, Loc.Format("gamemenu.slot_drag", Loc.Get(DollNames[id]).ToLower(Loc.Culture)), DimText);
                 return true;
             }
-            DescribeItem(content, item, equipment.TierOf(slot.Value), true);
+            DescribeItem(content, item, equipment.TierOf(slot.Value), true, equipment.LevelOf(slot.Value));
             if (!EquipmentBag.CanUnequip(slot.Value))
                 Paragraph(content, Colored(Loc.Get("gamemenu.weapon_locked"), DimText), DimText);
             return true;
         }
 
-        private void DescribeItem(RectTransform content, EquipmentDefinition item, EquipmentTier tier, bool worn)
+        private void DescribeItem(RectTransform content, EquipmentDefinition item, EquipmentTier tier, bool worn,
+            int level = ItemLevel.Max)
         {
             tier = item.TierFor(tier);
             Header(content, EquipmentPickup.IconOf(item), item.Name, EquipmentTiers.ColorOf(tier),
-                Colored(Loc.Get(SlotNames[(int)item.slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier));
+                Colored(Loc.Get(SlotNames[(int)item.slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, level));
             Divider(content);
 
-            var sections = EquipmentPanel.Sections(item, tier);
+            var sections = EquipmentPanel.Sections(item, tier, level);
             if (sections.Stats.Count == 0 && sections.Abilities.Count == 0 && sections.SetBonus.Count == 0)
             {
                 Paragraph(content, Loc.Get("gamemenu.no_extras"), DimText);

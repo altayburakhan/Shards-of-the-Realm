@@ -980,7 +980,7 @@ namespace ShardsOfTheRealm.World
             return orb;
         }
 
-        /// <summary>Silah/kalkanı ölüm yerinden yakındaki yürünebilir bir noktaya savurur.</summary>
+        /// <summary>Silah/kalkanı ölüm yerinden yakındaki yürünebilir bir noktaya savurur; eşya seviyesi bu bölüm.</summary>
         public EquipmentPickup DropEquipment(EquipmentDefinition item, Vector3 position, ulong tossSeed,
             EquipmentTier tier = EquipmentTier.White)
         {
@@ -989,7 +989,7 @@ namespace ShardsOfTheRealm.World
             var instance = TossOut(equipmentPickupPrefab, position, tossSeed, EquipmentTossDistance);
             if (!instance.TryGetComponent(out EquipmentPickup pickup))
                 return null;
-            pickup.SetItem(item, tier);
+            pickup.SetItem(item, tier, Mathf.Max(1, RoomNumber));
             return pickup;
         }
 

@@ -54,6 +54,7 @@ namespace ShardsOfTheRealm.World
 
         public EquipmentDefinition Item { get; private set; }
         public EquipmentTier ItemTier { get; private set; }
+        public int ItemLevel { get; private set; } = Gameplay.Equipment.ItemLevel.Max;
         public Health Health => health != null ? health : health = GetComponent<Health>();
         public int ContactDamage => contactDamage;
         public bool IsFocused { get; private set; }
@@ -77,10 +78,11 @@ namespace ShardsOfTheRealm.World
         /// yatayda yan yana, dikeyde üst üste barikatlar; çarpıştırıcı setin boyunca.
         /// </summary>
         public void Place(EquipmentDefinition item, EquipmentTier tier, ShieldWallPlacer placer, float width = 0f,
-            bool vertical = false)
+            bool vertical = false, int level = Gameplay.Equipment.ItemLevel.Max)
         {
             Item = item;
             ItemTier = tier;
+            ItemLevel = level;
             owner = placer;
             Width = Mathf.Max(ShieldWallPlacer.WallSize.x, width);
             Vertical = vertical && Width > ShieldWallPlacer.WallSize.x;

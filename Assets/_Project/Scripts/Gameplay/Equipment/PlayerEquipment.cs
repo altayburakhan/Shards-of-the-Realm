@@ -28,6 +28,17 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Giyilen zırh (yoksa null: deri kıyafet).</summary>
         public EquipmentDefinition Armor { get; private set; }
         public EquipmentTier ArmorTier { get; private set; }
+        /// <summary>Takılı parçaların eşya seviyesi (ItemLevel; bulundukları bölüm).</summary>
+        public int WeaponLevel { get; private set; } = ItemLevel.Max;
+        public int ShieldLevel { get; private set; } = ItemLevel.Max;
+        public int ArmorLevel { get; private set; } = ItemLevel.Max;
+
+        public int LevelOf(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Weapon => WeaponLevel,
+            EquipmentSlot.Shield => ShieldLevel,
+            _ => ArmorLevel,
+        };
 
         public EquipmentTier TierOf(EquipmentSlot slot) => slot switch
         {
@@ -97,8 +108,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Equip(startingShield);
         }
 
-        /// <summary>Parçayı verilen tierle kendi yuvasına takar; görsel ve değerler güncellenir.</summary>
-        public void Equip(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
+        /// <summary>Parçayı verilen tier ve seviyeyle kendi yuvasına takar; görsel ve değerler güncellenir.</summary>
+        public void Equip(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White, int level = ItemLevel.Max)
         {
             if (item == null || !item.IsValid)
                 return;
@@ -112,12 +123,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 Weapon = item;
                 WeaponTier = tier;
+                WeaponLevel = level;
                 rig.SetWeapon(item.weaponSprite, EquipmentDefinition.GripOffset(item.weaponSprite, item.gripPixel));
             }
             else if (item.slot == EquipmentSlot.Shield)
             {
                 Shield = item;
                 ShieldTier = tier;
+                ShieldLevel = level;
                 ShieldRemoved = false;
                 rig.SetShield(item.shieldViews);
             }
@@ -125,6 +138,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 Armor = item;
                 ArmorTier = tier;
+                ArmorLevel = level;
                 if (TryGetComponent(out Appearance.CharacterLook look))
                     look.SetArmor(item.armorFrames);
             }
@@ -138,7 +152,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
 
             if (upgrades != null && upgrades.Stats != null)
-                upgrades.SetEquipmentModifiers(item.slot.ToString(), item.ModifiersFor(tier));
+                upgrades.SetEquipmentModifiers(item.slot.ToString(), item.ModifiersFor(tier, level));
             Equipped?.Invoke(item);
         }
 

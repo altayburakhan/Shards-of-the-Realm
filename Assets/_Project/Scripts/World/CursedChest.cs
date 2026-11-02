@@ -153,7 +153,7 @@ namespace ShardsOfTheRealm.World
             instance.SetActive(true);
             if (!instance.TryGetComponent(out EquipmentPickup pickup))
                 return null;
-            pickup.SetItem(weapon, tier);
+            pickup.SetItem(weapon, tier, Mathf.Max(1, RoomNumber));
             return pickup;
         }
     }

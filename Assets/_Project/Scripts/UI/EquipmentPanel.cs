@@ -56,7 +56,7 @@ namespace ShardsOfTheRealm.UI
             if (tooltip == null || item == null || icon == null)
                 return;
             // Kutunun (ikonun ebeveyni) hizasında.
-            tooltip.Show(Describe(item, equipment.TierOf(slot)), (RectTransform)icon.transform.parent);
+            tooltip.Show(Describe(item, equipment.TierOf(slot), equipment.LevelOf(slot)), (RectTransform)icon.transform.parent);
         }
 
         public void HideTooltip()
@@ -72,13 +72,14 @@ namespace ShardsOfTheRealm.UI
         /// Parçanın açıklaması: adı (tier renginde), tieri (kendi renginde), değer eklemeleri (tierinkiler dahil), yeteneği ve
         /// sandık bonusu; yoksa "Ek özelliği yok".
         /// </summary>
-        public static string Describe(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
+        public static string Describe(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White,
+            int level = ItemLevel.Max)
         {
             if (item == null)
                 return string.Empty;
             tier = item.TierFor(tier);
-            var sections = Sections(item, tier);
-            var lines = new List<string> { TierLabel(item, tier) };
+            var sections = Sections(item, tier, level);
+            var lines = new List<string> { TierLabel(item, tier, level) };
             lines.AddRange(sections.Stats);
             lines.AddRange(sections.Abilities);
             // Takım bonusları en sonda.
@@ -98,18 +99,23 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Tier satırı ("Mor tier", kendi renginde) ya da tiersiz parçada "Efsane (tieri yok)".</summary>
-        public static string TierLabel(EquipmentDefinition item, EquipmentTier tier) =>
+        public static string TierLabel(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max) =>
             item.hasTiers
-                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier)
+                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier) +
+                  (ShowsLevel(item, tier) ? "  " + Loc.Format("equipment.item_level", Loc.Number(level)) : string.Empty)
                 : Loc.Get("equipment.legendary");
 
-        public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier)
+        /// <summary>Eşya seviyesi yazılır mı: tierli parçada beyazdan yukarısı (beyazın tier eklemesi yok).</summary>
+        public static bool ShowsLevel(EquipmentDefinition item, EquipmentTier tier) =>
+            item != null && item.hasTiers && item.TierFor(tier) != EquipmentTier.White;
+
+        public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max)
         {
             var sections = new ItemSections();
             if (item == null)
                 return sections;
             tier = item.TierFor(tier);
-            foreach (var modifier in item.ModifiersFor(tier))
+            foreach (var modifier in item.ModifiersFor(tier, level))
             {
                 var line = DescribeModifier(modifier);
                 if (!string.IsNullOrEmpty(line))

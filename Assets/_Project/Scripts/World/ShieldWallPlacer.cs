@@ -85,7 +85,7 @@ namespace ShardsOfTheRealm.World
             var instance = Instantiate(wallPrefab, position, Quaternion.identity);
             Adopt(instance);
             Wall = instance.GetComponent<ShieldWall>();
-            Wall.Place(Equipment.Shield, Equipment.ShieldTier, this, width, vertical);
+            Wall.Place(Equipment.Shield, Equipment.ShieldTier, this, width, vertical, Equipment.ShieldLevel);
             // Takım bonusu kalkan elden çıkmadan (takım tamken).
             if (TryGetComponent(out EquipmentEffects effects))
                 effects.OnWallPlaced();
@@ -110,9 +110,9 @@ namespace ShardsOfTheRealm.World
             if (wall == null)
                 return;
             if (Equipment.Shield == null && wall.Item != null)
-                Equipment.Equip(wall.Item, wall.ItemTier);
+                Equipment.Equip(wall.Item, wall.ItemTier, wall.ItemLevel);
             else
-                Drop(wall.Item, wall.ItemTier, wall.transform.position);
+                Drop(wall.Item, wall.ItemTier, wall.transform.position, wall.ItemLevel);
             Remove(wall);
         }
 
@@ -122,8 +122,8 @@ namespace ShardsOfTheRealm.World
             if (wall == null || wall.Item == null)
                 return;
             if (Equipment.Shield != null)
-                Drop(Equipment.Shield, Equipment.ShieldTier, wall.transform.position);
-            Equipment.Equip(wall.Item, wall.ItemTier);
+                Drop(Equipment.Shield, Equipment.ShieldTier, wall.transform.position, Equipment.ShieldLevel);
+            Equipment.Equip(wall.Item, wall.ItemTier, wall.ItemLevel);
             Remove(wall);
         }
 
@@ -132,7 +132,7 @@ namespace ShardsOfTheRealm.World
         {
             if (wall == null)
                 return;
-            Drop(wall.Item, wall.ItemTier, wall.transform.position);
+            Drop(wall.Item, wall.ItemTier, wall.transform.position, wall.ItemLevel);
             Remove(wall);
         }
 
@@ -142,7 +142,7 @@ namespace ShardsOfTheRealm.World
             if (Wall == null)
                 return;
             if (Equipment.Shield == null && Wall.Item != null)
-                Equipment.Equip(Wall.Item, Wall.ItemTier);
+                Equipment.Equip(Wall.Item, Wall.ItemTier, Wall.ItemLevel);
             Remove(Wall);
         }
 
@@ -187,14 +187,14 @@ namespace ShardsOfTheRealm.World
 
         private void OnShieldSpecial() => UseSpecial();
 
-        private void Drop(EquipmentDefinition item, EquipmentTier tier, Vector3 position)
+        private void Drop(EquipmentDefinition item, EquipmentTier tier, Vector3 position, int level)
         {
             if (item == null || pickupPrefab == null)
                 return;
             var instance = Instantiate(pickupPrefab, position, Quaternion.identity);
             Adopt(instance);
             if (instance.TryGetComponent(out EquipmentPickup pickup))
-                pickup.SetItem(item, tier);
+                pickup.SetItem(item, tier, level);
         }
 
         private void Remove(ShieldWall wall)

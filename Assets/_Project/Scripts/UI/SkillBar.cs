@@ -147,7 +147,7 @@ namespace ShardsOfTheRealm.UI
             var item = Equipment != null ? Equipment.ItemIn(slot) : null;
             return item == null
                 ? HudTooltip.Format(name, skill)
-                : EquipmentPanel.Describe(item, Equipment.TierOf(slot)) + "\n" + skill;
+                : EquipmentPanel.Describe(item, Equipment.TierOf(slot), Equipment.LevelOf(slot)) + "\n" + skill;
         }
 
         private string ShieldSpecialText()

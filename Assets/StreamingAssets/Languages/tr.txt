@@ -663,6 +663,7 @@ ability.placeable_wall = R: yere duvar olarak dikilir, R ile geri alınır
 # ------------------------------------------------------------
 equipment.set_bonus_line = Takım bonusu: {0}
 equipment.tier_label = {0} tier
+equipment.item_level = Seviye {0}
 equipment.legendary = Efsane (tieri yok)
 equipment.second_chest = İkinci sandık şansı +%{0}
 stat.damage = Hasar +{0}

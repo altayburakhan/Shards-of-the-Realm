@@ -24,6 +24,8 @@ namespace ShardsOfTheRealm.World
 
         [SerializeField] private EquipmentDefinition item;
         [SerializeField] private EquipmentTier tier;
+        [Tooltip("Eşya seviyesi (ItemLevel): bulunduğu bölüm.")]
+        [SerializeField] private int level = ItemLevel.Max;
         [SerializeField] private SpriteRenderer icon;
         [SerializeField] private TextMeshPro prompt;
         [Tooltip("Tier aurasının malzemesi (silüet).")]
@@ -35,6 +37,7 @@ namespace ShardsOfTheRealm.World
 
         public EquipmentDefinition Item => item;
         public EquipmentTier Tier => tier;
+        public int Level => level;
         public bool IsFocused { get; private set; }
         public bool CanInteract => item != null && isActiveAndEnabled && IsLanded;
         private bool IsLanded => toss != null || TryGetComponent(out toss) ? toss.Landed : true;
@@ -51,11 +54,13 @@ namespace ShardsOfTheRealm.World
             tierGlowMaterial = glowMaterial;
         }
 
-        /// <summary>Yerdeki parçayı ve tierini ayarlar (görsel ve yazı).</summary>
-        public void SetItem(EquipmentDefinition equipment, EquipmentTier equipmentTier = EquipmentTier.White)
+        /// <summary>Yerdeki parçayı, tierini ve seviyesini ayarlar (görsel ve yazı).</summary>
+        public void SetItem(EquipmentDefinition equipment, EquipmentTier equipmentTier = EquipmentTier.White,
+            int itemLevel = ItemLevel.Max)
         {
             item = equipment;
             tier = equipmentTier;
+            level = itemLevel;
             if (icon != null)
             {
                 icon.sprite = IconOf(equipment);
@@ -98,7 +103,7 @@ namespace ShardsOfTheRealm.World
             // Çantası olan oyuncu parçayı çantaya alır (menüden sürükleyip takar); çanta doluysa alamaz.
             if (player.TryGetComponent(out EquipmentBag bag))
             {
-                if (!bag.TryAdd(item, tier))
+                if (!bag.TryAdd(item, tier, level))
                 {
                     if (prompt != null)
                         prompt.text = BagFullText;
@@ -112,12 +117,13 @@ namespace ShardsOfTheRealm.World
 
             var old = equipment.ItemIn(item.slot);
             var oldTier = equipment.TierOf(item.slot);
-            equipment.Equip(item, tier);
+            var oldLevel = equipment.LevelOf(item.slot);
+            equipment.Equip(item, tier, level);
             SfxPlayer.Play(SfxId.ItemPickup, transform.position);
             // Eldeki parça (aynısı olsa bile) yere bırakılır; aynı parçayı alınca biri kaybolmasın.
             if (old != null)
             {
-                SetItem(old, oldTier);
+                SetItem(old, oldTier, oldLevel);
                 SetFocused(false);
                 var position = transform.position;
                 Toss().Begin(position, position, SwapHopSeconds, SwapHopHeight);

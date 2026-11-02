@@ -20,11 +20,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             public EquipmentDefinition item;
             public EquipmentTier tier;
+            /// <summary>Eşya seviyesi (ItemLevel).</summary>
+            public int level;
 
-            public Entry(EquipmentDefinition item, EquipmentTier tier)
+            public Entry(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max)
             {
                 this.item = item;
                 this.tier = tier;
+                this.level = level;
             }
 
             public bool IsEmpty => item == null;
@@ -69,7 +72,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public static bool Valid(int index) => index >= 0 && index < Size;
 
         /// <summary>Parçayı ilk boş hücreye koyar; çanta doluysa false.</summary>
-        public bool TryAdd(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White)
+        public bool TryAdd(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White, int level = ItemLevel.Max)
         {
             if (item == null)
                 return false;
@@ -78,7 +81,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 if (!cells[i].IsEmpty)
                     continue;
-                cells[i] = new Entry(item, item.TierFor(tier));
+                cells[i] = new Entry(item, item.TierFor(tier), level);
                 Changed?.Invoke();
                 return true;
             }
@@ -118,8 +121,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var slot = entry.item.slot;
             var old = equipment.ItemIn(slot);
             var oldTier = equipment.TierOf(slot);
-            equipment.Equip(entry.item, entry.tier);
-            Cells[index] = old != null ? new Entry(old, oldTier) : default;
+            var oldLevel = equipment.LevelOf(slot);
+            equipment.Equip(entry.item, entry.tier, entry.level);
+            Cells[index] = old != null ? new Entry(old, oldTier, oldLevel) : default;
             Changed?.Invoke();
             return true;
         }
@@ -141,7 +145,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 return target.item.slot == slot && EquipFrom(index);
             if (!CanUnequip(slot))
                 return false;
-            Cells[index] = new Entry(current, equipment.TierOf(slot));
+            Cells[index] = new Entry(current, equipment.TierOf(slot), equipment.LevelOf(slot));
             Unequip(equipment, slot);
             Changed?.Invoke();
             return true;

@@ -82,13 +82,19 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             return list;
         }
 
-        /// <summary>Bu tierdeki eşyanın oyuncuya kattıkları: temel değerler ve tierin eklemeleri.</summary>
-        public List<StatModifier> ModifiersFor(EquipmentTier tier)
+        /// <summary>
+        /// Bu tierdeki eşyanın oyuncuya kattıkları: temel değerler ve tierin eklemeleri (eklemeler eşya seviyesine göre
+        /// ölçeklenir, ItemLevel).
+        /// </summary>
+        public List<StatModifier> ModifiersFor(EquipmentTier tier, int level = ItemLevel.Max)
         {
             var result = new List<StatModifier>(modifiers);
             var index = (int)tier;
             if (tiers != null && index >= 0 && index < tiers.Length && tiers[index] != null)
-                result.AddRange(tiers[index].modifiers);
+            {
+                foreach (var modifier in tiers[index].modifiers)
+                    result.Add(ItemLevel.Apply(modifier, level));
+            }
             return result;
         }
 
