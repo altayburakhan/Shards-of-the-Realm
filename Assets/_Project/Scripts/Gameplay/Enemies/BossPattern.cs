@@ -11,6 +11,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         Spin,
         /// <summary>Ayağını yere vurur; önündeki geniş sütun boyunca yer dalga dalga sarsılır.</summary>
         Stomp,
+        /// <summary>Lanetli Hamle: kısa, sabit mesafeli atılma (arkasında lanetli iz bırakır).</summary>
+        Lunge,
+        /// <summary>Lanet Mührü: oyuncunun altına çizilen mühür, uyarı bitince patlar.</summary>
+        CurseSeal,
+        /// <summary>Kalkan Darbesi: yakındaki oyuncuyu iter ve sersemletir.</summary>
+        ShieldBash,
+        /// <summary>Kalkanını fırlatır: gidip dönen kalkan (öfkeye girerken bir kez).</summary>
+        ShieldThrow,
     }
 
     public enum BossState
@@ -99,12 +107,44 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>İlerleyen dalganın vuran şeridinin kalınlığı (birim): önünün bu kadar gerisine kadar vurur.</summary>
         public float stompWaveThickness = 1.5f;
 
+        // Kılıç serisi (normal vuruş)
+        /// <summary>Normal vuruş art arda kaç kez iner (1: tek vuruş); her vuruştan önce comboGapSeconds uyarı.</summary>
+        public int basicComboHits = 1;
+        /// <summary>Öfkede seri (0: değişmez).</summary>
+        public int enragedComboHits;
+        public float comboGapSeconds = 0.4f;
+
+        // Lanetli Hamle
+        public float lungeTelegraph = 1f;
+        /// <summary>Atılmanın süresi (mesafe / süre = hız; mesafe BossController'da).</summary>
+        public float lungeSeconds = 0.4f;
+        /// <summary>Oyuncu en fazla bu kadar uzaktaysa hamle eder.</summary>
+        public float lungeReach = 8f;
+        /// <summary>Öfkede hamleden sonra arka arkaya kaç hamle daha (0: tek).</summary>
+        public int enragedLungeRepeats;
+
+        // Lanet Mührü
+        public float sealTelegraph = 1.5f;
+        public float sealRadius = 1.5f;
+
+        // Kalkan
+        public float bashTelegraph = 0.5f;
+        /// <summary>Kalkan Darbesi yalnızca oyuncu bu kadar yakındaysa.</summary>
+        public float bashReach = 2f;
+        public float throwTelegraph = 0.8f;
+        /// <summary>Açıksa öfkeye girerken kalkanını fırlatır (sıradaki saldırı odur).</summary>
+        public bool throwShieldOnEnrage;
+
         public float TelegraphOf(BossAttack attack) => attack switch
         {
             BossAttack.Slash => slashTelegraph,
             BossAttack.Slam => slamTelegraph,
             BossAttack.Spin => spinTelegraph,
             BossAttack.Stomp => stompTelegraph,
+            BossAttack.Lunge => lungeTelegraph,
+            BossAttack.CurseSeal => sealTelegraph,
+            BossAttack.ShieldBash => bashTelegraph,
+            BossAttack.ShieldThrow => throwTelegraph,
             _ => chargeTelegraph,
         };
     }
@@ -126,6 +166,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float chaseStartedAt;
         private float nextPulseAt;
         private float specialReadyAt;
+        /// <summary>Serinin bu vuruşu (0'dan); seri bitince sıfırlanır.</summary>
+        private int comboIndex;
+        /// <summary>Öfkede kalan arka arkaya hamle sayısı.</summary>
+        private int lungesLeft;
+        private bool shieldThrowQueued;
+        private bool inComboGap;
 
         /// <param name="seed">Rastgele sıra için tohum (0: her seferinde farklı).</param>
         public BossPattern(BossTuning tuning, float now = 0f, int seed = 0)
@@ -146,11 +192,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int PulseIndex { get; private set; }
 
         /// <summary>Şu anki uyarının toplam süresi (görselin dolma hızı için).</summary>
-        public float CurrentTelegraphSeconds => Scaled(tuning.TelegraphOf(CurrentAttack));
+        public float CurrentTelegraphSeconds => inComboGap ? Scaled(tuning.comboGapSeconds) : Scaled(tuning.TelegraphOf(CurrentAttack));
 
         public bool WantsToMove => State == BossState.Chase || State == BossState.Spinning;
 
-        public void Enrage() => IsEnraged = true;
+        /// <summary>Serideki vuruş sayısı (öfkede enragedComboHits verilmişse o).</summary>
+        public int ComboHits => Math.Max(1, IsEnraged && tuning.enragedComboHits > 0 ? tuning.enragedComboHits : tuning.basicComboHits);
+
+        /// <summary>Şu anki vuruş serinin kaçıncısı (0'dan).</summary>
+        public int ComboIndex => comboIndex;
+
+        public void Enrage()
+        {
+            if (IsEnraged)
+                return;
+            IsEnraged = true;
+            shieldThrowQueued = tuning.throwShieldOnEnrage;
+        }
 
         public void Kill() => State = BossState.Dead;
 
@@ -163,6 +221,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     {
                         chaseStartedAt = now;
                         return BossEvent.None;
+                    }
+                    if (shieldThrowQueued)
+                    {
+                        shieldThrowQueued = false;
+                        return BeginTelegraph(BossAttack.ShieldThrow, now);
                     }
                     if (tuning.slashIsBasic)
                     {
@@ -179,10 +242,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossState.Telegraph:
                     if (now < stateEndsAt)
                         return BossEvent.None;
-                    if (CurrentAttack == BossAttack.Charge)
+                    inComboGap = false;
+                    if (CurrentAttack == BossAttack.Charge || CurrentAttack == BossAttack.Lunge)
                     {
                         State = BossState.Charging;
-                        stateEndsAt = now + tuning.chargeMaxSeconds;
+                        stateEndsAt = now + (CurrentAttack == BossAttack.Lunge ? tuning.lungeSeconds : tuning.chargeMaxSeconds);
                         return BossEvent.ChargeStarted;
                     }
                     if (CurrentAttack == BossAttack.Spin || CurrentAttack == BossAttack.Stomp)
@@ -197,7 +261,20 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                         return BossEvent.Pulse;
                     }
                     if (tuning.slashIsBasic && CurrentAttack == BossAttack.Slash)
-                        Enter(BossState.Recover, now + tuning.basicRecoverSeconds);
+                    {
+                        // Seri: sıradaki vuruş kısa bir uyarıyla hemen gelir; son vuruştan sonra toparlanır.
+                        if (comboIndex + 1 < ComboHits)
+                        {
+                            comboIndex++;
+                            inComboGap = true;
+                            Enter(BossState.Telegraph, now + Scaled(tuning.comboGapSeconds));
+                        }
+                        else
+                        {
+                            comboIndex = 0;
+                            Enter(BossState.Recover, now + tuning.basicRecoverSeconds);
+                        }
+                    }
                     else
                         Recover(now);
                     return BossEvent.Strike;
@@ -253,6 +330,19 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             if (State != BossState.Charging)
                 return;
+            if (CurrentAttack == BossAttack.Lunge)
+            {
+                // Öfkede hamle arka arkaya tekrarlanır (kısa uyarıyla), sonra toparlanır.
+                if (lungesLeft > 0)
+                {
+                    lungesLeft--;
+                    Enter(BossState.Telegraph, now + Scaled(tuning.lungeTelegraph) * 0.5f);
+                    pendingRelunge = true;
+                }
+                else
+                    Recover(now);
+                return;
+            }
             if (IsEnraged && tuning.enragedChargeStunSeconds > 0f)
                 Stun(now, tuning.enragedChargeStunSeconds);
             else if (tuning.chargeStunSeconds > 0f)
@@ -277,10 +367,25 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             specialReadyAt = stateEndsAt + tuning.specialCooldown;
         }
 
+        /// <summary>Öfkede arka arkaya hamle: uyarısı başladı (BossController yeniden nişan alır).</summary>
+        private bool pendingRelunge;
+
+        /// <summary>Arka arkaya hamlenin uyarısı başladıysa bir kez true döner (nişan ve uyarı alanı için).</summary>
+        public bool TakeRelunge()
+        {
+            var value = pendingRelunge;
+            pendingRelunge = false;
+            return value;
+        }
+
         private bool InReach(BossAttack attack, float distance) => attack switch
         {
             BossAttack.Slash => distance <= tuning.slashReach,
             BossAttack.Slam => distance <= tuning.slamReach,
+            BossAttack.Lunge => distance <= tuning.lungeReach,
+            BossAttack.CurseSeal => true,
+            BossAttack.ShieldBash => distance <= tuning.bashReach,
+            BossAttack.ShieldThrow => true,
             // Dönerken kovalar: her mesafeden başlar.
             BossAttack.Spin => true,
             BossAttack.Stomp => distance <= tuning.stompLength,
@@ -290,6 +395,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private BossEvent BeginTelegraph(BossAttack attack, float now)
         {
             CurrentAttack = attack;
+            comboIndex = 0;
+            inComboGap = false;
+            if (attack == BossAttack.Lunge)
+                lungesLeft = IsEnraged ? Math.Max(0, tuning.enragedLungeRepeats) : 0;
             // Sıra, yapılan saldırıdan sonrakine geçer (kaçış hücumu da sırayı ilerletir; normal vuruş ilerletmez).
             if (!(tuning.slashIsBasic && attack == BossAttack.Slash))
                 nextAttack = tuning.randomOrder

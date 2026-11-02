@@ -1030,3 +1030,5 @@ status.ghost_phase = Hayalet geçişi
 status.counter_ready = Karşı saldırı hazır
 status.counter_buff = Karşı saldırı coşkusu
 status.kill_shield = Yüzyüze koruması
+status.hex = Lanet Mührü
+status.hex_effect = Alınan hasar +%{0} ({1} sn)

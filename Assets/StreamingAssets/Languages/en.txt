@@ -1027,4 +1027,6 @@ status.rot_guard = Rot protection
 status.ghost_phase = Ghost phasing
 status.counter_ready = Counterattack ready
 status.counter_buff = Counterattack frenzy
+status.hex = Curse Seal
+status.hex_effect = Damage taken +{0}% ({1} s)
 status.kill_shield = Face to Face guard

@@ -39,6 +39,8 @@ namespace ShardsOfTheRealm.UI
             /// <summary>Yük sınırı (yoksa 0: yalnız sayı yazılır).</summary>
             public Func<StatusBar, int> Max;
             public bool IsToggle;
+            /// <summary>Düşmandan gelen etki (eşya ya da yetenek değil): simgesi şeridin kendi resmidir.</summary>
+            public bool IsAffliction;
         }
 
         [SerializeField] private PlayerEquipment equipment;
@@ -48,6 +50,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private KillShield killShield;
         [SerializeField] private Font font;
         [SerializeField] private Sprite frame;
+        [Tooltip("Lanet Mührü'nün süreli lanetinin simgesi.")]
+        [SerializeField] private Sprite hexIcon;
+        [SerializeField] private GameObject player;
         [SerializeField] private HudTooltip tooltip;
 
         private readonly List<Status> shown = new List<Status>();
@@ -87,7 +92,14 @@ namespace ShardsOfTheRealm.UI
             Skill("counter_ready", CounterAttack.BuffKey, b => b.counterAttack != null && b.counterAttack.IsReady),
             Skill("counter_buff", CounterAttack.BuffKey, b => b.counterAttack != null && b.counterAttack.IsBuffActive),
             Skill("kill_shield", "face_to_face", b => b.killShield != null && b.killShield.IsActive),
+            Affliction("hex", b => b.player != null && b.player.TryGetComponent(out Gameplay.Combat.Hex hex) && hex.IsActive),
         };
+
+        private static Status Affliction(string id, Func<StatusBar, bool> on) =>
+            new Status { Id = id, Count = b => on(b) ? 1 : 0, Max = b => 0, IsToggle = true, IsAffliction = true };
+
+        /// <summary>Süreli lanetin simgesi (sahne kurulurken).</summary>
+        public void SetHexIcon(Sprite icon) => hexIcon = icon;
 
         private static Status Counted(string id, string set, EquipmentSlot slot, Func<StatusBar, int> count, Func<StatusBar, int> max) =>
             new Status { Id = id, Set = set, Slot = slot, Count = count, Max = max };
@@ -100,6 +112,7 @@ namespace ShardsOfTheRealm.UI
 
         public void Bind(GameObject player, Font labelFont, Sprite slotFrame, HudTooltip hudTooltip)
         {
+            this.player = player;
             equipment = player.GetComponent<PlayerEquipment>();
             effects = player.GetComponent<EquipmentEffects>();
             upgrades = player.GetComponent<PlayerUpgrades>();
@@ -143,6 +156,8 @@ namespace ShardsOfTheRealm.UI
 
         private bool IsActive(Status status)
         {
+            if (status.IsAffliction)
+                return status.Count(this) > 0;
             if (!string.IsNullOrEmpty(status.Set))
             {
                 if (effects == null || SourceItem(status) == null)
@@ -194,6 +209,8 @@ namespace ShardsOfTheRealm.UI
 
         private Sprite IconOf(Status status)
         {
+            if (status.IsAffliction)
+                return hexIcon;
             if (!string.IsNullOrEmpty(status.Set))
                 return EquipmentPickup.IconOf(SourceItem(status));
             var upgrade = SourceUpgrade(status);
@@ -209,6 +226,8 @@ namespace ShardsOfTheRealm.UI
             var count = CountText(status, status.Count(this), status.Max(this));
             if (!string.IsNullOrEmpty(count))
                 title += "  " + count;
+            if (status.IsAffliction && player != null && player.TryGetComponent(out Gameplay.Combat.Hex hex))
+                return HudTooltip.Format(title, Loc.Format("status.hex_effect", Loc.Percent(hex.Bonus), Loc.Number(Mathf.Ceil(hex.Remaining))));
             var item = SourceItem(status);
             var source = item != null ? item.Name : SourceUpgrade(status)?.Name;
             var body = string.IsNullOrEmpty(source)

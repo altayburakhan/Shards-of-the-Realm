@@ -74,7 +74,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private float enragedSlashArcBonus;
         [SerializeField] private float enragedSlashReach;
         [SerializeField] private float enragedChargeWidthMultiplier = 1f;
+        [SerializeField] private KnightTuning knight = new KnightTuning();
+        [Tooltip("Fırlatılan kalkanın resmi (boşsa mor bir daire).")]
+        [SerializeField] private Sprite thrownShieldSprite;
         [SerializeField] private Color telegraphColor = new Color(1f, 0.15f, 0.1f, 1f);
+        [Tooltip("Lanet Mührü'nün uyarı rengi.")]
+        [SerializeField] private Color sealColor = new Color(0.65f, 0.2f, 0.95f, 1f);
         [SerializeField] private BossSounds sounds = new BossSounds();
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private SpriteRenderer telegraph;
@@ -97,6 +102,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float telegraphStartedAt;
         private bool chargeHitPlayer;
         private bool directional;
+        private Vector2 sealPoint;
+        private Vector2 lastTrailPoint;
+        private bool shieldThrown;
 
         public event Action<BossAttack> TelegraphStarted;
         public event Action<BossAttack> AttackPerformed;
@@ -105,6 +113,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public event Action<BossAttack, int> Pulsed;
         /// <summary>Hücum bitti; true: duvara çarptı.</summary>
         public event Action<bool> ChargeEnded;
+        /// <summary>Kalkanını fırlattı (bundan sonra kalkansız).</summary>
+        public event Action ShieldThrown;
 
         public BossPattern Pattern { get; private set; }
         public BossTuning Tuning => tuning;
@@ -138,6 +148,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public bool ChargePushesAside => chargePushesAside;
 
         public BossDefinition Definition => definition;
+        public KnightTuning Knight => knight;
+        /// <summary>Ön kalkanı hâlâ elinde mi (kalkanlı boss, fırlatmadan önce)?</summary>
+        public bool HasShield => knight.frontShield && !shieldThrown;
+        /// <summary>Kalkan kalkık mı: kovalarken (saldırı uyarısında, saldırırken ve toparlanırken iner).</summary>
+        public bool IsGuarding => HasShield && Pattern != null && Pattern.State == BossState.Chase;
+        /// <summary>Lanet Mührü'nün çizildiği yer (uyarı başlarken oyuncunun olduğu yer).</summary>
+        public Vector2 SealPoint => sealPoint;
+        /// <summary>Yürüme hızı: öfkede enragedSpeedMultiplier katı.</summary>
+        public float CurrentMoveSpeed => moveSpeed * (IsEnraged ? knight.enragedSpeedMultiplier : 1f);
 
         /// <summary>Kılıç konisi (derece): öfkede enragedSlashArcBonus kadar geniş.</summary>
         public float SlashArc => slashArc + (IsEnraged ? enragedSlashArcBonus : 0f);
@@ -178,6 +197,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             target.enragedSlashReach = enragedSlashReach;
             target.enragedChargeWidthMultiplier = enragedChargeWidthMultiplier;
             target.tuning = JsonUtility.FromJson<BossTuning>(JsonUtility.ToJson(tuning));
+            target.knight = JsonUtility.FromJson<KnightTuning>(JsonUtility.ToJson(knight));
+        }
+
+        /// <summary>Prefab kurulurken: kalkan, hamle, mühür ve kalkan fırlatma değerleri, fırlatılan kalkanın resmi.</summary>
+        public void ConfigureKnight(KnightTuning knightTuning, Sprite shieldSprite)
+        {
+            knight = knightTuning ?? new KnightTuning();
+            thrownShieldSprite = shieldSprite;
         }
 
         /// <summary>Prefab kurulurken: öfkede kılıç konisi, menzili ve hücum genişliği.</summary>
@@ -210,6 +237,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             enragedSlashArcBonus = definition.enragedSlashArcBonus;
             enragedSlashReach = definition.enragedSlashReach;
             enragedChargeWidthMultiplier = definition.enragedChargeWidthMultiplier;
+            knight = definition.knight ?? new KnightTuning();
             SetTuning(definition.tuning);
         }
 
@@ -225,6 +253,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             directional = GetComponent<SpriteFrameAnimator>() != null;
+            if (knight.frontShield && GetComponent<BossShield>() == null)
+                gameObject.AddComponent<BossShield>();
             EnsureTelegraph();
             Pattern = new BossPattern(tuning, Time.time);
         }
@@ -268,6 +298,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossEvent.TelegraphStarted:
                     if (toTarget.sqrMagnitude > 0.0001f)
                         aim = toTarget.normalized;
+                    if (hasTarget)
+                        sealPoint = Target.position;
                     ShowTelegraph(Pattern.CurrentAttack);
                     Play(sounds.telegraph);
                     TelegraphStarted?.Invoke(Pattern.CurrentAttack);
@@ -275,16 +307,34 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 case BossEvent.Strike:
                     HideTelegraph();
                     Strike(Pattern.CurrentAttack);
+                    // Kılıç serisi sürüyor: sıradaki vuruş için oyuncuya döner, uyarı yeniden çizilir.
+                    if (Pattern.State == BossState.Telegraph)
+                    {
+                        if (toTarget.sqrMagnitude > 0.0001f)
+                            aim = toTarget.normalized;
+                        ShowTelegraph(Pattern.CurrentAttack);
+                        TelegraphStarted?.Invoke(Pattern.CurrentAttack);
+                    }
                     break;
                 case BossEvent.ChargeStarted:
                     HideTelegraph();
                     chargeHitPlayer = false;
+                    lastTrailPoint = body.position;
                     Play(sounds.charge);
                     AttackPerformed?.Invoke(BossAttack.Charge);
                     break;
                 case BossEvent.Pulse:
                     Pulse(Pattern.CurrentAttack, Pattern.PulseIndex);
                     break;
+            }
+            // Öfkede arka arkaya hamle: yeniden nişan alır, uyarı çizilir.
+            if (Pattern.TakeRelunge())
+            {
+                if (toTarget.sqrMagnitude > 0.0001f)
+                    aim = toTarget.normalized;
+                ShowTelegraph(BossAttack.Lunge);
+                Play(sounds.telegraph);
+                TelegraphStarted?.Invoke(BossAttack.Lunge);
             }
             // Dönerken ve sarsıntı boyunca uyarı alanı görünür kalır (vuran alan); bitince kaybolur.
             if (telegraph.enabled && Pattern.State != BossState.Telegraph && Pattern.State != BossState.Spinning &&
@@ -296,13 +346,16 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             body.linearVelocity = Pattern.State switch
             {
-                BossState.Chase or BossState.Spinning when toTarget.sqrMagnitude > 0.0001f => toTarget.normalized * moveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this),
+                BossState.Chase or BossState.Spinning when toTarget.sqrMagnitude > 0.0001f => toTarget.normalized * CurrentMoveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this),
+                BossState.Charging when Pattern.CurrentAttack == BossAttack.Lunge => aim * LungeSpeed,
                 BossState.Charging => aim * chargeSpeed,
                 _ => Vector2.zero,
             };
 
             if (Pattern.State == BossState.Charging && ChargeWidth > chargeTelegraphWidth)
                 CheckWideCharge();
+            if (Pattern.State == BossState.Charging && Pattern.CurrentAttack == BossAttack.Lunge)
+                DropTrail();
             UpdateStompWaves(Time.time);
             UpdateVisuals(toTarget);
         }
@@ -385,8 +438,33 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             Pattern = new BossPattern(tuning, Time.time);
         }
 
+        /// <summary>Hamlenin hızı: lungeDistance'ı lungeSeconds'ta alır.</summary>
+        public float LungeSpeed => knight.lungeDistance / Mathf.Max(0.05f, tuning.lungeSeconds);
+
+        /// <summary>Hamle boyunca arkasında lanetli iz bırakır (iz dairelerinin arası yarıçap kadar).</summary>
+        private void DropTrail()
+        {
+            if (knight.trailDamage <= 0 || (body.position - lastTrailPoint).magnitude < knight.trailRadius)
+                return;
+            lastTrailPoint = body.position;
+            CursedGround.Create(body.position, knight.trailRadius,
+                IsEnraged ? knight.enragedTrailSeconds : knight.trailSeconds, knight.trailDamage, knight.trailTickSeconds, gameObject);
+        }
+
         private void Strike(BossAttack attack)
         {
+            switch (attack)
+            {
+                case BossAttack.CurseSeal:
+                    StrikeSeal();
+                    return;
+                case BossAttack.ShieldBash:
+                    StrikeBash();
+                    return;
+                case BossAttack.ShieldThrow:
+                    ThrowShield();
+                    return;
+            }
             var origin = body.position;
             var reach = attack == BossAttack.Slash ? SlashReach : tuning.slamReach;
             var arc = attack == BossAttack.Slash ? SlashArc : 360f;
@@ -403,6 +481,52 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             SfxPlayer.Play(AttackSound(attack), origin);
             Play(sounds.strikeVoice);
             AttackPerformed?.Invoke(attack);
+        }
+
+        /// <summary>Mühür patlar: içindeki oyuncuya hasar ve süreli lanet (alınan hasar artar).</summary>
+        private void StrikeSeal()
+        {
+            foreach (var collider in Physics2D.OverlapCircleAll(sealPoint, tuning.sealRadius))
+            {
+                var target = collider.GetComponentInParent<Health>();
+                if (target == null || target.Faction != Faction.Player || target.IsDead)
+                    continue;
+                target.TakeDamage(new DamageInfo(knight.sealDamage, ((Vector2)target.transform.position - sealPoint), 0f, gameObject));
+                if (!target.IsDead)
+                    Hex.Apply(target.gameObject, knight.hexSeconds, knight.hexBonus);
+                break;
+            }
+            SfxPlayer.Play(SfxId.BossSlam, sealPoint);
+            AttackPerformed?.Invoke(BossAttack.CurseSeal);
+        }
+
+        /// <summary>Kalkan Darbesi: önündeki yakın oyuncuyu iter ve sersemletir.</summary>
+        private void StrikeBash()
+        {
+            var origin = body.position;
+            MeleeHitScanner.FindTargets(origin, aim, tuning.bashReach, knight.bashArc, Faction.Player, hits);
+            foreach (var target in hits)
+            {
+                var push = PushSpeed(knight.bashPushDistance, target.KnockbackSeconds);
+                target.TakeDamage(new DamageInfo(knight.bashDamage, aim, push, gameObject));
+                if (knight.bashStunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                    stagger.Apply(aim * push, target.KnockbackSeconds, knight.bashStunSeconds);
+            }
+            SfxPlayer.Play(SfxId.BossSlam, origin);
+            Play(sounds.strikeVoice);
+            AttackPerformed?.Invoke(BossAttack.ShieldBash);
+        }
+
+        /// <summary>Kalkanı fırlatır: gidip döner; bundan sonra kalkansızdır.</summary>
+        private void ThrowShield()
+        {
+            shieldThrown = true;
+            ShieldBoomerang.Launch(transform, aim, knight.throwDistance, knight.throwSpeed, knight.throwDamage, knockback,
+                thrownShieldSprite);
+            SfxPlayer.Play(SfxId.EnemySwing, body.position);
+            Play(sounds.strikeVoice);
+            AttackPerformed?.Invoke(BossAttack.ShieldThrow);
+            ShieldThrown?.Invoke();
         }
 
         /// <summary>Saldırının inme sesi: kılıç ve dönme savurma, yere vuruş ve sarsıntı gümleme, hücum kükreme.</summary>
@@ -499,10 +623,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (chargeHitPlayer || target == null || target.IsDead)
                 return;
             chargeHitPlayer = true;
-            var push = ChargePushDirection(aim, (Vector2)target.transform.position - body.position, chargePushesAside);
-            target.TakeDamage(new DamageInfo(chargeDamage, push, knockback * 1.5f, gameObject));
+            var lunge = Pattern.CurrentAttack == BossAttack.Lunge;
+            var push = ChargePushDirection(aim, (Vector2)target.transform.position - body.position, chargePushesAside && !lunge);
+            target.TakeDamage(new DamageInfo(lunge ? knight.lungeDamage : chargeDamage, push, knockback * 1.5f, gameObject));
             // Sersemletme: savrulma aynı kalır, ardından oyuncu hareket edemez ve saldıramaz.
-            if (chargeStunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+            if (!lunge && chargeStunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
                 stagger.Apply(push * knockback * 1.5f, target.KnockbackSeconds, chargeStunSeconds);
         }
 
@@ -608,13 +733,32 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     telegraph.sprite = TelegraphShapes.Line;
                     t.localScale = new Vector3(tuning.stompLength, tuning.stompWidth, 1f);
                     break;
+                case BossAttack.Lunge:
+                    telegraph.sprite = TelegraphShapes.Line;
+                    t.localScale = new Vector3(knight.lungeDistance, chargeTelegraphWidth, 1f);
+                    break;
+                case BossAttack.CurseSeal:
+                    // Oyuncunun durduğu yerde (boss yürümez, uyarı yerinde kalır).
+                    telegraph.sprite = TelegraphShapes.Circle;
+                    t.position = sealPoint;
+                    t.localRotation = Quaternion.identity;
+                    t.localScale = Vector3.one * tuning.sealRadius * 2f;
+                    break;
+                case BossAttack.ShieldBash:
+                    telegraph.sprite = TelegraphShapes.Cone(knight.bashArc);
+                    t.localScale = Vector3.one * tuning.bashReach;
+                    break;
+                case BossAttack.ShieldThrow:
+                    telegraph.sprite = TelegraphShapes.Line;
+                    t.localScale = new Vector3(knight.throwDistance, ShieldBoomerang.HitRadius * 2f, 1f);
+                    break;
                 default:
                     telegraph.sprite = TelegraphShapes.Line;
                     t.localScale = new Vector3(chargeTelegraphLength, ChargeWidth, 1f);
                     break;
             }
 
-            telegraph.color = WithAlpha(telegraphColor, TelegraphMinAlpha);
+            telegraph.color = WithAlpha(TelegraphColorOf(attack), TelegraphMinAlpha);
             telegraph.enabled = true;
         }
 
@@ -630,7 +774,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             {
                 var duration = Mathf.Max(0.01f, Pattern.CurrentTelegraphSeconds);
                 var progress = Mathf.Clamp01((Time.time - telegraphStartedAt) / duration);
-                telegraph.color = WithAlpha(telegraphColor, Mathf.Lerp(TelegraphMinAlpha, TelegraphMaxAlpha, progress));
+                telegraph.color = WithAlpha(TelegraphColorOf(Pattern.CurrentAttack), Mathf.Lerp(TelegraphMinAlpha, TelegraphMaxAlpha, progress));
             }
 
             if (spriteRenderer == null)
@@ -642,6 +786,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (!directional && Mathf.Abs(toTarget.x) > 0.05f && Pattern.State == BossState.Chase)
                 spriteRenderer.flipX = toTarget.x < 0f;
         }
+
+        /// <summary>Uyarı rengi: lanet mührü mor, ötekiler kırmızı.</summary>
+        private Color TelegraphColorOf(BossAttack attack) => attack == BossAttack.CurseSeal ? sealColor : telegraphColor;
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
     }

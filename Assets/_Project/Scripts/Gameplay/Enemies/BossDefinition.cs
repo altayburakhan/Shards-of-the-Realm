@@ -72,5 +72,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         [Header("Zamanlama ve saldırı düzeni")]
         public BossTuning tuning = new BossTuning();
+
+        [Header("Kalkan, hamle, mühür (Lanetli Şövalye)")]
+        public KnightTuning knight = new KnightTuning();
     }
 }
