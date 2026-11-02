@@ -74,6 +74,15 @@ namespace ShardsOfTheRealm.EditorTools
         public const string MadSoldierFolder = "MadSoldier";
         public const string MadSoldierPrefix = "madsoldier";
         /// <summary>16. bölümün sonundaki son boss.</summary>
+        public static string CursedKnightPrefabPath(string root) => root + "/Prefabs/Enemies/CursedKnight.prefab";
+        public const string CursedKnightName = "Lanetli Şövalye";
+        public const int CursedKnightMaxHealth = 2000;
+        /// <summary>Lanetli Şövalye kareleri: 128 px karakter, 180 px tuval, Enemies/CursedKnight/cursedknight_*.</summary>
+        public const string CursedKnightFolder = "CursedKnight";
+        public const string CursedKnightPrefix = "cursedknight";
+        /// <summary>Fırlatılan kalkanın resmi (PixelLab).</summary>
+        public const string CursedKnightShieldSpritePath = "Assets/_Project/Art/Characters/Enemies/CursedKnight/Effects/thrown_shield.png";
+
         public static string MinotaurPrefabPath(string root) => root + "/Prefabs/Enemies/Minotaur.prefab";
         public const string MinotaurName = "Dev Minotor";
         public const int MinotaurMaxHealth = 1200;
@@ -160,6 +169,7 @@ namespace ShardsOfTheRealm.EditorTools
             var breakablePrefabs = CreateBreakablePrefabs(root);
             var bossPrefab = CreateBossPrefab(BossPrefabPath(root));
             var minotaurPrefab = CreateMinotaurPrefab(MinotaurPrefabPath(root));
+            var knightPrefab = CreateCursedKnightPrefab(CursedKnightPrefabPath(root));
             var scrollPrefab = CreateScrollPickupPrefab(ScrollPickupPrefabPath(root));
             var upgradeOrbPrefab = CreateUpgradeOrbPrefab(UpgradeOrbPrefabPath(root));
             var goldPrefab = CreateGoldPickupPrefab(GoldPickupPrefabPath(root));
@@ -202,12 +212,13 @@ namespace ShardsOfTheRealm.EditorTools
             run.SetSynergies(LoadSynergies());
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
-            // 24 bölüm: 8. bölümden sonra Deli Asker; son boss şimdilik Dev Minotor (Lanetli Şövalye gelince 16'ya geçer).
+            // 24 bölüm: 8. bölümden sonra Deli Asker, 16. bölümden sonra Dev Minotor, 24. bölümden sonra son boss Lanetli Şövalye.
             run.HasBossRoom = true;
-            run.BossPrefab = minotaurPrefab;
+            run.BossPrefab = knightPrefab;
             run.SetMidBosses(new[]
             {
                 new DungeonRun.MidBoss { afterRoom = DungeonRun.DefaultMidBossRooms[0], prefab = bossPrefab },
+                new DungeonRun.MidBoss { afterRoom = DungeonRun.DefaultMidBossRooms[1], prefab = minotaurPrefab },
             });
             // Parşömenlerin bölüm kuralları (Karanlık, Kan Ayı...): ışık ve düşman ayarları.
             var roomRules = levelGo.AddComponent<RoomRuleDirector>();
@@ -809,6 +820,86 @@ namespace ShardsOfTheRealm.EditorTools
             // Dönmeden sonra sersemken başında Deli Asker'in yıldızları döner (kafa ikisinde de karede aynı yükseklikte).
             effects.ConfigureStun(MadSoldierEffectFrames("stunstars_behind"), MadSoldierEffectFrames("stunstars_front"));
             BindBossDefinition(boss, "Minotaur");
+            return SandboxSceneBuilder.SavePrefab(boss, path);
+        }
+
+        /// <summary>
+        /// Lanetli Şövalye (son boss, Dusman_Listesi.txt): kalkanlı; menzildeyse 3 vuruşluk kılıç serisi, arada 4 sn'de bir
+        /// rastgele özel saldırı: Lanetli Hamle (arkasında iz), Lanet Mührü (oyuncunun altında patlar, süreli lanet),
+        /// Kalkan Darbesi (yakındaysa iter ve sersemletir). Öfkede kalkanını fırlatır, kalkansız ve daha hızlı savaşır.
+        /// </summary>
+        internal static GameObject CreateCursedKnightPrefab(string path)
+        {
+            var tuning = new BossTuning
+            {
+                slashIsBasic = true,
+                slashReach = 2.2f,
+                slashTelegraph = 0.6f,
+                basicComboHits = 3,
+                enragedComboHits = 4,
+                comboGapSeconds = 0.4f,
+                basicRecoverSeconds = 1.2f,
+                specials = new[] { BossAttack.Lunge, BossAttack.CurseSeal, BossAttack.ShieldBash },
+                randomOrder = true,
+                specialCooldown = 4f,
+                recoverSeconds = 1f,
+                lungeTelegraph = 1f,
+                lungeSeconds = 0.4f,
+                lungeReach = 8f,
+                enragedLungeRepeats = 1,
+                sealTelegraph = 1.5f,
+                sealRadius = 1.5f,
+                bashTelegraph = 0.5f,
+                bashReach = 2f,
+                throwTelegraph = 0.8f,
+                throwShieldOnEnrage = true,
+                stunOnWall = false,
+                maxChaseSeconds = 0f,
+                // Öfkede uyarılar kısalmaz; daha hızlı, seri daha uzun, hamle iki kez.
+                enragedTimeScale = 1f,
+            };
+            var boss = CreateDirectionalBoss("CursedKnight", CursedKnightFolder, CursedKnightPrefix, CursedKnightName,
+                CursedKnightMaxHealth, 60f, new Vector2(0f, -0.6f), tuning);
+            var controller = boss.GetComponent<BossController>();
+            controller.ConfigureCombat(2.8f, 25, 0, 0);
+            controller.ConfigureKnight(new KnightTuning
+            {
+                frontShield = true,
+                shieldPassThrough = 0.2f,
+                shieldArc = 140f,
+                enragedSpeedMultiplier = 1.25f,
+                lungeDamage = 35,
+                lungeDistance = 6f,
+                trailDamage = 4,
+                trailTickSeconds = 0.5f,
+                trailSeconds = 3f,
+                enragedTrailSeconds = 6f,
+                trailRadius = 0.6f,
+                sealDamage = 30,
+                hexSeconds = 5f,
+                hexBonus = 0.2f,
+                bashDamage = 20,
+                bashPushDistance = 4f,
+                bashStunSeconds = 0.8f,
+                bashArc = 120f,
+                throwDamage = 30,
+                throwDistance = 7f,
+                throwSpeed = 12f,
+            }, AssetDatabase.LoadAssetAtPath<Sprite>(CursedKnightShieldSpritePath));
+            boss.AddComponent<BossShield>();
+            var animations = boss.GetComponent<BossAnimationDriver>();
+            // 8 karelik kılıç savurması: 0-3 kılıcı kaldırır (uyarı boyunca 3. karede bekler), 4. karede iner.
+            animations.Configure(SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "attack"), 3, 4);
+            // Hamle: kılıç önde atılma duruşu (yoksa koşu kareleri).
+            animations.ConfigureCharge(SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "lunge"));
+            // Mühür: elini kaldırıp büyü çizer; kalkan darbesi; kalkanı fırlatma.
+            animations.ConfigureClip(BossAttack.CurseSeal, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "cast"), 3, 4);
+            animations.ConfigureClip(BossAttack.ShieldBash, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "bash"), 3, 4);
+            animations.ConfigureClip(BossAttack.ShieldThrow, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "throw"), 4, 6);
+            // Öfke: kızıl nabız, büyüme, parıltı, ışık ve buhar.
+            boss.AddComponent<BossRage>().Configure(boss.transform.Find("Sprite").GetComponent<SpriteRenderer>(),
+                LightingBuilder.UnlitMaterial(), new Vector2(0f, -0.6f));
+            BindBossDefinition(boss, "CursedKnight");
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
 

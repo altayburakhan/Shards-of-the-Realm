@@ -17,6 +17,9 @@ source/<düşman>/     PixelLab'den seçilen kaynaklar, 5 yön (south, south-wes
                      Bombacı goblin: goblin karakterinin PixelLab durumu ("Bomber": kırmızı bandana, elinde fitilli bomba)
                      + pixminimax (run: bombayla koşu, attack: bombayı başının üstüne kaldırma, 4 kare); güneybatı
                      koşusunun 1-3. karelerinde turuncu çıkan bomba yerelde siyaha boyandı. export: 88 px tuval.
+                     Lanetli Şövalye (son boss): v3 karakter (128 px) + pixminimax (run, attack, cast: kılıcı yere saplayıp
+                     mor büyü, bash: kalkan darbesi, throw: kalkanı fırlatma 8 kare; lunge: hamle 4 kare). export: 180 px tuval.
+                     Fırlatılan kalkan ve süreli lanet simgesi: 32 px 1-direction object adayları, source/cursed_knight/vfx/.
 export_enemy.py      Kaynakları ortalayarak tek tuvale genişletir, doğu yönlerini batının aynası olarak yazar
                      -> Assets/_Project/Art/Characters/Enemies/<Klasör>/<ad>_<anim>_<yön>_<i>.png
                      (düşmanlar 88 px, Minotor 180 px tuval; 52 px = 1 birim, ayaklar kare ortasının altında).

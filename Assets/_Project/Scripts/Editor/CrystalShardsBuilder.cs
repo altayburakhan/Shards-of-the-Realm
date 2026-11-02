@@ -25,6 +25,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             SetBossShard("Assets/_Project/Data/Bosses/MadSoldier.asset", 0);
             SetBossShard("Assets/_Project/Data/Bosses/Minotaur.asset", 1);
+            SetBossShard("Assets/_Project/Data/Bosses/CursedKnight.asset", 2);
             EnsureRewardUpgrade();
         }
 

@@ -128,6 +128,9 @@ boss.MadSoldier.tip = Strike during the pause after his attacks; when enraged he
 boss.Minotaur.name = Giant Minotaur
 boss.Minotaur.encounter = Strikes often with his axe; now and then he spins after you, charges, or sends shockwaves through the ground.
 boss.Minotaur.tip = He is stunned after spinning and charging: deal your heaviest damage then.
+boss.CursedKnight.name = Cursed Knight
+boss.CursedKnight.encounter = His shield stops frontal hits. He attacks with sword series; now and then he lunges and leaves a cursed trail, draws a seal under you or shoves you with his shield. At half health he throws his shield and speeds up.
+boss.CursedKnight.tip = His shield is down after a series, or get behind him; step out of the purple seal.
 
 # ------------------------------------------------------------
 # Equipment names

@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aec769b91c667ee48a2729564b1ed3ca, type: 3}
+  m_Name: CursedKnight
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
+  displayName: "Lanetli \u015E\xF6valye"
+  maxHealth: 2000
+  moveSpeed: 2.8
+  chargeSpeed: 11
+  knockback: 7
+  shardTablet: dungeon
+  shardIndex: 2
+  encounterText: 
+  encounterTip: 
+  slashDamage: 25
+  slamDamage: 0
+  chargeDamage: 0
+  spinDamage: 20
+  stompDamage: 15
+  slashArc: 120
+  stompPushDistance: 2
+  chargeStunSeconds: 0
+  chargePushesAside: 0
+  chargeWidth: 1.4
+  enragedSlashArcBonus: 0
+  enragedSlashReach: 0
+  enragedChargeWidthMultiplier: 1
+  tuning:
+    slashReach: 2.2
+    slamReach: 2.6
+    slashTelegraph: 0.6
+    slamTelegraph: 0.9
+    chargeTelegraph: 0.75
+    chargeMaxSeconds: 0.9
+    recoverSeconds: 1
+    stunSeconds: 1.2
+    stunOnWall: 0
+    chargeReach: 0
+    maxChaseSeconds: 0
+    enragedTimeScale: 1
+    enragedSeconds: 0
+    enragedChargeStunSeconds: 0
+    chargeStunSeconds: 0
+    randomOrder: 1
+    specials: 050000000600000007000000i
+    slashIsBasic: 1
+    basicRecoverSeconds: 1.2
+    specialCooldown: 4
+    spinTelegraph: 1.5
+    spinSeconds: 4
+    spinTickSeconds: 0.5
+    spinRadius: 2
+    spinStunSeconds: 0
+    stompTelegraph: 1.5
+    stompWaves: 4
+    stompWaveSeconds: 0.5
+    stompLength: 8
+    stompWidth: 2.5
+    stompWaveSpeed: 0
+    stompWaveThickness: 1.5
+    basicComboHits: 3
+    enragedComboHits: 4
+    comboGapSeconds: 0.4
+    lungeTelegraph: 1
+    lungeSeconds: 0.4
+    lungeReach: 8
+    enragedLungeRepeats: 1
+    sealTelegraph: 1.5
+    sealRadius: 1.5
+    bashTelegraph: 0.5
+    bashReach: 2
+    throwTelegraph: 0.8
+    throwShieldOnEnrage: 1
+  knight:
+    frontShield: 1
+    shieldPassThrough: 0.2
+    shieldArc: 140
+    enragedSpeedMultiplier: 1.25
+    lungeDamage: 35
+    lungeDistance: 6
+    trailDamage: 4
+    trailTickSeconds: 0.5
+    trailSeconds: 3
+    enragedTrailSeconds: 6
+    trailRadius: 0.6
+    sealDamage: 30
+    hexSeconds: 5
+    hexBonus: 0.2
+    bashDamage: 20
+    bashPushDistance: 4
+    bashStunSeconds: 0.8
+    bashArc: 120
+    throwDamage: 30
+    throwDistance: 7
+    throwSpeed: 12

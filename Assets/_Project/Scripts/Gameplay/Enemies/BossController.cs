@@ -321,7 +321,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     chargeHitPlayer = false;
                     lastTrailPoint = body.position;
                     Play(sounds.charge);
-                    AttackPerformed?.Invoke(BossAttack.Charge);
+                    AttackPerformed?.Invoke(Pattern.CurrentAttack);
                     break;
                 case BossEvent.Pulse:
                     Pulse(Pattern.CurrentAttack, Pattern.PulseIndex);

@@ -340,7 +340,7 @@ namespace ShardsOfTheRealm.EditorTools
                 .Concat(EquipmentBuilder.Armors())
                 .Where(e => e != null)
                 .ToArray();
-            var bosses = new[] { DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }
+            var bosses = new[] { DungeonSceneBuilder.CursedKnightPrefabPath(root), DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }
                 .Select(AssetDatabase.LoadAssetAtPath<GameObject>)
                 .Where(b => b != null);
             var enemyPrefabs = enemies.Concat(bosses).ToArray();

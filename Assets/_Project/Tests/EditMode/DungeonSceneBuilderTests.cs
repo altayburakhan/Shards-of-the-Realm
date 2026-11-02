@@ -244,16 +244,24 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Run_Has24Rooms_MadSoldierAfterTheEighth()
+        public void Run_Has24Rooms_MadSoldier8_Minotaur16_CursedKnightLast()
         {
             var run = level.GetComponent<DungeonRun>();
             Assert.AreEqual(24, run.RoomCount);
             Assert.AreEqual(8, run.MidBosses[0].afterRoom);
+            Assert.AreEqual(16, run.MidBosses[1].afterRoom);
+            var knight = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+            Assert.AreEqual(DungeonSceneBuilder.CursedKnightName, knight.Name);
+            Assert.IsTrue(knight.Knight.frontShield, "ön kalkan");
+            Assert.IsNotNull(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossShield>());
+            Assert.IsTrue(knight.Tuning.throwShieldOnEnrage);
+            Assert.AreEqual(3, knight.Tuning.basicComboHits);
+            Assert.AreEqual(2, knight.Definition.shardIndex, "tabletin 3. parçası");
             Assert.IsNotNull(run.MidBosses[0].prefab);
             var soldier = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.AreEqual("Deli Asker", soldier.Name);
             // Sayısal değerler Unity'den düzenlenir (Data/Bosses): prefab asset'teki değerleri kullanır.
-            foreach (var boss in new[] { soldier, run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>() })
+            foreach (var boss in new[] { soldier, run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>(), run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>() })
             {
                 Assert.IsNotNull(boss.Definition, boss.Name);
                 Assert.AreEqual(boss.Definition.moveSpeed, boss.MoveSpeed, 0.001f);
@@ -268,7 +276,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(Core.Audio.SfxId.MadSoldierDeath, soldier.Sounds.death);
             Assert.AreEqual(Core.Audio.SfxId.None, soldier.Sounds.deathRoar);
             Assert.AreEqual(Core.Audio.SfxId.BossRoar,
-                run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>().Sounds.charge);
+                run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>().Sounds.charge);
             Assert.IsNotEmpty(EditorTools.AudioBuilder.LoadClips(Core.Audio.SfxId.MadSoldierBattleCry));
             var animations = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(animations);
@@ -282,7 +290,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(effects.HasSlamEffect, "yere vuruşun PixelLab efekti");
             Assert.IsTrue(effects.HasStunEffect, "sersemleme yıldızları");
             Assert.Less(animations.SlamHoldFrame, animations.SlamStrikeFrame);
-            var minotaur = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+            var minotaur = run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.IsNotNull(minotaur);
             Assert.AreEqual(DungeonSceneBuilder.MinotaurName, minotaur.Name);
             Assert.IsTrue(minotaur.Tuning.slashIsBasic, "menzildeyse sürekli normal vuruş");
@@ -293,7 +301,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(minotaur.ChargePushesAside);
             Assert.IsFalse(minotaur.Tuning.stunOnWall);
             Assert.Greater(minotaur.Tuning.stompWaveSpeed, 0f, "sarsıntı dalga dalga ilerler");
-            var minotaurAnimations = run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
+            var minotaurAnimations = run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(minotaurAnimations);
             Assert.AreEqual(3, minotaurAnimations.HoldFrame, "8 karelik vuruş: balta 3. karede havada");
             Assert.AreEqual(4, minotaurAnimations.StrikeFrame);
@@ -303,9 +311,9 @@ namespace ShardsOfTheRealm.Tests
                 minotaur.Tuning.slashTelegraph, "balta uyarı bitmeden tepeye çıkar");
             Assert.Greater(timing[4], timing[3], "iniş karesi bir an ekranda kalır");
             Assert.Greater(timing[7], timing[5], "toparlanış yavaşlayarak biter");
-            Assert.Greater(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().SlashShake, 0f,
+            Assert.Greater(run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().SlashShake, 0f,
                 "balta inince kamera sarsılır");
-            Assert.Greater(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().StompShake, 0f,
+            Assert.Greater(run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().StompShake, 0f,
                 "sarsıntıda her dalgada kamera sarsılır");
             Assert.IsTrue(minotaurAnimations.HasSlam, "ayakla yere vuruş animasyonu");
             Assert.AreEqual(3, minotaurAnimations.SlamHoldFrame);
@@ -313,11 +321,11 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(minotaurAnimations.HasCharge, "boğa hücumu animasyonu");
             Assert.IsTrue(minotaurAnimations.HasSpin, "dönme animasyonu");
             Assert.IsTrue(minotaurAnimations.HasStun, "sersemleme animasyonu");
-            Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStompEffect,
+            Assert.IsTrue(run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStompEffect,
                 "sarsıntı dalgasının PixelLab efekti");
-            Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStunEffect,
+            Assert.IsTrue(run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasStunEffect,
                 "dönmeden sonra sersemleme yıldızları");
-            Assert.IsTrue(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasSpinEffect,
+            Assert.IsTrue(run.MidBosses[1].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>().HasSpinEffect,
                 "dönerken kasırga efekti");
         }
 

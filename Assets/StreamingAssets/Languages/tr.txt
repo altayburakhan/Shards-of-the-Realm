@@ -130,6 +130,9 @@ boss.MadSoldier.tip = Saldırıdan sonraki duraksamada vur; öfkeliyken hücumda
 boss.Minotaur.name = Dev Minotor
 boss.Minotaur.encounter = Baltasıyla sık saldırır; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.
 boss.Minotaur.tip = Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur.
+boss.CursedKnight.name = Lanetli Şövalye
+boss.CursedKnight.encounter = Kalkanı önden gelen vuruşları keser. Kılıç serisiyle saldırır; arada hamle edip lanetli iz bırakır, altına mühür çizer ya da kalkanıyla iter. Canı yarıya inince kalkanını fırlatır ve hızlanır.
+boss.CursedKnight.tip = Seriden sonra kalkanı iniktir ya da arkasına dolan; mor mührün içinden çık.
 
 # ------------------------------------------------------------
 # Ekipman adları

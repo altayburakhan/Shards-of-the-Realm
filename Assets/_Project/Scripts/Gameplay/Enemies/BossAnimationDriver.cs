@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Animation;
 using UnityEngine;
 
@@ -15,6 +17,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     [RequireComponent(typeof(BossController), typeof(SpriteFrameAnimator))]
     public class BossAnimationDriver : MonoBehaviour
     {
+        /// <summary>Bir saldırının kendi klibi (ör. Lanet Mührü'nde büyü, Kalkan Darbesi): uyarıda holdFrame'de bekler, strikeFrame'de iner.</summary>
+        [Serializable]
+        public class AttackClip
+        {
+            public BossAttack attack;
+            [Tooltip("Facing8 sırasıyla yön başına eşit sayıda.")]
+            public Sprite[] frames = new Sprite[0];
+            public int holdFrame;
+            public int strikeFrame = EnemyAnimationDriver.StrikeFrame;
+            [NonSerialized] public Sprite[][] ByDirection;
+        }
+
         public const float ChargeFps = 16f;
         public const float StunFps = 8f;
         public const float SpinFps = 16f;
@@ -45,6 +59,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         [Tooltip("Dönme döngüsü (yönsüz: tek klip her yönde; boşsa dönerken koşu kareleri).")]
         [SerializeField] private Sprite[] spin = new Sprite[0];
+
+        [Tooltip("Öteki saldırıların kendi klipleri (yoksa savurma kareleri).")]
+        [SerializeField] private List<AttackClip> clips = new List<AttackClip>();
 
         private BossController boss;
         private SpriteFrameAnimator animator;
@@ -102,6 +119,16 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         /// <summary>Dönmenin kendi klibi (yönsüz; boss dönerken yön anlamsız).</summary>
         public void ConfigureSpin(Sprite[] frames) => spin = frames ?? new Sprite[0];
+
+        /// <summary>Prefab kurulurken: bir saldırının kendi klibi (kare yoksa eklenmez).</summary>
+        public void ConfigureClip(BossAttack attackKind, Sprite[] frames, int hold, int strike)
+        {
+            clips.RemoveAll(c => c.attack == attackKind);
+            if (frames != null && frames.Length > 0)
+                clips.Add(new AttackClip { attack = attackKind, frames = frames, holdFrame = hold, strikeFrame = strike });
+        }
+
+        public bool HasClip(BossAttack attackKind) => clips.Exists(c => c.attack == attackKind && c.frames.Length > 0);
 
         public int HoldFrame => holdFrame;
         public int StrikeFrame => strikeFrame;
@@ -197,7 +224,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var facing = Facing8.FromVector(boss.Aim);
             var seconds = boss.Pattern != null ? boss.Pattern.CurrentTelegraphSeconds : 0f;
 
-            if (attackKind == BossAttack.Charge)
+            if (attackKind == BossAttack.Charge || attackKind == BossAttack.Lunge)
             {
                 if (charge.Length == 0)
                     return;
@@ -215,6 +242,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     return;
                 spinning = true;
                 animator.Hold(new[] { spin[0] }, SpinFps);
+                return;
+            }
+
+            var clip = clips.Find(c => c.attack == attackKind && c.frames.Length > 0);
+            if (clip != null)
+            {
+                animator.Direction = facing;
+                animator.PlayOnce(Frames(clip.frames, ref clip.ByDirection, facing), EnemyAnimationDriver.AttackFps,
+                    EnemyAnimationDriver.HoldSeconds(seconds, clip.strikeFrame), clip.holdFrame);
                 return;
             }
 
@@ -245,7 +281,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 animator.Hold(spin, SpinFps);
                 return;
             }
-            if (attackKind != BossAttack.Charge || charge.Length == 0)
+            if ((attackKind != BossAttack.Charge && attackKind != BossAttack.Lunge) || charge.Length == 0)
                 return;
             charging = true;
             animator.Hold(Frames(charge, ref chargeByDirection, Facing8.FromVector(boss.Aim)), ChargeFps);
