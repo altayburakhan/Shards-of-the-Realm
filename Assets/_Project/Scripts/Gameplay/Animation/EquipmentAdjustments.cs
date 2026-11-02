@@ -43,6 +43,14 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             [InspectorName("Gövdenin arkasında")] Behind,
         }
 
+        /// <summary>Kılıç öndeyken el ile kabzanın üst üste gelişi.</summary>
+        public enum Hand
+        {
+            [InspectorName("Değiştirme")] Unchanged,
+            [InspectorName("El kabzanın üstünde")] Over,
+            [InspectorName("Kabza elin üstünde")] Under,
+        }
+
         public enum ShieldView
         {
             [InspectorName("Değiştirme")] Unchanged = -1,
@@ -73,6 +81,9 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             [Tooltip("Açıya eklenir (derece, saat yönünün tersine).")]
             public float weaponAngle;
             public Layer weaponLayer = Layer.Unchanged;
+            [Tooltip("El kabzanın üstünde: yumruk kılıcın üstüne çizilir, kabza yumruğun ortasına oturur.\n" +
+                     "Kabza elin üstünde: kılıç eli örter, kabza soket + kaymada kalır.")]
+            public Hand hand = Hand.Unchanged;
 
             public bool Matches(int facing, EquipmentPose framePose) =>
                 (direction == Direction.All || (int)direction == facing) &&
@@ -89,6 +100,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             public Vector2 weaponOffset;
             public float weaponAngle;
             public Layer weaponLayer;
+            public Hand hand;
 
             public static Adjustment None => new Adjustment { shieldView = -1 };
         }
@@ -117,6 +129,8 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                     result.shieldLayer = rule.shieldLayer;
                 if (rule.weaponLayer != Layer.Unchanged)
                     result.weaponLayer = rule.weaponLayer;
+                if (rule.hand != Hand.Unchanged)
+                    result.hand = rule.hand;
                 if (rule.shieldView != ShieldView.Unchanged)
                     result.shieldView = (int)rule.shieldView;
             }

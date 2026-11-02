@@ -27,6 +27,127 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void HandMasks_FindTheFist_NearTheGrip()
+        {
+            var hands = HandMasksBuilder.Build(save: false);
+            var sockets = Sockets();
+            var frame = FrameOf(sockets, "body_idle_south_0");
+            Assert.IsTrue(hands.TryGet(frame.body, out var hand), "Kılıç elinin yumruğu bulunur");
+            Assert.Greater(hand.pixels.Length, 10, "Yumruk birkaç pikselden büyük");
+            Assert.Less(Vector2.Distance(hand.center, hand.grip), HandMasksBuilder.HiltAhead + HandMasksBuilder.Radius,
+                "Yumruk tutma noktasının yakınında");
+            foreach (var pixel in hand.pixels)
+                Assert.LessOrEqual(Vector2.Distance(new Vector2(83 - pixel.x, 83 - pixel.y), hand.center),
+                    HandMasksBuilder.Radius + 1.5f, "Kola taşmaz");
+            var front = 0;
+            foreach (var f in sockets.Frames)
+            {
+                if (f.weaponFront && f.weaponVisible && f.body != null)
+                    front++;
+            }
+            Assert.Greater(hands.Masks.Count, front / 2, "Kılıcın önde olduğu karelerin çoğunda yumruk bulunur");
+        }
+
+        [Test]
+        public void HandMasks_EachAnimationDecidesOnce_NoPoppingFist()
+        {
+            var hands = HandMasksBuilder.Build(save: false);
+            var byAnimation = new Dictionary<string, List<HandMask>>();
+            foreach (var mask in hands.Masks)
+            {
+                var key = HandMasksBuilder.AnimationOf(mask.body.name);
+                if (!byAnimation.TryGetValue(key, out var list))
+                    byAnimation[key] = list = new List<HandMask>();
+                list.Add(mask);
+            }
+            var sockets = Sockets();
+            foreach (var pair in byAnimation)
+            {
+                var fronts = pair.Value.Where(m => FrameOf(sockets, m.body.name).weaponFront).ToList();
+                Assert.IsTrue(pair.Value.All(m => m.steady == pair.Value[0].steady), $"{pair.Key}: tek karar");
+                if (pair.Value[0].steady)
+                    Assert.IsTrue(fronts.All(m => m.pixels.Length > 0), $"{pair.Key}: kendiliğinden çizilen yumruk her karede var");
+            }
+        }
+
+        [Test]
+        public void HandRuleUnder_SwordOverHand_GripStaysOnSocket()
+        {
+            var settings = ScriptableObject.CreateInstance<EquipmentAdjustments>();
+            settings.Rules.Add(new EquipmentAdjustments.Rule
+                { direction = EquipmentAdjustments.Direction.SouthWest, hand = EquipmentAdjustments.Hand.Under });
+            Assert.AreEqual(EquipmentAdjustments.Hand.Under, settings.Resolve(5, EquipmentPose.Idle).hand);
+            Assert.AreEqual(EquipmentAdjustments.Hand.Unchanged, settings.Resolve(6, EquipmentPose.Idle).hand);
+            Object.DestroyImmediate(settings);
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
+            var player = Object.Instantiate(prefab);
+            try
+            {
+                var rig = player.GetComponent<EquipmentRig>();
+                rig.Hands = HandMasksBuilder.Build(save: false);
+                var frame = FrameOf(Sockets(), "body_idle_south_0");
+                Assert.AreEqual(HandMask.GripOf(frame.weapon, Vector2.zero),
+                    rig.GripPoint(frame, Vector2.zero, EquipmentAdjustments.Hand.Under), "Kabza elin üstünde: düzeltme yok");
+            }
+            finally
+            {
+                Object.DestroyImmediate(player);
+            }
+        }
+
+        [Test]
+        public void HandCover_DrawsFistOverFrontSword()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot));
+            var player = Object.Instantiate(prefab);
+            try
+            {
+                var rig = player.GetComponent<EquipmentRig>();
+                rig.Hands = HandMasksBuilder.Build(save: false);
+                var body = (SpriteRenderer)typeof(EquipmentRig)
+                    .GetField("body", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(rig);
+                var sockets = Sockets();
+                var front = FrameOf(sockets, "body_idle_south_0");
+                var behind = sockets.Frames.First(f => !f.weaponFront && f.weaponVisible && f.body != null);
+
+                body.sprite = front.body;
+                rig.Apply();
+                rig.UpdateHandCover();
+                Assert.IsNotNull(rig.HandCover);
+                Assert.IsTrue(rig.HandCover.enabled, "Kılıç öndeyken yumruk kabzanın üstüne çizilir");
+                Assert.AreEqual(body.sprite, rig.HandCover.sprite, "Gövdenin aynı karesi");
+                Assert.AreEqual(rig.Weapon.sortingOrder + 1, rig.HandCover.sortingOrder, "Kılıcın bir üstünde");
+                Assert.AreEqual(SpriteMaskInteraction.VisibleInsideMask, rig.HandCover.maskInteraction, "Yalnızca yumruk görünür");
+                Assert.IsNotNull(rig.HandCoverMask.sprite, "Karenin el maskesi");
+                Assert.AreEqual(body.flipX ? -1f : 1f, rig.HandCoverMask.transform.localScale.x, "Maske gövdeyle aynalanır");
+                var offset = EquipmentTuningEditor.GetOrCreateAsset().Resolve(front.direction, front.pose).weaponOffset;
+                rig.Hands.TryGet(front.body, out var hand);
+                var centered = HandMask.GripOf(front.weapon, offset) + hand.Correction;
+                Assert.AreEqual(centered, rig.GripPoint(front, offset), "Kabza yumruğun ortasında");
+                Assert.AreEqual(centered + new Vector2(1f, 1f), rig.GripPoint(front, offset + new Vector2(1f, -1f)),
+                    "İnce ayar kılıcı yumruğa göre kaydırır (sağ, aşağı)");
+                rig.GripAtHandCenter = false;
+                Assert.AreEqual(HandMask.GripOf(front.weapon, offset), rig.GripPoint(front, offset), "Kapalıyken soket + kayma");
+
+                body.sprite = behind.body;
+                rig.Apply();
+                rig.UpdateHandCover();
+                Assert.IsFalse(rig.HandCover.enabled, "Kılıç arkadayken el zaten önde");
+
+                body.sprite = front.body;
+                rig.Apply();
+                rig.CoverHand = false;
+                rig.UpdateHandCover();
+                Assert.IsFalse(rig.HandCover.enabled, "Kapalı");
+            }
+            finally
+            {
+                Object.DestroyImmediate(player);
+            }
+        }
+
+        [Test]
         public void GripOffset_PutsHiltOnThePivot()
         {
             var sword = AssetDatabase.LoadAssetAtPath<Sprite>(EquipmentBuilder.WeaponArtFolder + "wooden_sword.png");
@@ -364,9 +485,14 @@ namespace ShardsOfTheRealm.Tests
                 Assert.Greater(rig.Weapon.sortingOrder, body.sortingOrder, "Önden bakışta kılıç önde");
                 Assert.AreEqual(RigExpectation.ShieldSprite(go, "wooden_shield", front), rig.Shield.sprite.name);
 
-                body.sprite = FrameOf(sockets, "body_attack_south-west_2").body;
+                var both = FrameOf(sockets, "body_attack_south-west_2");
+                body.sprite = both.body;
                 rig.Apply();
-                Assert.Greater(rig.Weapon.sortingOrder, rig.Shield.sortingOrder, "İkisi de öndeyken kılıç kalkanın üstünde");
+                // İnce ayar kılıcı bu yönde gövdenin arkasına aldıysa kalkanla sıralaması sorulmaz.
+                if (RigExpectation.TweakFor(go, both).weaponLayer != EquipmentAdjustments.Layer.Behind)
+                    Assert.Greater(rig.Weapon.sortingOrder, rig.Shield.sortingOrder, "İkisi de öndeyken kılıç kalkanın üstünde");
+                else
+                    Assert.Less(rig.Weapon.sortingOrder, body.sortingOrder, "İnce ayar: kılıç gövdenin arkasında");
 
                 body.sprite = FrameOf(sockets, "body_idle_north_0").body;
                 rig.Apply();

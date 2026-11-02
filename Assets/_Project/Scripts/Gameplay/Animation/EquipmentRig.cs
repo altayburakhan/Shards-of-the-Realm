@@ -28,6 +28,19 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         [Tooltip("Kılıç da kalkan da öndeyken kılıç kalkanın üstünde çizilsin (kalkan kılıcı örtmesin).")]
         [SerializeField] private int weaponFrontOrderOffset = 3;
         [SerializeField] private int behindOrderOffset = -1;
+        [Header("El")]
+        [Tooltip("Kılıç gövdenin önündeyken yumruk (HandMasks) kılıcın üstüne bir kez daha çizilir:\n" +
+                 "kabza elin altında kalır, el kılıcı tutuyormuş gibi görünür.")]
+        [SerializeField] private bool coverHand = true;
+        [Tooltip("Kabza soketin yerine yumruğun ortasına oturur (kılıç yumruğun içinden geçer).")]
+        [SerializeField] private bool gripAtHandCenter = true;
+
+        private SpriteRenderer handCover;
+        private SpriteMask handMask;
+        private MaterialPropertyBlock handBlock;
+        private HandMasks hands;
+        private bool handsLooked;
+        private bool handFound;
 
         private Sprite applied;
         private EquipmentTuning tuning;
@@ -109,7 +122,130 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         /// <summary>Silahın dönüşü: görsel yukarıyı (90°) gösterir, istenen açıya çevrilir.</summary>
         public static float WeaponRotation(float angle) => angle - 90f;
 
-        private void LateUpdate() => Apply();
+        private void LateUpdate()
+        {
+            Apply();
+            UpdateHandCover();
+        }
+
+        /// <summary>Kabzanın üstüne çizilen yumruk (yoksa null).</summary>
+        public SpriteRenderer HandCover => handCover;
+        public SpriteMask HandCoverMask => handMask;
+
+        public bool CoverHand
+        {
+            get => coverHand;
+            set => coverHand = value;
+        }
+
+        public bool GripAtHandCenter
+        {
+            get => gripAtHandCenter;
+            set
+            {
+                gripAtHandCenter = value;
+                applied = null;
+            }
+        }
+
+        /// <summary>El maskeleri (Resources; testlerde elle verilebilir).</summary>
+        public HandMasks Hands
+        {
+            get
+            {
+                if (!handsLooked)
+                {
+                    hands = HandMasks.Current;
+                    handsLooked = true;
+                }
+                return hands;
+            }
+            set
+            {
+                hands = value;
+                handsLooked = true;
+                applied = null;
+            }
+        }
+
+        /// <summary>
+        /// Kılıç öndeyken gövdenin bir kopyası, yalnızca yumruğun pikselleri görünecek şekilde (karenin el maskesi,
+        /// SpriteMask) kılıcın bir üstüne çizilir; böylece kabza her açıda yumruğun altında kalır. Kılıç arkadaysa el
+        /// zaten önde: kopya kapanır. Gövdeyle aynı kare, aynalama, renk ve malzeme kullanılır (vurulma parlaması dahil).
+        /// </summary>
+        public void UpdateHandCover()
+        {
+            var maskSprite = coverHand && body != null && weapon != null && weapon.enabled && weapon.sprite != null &&
+                             weapon.sortingOrder > body.sortingOrder && Hands != null && handFound
+                ? Hands.MaskSprite(body.sprite)
+                : null;
+            if (maskSprite == null)
+            {
+                if (handCover != null)
+                    handCover.enabled = false;
+                if (handMask != null)
+                    handMask.enabled = false;
+                return;
+            }
+            EnsureHandCover();
+
+            handCover.sprite = body.sprite;
+            handCover.flipX = body.flipX;
+            handCover.color = body.color;
+            handCover.sharedMaterial = body.sharedMaterial;
+            handCover.sortingLayerID = body.sortingLayerID;
+            handCover.sortingOrder = weapon.sortingOrder + 1;
+            body.GetPropertyBlock(handBlock);
+            handCover.SetPropertyBlock(handBlock);
+            handCover.enabled = true;
+
+            // Maske gövdeyle aynı yerde; gövde aynalanınca maske de aynalanır (SpriteMask'ta flipX yok).
+            handMask.sprite = maskSprite;
+            handMask.transform.localScale = new Vector3(body.flipX ? -1f : 1f, body.flipY ? -1f : 1f, 1f);
+            handMask.isCustomRangeActive = true;
+            handMask.frontSortingLayerID = body.sortingLayerID;
+            handMask.backSortingLayerID = body.sortingLayerID;
+            handMask.frontSortingOrder = handCover.sortingOrder;
+            handMask.backSortingOrder = handCover.sortingOrder - 1;
+            handMask.enabled = true;
+        }
+
+        private void EnsureHandCover()
+        {
+            if (handCover != null && handMask != null)
+                return;
+            handBlock ??= new MaterialPropertyBlock();
+            // Kaydedilmez: sahne/prefab kurulumuna girmez, oyunda ilk gerektiğinde kurulur.
+            var cover = new GameObject("HandCover") { hideFlags = HideFlags.DontSave };
+            cover.transform.SetParent(body.transform, false);
+            handCover = cover.AddComponent<SpriteRenderer>();
+            handCover.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+
+            var mask = new GameObject("HandMask") { hideFlags = HideFlags.DontSave };
+            mask.transform.SetParent(body.transform, false);
+            handMask = mask.AddComponent<SpriteMask>();
+            handMask.alphaCutoff = 0.5f;
+        }
+
+        /// <summary>Karenin el maskesi.</summary>
+        private bool TryHand(SocketFrame frame, out HandMask hand)
+        {
+            hand = default;
+            return Hands != null && Hands.TryGet(frame.body, out hand);
+        }
+
+        /// <summary>
+        /// Kabzanın oturduğu nokta (soket düzleminde): soket + ince ayar kayması, açıksa yumruğun ortasına düzeltilmiş.
+        /// İnce ayar kılıcı yumruğun ortasından kaydırır (maske yeniden kurulmadan).
+        /// </summary>
+        public Vector2 GripPoint(SocketFrame frame, Vector2 tuningOffset = default,
+            EquipmentAdjustments.Hand handRule = EquipmentAdjustments.Hand.Unchanged)
+        {
+            var grip = HandMask.GripOf(frame.weapon, tuningOffset);
+            return gripAtHandCenter && handRule != EquipmentAdjustments.Hand.Under && TryHand(frame, out var hand)
+                ? grip + hand.Correction
+                : grip;
+        }
 
         /// <summary>Gövdenin şu anki karesine göre silahı/kalkanı yerleştirir (testlerde elle çağrılabilir).</summary>
         public void Apply()
@@ -141,7 +277,11 @@ namespace ShardsOfTheRealm.Gameplay.Animation
 
             if (weapon != null && weaponPivot != null)
             {
-                weaponPivot.localPosition = bodyOffset + sockets.ToLocal(frame.weapon) + tweak.weaponOffset / ppu;
+                weaponPivot.localPosition = bodyOffset + sockets.ToLocal(GripPoint(frame, tweak.weaponOffset, tweak.hand));
+                // "Kabza elin üstünde": yumruk öne çizilmez. "El kabzanın üstünde": bulunduğu her karede çizilir.
+                // Seçim yoksa yalnızca animasyonun her karesinde yumruk bulunduysa (bir anda belirip kaybolmasın).
+                handFound = tweak.hand != EquipmentAdjustments.Hand.Under && TryHand(frame, out var hand) &&
+                            (hand.steady || tweak.hand == EquipmentAdjustments.Hand.Over);
                 weaponPivot.localRotation = Quaternion.Euler(0f, 0f, WeaponRotation(frame.weaponAngle + tweak.weaponAngle));
                 weapon.transform.localPosition = weaponGripOffset;
                 var weaponFront = Front(frame.weaponFront, tweak.weaponLayer);

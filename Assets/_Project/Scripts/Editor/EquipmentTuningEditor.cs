@@ -58,6 +58,7 @@ namespace ShardsOfTheRealm.EditorTools
                 settings.MarkChanged();
                 EditorUtility.SetDirty(settings);
             }
+
         }
 
         private void OnDisable()

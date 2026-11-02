@@ -17,8 +17,9 @@ namespace ShardsOfTheRealm.Tests
             return settings != null ? settings.Resolve(frame.direction, frame.pose) : EquipmentAdjustments.Adjustment.None;
         }
 
+        /// <summary>Kabza: soket + ince ayar; el maskesi güncelse yumruğun ortası (EquipmentRig.GripPoint).</summary>
         public static Vector3 WeaponPivot(GameObject player, CharacterSockets sockets, SocketFrame frame) =>
-            sockets.ToLocal(frame.weapon) + TweakFor(player, frame).weaponOffset / sockets.PixelsPerUnit;
+            sockets.ToLocal(player.GetComponent<EquipmentRig>().GripPoint(frame, TweakFor(player, frame).weaponOffset));
 
         /// <summary>Kalkanın bu karede görünen yüzünün resim adı (ör. "iron_shield_south").</summary>
         public static string ShieldSprite(GameObject player, string shieldId, SocketFrame frame)

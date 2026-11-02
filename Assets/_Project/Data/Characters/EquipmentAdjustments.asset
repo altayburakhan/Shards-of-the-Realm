@@ -13,17 +13,7 @@ MonoBehaviour:
   m_Name: EquipmentAdjustments
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Animation.EquipmentAdjustments
   rules:
-  - note: 
-    direction: 1
-    pose: 3
-    shieldOffset: {x: 23.3, y: 3.06}
-    shieldAngle: 0
-    shieldLayer: 0
-    shieldView: 0
-    weaponOffset: {x: 0, y: 0}
-    weaponAngle: 0
-    weaponLayer: 0
-  - note: 
+  - note: "sa\u011F"
     direction: 0
     pose: 0
     shieldOffset: {x: 8.17, y: 5.03}
@@ -33,7 +23,8 @@ MonoBehaviour:
     weaponOffset: {x: 0, y: 0}
     weaponAngle: 0
     weaponLayer: 0
-  - note: 
+    hand: 0
+  - note: "sa\u011F"
     direction: 0
     pose: 1
     shieldOffset: {x: 15.4, y: 2.89}
@@ -43,7 +34,8 @@ MonoBehaviour:
     weaponOffset: {x: 0, y: 0}
     weaponAngle: 0
     weaponLayer: 0
-  - note: 
+    hand: 2
+  - note: "sa\u011F"
     direction: 0
     pose: 3
     shieldOffset: {x: 1.87, y: 0.92}
@@ -53,57 +45,19 @@ MonoBehaviour:
     weaponOffset: {x: 3.03, y: -1.38}
     weaponAngle: 82.3
     weaponLayer: 0
-  - note: 
-    direction: 4
-    pose: 0
-    shieldOffset: {x: 4, y: 1.89}
-    shieldAngle: 0
-    shieldLayer: 0
-    shieldView: 0
-    weaponOffset: {x: -12.8, y: 4.23}
-    weaponAngle: 0
-    weaponLayer: 0
-  - note: 
-    direction: 4
-    pose: 1
-    shieldOffset: {x: 4, y: 1.89}
-    shieldAngle: 0
-    shieldLayer: 0
-    shieldView: 0
-    weaponOffset: {x: -13.4, y: 4.23}
-    weaponAngle: 270
-    weaponLayer: 0
-  - note: 
-    direction: 3
-    pose: 1
-    shieldOffset: {x: 4, y: 1.89}
-    shieldAngle: 0
-    shieldLayer: 1
-    shieldView: 1
-    weaponOffset: {x: -0.93, y: -1.73}
-    weaponAngle: 97.99
-    weaponLayer: 0
-  - note: 
-    direction: 3
-    pose: 0
-    shieldOffset: {x: 4, y: 1.89}
-    shieldAngle: 0
-    shieldLayer: 1
-    shieldView: 1
-    weaponOffset: {x: -0.93, y: -1.73}
-    weaponAngle: 97.99
-    weaponLayer: 0
-  - note: 
-    direction: 3
+    hand: 0
+  - note: "sa\u011F-yukar\u0131"
+    direction: 1
     pose: 3
-    shieldOffset: {x: -1.54, y: 2.55}
+    shieldOffset: {x: 23.3, y: 3.06}
     shieldAngle: 0
-    shieldLayer: 2
-    shieldView: 3
-    weaponOffset: {x: -14.12, y: -2.56}
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: 0, y: 0}
     weaponAngle: 0
     weaponLayer: 0
-  - note: 
+    hand: 0
+  - note: "sa\u011F-a\u015Fa\u011F\u0131"
     direction: 7
     pose: 0
     shieldOffset: {x: -0.48, y: 1.89}
@@ -113,17 +67,19 @@ MonoBehaviour:
     weaponOffset: {x: -0.93, y: -1.73}
     weaponAngle: 97.99
     weaponLayer: 0
-  - note: 
+    hand: 0
+  - note: "sa\u011F-a\u015Fa\u011F\u0131"
     direction: 7
     pose: 1
     shieldOffset: {x: -0.48, y: 1.89}
     shieldAngle: 0
     shieldLayer: 1
     shieldView: 1
-    weaponOffset: {x: 5.3, y: -6.6}
-    weaponAngle: -52.3
+    weaponOffset: {x: 7.24, y: -7.46}
+    weaponAngle: -89.3
     weaponLayer: 0
-  - note: 
+    hand: 1
+  - note: "sa\u011F-a\u015Fa\u011F\u0131"
     direction: 7
     pose: 3
     shieldOffset: {x: -2.86, y: 1.89}
@@ -133,23 +89,92 @@ MonoBehaviour:
     weaponOffset: {x: 5.3, y: -2.56}
     weaponAngle: -92.3
     weaponLayer: 0
-  - note: 
+    hand: 0
+  - note: sol
+    direction: 4
+    pose: 0
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: -12.8, y: 4.23}
+    weaponAngle: 0
+    weaponLayer: 0
+    hand: 0
+  - note: sol
+    direction: 4
+    pose: 1
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: 0
+    weaponOffset: {x: -13.4, y: 4.23}
+    weaponAngle: 270
+    weaponLayer: 0
+    hand: 0
+  - note: "sol-yukar\u0131"
+    direction: 3
+    pose: 1
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: -0.93, y: -1.73}
+    weaponAngle: 97.99
+    weaponLayer: 0
+    hand: 0
+  - note: "sol-yukar\u0131"
+    direction: 3
+    pose: 0
+    shieldOffset: {x: 4, y: 1.89}
+    shieldAngle: 0
+    shieldLayer: 1
+    shieldView: 1
+    weaponOffset: {x: -0.93, y: -1.73}
+    weaponAngle: 97.99
+    weaponLayer: 0
+    hand: 0
+  - note: "sol-yukar\u0131"
+    direction: 3
+    pose: 3
+    shieldOffset: {x: -1.54, y: 2.55}
+    shieldAngle: 0
+    shieldLayer: 2
+    shieldView: 3
+    weaponOffset: {x: -14.12, y: -2.56}
+    weaponAngle: 0
+    weaponLayer: 0
+    hand: 0
+  - note: "sol-a\u015Fa\u011F\u0131"
+    direction: 5
+    pose: -1
+    shieldOffset: {x: 0, y: 0}
+    shieldAngle: 0
+    shieldLayer: 0
+    shieldView: -1
+    weaponOffset: {x: 3.77, y: 0}
+    weaponAngle: 46.63
+    weaponLayer: 2
+    hand: 1
+  - note: "a\u015Fa\u011F\u0131"
     direction: 6
     pose: 0
     shieldOffset: {x: -2.86, y: 1.89}
     shieldAngle: 0
     shieldLayer: 1
     shieldView: 1
-    weaponOffset: {x: 3.08, y: -1.81}
+    weaponOffset: {x: 4.46, y: -2.9299998}
     weaponAngle: -79.2
     weaponLayer: 0
-  - note: 
+    hand: 0
+  - note: "a\u015Fa\u011F\u0131"
     direction: 6
     pose: 1
     shieldOffset: {x: -2.86, y: 1.89}
     shieldAngle: 0
     shieldLayer: 1
     shieldView: 1
-    weaponOffset: {x: 3.08, y: -1.81}
+    weaponOffset: {x: 4.08, y: -2.81}
     weaponAngle: -79.2
     weaponLayer: 0
+    hand: 0
