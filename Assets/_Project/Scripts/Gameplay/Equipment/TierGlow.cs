@@ -7,8 +7,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// Eşyanın tier efekti, piksel ölçekli (Shards/SpriteTierAura, Resources/TierAura): tier yükseldikçe katlanır.
     ///   Yeşil   : 1 piksel net kenar, yavaş nabız.
     ///   Mavi    : kenar + 1 piksel soluk parıltı + arada bir üstünden geçen ışık şeridi.
-    ///   Mor     : kenar + 2 piksel alev gibi titreyen parıltı + daha sık şerit + yükselen kıvılcımlar.
-    ///   Turuncu : mordaki her şey daha yoğun, yıldız biçimli kıvılcımlar.
+    ///   Mor     : kenar + 2 piksel alev gibi titreyen parıltı + şerit + seyrek yıldız pırıltıları (PixelLab).
+    ///   Turuncu : mordan güçlü parıltı, daha sık şerit + yavaşça yükselen seyrek ateş közleri (PixelLab; yıldız yok).
     /// Aura eşyanın hemen arkasında, şerit hemen önünde (aynı çizim sırası, derinlikle ayrılır; aradaki hiçbir şeyin
     /// üstüne binmez). Beyaz tierde ve tahta eşyalarda (EquipmentDefinition.tierGlow kapalı) yoktur. Hedef görseli
     /// (eldeki kılıç/kalkan, yerdeki eşya) her karede izler: aynı resim, aynalama, görünürlük, çizim sırası.
@@ -51,13 +51,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case EquipmentTier.Purple:
                     return new Style
                     {
-                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.4f, flicker = true, shinePeriod = 3f, sparkles = 2,
+                        outlineAlpha = 0.95f, glowWidth = 2, glowAlpha = 0.35f, flicker = true, shinePeriod = 3.5f, sparkles = 1,
                     };
                 case EquipmentTier.Orange:
                     return new Style
                     {
-                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.55f, flicker = true, shinePeriod = 2.2f, sparkles = 2,
-                        embers = true,
+                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.6f, flicker = true, shinePeriod = 2f, embers = true,
                     };
                 default:
                     return default;
@@ -206,6 +205,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         /// <summary>Morda ikinci yıldız katmanı yarım döngü kaydırılır ve aynalanır: daha yoğun, tekrar etmeyen.</summary>
         public const float SecondLayerPhase = 0.5f;
+        /// <summary>Yıldızların saydamlığı (göz yormasın).</summary>
+        public const float SparkleAlpha = 0.8f;
 
         // PixelLab döngüleri dünyada durur (savrulan kılıçla dönmez): eşyanın ortasında, tier rengine boyanmış.
         private void UpdateOverlays(Style style)
@@ -246,12 +247,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 AddOverlay(effects.glint, Color.Lerp(color, Color.white, 0.6f), new Vector2(0.6f, 0.6f), 0f, false, effects.material);
             if (style.embers)
                 AddOverlay(effects.embers, Color.white, new Vector2(0f, -0.2f), 0f, false, effects.material);
+            // Yıldızlar tierin açık renginde, biraz soluk (gösterişsiz).
             for (var i = 0; i < style.sparkles; i++)
-            {
-                // Turuncuda yıldızlar altın, morda tierin açık rengi.
-                var tint = style.embers ? new Color(1f, 0.85f, 0.45f, 1f) : bright;
-                AddOverlay(effects.sparkles, tint, Vector2.zero, i * SecondLayerPhase, i % 2 == 1, effects.material);
-            }
+                AddOverlay(effects.sparkles, new Color(bright.r, bright.g, bright.b, SparkleAlpha), Vector2.zero,
+                    i * SecondLayerPhase, i % 2 == 1, effects.material);
         }
 
         private void AddOverlay(Sprite[] frames, Color tint, Vector2 offset, float phase, bool flip, Material overlayMaterial)

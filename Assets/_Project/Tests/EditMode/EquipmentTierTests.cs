@@ -135,7 +135,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.Greater(purple.sparkles, 0);
             Assert.IsTrue(blue.glint, "mavide pırıltı");
             Assert.IsTrue(orange.embers, "turuncuda közler");
-            Assert.GreaterOrEqual(orange.sparkles, purple.sparkles);
+            Assert.AreEqual(0, orange.sparkles, "turuncuda yıldız yok: mordan farklı");
+            Assert.Greater(orange.glowAlpha, purple.glowAlpha, "turuncu mordan güçlü");
             Assert.Less(orange.shinePeriod, purple.shinePeriod, "turuncuda şerit daha sık");
             Assert.IsNotNull(TierGlow.LoadMaterial(), "Resources/TierAura malzemesi");
             Assert.AreEqual("Shards/SpriteTierAura", TierGlow.LoadMaterial().shader.name);
@@ -170,7 +171,7 @@ namespace ShardsOfTheRealm.Tests
                 Assert.Less(glow.Shine.transform.position.z, icon.transform.position.z, "şerit önde");
                 Assert.AreEqual(1, glow.SparkleCount, "mavide tek pırıltı (PixelLab)");
                 pickup.SetItem(iron, EquipmentTier.Orange);
-                Assert.AreEqual(3, glow.SparkleCount, "turuncuda közler ve iki kat yıldız");
+                Assert.AreEqual(1, glow.SparkleCount, "turuncuda yalnızca közler");
                 var effects = TierEffects.Current;
                 Assert.IsNotNull(effects, "Resources/TierEffects");
                 Assert.Greater(effects.sparkles.Length, 0);
