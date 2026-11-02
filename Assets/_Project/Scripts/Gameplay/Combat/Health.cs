@@ -159,6 +159,18 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         }
 
         /// <summary>
+        /// Can feda etmek (ör. kan sunağı): tam amount kadar can düşer; zırh, lanet, hasar artışı ve dokunulmazlık
+        /// işlemez. Asla öldürmez: amount canın tamamına yetiyorsa (en az 1 can kalmıyorsa) hiçbir şey olmaz, 0 döner.
+        /// </summary>
+        public int Sacrifice(int amount, GameObject source)
+        {
+            if (IsDead || amount <= 0 || amount >= Current)
+                return 0;
+            var hit = new DamageInfo(amount, Vector2.zero, 0f, source, false, DamageKind.Bleed);
+            return Report(hit, Pool.TakeDamage(amount));
+        }
+
+        /// <summary>
         /// Süreli hasar (ör. kanama, zehir, yanma): vuruş sonrası dokunulmazlığa takılmaz ve dokunulmazlık vermez, savurmaz.
         /// Ölüyse 0.
         /// </summary>

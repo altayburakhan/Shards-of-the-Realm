@@ -10,9 +10,9 @@ namespace ShardsOfTheRealm.Tests
     public class BloodAltarTests
     {
         [Test]
-        public void Sacrifice_CostsTwentyPercent_OnlyOnce_NotWhenTooWeak()
+        public void Sacrifice_CostsQuarter_OnlyOnce_NeverKills()
         {
-            Assert.AreEqual(20, BloodAltar.CostFor(100));
+            Assert.AreEqual(25, BloodAltar.CostFor(100));
             Assert.AreEqual(1, BloodAltar.CostFor(3), "En az 1");
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.AltarPrefabPath(SandboxSceneBuilder.DefaultRoot));
@@ -27,19 +27,22 @@ namespace ShardsOfTheRealm.Tests
                 var used = 0;
                 altar.Used += _ => used++;
 
-                health.TakeDamage(new DamageInfo(85, Vector2.right));
+                health.TakeDamage(new DamageInfo(75, Vector2.right));
                 altar.Interact(player);
-                Assert.AreEqual(15, health.Current, "Canı yetmezken kan alınmaz");
+                Assert.AreEqual(25, health.Current, "Bedel kadar can varsa da feda edilmez (ölürdü)");
                 Assert.IsFalse(altar.IsUsed);
 
-                health.Heal(85);
+                health.Heal(1);
+                // Lanet alınan hasarı artırır ama bedeli büyütmez.
+                Hex.Apply(player, 5f, 0.2f);
                 altar.Interact(player);
-                Assert.AreEqual(80, health.Current, "Azami canın %20'si");
+                Assert.AreEqual(1, health.Current, "Tam %25 alınır, lanet işlemez");
+                Assert.IsFalse(health.IsDead);
                 Assert.IsTrue(altar.IsUsed);
                 Assert.AreEqual(1, used);
                 Assert.IsFalse(altar.CanInteract);
                 altar.Interact(player);
-                Assert.AreEqual(80, health.Current, "Bir kez kullanılır");
+                Assert.AreEqual(1, health.Current, "Bir kez kullanılır");
             }
             finally
             {

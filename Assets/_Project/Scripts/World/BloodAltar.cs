@@ -10,13 +10,14 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Kan sunağı: bazı bölümlerde odanın kenarında durur (AltarPlacement). Yanına gelince "[E] Kan sun" yazar; sunarsan
-    /// azami canının CostFraction'ı kadar can kaybedersin ve yükseltme seçimi açılır (Used; DungeonRun). Canın yetmiyorsa
-    /// (en az 1 can kalmalı) "Canın yetmez" yazar. Bir kez kullanılır; sonra kan kurur, ışığı söner.
+    /// her zaman azami canının CostFraction'ı (%25) kadar can feda edersin ve yükseltme seçimi açılır (Used; DungeonRun).
+    /// Bedel tam alınır (lanet, zırh, hasar artışı işlemez; Health.Sacrifice) ve asla öldürmez: o kadar canın yoksa (en az
+    /// 1 can kalmalı) feda edemezsin, "Canın yetmez" yazar. Bir kez kullanılır; sonra kan kurur, ışığı söner.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class BloodAltar : MonoBehaviour, IInteractable
     {
-        public const float CostFraction = 0.2f;
+        public const float CostFraction = 0.25f;
         /// <summary>Bu bölümden itibaren her bölümde Chance olasılıkla çıkar.</summary>
         public const int FromRoom = 2;
         public const float Chance = 0.3f;
@@ -72,9 +73,8 @@ namespace ShardsOfTheRealm.World
                     prompt.text = TooWeakText;
                 return;
             }
-            // Zırhı ve kalkanı aşar, savurmaz: kanama gibi işler.
-            // Dokunulmazken (az önce vurulduysa) kan alınamaz: sunak kullanılmış sayılmaz.
-            if (health.TakeDamage(new DamageInfo(cost, Vector2.zero, 0f, gameObject, kind: DamageKind.Bleed, ignoresArmor: true)) <= 0)
+            // Bedel tam ve filtresiz alınır: lanet ya da hasar artışı onu büyütüp öldüremez.
+            if (health.Sacrifice(cost, gameObject) <= 0)
                 return;
             IsUsed = true;
             SetFocused(false);
