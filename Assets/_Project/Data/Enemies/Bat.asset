@@ -28,7 +28,7 @@ MonoBehaviour:
   attackRange: 1
   attackWindup: 0.25
   attackRecovery: 0.35
-  attackCooldown: 0.9
+  attackCooldown: 1
   attackKnockback: 2
   ranged: 0
   projectile: {fileID: 0}

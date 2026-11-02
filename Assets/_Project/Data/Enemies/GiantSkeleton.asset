@@ -24,11 +24,11 @@ MonoBehaviour:
   flying: 0
   undead: 1
   aggroRange: 8
-  attackDamage: 30
+  attackDamage: 35
   attackRange: 1.4
-  attackWindup: 0.6
+  attackWindup: 1
   attackRecovery: 0.6
-  attackCooldown: 2
+  attackCooldown: 3
   attackKnockback: 3
   ranged: 0
   projectile: {fileID: 0}
