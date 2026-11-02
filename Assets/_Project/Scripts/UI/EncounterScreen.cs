@@ -168,8 +168,8 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        private static string Number(float value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        private static string Percent(float fraction) => "%" + Number(Mathf.Round(fraction * 1000f) / 10f);
+        private static string Number(float value) => Loc.Number(value);
+        private static string Percent(float fraction) => Loc.Percent(fraction);
 
         /// <summary>Elementin ne yaptığı, dengedeki sayılarla (yoksa null).</summary>
         public static string EliteText(EliteElement element, EnemyBalance balance)

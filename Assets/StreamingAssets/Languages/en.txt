@@ -5,6 +5,9 @@
 #   - Line format:  key = text
 #   - Do not change the key (left of "="); only edit the text on the right.
 #   - \n is a new line. {0}, {1} ... are replaced by a number or a name; you may reorder them.
+#   - A number that comes from a game value is never typed: write {0}, {1} ... and the game fills in the current value,
+#     so the text follows when the value is changed in Unity.
+#   - The game only gives the number; the sign (+/-), percent and unit are written in the text. English: +{0}%, -{0}%.
 #   - Lines starting with # are comments.
 # Any key missing here falls back to Turkish (tr.txt).
 # ============================================================
@@ -18,6 +21,7 @@ language.culture = en-US
 common.back = Back
 common.cancel = Cancel
 common.gold_amount = {0} gold
+common.percent = {0}%
 common.none = none
 
 # ------------------------------------------------------------
@@ -764,15 +768,15 @@ elite.fire.text = Fire elite: every unblocked hit (arrows included) burns you fo
 elite.fire.tip = Raise your shield: blocked hits don't burn.
 elite.water.name = Water
 elite.water.title = Water Elite
-elite.water.text = Water elite: restores {1} of its max health every {0} s; it keeps going even while hit.
+elite.water.text = Water elite: restores {1}% of its max health every {0} s; it keeps going even while hit.
 elite.water.tip = Press the attack and finish it fast; if you pause, it heals.
 elite.air.name = Air
 elite.air.title = Air Elite
-elite.air.text = Air elite: walks {0} faster and waits {1} less between attacks.
+elite.air.text = Air elite: walks {0}% faster and waits {1}% less between attacks.
 elite.air.tip = You can't outrun it; block and strike back.
 elite.earth.name = Earth
 elite.earth.title = Earth Elite
-elite.earth.text = Earth elite is even bigger than other elites and has {0}x health; it takes {1} less damage from hits.
+elite.earth.text = Earth elite is even bigger than other elites and has {0}x health; it takes {1}% less damage from hits.
 elite.earth.tip = Poison and burning hit it in full; melt it with damage over time.
 
 # ------------------------------------------------------------

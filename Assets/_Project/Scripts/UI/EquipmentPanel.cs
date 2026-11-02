@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
@@ -403,9 +402,9 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+        private static string Number(float value) => Loc.Number(value);
 
-        private static string Percent(float fraction) => Mathf.RoundToInt(fraction * 100f).ToString(CultureInfo.InvariantCulture);
+        private static string Percent(float fraction) => Loc.Percent(fraction);
 
         private static void Show(Image icon, EquipmentDefinition item)
         {

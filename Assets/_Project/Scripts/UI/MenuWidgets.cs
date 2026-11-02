@@ -129,7 +129,7 @@ namespace ShardsOfTheRealm.UI
         {
             var percent = slider.transform.parent.Find("Percent");
             if (percent != null && percent.TryGetComponent(out Text text))
-                text.text = Mathf.RoundToInt(slider.value * 100f) + "%";
+                text.text = Core.Localization.Loc.PercentText(Mathf.Round(slider.value * 100f) / 100f);
         }
 
         private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)

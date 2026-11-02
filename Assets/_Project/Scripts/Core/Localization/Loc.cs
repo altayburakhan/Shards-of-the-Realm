@@ -111,6 +111,30 @@ namespace ShardsOfTheRealm.Core.Localization
         /// <summary>Metindeki {0}, {1}... yer tutucularını doldurur (sayılar noktalı ondalıkla).</summary>
         public static string Format(string key, params object[] args) => Fill(Get(key), args);
 
+        // METİNLERDEKİ SAYILAR İÇİN STANDART (dil dosyalarının başında da yazar):
+        //  - Oyundaki bir değerden gelen sayı metne elle yazılmaz: metinde {0}, {1}... olur, kod doldurur.
+        //  - Kod yalnızca çıplak sayıyı verir (Number / Percent): işaret (+/-), yüzde (%) ve birim metindedir.
+        //    Türkçe "%{0}", İngilizce "{0}%" — yüzdenin yeri dile göredir, kodda "%" eklenmez.
+        //  - Yalnızca yüzde gösterilecekse (metin yoksa) PercentText: dilin "common.percent" kalıbını kullanır.
+
+        /// <summary>
+        /// Metne konacak sayı: tamsa tam, değilse en çok 2 ondalık (noktalı). İşareti metin taşıyorsa büyüklüğü ver
+        /// (Mathf.Abs); işaret değiştirmez, verilen değer neyse odur.
+        /// </summary>
+        public static string Number(float value)
+        {
+            var rounded = Mathf.Round(value);
+            return Mathf.Abs(value - rounded) < 0.005f
+                ? ((int)rounded).ToString(CultureInfo.InvariantCulture)
+                : value.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Oranın yüzdesi, "%" olmadan (0.15 -> "15", 0.125 -> "12.5").</summary>
+        public static string Percent(float fraction) => Number(Mathf.Round(fraction * 1000f) / 10f);
+
+        /// <summary>Tek başına yüzde yazısı, dilin kalıbıyla (Türkçe "%15", İngilizce "15%").</summary>
+        public static string PercentText(float fraction) => Format("common.percent", Percent(fraction));
+
         public static string Fill(string text, params object[] args)
         {
             if (args == null || args.Length == 0 || string.IsNullOrEmpty(text))

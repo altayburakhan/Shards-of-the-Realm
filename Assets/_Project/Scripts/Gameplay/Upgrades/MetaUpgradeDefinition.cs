@@ -108,9 +108,6 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         public string Describe() => Core.Localization.Loc.Fill(DescriptionFormat, FormatValue(ShownValue));
 
-        public static string FormatValue(float value) =>
-            Mathf.Approximately(value, Mathf.Round(value))
-                ? Mathf.RoundToInt(value).ToString()
-                : value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        public static string FormatValue(float value) => Core.Localization.Loc.Number(value);
     }
 }

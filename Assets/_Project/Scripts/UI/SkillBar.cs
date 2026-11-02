@@ -162,7 +162,7 @@ namespace ShardsOfTheRealm.UI
             return Loc.Get("skillbar.shield_special.none");
         }
 
-        private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+        private static string Number(float value) => Loc.Number(value);
 
         private void Build(Font font, Sprite[] icons, Sprite frame, HudTooltip tooltip)
         {

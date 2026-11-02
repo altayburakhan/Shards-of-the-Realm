@@ -98,7 +98,7 @@ namespace ShardsOfTheRealm.Generation
                 return Mathf.RoundToInt(value).ToString(CultureInfo.InvariantCulture);
             if (parameter == GenerationParameter.EnemyDensity)
                 return value.ToString("0.#", CultureInfo.InvariantCulture);
-            return "%" + Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture);
+            return Loc.PercentText(Mathf.Round(value * 100f) / 100f);
         }
     }
 }

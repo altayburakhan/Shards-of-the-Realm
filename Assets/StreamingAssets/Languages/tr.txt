@@ -5,6 +5,9 @@
 #   - Satır biçimi:  anahtar = metin
 #   - Anahtarı (eşittirin solu) değiştirme; yalnızca sağdaki metni düzenle.
 #   - \n yeni satırdır. {0}, {1} ... yerine oyun bir sayı ya da isim koyar; sırasını değiştirebilirsin.
+#   - Oyundaki bir değerden gelen sayı elle yazılmaz: {0}, {1} ... olur, oyun güncel değeri koyar. Böylece değer
+#     Unity'de (Tools/Shards/Gelişim Ayarları, Düşman Ayarları) değişince yazı da değişir.
+#   - Oyun yalnızca sayıyı verir; işaret (+/-), yüzde ve birim metinde yazılır. Türkçede yüzde önde: +%{0}, -%{0}.
 #   - # ile başlayan satırlar yorumdur.
 # Yeni dil: bu dosyayı kopyala (ör. en.txt), "language.name" satırını ve metinleri çevir.
 # Ayarlar > Dil ile seçilir. Bir dilde olmayan metin Türkçeden gelir.
@@ -19,6 +22,7 @@ language.culture = tr-TR
 common.back = Geri
 common.cancel = Vazgeç
 common.gold_amount = {0} altın
+common.percent = %{0}
 common.none = yok
 
 # ------------------------------------------------------------
@@ -765,15 +769,15 @@ elite.fire.text = Ateş eliti: bloklanmayan her vuruşu (okları dahil) seni {0}
 elite.fire.tip = Kalkanını kaldır: bloklanan vuruş yakmaz.
 elite.water.name = Su
 elite.water.title = Su Eliti
-elite.water.text = Su eliti: {0} sn'de bir azami canının {1} kadarını yeniler; vurulsa da durmaz.
+elite.water.text = Su eliti: {0} sn'de bir azami canının %{1} kadarını yeniler; vurulsa da durmaz.
 elite.water.tip = Yüklen ve hızlı bitir; ara verirsen canı dolar.
 elite.air.name = Hava
 elite.air.title = Hava Eliti
-elite.air.text = Hava eliti: {0} hızlı yürür, saldırıları arasında {1} daha az bekler.
+elite.air.text = Hava eliti: %{0} hızlı yürür, saldırıları arasında %{1} daha az bekler.
 elite.air.tip = Ondan kaçamazsın; blokla ve karşılık ver.
 elite.earth.name = Toprak
 elite.earth.title = Toprak Eliti
-elite.earth.text = Toprak eliti öteki elitlerden de iri ve {0} kat canlıdır; vuruşlardan {1} az hasar alır.
+elite.earth.text = Toprak eliti öteki elitlerden de iri ve {0} kat canlıdır; vuruşlardan %{1} az hasar alır.
 elite.earth.tip = Zehir ve yanma azalmadan işler; süreli hasarla erit.
 
 # ------------------------------------------------------------
