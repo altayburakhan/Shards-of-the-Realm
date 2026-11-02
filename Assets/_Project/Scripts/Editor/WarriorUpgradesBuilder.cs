@@ -6,8 +6,9 @@ using UnityEngine;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Savaşçıya özel tier'lı yükseltmeler (Dengeleme_Degerleri.txt, 1.2 A). Değerler burada tutulur; sahne kurulurken
-    /// Data/Upgrades altındaki asset'ler bunlarla güncellenir. Alt sınıflar: Fighter (vuruş gücü), Sentinel (can ve kalkan).
+    /// Savaşçıya özel tier'lı yükseltmeler (Gelisim_Listesi.txt). Buradaki değerler yalnızca asset ilk kurulurken (ya da
+    /// resetValues ile) yazılır; sonra Unity'den (Tools/Shards/Gelişim Ayarları) yapılan ayarlar sahne kurulumunda korunur.
+    /// Alt sınıflar: Fighter (vuruş gücü), Sentinel (can ve kalkan).
     /// Her tier öncekinin yerini alır: bir tier'ın değerleri o tier'daki tam durumu anlatır.
     /// </summary>
     public static class WarriorUpgradesBuilder
@@ -21,17 +22,24 @@ namespace ShardsOfTheRealm.EditorTools
         private static StatModifier Mul(PlayerStat stat, float value) => StatModifier.Multiply(stat, value);
         private static StatModifier Add(PlayerStat stat, float value) => StatModifier.Add(stat, value);
 
-        /// <summary>Asset'leri oluşturur/günceller; eski kill_shield (artık Yüzyüze) silinir.</summary>
-        public static void Apply()
+        private static bool overwrite;
+
+        /// <summary>
+        /// Eksik asset'leri kurar; eski kill_shield (artık Yüzyüze) silinir. resetValues: var olanların tier değerleri
+        /// de koddakilerle değiştirilir (Unity'deki ayarlar gider).
+        /// </summary>
+        public static void Apply(bool resetValues = false)
         {
+            overwrite = resetValues;
             Upgrade("heavy_blow", "Ağır Darbe", Fighter, UpgradeEffect.None,
                 Tier("Kılıç hasarı +%30\nSaldırı hızı -%20\nİtme +2 birim",
                     Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 0.8f), Add(PlayerStat.Knockback, 2f)),
-                Tier("Kılıç hasarı +%60\nSaldırı hızı -%40\nİtme +3 birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman 30 ek hasar alır",
-                    Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.6f), Add(PlayerStat.Knockback, 3f),
+                Tier("Kılıç hasarı +%60\nSaldırı hızı -%40\nİtme +4 birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman 30 ek hasar alır",
+                    Mul(PlayerStat.AttackDamage, 1.6f), Mul(PlayerStat.AttackSpeed, 0.6f), Add(PlayerStat.Knockback, 4f),
                     Add(PlayerStat.WallSlamDamage, 30f)),
-                Tier("Kılıç hasarı +%100\nİtme +5 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır",
-                    Mul(PlayerStat.AttackDamage, 2f), Add(PlayerStat.Knockback, 5f), Add(PlayerStat.WallSlamDamage, 50f)));
+                Tier("Kılıç hasarı +%100\nSaldırı hızı -%60\nİtme +6 birim\nİtilip yapıya çarpan düşman 50 ek hasar alır",
+                    Mul(PlayerStat.AttackDamage, 2f), Mul(PlayerStat.AttackSpeed, 0.4f), Add(PlayerStat.Knockback, 6f),
+                    Add(PlayerStat.WallSlamDamage, 50f)));
 
             // Kılıç savurmada her sonraki düşman temelde biraz az hasar alır (PlayerCombat.cleaveFalloff, Unity'den
             // ayarlanır). Çarpanla: temel değer ne olursa olsun Tier 1 yarıya indirir, Tier 2-3 tamamen kaldırır.
@@ -40,7 +48,7 @@ namespace ShardsOfTheRealm.EditorTools
                     Mul(PlayerStat.CleaveFalloff, 0.5f)),
                 Tier("Kılıç savurmada her düşman aynı hasarı alır",
                     Mul(PlayerStat.CleaveFalloff, 0f)),
-                Tier("Kılıç savurmada her düşman aynı hasarı alır\nKombo (art arda 3. saldırı): 2 birim ileri atılırsın",
+                Tier("Kılıç savurmada her düşman aynı hasarı alır\nKombo (art arda 3. saldırı): hareket yönüne 2 birim atılırsın",
                     Mul(PlayerStat.CleaveFalloff, 0f), Add(PlayerStat.ComboDash, 2f)));
 
             Upgrade("blood_passion", "Kan Tutkusu", Fighter, UpgradeEffect.None,
@@ -127,7 +135,8 @@ namespace ShardsOfTheRealm.EditorTools
         private static void Upgrade(string id, string displayName, string subclass, UpgradeEffect effect, params UpgradeTier[] tiers)
         {
             var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf(id));
-            if (upgrade == null)
+            var isNew = upgrade == null;
+            if (isNew)
             {
                 upgrade = UpgradeDefinition.Create(id, displayName);
                 AssetDatabase.CreateAsset(upgrade, PathOf(id));
@@ -137,9 +146,12 @@ namespace ShardsOfTheRealm.EditorTools
             upgrade.classId = "warrior";
             upgrade.subclass = subclass;
             upgrade.effect = effect;
-            upgrade.modifiers.Clear();
-            upgrade.tiers = new List<UpgradeTier>(tiers);
-            upgrade.description = tiers[0].description;
+            if (isNew || overwrite)
+            {
+                upgrade.modifiers.Clear();
+                upgrade.tiers = new List<UpgradeTier>(tiers);
+                upgrade.description = tiers[0].description;
+            }
             upgrade.Validate();
             EditorUtility.SetDirty(upgrade);
         }

@@ -69,12 +69,13 @@ namespace ShardsOfTheRealm.Tests
 
             Assert.IsTrue(upgrades.Apply(heavy));
             Assert.AreEqual(16f, combat.AttackDamage, 0.001f, "Tier 2: 10 × 1.6 (Tier 1'in ×1.3'ü gider)");
-            Assert.AreEqual(baseKnockback + 3f, combat.Knockback, 0.001f, "İtme +3 (Tier 1'in +2'si gider)");
+            Assert.AreEqual(baseKnockback + 4f, combat.Knockback, 0.001f, "İtme +4 (Tier 1'in +2'si gider)");
             Assert.AreEqual(baseCooldown / 0.6f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı -%40");
 
             Assert.IsTrue(upgrades.Apply(heavy));
             Assert.AreEqual(20f, combat.AttackDamage, 0.001f, "Tier 3: ×2");
-            Assert.AreEqual(baseCooldown, combat.AttackCooldownSeconds, 0.001f, "Tier 3'te saldırı hızı cezası yok");
+            Assert.AreEqual(baseKnockback + 6f, combat.Knockback, 0.001f, "İtme +6");
+            Assert.AreEqual(baseCooldown / 0.4f, combat.AttackCooldownSeconds, 0.001f, "Saldırı hızı -%60");
             Assert.IsFalse(upgrades.CanTake(heavy), "3 tier bitti");
         }
 
@@ -263,7 +264,14 @@ namespace ShardsOfTheRealm.Tests
             effects.OnAttacked(2);
             Assert.IsFalse(movement.IsDashing, "Kombo değil: atılma yok");
             effects.OnAttacked(3);
-            Assert.IsTrue(movement.IsDashing, "Kombo (3. saldırı): ileri atılır");
+            Assert.IsTrue(movement.IsDashing, "Kombo (3. saldırı): atılır");
+        }
+
+        [Test]
+        public void ComboDash_FollowsMovementDirection()
+        {
+            Assert.AreEqual(Vector2.up, FighterEffects.DashDirection(new Vector2(0f, 0.5f), Vector2.right), "Yürürken hareket yönüne");
+            Assert.AreEqual(Vector2.right, FighterEffects.DashDirection(Vector2.zero, new Vector2(3f, 0f)), "Dururken nişan yönüne");
         }
 
         [Test]

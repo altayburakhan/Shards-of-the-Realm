@@ -310,13 +310,13 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 
 8. Ağır Darbe   (heavy_blow)
    Kademe 1         : Kılıç hasarı +%30; saldırı hızı -%20; itme +2 birim
-   Kademe 2         : Kılıç hasarı +%60; saldırı hızı -%40; itme +3 birim; itilip herhangi bir yapıya çarpan(duvarlar dahil) düşman 30 ek hasar alır
-   Kademe 3         : Kılıç hasarı +%100; itme +5 birim; itilip yapıya çarpan düşman 50 ek hasar alır
+   Kademe 2         : Kılıç hasarı +%60; saldırı hızı -%40; itme +4 birim; itilip herhangi bir yapıya çarpan(duvarlar dahil) düşman 30 ek hasar alır
+   Kademe 3         : Kılıç hasarı +%100; saldırı hızı -%60; itme +6 birim; itilip yapıya çarpan düşman 50 ek hasar alır
 
 9. Usta Savaşçı   (sword_master)
    Kademe 1         : Kılıç savurmadaki hasar azalması yarıya iner
    Kademe 2         : Kılıç savurmada her düşman aynı hasarı alır
-   Kademe 3         : Her düşman aynı hasarı alır; kombo : 2 birim ileri atılır
+   Kademe 3         : Her düşman aynı hasarı alır; kombo : 2 birim hareket yonune atilir.
 
 10. Geniş Yelpaze   (wide_range)
    Kademe 1         : Savurma açısı +10°; saldırı menzili +0.5 birim

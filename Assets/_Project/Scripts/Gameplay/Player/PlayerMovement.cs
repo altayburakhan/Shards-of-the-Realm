@@ -37,6 +37,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public Vector2 Facing { get; private set; } = Vector2.down;
 
+        /// <summary>Son verilen yürüme girişi (durunca sıfır).</summary>
+        public Vector2 MoveInput => moveInput;
+
         /// <summary>Gösterilecek yön (Facing8): geçici dönüş sürüyorsa o, değilse son yürüme yönü.</summary>
         public int FacingDirection => Time.time < faceOverrideUntil ? faceOverride : walkFacing;
         public bool IsDashing => Time.time < dashUntil;

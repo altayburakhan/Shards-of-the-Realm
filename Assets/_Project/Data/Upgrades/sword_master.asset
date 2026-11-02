@@ -30,7 +30,7 @@ MonoBehaviour:
     - stat: 21
       operation: 1
       value: 0
-  - description: "K\u0131l\u0131\xE7 savurmada her d\xFC\u015Fman ayn\u0131 hasar\u0131 al\u0131r\nKombo (art arda 3. sald\u0131r\u0131): 2 birim ileri at\u0131l\u0131rs\u0131n"
+  - description: "K\u0131l\u0131\xE7 savurmada her d\xFC\u015Fman ayn\u0131 hasar\u0131 al\u0131r\nKombo (art arda 3. sald\u0131r\u0131): hareket y\xF6n\xFCne 2 birim at\u0131l\u0131rs\u0131n"
     modifiers:
     - stat: 21
       operation: 1

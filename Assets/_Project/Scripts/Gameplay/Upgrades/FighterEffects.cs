@@ -90,13 +90,20 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             health.Heal(heal);
         }
 
-        /// <summary>Saldırı yapıldı (PlayerCombat.Attacked): Kombo saldırısında ileri atılır.</summary>
+        /// <summary>
+        /// Saldırı yapıldı (PlayerCombat.Attacked): Kombo saldırısında hareket yönüne atılır; dururken nişan yönüne.
+        /// </summary>
         public void OnAttacked(int streak)
         {
             if (ComboDashDistance <= 0f || !PlayerCombat.IsCombo(streak) || movement == null)
                 return;
-            movement.Dash(combat.Aim.normalized * (ComboDashDistance / DashSeconds), DashSeconds);
+            var direction = DashDirection(movement.MoveInput, combat.Aim);
+            movement.Dash(direction * (ComboDashDistance / DashSeconds), DashSeconds);
         }
+
+        /// <summary>Yürüme girişi varsa onun yönü, yoksa nişan yönü (birim vektör).</summary>
+        public static Vector2 DashDirection(Vector2 moveInput, Vector2 aim) =>
+            moveInput.magnitude > MovementMath.DefaultDeadZone ? moveInput.normalized : aim.normalized;
 
         private void Awake()
         {
