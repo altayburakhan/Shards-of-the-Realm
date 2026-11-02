@@ -104,7 +104,8 @@ namespace ShardsOfTheRealm.EditorTools
         public static string ShieldWallPrefabPath(string root) => root + "/Prefabs/ShieldWall.prefab";
         /// <summary>Kenney setinde parşömen olmadığı için aynı tarzda çizilmiş 16x16 görsel.</summary>
         public const string ScrollSpritePath = "Assets/_Project/Art/Generated/scroll_pickup.png";
-        // Sandıklar (PixelLab, 32x32; açık, mimik ve lanetli hâller kapalı sandıktan düzenlenerek üretildi, biçimleri aynı).
+        // Sandıklar (PixelLab, 32x32, önden bakan açık ahşap ve pirinç; açık ve mimik hâller kapalı sandıktan düzenlenerek
+        // üretildi, lanetli hâller aynı sandığın yerelde mora boyanmışıdır: biçimleri ve yerleri aynı).
         public const string ChestSpritePath = "Assets/_Project/Art/Biomes/Dungeon/chest_closed.png";
         public const string ChestOpenSpritePath = "Assets/_Project/Art/Biomes/Dungeon/chest_open.png";
         /// <summary>Mimiğin ağzı açık hâli (dişler, dil, gözler); kapalısı normal sandığın aynısı.</summary>
