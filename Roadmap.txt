@@ -15,10 +15,10 @@
        Her biri alininca run boyunca kucuk bir bonus verir (rastgele: +%1 hiz, +%1 hasar, +1 can). Ucunu de toplarsan
        cikista kilitli bir Kasa Odasi acilir: 2 sandik + iksir. Ayrica harita bu bolumde bastan acik gelir.
 (+)16- Gizem Parsomeni yeniden: "Bilinmeyen". Bolumdeki sandiklar soru isaretli Gizem Sandigi olur; acinca rastgele:
-       buyuk odul (bir tier yuksek parca) / altin yagmuru / ozellik kuresi / mimik / lanet. Ortaya bir Kehanet Tasi konur:
+       buyuk odul (en az yesil parca) / altin yagmuru / ozellik kuresi / mimik / lanet. Ortaya bir Kehanet Tasi konur:
        dokununca rastgele bir kural parsomeni (Karanlik, Kan Ayi...) bolume aninda uygulanir, temizlenince odul iki kat.
 (+)17- Sinerjiler yeniden (yeni mekaniklerle):
-       Korunan Hazine (Hazine+Savas): her sandigi bir elit muhafiz bekler; muhafiz olmeden sandik kilitli, olunce odul bir tier yuksek.
+       Korunan Hazine (Hazine+Savas): her sandigi bir elit muhafiz bekler; muhafiz olmeden sandik kilitli, olunce odul en az yesil.
        Sakli Zenginlik (Hazine+Kesif): yadigarlar harita parcasina doner; 3 parca gizli hazine odasinin yerini isaretler.
        Tehlikeli Gizem (Savas+Gizem): Lanetli Arena; icine girince kapilar kapanir, 3 dalga dusman, bitince lanetsiz lanetli sandik.
        Tehlikeli Labirent (Savas+Kesif+Gizem): Golge Avci; oldurulemeyen bir takipci seni yavasca kovalar, cikisa ulas.

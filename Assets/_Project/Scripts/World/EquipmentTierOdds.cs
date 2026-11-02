@@ -6,8 +6,10 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Düşen eşyanın tieri (Dusman_Listesi.txt), bölüme göre beş dilim: 1-2 beyaz %85, yeşil %12, mavi %3; 3-6 beyaz %60,
     /// yeşil %25, mavi %12, mor %2, turuncu %1; 7-9 beyaz %50, yeşil %30, mavi %17, mor %2, turuncu %1; 10-16 beyaz %30,
-    /// yeşil %30, mavi %25, mor %12, turuncu %3; 17-24 beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6. luck: ileride Kamp'tan gelecek "iyi tier şansı" (0 = yok);
-    /// beyaz dışındaki tierlerin ağırlığını (1 + luck) ile çarpar. Aynı seed hep aynı tier.
+    /// yeşil %30, mavi %25, mor %12, turuncu %3; 17-24 beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6.
+    /// luck ("iyi tier şansı": parşömen ödülleri, meydan okuma, ileride Kamp): beyazın luck × WhiteToGreenPerLuck'ını
+    /// yeşile çevirir (luck 1: beyazın yarısı, AtLeastGreen: hepsi). Mavi ve üstü değişmez; ödül maviyi kolaylaştırmaz,
+    /// envanter beyaz > yeşil > mavi sırasında dolar. Aynı seed hep aynı tier.
     /// </summary>
     public static class EquipmentTierOdds
     {
@@ -28,6 +30,11 @@ namespace ShardsOfTheRealm.World
         public static readonly float[] CursedEarlyWeights = { 0f, 0f, 70f, 25f, 5f };
         /// <summary>10. bölümden sonra: mavi %40, mor %40, turuncu %20.</summary>
         public static readonly float[] CursedLateWeights = { 0f, 0f, 40f, 40f, 20f };
+
+        /// <summary>luck başına yeşile dönen beyaz payı.</summary>
+        public const float WhiteToGreenPerLuck = 0.5f;
+        /// <summary>Büyük ödül (Gizem Sandığı, Korunan Hazine, Lanetli Arena): beyaz hiç çıkmaz, en az yeşil.</summary>
+        public const float AtLeastGreen = 1f / WhiteToGreenPerLuck;
 
         public static readonly ulong TierStream = SeedHash.FromString("equip-tier");
 
@@ -52,26 +59,36 @@ namespace ShardsOfTheRealm.World
 
         private static EquipmentTier Roll(float[] weights, ulong seed, float luck)
         {
+            var shifted = Shift(weights, luck);
             var total = 0f;
-            for (var i = 0; i < weights.Length; i++)
-                total += WeightOf(weights, i, luck);
+            foreach (var weight in shifted)
+                total += weight;
             var roll = new SeededRandom(SeedHash.Combine(seed, TierStream)).NextFloat() * total;
-            for (var i = 0; i < weights.Length; i++)
+            for (var i = 0; i < shifted.Length; i++)
             {
-                roll -= WeightOf(weights, i, luck);
+                roll -= shifted[i];
                 if (roll < 0f)
                     return (EquipmentTier)i;
             }
             // Kayan nokta artığı: ağırlığı olan son tier.
-            for (var i = weights.Length - 1; i >= 0; i--)
+            for (var i = shifted.Length - 1; i >= 0; i--)
             {
-                if (WeightOf(weights, i, luck) > 0f)
+                if (shifted[i] > 0f)
                     return (EquipmentTier)i;
             }
             return EquipmentTier.White;
         }
 
-        private static float WeightOf(float[] weights, int index, float luck) =>
-            index == 0 ? weights[0] : weights[index] * (1f + UnityEngine.Mathf.Max(0f, luck));
+        /// <summary>luck uygulanmış ağırlıklar: beyazın bir payı yeşile geçer, gerisi aynı.</summary>
+        public static float[] Shift(float[] weights, float luck)
+        {
+            var result = (float[])weights.Clone();
+            if (result.Length < 2)
+                return result;
+            var moved = result[0] * UnityEngine.Mathf.Clamp01(UnityEngine.Mathf.Max(0f, luck) * WhiteToGreenPerLuck);
+            result[0] -= moved;
+            result[1] += moved;
+            return result;
+        }
     }
 }

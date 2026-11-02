@@ -223,8 +223,8 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 4. Gizem Parşömeni   (mystery)  -  Bilinmeyen
    Etki             : Gizli geçit ve tuzak artar (+1 oda, +1 yan yol, tuzak ×1.4, gizli oda +%25).
                       Bölümdeki sandıklar Gizem Sandığı olur (üstünde mor "?"; hiç sandık yoksa 2 tane konur).
-                      Açınca normal ödül yerine: bir tier yüksek parça %25 / altın yağmuru (30) %25 /
-                      özellik küresi %20 / mimik %15 / lanet + lanetli sandıktaki gibi güçlü silah %15
+                      Açınca normal ödül yerine: en az yeşil parça %25 / altın yağmuru (30) %25 /
+                      özellik küresi %20 / mimik %15 / lanet + en az yeşil silah %15
                       Kehanet Taşı: düşman varken bir kez dokunulur, bölüme anında rastgele bir kural gelir
                       (Karanlık, Kan Ayı, Dev Avı ya da Altın Ateşi); temizlenince ödülü iki kat (Karanlık'ta altın 4 kat).
 
@@ -234,22 +234,22 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
    Etki             : Işıklar söner; düşmanlar 2 kat altın düşürür.
 
 6. Dev Avı Parşömeni   (giant_hunt)
-   Etki             : Az düşman, hepsi elit. Temizleyince garanti parça.
+   Etki             : Az düşman, hepsi elit. Temizleyince garanti parça (beyaz yerine çoğunlukla yeşil; mavi şansı artmaz).
 
 7. Kemik Ordusu Parşömeni   (bone_legion)
-   Etki             : Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça.
+   Etki             : Yalnızca ölümsüzler, kalabalık. Temizleyince garanti parça (beyaz yerine çoğunlukla yeşil; mavi şansı artmaz).
 
 8. Kan Ayı Parşömeni   (blood_moon)
    Etki             : Düşmanlar %25 hızlı ve sert. Temizleyince özellik küresi.
 
 9. Altın Ateşi Parşömeni   (gold_rush)
-   Etki             : Süre sınırı (35 sn + düşman başına 3 sn)! Yetişirsen altın ve garanti parça.
+   Etki             : Süre sınırı (35 sn + düşman başına 3 sn)! Yetişirsen altın ve garanti parça (beyaz yerine çoğunlukla yeşil; mavi şansı artmaz).
 
 --- SİNERJİLER (birlikte okunan parşömenlerin ek etkisi) ---
 
 1. Korunan Hazine   (Hazine + Savaş)
    Etki             : Her sandığı elit bir muhafız bekler (sandığın yanında, rastgele element). Muhafız ölene kadar
-                      sandık kilitli (koyu, kızıl ışıklı). Açınca normal ödüle ek bir tier yüksek parça.
+                      sandık kilitli (koyu, kızıl ışıklı). Açınca normal ödüle ek en az yeşil bir parça.
                       Normal sandıkların %35'i mimik.
 
 2. Saklı Zenginlik   (Hazine + Keşif)
@@ -259,7 +259,7 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 3. Tehlikeli Gizem   (Savaş + Gizem)
    Etki             : Elit olasılığı biraz artar (%20) ve her zaman bir Lanetli Arena: "[E] Lanetli Arenaya gir"
                       ile çevresinde kızıl halka kapanır, dalgalar (3, 4, 5 düşman; biri bitmeden öteki gelmez, üstte "1. Dalga" yazar) bitene kadar çıkılmaz.
-                      Ödül: lanetli sandık tierinde bir silah (lanetsiz) ve 40 altın.
+                      Ödül: en az yeşil bir silah ve 40 altın.
 
 4. Tehlikeli Labirent   (Savaş + Keşif + Gizem)
    Etki             : Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen Gölge Avcı seni kovalar

@@ -162,9 +162,9 @@ namespace ShardsOfTheRealm.World
             shrine.Completed += done =>
             {
                 var at = done.transform.position + Vector3.down * 0.6f;
-                // Lanetli Arena: lanetli sandığın tierinde silah, lanetsiz; daha çok altın.
-                var tier = done.Cursed ? EquipmentTierOdds.RollCursed(RoomNumber, seed)
-                    : EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + ChallengeTierLuck);
+                // Lanetli Arena: en az yeşil (büyük ödül), daha çok altın.
+                var tier = EquipmentTierOdds.Roll(RoomNumber, seed,
+                    TierLuck + (done.Cursed ? EquipmentTierOdds.AtLeastGreen : ChallengeTierLuck));
                 DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, SeedHash.Combine(seed, TossStream), tier);
                 DropGold(done.Cursed ? ChallengeShrine.CursedRewardGold : ChallengeShrine.RewardGold, at,
                     SeedHash.Combine(seed, GoldDrops.GoldStream), GoldSource.Chest);
@@ -411,8 +411,7 @@ namespace ShardsOfTheRealm.World
             switch (mystery.Outcome)
             {
                 case MysteryOutcome.Treasure:
-                    var tier = (EquipmentTier)Mathf.Min((int)EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck) + 1,
-                        (int)EquipmentTier.Orange);
+                    var tier = EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + EquipmentTierOdds.AtLeastGreen);
                     DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss, tier);
                     break;
                 case MysteryOutcome.GoldRain:
@@ -426,7 +425,7 @@ namespace ShardsOfTheRealm.World
                     if (curse != null)
                         curse.Apply(new SeededRandom(seed).Pick(Gameplay.Upgrades.PlayerCurse.Pool));
                     DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss,
-                        EquipmentTierOdds.RollCursed(RoomNumber, seed));
+                        EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + EquipmentTierOdds.AtLeastGreen));
                     break;
             }
             MysteryRevealed?.Invoke(MysteryChest.Describe(mystery.Outcome));
@@ -611,7 +610,7 @@ namespace ShardsOfTheRealm.World
             glow.pointLightOuterRadius = 1.6f;
             chest.Opened += opened => DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), opened.transform.position,
                 SeedHash.Combine(seed, TossStream),
-                (EquipmentTier)Mathf.Min((int)EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck) + 1, (int)EquipmentTier.Orange));
+                EquipmentTierOdds.Roll(RoomNumber, seed, TierLuck + EquipmentTierOdds.AtLeastGreen));
             if (guardian == null)
             {
                 chest.Locked = false;

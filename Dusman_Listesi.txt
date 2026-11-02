@@ -214,7 +214,12 @@ NE DÜŞÜRÜRLER
    - Parşömen: başlangıç parşömen havuzundan rastgele biri.
    - Kılıç/kalkan: Tahta takım hariç bütün kılıç ve kalkanlardan (Ekipman_Listesi.txt) rastgele biri.
    - Ekipman tieri: 1-2. bölüm beyaz %85, yeşil %12, mavi %3; 3-6. bölüm beyaz %60, yeşil %25, mavi %12, mor %2,
-     turuncu %1; 7-9. bölüm beyaz %50, yeşil %30, mavi %17, mor %2,turuncu %1; 10-16 bölüm beyaz %30, yeşil %30, mavi %25, mor %12,turuncu %3; 17-24 bölüm beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6; 
+     turuncu %1; 7-9. bölüm beyaz %50, yeşil %30, mavi %17, mor %2,turuncu %1; 10-16 bölüm beyaz %30, yeşil %30, mavi %25, mor %12,turuncu %3; 17-24 bölüm beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6.
+   - Ödül tieri (parşömenler ve meydan okuma): ödül maviyi artırmaz, yalnızca beyazı yeşile çevirir.
+     Garanti parça (Dev Avı, Altın Ateşi, Meydan Okuma): beyazın yarısı yeşil olur; Kemik Ordusu: dörtte biri.
+     Büyük ödül (Gizem Sandığı, Korunan Hazine, Lanetli Arena): beyaz çıkmaz, en az yeşil.
+     Örnek 3-6. bölüm, garanti parça: beyaz %30, yeşil %55, mavi %12, mor %2, turuncu %1.
+     Lanetli sandığın kendisi (lanet karşılığı) değişmedi: en az mavi.
    - Özellik: yerdeki özellik küresi; üstünden geçince oyun durur ve sandıktaki gibi yükseltme seçimi açılır
      ("Bir özellik seç").
    - Altın Kılıç'ın ve diğer ekipman etkilerinin verdiği bonus altın düşman altınına eklenir.

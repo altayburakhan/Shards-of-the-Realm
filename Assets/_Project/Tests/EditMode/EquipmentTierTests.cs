@@ -55,6 +55,24 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Luck_TurnsWhiteIntoGreen_NeverRaisesBlue()
+        {
+            var base3 = EquipmentTierOdds.WeightsFor(3);
+            var reward = EquipmentTierOdds.Shift(base3, 1f);
+            Assert.AreEqual(base3[0] * 0.5f, reward[0], 0.001f, "garanti parça: beyazın yarısı");
+            Assert.AreEqual(base3[1] + base3[0] * 0.5f, reward[1], 0.001f, "yeşile geçer");
+            for (var i = 2; i < base3.Length; i++)
+                Assert.AreEqual(base3[i], reward[i], "mavi ve üstü değişmez");
+            Assert.Greater(reward[1], reward[2], "ödülde yeşil maviden çok");
+
+            var great = EquipmentTierOdds.Shift(base3, EquipmentTierOdds.AtLeastGreen);
+            Assert.AreEqual(0f, great[0], "büyük ödül: beyaz yok");
+            for (var seed = 0UL; seed < 500UL; seed++)
+                Assert.AreNotEqual(EquipmentTier.White, EquipmentTierOdds.Roll(2, seed, EquipmentTierOdds.AtLeastGreen));
+            Assert.AreEqual(base3[0], EquipmentTierOdds.WeightsFor(3)[0], "dilim tablosu bozulmaz");
+        }
+
+        [Test]
         public void TierModifiers_AddToBaseValues_AndShowInTooltip()
         {
             var item = ScriptableObject.CreateInstance<EquipmentDefinition>();
