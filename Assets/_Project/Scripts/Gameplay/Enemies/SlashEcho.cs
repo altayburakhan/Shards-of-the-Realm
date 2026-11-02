@@ -28,11 +28,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float delay;
         private float elapsed;
         private bool struck;
+        private KnightVfx vfx;
 
         public bool HasStruck => struck;
 
         public static SlashEcho Create(Vector2 origin, Vector2 direction, float reach, float arc, float delay, int damage,
-            float knockback, GameObject source)
+            float knockback, GameObject source, KnightVfx vfx = null)
         {
             var go = new GameObject("SlashEcho");
             go.transform.position = origin;
@@ -47,6 +48,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             echo.damage = damage;
             echo.knockback = knockback;
             echo.source = source;
+            echo.vfx = vfx;
             echo.sprite = go.AddComponent<SpriteRenderer>();
             echo.sprite.sprite = TelegraphShapes.Cone(arc);
             echo.sprite.sortingOrder = 2;
@@ -68,12 +70,26 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 foreach (var target in hits)
                     target.TakeDamage(new DamageInfo(damage, direction, knockback, source));
                 SfxPlayer.Play(SfxId.KnightEcho, origin);
+                PlaySlash();
                 return;
             }
             var fade = 1f - (elapsed - delay) / FadeSeconds;
-            sprite.color = WithAlpha(MaxAlpha * 1.4f * Mathf.Clamp01(fade));
+            // PixelLab savurması oynuyorsa koni yalnızca hafifçe söner.
+            var flash = vfx != null && KnightVfx.Has(vfx.echoSlash) ? MaxAlpha * 0.25f : MaxAlpha * 1.4f;
+            sprite.color = WithAlpha(flash * Mathf.Clamp01(fade));
             if (fade <= 0f)
                 Remove();
+        }
+
+        /// <summary>Yankı inerken hayalet kılıç savurması (PixelLab), koninin boyuna ölçekli.</summary>
+        private void PlaySlash()
+        {
+            if (vfx == null || !KnightVfx.Has(vfx.echoSlash))
+                return;
+            var ppu = vfx.echoSlash[0].pixelsPerUnit;
+            var scale = reach / (KnightVfx.EchoReachPixels / ppu);
+            vfx.Play(vfx.echoSlash, origin, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, KnightVfx.EchoFps,
+                Vector2.one * scale);
         }
 
         private static Color WithAlpha(float alpha) => new Color(EchoColor.r, EchoColor.g, EchoColor.b, alpha);

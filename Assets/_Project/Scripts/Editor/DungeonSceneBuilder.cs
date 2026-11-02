@@ -872,6 +872,7 @@ namespace ShardsOfTheRealm.EditorTools
                 hurt = Core.Audio.SfxId.KnightHurt,
                 death = Core.Audio.SfxId.KnightDeath,
             });
+            controller.ConfigureKnightVfx(CursedKnightVfx());
             boss.AddComponent<BossShield>();
             var animations = boss.GetComponent<BossAnimationDriver>();
             // 8 karelik kılıç savurması: 0-3 kılıcı kaldırır (uyarı boyunca 3. karede bekler), 4. karede iner.
@@ -890,6 +891,27 @@ namespace ShardsOfTheRealm.EditorTools
             BindBossDefinition(boss, "CursedKnight");
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
+
+        /// <summary>
+        /// Lanetli Şövalye'nin PixelLab efektleri (vfx_workbench; Enemies/CursedKnight/Effects): kılıç yankısı, hayalet
+        /// izi ve dumanı, kılıç mührü ve saplanması, zincir ucu, lanet kafatasları; düşen hayalet kılıç ve zincir halkası.
+        /// </summary>
+        public static KnightVfx CursedKnightVfx() => new KnightVfx
+        {
+            echoSlash = EffectFrames(CursedKnightFolder, "echo_slash"),
+            phantomDash = EffectFrames(CursedKnightFolder, "phantom_dash"),
+            phantomPoof = EffectFrames(CursedKnightFolder, "phantom_poof"),
+            bladeSigil = EffectFrames(CursedKnightFolder, "blade_sigil"),
+            bladeImpact = EffectFrames(CursedKnightFolder, "blade_impact"),
+            chainHead = EffectFrames(CursedKnightFolder, "chain_head"),
+            hexSkulls = EffectFrames(CursedKnightFolder, "hex_skulls"),
+            ghostBlade = AssetDatabase.LoadAssetAtPath<Sprite>(
+                $"{SandboxSceneBuilder.EnemyFramesFolder}{CursedKnightFolder}/Effects/ghost_blade.png"),
+            chainLink = AssetDatabase.LoadAssetAtPath<Sprite>(
+                $"{SandboxSceneBuilder.EnemyFramesFolder}{CursedKnightFolder}/Effects/chain_link.png"),
+            material = LightingBuilder.UnlitMaterial(),
+            silhouette = LightingBuilder.SilhouetteMaterial(),
+        };
 
         /// <summary>Lanetli Şövalye'nin değerleri (ilk kurulumda asset'e yazılır; sonra Düşman Ayarları'ndan düzenlenir).</summary>
         public static KnightTuning CursedKnightValues() => new KnightTuning

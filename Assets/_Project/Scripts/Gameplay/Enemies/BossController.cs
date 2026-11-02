@@ -77,6 +77,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [SerializeField] private float enragedSlashReach;
         [SerializeField] private float enragedChargeWidthMultiplier = 1f;
         [SerializeField] private KnightTuning knight = new KnightTuning();
+        [Tooltip("Lanetli Şövalye'nin PixelLab efektleri (boşsa düz şekiller).")]
+        [SerializeField] private KnightVfx knightVfx = new KnightVfx();
         [Tooltip("Fırlatılan kalkanın resmi (boşsa mor bir daire).")]
         [SerializeField] private Sprite thrownShieldSprite;
         [SerializeField] private Color telegraphColor = new Color(1f, 0.15f, 0.1f, 1f);
@@ -204,6 +206,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             knight = knightTuning ?? new KnightTuning();
             thrownShieldSprite = shieldSprite;
         }
+
+        /// <summary>Prefab kurulurken: Lanetli Şövalye'nin PixelLab efektleri.</summary>
+        public void ConfigureKnightVfx(KnightVfx vfx) => knightVfx = vfx ?? new KnightVfx();
+
+        public KnightVfx KnightVfx => knightVfx;
 
         /// <summary>Prefab kurulurken: öfkede kılıç konisi, menzili ve hücum genişliği.</summary>
         public void ConfigureEnraged(float slashArcBonus, float slashReach, float chargeWidthMultiplier)
@@ -467,7 +474,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             var count = knight.Echoes(IsEnraged);
             for (var i = 1; i <= count; i++)
-                SlashEcho.Create(origin, direction, reach, arc, knight.echoDelay * i, knight.echoDamage, knockback, gameObject);
+                SlashEcho.Create(origin, direction, reach, arc, knight.echoDelay * i, knight.echoDamage, knockback, gameObject,
+                    knightVfx);
         }
 
         /// <summary>
@@ -485,7 +493,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 var direction = (end - point).normalized;
                 var pose = driver != null ? driver.PoseFacing(direction) : null;
                 PhantomKnight.Create(point, end, Pattern.CurrentTelegraphSeconds, knight.phantomDashSeconds,
-                    knight.phantomDamage, knockback, pose, false, gameObject);
+                    knight.phantomDamage, knockback, pose, false, gameObject, knightVfx);
             }
             SfxPlayer.Play(SfxId.KnightPhantom, center, 0.6f);
         }
@@ -495,7 +503,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             if (Target != null)
                 BladeRain.Begin(Target, health, knight.Blades(IsEnraged), knight.bladeInterval, knight.bladeFallDelay,
-                    knight.bladeRadius, knight.bladeDamage, knight.hexSeconds, knight.hexBonus);
+                    knight.bladeRadius, knight.bladeDamage, knight.hexSeconds, knight.hexBonus, knightVfx);
             Play(sounds.strikeVoice);
             AttackPerformed?.Invoke(BossAttack.BladeRain);
         }
@@ -504,7 +512,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private void ThrowChain()
         {
             SoulChain.Launch(transform, aim, knight.chainSpeed, tuning.chainReach, knight.chainLength, knight.chainSeconds,
-                knight.chainYankDamage);
+                knight.chainYankDamage, knightVfx);
             SfxPlayer.Play(SfxId.EnemySwing, body.position);
             Play(sounds.strikeVoice);
             AttackPerformed?.Invoke(BossAttack.SoulChain);

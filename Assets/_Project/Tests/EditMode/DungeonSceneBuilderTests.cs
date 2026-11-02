@@ -261,6 +261,13 @@ namespace ShardsOfTheRealm.Tests
                 ShardsOfTheRealm.Gameplay.Enemies.BossAttack.PhantomStrike, ShardsOfTheRealm.Gameplay.Enemies.BossAttack.BladeRain,
                 ShardsOfTheRealm.Gameplay.Enemies.BossAttack.SoulChain,
             }, knight.Tuning.specials, "hücum ve yere vuruş yok (öteki bosslara benzemesin)");
+            var vfx = knight.KnightVfx;
+            foreach (var frames in new[] { vfx.echoSlash, vfx.phantomDash, vfx.phantomPoof, vfx.bladeSigil, vfx.bladeImpact,
+                         vfx.chainHead, vfx.hexSkulls })
+                Assert.Greater(frames.Length, 0, "PixelLab efekt kareleri");
+            Assert.IsNotNull(vfx.ghostBlade, "hayalet kılıç");
+            Assert.IsNotNull(vfx.chainLink, "zincir halkası");
+            Assert.IsNotNull(vfx.material, "ışıktan etkilenmez");
             Assert.AreEqual(2, knight.Definition.shardIndex, "tabletin 3. parçası");
             Assert.IsNotNull(run.MidBosses[0].prefab);
             var soldier = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();

@@ -22,12 +22,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Health health;
         private LineRenderer line;
         private GameObject lineHolder;
+        private KnightVfx vfx;
+        private readonly System.Collections.Generic.List<SpriteRenderer> links = new System.Collections.Generic.List<SpriteRenderer>();
 
         public float Remaining { get; private set; }
         public bool IsActive => Remaining > 0f && anchor != null;
         public float Length => length;
 
-        public static SoulTether Bind(GameObject target, Transform anchor, float length, float seconds, int yankDamage)
+        public static SoulTether Bind(GameObject target, Transform anchor, float length, float seconds, int yankDamage,
+            KnightVfx vfx = null)
         {
             if (!target.TryGetComponent(out SoulTether tether))
                 tether = target.AddComponent<SoulTether>();
@@ -37,10 +40,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             tether.yankDamage = yankDamage;
             tether.body = target.GetComponent<Rigidbody2D>();
             tether.health = target.GetComponent<Health>();
+            tether.vfx = vfx;
             if (tether.lineHolder == null)
             {
                 tether.lineHolder = new GameObject("SoulTetherLine");
-                tether.line = CreateLine(tether.lineHolder);
+                // PixelLab zinciri varsa halkalar dizilir, yoksa düz mor çizgi.
+                if (vfx == null || vfx.chainLink == null)
+                    tether.line = CreateLine(tether.lineHolder);
             }
             tether.lineHolder.SetActive(true);
             return tether;
@@ -114,7 +120,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     health.TakeDamageOverTime(yankDamage, anchor.gameObject);
                 }
             }
-            Draw(line, anchorPosition, clamped);
+            if (vfx != null && vfx.chainLink != null)
+                KnightVfx.LayChain(vfx.chainLink, vfx.material, lineHolder.transform, links, anchorPosition, clamped,
+                    KnightVfx.SortingOrder);
+            else
+                Draw(line, anchorPosition, clamped);
             if (Remaining <= 0f)
                 Release();
         }

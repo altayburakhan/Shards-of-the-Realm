@@ -39,12 +39,20 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float hexBonus;
         private float elapsed;
         private int marked;
+        private KnightVfx vfx;
+
+        /// <summary>Kılıcın ucu ile pivotu arası (düz çizgide boyu, PixelLab kılıcında yarı boyu).</summary>
+        private float bladeHeight = BladeSize.y;
+        private float BladeHeight => bladeHeight;
+
+        /// <summary>Mühür (PixelLab) varsa altındaki dairenin dolgusu soluk kalır.</summary>
+        private float MarkFill => vfx != null && KnightVfx.Has(vfx.bladeSigil) ? 0.35f : 1f;
 
         public int Marked => marked;
         public int Landed { get; private set; }
 
         public static BladeRain Begin(Transform target, Health owner, int count, float interval, float fallDelay,
-            float radius, int damage, float hexSeconds, float hexBonus)
+            float radius, int damage, float hexSeconds, float hexBonus, KnightVfx vfx = null)
         {
             var go = new GameObject("BladeRain");
             var rain = go.AddComponent<BladeRain>();
@@ -57,6 +65,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             rain.damage = damage;
             rain.hexSeconds = hexSeconds;
             rain.hexBonus = hexBonus;
+            rain.vfx = vfx;
             // İlk işaret hemen.
             rain.elapsed = 0f;
             rain.MarkNext();
@@ -76,11 +85,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 var t = (elapsed - blade.markedAt) / fallDelay;
                 if (!blade.landed)
                 {
-                    blade.mark.color = new Color(MarkColor.r, MarkColor.g, MarkColor.b, Mathf.Lerp(0.15f, 0.55f, Mathf.Clamp01(t)));
+                    blade.mark.color = new Color(MarkColor.r, MarkColor.g, MarkColor.b,
+                        Mathf.Lerp(0.15f, 0.55f, Mathf.Clamp01(t)) * MarkFill);
                     // Kılıç son üçte birde yukarıdan iner.
                     var fall = Mathf.Clamp01((t - 0.66f) / 0.34f);
                     blade.blade.enabled = fall > 0f;
-                    blade.blade.transform.position = blade.point + Vector2.up * (DropHeight * (1f - fall) + BladeSize.y);
+                    blade.blade.transform.position = blade.point + Vector2.up * (DropHeight * (1f - fall) + BladeHeight);
                     if (t < 1f)
                         continue;
                     blade.landed = true;
@@ -88,8 +98,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 }
                 // İndikten sonra kısa süre saplı kalır, söner.
                 var fade = 1f - (t - 1f) / 0.4f;
-                blade.mark.color = new Color(MarkColor.r, MarkColor.g, MarkColor.b, 0.55f * Mathf.Clamp01(fade));
-                blade.blade.color = new Color(BladeColor.r, BladeColor.g, BladeColor.b, BladeColor.a * Mathf.Clamp01(fade));
+                blade.mark.color = new Color(MarkColor.r, MarkColor.g, MarkColor.b, 0.55f * MarkFill * Mathf.Clamp01(fade));
+                var tint = vfx != null && vfx.ghostBlade != null ? Color.white : BladeColor;
+                blade.blade.color = new Color(tint.r, tint.g, tint.b, tint.a * Mathf.Clamp01(fade));
                 if (fade > 0f)
                     continue;
                 Remove(blade.mark.gameObject);
@@ -117,15 +128,35 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             blade.mark.sprite = TelegraphShapes.Circle;
             blade.mark.sortingOrder = 2;
             blade.mark.color = new Color(MarkColor.r, MarkColor.g, MarkColor.b, 0.15f);
+            // PixelLab mührü: dairenin üstünde döner (kılıç düşene kadar).
+            if (vfx != null && KnightVfx.Has(vfx.bladeSigil))
+            {
+                var ppu = vfx.bladeSigil[0].pixelsPerUnit;
+                vfx.Loop(vfx.bladeSigil, markGo.transform, Vector2.zero, KnightVfx.SigilFps, fallDelay + 0.1f, 3,
+                    1f / (KnightVfx.SigilDiameterPixels / ppu) / markGo.transform.localScale.x * radius * 2f);
+            }
             var bladeGo = new GameObject("Blade");
             bladeGo.transform.SetParent(transform, false);
             // Çizgi sol-orta pivotlu: boyu x'te; -90 derece dönünce pivottan aşağı uzanır (ucu yere).
             bladeGo.transform.localScale = new Vector3(BladeSize.y, BladeSize.x, 1f);
             blade.blade = bladeGo.AddComponent<SpriteRenderer>();
-            blade.blade.sprite = TelegraphShapes.Line;
-            bladeGo.transform.rotation = Quaternion.Euler(0f, 0f, -90f);
+            if (vfx != null && vfx.ghostBlade != null)
+            {
+                // Hayalet kılıç (PixelLab): ortası pivotlu, ucu aşağıda.
+                bladeGo.transform.localScale = Vector3.one;
+                blade.blade.sprite = vfx.ghostBlade;
+                if (vfx.material != null)
+                    blade.blade.sharedMaterial = vfx.material;
+                blade.blade.color = Color.white;
+                bladeHeight = vfx.ghostBlade.bounds.extents.y;
+            }
+            else
+            {
+                blade.blade.sprite = TelegraphShapes.Line;
+                bladeGo.transform.rotation = Quaternion.Euler(0f, 0f, -90f);
+                blade.blade.color = BladeColor;
+            }
             blade.blade.sortingOrder = 7;
-            blade.blade.color = BladeColor;
             blade.blade.enabled = false;
             blades.Add(blade);
             marked++;
@@ -141,11 +172,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 hitTarget.TakeDamage(new DamageInfo(damage, (Vector2)hitTarget.transform.position - blade.point, 0f,
                     owner != null ? owner.gameObject : null));
                 if (!hitTarget.IsDead && hexSeconds > 0f)
-                    Hex.Apply(hitTarget.gameObject, hexSeconds, hexBonus);
+                    Hex.Apply(hitTarget.gameObject, hexSeconds, hexBonus, vfx?.hexSkulls, KnightVfx.SkullFps, vfx?.material);
                 break;
             }
             Landed++;
             SfxPlayer.Play(SfxId.KnightBlade, blade.point, 0.8f);
+            vfx?.Play(vfx.bladeImpact, blade.point, 0f, KnightVfx.ImpactFps, Vector2.one);
         }
 
         private static void Remove(GameObject go)

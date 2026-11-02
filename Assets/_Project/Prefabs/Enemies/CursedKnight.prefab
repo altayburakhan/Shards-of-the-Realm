@@ -225,6 +225,93 @@ MonoBehaviour:
     throwDamage: 30
     throwDistance: 7
     throwSpeed: 12
+  knightVfx:
+    echoSlash:
+    - {fileID: 21300000, guid: ef37599044bca4b4ab24fa9bc55124eb, type: 3}
+    - {fileID: 21300000, guid: 921d6811ce7b1a04fb719ff1cb20be3b, type: 3}
+    - {fileID: 21300000, guid: bcfc14b431c54d246b75c08d0b2f3b8c, type: 3}
+    - {fileID: 21300000, guid: 972028759499d944b9dce66872c49e43, type: 3}
+    - {fileID: 21300000, guid: b10cddac5ba760c44979a3a416687f73, type: 3}
+    - {fileID: 21300000, guid: 7ffe744f06a1d524f81ad6276e65673f, type: 3}
+    - {fileID: 21300000, guid: db109ce932bf9f1408f9e4cac05a083d, type: 3}
+    - {fileID: 21300000, guid: 5a3d5dda3f3219445ae65c55c734eb49, type: 3}
+    - {fileID: 21300000, guid: 9bb9d7b575d966448a1362907d07c79c, type: 3}
+    phantomDash:
+    - {fileID: 21300000, guid: 8691aee4c45f0eb43a335fb44a808389, type: 3}
+    - {fileID: 21300000, guid: 52b71aade960d7c4090414ece85d7808, type: 3}
+    - {fileID: 21300000, guid: cf22286e87d02844a84c79c3bf8fb2cd, type: 3}
+    - {fileID: 21300000, guid: bfdb544cf91933d4ebea4b358ccfaf5a, type: 3}
+    - {fileID: 21300000, guid: 40a179c840e55e14c9f683d57088d22e, type: 3}
+    - {fileID: 21300000, guid: 52adf2a4ddb853f43b0a942b4dd6999d, type: 3}
+    - {fileID: 21300000, guid: 1507a214363dcb1449e68e4598493882, type: 3}
+    - {fileID: 21300000, guid: 187fabaf17706ca4b941495bb1163b1e, type: 3}
+    phantomPoof:
+    - {fileID: 21300000, guid: acb783c6bfedc2041b8dcca4c613f079, type: 3}
+    - {fileID: 21300000, guid: 926a5181a909c8d42a7a474f283cd569, type: 3}
+    - {fileID: 21300000, guid: ab31da53ae34daa47bd6d7be323bae03, type: 3}
+    - {fileID: 21300000, guid: 86c8bdb949f9e404cac814ccec9c587a, type: 3}
+    - {fileID: 21300000, guid: 3dff60b8ca6ae5844b3425091a5f5921, type: 3}
+    - {fileID: 21300000, guid: 40bca44726db05c4f83d0bfb377291ed, type: 3}
+    - {fileID: 21300000, guid: aa19bbc8591b7b543808c3ba8909a6d0, type: 3}
+    - {fileID: 21300000, guid: 74bdac61956b54c40960934cba3c6d44, type: 3}
+    - {fileID: 21300000, guid: 0fe2d70cd4933bf459d0cacff0641d35, type: 3}
+    bladeSigil:
+    - {fileID: 21300000, guid: 04ceb9c19a695014e89d62bb34a01334, type: 3}
+    - {fileID: 21300000, guid: e01a5c105d13757418e58671639e04e4, type: 3}
+    - {fileID: 21300000, guid: 636edec1894e9c2488d414df5fffd29f, type: 3}
+    - {fileID: 21300000, guid: aa06865fa7615d444b2349eca0275d32, type: 3}
+    - {fileID: 21300000, guid: 387cfbfc894ae264d9376438cc983f47, type: 3}
+    - {fileID: 21300000, guid: 4bba8d6d7342276408ea20b83e96c9dd, type: 3}
+    - {fileID: 21300000, guid: 983eda8f1532180478c098f69cbce290, type: 3}
+    - {fileID: 21300000, guid: b94395cde176a444892a872386df8ef1, type: 3}
+    - {fileID: 21300000, guid: caf7b798e4ce3574d91d278a3770e600, type: 3}
+    - {fileID: 21300000, guid: 3e7434b6aca8af64cb6eb29052012287, type: 3}
+    - {fileID: 21300000, guid: c123c546c7b4b6440a9fb943bbcf7a89, type: 3}
+    - {fileID: 21300000, guid: 277696f798939084298c7bdf2b1ca9c7, type: 3}
+    - {fileID: 21300000, guid: 9c01d4c5f30c3874cb27f57b05c147b0, type: 3}
+    - {fileID: 21300000, guid: 657242c0c5473ff49a4bf351b637709c, type: 3}
+    - {fileID: 21300000, guid: ede1b4a90c611dc47b026ad54850b487, type: 3}
+    - {fileID: 21300000, guid: 98cbec1e1f71fdc41b3300641f65f699, type: 3}
+    bladeImpact:
+    - {fileID: 21300000, guid: a630a34ba6250f14797adafd172ba5d3, type: 3}
+    - {fileID: 21300000, guid: dcc7158b9e811e0439b3d5521ec51724, type: 3}
+    - {fileID: 21300000, guid: 915033450ff99cd4f82746e68849dd23, type: 3}
+    - {fileID: 21300000, guid: 72baea88b8f6666498aaf124ff72c5c3, type: 3}
+    - {fileID: 21300000, guid: 269f185c5ed47c64a891a4b2a0190ad0, type: 3}
+    - {fileID: 21300000, guid: 72d74ef1d17e1f443a1f525b803fad61, type: 3}
+    - {fileID: 21300000, guid: 7d93490f8a62931468f5b109aa6ada49, type: 3}
+    - {fileID: 21300000, guid: 5f177311857aa4e4f9eca9226a3bd22b, type: 3}
+    - {fileID: 21300000, guid: df0c425e92d247b4f9675c86e0aa03b5, type: 3}
+    chainHead:
+    - {fileID: 21300000, guid: 12c46ae4d3b5c5f4e8c6f836c4e647ef, type: 3}
+    - {fileID: 21300000, guid: 78f0d13602e0da14387cc2b4a9820254, type: 3}
+    - {fileID: 21300000, guid: 12dd08447e9826e428286ec2f95e8c05, type: 3}
+    - {fileID: 21300000, guid: 0dad8732362d8584884e1fd9c33350d9, type: 3}
+    - {fileID: 21300000, guid: c4fe94a674a06ce45951bf88c6fda7c0, type: 3}
+    - {fileID: 21300000, guid: 798fbd8ac008cea49a78f89425e5eced, type: 3}
+    - {fileID: 21300000, guid: 4d673f414c1ae91489c41f11ac130308, type: 3}
+    - {fileID: 21300000, guid: eff76bd89cd714a41b4d804dfcf0b322, type: 3}
+    hexSkulls:
+    - {fileID: 21300000, guid: 109f3b5a2b2b19a4bbde3741be3d66b1, type: 3}
+    - {fileID: 21300000, guid: 59490f74e1edad240ad99ae9d02c7ebd, type: 3}
+    - {fileID: 21300000, guid: b95a7936364ecb64faf5813fcd721dd7, type: 3}
+    - {fileID: 21300000, guid: 2741ce5de1145684c8238cffd77e8df2, type: 3}
+    - {fileID: 21300000, guid: 1e732cf1d6d04084eac898ecd9e22ec5, type: 3}
+    - {fileID: 21300000, guid: ef2b0c781e1e186449c2ad842cdfe1ed, type: 3}
+    - {fileID: 21300000, guid: 75ef87b5b5446b54ab44d4ac569b918a, type: 3}
+    - {fileID: 21300000, guid: cff7c284d7882984baca63efca6ddde6, type: 3}
+    - {fileID: 21300000, guid: b385c331320c6864b9412b83ff694a38, type: 3}
+    - {fileID: 21300000, guid: c025279e7ca55474a8fb73de66035f7d, type: 3}
+    - {fileID: 21300000, guid: 9b404c7256030714c9463ca7c52c3e21, type: 3}
+    - {fileID: 21300000, guid: 8fa9034f98da2b24eb9f16e6d44b7197, type: 3}
+    - {fileID: 21300000, guid: 9589117634a537c46bd5725f53ae3cd3, type: 3}
+    - {fileID: 21300000, guid: fb4e2d4c14073b040a94633910d0c2c3, type: 3}
+    - {fileID: 21300000, guid: 1eeec911b2d0e3945b556050d02b9c01, type: 3}
+    - {fileID: 21300000, guid: 292ffb78d46f5f24ea1c45de316d50c2, type: 3}
+    ghostBlade: {fileID: 21300000, guid: 7118f36a73b17c845979b5ec3b27d184, type: 3}
+    chainLink: {fileID: 21300000, guid: 2718aa4c7d0bbac49a6c932c35f40bbc, type: 3}
+    material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+    silhouette: {fileID: 2100000, guid: c259ef25e6ce827499b8df2772c4ca6b, type: 2}
   thrownShieldSprite: {fileID: 21300000, guid: dcdb3400670aa894fbf2bbed6d23235e, type: 3}
   telegraphColor: {r: 1, g: 0.15, b: 0.1, a: 1}
   curseColor: {r: 0.65, g: 0.2, b: 0.95, a: 1}

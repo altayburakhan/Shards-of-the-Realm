@@ -22,11 +22,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float tetherSeconds;
         private int yankDamage;
         private LineRenderer line;
+        private KnightVfx vfx;
+        private readonly System.Collections.Generic.List<SpriteRenderer> links = new System.Collections.Generic.List<SpriteRenderer>();
+        private Transform linkHolder;
 
         public SoulTether Caught { get; private set; }
 
         public static SoulChain Launch(Transform owner, Vector2 direction, float speed, float range, float tetherLength,
-            float tetherSeconds, int yankDamage)
+            float tetherSeconds, int yankDamage, KnightVfx vfx = null)
         {
             var go = new GameObject("SoulChain");
             go.transform.position = owner.position;
@@ -38,7 +41,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             chain.tetherLength = tetherLength;
             chain.tetherSeconds = tetherSeconds;
             chain.yankDamage = yankDamage;
-            chain.line = SoulTether.CreateLine(go);
+            chain.vfx = vfx;
+            if (vfx != null && vfx.chainLink != null)
+            {
+                // PixelLab zinciri: halkalar sahibinden uca dizilir; ucunda ruh küresi.
+                chain.linkHolder = new GameObject("ChainLinks").transform;
+                chain.linkHolder.SetParent(go.transform, false);
+                var head = vfx.Loop(vfx.chainHead, go.transform, Vector2.zero, KnightVfx.ChainHeadFps, 60f, KnightVfx.SortingOrder + 1);
+                if (head != null)
+                    head.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(chain.direction.y, chain.direction.x) * Mathf.Rad2Deg);
+            }
+            else
+                chain.line = SoulTether.CreateLine(go);
             return chain;
         }
 
@@ -53,13 +67,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var step = Mathf.Min(speed * deltaTime, range - travelled);
             travelled += step;
             transform.position = (Vector2)transform.position + direction * step;
-            SoulTether.Draw(line, owner.position, transform.position);
+            if (linkHolder != null)
+                KnightVfx.LayChain(vfx.chainLink, vfx.material, linkHolder, links, owner.position, transform.position,
+                    KnightVfx.SortingOrder);
+            else
+                SoulTether.Draw(line, owner.position, transform.position);
             foreach (var collider in Physics2D.OverlapCircleAll(transform.position, HitRadius))
             {
                 var target = collider.GetComponentInParent<Health>();
                 if (target == null || target.Faction != Faction.Player || target.IsDead)
                     continue;
-                Caught = SoulTether.Bind(target.gameObject, owner, tetherLength, tetherSeconds, yankDamage);
+                Caught = SoulTether.Bind(target.gameObject, owner, tetherLength, tetherSeconds, yankDamage, vfx);
                 SfxPlayer.Play(SfxId.KnightChain, target.transform.position);
                 Remove();
                 return;

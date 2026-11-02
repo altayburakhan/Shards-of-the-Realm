@@ -13,13 +13,17 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     public class PhantomKnight : MonoBehaviour
     {
         public static readonly Color GhostColor = new Color(0.7f, 0.45f, 1f, 0.6f);
+        /// <summary>Hayaletin parlak siluet katmanı (zırhın altında) ve onun üstündeki yarı saydam zırh.</summary>
+        public static readonly Color GlowColor = new Color(0.78f, 0.6f, 1f, 0.55f);
+        public static readonly Color ArmorOverGlow = new Color(0.85f, 0.75f, 1f, 0.45f);
         public const float HitRadius = 0.5f;
-        public const float LineWidth = 0.7f;
+        public const float LineWidth = 0.3f;
         private const float FadeSeconds = 0.3f;
 
         private readonly List<Health> hits = new List<Health>();
         private SpriteRenderer body;
         private SpriteRenderer line;
+        private SpriteRenderer glow;
         private Vector2 start;
         private Vector2 end;
         private float telegraph;
@@ -29,6 +33,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private GameObject source;
         private float elapsed;
         private bool hit;
+        private bool dashed;
+        private KnightVfx vfx;
 
         public Vector2 From => start;
         public Vector2 To => end;
@@ -40,7 +46,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// (yoksa mor daire).
         /// </summary>
         public static PhantomKnight Create(Vector2 start, Vector2 end, float telegraph, float dashSeconds, int damage,
-            float knockback, Sprite pose, bool flipX, GameObject source)
+            float knockback, Sprite pose, bool flipX, GameObject source, KnightVfx vfx = null)
         {
             var go = new GameObject("PhantomKnight");
             go.transform.position = start;
@@ -52,6 +58,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             phantom.damage = damage;
             phantom.knockback = knockback;
             phantom.source = source;
+            phantom.vfx = vfx;
 
             var lineGo = new GameObject("PhantomLine");
             var path = end - start;
@@ -73,6 +80,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (pose == null)
                 bodyGo.transform.localScale = Vector3.one * HitRadius * 2f;
             phantom.body.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, 0f);
+            if (vfx != null)
+            {
+                if (vfx.material != null)
+                    phantom.body.sharedMaterial = vfx.material;
+                if (vfx.silhouette != null && pose != null)
+                {
+                    var glowGo = new GameObject("GhostGlow");
+                    glowGo.transform.SetParent(bodyGo.transform, false);
+                    phantom.glow = glowGo.AddComponent<SpriteRenderer>();
+                    phantom.glow.sprite = pose;
+                    phantom.glow.flipX = flipX;
+                    phantom.glow.sharedMaterial = vfx.silhouette;
+                    phantom.glow.sortingOrder = phantom.body.sortingOrder - 1;
+                    phantom.glow.color = new Color(GlowColor.r, GlowColor.g, GlowColor.b, 0f);
+                }
+                vfx.Play(vfx.phantomPoof, start, 0f, KnightVfx.PoofFps, Vector2.one);
+            }
             return phantom;
         }
 
@@ -95,9 +119,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (elapsed < telegraph)
             {
                 var t = elapsed / telegraph;
-                body.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, GhostColor.a * Mathf.Clamp01(t * 3f));
-                line.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, Mathf.Lerp(0.1f, 0.45f, t));
+                SetVisibility(Mathf.Clamp01(t * 3f));
+                line.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, Mathf.Lerp(0.08f, 0.32f, t));
                 return;
+            }
+            if (!dashed)
+            {
+                dashed = true;
+                PlayDash();
             }
             var dash = Mathf.Clamp01((elapsed - telegraph) / dashSeconds);
             var position = Vector2.Lerp(start, end, dash);
@@ -108,14 +137,56 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 TryHit(position);
             if (elapsed < telegraph + dashSeconds)
             {
-                line.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, 0.25f);
+                // Atılırken uyarı çizgisi söner, iz (PixelLab) öne çıkar.
+                line.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, 0.25f * (1f - dash));
+                SetVisibility(1f);
                 return;
             }
+            if (pendingPoof != null)
+            {
+                pendingPoof.gameObject.SetActive(true);
+                pendingPoof = null;
+            }
             var fade = 1f - (elapsed - telegraph - dashSeconds) / FadeSeconds;
-            body.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, GhostColor.a * Mathf.Clamp01(fade));
-            line.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, 0.25f * Mathf.Clamp01(fade));
+            SetVisibility(Mathf.Clamp01(fade));
+            line.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, 0f);
             if (fade <= 0f)
                 Remove();
+        }
+
+        /// <summary>Atılırken çizgi boyunca hayalet izi (PixelLab), sonunda duman.</summary>
+        private void PlayDash()
+        {
+            if (vfx == null)
+                return;
+            if (KnightVfx.Has(vfx.phantomDash))
+            {
+                var path = end - start;
+                var ppu = vfx.phantomDash[0].pixelsPerUnit;
+                var stretch = path.magnitude / (KnightVfx.DashLengthPixels / ppu);
+                vfx.Play(vfx.phantomDash, (start + end) * 0.5f,
+                    Mathf.Atan2(path.y, path.x) * Mathf.Rad2Deg - KnightVfx.DashTiltDegrees, KnightVfx.DashFps,
+                    new Vector2(stretch, 1f));
+            }
+            var poof = vfx.Play(vfx.phantomPoof, end, 0f, KnightVfx.PoofFps, Vector2.one);
+            // Duman hayalet varınca çıksın.
+            if (poof != null)
+                poof.gameObject.SetActive(false);
+            pendingPoof = poof;
+        }
+
+        private Equipment.EffectFlipbook pendingPoof;
+
+        /// <summary>Hayaletin görünürlüğü (0-1): siluet varsa parlak siluet + yarı saydam zırh, yoksa mor zırh.</summary>
+        private void SetVisibility(float amount)
+        {
+            if (glow != null)
+            {
+                glow.color = new Color(GlowColor.r, GlowColor.g, GlowColor.b, GlowColor.a * amount);
+                body.color = new Color(ArmorOverGlow.r, ArmorOverGlow.g, ArmorOverGlow.b, ArmorOverGlow.a * amount);
+            }
+            else
+                body.color = new Color(GhostColor.r, GhostColor.g, GhostColor.b, GhostColor.a * amount);
         }
 
         private void TryHit(Vector2 position)
