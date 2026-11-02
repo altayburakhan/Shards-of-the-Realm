@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f6c849d6f30b9045b7ef405b3d9488f, type: 3}
+  m_Name: TierEffects
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.TierEffects
+  glint:
+  - {fileID: 21300000, guid: 8d526f25531246b4db9682d89499c1e9, type: 3}
+  - {fileID: 21300000, guid: bf1a33019471b264b9ac3ba7fd030b3f, type: 3}
+  - {fileID: 21300000, guid: 88f98331ca8dfc442b7d0d238dd56686, type: 3}
+  - {fileID: 21300000, guid: 7dae8594845e41e4f9a86f81dc670714, type: 3}
+  - {fileID: 21300000, guid: 054e0704355179f489455b21ec0857c1, type: 3}
+  - {fileID: 21300000, guid: d6696e125ef8bcc45bd30283c4aeae30, type: 3}
+  - {fileID: 21300000, guid: f2ca684310f1d8742836e50500c3d4b7, type: 3}
+  - {fileID: 21300000, guid: b65130fe355e4ca4e9fc72a53d0c25a4, type: 3}
+  - {fileID: 21300000, guid: 33884b75ab35063459290c290d52b1d7, type: 3}
+  - {fileID: 21300000, guid: 005ff300dcb1e9942a6eaa684b0bf047, type: 3}
+  - {fileID: 21300000, guid: cd6bbcb1668db0442aaf3e61bd752cef, type: 3}
+  - {fileID: 21300000, guid: 362537129f6bf844fadd303b5be1d030, type: 3}
+  - {fileID: 21300000, guid: 269baa1363285264891f11bf54f43121, type: 3}
+  - {fileID: 21300000, guid: 9dfb7405d968a804fad7a66f5d6a15f9, type: 3}
+  - {fileID: 21300000, guid: 05a7db43c819cba44ae32edefcad3747, type: 3}
+  - {fileID: 21300000, guid: 08df0cf93233116448fe2977e23d93c1, type: 3}
+  sparkles:
+  - {fileID: 21300000, guid: 4722463e28c8915459e168e043032841, type: 3}
+  - {fileID: 21300000, guid: a656fb9bb91ffe54ea437bfef0dac6bb, type: 3}
+  - {fileID: 21300000, guid: bb7a7193591c8db49b6a1fdeaf85ce6f, type: 3}
+  - {fileID: 21300000, guid: c7357507ca87c614cae161036ced02ad, type: 3}
+  - {fileID: 21300000, guid: f3e04d7884337b645bbc7a999010a4c3, type: 3}
+  - {fileID: 21300000, guid: 1bfb8f680cfed9c47a8c250839c3f92f, type: 3}
+  - {fileID: 21300000, guid: 237ea9d8c059bcb4e93b69e0f464471f, type: 3}
+  - {fileID: 21300000, guid: f35d4302eee759a4ba40d0850ef387ac, type: 3}
+  - {fileID: 21300000, guid: 7f43ae148990fa14fb6b0de6be755db5, type: 3}
+  - {fileID: 21300000, guid: 76a678aa2eda98a498f39f8e827d4b45, type: 3}
+  - {fileID: 21300000, guid: 69c8b993d004002498b3512f8a4ec178, type: 3}
+  - {fileID: 21300000, guid: 37f3594bb05f8bf4db816568a31d32c3, type: 3}
+  embers:
+  - {fileID: 21300000, guid: 33fbbb69d82f36d46adb515eb5818d57, type: 3}
+  - {fileID: 21300000, guid: 292f3cdbd1989e14095af98d5d745e9b, type: 3}
+  - {fileID: 21300000, guid: a72ad9a7b48211a46b4bde87bc1bc962, type: 3}
+  - {fileID: 21300000, guid: b0aa88d7178f69f44b250a9858bac866, type: 3}
+  - {fileID: 21300000, guid: 12de4b04f9463fe4a98fe21826010a6d, type: 3}
+  - {fileID: 21300000, guid: 065e9e87a6886e74bbf1ccee3c66f14e, type: 3}
+  - {fileID: 21300000, guid: d55322c1499e9b5409623d7e7a5ca0c1, type: 3}
+  - {fileID: 21300000, guid: 73d6c847afac46048b6ff4d522f16d8c, type: 3}
+  - {fileID: 21300000, guid: 888df5a2170c418448e8929e1e3c0501, type: 3}
+  - {fileID: 21300000, guid: e2eb0a7f5c1dd534d82b7582deb388f2, type: 3}
+  - {fileID: 21300000, guid: e7c309f796fc6aa448230b3ec2ec23e1, type: 3}
+  - {fileID: 21300000, guid: 7b9acab6f88da004a9d63d21474ad9c4, type: 3}
+  material: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}

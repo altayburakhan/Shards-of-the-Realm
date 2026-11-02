@@ -88,6 +88,42 @@ namespace ShardsOfTheRealm.EditorTools
             return material;
         }
 
+        public const string TierEffectsPath = "Assets/_Project/Resources/TierEffects.asset";
+        public const string TierEffectsFolder = "Assets/_Project/Art/Characters/Effects/TierGlow";
+
+        /// <summary>
+        /// Tier efektlerinin PixelLab kareleri (TierGlow Resources'tan yükler): yoksa oluşturulur, kareler her seferinde
+        /// klasörden yeniden okunur.
+        /// </summary>
+        public static Gameplay.Equipment.TierEffects TierEffects()
+        {
+            var effects = AssetDatabase.LoadAssetAtPath<Gameplay.Equipment.TierEffects>(TierEffectsPath);
+            if (effects == null)
+            {
+                effects = ScriptableObject.CreateInstance<Gameplay.Equipment.TierEffects>();
+                AssetDatabase.CreateAsset(effects, TierEffectsPath);
+            }
+            effects.glint = TierFrames("tier_glint");
+            effects.sparkles = TierFrames("tier_sparkles");
+            effects.embers = TierFrames("tier_embers");
+            effects.material = UnlitMaterial();
+            EditorUtility.SetDirty(effects);
+            return effects;
+        }
+
+        private static Sprite[] TierFrames(string prefix)
+        {
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (var i = 0; ; i++)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{TierEffectsFolder}/{prefix}_{i}.png");
+                if (sprite == null)
+                    break;
+                frames.Add(sprite);
+            }
+            return frames.ToArray();
+        }
+
         public static string WallTorchPrefabPath(string root) => root + "/Prefabs/WallTorch.prefab";
         public static string PostProcessProfilePath(string root) => root + "/Settings/DungeonPostProcess.asset";
 

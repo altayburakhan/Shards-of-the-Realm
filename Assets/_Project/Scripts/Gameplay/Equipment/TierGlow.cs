@@ -5,7 +5,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 {
     /// <summary>
     /// Eşyanın tier efekti, piksel ölçekli (Shards/SpriteTierAura, Resources/TierAura): tier yükseldikçe katlanır.
-    ///   Beyaz, yeşil, mavi: efekt yok (FirstGlowingTier).
+    ///   Yeşil   : 1 piksel net kenar, yavaş nabız.
+    ///   Mavi    : kenar + 1 piksel soluk parıltı + arada bir üstünden geçen ışık şeridi.
     ///   Mor     : kenar + 2 piksel alev gibi titreyen parıltı + daha sık şerit + yükselen kıvılcımlar.
     ///   Turuncu : mordaki her şey daha yoğun, yıldız biçimli kıvılcımlar.
     /// Aura eşyanın hemen arkasında, şerit hemen önünde (aynı çizim sırası, derinlikle ayrılır; aradaki hiçbir şeyin
@@ -31,8 +32,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             public bool flicker;
             /// <summary>Işık şeridinin dönemi (sn; 0 = şerit yok).</summary>
             public float shinePeriod;
+            /// <summary>Mavi: arada bir parlayan dört köşeli pırıltı (PixelLab).</summary>
+            public bool glint;
+            /// <summary>Yıldız pırıltısı katmanı sayısı (PixelLab; tier rengine boyanır); fazlası yoğunluk.</summary>
             public int sparkles;
-            public bool starSparkles;
+            /// <summary>Turuncu: yükselen ateş közleri (PixelLab).</summary>
+            public bool embers;
         }
 
         public static Style StyleOf(EquipmentTier tier)
@@ -42,26 +47,23 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 case EquipmentTier.Green:
                     return new Style { outlineAlpha = 0.85f };
                 case EquipmentTier.Blue:
-                    return new Style { outlineAlpha = 0.9f, glowWidth = 1, glowAlpha = 0.3f, shinePeriod = 4f };
+                    return new Style { outlineAlpha = 0.9f, glowWidth = 1, glowAlpha = 0.3f, shinePeriod = 4f, glint = true };
                 case EquipmentTier.Purple:
                     return new Style
                     {
-                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.4f, flicker = true, shinePeriod = 3f, sparkles = 3,
+                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.4f, flicker = true, shinePeriod = 3f, sparkles = 2,
                     };
                 case EquipmentTier.Orange:
                     return new Style
                     {
-                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.55f, flicker = true, shinePeriod = 2.2f, sparkles = 6,
-                        starSparkles = true,
+                        outlineAlpha = 1f, glowWidth = 2, glowAlpha = 0.55f, flicker = true, shinePeriod = 2.2f, sparkles = 2,
+                        embers = true,
                     };
                 default:
                     return default;
             }
         }
 
-        /// <summary>Kıvılcımların ömrü (sn) ve yükselişi (birim).</summary>
-        public const float SparkleSeconds = 0.9f;
-        public const float SparkleRise = 0.35f;
 
         [SerializeField] private SpriteRenderer target;
         [SerializeField] private Material material;
@@ -72,17 +74,19 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private SpriteRenderer aura;
         private SpriteRenderer shine;
         private MaterialPropertyBlock block;
-        private readonly List<Sparkle> sparkles = new List<Sparkle>();
-        private Transform sparkleRoot;
+        private readonly List<Overlay> overlays = new List<Overlay>();
+        private Transform overlayRoot;
         private static Material sharedMaterial;
-        private static readonly Dictionary<(float, bool), Sprite> SparkleSprites = new Dictionary<(float, bool), Sprite>();
 
-        private class Sparkle
+        /// <summary>Eşyanın üstünde dönen bir PixelLab döngüsü (dünyada durur, savrulan kılıçla dönmez).</summary>
+        private class Overlay
         {
             public SpriteRenderer renderer;
-            public Vector3 start;
-            public float age;
-            public float life;
+            public Sprite[] frames;
+            public Color tint;
+            /// <summary>Eşyanın boyuna göre konum (sınırların yarı boyu çarpanı).</summary>
+            public Vector2 offset;
+            public float phase;
         }
 
         public bool IsShown => shown;
@@ -91,12 +95,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Arkadaki aura ve öndeki şerit (testler için).</summary>
         public SpriteRenderer Aura => aura;
         public SpriteRenderer Shine => shine;
-        public int SparkleCount => sparkles.Count;
+        /// <summary>Üstünde oynayan PixelLab döngüsü sayısı (pırıltı, yıldızlar, közler).</summary>
+        public int SparkleCount => overlays.Count;
 
-        /// <summary>İlk efektli tier: altındakiler (beyaz, yeşil, mavi) parlamaz; renkleri adda ve açıklamada görünür.</summary>
-        public const EquipmentTier FirstGlowingTier = EquipmentTier.Purple;
+        /// <summary>İlk efektli tier: beyaz parlamaz; yeşilden itibaren her tierin kendi efekti var.</summary>
+        public const EquipmentTier FirstGlowingTier = EquipmentTier.Green;
 
-        /// <summary>Bu eşya bu tierde efekt taşır mı: mor ve turuncu, tahta eşyalar hariç.</summary>
+        /// <summary>Bu eşya bu tierde efekt taşır mı: yeşilden itibaren, tahta eşyalar hariç.</summary>
         public static bool Shows(EquipmentDefinition item, EquipmentTier tier) =>
             item != null && item.tierGlow && tier >= FirstGlowingTier;
 
@@ -130,7 +135,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             shown = Shows(item, equipmentTier);
             tier = equipmentTier;
             color = EquipmentTiers.ColorOf(equipmentTier);
-            ClearSparkles();
+            ClearOverlays();
             Follow(0f);
         }
 
@@ -171,7 +176,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
             Copy(aura, visible, 0f, ppu, style, new Color(color.r, color.g, color.b, pulse));
             Copy(shine, visible && style.shinePeriod > 0f, 1f, ppu, style, color);
-            UpdateSparkles(visible ? style : default, ppu, deltaTime);
+            UpdateOverlays(visible ? style : default);
         }
 
         private void Copy(SpriteRenderer layer, bool visible, float mode, float ppu, Style style, Color tint)
@@ -199,108 +204,80 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             layer.SetPropertyBlock(block);
         }
 
-        // Kıvılcımlar dünyada durur (savrulan kılıçla dönmez): görselin sınırları içinde doğar, yükselip söner.
-        private void UpdateSparkles(Style style, float ppu, float deltaTime)
+        /// <summary>Morda ikinci yıldız katmanı yarım döngü kaydırılır ve aynalanır: daha yoğun, tekrar etmeyen.</summary>
+        public const float SecondLayerPhase = 0.5f;
+
+        // PixelLab döngüleri dünyada durur (savrulan kılıçla dönmez): eşyanın ortasında, tier rengine boyanmış.
+        private void UpdateOverlays(Style style)
         {
-            var wanted = style.sparkles;
-            if (wanted <= 0)
+            var effects = TierEffects.Current;
+            var wanted = (style.glint ? 1 : 0) + style.sparkles + (style.embers ? 1 : 0);
+            if (wanted == 0 || effects == null)
             {
-                if (sparkles.Count > 0)
-                    ClearSparkles();
+                if (overlays.Count > 0)
+                    ClearOverlays();
                 return;
             }
-            if (sparkleRoot == null)
+            if (overlays.Count == 0)
+                BuildOverlays(style, effects);
+            var center = target.bounds.center;
+            var extents = target.bounds.extents;
+            foreach (var overlay in overlays)
             {
-                sparkleRoot = new GameObject("TierSparkles").transform;
-                sparkleRoot.hideFlags = HideFlags.DontSave;
-            }
-            while (sparkles.Count < wanted)
-            {
-                var go = new GameObject("Sparkle");
-                go.transform.SetParent(sparkleRoot, false);
-                var renderer = go.AddComponent<SpriteRenderer>();
-                if (material != null)
-                    renderer.sharedMaterial = material;
-                var sparkle = new Sparkle { renderer = renderer };
-                Respawn(sparkle, style, ppu);
-                // Hepsi aynı anda doğmasın.
-                sparkle.age = sparkle.life * sparkles.Count / wanted;
-                sparkles.Add(sparkle);
-            }
-            var bounds = target.bounds;
-            var step = 1f / Mathf.Max(1f, ppu);
-            foreach (var sparkle in sparkles)
-            {
-                sparkle.age += deltaTime;
-                if (sparkle.age >= sparkle.life)
-                    Respawn(sparkle, style, ppu);
-                var t = sparkle.age / sparkle.life;
-                var position = sparkle.start + Vector3.up * (SparkleRise * t);
-                // Piksel ızgarasına otursun (bulanık kaymasın).
-                position.x = Mathf.Round(position.x / step) * step;
-                position.y = Mathf.Round(position.y / step) * step;
-                position.z = target.transform.position.z - 2f * DepthOffset;
-                sparkle.renderer.transform.position = position;
-                var fade = t < 0.2f ? t / 0.2f : 1f - (t - 0.2f) / 0.8f;
-                var bright = Color.Lerp(color, Color.white, 0.5f);
-                sparkle.renderer.color = new Color(bright.r, bright.g, bright.b, Mathf.Clamp01(fade));
-                sparkle.renderer.sortingLayerID = target.sortingLayerID;
-                sparkle.renderer.sortingOrder = target.sortingOrder;
-                sparkle.renderer.enabled = bounds.size.sqrMagnitude > 0f;
+                if (overlay.frames == null || overlay.frames.Length == 0)
+                    continue;
+                var frame = Mathf.FloorToInt(Time.time * TierEffects.Fps + overlay.phase * overlay.frames.Length);
+                overlay.renderer.sprite = overlay.frames[((frame % overlay.frames.Length) + overlay.frames.Length) % overlay.frames.Length];
+                overlay.renderer.color = overlay.tint;
+                overlay.renderer.sortingLayerID = target.sortingLayerID;
+                overlay.renderer.sortingOrder = target.sortingOrder;
+                overlay.renderer.transform.position = new Vector3(center.x + extents.x * overlay.offset.x,
+                    center.y + extents.y * overlay.offset.y, target.transform.position.z - 2f * DepthOffset);
+                overlay.renderer.enabled = true;
             }
         }
 
-        private void Respawn(Sparkle sparkle, Style style, float ppu)
+        private void BuildOverlays(Style style, TierEffects effects)
         {
-            var bounds = target.bounds;
-            sparkle.start = new Vector3(Random.Range(bounds.min.x, bounds.max.x), Random.Range(bounds.min.y, bounds.max.y), 0f);
-            sparkle.age = 0f;
-            sparkle.life = SparkleSeconds * Random.Range(0.7f, 1.3f);
-            var star = style.starSparkles && Random.value < 0.5f;
-            sparkle.renderer.sprite = SparkleSprite(ppu, star);
-            var props = new MaterialPropertyBlock();
-            props.SetFloat("_Mode", 2f);
-            props.SetTexture("_MainTex", sparkle.renderer.sprite.texture);
-            sparkle.renderer.SetPropertyBlock(props);
-        }
-
-        /// <summary>Kıvılcım görseli: tek piksel ya da 3x3 artı (yıldız); eşyayla aynı piksel boyunda.</summary>
-        public static Sprite SparkleSprite(float ppu, bool star)
-        {
-            if (SparkleSprites.TryGetValue((ppu, star), out var cached) && cached != null)
-                return cached;
-            var size = star ? 3 : 1;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            overlayRoot = new GameObject("TierEffects").transform;
+            overlayRoot.hideFlags = HideFlags.DontSave;
+            var bright = Color.Lerp(color, Color.white, 0.4f);
+            if (style.glint)
+                AddOverlay(effects.glint, Color.Lerp(color, Color.white, 0.6f), new Vector2(0.6f, 0.6f), 0f, false, effects.material);
+            if (style.embers)
+                AddOverlay(effects.embers, Color.white, new Vector2(0f, -0.2f), 0f, false, effects.material);
+            for (var i = 0; i < style.sparkles; i++)
             {
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.DontSave,
-            };
-            var clear = new Color(1f, 1f, 1f, 0f);
-            for (var y = 0; y < size; y++)
-            for (var x = 0; x < size; x++)
-                texture.SetPixel(x, y, !star || x == 1 || y == 1 ? Color.white : clear);
-            texture.Apply();
-            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * 0.5f, ppu);
-            sprite.hideFlags = HideFlags.DontSave;
-            SparkleSprites[(ppu, star)] = sprite;
-            return sprite;
+                // Turuncuda yıldızlar altın, morda tierin açık rengi.
+                var tint = style.embers ? new Color(1f, 0.85f, 0.45f, 1f) : bright;
+                AddOverlay(effects.sparkles, tint, Vector2.zero, i * SecondLayerPhase, i % 2 == 1, effects.material);
+            }
         }
 
-        private void ClearSparkles()
+        private void AddOverlay(Sprite[] frames, Color tint, Vector2 offset, float phase, bool flip, Material overlayMaterial)
         {
-            sparkles.Clear();
-            if (sparkleRoot != null)
-                Remove(sparkleRoot.gameObject);
-            sparkleRoot = null;
+            if (frames == null || frames.Length == 0)
+                return;
+            var go = new GameObject("TierOverlay");
+            go.transform.SetParent(overlayRoot, false);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.flipX = flip;
+            if (overlayMaterial != null)
+                renderer.sharedMaterial = overlayMaterial;
+            overlays.Add(new Overlay { renderer = renderer, frames = frames, tint = tint, offset = offset, phase = phase });
         }
 
-        private void OnDisable()
+        private void ClearOverlays()
         {
-            ClearSparkles();
+            overlays.Clear();
+            if (overlayRoot != null)
+                Remove(overlayRoot.gameObject);
+            overlayRoot = null;
         }
 
-        private void OnDestroy() => ClearSparkles();
+        private void OnDisable() => ClearOverlays();
+
+        private void OnDestroy() => ClearOverlays();
 
         private static void Remove(GameObject go)
         {
