@@ -44,7 +44,8 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var path = $"{DungeonSceneBuilder.UpgradeFolder}/{RewardUpgradeId}.asset";
             var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(path);
-            if (upgrade == null)
+            var isNew = upgrade == null;
+            if (isNew)
             {
                 upgrade = ScriptableObject.CreateInstance<UpgradeDefinition>();
                 AssetDatabase.CreateAsset(upgrade, path);
@@ -56,10 +57,14 @@ namespace ShardsOfTheRealm.EditorTools
             upgrade.category = UpgradeCategory.General;
             upgrade.classId = string.Empty;
             upgrade.subclass = string.Empty;
-            upgrade.tiers.Clear();
-            upgrade.modifiers.Clear();
-            upgrade.modifiers.Add(StatModifier.Add(PlayerStat.PhysicalResistance, ResistancePerStack));
-            upgrade.maxStacks = ResistanceStacks;
+            // Değerler yalnızca ilk kurulumda: sonra Gelişim Ayarları'ndan yapılan ayar korunur.
+            if (isNew)
+            {
+                upgrade.tiers.Clear();
+                upgrade.modifiers.Clear();
+                upgrade.modifiers.Add(StatModifier.Add(PlayerStat.PhysicalResistance, ResistancePerStack));
+                upgrade.maxStacks = ResistanceStacks;
+            }
             upgrade.requiredTablet = CrystalShards.DungeonTablet;
             if (upgrade.icon == null)
                 upgrade.icon = AssetDatabase.LoadAssetAtPath<Sprite>(DungeonSceneBuilder.UpgradeIconPath(RewardUpgradeId));

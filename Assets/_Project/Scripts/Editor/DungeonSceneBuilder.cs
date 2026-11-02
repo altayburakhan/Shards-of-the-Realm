@@ -255,6 +255,8 @@ namespace ShardsOfTheRealm.EditorTools
 
             // Bütün düşman değerleri tek yerde: Data/DusmanAyarlari.asset.
             EnemyCatalogEditor.GetOrCreate();
+            // Kamp gelişimleri, parşömenler, sinerjiler, özellikler: Data/GelisimAyarlari.asset.
+            ProgressionCatalogEditor.GetOrCreate();
 
             // Editörde önizleme: run seed'inin ilk bölümü. Oyunda DungeonRun kendi seed'iyle yeniden kurar.
             level.Build(new RunProgress(seed, DungeonRun.DefaultRoomCount).CurrentMapSeed);
@@ -478,7 +480,10 @@ namespace ShardsOfTheRealm.EditorTools
             }),
         };
 
-        /// <summary>Kural parşömenlerinin asset'leri (yoksa kurulur; adı, açıklaması, kuralı ve etkileri koddan yenilenir).</summary>
+        /// <summary>
+        /// Kural parşömenlerinin asset'leri (yoksa kurulur; adı, açıklaması ve kuralı koddan yenilenir). Harita etkileri
+        /// yalnızca ilk kurulumda yazılır: Gelişim Ayarları'ndan yapılan ayar korunur.
+        /// </summary>
         public static List<ScrollDefinition> LoadRuleScrolls()
         {
             var scrolls = new List<ScrollDefinition>();
@@ -489,12 +494,12 @@ namespace ShardsOfTheRealm.EditorTools
                 if (scroll == null)
                 {
                     scroll = ScrollDefinition.Create(id, name);
+                    scroll.modifiers = new List<GenerationModifier>(modifiers);
                     AssetDatabase.CreateAsset(scroll, path);
                 }
                 scroll.displayName = name;
                 scroll.description = RoomRules.DescriptionOf(rule);
                 scroll.rules = new List<RoomRule> { rule };
-                scroll.modifiers = new List<GenerationModifier>(modifiers);
                 if (scroll.icon == null)
                     scroll.icon = AssetDatabase.LoadAssetAtPath<Sprite>(ScrollIconPath(id));
                 EditorUtility.SetDirty(scroll);
