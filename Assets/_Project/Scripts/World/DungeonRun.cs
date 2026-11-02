@@ -21,9 +21,18 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public class DungeonRun : MonoBehaviour
     {
-        public const int DefaultRoomCount = 16;
-        /// <summary>Ara boss bu bölümün çıkışından sonra gelir (ilk 8 bölümün sonu).</summary>
-        public const int DefaultMidBossAfterRoom = 8;
+        public const int DefaultRoomCount = 24;
+        /// <summary>Ara bosslar bu bölümlerin çıkışından sonra gelir (Deli Asker 8, Dev Minotor 16); son boss 24'ten sonra.</summary>
+        public static readonly int[] DefaultMidBossRooms = { 8, 16 };
+
+        /// <summary>Bir ara boss: hangi bölümün çıkışından sonra, hangi boss.</summary>
+        [Serializable]
+        public class MidBoss
+        {
+            [Tooltip("Bu bölümün (1'den sayılır) çıkışından sonra gelir.")]
+            public int afterRoom;
+            public GameObject prefab;
+        }
         /// <summary>Boss odasından çıkınca oyuncu azami canının bu kadarını geri kazanır (bölüm geçince iyileşme yok).</summary>
         public const float RoomClearHealFraction = 0.15f;
 
@@ -56,12 +65,11 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private bool bossRoom;
         [Tooltip("Son boss odasında doğan boss (boşsa oda boş kalır).")]
         [SerializeField] private GameObject bossPrefab;
-        [Tooltip("Ara boss bu bölümün çıkışından sonra gelir (0: ara boss yok).")]
-        [SerializeField] private int midBossAfterRoom;
-        [Tooltip("Ara boss odasında doğan boss (boşsa ara boss yok).")]
-        [SerializeField] private GameObject midBossPrefab;
+        [Tooltip("Ara bosslar, bölüm sırasıyla (boş: ara boss yok).")]
+        [SerializeField] private List<MidBoss> midBosses = new List<MidBoss>();
 
-        private bool midBossVisited;
+        /// <summary>Geçilen ara bossların sayısı (sırayla gelirler).</summary>
+        private int midBossesVisited;
         private bool bossIsMid;
         private GameObject currentBossPrefab;
 
@@ -117,30 +125,60 @@ namespace ShardsOfTheRealm.World
             set => bossRoom = value;
         }
 
-        public GameObject MidBossPrefab
-        {
-            get => midBossPrefab;
-            set => midBossPrefab = value;
-        }
+        /// <summary>Ara bosslar, bölüm sırasıyla.</summary>
+        public IReadOnlyList<MidBoss> MidBosses => midBosses;
 
-        /// <summary>Ara boss bu bölümün (1'den sayılır) çıkışından sonra gelir; 0 ise ara boss yok.</summary>
-        public int MidBossAfterRoom
+        /// <summary>Ara bossları ayarlar (bölüm sırasına dizilir; bölümü 0 ya da son bölüm olan ve boş olan atlanır).</summary>
+        public void SetMidBosses(IEnumerable<MidBoss> bosses)
         {
-            get => midBossAfterRoom;
-            set => midBossAfterRoom = Mathf.Max(0, value);
+            midBosses = new List<MidBoss>();
+            if (bosses != null)
+                midBosses.AddRange(bosses);
+            midBosses.Sort((a, b) => a.afterRoom.CompareTo(b.afterRoom));
         }
 
         /// <summary>Şu anki boss odası ara boss'un mu?</summary>
         public bool IsInMidBossRoom => IsInBossRoom && bossIsMid;
 
-        /// <summary>Şu anki bossun seviyesi (altın için): ara boss 1, son boss 2.</summary>
-        public int BossLevel => bossIsMid ? 1 : 2;
+        /// <summary>Şu anki bossun sırası (altın için): ilk ara boss 1, ikincisi 2..., son boss hepsinden sonra.</summary>
+        public int BossLevel => bossIsMid ? midBossesVisited : ValidMidBossCount + 1;
 
-        private bool HasMidBoss => midBossPrefab != null && midBossAfterRoom > 0 && midBossAfterRoom < roomCount;
+        private bool IsValid(MidBoss boss) => boss != null && boss.prefab != null && boss.afterRoom > 0 && boss.afterRoom < roomCount;
+
+        private int ValidMidBossCount
+        {
+            get
+            {
+                var count = 0;
+                foreach (var boss in midBosses)
+                {
+                    if (IsValid(boss))
+                        count++;
+                }
+                return count;
+            }
+        }
+
+        /// <summary>Sıradaki (henüz geçilmemiş) ara boss; yoksa null.</summary>
+        private MidBoss NextMidBoss
+        {
+            get
+            {
+                var seen = 0;
+                foreach (var boss in midBosses)
+                {
+                    if (!IsValid(boss))
+                        continue;
+                    if (seen++ == midBossesVisited)
+                        return boss;
+                }
+                return null;
+            }
+        }
 
         /// <summary>Bulunulan bölümün çıkışı ara boss'a açılıyor mu?</summary>
-        private bool MidBossPending => HasMidBoss && !midBossVisited && !IsInBossRoom && Progress != null &&
-                                       Progress.DisplayRoomNumber == midBossAfterRoom;
+        private bool MidBossPending => !IsInBossRoom && Progress != null && NextMidBoss != null &&
+                                       Progress.DisplayRoomNumber == NextMidBoss.afterRoom;
         public bool IsAwaitingScrollChoice { get; private set; }
         /// <summary>Şu anki bölümü oluşturan parşömenler (sade bölümde boş).</summary>
         public IReadOnlyList<ScrollDefinition> CurrentScrolls { get; private set; } = NoScrolls;
@@ -270,7 +308,7 @@ namespace ShardsOfTheRealm.World
             IsInBossRoom = false;
             IsRunOver = false;
             jumpToBoss = false;
-            midBossVisited = false;
+            midBossesVisited = 0;
             bossIsMid = false;
             currentBossPrefab = null;
             DespawnBoss();
@@ -548,11 +586,11 @@ namespace ShardsOfTheRealm.World
             if (jumpToBoss)
             {
                 jumpToBoss = false;
-                EnterBossRoom(NextBossPrefab());
+                EnterBossRoom(NextBossPrefab(), mid: NextMidBoss != null);
             }
             else if (MidBossPending)
             {
-                EnterBossRoom(midBossPrefab);
+                EnterBossRoom(NextMidBoss.prefab, mid: true);
             }
             else if (Progress.Advance(ScrollCombiner.RecipeId(scrolls)))
             {
@@ -574,7 +612,7 @@ namespace ShardsOfTheRealm.World
             }
             else if (bossRoom && !IsInBossRoom)
             {
-                EnterBossRoom(bossPrefab);
+                EnterBossRoom(bossPrefab, mid: false);
             }
             else
             {
@@ -592,13 +630,8 @@ namespace ShardsOfTheRealm.World
 
         private bool jumpToBoss;
 
-        /// <summary>Sıradaki boss: ara boss henüz geçilmediyse o, değilse (açıksa) son boss; yoksa null.</summary>
-        private GameObject NextBossPrefab()
-        {
-            if (HasMidBoss && !midBossVisited)
-                return midBossPrefab;
-            return bossRoom ? bossPrefab : null;
-        }
+        /// <summary>Sıradaki boss: geçilmemiş ara boss varsa o, yoksa (açıksa) son boss; hiçbiri yoksa null.</summary>
+        private GameObject NextBossPrefab() => NextMidBoss != null ? NextMidBoss.prefab : bossRoom ? bossPrefab : null;
 
         /// <summary>Hata ayıklama: bulunduğu bölümü atlayıp doğrudan sıradaki boss odasına geçer.</summary>
         public bool SkipToBossRoom()
@@ -613,13 +646,13 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Ara bossun ya da son bölümün ardından: düşmansız, sandıksız boss arenası.</summary>
-        private void EnterBossRoom(GameObject prefab)
+        private void EnterBossRoom(GameObject prefab, bool mid)
         {
             IsInBossRoom = true;
             currentBossPrefab = prefab;
-            bossIsMid = prefab != null && prefab == midBossPrefab;
+            bossIsMid = mid;
             if (bossIsMid)
-                midBossVisited = true;
+                midBossesVisited++;
             CurrentScrolls = NoScrolls;
             CurrentSynergies = NoSynergies;
             if (spawnDirector != null)

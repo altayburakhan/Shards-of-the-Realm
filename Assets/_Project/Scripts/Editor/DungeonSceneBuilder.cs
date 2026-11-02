@@ -202,11 +202,13 @@ namespace ShardsOfTheRealm.EditorTools
             run.SetSynergies(LoadSynergies());
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
-            // 16 bölüm: 8. bölümden sonra Deli Asker, 16. bölümden sonra son boss Dev Minotor.
+            // 24 bölüm: 8. bölümden sonra Deli Asker; son boss şimdilik Dev Minotor (Lanetli Şövalye gelince 16'ya geçer).
             run.HasBossRoom = true;
             run.BossPrefab = minotaurPrefab;
-            run.MidBossAfterRoom = DungeonRun.DefaultMidBossAfterRoom;
-            run.MidBossPrefab = bossPrefab;
+            run.SetMidBosses(new[]
+            {
+                new DungeonRun.MidBoss { afterRoom = DungeonRun.DefaultMidBossRooms[0], prefab = bossPrefab },
+            });
             // Parşömenlerin bölüm kuralları (Karanlık, Kan Ayı...): ışık ve düşman ayarları.
             var roomRules = levelGo.AddComponent<RoomRuleDirector>();
 

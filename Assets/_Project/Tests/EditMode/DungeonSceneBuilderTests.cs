@@ -244,13 +244,13 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Run_Has16Rooms_MadSoldierAfterTheEighth_MinotaurAtTheEnd()
+        public void Run_Has24Rooms_MadSoldierAfterTheEighth()
         {
             var run = level.GetComponent<DungeonRun>();
-            Assert.AreEqual(16, run.RoomCount);
-            Assert.AreEqual(8, run.MidBossAfterRoom);
-            Assert.IsNotNull(run.MidBossPrefab);
-            var soldier = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
+            Assert.AreEqual(24, run.RoomCount);
+            Assert.AreEqual(8, run.MidBosses[0].afterRoom);
+            Assert.IsNotNull(run.MidBosses[0].prefab);
+            var soldier = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();
             Assert.AreEqual("Deli Asker", soldier.Name);
             // Sayısal değerler Unity'den düzenlenir (Data/Bosses): prefab asset'teki değerleri kullanır.
             foreach (var boss in new[] { soldier, run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>() })
@@ -270,14 +270,14 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(Core.Audio.SfxId.BossRoar,
                 run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>().Sounds.charge);
             Assert.IsNotEmpty(EditorTools.AudioBuilder.LoadClips(Core.Audio.SfxId.MadSoldierBattleCry));
-            var animations = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
+            var animations = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossAnimationDriver>();
             Assert.IsNotNull(animations);
             Assert.IsTrue(animations.HasSlam, "yere vuruşun kendi animasyonu");
             Assert.IsTrue(animations.HasCharge, "hücumun kendi animasyonu");
             Assert.IsTrue(animations.HasStun, "sersemlemenin kendi animasyonu");
-            Assert.AreEqual(8 * 8, run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>().IdleFrameCount,
+            Assert.AreEqual(8 * 8, run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator>().IdleFrameCount,
                 "8 yön × 8 karelik bekleme animasyonu");
-            var effects = run.MidBossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>();
+            var effects = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossEffects>();
             Assert.IsNotNull(effects, "yere vuruş ve hücum efektleri");
             Assert.IsTrue(effects.HasSlamEffect, "yere vuruşun PixelLab efekti");
             Assert.IsTrue(effects.HasStunEffect, "sersemleme yıldızları");

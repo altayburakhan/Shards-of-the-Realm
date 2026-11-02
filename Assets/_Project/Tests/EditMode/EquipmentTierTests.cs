@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.Tests
     public class EquipmentTierTests
     {
         [Test]
-        public void Roll_FollowsTheFourRoomBrackets()
+        public void Roll_FollowsTheRoomBrackets()
         {
             int[] Counts(int room)
             {
@@ -35,6 +35,9 @@ namespace ShardsOfTheRealm.Tests
             var last = Counts(10);
             Assert.AreEqual(0.3f, last[0] / rolls, 0.03f, "10-16: beyaz %30");
             Assert.AreEqual(0.12f, last[3] / rolls, 0.02f, "10-16: mor %12");
+            var deep = Counts(17);
+            Assert.AreEqual(0.2f, deep[0] / rolls, 0.03f, "17-24: beyaz %20");
+            Assert.AreEqual(0.06f, deep[4] / rolls, 0.02f, "17-24: turuncu %6");
         }
 
         [Test]
