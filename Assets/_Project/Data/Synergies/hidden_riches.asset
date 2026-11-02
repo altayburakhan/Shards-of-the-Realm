@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollSynergy
   id: hidden_riches
   displayName: "Sakl\u0131 Zenginlik"
-  description: "Yadig\xE2rlar harita par\xE7as\u0131na d\xF6ner (her biri 10 alt\u0131n). \xDC\xE7\xFC sakl\u0131 sand\u0131\u011F\u0131n yerini haritada g\xF6sterir; sand\u0131k k\u0131l\u0131\xE7la a\xE7\u0131l\u0131r."
+  description: "Yadig\xE2rlar harita par\xE7as\u0131na d\xF6ner (her biri {0} alt\u0131n). Hepsi sakl\u0131 sand\u0131\u011F\u0131n yerini haritada g\xF6sterir; sand\u0131k k\u0131l\u0131\xE7la a\xE7\u0131l\u0131r."
   requiredScrollIds:
   - treasure
   - exploration
