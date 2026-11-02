@@ -824,77 +824,65 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// Lanetli Şövalye (son boss, Dusman_Listesi.txt): kalkanlı; menzildeyse 3 vuruşluk kılıç serisi, arada 4 sn'de bir
-        /// rastgele özel saldırı: Lanetli Hamle (arkasında iz), Lanet Mührü (oyuncunun altında patlar, süreli lanet),
-        /// Kalkan Darbesi (yakındaysa iter ve sersemletir). Öfkede kalkanını fırlatır, kalkansız ve daha hızlı savaşır.
+        /// Lanetli Şövalye (son boss, Dusman_Listesi.txt): kalkanlı; menzildeyse yankılı kılıç (aynı koniye hayalet yankısı),
+        /// arada 4 sn'de bir rastgele özel saldırı: Hayalet Yansımalar (oyuncunun çevresinden geçen hayaletler), Lanetli
+        /// Kılıç Yağmuru (oyuncuyu izleyen işaretler, süreli lanet), Ruh Zinciri (oyuncuyu kendine bağlar). Öfkede kalkanını
+        /// fırlatır, kalkansız ve daha hızlı savaşır.
         /// </summary>
         internal static GameObject CreateCursedKnightPrefab(string path)
         {
+            // Tema: lanet, ruhlar, yankı. Normal vuruş tek savurma + hayalet yankısı; özel saldırılar sırayla değil
+            // rastgele: Hayalet Yansımalar, Lanetli Kılıç Yağmuru, Ruh Zinciri. Öfkede kalkanını fırlatır.
             var tuning = new BossTuning
             {
                 slashIsBasic = true,
                 slashReach = 2.2f,
                 slashTelegraph = 0.6f,
-                basicComboHits = 3,
-                enragedComboHits = 4,
-                comboGapSeconds = 0.4f,
+                basicComboHits = 1,
+                enragedComboHits = 1,
                 basicRecoverSeconds = 1.2f,
-                specials = new[] { BossAttack.Lunge, BossAttack.CurseSeal, BossAttack.ShieldBash },
+                specials = new[] { BossAttack.PhantomStrike, BossAttack.BladeRain, BossAttack.SoulChain },
                 randomOrder = true,
                 specialCooldown = 4f,
                 recoverSeconds = 1f,
-                lungeTelegraph = 1f,
-                lungeSeconds = 0.4f,
-                lungeReach = 8f,
-                enragedLungeRepeats = 1,
-                sealTelegraph = 1.5f,
-                sealRadius = 1.5f,
-                bashTelegraph = 0.5f,
-                bashReach = 2f,
+                phantomTelegraph = 1.2f,
+                bladeRainTelegraph = 0.6f,
+                chainTelegraph = 0.8f,
+                chainReach = 8f,
                 throwTelegraph = 0.8f,
                 throwShieldOnEnrage = true,
                 stunOnWall = false,
                 maxChaseSeconds = 0f,
-                // Öfkede uyarılar kısalmaz; daha hızlı, seri daha uzun, hamle iki kez.
+                // Öfkede uyarılar kısalmaz; daha hızlı, daha çok yankı, hayalet ve kılıç.
                 enragedTimeScale = 1f,
             };
             var boss = CreateDirectionalBoss("CursedKnight", CursedKnightFolder, CursedKnightPrefix, CursedKnightName,
                 CursedKnightMaxHealth, 60f, new Vector2(0f, -0.6f), tuning);
             var controller = boss.GetComponent<BossController>();
             controller.ConfigureCombat(2.8f, 25, 0, 0);
-            controller.ConfigureKnight(new KnightTuning
+            controller.ConfigureKnight(CursedKnightValues(), AssetDatabase.LoadAssetAtPath<Sprite>(CursedKnightShieldSpritePath));
+            // Zırh ve miğfer içinden boğuk ses; ağır, metalik kılıç.
+            controller.ConfigureSounds(new BossController.BossSounds
             {
-                frontShield = true,
-                shieldPassThrough = 0.2f,
-                shieldArc = 140f,
-                enragedSpeedMultiplier = 1.25f,
-                lungeDamage = 35,
-                lungeDistance = 6f,
-                trailDamage = 4,
-                trailTickSeconds = 0.5f,
-                trailSeconds = 3f,
-                enragedTrailSeconds = 6f,
-                trailRadius = 0.6f,
-                sealDamage = 30,
-                hexSeconds = 5f,
-                hexBonus = 0.2f,
-                bashDamage = 20,
-                bashPushDistance = 4f,
-                bashStunSeconds = 0.8f,
-                bashArc = 120f,
-                throwDamage = 30,
-                throwDistance = 7f,
-                throwSpeed = 12f,
-            }, AssetDatabase.LoadAssetAtPath<Sprite>(CursedKnightShieldSpritePath));
+                telegraph = Core.Audio.SfxId.BossTelegraph,
+                swing = Core.Audio.SfxId.KnightSwing,
+                charge = Core.Audio.SfxId.None,
+                enrage = Core.Audio.SfxId.KnightRage,
+                deathRoar = Core.Audio.SfxId.None,
+                hurt = Core.Audio.SfxId.KnightHurt,
+                death = Core.Audio.SfxId.KnightDeath,
+            });
             boss.AddComponent<BossShield>();
             var animations = boss.GetComponent<BossAnimationDriver>();
             // 8 karelik kılıç savurması: 0-3 kılıcı kaldırır (uyarı boyunca 3. karede bekler), 4. karede iner.
             animations.Configure(SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "attack"), 3, 4);
-            // Hamle: kılıç önde atılma duruşu (yoksa koşu kareleri).
+            // Atılma duruşu: hayalet yansımaların görseli (BossAnimationDriver.PoseFacing).
             animations.ConfigureCharge(SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "lunge"));
-            // Mühür: elini kaldırıp büyü çizer; kalkan darbesi; kalkanı fırlatma.
-            animations.ConfigureClip(BossAttack.CurseSeal, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "cast"), 3, 4);
-            animations.ConfigureClip(BossAttack.ShieldBash, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "bash"), 3, 4);
+            // Hayaletleri ve kılıç yağmurunu büyüyle çağırır; zinciri fırlatır; kalkanı fırlatır.
+            var cast = SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "cast");
+            animations.ConfigureClip(BossAttack.PhantomStrike, cast, 3, 4);
+            animations.ConfigureClip(BossAttack.BladeRain, cast, 3, 4);
+            animations.ConfigureClip(BossAttack.SoulChain, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "throw"), 4, 6);
             animations.ConfigureClip(BossAttack.ShieldThrow, SandboxSceneBuilder.EnemyFrames(CursedKnightFolder, CursedKnightPrefix, "throw"), 4, 6);
             // Öfke: kızıl nabız, büyüme, parıltı, ışık ve buhar.
             boss.AddComponent<BossRage>().Configure(boss.transform.Find("Sprite").GetComponent<SpriteRenderer>(),
@@ -902,6 +890,39 @@ namespace ShardsOfTheRealm.EditorTools
             BindBossDefinition(boss, "CursedKnight");
             return SandboxSceneBuilder.SavePrefab(boss, path);
         }
+
+        /// <summary>Lanetli Şövalye'nin değerleri (ilk kurulumda asset'e yazılır; sonra Düşman Ayarları'ndan düzenlenir).</summary>
+        public static KnightTuning CursedKnightValues() => new KnightTuning
+        {
+            frontShield = true,
+            shieldPassThrough = 0.2f,
+            shieldArc = 140f,
+            enragedSpeedMultiplier = 1.25f,
+            echoCount = 1,
+            enragedEchoCount = 2,
+            echoDelay = 0.7f,
+            echoDamage = 20,
+            phantomCount = 2,
+            enragedPhantomCount = 3,
+            phantomDistance = 2.6f,
+            phantomDamage = 25,
+            phantomDashSeconds = 0.25f,
+            bladeCount = 6,
+            enragedBladeCount = 9,
+            bladeInterval = 0.35f,
+            bladeFallDelay = 0.8f,
+            bladeRadius = 0.8f,
+            bladeDamage = 20,
+            hexSeconds = 5f,
+            hexBonus = 0.2f,
+            chainSpeed = 11f,
+            chainLength = 3f,
+            chainSeconds = 3.5f,
+            chainYankDamage = 5,
+            throwDamage = 30,
+            throwDistance = 7f,
+            throwSpeed = 12f,
+        };
 
         public const string BossDefinitionFolder = "Assets/_Project/Data/Bosses";
         public static string BossDefinitionPath(string id) => $"{BossDefinitionFolder}/{id}.asset";

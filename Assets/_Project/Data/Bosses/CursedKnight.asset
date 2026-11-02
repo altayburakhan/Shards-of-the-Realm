@@ -67,17 +67,13 @@ MonoBehaviour:
     stompWidth: 2.5
     stompWaveSpeed: 0
     stompWaveThickness: 1.5
-    basicComboHits: 3
-    enragedComboHits: 4
+    basicComboHits: 1
+    enragedComboHits: 1
     comboGapSeconds: 0.4
-    lungeTelegraph: 1
-    lungeSeconds: 0.4
-    lungeReach: 8
-    enragedLungeRepeats: 1
-    sealTelegraph: 1.5
-    sealRadius: 1.5
-    bashTelegraph: 0.5
-    bashReach: 2
+    phantomTelegraph: 1.2
+    bladeRainTelegraph: 0.6
+    chainTelegraph: 0.8
+    chainReach: 8
     throwTelegraph: 0.8
     throwShieldOnEnrage: 1
   knight:
@@ -85,20 +81,27 @@ MonoBehaviour:
     shieldPassThrough: 0.2
     shieldArc: 140
     enragedSpeedMultiplier: 1.25
-    lungeDamage: 35
-    lungeDistance: 6
-    trailDamage: 4
-    trailTickSeconds: 0.5
-    trailSeconds: 3
-    enragedTrailSeconds: 6
-    trailRadius: 0.6
-    sealDamage: 30
+    echoCount: 1
+    enragedEchoCount: 2
+    echoDelay: 0.7
+    echoDamage: 20
+    phantomCount: 2
+    enragedPhantomCount: 3
+    phantomDistance: 2.6
+    phantomDamage: 25
+    phantomDashSeconds: 0.25
+    bladeCount: 6
+    enragedBladeCount: 9
+    bladeInterval: 0.35
+    bladeFallDelay: 0.8
+    bladeRadius: 0.8
+    bladeDamage: 20
     hexSeconds: 5
     hexBonus: 0.2
-    bashDamage: 20
-    bashPushDistance: 4
-    bashStunSeconds: 0.8
-    bashArc: 120
+    chainSpeed: 11
+    chainLength: 3
+    chainSeconds: 3.5
+    chainYankDamage: 5
     throwDamage: 30
     throwDistance: 7
     throwSpeed: 12

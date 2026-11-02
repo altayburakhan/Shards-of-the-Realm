@@ -255,7 +255,12 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(knight.Knight.frontShield, "ön kalkan");
             Assert.IsNotNull(run.BossPrefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossShield>());
             Assert.IsTrue(knight.Tuning.throwShieldOnEnrage);
-            Assert.AreEqual(3, knight.Tuning.basicComboHits);
+            Assert.Greater(knight.Knight.echoCount, 0, "yankılı kılıç");
+            CollectionAssert.AreEquivalent(new[]
+            {
+                ShardsOfTheRealm.Gameplay.Enemies.BossAttack.PhantomStrike, ShardsOfTheRealm.Gameplay.Enemies.BossAttack.BladeRain,
+                ShardsOfTheRealm.Gameplay.Enemies.BossAttack.SoulChain,
+            }, knight.Tuning.specials, "hücum ve yere vuruş yok (öteki bosslara benzemesin)");
             Assert.AreEqual(2, knight.Definition.shardIndex, "tabletin 3. parçası");
             Assert.IsNotNull(run.MidBosses[0].prefab);
             var soldier = run.MidBosses[0].prefab.GetComponent<ShardsOfTheRealm.Gameplay.Enemies.BossController>();

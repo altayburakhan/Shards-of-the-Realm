@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Combat
 {
     /// <summary>
-    /// Süreli lanet (Lanetli Şövalye'nin Lanet Mührü): süresince alınan vuruş hasarı Bonus kadar artar. Yeniden
+    /// Süreli lanet (Lanetli Şövalye'nin Lanetli Kılıç Yağmuru): süresince alınan vuruş hasarı Bonus kadar artar. Yeniden
     /// lanetlenince süre baştan başlar (birikmez). Süreli hasarlar (zehir, yanma...) etkilenmez.
     /// </summary>
     public class Hex : MonoBehaviour, IIncomingDamageFilter

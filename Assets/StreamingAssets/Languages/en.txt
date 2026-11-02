@@ -129,8 +129,8 @@ boss.Minotaur.name = Giant Minotaur
 boss.Minotaur.encounter = Strikes often with his axe; now and then he spins after you, charges, or sends shockwaves through the ground.
 boss.Minotaur.tip = He is stunned after spinning and charging: deal your heaviest damage then.
 boss.CursedKnight.name = Cursed Knight
-boss.CursedKnight.encounter = His shield stops frontal hits. He attacks with sword series; now and then he lunges and leaves a cursed trail, draws a seal under you or shoves you with his shield. At half health he throws his shield and speeds up.
-boss.CursedKnight.tip = His shield is down after a series, or get behind him; step out of the purple seal.
+boss.CursedKnight.encounter = His shield stops frontal hits. A ghostly echo of his sword strikes the same spot once more. He summons phantom knights around you, rains cursed blades on you and binds you to him with a soul chain. At half health he throws his shield and speeds up.
+boss.CursedKnight.tip = His shield is down after a swing, but don't rush in before the echo. Keep moving in the blade rain; slip between the phantoms' lines.
 
 # ------------------------------------------------------------
 # Equipment names
@@ -1031,6 +1031,6 @@ status.rot_guard = Rot protection
 status.ghost_phase = Ghost phasing
 status.counter_ready = Counterattack ready
 status.counter_buff = Counterattack frenzy
-status.hex = Curse Seal
+status.hex = Curse
 status.hex_effect = Damage taken +{0}% ({1} s)
 status.kill_shield = Face to Face guard

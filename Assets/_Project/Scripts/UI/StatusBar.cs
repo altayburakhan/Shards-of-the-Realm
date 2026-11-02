@@ -50,7 +50,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private KillShield killShield;
         [SerializeField] private Font font;
         [SerializeField] private Sprite frame;
-        [Tooltip("Lanet Mührü'nün süreli lanetinin simgesi.")]
+        [Tooltip("Lanetli Kılıç Yağmuru'nun süreli lanetinin simgesi.")]
         [SerializeField] private Sprite hexIcon;
         [SerializeField] private GameObject player;
         [SerializeField] private HudTooltip tooltip;

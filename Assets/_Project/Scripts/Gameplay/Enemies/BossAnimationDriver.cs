@@ -17,7 +17,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     [RequireComponent(typeof(BossController), typeof(SpriteFrameAnimator))]
     public class BossAnimationDriver : MonoBehaviour
     {
-        /// <summary>Bir saldırının kendi klibi (ör. Lanet Mührü'nde büyü, Kalkan Darbesi): uyarıda holdFrame'de bekler, strikeFrame'de iner.</summary>
+        /// <summary>Bir saldırının kendi klibi (ör. Hayalet Yansımalar'da büyü, Ruh Zinciri'nde fırlatma): uyarıda holdFrame'de bekler, strikeFrame'de iner.</summary>
         [Serializable]
         public class AttackClip
         {
@@ -224,7 +224,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var facing = Facing8.FromVector(boss.Aim);
             var seconds = boss.Pattern != null ? boss.Pattern.CurrentTelegraphSeconds : 0f;
 
-            if (attackKind == BossAttack.Charge || attackKind == BossAttack.Lunge)
+            if (attackKind == BossAttack.Charge)
             {
                 if (charge.Length == 0)
                     return;
@@ -281,10 +281,30 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 animator.Hold(spin, SpinFps);
                 return;
             }
-            if ((attackKind != BossAttack.Charge && attackKind != BossAttack.Lunge) || charge.Length == 0)
+            if (attackKind != BossAttack.Charge || charge.Length == 0)
                 return;
             charging = true;
             animator.Hold(Frames(charge, ref chargeByDirection, Facing8.FromVector(boss.Aim)), ChargeFps);
+        }
+
+        /// <summary>
+        /// Bu yöne bakan atılma duruşu (hayalet yansımaların görseli): hücum karelerinin ortası, yoksa savurmanın vuruş
+        /// karesi; kare yoksa null.
+        /// </summary>
+        public Sprite PoseFacing(Vector2 direction)
+        {
+            var facing = Facing8.FromVector(direction);
+            if (charge.Length > 0)
+            {
+                var frames = Frames(charge, ref chargeByDirection, facing);
+                return frames.Length > 0 ? frames[frames.Length / 2] : null;
+            }
+            if (attack.Length > 0)
+            {
+                var frames = Frames(attack, ref attackByDirection, facing);
+                return frames.Length > 0 ? frames[Mathf.Clamp(strikeFrame, 0, frames.Length - 1)] : null;
+            }
+            return null;
         }
 
         private static Sprite[] Frames(Sprite[] all, ref Sprite[][] byDirection, int facing)

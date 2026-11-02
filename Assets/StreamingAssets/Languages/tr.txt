@@ -131,8 +131,8 @@ boss.Minotaur.name = Dev Minotor
 boss.Minotaur.encounter = Baltasıyla sık saldırır; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.
 boss.Minotaur.tip = Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur.
 boss.CursedKnight.name = Lanetli Şövalye
-boss.CursedKnight.encounter = Kalkanı önden gelen vuruşları keser. Kılıç serisiyle saldırır; arada hamle edip lanetli iz bırakır, altına mühür çizer ya da kalkanıyla iter. Canı yarıya inince kalkanını fırlatır ve hızlanır.
-boss.CursedKnight.tip = Seriden sonra kalkanı iniktir ya da arkasına dolan; mor mührün içinden çık.
+boss.CursedKnight.encounter = Kalkanı önden gelen vuruşları keser. Kılıcının hayalet yankısı aynı yere bir kez daha iner. Çevrene hayalet şövalyeler çağırır, üstüne lanetli kılıçlar yağdırır, ruh zinciriyle seni kendine bağlar. Canı yarıya inince kalkanını fırlatır ve hızlanır.
+boss.CursedKnight.tip = Savurduktan sonra kalkanı iniktir ama yankı gelmeden içeri dalma. Kılıç yağmurunda durma, hayaletlerin çizgileri arasından kaç.
 
 # ------------------------------------------------------------
 # Ekipman adları
@@ -1034,5 +1034,5 @@ status.ghost_phase = Hayalet geçişi
 status.counter_ready = Karşı saldırı hazır
 status.counter_buff = Karşı saldırı coşkusu
 status.kill_shield = Yüzyüze koruması
-status.hex = Lanet Mührü
+status.hex = Lanet
 status.hex_effect = Alınan hasar +%{0} ({1} sn)

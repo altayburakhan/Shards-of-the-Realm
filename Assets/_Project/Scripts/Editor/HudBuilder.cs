@@ -237,7 +237,7 @@ namespace ShardsOfTheRealm.EditorTools
             return bar;
         }
 
-        /// <summary>Lanet Mührü'nün süreli lanetinin simgesi (PixelLab, 32 px).</summary>
+        /// <summary>Lanetli Kılıç Yağmuru'nun süreli lanetinin simgesi (PixelLab, 32 px).</summary>
         public const string HexIconPath = "Assets/_Project/Art/UI/Status/status_hex.png";
 
         public static SkillBar BuildSkillBar(RectTransform panel, PlayerCombat combat, PlayerDodge dodge, Font font)

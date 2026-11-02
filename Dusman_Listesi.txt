@@ -188,17 +188,25 @@ BOSSLAR
    Hız              : 2.8
    Kalkan           : Önden (140 derece) gelen vuruşların yalnızca %20'si geçer. Saldırırken ve toparlanırken
                       kalkan iner: o pencerede ya da arkasından tam hasar alır.
-   Normal vuruş     : Kılıç serisi, 3 vuruş; her biri 25 hasar, koni, menzil 2.2; uyarı 0.6 sn, vuruşlar arası
-                      0.4 sn; seriden sonra 1.2 sn toparlanma (kalkan inik)
-   Özel saldırılar  : 4 sn arayla rastgele biri:
-      Lanetli Hamle : 1 sn uyarı (yerde çizgi), 6 birim ileri atılır, 35 hasar; arkasında 3 sn lanetli iz kalır
-                      (üstünde durana 0.5 sn'de bir 4 hasar)
-      Lanet Mührü   : Oyuncunun altına mühür çizer, 1.5 sn sonra patlar (yarıçap 1.5): 30 hasar ve 5 sn Lanet
-                      (alınan hasar +%20); kaçılırsa boşa gider
-      Kalkan Darbesi: Yalnızca oyuncu 2 birim içindeyse; 0.5 sn uyarı, 20 hasar, 4 birim iter, 0.8 sn sersemletir
+   Tema             : Lanet, ruhlar, yankı. Deli Asker ve Dev Minotor'dan farklı: hücum ve yere vuruş yok.
+   Normal vuruş     : Yankılı Kılıç: tek geniş savurma, 25 hasar, koni, menzil 2.2, uyarı 0.6 sn. Aynı koniye
+                      0.7 sn sonra mor bir hayalet yankısı iner (20 hasar). Kaçıp hemen geri dalan yakalanır.
+                      Ardından 1.2 sn toparlanma (kalkan inik).
+   Özel saldırılar  : 4 sn arayla rastgele biri, ardından 1 sn duraksama:
+      Hayalet Yansımalar : Oyuncunun çevresinde 2 hayalet şövalye belirir (eşit aralıklı, 2.6 birim uzakta);
+                      her birinden oyuncuya bir çizgi uzanır. 1.2 sn sonra hepsi aynı anda oyuncunun olduğu
+                      noktadan geçip karşıya atılır (25 hasar). Çizgilerin arasından kaçmak gerekir. Şövalye bu
+                      sırada büyü yapar, kalkanı iner.
+      Lanetli Kılıç Yağmuru : Kılıcını kaldırır (0.6 sn); 6 hayalet kılıç, 0.35 sn arayla oyuncunun o an durduğu
+                      yeri işaretler, 0.8 sn sonra düşer (yarıçap 0.8, 20 hasar + 5 sn Lanet: alınan hasar +%20).
+                      Durmadan hareket etmek gerekir.
+      Ruh Zinciri   : 0.8 sn uyarı (yerde mor çizgi), oyuncuya zincir fırlatır (8 birim, kaçılabilir, duvardan
+                      geçer). Değerse 3.5 sn bağlanır: şövalyeden 3 birimden uzağa gidilemez; zincir gerilince
+                      geri çekilir ve 5 hasar alırsın. Bu sırada yankılı kılıçtan kaçmak zorlaşır.
    Öfke (%50 can)   : Kalkanını fırlatır: 0.8 sn uyarı, gidip dönen kalkan (7 birim), 30 hasar, bloklanabilir.
-                      Artık kalkanı yok (önden de tam hasar alır) ama hız +%25, seri 4 vuruş, Lanetli Hamle arka
-                      arkaya 2 kez, lanetli izler 6 sn kalır.
+                      Artık kalkanı yok (önden de tam hasar alır) ama hız +%25; kılıçta 2 yankı, 3 hayalet,
+                      9 kılıç.
+   Sesler           : Hasar alınca zırh şıngırtısı ve miğfer içinden boğuk inleme; kılıçta ağır, metalik savurma.
 
 
 ############################################################

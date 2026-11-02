@@ -11,12 +11,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         Spin,
         /// <summary>Ayağını yere vurur; önündeki geniş sütun boyunca yer dalga dalga sarsılır.</summary>
         Stomp,
-        /// <summary>Lanetli Hamle: kısa, sabit mesafeli atılma (arkasında lanetli iz bırakır).</summary>
-        Lunge,
-        /// <summary>Lanet Mührü: oyuncunun altına çizilen mühür, uyarı bitince patlar.</summary>
-        CurseSeal,
-        /// <summary>Kalkan Darbesi: yakındaki oyuncuyu iter ve sersemletir.</summary>
-        ShieldBash,
+        /// <summary>Hayalet Yansımalar: oyuncunun çevresinde hayalet şövalyeler belirir, uyarı bitince hepsi oyuncunun
+        /// olduğu noktadan geçer (sayı değeri eski Lanetli Hamle'nin; kayıtlar bozulmasın).</summary>
+        PhantomStrike,
+        /// <summary>Lanetli Kılıç Yağmuru: oyuncunun durduğu yerler sırayla işaretlenir, hayalet kılıçlar düşer.</summary>
+        BladeRain,
+        /// <summary>Ruh Zinciri: oyuncuya zincir fırlatır; değerse oyuncu bir süre boss'a bağlanır.</summary>
+        SoulChain,
         /// <summary>Kalkanını fırlatır: gidip dönen kalkan (öfkeye girerken bir kez).</summary>
         ShieldThrow,
     }
@@ -114,23 +115,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public int enragedComboHits;
         public float comboGapSeconds = 0.4f;
 
-        // Lanetli Hamle
-        public float lungeTelegraph = 1f;
-        /// <summary>Atılmanın süresi (mesafe / süre = hız; mesafe BossController'da).</summary>
-        public float lungeSeconds = 0.4f;
-        /// <summary>Oyuncu en fazla bu kadar uzaktaysa hamle eder.</summary>
-        public float lungeReach = 8f;
-        /// <summary>Öfkede hamleden sonra arka arkaya kaç hamle daha (0: tek).</summary>
-        public int enragedLungeRepeats;
-
-        // Lanet Mührü
-        public float sealTelegraph = 1.5f;
-        public float sealRadius = 1.5f;
-
-        // Kalkan
-        public float bashTelegraph = 0.5f;
-        /// <summary>Kalkan Darbesi yalnızca oyuncu bu kadar yakındaysa.</summary>
-        public float bashReach = 2f;
+        // Lanetli Şövalye
+        /// <summary>Hayalet Yansımalar: hayaletlerin belirip çizgilerini gösterdiği süre.</summary>
+        public float phantomTelegraph = 1.2f;
+        /// <summary>Lanetli Kılıç Yağmuru: kılıcı kaldırma süresi (sonra yağmur kendi başına sürer).</summary>
+        public float bladeRainTelegraph = 0.6f;
+        /// <summary>Ruh Zinciri: fırlatmadan önceki uyarı ve oyuncunun en fazla uzaklığı.</summary>
+        public float chainTelegraph = 0.8f;
+        public float chainReach = 8f;
         public float throwTelegraph = 0.8f;
         /// <summary>Açıksa öfkeye girerken kalkanını fırlatır (sıradaki saldırı odur).</summary>
         public bool throwShieldOnEnrage;
@@ -141,9 +133,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             BossAttack.Slam => slamTelegraph,
             BossAttack.Spin => spinTelegraph,
             BossAttack.Stomp => stompTelegraph,
-            BossAttack.Lunge => lungeTelegraph,
-            BossAttack.CurseSeal => sealTelegraph,
-            BossAttack.ShieldBash => bashTelegraph,
+            BossAttack.PhantomStrike => phantomTelegraph,
+            BossAttack.BladeRain => bladeRainTelegraph,
+            BossAttack.SoulChain => chainTelegraph,
             BossAttack.ShieldThrow => throwTelegraph,
             _ => chargeTelegraph,
         };
@@ -168,8 +160,6 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float specialReadyAt;
         /// <summary>Serinin bu vuruşu (0'dan); seri bitince sıfırlanır.</summary>
         private int comboIndex;
-        /// <summary>Öfkede kalan arka arkaya hamle sayısı.</summary>
-        private int lungesLeft;
         private bool shieldThrowQueued;
         private bool inComboGap;
 
@@ -243,10 +233,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     if (now < stateEndsAt)
                         return BossEvent.None;
                     inComboGap = false;
-                    if (CurrentAttack == BossAttack.Charge || CurrentAttack == BossAttack.Lunge)
+                    if (CurrentAttack == BossAttack.Charge)
                     {
                         State = BossState.Charging;
-                        stateEndsAt = now + (CurrentAttack == BossAttack.Lunge ? tuning.lungeSeconds : tuning.chargeMaxSeconds);
+                        stateEndsAt = now + tuning.chargeMaxSeconds;
                         return BossEvent.ChargeStarted;
                     }
                     if (CurrentAttack == BossAttack.Spin || CurrentAttack == BossAttack.Stomp)
@@ -330,19 +320,6 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             if (State != BossState.Charging)
                 return;
-            if (CurrentAttack == BossAttack.Lunge)
-            {
-                // Öfkede hamle arka arkaya tekrarlanır (kısa uyarıyla), sonra toparlanır.
-                if (lungesLeft > 0)
-                {
-                    lungesLeft--;
-                    Enter(BossState.Telegraph, now + Scaled(tuning.lungeTelegraph) * 0.5f);
-                    pendingRelunge = true;
-                }
-                else
-                    Recover(now);
-                return;
-            }
             if (IsEnraged && tuning.enragedChargeStunSeconds > 0f)
                 Stun(now, tuning.enragedChargeStunSeconds);
             else if (tuning.chargeStunSeconds > 0f)
@@ -367,24 +344,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             specialReadyAt = stateEndsAt + tuning.specialCooldown;
         }
 
-        /// <summary>Öfkede arka arkaya hamle: uyarısı başladı (BossController yeniden nişan alır).</summary>
-        private bool pendingRelunge;
-
-        /// <summary>Arka arkaya hamlenin uyarısı başladıysa bir kez true döner (nişan ve uyarı alanı için).</summary>
-        public bool TakeRelunge()
-        {
-            var value = pendingRelunge;
-            pendingRelunge = false;
-            return value;
-        }
-
         private bool InReach(BossAttack attack, float distance) => attack switch
         {
             BossAttack.Slash => distance <= tuning.slashReach,
             BossAttack.Slam => distance <= tuning.slamReach,
-            BossAttack.Lunge => distance <= tuning.lungeReach,
-            BossAttack.CurseSeal => true,
-            BossAttack.ShieldBash => distance <= tuning.bashReach,
+            BossAttack.PhantomStrike => true,
+            BossAttack.BladeRain => true,
+            BossAttack.SoulChain => distance <= tuning.chainReach,
             BossAttack.ShieldThrow => true,
             // Dönerken kovalar: her mesafeden başlar.
             BossAttack.Spin => true,
@@ -397,8 +363,6 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             CurrentAttack = attack;
             comboIndex = 0;
             inComboGap = false;
-            if (attack == BossAttack.Lunge)
-                lungesLeft = IsEnraged ? Math.Max(0, tuning.enragedLungeRepeats) : 0;
             // Sıra, yapılan saldırıdan sonrakine geçer (kaçış hücumu da sırayı ilerletir; normal vuruş ilerletmez).
             if (!(tuning.slashIsBasic && attack == BossAttack.Slash))
                 nextAttack = tuning.randomOrder

@@ -154,5 +154,16 @@ namespace ShardsOfTheRealm.Core.Audio
         // harf harf akarken çıkan 8-bit bip (Tools/audio/text_blip.py)
         CrystalShatter,
         StoryType,
+
+        // Lanetli Şövalye: zırh ve miğfer içinden boğuk inleme; ağır kılıç savurması (metalik çınlama), kılıcın hayalet
+        // yankısı, hayalet yansımaların geçişi, düşen hayalet kılıç, ruh zincirinin oyuncuyu yakalaması, öfke ve ölüm
+        KnightSwing,
+        KnightEcho,
+        KnightPhantom,
+        KnightBlade,
+        KnightChain,
+        KnightHurt,
+        KnightRage,
+        KnightDeath,
     }
 }
