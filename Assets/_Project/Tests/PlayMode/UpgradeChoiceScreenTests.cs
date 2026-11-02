@@ -69,6 +69,8 @@ namespace ShardsOfTheRealm.Tests
             offerUpgrades.Invoke(run, null);
 
             Assert.IsTrue(screen.IsShown, "Run teklif edince ekran açılmalı");
+            Assert.IsFalse(screen.ClickCard(1), "açılır açılmaz tıklama yok sayılır");
+            screen.InputGuardSeconds = 0f;
             Assert.IsTrue(screen.ClickCard(1));
             Assert.IsFalse(screen.IsShown);
             Assert.AreEqual(1, upgrades.Owned.Count);

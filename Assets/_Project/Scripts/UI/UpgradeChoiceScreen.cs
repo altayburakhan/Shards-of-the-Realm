@@ -187,8 +187,24 @@ namespace ShardsOfTheRealm.UI
                 run.UpgradeOfferRequested += Show;
         }
 
+        /// <summary>
+        /// Ekran açıldıktan sonra tıklamaların yok sayıldığı süre (gerçek zaman; oyun durur): saldırı tuşuna basmaya devam
+        /// eden oyuncu (ör. mimik ölürken) yanlışlıkla bir kart seçmesin.
+        /// </summary>
+        public const float DefaultInputGuardSeconds = 0.6f;
+
+        public float InputGuardSeconds { get; set; } = DefaultInputGuardSeconds;
+
+        private float shownAt = float.NegativeInfinity;
+
+        /// <summary>Açılış koruması sürüyor mu (tıklamalar yok sayılır)?</summary>
+        public bool IsGuarded => Time.realtimeSinceStartup - shownAt < InputGuardSeconds;
+
         public void Show(IReadOnlyList<UpgradeDefinition> upgrades)
         {
+            // Kâhin'in yeniden atması da ekranı yeniler: o zaman koruma yeniden başlamaz (oyuncu zaten bilerek tıkladı).
+            if (!IsShown)
+                shownAt = Time.realtimeSinceStartup;
             EnsureBuilt();
             Wire();
             offer.Clear();
@@ -239,7 +255,7 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Kâhin: seçenekleri yeniden atar (run yeni teklifi gönderir, ekran onu gösterir).</summary>
-        public bool ClickReroll() => IsShown && run != null && run.RerollOffer();
+        public bool ClickReroll() => IsShown && !IsGuarded && run != null && run.RerollOffer();
 
         public void HideTip()
         {
@@ -256,7 +272,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Karta tıklamak: seçimi run'a iletir ve ekranı kapatır.</summary>
         public bool ClickCard(int index)
         {
-            if (!IsShown || index < 0 || index >= offer.Count || run == null || !run.ChooseUpgrade(index))
+            if (!IsShown || IsGuarded || index < 0 || index >= offer.Count || run == null || !run.ChooseUpgrade(index))
                 return false;
             SfxPlayer.Play(SfxId.UpgradeChosen);
 
