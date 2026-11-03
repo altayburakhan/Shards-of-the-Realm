@@ -882,6 +882,7 @@ namespace ShardsOfTheRealm.EditorTools
             var combat = player.AddComponent<PlayerCombat>();
             var dodge = player.AddComponent<PlayerDodge>();
             player.AddComponent<ShieldBash>();
+            player.AddComponent<PlayerGrit>();
             player.AddComponent<PlayerInteractor>();
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();

@@ -87,6 +87,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Önden gelen bir vuruş bloklandı (Karşı Saldırı dinler).</summary>
         public event System.Action<DamageInfo> Blocked;
+        /// <summary>Kalkan bir vuruşu karşıladı: kesilen hasar ve kusursuz blok mu (kalkan vuruştan hemen önce kalktı; Gerilim).</summary>
+        public event System.Action<int, bool> BlockAbsorbed;
         /// <summary>Oyuncunun vuruşu bir düşmanı öldürdü (Kana Kana dinler).</summary>
         public event System.Action<Health> Killed;
         /// <summary>Kılıç bir düşmana indi (hedef, savrulma yönü, itme kuvveti, verilen hasar).</summary>
@@ -339,7 +341,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             RespondToBlock(hit);
             SfxPlayer.Play(SfxId.Block);
             Blocked?.Invoke(hit);
-            return MeleeMath.ApplyBlock(hit, Aim, BlockReduction, BlockArc);
+            var blocked = MeleeMath.ApplyBlock(hit, Aim, BlockReduction, BlockArc);
+            BlockAbsorbed?.Invoke(hit.Amount - blocked.Amount,
+                Upgrades.PerfectBlock.IsPerfect(Time.time - BlockStartedAt));
+            return blocked;
         }
 
         /// <summary>Bloklanan saldırgan: sersemler (Sağlam Kalkan) ve/veya hasar alır (Kaplumbağa Kalkanı).</summary>

@@ -221,6 +221,7 @@ GameObject:
   - component: {fileID: 6442112991480373559}
   - component: {fileID: 4460758488915808415}
   - component: {fileID: 8777938596756549173}
+  - component: {fileID: 2335516791939243686}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1011,6 +1012,8 @@ MonoBehaviour:
   frontOrderOffset: 2
   weaponFrontOrderOffset: 3
   behindOrderOffset: -1
+  coverHand: 1
+  gripAtHandCenter: 1
 --- !u!114 &9199948695508026276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1054,52 +1057,76 @@ MonoBehaviour:
   cells:
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
   - item: {fileID: 0}
     tier: 0
+    level: 0
 --- !u!114 &8068098338218706821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1663,6 +1690,22 @@ MonoBehaviour:
   pickupPrefab: {fileID: 4371936641840744656, guid: 2df02ec1596255147935082a8ad37a41, type: 3}
   distance: 0.75
   clearance: {x: 0.8, y: 0.3}
+--- !u!114 &2335516791939243686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 769da3434ce3875469f6f98938aff587, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerGrit
+  capFraction: 0.5
+  decayDelay: 4
+  decayPerSecond: 0.3
+  perfectMultiplier: 2
 --- !u!1 &3574950401101333302
 GameObject:
   m_ObjectHideFlags: 0
