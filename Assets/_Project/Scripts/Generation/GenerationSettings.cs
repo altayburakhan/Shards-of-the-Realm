@@ -46,6 +46,14 @@ namespace ShardsOfTheRealm.Generation
         [Header("Yerleşim (Faz 6'da kullanılacak)")]
         [Tooltip("Her 100 yürünebilir hücre başına düşman sayısı")]
         public float enemyDensity = 3.5f;
+        [Tooltip("Düşman sürüsünün en az ve en çok kişisi: düşmanlar odalarda bu boyda gruplar hâlinde durur")]
+        public int packMinSize = 3;
+        public int packMaxSize = 5;
+        [Tooltip("Sürülerin ortaları arasındaki en az mesafe (hücre); büyük odaya birden çok sürü sığar")]
+        public int packSpacing = 6;
+        [Tooltip("Düşmanların sürüye girmeyip koridorlarda tek başına duran payı (0.15 = %15)")]
+        [Range(0f, 1f)]
+        public float loneEnemyShare = 0.15f;
         [Tooltip("Her bölümde 1 sandık kesin; bu, 2. sandığın çıkma olasılığı (Hazine parşömeni, Altın parçalar artırır)")]
         [Range(0f, 1f)]
         public float chestChance = 0f;
@@ -60,6 +68,7 @@ namespace ShardsOfTheRealm.Generation
         public float pitChance = 0.25f;
 
         public const float MaxEnemyDensity = 20f;
+        public const int MaxPackSize = 8;
         public const int MaxRooms = 12;
         public const int MaxBranches = 12;
         public const int MinRoomSize = 3;
@@ -86,6 +95,10 @@ namespace ShardsOfTheRealm.Generation
             branchRoomChance = Clamp(branchRoomChance, 0f, 1f);
 
             enemyDensity = Clamp(enemyDensity, 0f, MaxEnemyDensity);
+            packMinSize = Mathf.Clamp(packMinSize, 1, MaxPackSize);
+            packMaxSize = Mathf.Clamp(packMaxSize, packMinSize, MaxPackSize);
+            packSpacing = Mathf.Max(1, packSpacing);
+            loneEnemyShare = Clamp(loneEnemyShare, 0f, 1f);
             chestChance = Clamp(chestChance, 0f, 1f);
             trapChance = Clamp(trapChance, 0f, 1f);
             secretChance = Clamp(secretChance, 0f, 1f);

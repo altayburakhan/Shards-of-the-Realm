@@ -188,6 +188,12 @@ namespace ShardsOfTheRealm.Generation
             }
         }
 
+        /// <summary>
+        /// Düşmanlar: sayı yoğunluktan (enemyDensity). Çoğu packMinSize-packMaxSize kişilik sürüler hâlinde, önce
+        /// odalara (oda zemini), odalar dolarsa koridorlara; sürü ortaları birbirinden en az packSpacing uzak, üyeler
+        /// ortanın çevresine, mümkünse birbirine bitişik olmadan. loneEnemyShare kadarı koridorlarda tek başına. Kural
+        /// her düşmanda aynı: başlangıca SafeDistance'tan yakın değil, dolu hücreye konmaz.
+        /// </summary>
         private static void PlaceEnemies(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,
             HashSet<Vector2Int> occupied, int[] distance, VariantPicker variants)
         {
@@ -195,20 +201,136 @@ namespace ShardsOfTheRealm.Generation
             if (target <= 0)
                 return;
 
-            var candidates = new List<Vector2Int>();
+            bool Safe(Vector2Int cell) =>
+                map.InBounds(cell) && distance[cell.y * map.Width + cell.x] >= SafeDistance && !occupied.Contains(cell) &&
+                map.IsWalkable(cell);
+
+            var roomCells = new List<Vector2Int>();
+            var corridorCells = new List<Vector2Int>();
             for (var y = 0; y < map.Height; y++)
             {
                 for (var x = 0; x < map.Width; x++)
                 {
                     var cell = new Vector2Int(x, y);
-                    if (distance[y * map.Width + x] >= SafeDistance && !occupied.Contains(cell))
-                        candidates.Add(cell);
+                    if (!Safe(cell))
+                        continue;
+                    (map.Get(cell) == CellType.Floor ? roomCells : corridorCells).Add(cell);
                 }
             }
+            random.Shuffle(roomCells);
+            random.Shuffle(corridorCells);
 
-            random.Shuffle(candidates);
-            for (var i = 0; i < candidates.Count && i < target; i++)
-                TryAdd(map, plan, occupied, Enemy(candidates[i], random, variants, false));
+            var lone = Mathf.Min(target, Mathf.RoundToInt(target * settings.loneEnemyShare));
+            var placed = 0;
+            var centers = new List<Vector2Int>();
+            var packTarget = target - lone;
+
+            bool TryPack(Vector2Int center)
+            {
+                if (placed >= packTarget || !Safe(center) || TooClose(center, centers, settings.packSpacing))
+                    return false;
+                var size = Mathf.Min(packTarget - placed, random.Range(settings.packMinSize, settings.packMaxSize + 1));
+                var members = PackCells(center, size, Safe, random);
+                if (members.Count == 0)
+                    return false;
+                centers.Add(center);
+                foreach (var cell in members)
+                {
+                    if (TryAdd(map, plan, occupied, Enemy(cell, random, variants, false)))
+                        placed++;
+                }
+                return true;
+            }
+
+            // Odalara sırayla: her turda her odaya bir sürü (sığdıkça), böylece hiçbir oda boş ya da tıka basa kalmaz.
+            var rooms = new List<List<Vector2Int>>();
+            foreach (var rect in map.Rooms)
+            {
+                var cells = roomCells.FindAll(rect.Contains);
+                if (cells.Count > 0)
+                    rooms.Add(cells);
+            }
+            random.Shuffle(rooms);
+            var progress = true;
+            while (placed < packTarget && progress)
+            {
+                progress = false;
+                foreach (var cells in rooms)
+                {
+                    foreach (var center in cells)
+                    {
+                        if (TryPack(center))
+                        {
+                            progress = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            // Odalar dolduysa kalan sürüler odaların dışındaki zeminlere ve koridorlara.
+            foreach (var center in Concat(roomCells, corridorCells))
+            {
+                if (placed >= packTarget)
+                    break;
+                TryPack(center);
+            }
+
+            // Tek başına dolaşanlar koridorlarda (yer kalmadıysa odalarda); sürüler yer bulamadıysa kalanlar da buraya.
+            foreach (var cell in Concat(corridorCells, roomCells))
+            {
+                if (placed >= target)
+                    break;
+                if (Safe(cell) && TryAdd(map, plan, occupied, Enemy(cell, random, variants, false)))
+                    placed++;
+            }
+        }
+
+        /// <summary>Sürünün yarıçapı: üyeler ortadan en çok bu kadar hücre uzakta.</summary>
+        public const int PackRadius = 2;
+
+        /// <summary>Sürü üyelerinin hücreleri: ortaya yakından uzağa, önce birbirine bitişik olmayanlar.</summary>
+        private static List<Vector2Int> PackCells(Vector2Int center, int size, System.Func<Vector2Int, bool> safe,
+            SeededRandom random)
+        {
+            var around = new List<Vector2Int>();
+            for (var dy = -PackRadius; dy <= PackRadius; dy++)
+            {
+                for (var dx = -PackRadius; dx <= PackRadius; dx++)
+                {
+                    var cell = center + new Vector2Int(dx, dy);
+                    if (safe(cell))
+                        around.Add(cell);
+                }
+            }
+            random.Shuffle(around);
+            around.Sort((a, b) => Chebyshev(a, center).CompareTo(Chebyshev(b, center)));
+
+            var chosen = new List<Vector2Int>();
+            foreach (var spread in new[] { true, false })
+            {
+                foreach (var cell in around)
+                {
+                    if (chosen.Count >= size)
+                        return chosen;
+                    if (chosen.Contains(cell) || spread && chosen.Exists(other => Chebyshev(other, cell) <= 1))
+                        continue;
+                    chosen.Add(cell);
+                }
+            }
+            return chosen;
+        }
+
+        private static bool TooClose(Vector2Int cell, List<Vector2Int> centers, int spacing) =>
+            centers.Exists(other => Chebyshev(other, cell) < spacing);
+
+        private static int Chebyshev(Vector2Int a, Vector2Int b) => Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
+
+        private static IEnumerable<Vector2Int> Concat(List<Vector2Int> first, List<Vector2Int> second)
+        {
+            foreach (var cell in first)
+                yield return cell;
+            foreach (var cell in second)
+                yield return cell;
         }
 
         private static void PlaceTraps(MapData map, GenerationSettings settings, SeededRandom random, SpawnPlan plan,

@@ -324,5 +324,25 @@ namespace ShardsOfTheRealm.Tests
             Assert.Greater(Enemies(war), Enemies(treasure) * 2, "Savaş+Savaş, Hazine+Hazine'den çok daha kalabalık olmalı");
             Assert.Greater(Chests(treasure), Chests(war), "Hazine daha çok sandık getirmeli");
         }
+
+        [Test]
+        public void Enemies_StandInPacksInsideRooms_SameCount()
+        {
+            var settings = new GenerationSettings();
+            int total = 0, inRooms = 0, packed = 0;
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                var (map, plan) = Plan(seed * 7919, settings);
+                var enemies = plan.OfKind(SpawnKind.Enemy).Select(p => p.Cell).ToList();
+                Assert.AreEqual(Mathf.RoundToInt(map.CountWalkable() * settings.enemyDensity / 100f), enemies.Count,
+                    "Sayı yoğunluktan; sürüler sayıyı değiştirmez");
+                total += enemies.Count;
+                inRooms += enemies.Count(e => map.Get(e) == CellType.Floor);
+                packed += enemies.Count(e => enemies.Count(o => o != e &&
+                    Mathf.Max(Mathf.Abs(o.x - e.x), Mathf.Abs(o.y - e.y)) <= SpawnPlanner.PackRadius * 2) >= 2);
+            }
+            Assert.Greater(inRooms, total * 0.65f, "Çoğu odalarda");
+            Assert.Greater(packed, total * 0.75f, "Çoğu sürüde (yakınında en az iki arkadaşı var)");
+        }
     }
 }
