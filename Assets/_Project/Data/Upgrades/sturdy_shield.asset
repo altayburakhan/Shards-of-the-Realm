@@ -44,6 +44,9 @@ MonoBehaviour:
     - stat: 13
       operation: 0
       value: 1
+    - stat: 38
+      operation: 0
+      value: 0.25
   modifiers: []
   healPercent: 0
   effect: 0

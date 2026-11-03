@@ -6,7 +6,9 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Oyuncunun canını gösterir (HUD panelinin üst kenarındaki oluk): kırmızı dolum ve üstünde "Can 80/100".
-    /// Geçici kalkan puanı varsa (Hiçlik takımı) yanında "+6" yazar.
+    /// Geçici kalkan puanı varsa (Hiçlik takımı, Kalkan Darbesi) yanında "+6" yazar. Oyuncuda Gerilim (PlayerGrit) varsa
+    /// can çubuğunun alt kenarında ince turuncu bir Gerilim çubuğu (oyun başlayınca kurulur): darbeye yetecek kadar
+    /// dolunca parlak, yetmiyorsa soluk; Gerilim yetmeden darbe istenince bir an kırmızı yanar.
     /// </summary>
     public class PlayerHud : MonoBehaviour
     {
@@ -16,6 +18,19 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private RectTransform fill;
         private Gameplay.Equipment.EquipmentEffects effects;
         private int shownShield = -1;
+        private Gameplay.Player.PlayerGrit grit;
+        private Gameplay.Player.ShieldBash bash;
+        private Image gritFill;
+        private float gritFlash;
+
+        public static readonly Color GritReady = new Color(1f, 0.6f, 0.18f, 1f);
+        public static readonly Color GritLow = new Color(0.55f, 0.36f, 0.16f, 1f);
+        public static readonly Color GritDenied = new Color(1f, 0.25f, 0.2f, 1f);
+        /// <summary>Gerilim çubuğunun kalınlığı (HUD birimi).</summary>
+        public const float GritHeight = 3f;
+
+        /// <summary>Gerilim çubuğunun dolu oranı (0..1; çubuk yoksa 0).</summary>
+        public float GritFraction => gritFill != null ? gritFill.rectTransform.anchorMax.x : 0f;
 
         public string HealthText => healthLabel != null ? healthLabel.text : string.Empty;
         public bool HasBar => fill != null;
@@ -46,6 +61,8 @@ namespace ShardsOfTheRealm.UI
         {
             if (target != null)
                 target.Changed -= OnChanged;
+            if (bash != null)
+                bash.NotEnoughGrit -= OnNotEnoughGrit;
         }
 
         private void Subscribe()
@@ -55,6 +72,14 @@ namespace ShardsOfTheRealm.UI
 
             target.Changed += OnChanged;
             effects = target.GetComponent<Gameplay.Equipment.EquipmentEffects>();
+            grit = target.GetComponent<Gameplay.Player.PlayerGrit>();
+            if (grit != null && fill != null && gritFill == null)
+                BuildGritBar();
+            if (bash != null)
+                bash.NotEnoughGrit -= OnNotEnoughGrit;
+            bash = target.GetComponent<Gameplay.Player.ShieldBash>();
+            if (bash != null)
+                bash.NotEnoughGrit += OnNotEnoughGrit;
             OnChanged(target.Current, target.Max);
         }
 
@@ -65,6 +90,43 @@ namespace ShardsOfTheRealm.UI
         {
             if (target != null && Shield != shownShield)
                 OnChanged(target.Current, target.Max);
+            RefreshGrit(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Can çubuğunun dolumuyla aynı alanda, alt kenarda ince Gerilim çubuğu (arkasında koyu oluk).</summary>
+        private void BuildGritBar()
+        {
+            var parent = fill.parent;
+            var track = HudFactory.Fill(parent, "GritTrack", new Color(0f, 0f, 0f, 0.55f));
+            CopyBottomStrip(track.rectTransform);
+            gritFill = HudFactory.Fill(parent, "GritFill", GritLow);
+            CopyBottomStrip(gritFill.rectTransform);
+            // Yazı çubukların üstünde kalsın.
+            if (healthLabel != null)
+                healthLabel.transform.SetAsLastSibling();
+            RefreshGrit(0f);
+        }
+
+        private void CopyBottomStrip(RectTransform strip)
+        {
+            strip.anchorMin = new Vector2(0f, 0f);
+            strip.anchorMax = new Vector2(1f, 0f);
+            strip.offsetMin = new Vector2(fill.offsetMin.x, fill.offsetMin.y);
+            strip.offsetMax = new Vector2(fill.offsetMax.x, fill.offsetMin.y + GritHeight);
+        }
+
+        private void OnNotEnoughGrit() => gritFlash = 1f;
+
+        /// <summary>Gerilim çubuğunu günceller (Update'ten; testlerde elle).</summary>
+        public void RefreshGrit(float deltaTime)
+        {
+            if (gritFill == null || grit == null)
+                return;
+            gritFlash = Mathf.MoveTowards(gritFlash, 0f, deltaTime * 3f);
+            gritFill.rectTransform.anchorMax = new Vector2(grit.Fraction, 0f);
+            gritFill.enabled = grit.Fraction > 0.02f;
+            var ready = bash == null || grit.Current >= bash.MinGrit;
+            gritFill.color = Color.Lerp(ready ? GritReady : GritLow, GritDenied, gritFlash);
         }
 
         private void OnChanged(int current, int max)

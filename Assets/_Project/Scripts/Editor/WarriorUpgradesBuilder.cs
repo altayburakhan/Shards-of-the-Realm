@@ -98,7 +98,7 @@ namespace ShardsOfTheRealm.EditorTools
                     Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f)),
                 Tier(T("sturdy_shield.tier3"),
                     Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f),
-                    Add(PlayerStat.BlockStunSeconds, 1f)));
+                    Add(PlayerStat.BlockStunSeconds, 1f), Add(PlayerStat.GritCapBonus, 0.25f)));
 
             Upgrade("face_to_face", "Yüzyüze", Sentinel, UpgradeEffect.KillShield,
                 Tier(T("face_to_face.tier1"),

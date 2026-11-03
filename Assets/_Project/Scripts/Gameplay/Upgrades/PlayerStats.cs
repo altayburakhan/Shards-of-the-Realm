@@ -78,6 +78,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         PerfectBlockDamage,
         /// <summary>Kusursuz Blok: 1 ise şok dalgası yuvarlanma haklarını doldurur.</summary>
         PerfectBlockDodgeReset,
+        /// <summary>Sağlam Kalkan 3. kademe: Gerilim sınırı bu oran kadar büyür (0.25 = %25).</summary>
+        GritCapBonus,
     }
 
     public enum StatOperation
@@ -109,6 +111,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             switch (stat)
             {
                 case PlayerStat.CritChance:
+                case PlayerStat.GritCapBonus:
                 case PlayerStat.BlockReduction:
                 case PlayerStat.BlockMoveMultiplier:
                 case PlayerStat.KillShieldReduction:

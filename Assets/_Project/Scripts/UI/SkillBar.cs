@@ -112,6 +112,18 @@ namespace ShardsOfTheRealm.UI
             Build(font, icons, frame, tooltip);
         }
 
+        /// <summary>Gerilim ve Kalkan Darbesi: şu anki ve en çok Gerilim, darbe için gereken (oyuncuda yoksa boş).</summary>
+        private string GritText()
+        {
+            var grit = combat != null ? combat.GetComponent<PlayerGrit>() : null;
+            var bash = combat != null ? combat.GetComponent<ShieldBash>() : null;
+            if (grit == null || bash == null)
+                return string.Empty;
+            return "\n\n" + Loc.Format("skillbar.grit.tip", Number(bash.MinGrit), Loc.Percent(bash.ShieldFraction)) + "\n" +
+                   Loc.Format("skillbar.grit.values", Number(Mathf.Floor(grit.Current)), Number(Mathf.Floor(grit.Max)),
+                       Number(bash.DamageFor(grit.Current)));
+        }
+
         /// <summary>Yeteneğin açıklaması: tuşu, ne yaptığı ve güncel değerleri.</summary>
         public string TipFor(int index)
         {
@@ -122,7 +134,8 @@ namespace ShardsOfTheRealm.UI
                         "\n" + Loc.Format("skillbar.sword.values", Number(combat.AttackDamage), Number(combat.AttackCooldownSeconds))));
                 case Shield:
                     return WithItem(EquipmentSlot.Shield, Names[Shield], Loc.Get("skillbar.shield.tip") + (combat == null ? string.Empty :
-                        "\n" + Loc.Format("skillbar.shield.values", Mathf.RoundToInt(combat.BlockReduction * 100f))));
+                        "\n" + Loc.Format("skillbar.shield.values", Mathf.RoundToInt(combat.BlockReduction * 100f))) +
+                        GritText());
                 case Dodge:
                     return HudTooltip.Format(Names[Dodge], Loc.Get("skillbar.dodge.tip") + (dodge == null ? string.Empty :
                         "\n" + Loc.Format("skill.cooldown", Number(dodge.CooldownSeconds))));

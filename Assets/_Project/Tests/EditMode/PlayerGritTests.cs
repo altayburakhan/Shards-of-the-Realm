@@ -73,5 +73,18 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(40f * (1f - grit.DecayPerSecond), spent, 0.01f);
             Assert.AreEqual(0f, grit.Current);
         }
+
+        [Test]
+        public void SturdyShieldTierThree_RaisesTheCap()
+        {
+            var grit = Grit();
+            var upgrades = player.GetComponent<Gameplay.Upgrades.PlayerUpgrades>();
+            var sturdy = AssetDatabase.LoadAssetAtPath<Gameplay.Upgrades.UpgradeDefinition>("Assets/_Project/Data/Upgrades/sturdy_shield.asset");
+            upgrades.Apply(sturdy);
+            upgrades.Apply(sturdy);
+            Assert.AreEqual(0f, grit.CapBonus, "İlk iki kademe sınırı değiştirmez");
+            upgrades.Apply(sturdy);
+            Assert.AreEqual(0.25f, grit.CapBonus, 0.001f, "3. kademe: sınır %25 büyük");
+        }
     }
 }

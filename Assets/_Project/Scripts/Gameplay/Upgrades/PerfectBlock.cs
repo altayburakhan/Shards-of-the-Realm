@@ -84,8 +84,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     stagger.Apply(away * knockback, target.KnockbackSeconds, stun);
             }
 
+            // 3. kademe: yuvarlanma hakları ve Gerilim barı dolar.
             if (ResetsDodge && dodge != null)
                 dodge.RestoreCharges();
+            if (ResetsDodge && TryGetComponent(out PlayerGrit grit))
+                grit.Fill();
             if (Application.isPlaying)
             {
                 var effects = GetComponent<EquipmentEffects>();

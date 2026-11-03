@@ -331,12 +331,21 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
    Not              : Vuruş hasarı alınca (blokla tamamen kesilen ve süreli hasar sayılmaz) ya da 4 sn isabet olmayınca
                       yükler boşalır. Yükler doluyken karakter turuncumsu görünür.
 
+--- SAVAŞÇI: GERİLİM VE KALKAN DARBESİ (her savaşçıda, özellik değil) ---
+
+   Gerilim          : Kalkanla bloklanan vuruşun kesilen hasarı bara dolar; kusursuz blokta (kalkan vuruştan en çok
+                      0.2 sn önce kalktıysa) 2 katı. Sınır azami canın %50'si. Son dolmadan 4 sn sonra her saniye %30 erir.
+                      Can çubuğunun alt kenarında ince turuncu çubuk (darbeye yetince parlak).
+   Kalkan Darbesi   : Kalkan tutarken sol tık (her kalkanla). Bütün Gerilimi harcar (en az 10): öne atılıp önündeki dar
+                      şeritteki (2.2 birim, 60°) düşmanlara 5 + harcanan Gerilim kadar vurur, 1 sn sersemletir; harcananın
+                      yarısı kadar 3 sn'lik kalkan puanı verir. Bekleme 3 sn. Değerler oyuncu prefabında (PlayerGrit, ShieldBash).
+
 --- SAVAŞÇI: MUHAFIZ (savunma ve karşı saldırı odaklı yol; 3 kademe) ---
 
 12. Sağlam Kalkan   (sturdy_shield)
    Kademe 1         : Blok önden gelen hasarın %90'ını keser
    Kademe 2         : Blok önden gelen hasarın tamamını keser; blok yaparken yavaşlamazsın
-   Kademe 3         : Tamamını keser; yavaşlamazsın; bloklanan saldırgan 1 sn sersemler
+   Kademe 3         : Tamamını keser; yavaşlamazsın; bloklanan saldırgan 1 sn sersemler; Gerilim sınırı %25 büyür
 
 13. Karşı Saldırı   (counter_attack)
    Kademe 1         : Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 1.5× hasar verir
@@ -357,5 +366,5 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 16. Kusursuz Blok   (perfect_block)
    Kademe 1         : Kalkanı vuruştan en çok 0.2 sn önce kaldırırsan şok dalgası çıkar: 2 birim içindeki düşmanlar itilir (itme 6)
    Kademe 2         : İtme 6; dalgaya yakalanan düşmanlar 1 sn sersemler
-   Kademe 3         : İtme 8; 1.5 sn sersemletme; kılıç hasarının %100'ü kadar hasar; yuvarlanma hakları dolar
+   Kademe 3         : İtme 8; 1.5 sn sersemletme; kılıç hasarının %100'ü kadar hasar; yuvarlanma hakları ve Gerilim barı dolar
    Not              : İki dalga arası en az 0.5 sn (ok yağmuru tek dalga çıkarır).
