@@ -17,7 +17,7 @@ MonoBehaviour:
   description: '%{0} az hasar al'
   effect: 4
   valuePerLevel: 0.03
-  costs: 2c010000f4010000ee0200001a04000078050000i
+  costs: 96000000fa000000770100000d020000bc020000i
   branch: 0
   tier: 3
   requires: {fileID: 11400000, guid: cf24369d28bfecd4d9ea17ddd3e904f4, type: 2}

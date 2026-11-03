@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Yuvarlanma bekleme -{0} sn
   effect: 3
   valuePerLevel: -0.1
-  costs: 2c0100002602000052030000b0040000i
+  costs: 9600000013010000a901000058020000i
   branch: 3
   tier: 3
   requires: {fileID: 11400000, guid: 47d61093cb37c474d8fc117c070fadfd, type: 2}

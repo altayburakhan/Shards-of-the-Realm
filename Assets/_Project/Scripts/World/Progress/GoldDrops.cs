@@ -5,7 +5,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Altın kaynakları: normal düşman %80 ihtimalle 1, %20 ihtimalle 2; elit 5, sandık 10 (gizli 20), bölüm geçme
-    /// 2 × bölüm, boss 25 × 2 × seviye (Deli Asker 1, Minotor 2). Yere düşen altın 5'lik ve 1'lik paralara bölünür.
+    /// 2 × bölüm, boss 100 × seviye (Deli Asker 1, Minotor 2, Lanetli Şövalye 3). Yere düşen altın 5'lik ve 1'lik paralara bölünür.
     /// </summary>
     public static class GoldDrops
     {
@@ -16,7 +16,7 @@ namespace ShardsOfTheRealm.World
         public const int ChestGold = 10;
         public const int HiddenChestGold = 20;
         public const int RoomClearPerRoom = 2;
-        public const int BossGoldPerLevel = 25 * 2;
+        public const int BossGoldPerLevel = 100;
         /// <summary>Büyük paranın değeri.</summary>
         public const int BigCoin = 5;
 

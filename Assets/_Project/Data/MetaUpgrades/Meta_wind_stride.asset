@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "+%{0} hareket h\u0131z\u0131"
   effect: 22
   valuePerLevel: 0.04
-  costs: 2c010000f4010000ee0200001a04000078050000i
+  costs: 96000000fa000000770100000d020000bc020000i
   branch: 2
   tier: 3
   requires: {fileID: 11400000, guid: 496eb15b589a4ca4eb4f4087ce253f6c, type: 2}

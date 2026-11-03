@@ -153,49 +153,49 @@ uçtaki ikisi tek komşuya bağlıdır. Soldan sağa:
 22. Dev Yürek   (giant_heart)
    Etki             : Seviye başına +40 azami can
    Seviye           : 5   (toplam +200)
-   Fiyat            : 300 / 500 / 750 / 1050 / 1400   (toplam 4000)
+   Fiyat            : 150 / 250 / 375 / 525 / 700   (toplam 2000)
    Gerekli          : Son Nefes 1. seviye + İkinci Rüzgâr 1. seviye
 
 23. Taş Beden   (stone_skin)
    Etki             : Seviye başına %3 az hasar al (Hasar Azaltma ile toplanır)
    Seviye           : 5   (toplam %15)
-   Fiyat            : 300 / 500 / 750 / 1050 / 1400   (toplam 4000)
+   Fiyat            : 150 / 250 / 375 / 525 / 700   (toplam 2000)
    Gerekli          : İkinci Rüzgâr 1. seviye + Kan Emici 1. seviye
 
 24. Usta Kılıç   (master_blade)
    Etki             : Seviye başına +3 kılıç hasarı
    Seviye           : 6   (toplam +18)
-   Fiyat            : 350 / 550 / 800 / 1100 / 1450 / 1850   (toplam 6100)
+   Fiyat            : 175 / 275 / 400 / 550 / 725 / 925   (toplam 3050)
    Gerekli          : Kan Emici 1. seviye + Şok Dalgası 1. seviye
 
 25. Keskin Göz   (keen_eye)
    Etki             : Seviye başına +%3 kritik vuruş şansı
    Seviye           : 5   (toplam %15)
-   Fiyat            : 300 / 500 / 750 / 1050 / 1400   (toplam 4000)
+   Fiyat            : 150 / 250 / 375 / 525 / 700   (toplam 2000)
    Gerekli          : Şok Dalgası 1. seviye + Gizli Bilgi 1. seviye
 
 26. Altın Kokusu   (gold_scent)
    Etki             : Seviye başına +%15 altın (Hazine Avcısı ile toplanır)
    Seviye           : 5   (toplam %75)
-   Fiyat            : 300 / 500 / 750 / 1050 / 1400   (toplam 4000)
+   Fiyat            : 150 / 250 / 375 / 525 / 700   (toplam 2000)
    Gerekli          : Gizli Bilgi 1. seviye + Kâhin 1. seviye
 
 27. Rüzgâr Adımı   (wind_stride)
    Etki             : Seviye başına +%4 hareket hızı
    Seviye           : 5   (toplam %20)
-   Fiyat            : 300 / 500 / 750 / 1050 / 1400   (toplam 4000)
+   Fiyat            : 150 / 250 / 375 / 525 / 700   (toplam 2000)
    Gerekli          : Kâhin 1. seviye + Şanslı Kaçış 1. seviye
 
 28. Seri El   (swift_hand)
    Etki             : Seviye başına +%5 saldırı hızı
    Seviye           : 5   (toplam %25)
-   Fiyat            : 300 / 500 / 750 / 1050 / 1400   (toplam 4000)
+   Fiyat            : 150 / 250 / 375 / 525 / 700   (toplam 2000)
    Gerekli          : Şanslı Kaçış 1. seviye + Gölge Adım 1. seviye
 
 29. Çevik Beden   (nimble_body)
    Etki             : Seviye başına yuvarlanma beklemesi -0.1 sn (Takla Ustası ile toplanır)
    Seviye           : 4   (toplam -0.4 sn)
-   Fiyat            : 300 / 550 / 850 / 1200   (toplam 2900)
+   Fiyat            : 150 / 275 / 425 / 600   (toplam 1450)
    Gerekli          : Gölge Adım 1. seviye + Patlayan Takla 1. seviye
 
 Sıfırlama: 300 altın (kasada en az 300 olmalı); önce 300 ödenir, sonra gelişimlere harcanan altının yarısı geri verilir.

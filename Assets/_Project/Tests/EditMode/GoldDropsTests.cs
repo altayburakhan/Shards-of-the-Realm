@@ -22,8 +22,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(10, GoldDrops.ForChest(false));
             Assert.AreEqual(20, GoldDrops.ForChest(true));
             Assert.AreEqual(16, GoldDrops.ForRoomClear(8));
-            Assert.AreEqual(50, GoldDrops.ForBoss(1), "Deli Asker");
-            Assert.AreEqual(100, GoldDrops.ForBoss(2), "Minotor");
+            Assert.AreEqual(100, GoldDrops.ForBoss(1), "Deli Asker");
+            Assert.AreEqual(200, GoldDrops.ForBoss(2), "Minotor");
         }
 
         [Test]

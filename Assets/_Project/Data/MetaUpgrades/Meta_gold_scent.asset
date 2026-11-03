@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "+%{0} alt\u0131n"
   effect: 2
   valuePerLevel: 0.15
-  costs: 2c010000f4010000ee0200001a04000078050000i
+  costs: 96000000fa000000770100000d020000bc020000i
   branch: 2
   tier: 3
   requires: {fileID: 11400000, guid: ec0035ed820470b458f733cd9b8124b6, type: 2}

@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "+%{0} sald\u0131r\u0131 h\u0131z\u0131"
   effect: 23
   valuePerLevel: 0.05
-  costs: 2c010000f4010000ee0200001a04000078050000i
+  costs: 96000000fa000000770100000d020000bc020000i
   branch: 3
   tier: 3
   requires: {fileID: 11400000, guid: 113684466f3985e479e636927134abca, type: 2}

@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "+%{0} kritik vuru\u015F \u015Fans\u0131"
   effect: 21
   valuePerLevel: 0.03
-  costs: 2c010000f4010000ee0200001a04000078050000i
+  costs: 96000000fa000000770100000d020000bc020000i
   branch: 1
   tier: 3
   requires: {fileID: 11400000, guid: a31de6ff4fac1eb4b8adb70ef6700b2a, type: 2}
