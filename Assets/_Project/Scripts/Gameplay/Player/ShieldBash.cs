@@ -8,19 +8,29 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
-    /// Kalkan vuruşu (Demir Kalkan'ın yeteneği): kalkan tutulurken saldırı tuşuna basınca kalkanla nişan yönüne vurur.
-    /// Karakter hafifçe öne atılır; vuruş animasyonun ortasında (kalkan en öndeyken) iner: önündeki düşmanlar hasar alır
-    /// ve sersemler. Sersemletme Stagger'ı olan düşmanlara işler (boss'lara işlemez). Bekleme süresi vardır.
+    /// Kalkan Darbesi (savaşçı, her kalkanla): kalkan tutulurken saldırı tuşuna basınca biriken Gerilim'in (PlayerGrit)
+    /// hepsini harcayıp kalkanla nişan yönüne vurur. Gerilim MinGrit'ten azsa olmaz. Karakter hafifçe öne atılır; vuruş
+    /// animasyonun ortasında (kalkan en öndeyken) iner: önündeki dar şeritteki düşmanlar damage + harcanan Gerilim ×
+    /// gritDamage hasar alır ve sersemler (Stagger'ı olanlar; boss'lara işlemez). Basınca harcanan Gerilim'in
+    /// shieldFraction'ı kadar geçici kalkan puanı (şilt) gelir. Bekleme süresi vardır.
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
     public class ShieldBash : MonoBehaviour
     {
-        [SerializeField] private int damage = 10;
+        [Tooltip("Gerilimden bağımsız taban hasar.")]
+        [SerializeField] private int damage = 5;
+        [Tooltip("Harcanan her Gerilim puanının verdiği hasar (1 = Gerilim kadar).")]
+        [SerializeField, Min(0f)] private float gritDamage = 1f;
+        [Tooltip("Darbe için gereken en az Gerilim.")]
+        [SerializeField, Min(0f)] private float minGrit = 10f;
+        [Tooltip("Basınca harcanan Gerilim'in bu oranı kadar geçici kalkan puanı (şilt) gelir.")]
+        [SerializeField, Range(0f, 2f)] private float shieldFraction = 0.5f;
+        [SerializeField, Min(0f)] private float shieldSeconds = 3f;
         [SerializeField] private float stunSeconds = 1f;
         [SerializeField] private float cooldownSeconds = 3f;
-        [Tooltip("Vuruşun erişimi (birim) ve önündeki açı (derece).")]
-        [SerializeField] private float reach = 0.9f;
-        [SerializeField] private float arc = 120f;
+        [Tooltip("Vuruşun erişimi (birim) ve önündeki açı (derece): öne doğru dar bir şerit.")]
+        [SerializeField] private float reach = 2.2f;
+        [SerializeField] private float arc = 60f;
         [SerializeField] private float knockback = 3f;
         [Tooltip("Animasyonun süresi (sn); vuruş bunun hitPoint oranında iner.")]
         [SerializeField] private float duration = 0.32f;
@@ -32,15 +42,23 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerCombat combat;
         private PlayerMovement movement;
         private PlayerEquipment equipment;
+        private PlayerGrit grit;
+        private EquipmentEffects effects;
         private Cooldown timer;
+        private float spentGrit;
         private float elapsed = -1f;
         private bool hitDone;
         private Vector2 bashAim;
 
-        /// <summary>Vuruşun hasarı: temel + kalkanın tieriyle gelen ek hasar.</summary>
-        public int Damage => damage + Mathf.RoundToInt(Bonus(EquipmentEffect.BashDamage));
-        /// <summary>Sersemletme süresi: temel + kalkanın tieriyle gelen ek süre.</summary>
-        public float StunSeconds => stunSeconds + Bonus(EquipmentEffect.BashStunSeconds);
+        /// <summary>Bu kadar Gerilim harcanınca verilen hasar.</summary>
+        public int DamageFor(float gritSpent) => damage + Mathf.RoundToInt(Mathf.Max(0f, gritSpent) * gritDamage);
+        /// <summary>Son darbenin (ya da sıradakinin) hasarı: harcanan Gerilim'le.</summary>
+        public int Damage => DamageFor(spentGrit);
+        public float StunSeconds => stunSeconds;
+        public float MinGrit => minGrit;
+        public float ShieldFraction => shieldFraction;
+        /// <summary>Son darbede harcanan Gerilim.</summary>
+        public float SpentGrit => spentGrit;
         public float Duration => duration;
         public float Reach => reach;
         public bool IsBashing => elapsed >= 0f && elapsed < duration;
@@ -51,24 +69,30 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public event System.Action<Vector2> Bashed;
         /// <summary>Kalkan vuruşu bir düşmana indi (hedef, verilen hasar).</summary>
         public event System.Action<Health, int> HitLanded;
+        /// <summary>Darbe istendi ama Gerilim yetmedi (HUD barı yanıp söner).</summary>
+        public event System.Action NotEnoughGrit;
 
-        private float Bonus(EquipmentEffect effect)
-        {
-            if (equipment == null)
-                equipment = GetComponent<PlayerEquipment>();
-            return equipment != null ? equipment.Effect(effect) : 0f;
-        }
+        /// <summary>Darbe vurulabilir mi: oyuncuda Gerilim var ve elinde kalkan duruyor.</summary>
+        public bool IsAvailable => grit != null &&
+                                   (equipment == null || (equipment.ItemIn(EquipmentSlot.Shield) != null && !equipment.ShieldRemoved));
 
-        /// <summary>Takılı kalkan bu yeteneği veriyor mu?</summary>
-        public bool IsAvailable => equipment != null && equipment.HasAbility(EquipmentAbility.ShieldBash);
-
-        /// <summary>Kalkan tutuluyorken, yetenek varsa ve bekleme bittiyse vurur.</summary>
+        /// <summary>Kalkan tutuluyorken, Gerilim yetiyorsa ve bekleme bittiyse vurur.</summary>
         public bool TryBash()
         {
             if (combat == null)
                 Awake();
-            if (!IsAvailable || !combat.IsBlocking || IsBashing || !Timer.TryUse(Time.time))
+            if (!IsAvailable || !combat.IsBlocking || IsBashing || Timer.Remaining(Time.time) > 0f)
                 return false;
+            if (grit.Current < minGrit)
+            {
+                SfxPlayer.Play(SfxId.UiError);
+                NotEnoughGrit?.Invoke();
+                return false;
+            }
+            Timer.TryUse(Time.time);
+            spentGrit = grit.Spend();
+            if (effects != null && shieldFraction > 0f)
+                effects.AddShieldPoints(Mathf.RoundToInt(spentGrit * shieldFraction), shieldSeconds);
 
             bashAim = combat.Aim.sqrMagnitude > 0.0001f ? combat.Aim.normalized : Vector2.down;
             elapsed = 0f;
@@ -118,6 +142,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             combat = GetComponent<PlayerCombat>();
             movement = GetComponent<PlayerMovement>();
             equipment = GetComponent<PlayerEquipment>();
+            grit = GetComponent<PlayerGrit>();
+            effects = GetComponent<EquipmentEffects>();
         }
 
         private void OnDisable() => elapsed = -1f;

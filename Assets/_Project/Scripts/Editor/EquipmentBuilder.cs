@@ -52,8 +52,9 @@ namespace ShardsOfTheRealm.EditorTools
         {
             WithTiers(Weapon("iron_sword", "Demir Kılıç", new Vector2(5f, 26f), StatModifier.Add(PlayerStat.AttackDamage, 3f),
                 StatModifier.Add(PlayerStat.AttackRange, 0.2f)), IronSwordTiers()),
-            WithTiers(WithAbility(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
-                EquipmentAbility.ShieldBash), IronShieldTiers()),
+            // Kalkan Darbesi artık her kalkanla (Gerilim); Demir Kalkan'ın yeteneği yerine her tier'da +10 azami can.
+            WithTiers(Shield("iron_shield", "Demir Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.05f)),
+                IronShieldTiers(), white: Tier(Mods(MaxHealth(10f)))),
             WithTiers(WithChestBonus(Weapon("gold_sword", "Altın Kılıç", new Vector2(6f, 26f)), GoldChestChanceBonus),
                 GoldTiers()),
             WithTiers(WithChestBonus(Shield("gold_shield", "Altın Kalkan", StatModifier.Add(PlayerStat.BlockReduction, 0.10f)),
@@ -844,12 +845,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] IronShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(8f)), Effect(EquipmentEffect.BashStunSeconds, 0.5f), Effect(EquipmentEffect.BashDamage, 5f)),
-            Tier(Mods(MaxHealth(15f)), Effect(EquipmentEffect.BashStunSeconds, 1f), Effect(EquipmentEffect.BashDamage, 20f)),
-            Tier(Mods(MaxHealth(50f)), Effect(EquipmentEffect.BashStunSeconds, 2f), Effect(EquipmentEffect.BashDamage, 40f),
-                Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
-            Tier(Mods(MaxHealth(100f)), Effect(EquipmentEffect.BashStunSeconds, 4f), Effect(EquipmentEffect.BashDamage, 60f),
-                Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
+            Tier(Mods(MaxHealth(18f))),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
+            Tier(Mods(MaxHealth(110f)), Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
         };
 
         /// <summary>Altın Kılıç ve Altın Kalkan (ikisi aynı): sandık şansı, bölüm sonu altını, takımda parşömen.</summary>
@@ -962,7 +961,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// Tierlerin eklemelerini yazar (yeşilden turuncuya). Tierleri zaten doluysa dokunmaz (Inspector'daki dengeleme
         /// korunur); force ile üzerine yazar.
         /// </summary>
-        public static EquipmentDefinition WithTiers(EquipmentDefinition item, TierValues[] values, bool force = false)
+        /// <param name="white">Beyaz tier'ın değerleri (verilmezse beyaz boş).</param>
+        public static EquipmentDefinition WithTiers(EquipmentDefinition item, TierValues[] values, bool force = false,
+            TierValues? white = null)
         {
             if (item.tiers == null || item.tiers.Length != EquipmentTiers.Count)
                 item.tiers = EquipmentDefinition.NewTiers();
@@ -971,7 +972,7 @@ namespace ShardsOfTheRealm.EditorTools
             for (var i = 0; i < item.tiers.Length; i++)
             {
                 var tier = item.tiers[i] ??= new EquipmentTierData();
-                var source = i == 0 || i - 1 >= values.Length ? new TierValues(null) : values[i - 1];
+                var source = i == 0 ? white ?? new TierValues(null) : i - 1 >= values.Length ? new TierValues(null) : values[i - 1];
                 tier.modifiers = new List<StatModifier>(source.Modifiers);
                 tier.effects = new List<EquipmentEffectValue>(source.Effects);
             }

@@ -413,11 +413,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 466d1c5a7e555be4a9c04a03f9c78e66, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.ShieldBash
-  damage: 10
+  damage: 5
+  gritDamage: 1
+  minGrit: 10
+  shieldFraction: 0.5
+  shieldSeconds: 3
   stunSeconds: 1
   cooldownSeconds: 3
-  reach: 0.9
-  arc: 120
+  reach: 2.2
+  arc: 60
   knockback: 3
   duration: 0.32
   hitPoint: 0.5

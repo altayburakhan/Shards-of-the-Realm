@@ -345,14 +345,15 @@ KALKANLAR
       Turuncu : 
 
 2. Demir Kalkan   (iron_shield)
-   Şu anki değerler : Blok +%5, Kalkan vuruşu (sağ tık basılıyken sol tık)
+   Şu anki değerler : Blok +%5, Azami can +10 (Kalkan Darbesi artık her kalkanla, Gerilim harcayarak vurulur)
 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
 
-      Yeşil   : Shield bash ekstra 0.5 saniye sersemletir ve 5 fazladan hasar verir, Azami can +8
-      Mavi    : Shield bash ekstra 1 saniye sersemletir ve 20 fazladan hasar verir, Azami can +15
-      Mor     : Shield bash ekstra 2 saniye sersemletir ve 40 fazladan hasar verir, Azami can +50 [Demir kilic da varsa] : Alınan toplam hasar 6 azalır.
-      Turuncu : Shield bash ekstra 4 saniye sersemletir ve 60 fazladan hasar verir, Azami can +100 [Demir kilic da varsa] : Alınan toplam hasar 10 azalır.
+      Beyaz   : Azami can +10
+      Yeşil   : Azami can +18
+      Mavi    : Azami can +25
+      Mor     : Azami can +60 [Demir kilic da varsa] : Alınan toplam hasar 6 azalır.
+      Turuncu : Azami can +110 [Demir kilic da varsa] : Alınan toplam hasar 10 azalır.
 
 
 3. Altın Kalkan   (gold_shield)

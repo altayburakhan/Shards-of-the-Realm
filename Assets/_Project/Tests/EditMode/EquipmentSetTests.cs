@@ -67,20 +67,15 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void IronShield_TiersRaiseBashAndMaxHealth()
+        public void IronShield_TiersGiveTenMoreMaxHealthEach()
         {
-            var player = Player();
-            var equipment = player.GetComponent<PlayerEquipment>();
-            var bash = player.GetComponent<ShieldBash>();
-            equipment.Equip(Load("iron_shield"), EquipmentTier.White);
-            var baseDamage = bash.Damage;
-            var baseStun = bash.StunSeconds;
-
-            equipment.Equip(Load("iron_shield"), EquipmentTier.Purple);
-            Assert.AreEqual(baseDamage + 40, bash.Damage);
-            Assert.AreEqual(baseStun + 2f, bash.StunSeconds, 0.001f);
-            Assert.AreEqual(50f, Total(Load("iron_shield"), EquipmentTier.Purple, PlayerStat.MaxHealth));
-            Assert.AreEqual(100f, Total(Load("iron_shield"), EquipmentTier.Orange, PlayerStat.MaxHealth));
+            // Eski kalkan vuruşu yeteneğinin yerine her tier'da +10 azami can (darbe artık her kalkanla, Gerilim'le).
+            var iron = Load("iron_shield");
+            Assert.AreEqual(10f, Total(iron, EquipmentTier.White, PlayerStat.MaxHealth));
+            Assert.AreEqual(18f, Total(iron, EquipmentTier.Green, PlayerStat.MaxHealth));
+            Assert.AreEqual(25f, Total(iron, EquipmentTier.Blue, PlayerStat.MaxHealth));
+            Assert.AreEqual(60f, Total(iron, EquipmentTier.Purple, PlayerStat.MaxHealth));
+            Assert.AreEqual(110f, Total(iron, EquipmentTier.Orange, PlayerStat.MaxHealth));
         }
 
         [Test]
@@ -119,8 +114,8 @@ namespace ShardsOfTheRealm.Tests
         public void Tooltip_ListsTierEffectsAndSetBonus()
         {
             var text = EquipmentPanel.Describe(Load("iron_shield"), EquipmentTier.Orange);
-            StringAssert.Contains("Azami can +100", text);
-            StringAssert.Contains("Kalkan vuruşu +60 hasar", text);
+            StringAssert.Contains("Azami can +110", text);
+            StringAssert.DoesNotContain("Kalkan vuruşu", text);
             StringAssert.Contains("Takım bonusu: alınan hasar -10", text);
         }
 

@@ -70,7 +70,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0f, Modifier(Load("gold_sword"), PlayerStat.AttackDamage));
             Assert.AreEqual(0f, Modifier(Load("meteorite_sword"), PlayerStat.AttackDamage));
             Assert.AreEqual(EquipmentAbility.BreakTraps, Load("meteorite_sword").ability);
-            Assert.AreEqual(EquipmentAbility.ShieldBash, Load("iron_shield").ability);
+            Assert.AreEqual(EquipmentAbility.None, Load("iron_shield").ability, "Kalkan Darbesi her kalkanla (Gerilim)");
             Assert.AreEqual(EquipmentAbility.PlaceableWall, Load("meteorite_shield").ability);
         }
 

@@ -58,59 +58,89 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void OnlyTheIronShield_GivesShieldBash()
+        public void AnyShield_CanBash_IronShieldGivesHealthInstead()
         {
-            Assert.AreEqual(EquipmentAbility.ShieldBash, Load("iron_shield").ability);
-            foreach (var id in new[] { "wooden_shield", "gold_shield", "meteorite_shield", "wooden_sword", "iron_sword", "gold_sword", "meteorite_sword" })
-                Assert.AreNotEqual(EquipmentAbility.ShieldBash, Load(id).ability, id);
-            Assert.IsNotNull(bash, "Oyuncuda kalkan vuruşu bileşeni");
+            foreach (var id in new[] { "iron_shield", "wooden_shield", "gold_shield", "meteorite_shield" })
+                Assert.AreNotEqual(EquipmentAbility.ShieldBash, Load(id).ability, id + ": darbe kalkanın yeteneği değil");
+            Assert.IsNotNull(bash, "Oyuncuda Kalkan Darbesi bileşeni");
+            Assert.IsNotNull(player.GetComponent<PlayerGrit>(), "Darbe Gerilim harcar");
+
+            var iron = Load("iron_shield");
+            var white = iron.tiers[(int)EquipmentTier.White].modifiers;
+            Assert.IsTrue(white.Exists(m => m.stat == Gameplay.Upgrades.PlayerStat.MaxHealth && Mathf.Approximately(m.value, 10f)),
+                "Demir Kalkan beyazda +10 azami can");
         }
 
         [Test]
-        public void Bash_NeedsIronShield_AndRaisedShield_ThenWaitsForCooldown()
+        public void Bash_NeedsRaisedShield_AndEnoughGrit_ThenWaitsForCooldown()
         {
+            Wake();
             combat.SetAim(Vector2.left);
             equipment.Equip(Load("wooden_shield"));
-            combat.SetBlocking(true);
-            Assert.IsFalse(bash.TryBash(), "Tahta kalkanla kalkan vuruşu yok");
-
-            equipment.Equip(Load("iron_shield"));
             combat.SetBlocking(false);
+            grit.Add(40f);
             Assert.IsFalse(bash.TryBash(), "Kalkan tutulmuyorsa vurmaz (sol tık kılıç saldırısıdır)");
+
             combat.SetBlocking(true);
-            Assert.IsTrue(bash.TryBash(), "Sağ tık basılıyken sol tık: kalkan vuruşu");
+            grit.Spend();
+            grit.Add(bash.MinGrit - 1f);
+            var empty = false;
+            bash.NotEnoughGrit += () => empty = true;
+            Assert.IsFalse(bash.TryBash(), "Gerilim yetmezse vurmaz");
+            Assert.IsTrue(empty, "HUD'a haber verir");
+
+            grit.Add(30f);
+            Assert.IsTrue(bash.TryBash(), "Tahta kalkanla da: sağ tık basılıyken sol tık");
+            Assert.AreEqual(0f, grit.Current, "Bütün Gerilim harcanır");
             Assert.IsTrue(bash.IsBashing);
             bash.Tick(bash.Duration);
             Assert.IsFalse(bash.IsBashing);
+            grit.Add(30f);
             Assert.IsFalse(bash.TryBash(), "Bekleme süresi");
             Assert.Greater(bash.CooldownRemaining, 0f);
         }
 
         [Test]
-        public void Bash_HitsWhenTheShieldIsForward_DamagesAndStunsEnemiesInFront()
+        public void Bash_DamageGrowsWithSpentGrit_GivesAShield_AndStunsEnemiesInFront()
         {
-            var front = Enemy(Vector3.left * 0.7f);
+            Wake();
+            var front = Enemy(Vector3.left * 1.5f);
             var behind = Enemy(Vector3.right * 0.7f);
             Physics2D.SyncTransforms();
             equipment.Equip(Load("iron_shield"));
             combat.SetAim(Vector2.left);
             combat.SetBlocking(true);
+            grit.Add(40f);
 
             Health hit = null;
             var dealt = 0;
             bash.HitLanded += (target, amount) => { hit = target; dealt = amount; };
             Assert.IsTrue(bash.TryBash());
+            Assert.AreEqual(Mathf.RoundToInt(40f * bash.ShieldFraction), player.GetComponent<EquipmentEffects>().ShieldPoints,
+                "Harcanan Gerilim'in yarısı kadar şilt");
             bash.Tick(bash.Duration * 0.25f);
             Assert.AreEqual(100, front.Current, "Kalkan öne gelmeden vurmaz");
             bash.Tick(bash.Duration * 0.5f);
 
-            Assert.AreEqual(10, bash.Damage);
-            Assert.AreEqual(90, front.Current, "Önündeki düşman 10 hasar alır");
-            Assert.AreSame(front, hit);
-            Assert.AreEqual(10, dealt);
+            Assert.AreEqual(bash.DamageFor(40f), bash.Damage);
+            Assert.AreEqual(45, bash.Damage, "5 + harcanan Gerilim");
+            Assert.AreSame(front, hit, "Öndeki dar şeritte 1.5 birim ötedeki düşmana ulaşır");
+            Assert.AreEqual(55, front.Current);
+            Assert.AreEqual(45, dealt);
             Assert.IsTrue(front.GetComponent<Stagger>().IsStunned, "1 sn sersemler");
-            Assert.AreEqual(1f, bash.StunSeconds, 0.001f);
             Assert.AreEqual(100, behind.Current, "Arkadaki düşmana vurmaz");
+        }
+
+        private PlayerGrit grit;
+
+        /// <summary>Darbenin kullandığı bileşenler (editörde Awake çalışmaz).</summary>
+        private void Wake()
+        {
+            foreach (var behaviour in new MonoBehaviour[] { player.GetComponent<Health>(), player.GetComponent<PlayerGrit>(),
+                         player.GetComponent<EquipmentEffects>(), equipment, bash })
+                behaviour?.GetType().GetMethod("Awake", System.Reflection.BindingFlags.Instance |
+                                                        System.Reflection.BindingFlags.NonPublic)?.Invoke(behaviour, null);
+            grit = player.GetComponent<PlayerGrit>();
         }
 
         [Test]
