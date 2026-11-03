@@ -69,8 +69,11 @@ namespace ShardsOfTheRealm.EditorTools
             return material;
         }
 
-        /// <summary>Kırılabilir fıçı/küp/testi ve molozu eski setten (16 piksel = 1 karo).</summary>
-        public const string BreakablePropsFolder = "Assets/_Project/Art/ThirdParty/DungeonTileset/Props/";
+        /// <summary>
+        /// Kırılabilir fıçı, kasa, küp ve testi (PixelLab, 32x32, önden; sandıklarla aynı tarz: siyah dış çizgi, orta
+        /// gölge). 32 piksel = 1 karo. barrel_b adı eski; çizimi demir köşeli tahta kasa.
+        /// </summary>
+        public const string BreakablePropsFolder = "Assets/_Project/Art/Biomes/Dungeon/Props/";
         public static string BreakablePropPath(string name) => $"{BreakablePropsFolder}{name}.png";
 
         /// <summary>

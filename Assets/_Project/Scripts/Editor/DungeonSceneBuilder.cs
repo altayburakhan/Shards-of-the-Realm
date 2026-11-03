@@ -1092,13 +1092,14 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Normal duvar gibi görünen, tek kılıç vuruşuyla kırılan duvar (gizli oda kapısı).</summary>
         public static string BreakablePrefabPath(string root, string name) => $"{root}/Prefabs/Breakable_{name}.prefab";
 
-        /// <summary>Kırılabilir eşyalar: çizim, kırılınca saçılan parçaların rengi ve sesi (fıçı tahta, küp/testi çömlek).</summary>
+        /// <summary>Kırılabilir eşyalar: çizim, kırılınca saçılan parçaların rengi ve sesi (fıçı ve kasa tahta, küp ve
+        /// testi çömlek; renkler çizimlerin ana tonu).</summary>
         private static readonly (string name, Color debris, Core.Audio.SfxId sound)[] Breakables =
         {
-            ("barrel_a", new Color(0.45f, 0.29f, 0.17f), Core.Audio.SfxId.Breakable),
-            ("barrel_b", new Color(0.45f, 0.29f, 0.17f), Core.Audio.SfxId.Breakable),
-            ("pot", new Color(0.62f, 0.36f, 0.24f), Core.Audio.SfxId.PotBreak),
-            ("jug", new Color(0.58f, 0.47f, 0.36f), Core.Audio.SfxId.PotBreak),
+            ("barrel_a", new Color(0.55f, 0.36f, 0.22f), Core.Audio.SfxId.Breakable),
+            ("barrel_b", new Color(0.6f, 0.4f, 0.26f), Core.Audio.SfxId.Breakable),
+            ("pot", new Color(0.72f, 0.4f, 0.16f), Core.Audio.SfxId.PotBreak),
+            ("jug", new Color(0.72f, 0.62f, 0.48f), Core.Audio.SfxId.PotBreak),
         };
 
         private const string LitSpriteMaterialPath =

@@ -56,6 +56,9 @@ namespace ShardsOfTheRealm.Tests
                     var broken = 0;
                     prop.Broken += _ => broken++;
                     var renderer = instance.GetComponentInChildren<SpriteRenderer>();
+                    Assert.AreEqual(DungeonTilesBuilder.BreakablePropPath(name), AssetDatabase.GetAssetPath(renderer.sprite),
+                        "Yeni çizim (PixelLab, 32 piksel = 1 karo)");
+                    Assert.AreEqual(1f, renderer.sprite.bounds.size.x, 0.01f, "Bir karo genişliğinde");
                     prop.Break();
                     prop.Break();
                     Assert.AreEqual(1, broken, "Bir kez kırılır");

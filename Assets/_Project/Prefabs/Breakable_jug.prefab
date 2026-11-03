@@ -114,8 +114,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 0.58, g: 0.47, b: 0.36, a: 1}
-      maxColor: {r: 0.406, g: 0.329, b: 0.252, a: 1}
+      minColor: {r: 0.72, g: 0.62, b: 0.48, a: 1}
+      maxColor: {r: 0.504, g: 0.434, b: 0.336, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -2514,7 +2514,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 55409613968bc3f4ea56aa6c11362414, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cb213ff598aae2343874560f59b9bed6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
