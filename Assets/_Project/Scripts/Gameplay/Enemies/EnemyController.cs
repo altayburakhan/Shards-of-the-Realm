@@ -597,8 +597,46 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 spriteRenderer.transform.localScale = Vector3.one * (active ? WindupScale : 1f);
         }
 
-        /// <summary>Vurulan düşman (görmese de) saldırganı fark eder.</summary>
-        private void OnDamaged(DamageInfo hit, int dealt) => brain?.Alert(Time.time);
+        /// <summary>
+        /// Vurulan düşman (görmese de) saldırganı fark eder; oyuncu tarafından vurulduysa savaş gürültüsü çıkar:
+        /// çevresindeki (EnemyBalance.noiseRadius) düşmanlar, duvar arkasında olsalar da gelip dövüşe katılır.
+        /// </summary>
+        private void OnDamaged(DamageInfo hit, int dealt)
+        {
+            brain?.Alert(Time.time);
+            if (!IsAlly && hit.Source != null && hit.Source.GetComponentInParent<Health>() is Health attacker &&
+                attacker.Faction == Faction.Player)
+                MakeNoise(body != null ? body.position : (Vector2)transform.position, EnemyBalance.Current.noiseRadius,
+                    EnemyBalance.Current.noiseAlertSeconds);
+        }
+
+        private static readonly List<Collider2D> NoiseHits = new List<Collider2D>();
+        private static readonly ContactFilter2D NoiseFilter = new ContactFilter2D { useTriggers = true };
+
+        /// <summary>Savaş gürültüsü: radius içindeki düşmanlar (yoldaşlar hariç) seconds boyunca oyuncuyu arar. Uyarılan sayısı.</summary>
+        public static int MakeNoise(Vector2 position, float radius, float seconds)
+        {
+            if (radius <= 0f)
+                return 0;
+            NoiseHits.Clear();
+            Physics2D.OverlapCircle(position, radius, NoiseFilter, NoiseHits);
+            var alerted = 0;
+            foreach (var collider in NoiseHits)
+            {
+                var enemy = collider.GetComponentInParent<EnemyController>();
+                if (enemy == null || enemy.IsAlly || enemy.brain == null || enemy.State == EnemyState.Dead ||
+                    enemy.alertedBy == noiseFrame)
+                    continue;
+                enemy.alertedBy = noiseFrame;
+                enemy.brain.Alert(Time.time, seconds);
+                alerted++;
+            }
+            noiseFrame++;
+            return alerted;
+        }
+
+        private static int noiseFrame = 1;
+        private int alertedBy;
 
         private void OnDied()
         {

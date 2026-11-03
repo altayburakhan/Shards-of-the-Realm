@@ -55,6 +55,13 @@ namespace ShardsOfTheRealm.Core
         [Tooltip("Vuruşlardan aldığı hasarın oranı (0.7 = %30 az; süreli hasar azalmaz).")]
         [Range(0f, 1f)] public float earthDamageTaken = 0.7f;
 
+        [Header("Savaş gürültüsü")]
+        [Tooltip("Vurulan bir düşmanın çevresinde bu kadar birim (karo) içindeki düşmanlar, görmeseler de duvarların " +
+                 "arkasından bile gelip dövüşe katılır.")]
+        [Min(0f)] public float noiseRadius = 10f;
+        [Tooltip("Gürültüyü duyan düşman bu kadar saniye, uzakta olsa da oyuncuyu bırakmadan gelir; sonra normal davranır.")]
+        [Min(0f)] public float noiseAlertSeconds = 6f;
+
         private static EnemyBalance current;
 
         /// <summary>Oyunun kullandığı denge: Resources'taki asset, yoksa varsayılanlar.</summary>

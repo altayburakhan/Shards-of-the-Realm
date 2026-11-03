@@ -32,6 +32,17 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void NoiseAlert_ChasesFromFarAndBehindWalls_ThenGivesUp()
+        {
+            brain.Alert(0f, 6f);
+            Assert.AreEqual(EnemyState.Chase, brain.State, "Gürültüyü duyunca gelir");
+            brain.Tick(1f, Aggro * 4f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Chase, brain.State, "Süre içinde uzaktan ve görmeden de bırakmaz");
+            brain.Tick(7f, Aggro * 4f, true, canSee: false);
+            Assert.AreEqual(EnemyState.Idle, brain.State, "Süre dolunca uzaktaki oyuncuyu bırakır");
+        }
+
+        [Test]
         public void TargetBehindWall_IsNotNoticed()
         {
             brain.Tick(0f, 2f, true, canSee: false);

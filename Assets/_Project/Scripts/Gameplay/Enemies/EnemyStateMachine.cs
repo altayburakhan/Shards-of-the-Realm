@@ -57,12 +57,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             switch (State)
             {
                 case EnemyState.Idle:
-                    if (hasTarget && (Hunting || (canSee && distanceToTarget <= aggroRange)))
+                    if (hasTarget && (IsHunting(now) || (canSee && distanceToTarget <= aggroRange)))
                         Enter(EnemyState.Chase, now);
                     break;
 
                 case EnemyState.Chase:
-                    if (!hasTarget || (!Hunting && distanceToTarget > aggroRange * LeashMultiplier))
+                    if (!hasTarget || (!IsHunting(now) && distanceToTarget > aggroRange * LeashMultiplier))
                         Enter(EnemyState.Idle, now);
                     else if (canAttack && distanceToTarget <= attackRange && attackTimer.TryUse(now))
                         Enter(EnemyState.Windup, now);
@@ -85,12 +85,22 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             return false;
         }
 
-        /// <summary>Bir şey (ör. vurulmak) dikkatini çekti: bekliyorsa kovalamaya başlar.</summary>
-        public void Alert(float now)
+        /// <summary>
+        /// Bir şey (ör. vurulmak, savaş gürültüsü) dikkatini çekti: bekliyorsa kovalamaya başlar. seconds &gt; 0 ise o süre
+        /// boyunca avlanır gibi davranır (görmeden, uzaktan da gelir, bırakmaz); süre dolunca normal menziline döner.
+        /// </summary>
+        public void Alert(float now, float seconds = 0f)
         {
+            if (seconds > 0f)
+                alertedUntil = System.Math.Max(alertedUntil, now + seconds);
             if (State == EnemyState.Idle)
                 Enter(EnemyState.Chase, now);
         }
+
+        private float alertedUntil = float.NegativeInfinity;
+
+        /// <summary>Oyuncunun yerini şu an biliyor mu (Hunting ya da süreli uyarı)?</summary>
+        public bool IsHunting(float now) => Hunting || now < alertedUntil;
 
         /// <summary>Sersemletilince hazırlanan saldırı iptal olur.</summary>
         public void Interrupt(float now)
