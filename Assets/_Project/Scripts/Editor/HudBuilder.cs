@@ -13,11 +13,13 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Oyun içi HUD'u kurar. Yükseltmeler (bufflar) sol üstte; geri kalan her şey alt ortadaki tek panelde: altın
-    /// kabartma çerçeveli ahşap bir şerit, iki ucunda dışa bakan ejderha başları, üst kenarında can oluğu, içinde
+    /// Oyun içi HUD'u kurar. Yükseltmeler (bufflar) sol üstte; geri kalan her şey alt ortadaki tek panelde: gümüş
+    /// kabartma çerçeveli koyu çivit taş bir şerit (köşelerde mor kristal), iki ucunda gümüş kaideli kristal kümeleri,
+    /// üst kenarında can oluğu (alt kenarında ince mor Gerilim çubuğu), içinde
     /// yetenekler (Sol Tık, Sağ Tık, Boşluk, Z); fare simgelerin üstüne gelince üstte açıklaması açılır. Parşömenler ve eldeki
     /// kılıç/kalkan HUD'da yok (parşömen düğmesi ve envanter ekranı gelecek; ScrollCounter ve EquipmentPanel onlar için).
-    /// Bölüm plakası sağ üstte. Çizimler Art/UI/Hud'da (Tools/ui_art/hud_art.py),
+    /// Bölüm plakası sağ üstte. Çizimler Art/UI/Hud'da (Tools/ui_art/hud_crystal_art.py; kristal kümesi PixelLab,
+    /// kaynağı Tools/ui_art/source/crystal_ornament_pixellab.png),
     /// 1 piksel = 1 HUD birimi; yazılar piksel font (Press Start 2P) ile.
     /// </summary>
     public static class HudBuilder
@@ -32,7 +34,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Can iksiri (PixelLab, 32 px): HUD kutusu ve yerdeki iksir.</summary>
         public const string PotionIconPath = HudArtFolder + "icon_potion.png";
         public const string HealthFillSpritePath = HudArtFolder + "hud_health_fill.png";
-        /// <summary>Düz 2D ejderha başı (PixelLab), sağa bakar, ensesi dikey kesik; soldaki aynalanır.</summary>
+        /// <summary>Şeridin uçlarındaki süs: gümüş kaideli mor kristal kümesi (PixelLab, soldurulmuş); soldaki aynalanır.
+        /// Dosya adı eski ejderha çiziminden kaldı.</summary>
         public const string DragonSpritePath = HudArtFolder + "hud_dragon.png";
 
         public const string HudPanelName = "HudPanel";

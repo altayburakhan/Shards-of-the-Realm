@@ -327,10 +327,15 @@ namespace ShardsOfTheRealm.UI
             icons[slot].enabled = sprite != null;
         }
 
+        /// <summary>Bekleme katmanının rengi (kristal teması: koyu çivit, siyah yerine).</summary>
+        public static readonly Color CooldownTint = new Color(0.06f, 0.04f, 0.15f, 0.72f);
+
         private void Show(int slot, float remaining, float total)
         {
             if (slot >= overlays.Length || overlays[slot] == null)
                 return;
+            if (overlays[slot].TryGetComponent(out Image shade) && shade.color != CooldownTint)
+                shade.color = CooldownTint;
             fills[slot] = CooldownFill(remaining, total);
             HudFactory.SetFill(overlays[slot], fills[slot], true);
             timers[slot].text = total >= MinCooldownForText ? FormatCooldown(remaining) : string.Empty;

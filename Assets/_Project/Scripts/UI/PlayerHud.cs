@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Oyuncunun canını gösterir (HUD panelinin üst kenarındaki oluk): kırmızı dolum ve üstünde "Can 80/100".
     /// Geçici kalkan puanı varsa (Hiçlik takımı, Kalkan Darbesi) yanında "+6" yazar. Oyuncuda Gerilim (PlayerGrit) varsa
-    /// can çubuğunun alt kenarında ince turuncu bir Gerilim çubuğu (oyun başlayınca kurulur): darbeye yetecek kadar
+    /// can çubuğunun alt kenarında ince mor (kristal) bir Gerilim çubuğu (oyun başlayınca kurulur): darbeye yetecek kadar
     /// dolunca parlak, yetmiyorsa soluk; Gerilim yetmeden darbe istenince bir an kırmızı yanar.
     /// </summary>
     public class PlayerHud : MonoBehaviour
@@ -23,11 +23,12 @@ namespace ShardsOfTheRealm.UI
         private Image gritFill;
         private float gritFlash;
 
-        public static readonly Color GritReady = new Color(1f, 0.6f, 0.18f, 1f);
-        public static readonly Color GritLow = new Color(0.55f, 0.36f, 0.16f, 1f);
+        // Kristal teması: darbeye yetince parlak lavanta-mor, yetmezken soluk çivit.
+        public static readonly Color GritReady = new Color(0.74f, 0.6f, 0.95f, 1f);
+        public static readonly Color GritLow = new Color(0.36f, 0.29f, 0.52f, 1f);
         public static readonly Color GritDenied = new Color(1f, 0.25f, 0.2f, 1f);
         /// <summary>Gerilim çubuğunun kalınlığı (HUD birimi).</summary>
-        public const float GritHeight = 3f;
+        public const float GritHeight = 4f;
 
         /// <summary>Gerilim çubuğunun dolu oranı (0..1; çubuk yoksa 0).</summary>
         public float GritFraction => gritFill != null ? gritFill.rectTransform.anchorMax.x : 0f;
