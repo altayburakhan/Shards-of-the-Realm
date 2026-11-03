@@ -1459,7 +1459,7 @@ namespace ShardsOfTheRealm.UI
             else
                 HudFactory.Fill(bar, "Background", new Color(0.08f, 0.06f, 0.05f, 0.9f)).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(16, 16, 12, 12);
+            row.padding = new RectOffset(30, 30, 12, 12);
             row.spacing = BarSpacing;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = true;

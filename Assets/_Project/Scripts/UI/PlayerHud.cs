@@ -20,7 +20,8 @@ namespace ShardsOfTheRealm.UI
         private int shownShield = -1;
         private Gameplay.Player.PlayerGrit grit;
         private Gameplay.Player.ShieldBash bash;
-        private Image gritFill;
+        [Tooltip("Gerilim kristalinin dolan maskesi (Filled; boşsa can çubuğunun altında ince şerit kurulur).")]
+        [SerializeField] private Image gritFill;
         private float gritFlash;
 
         // Kristal teması: darbeye yetince parlak lavanta-mor, yetmezken soluk çivit.
@@ -31,7 +32,7 @@ namespace ShardsOfTheRealm.UI
         public const float GritHeight = 4f;
 
         /// <summary>Gerilim çubuğunun dolu oranı (0..1; çubuk yoksa 0).</summary>
-        public float GritFraction => gritFill != null ? gritFill.rectTransform.anchorMax.x : 0f;
+        public float GritFraction => gritFill == null ? 0f : gritFill.type == Image.Type.Filled ? gritFill.fillAmount : gritFill.rectTransform.anchorMax.x;
 
         public string HealthText => healthLabel != null ? healthLabel.text : string.Empty;
         public bool HasBar => fill != null;
@@ -42,6 +43,9 @@ namespace ShardsOfTheRealm.UI
             shield > 0
                 ? Core.Localization.Loc.Format("hud.health_shield", current, max, shield)
                 : Core.Localization.Loc.Format("hud.health", current, max);
+
+        /// <summary>Gerilim kristalinin dolumunu bağlar (HUD kurulumu; Filled görsel).</summary>
+        public void BindGrit(Image crystalFill) => gritFill = crystalFill;
 
         public void Bind(Health health, Text label, RectTransform barFill = null)
         {
@@ -74,8 +78,11 @@ namespace ShardsOfTheRealm.UI
             target.Changed += OnChanged;
             effects = target.GetComponent<Gameplay.Equipment.EquipmentEffects>();
             grit = target.GetComponent<Gameplay.Player.PlayerGrit>();
-            if (grit != null && fill != null && gritFill == null)
+            // Kurulumda kristal bağlanmadıysa (eski sahneler) oyun başlayınca ince şerit kurulur; düzenleyicide kurulmaz.
+            if (grit != null && fill != null && gritFill == null && Application.isPlaying)
                 BuildGritBar();
+            else if (gritFill != null)
+                RefreshGrit(0f);
             if (bash != null)
                 bash.NotEnoughGrit -= OnNotEnoughGrit;
             bash = target.GetComponent<Gameplay.Player.ShieldBash>();
@@ -124,8 +131,13 @@ namespace ShardsOfTheRealm.UI
             if (gritFill == null || grit == null)
                 return;
             gritFlash = Mathf.MoveTowards(gritFlash, 0f, deltaTime * 3f);
-            gritFill.rectTransform.anchorMax = new Vector2(grit.Fraction, 0f);
-            gritFill.enabled = grit.Fraction > 0.02f;
+            if (gritFill.type == Image.Type.Filled)
+                gritFill.fillAmount = grit.Fraction;
+            else
+            {
+                gritFill.rectTransform.anchorMax = new Vector2(grit.Fraction, 0f);
+                gritFill.enabled = grit.Fraction > 0.02f;
+            }
             var ready = bash == null || grit.Current >= bash.MinGrit;
             gritFill.color = Color.Lerp(ready ? GritReady : GritLow, GritDenied, gritFlash);
         }

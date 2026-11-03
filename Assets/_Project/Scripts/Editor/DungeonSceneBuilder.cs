@@ -305,7 +305,7 @@ namespace ShardsOfTheRealm.EditorTools
             menu.Bind(player.GetComponent<Health>(), player.GetComponent<PlayerInputReader>(),
                 player.GetComponent<ShardsOfTheRealm.Gameplay.Equipment.PlayerEquipment>(), player.GetComponent<PlayerUpgrades>(),
                 exploration, HudBuilder.PixelFont(), HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder),
-                HudBuilder.SlotSprite(), HudBuilder.BarSprite(), HudBuilder.MenuIcons(), barOffset, run, exit,
+                HudBuilder.SlotSprite(), HudBuilder.BridgeSprite(), HudBuilder.MenuIcons(), barOffset, run, exit,
                 HudBuilder.HudSprite(ItemFrameSpritePath), HudBuilder.HudSprite(PaperDollSpritePath), pickupPrefab);
             return menu;
         }

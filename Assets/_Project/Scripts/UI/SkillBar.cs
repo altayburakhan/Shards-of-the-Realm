@@ -103,13 +103,14 @@ namespace ShardsOfTheRealm.UI
                 : remaining.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
+        /// <param name="cooldownMask">Kutu şekilliyse (altıgen) bekleme katmanının maskesi: katman şeklin içini doldurur.</param>
         public void Bind(PlayerCombat playerCombat, PlayerDodge playerDodge, Font font, Sprite[] icons, Sprite frame,
-            HudTooltip tooltip = null)
+            HudTooltip tooltip = null, Sprite cooldownMask = null)
         {
             combat = playerCombat;
             dodge = playerDodge;
             input = playerCombat != null ? playerCombat.GetComponent<PlayerInputReader>() : null;
-            Build(font, icons, frame, tooltip);
+            Build(font, icons, frame, tooltip, cooldownMask);
         }
 
         /// <summary>Gerilim ve Kalkan Darbesi: şu anki ve en çok Gerilim, darbe için gereken (oyuncuda yoksa boş).</summary>
@@ -177,7 +178,7 @@ namespace ShardsOfTheRealm.UI
 
         private static string Number(float value) => Loc.Number(value);
 
-        private void Build(Font font, Sprite[] icons, Sprite frame, HudTooltip tooltip)
+        private void Build(Font font, Sprite[] icons, Sprite frame, HudTooltip tooltip, Sprite cooldownMask = null)
         {
             for (var i = transform.childCount - 1; i >= 0; i--)
                 DestroyImmediate(transform.GetChild(i).gameObject);
@@ -197,7 +198,14 @@ namespace ShardsOfTheRealm.UI
                 // Kutular üstte, tuş yazıları altta.
                 slot.anchoredPosition = new Vector2(x, KeyHeight / 2f);
 
-                borders[i] = HudFactory.Sliced(slot, "Frame", frame);
+                // Şekilli kutu (altıgen) olduğu gibi çizilir; dikdörtgen kutu dilimli.
+                if (cooldownMask != null)
+                {
+                    borders[i] = HudFactory.Fill(slot, "Frame", Color.white);
+                    borders[i].sprite = frame;
+                }
+                else
+                    borders[i] = HudFactory.Sliced(slot, "Frame", frame);
                 // Kutunun tamamı fareyi yakalar.
                 borders[i].raycastTarget = true;
                 slot.gameObject.AddComponent<HudHoverTip>().Bind(tooltip, this, i);
@@ -206,7 +214,9 @@ namespace ShardsOfTheRealm.UI
                 this.icons[i] = HudFactory.Icon(slot, "Icon", sprite, new Vector2(IconSize, IconSize));
                 this.icons[i].enabled = sprite != null;
 
-                var overlay = HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, FrameInset);
+                var overlay = cooldownMask != null
+                    ? HudFactory.ShapedFill(slot, "Cooldown", cooldownMask, CooldownTint, true)
+                    : HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, FrameInset);
                 overlays[i] = overlay.rectTransform;
                 HudFactory.SetFill(overlays[i], 0f, true);
 

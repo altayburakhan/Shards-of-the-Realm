@@ -71,6 +71,18 @@ namespace ShardsOfTheRealm.UI
                 image.pixelsPerUnitMultiplier = ReferencePixelsPerUnit / sprite.pixelsPerUnit / Mathf.Max(0.01f, pixelScale);
         }
 
+        /// <summary>Ebeveynini dolduran, şekilli maskeyle (sprite) dolan görsel: dikey alttan ya da yatay soldan.</summary>
+        public static Image ShapedFill(Transform parent, string name, Sprite mask, Color color, bool vertical)
+        {
+            var image = Fill(parent, name, color);
+            image.sprite = mask;
+            image.type = Image.Type.Filled;
+            image.fillMethod = vertical ? Image.FillMethod.Vertical : Image.FillMethod.Horizontal;
+            image.fillOrigin = 0;
+            image.fillAmount = 0f;
+            return image;
+        }
+
         public static Image Icon(Transform parent, string name, Sprite sprite, Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -103,10 +115,18 @@ namespace ShardsOfTheRealm.UI
             return text;
         }
 
-        /// <summary>Dolum çubuğu: soldan sağa (yatay) ya da alttan yukarı (dikey) fraction kadar.</summary>
+        /// <summary>
+        /// Dolum çubuğu: soldan sağa (yatay) ya da alttan yukarı (dikey) fraction kadar. Görseli Filled türündeyse
+        /// (altıgen, elmas gibi şekilli maske) şekil korunur, fillAmount değişir; değilse dikdörtgen çapalarla kesilir.
+        /// </summary>
         public static void SetFill(RectTransform rect, float fraction, bool vertical)
         {
             fraction = Mathf.Clamp01(fraction);
+            if (rect.TryGetComponent(out Image image) && image.type == Image.Type.Filled)
+            {
+                image.fillAmount = fraction;
+                return;
+            }
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = vertical ? new Vector2(1f, fraction) : new Vector2(fraction, 1f);
         }

@@ -141,9 +141,159 @@ def ornament(path, flat_side_left=True):
             out[oy + y][ox + x] = px[y0 + y][x0 + x]
     return W, H, out
 
+# ---- Dikdortgen olmayan bicimler: siluet (inside) verilir, kenar kalinligi icten disa uzakliktan cizilir ----
+
+def depth_map(w, h, inside):
+    # Her ic pikselin disariya (4 komsu) en kisa adim uzakligi (1 = en dis kenar).
+    from collections import deque
+    INF = 10 ** 6
+    d = [[0 if not inside(x, y) else INF for x in range(w)] for y in range(h)]
+    q = deque()
+    for y in range(h):
+        for x in range(w):
+            if d[y][x] == INF and any(not (0 <= x + dx < w and 0 <= y + dy < h) or not inside(x + dx, y + dy)
+                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                d[y][x] = 1; q.append((x, y))
+    while q:
+        x, y = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h and d[ny][nx] == INF:
+                d[ny][nx] = d[y][x] + 1; q.append((nx, ny))
+    return d
+
+def lit_side(w, h, inside, x, y, reach=4):
+    # Kenar isik mi aliyor: disariya en yakin yon yukari ya da sola bakiyorsa (isik sol ustten).
+    for r in range(1, reach + 1):
+        for dx, dy, light in ((0, -r, True), (-r, 0, True), (0, r, False), (r, 0, False),
+                              (-r, -r, True), (r, r, False), (-r, r, True), (r, -r, False)):
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < w and 0 <= ny < h) or not inside(nx, ny):
+                return light
+    return True
+
+def shaped(w, h, inside, band=3, fill=None, line=True):
+    # Siluetin icini tas (ya da fill rengi), kenarini dis cizgi + gumus kabartma + lavanta ic cizgi ile cizer.
+    if fill is None:
+        n = max(w, h)
+        px = canvas(n, n)
+        stone(px, n)
+        px = [row[:w] for row in px[:h]]
+    else:
+        px = canvas(w, h)
+    d = depth_map(w, h, inside)
+    for y in range(h):
+        for x in range(w):
+            k = d[y][x]
+            if k == 0: px[y][x] = T; continue
+            if fill is not None and k > band + 1: px[y][x] = fill
+            if k == 1 or k == band + 2 and not line: px[y][x] = OUT; continue
+            if k <= band + 1:
+                light = lit_side(w, h, inside, x, y)
+                ramp = LIT if light else SHADE
+                px[y][x] = ramp[min(len(ramp) - 1, (k - 2) * len(ramp) // band)]
+            elif k == band + 2 and line:
+                px[y][x] = LAV if lit_side(w, h, inside, x, y, band + 3) else CR_DD
+    return px
+
+def bridge():
+    # 64x36, 9-slice kenar sol/sag 20, ust/alt 12; orta dosenir. Iki ucu sivri, ust ve alt kenarinda kucuk kirik
+    # basamaklari olan altigen silueti: alt HUD'un kristal koprusu. Uclarda gumus yuvali kristal.
+    w, h = 64, 36
+    mid = (h - 1) / 2
+    def inside(x, y):
+        tip = 16  # sivri ucun boyu
+        dx = min(x, w - 1 - x)
+        if dx < tip and abs(y - mid) > mid * dx / tip + 0.5: return False
+        return 0 <= y < h
+    px = shaped(w, h, inside, band=3)
+    for c in ((7.5, mid), (w - 8.5, mid)):
+        gem(px, c[0], c[1], r=3.6)
+    # Ust ve alt kenarda, ortada kirik bicimli kucuk cikintilar (dosenen orta parcada tekrar eder).
+    for x in range(26, 38, 6):
+        for i in range(2):
+            px[2 + i][x + 1] = CR_L if i == 0 else CR_D
+            px[h - 3 - i][x + 1] = CR_D
+    return w, h, px
+
+def hex_slot(n=38):
+    # Altigen yetenek kutusu (sivri ust/alt): gumus kabartma, icerisi gomuk koyu civit. Kenar kalinligi 3.
+    import math
+    cx, cy = (n - 1) / 2, (n - 1) / 2
+    R = n / 2 - 0.5
+    def inside(x, y):
+        dx, dy = abs(x - cx), abs(y - cy)
+        # Sivri tepeli altigen: |dx| <= R*cos30, |dy| + |dx|*tan30 <= R
+        return dx <= R * 0.866 + 0.3 and dy + dx * 0.577 <= R + 0.3
+    px = shaped(n, n, inside, band=3, fill=IN)
+    # Ust tepede kucuk kristal.
+    px[1][int(cx)] = CR_L; px[1][int(cx) + 1] = CR
+    return n, n, px
+
+def hex_mask(n=38, inset=5):
+    # Altigenin ici (bekleme katmani Filled bicimde bunu doldurur): beyaz, kenardan inset kadar iceride.
+    cx, cy = (n - 1) / 2, (n - 1) / 2
+    R = n / 2 - 0.5 - inset
+    px = canvas(n, n)
+    for y in range(n):
+        for x in range(n):
+            dx, dy = abs(x - cx), abs(y - cy)
+            if dx <= R * 0.866 + 0.3 and dy + dx * 0.577 <= R + 0.3:
+                px[y][x] = (255, 255, 255, 255)
+    return n, n, px
+
+def health_frame():
+    # 40x20, 9-slice kenar sol/sag 12, ust/alt 6: iki ucu ok gibi sivrilen can olugu (ici koyu; dolum ortada).
+    w, h = 40, 20
+    mid = (h - 1) / 2
+    def inside(x, y):
+        tip = 10
+        dx = min(x, w - 1 - x)
+        return not (dx < tip and abs(y - mid) > mid * (dx + 1) / tip + 0.4)
+    px = shaped(w, h, inside, band=2, fill=IN)
+    # Sivri uclarda kucuk kristal parca.
+    for x in (3, w - 4):
+        px[int(mid)][x] = CR_L; px[int(mid) + 1][x] = CR_D
+    return w, h, px
+
+def grit_gem(w=36, h=50, inset=0):
+    # Gerilim kristali: dikey elmas. inset=0: gumus cerceveli kap (ici koyu); inset>0: dolum maskesi (beyaz ic).
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    def inside(x, y):
+        return abs(x - cx) / (w / 2 - inset) + abs(y - cy) / (h / 2 - inset * 1.4) <= 1.0
+    if inset:
+        px = canvas(w, h)
+        for y in range(h):
+            for x in range(w):
+                if inside(x, y): px[y][x] = (255, 255, 255, 255)
+        return w, h, px
+    px = shaped(w, h, inside, band=2, fill=IN)
+    # Icinde soluk faset cizgileri (bosken de kristal gibi dursun).
+    for y in range(h):
+        for x in range(w):
+            if px[y][x] == IN and (abs(x - cx) < 0.6 or abs((x - cx) * 1.3 - (y - cy) * 0.5) < 0.5):
+                px[y][x] = ST_D
+    return w, h, px
+
+def banner():
+    # 44x24, 9-slice kenar sol/sag 14, ust/alt 7: iki ucu sivri sancak (bolum ve altin levhasi).
+    w, h = 44, 24
+    mid = (h - 1) / 2
+    def inside(x, y):
+        tip = 11
+        dx = min(x, w - 1 - x)
+        return not (dx < tip and abs(y - mid) > mid * (dx + 1) / tip + 0.4)
+    px = shaped(w, h, inside, band=2)
+    for c in ((5, mid), (w - 6, mid)):
+        gem(px, c[0], c[1], r=2.2)
+    return w, h, px
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    for name, fn in (('hud_bar', bar), ('hud_plaque', plaque), ('hud_slot', slot), ('hud_health_fill', health_fill)):
+    for name, fn in (('hud_bar', bar), ('hud_plaque', plaque), ('hud_slot', slot), ('hud_health_fill', health_fill),
+                     ('hud_bridge', bridge), ('hud_hex', hex_slot), ('hud_hex_mask', hex_mask),
+                     ('hud_health_frame', health_frame), ('hud_grit_gem', grit_gem),
+                     ('hud_grit_mask', lambda: grit_gem(inset=3)), ('hud_banner', banner)):
         write_png(os.path.join(out, name + '.png'), *fn())
     if len(sys.argv) > 2:
         write_png(os.path.join(out, 'hud_dragon.png'), *ornament(sys.argv[2]))

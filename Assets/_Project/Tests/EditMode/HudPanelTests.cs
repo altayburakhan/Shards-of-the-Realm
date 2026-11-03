@@ -35,13 +35,13 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Panel_SitsBottomCenter_OnTiledWoodBar()
+        public void Panel_SitsBottomCenter_OnTiledCrystalBridge()
         {
             Assert.AreEqual(new Vector2(0.5f, 0f), panel.anchorMin);
             Assert.AreEqual(HudBuilder.PanelScale, panel.localScale.x, 1e-4f, "Ekranı az kaplasın diye küçültülmüş");
             Assert.Less(HudBuilder.PanelScale, 1f);
             var bar = panel.Find("Background").GetComponent<Image>();
-            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.BarSpritePath), bar.sprite);
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.BridgeSpritePath), bar.sprite, "İki ucu sivri kristal köprü");
             Assert.AreEqual(Image.Type.Tiled, bar.type);
             Assert.AreNotEqual(Vector4.zero, bar.sprite.border, "9-dilim kenarı ayarlı");
             Assert.AreEqual(1f, bar.pixelsPerUnit * bar.pixelsPerUnitMultiplier, 1e-4f, "1 piksel = 1 HUD birimi");
@@ -66,7 +66,7 @@ namespace ShardsOfTheRealm.Tests
         public void Panel_IsWideAndLow()
         {
             Assert.Greater(panel.sizeDelta.x, 3f * panel.sizeDelta.y, "Yayvan (yalnızca yeteneklerle de)");
-            Assert.LessOrEqual(panel.sizeDelta.y - SkillBar.Size.y, 20f, "Üstten basık");
+            Assert.LessOrEqual(panel.sizeDelta.y - SkillBar.Size.y, 24f, "Üstten basık (köprünün sivri uçlarına pay)");
         }
 
         [Test]
@@ -167,12 +167,18 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void SkillSlots_UseBronzeFrame_AndGlowWhileUsed()
+        public void SkillSlots_AreHexagons_WithShapedCooldown_AndGlowWhileUsed()
         {
             var frame = panel.Find("SkillBar/Slot_Shield/Frame").GetComponent<Image>();
-            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.SlotSpritePath), frame.sprite);
-            Assert.AreEqual(Image.Type.Sliced, frame.type);
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.HexSpritePath), frame.sprite, "Altıgen kutu");
             Assert.AreEqual(Color.white, frame.color, "Boşta renksiz");
+            var cooldown = panel.Find("SkillBar/Slot_Shield/Cooldown").GetComponent<Image>();
+            Assert.AreEqual(Image.Type.Filled, cooldown.type, "Bekleme katmanı altıgenin içini doldurur");
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.HexMaskSpritePath), cooldown.sprite);
+            HudFactory.SetFill(cooldown.rectTransform, 0.4f, true);
+            Assert.AreEqual(0.4f, cooldown.fillAmount, 1e-4f);
+            var grit = panel.Find("HealthBar/GritCrystal/Fill").GetComponent<Image>();
+            Assert.AreEqual(Image.Type.Filled, grit.type, "Gerilim kristali alttan yukarı dolar");
         }
 
         [Test]

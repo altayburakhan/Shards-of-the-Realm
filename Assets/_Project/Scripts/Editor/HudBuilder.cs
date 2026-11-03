@@ -38,6 +38,25 @@ namespace ShardsOfTheRealm.EditorTools
         /// Dosya adı eski ejderha çiziminden kaldı.</summary>
         public const string DragonSpritePath = HudArtFolder + "hud_dragon.png";
 
+        // Kristal Köprü biçimleri (Tools/ui_art/hud_crystal_art.py): dikdörtgen değil, sivri uçlu ve altıgen.
+        /// <summary>Alt HUD ve menü şeridi: iki ucu sivri köprü (9-dilim: sol/sağ 20, alt/üst 12).</summary>
+        public const string BridgeSpritePath = HudArtFolder + "hud_bridge.png";
+        public static readonly Vector4 BridgeBorders = new Vector4(20f, 12f, 20f, 12f);
+        /// <summary>Altıgen yetenek kutusu ve bekleme katmanının maskesi (38x38, dilimsiz).</summary>
+        public const string HexSpritePath = HudArtFolder + "hud_hex.png";
+        public const string HexMaskSpritePath = HudArtFolder + "hud_hex_mask.png";
+        /// <summary>İki ucu sivri can oluğu (9-dilim: sol/sağ 12, alt/üst 6).</summary>
+        public const string HealthFrameSpritePath = HudArtFolder + "hud_health_frame.png";
+        public static readonly Vector4 HealthFrameBorders = new Vector4(12f, 6f, 12f, 6f);
+        /// <summary>Gerilim kristali (dikey elmas) ve dolum maskesi.</summary>
+        public const string GritGemSpritePath = HudArtFolder + "hud_grit_gem.png";
+        public const string GritMaskSpritePath = HudArtFolder + "hud_grit_mask.png";
+        /// <summary>İki ucu sivri sancak: bölüm ve altın levhası (9-dilim: sol/sağ 14, alt/üst 7).</summary>
+        public const string BannerSpritePath = HudArtFolder + "hud_banner.png";
+        public static readonly Vector4 BannerBorders = new Vector4(14f, 7f, 14f, 7f);
+
+        public static Sprite BridgeSprite() => HudSprite(BridgeSpritePath, BridgeBorders);
+
         public const string HudPanelName = "HudPanel";
 
         // 9-dilim kenarları (piksel): şerit ve kutu.
@@ -64,6 +83,11 @@ namespace ShardsOfTheRealm.EditorTools
         private const float HealthHeight = 18f;
         private const float HealthSideInset = 30f;
         private const float HealthRise = 2f;
+        /// <summary>Can dolumunun sivri uçlardan içerisi (çerçeve dilimi 12; düz kısım 10'dan başlar).</summary>
+        private const float HealthTipInset = 10f;
+        /// <summary>Gerilim kristali: oluğun sol ucunun üstünde, biraz dışarı taşar.</summary>
+        private static readonly Vector2 GritGemSize = new Vector2(36f, 50f);
+        private const float GritGemOffset = -8f;
         // Oluk çerçevesinin kalınlığı (dolum bunun içinde).
         private const float FrameInset = 3f;
         // Bölüm plakasının ekranın sağ üst köşesine uzaklığı.
@@ -134,12 +158,12 @@ namespace ShardsOfTheRealm.EditorTools
             var panel = HudFactory.Rect(canvas.transform, HudPanelName, new Vector2(0.5f, 0f), new Vector2(0f, PanelBottom), Vector2.zero);
             panel.localScale = Vector3.one * PanelScale;
             // Zemin ayrı bir çocukta: panelin kendi Image'ı olsa düzen boyunu sprite'tan alırdı.
-            var background = HudFactory.Sliced(panel, "Background", HudSprite(BarSpritePath, Vector4.one * BarBorder), tiled: true);
+            var background = HudFactory.Sliced(panel, "Background", BridgeSprite(), tiled: true);
             Float(background.rectTransform);
 
             var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            // Yanlarda geniş, üstte dar: şerit yayvan ve basık.
-            row.padding = new RectOffset(22, 22, 10, 9);
+            // Köprünün sivri uçları kutulara değmesin: yanlarda geniş pay.
+            row.padding = new RectOffset(34, 34, 12, 11);
             row.spacing = PanelSpacing;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = true;
@@ -216,13 +240,25 @@ namespace ShardsOfTheRealm.EditorTools
             root.sizeDelta = new Vector2(-2f * HealthSideInset, HealthHeight);
             Float(root);
 
-            HudFactory.Sliced(root, "Frame", SlotSprite());
-            var fill = HudFactory.Fill(root, "Fill", Color.white, FrameInset);
+            HudFactory.Sliced(root, "Frame", HudSprite(HealthFrameSpritePath, HealthFrameBorders));
+            // Dolum oluğun düz kısmında: sivri uçlar çerçevenin kristal başlıkları.
+            var fill = HudFactory.Fill(root, "Fill", Color.white);
             fill.sprite = HudSprite(HealthFillSpritePath);
+            fill.rectTransform.offsetMin = new Vector2(HealthTipInset, FrameInset);
+            fill.rectTransform.offsetMax = new Vector2(-HealthTipInset, -FrameInset);
             var label = HudFactory.Label(root, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(label.rectTransform);
 
+            // Gerilim kristali: oluğun sol ucuna oturan dikey elmas, aşağıdan yukarı mor dolar.
+            var gem = HudFactory.Rect(root, "GritCrystal", new Vector2(0f, 0.5f), new Vector2(GritGemOffset, 0f), GritGemSize);
+            gem.pivot = new Vector2(0.5f, 0.5f);
+            var gemFrame = HudFactory.Fill(gem, "Frame", Color.white);
+            gemFrame.sprite = HudSprite(GritGemSpritePath);
+            var gritFill = HudFactory.ShapedFill(gem, "Fill", HudSprite(GritMaskSpritePath), PlayerHud.GritLow, true);
+
             var hud = panel.gameObject.AddComponent<PlayerHud>();
+            // Önce kristal: Bind abone olurken kristal yoksa yedek ince şerit kurardı.
+            hud.BindGrit(gritFill);
             hud.Bind(health, label, fill.rectTransform);
             return hud;
         }
@@ -258,7 +294,7 @@ namespace ShardsOfTheRealm.EditorTools
                 null,
                 // Can iksiri (Q).
                 HudSprite(PotionIconPath),
-            }, SlotSprite(), Tooltip(panel));
+            }, HudSprite(HexSpritePath), Tooltip(panel), HudSprite(HexMaskSpritePath));
             Fit(root);
             return bar;
         }
@@ -320,9 +356,10 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var plaque = HudFactory.Rect(canvas.transform, RoomPlaqueName, Vector2.one, -Vector2.one * PlaqueMargin, Vector2.zero);
             // Doku ayrı çocukta (panelin zemini gibi), yoksa levha boyunu sprite'tan alırdı.
-            Float(HudFactory.Sliced(plaque, "Background", PlaqueSprite(), true, PanelScale).rectTransform);
+            Float(HudFactory.Sliced(plaque, "Background", HudSprite(BannerSpritePath, BannerBorders), false, PanelScale).rectTransform);
             var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(11, 11, 9, 8);
+            // Sancağın sivri uçlarına yazı değmesin.
+            row.padding = new RectOffset(16, 16, 7, 6);
             row.spacing = 6f;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = true;
