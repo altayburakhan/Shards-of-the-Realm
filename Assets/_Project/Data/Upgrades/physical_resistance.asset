@@ -28,4 +28,4 @@ MonoBehaviour:
   effect: 0
   masteryVisual: 0
   requiredTablet: dungeon
-  maxStacks: 10
+  maxStacks: 5

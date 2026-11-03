@@ -17,7 +17,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string RewardUpgradeId = "physical_resistance";
         /// <summary>Fiziksel Direnç: her alış vuruş hasarını %3 azaltır, en fazla 10 kez.</summary>
         public const float ResistancePerStack = 0.03f;
-        public const int ResistanceStacks = 10;
+        public const int ResistanceStacks = 5;
 
         public static string TabletPath(string tablet, string part) => $"{Folder}/tablet_{tablet}_{part}.png";
 

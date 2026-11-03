@@ -200,17 +200,21 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Değer: (temel + eklemeler) × (1 + yüzdelerin toplamı). Yüzdeler (çarpanlar) birbirini çarpmaz, toplanır:
+        /// üç kez +%20 hasar +%60 olur (×1.73 değil); +%100 ile -%60 birlikte +%40. Toplam -%100'ün altına inmez.
+        /// </summary>
         public float Get(PlayerStat stat)
         {
             var add = 0f;
-            var multiply = 1f;
-            Accumulate(modifiers, stat, ref add, ref multiply);
+            var percent = 0f;
+            Accumulate(modifiers, stat, ref add, ref percent);
             foreach (var group in groups.Values)
-                Accumulate(group, stat, ref add, ref multiply);
-            return Clamp(stat, (baseValues[(int)stat] + add) * multiply);
+                Accumulate(group, stat, ref add, ref percent);
+            return Clamp(stat, (baseValues[(int)stat] + add) * Mathf.Max(0f, 1f + percent));
         }
 
-        private static void Accumulate(List<StatModifier> list, PlayerStat stat, ref float add, ref float multiply)
+        private static void Accumulate(List<StatModifier> list, PlayerStat stat, ref float add, ref float percent)
         {
             foreach (var modifier in list)
             {
@@ -219,7 +223,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 if (modifier.operation == StatOperation.Add)
                     add += modifier.value;
                 else
-                    multiply *= modifier.value;
+                    percent += modifier.value - 1f;
             }
         }
 

@@ -29,6 +29,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Percents_AddUp_InsteadOfMultiplying()
+        {
+            var stats = new PlayerStats();
+            stats.SetBase(PlayerStat.AttackDamage, 10f);
+            for (var i = 0; i < 3; i++)
+                stats.AddModifiers(new[] { StatModifier.Multiply(PlayerStat.AttackDamage, 1.2f) });
+            Assert.AreEqual(16f, stats.Get(PlayerStat.AttackDamage), 0.0001f, "Üç kez +%20 = +%60 (×1.73 değil)");
+
+            stats.SetGroup("heavy", new[] { StatModifier.Multiply(PlayerStat.AttackDamage, 2f) });
+            Assert.AreEqual(26f, stats.Get(PlayerStat.AttackDamage), 0.0001f, "+%60 ve +%100 = +%160");
+
+            stats.SetBase(PlayerStat.AttackSpeed, 1f);
+            stats.SetGroup("slow", new[] { StatModifier.Multiply(PlayerStat.AttackSpeed, 0.4f), StatModifier.Multiply(PlayerStat.AttackSpeed, 1.15f) });
+            Assert.AreEqual(0.55f, stats.Get(PlayerStat.AttackSpeed), 0.0001f, "-%60 ve +%15 = -%45");
+        }
+
+        [Test]
         public void Results_AreClamped()
         {
             var stats = new PlayerStats();

@@ -279,23 +279,23 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 
 1. Güç   (strength)
    Etki             : Kılıç hasarı +%20
-   En fazla         : 10 kez
+   En fazla         : 5 kez
 
 2. Seri Kılıç   (quick_blade)
    Etki             : Saldırı hızı +%15
-   En fazla         : 10 kez
+   En fazla         : 5 kez
 
 3. Çeviklik   (agility)
    Etki             : Hareket hızı +%15
-   En fazla         : 10 kez
+   En fazla         : 5 kez
 
 4. Dayanıklılık   (vitality)
    Etki             : Azami can +20
-   En fazla         : 10 kez
+   En fazla         : 5 kez
 
 5. Keskin Göz   (keen_eye)
    Etki             : Kritik vuruş şansı +%10 (kritik 2× hasar)
-   En fazla         : 10 kez
+   En fazla         : 5 kez
 
 6. İyileşme   (healing)
    Etki             : Azami canın %40'ı kadar hemen iyileş

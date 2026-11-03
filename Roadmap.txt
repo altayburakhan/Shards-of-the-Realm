@@ -41,7 +41,7 @@
 (+)21- Kristal Parcalari (oyunun adi): her biyomu carpiklastiran bir kristal var, 3 parcasi biyomun 3 boss'unda (zindan: Deli Asker 8, Dev Minotor 16, Lanetli Sovalye 24).
        Boss yenilince parca duser; alinca kalici kaydedilir (sonra olsen de kaybolmaz), sonraki runlarda tekrar dusmez.
        Alinca pop-up: ucgen tablet, parca yuvasina oturur (animasyon). Tablet Kamp/ana menude hep gorunur.
-       Ucgen tamamlaninca sandik havuzuna yeni temel ozellik eklenir: Fiziksel Direnc (alinan vurus hasari -%3, 10 kez).
+       Ucgen tamamlaninca sandik havuzuna yeni temel ozellik eklenir: Fiziksel Direnc (alinan vurus hasari -%3, 5 kez).
        Hikaye: kristaller dustukleri yerleri delirtti/carpiklastirdi; amac her bolgeyi carpiklastiran parcayi almak.
 (+)22- Hikaye sahneleri cok hizli geciyor oyuncu okuyup arkadaki gorseli inceleyemiyor +4 saniye ekle her sahneye lanet alinca sol ustteki lanet yazisini kucult. ayni sekilde parsomen kullaninca da yazilar kucuk olsun biraz daha, havayi karartan parsomen daha cok karartsin, belirli bir mesafe disini goremeyelim mesela cidden zifiri karanlik olsun. Bir bug olarak, 3 dalga gelen dusmanlarin spawn oldugu yerler duvar ici olabiliyor. Oyuncu oralara vuramiyor dogal oalrak, duvar icinde spawn olmasinlar,bolumlerde gelen dusman sayisini arttiralim su anki degerlerinin 1.3x kadari dusman gelsin. 
 (+)23- Zindan 24 bolum: run 16'dan 24 bolume cikar, bosslar 8 (Deli Asker), 16 (Dev Minotor), 24 (son boss Lanetli Sovalye,

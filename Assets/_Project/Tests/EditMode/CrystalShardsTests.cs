@@ -66,7 +66,8 @@ namespace ShardsOfTheRealm.Tests
         public void RewardUpgrade_IsLockedUntilTheTabletIsComplete()
         {
             var upgrade = CrystalShardsBuilder.EnsureRewardUpgrade();
-            Assert.AreEqual(10, upgrade.MaxLevel, "10 kez alınır");
+            Assert.AreEqual(CrystalShardsBuilder.ResistanceStacks, upgrade.MaxLevel, "Genel özellikler gibi 5 kez alınır");
+            Assert.AreEqual(5, CrystalShardsBuilder.ResistanceStacks);
             Assert.AreEqual(CrystalShards.DungeonTablet, upgrade.requiredTablet);
             Assert.IsNotNull(upgrade.icon);
             Assert.IsFalse(DungeonRun.TabletAllows(upgrade, new HashSet<string>()), "Tablet tamamlanmadan sandıkta çıkmaz");

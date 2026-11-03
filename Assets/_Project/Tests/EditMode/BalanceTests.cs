@@ -91,8 +91,8 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void GeneralUpgrades_StackLimits()
         {
-            foreach (var id in new[] { "strength", "quick_blade", "agility", "keen_eye", "vitality" })
-                Assert.AreEqual(10, Upgrade(id).maxStacks, id);
+            foreach (var id in new[] { "strength", "quick_blade", "agility", "keen_eye", "vitality", "physical_resistance" })
+                Assert.AreEqual(5, Upgrade(id).maxStacks, id);
             Assert.AreEqual(99, Upgrade("healing").maxStacks);
         }
 
