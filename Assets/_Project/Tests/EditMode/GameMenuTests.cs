@@ -191,6 +191,49 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Inventory_DoubleClick_EquipsFromBag_AndUnequipsToFirstFreeCell()
+        {
+            var map = Room();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                EditorTools.SandboxSceneBuilder.PrefabPath(EditorTools.SandboxSceneBuilder.DefaultRoot));
+            var hero = Object.Instantiate(prefab);
+            created.Add(hero);
+            var equipment = hero.GetComponent<PlayerEquipment>();
+            var bag = hero.GetComponent<EquipmentBag>();
+            System.Func<string, EquipmentDefinition> load = id =>
+                AssetDatabase.LoadAssetAtPath<EquipmentDefinition>($"Assets/_Project/Data/Equipment/{id}.asset");
+            equipment.Equip(load("wooden_sword"));
+            equipment.Equip(load("iron_shield"));
+            bag.TryAdd(load("frost_sword"));
+            bag.TryAdd(load("iron_shield"));
+            bag.Take(0);
+
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            created.Add(canvas);
+            var go = new GameObject("GameMenu", typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            var menu = go.AddComponent<GameMenu>();
+            menu.Bind(null, null, equipment, null, map, null, null, null, null, null, Vector2.zero);
+            menu.Open(GameMenu.Tab.Inventory);
+
+            Assert.IsTrue(menu.QuickMove((int)GameMenu.DollSlot.Shield), "Takılı kalkan çantaya çıkar");
+            Assert.IsNull(equipment.Shield);
+            Assert.AreSame(load("iron_shield"), bag[0].item, "İlk boş hücreye");
+            Assert.IsTrue(menu.QuickMove(GameMenu.BagId(1)), "Çantadaki kalkan kendi yuvasına takılır");
+            Assert.AreSame(load("iron_shield"), equipment.Shield);
+            Assert.IsFalse(menu.QuickMove((int)GameMenu.DollSlot.Weapon), "Kılıç çıkarılamaz");
+            Assert.IsFalse(menu.QuickMove(GameMenu.BagId(5)), "Boş hücre bir şey yapmaz");
+
+            menu.Select(GameMenu.BagId(0));
+            Assert.AreEqual(load("iron_shield").Name, menu.DetailsTitle, "Seçilen parçanın ayrıntısı ortada");
+            Assert.IsTrue(menu.UseSelected(), "Tak düğmesi seçili parçayı takar (eskisiyle yer değiştirir)");
+            Assert.AreEqual((int)GameMenu.DollSlot.Shield, menu.SelectedSlot, "Seçim parçayla birlikte yuvasına geçer");
+            menu.Select(-1);
+            Assert.AreEqual(string.Empty, menu.DetailsTitle, "Seçim yoksa ayrıntı yok");
+            menu.Close();
+        }
+
+        [Test]
         public void Skills_ListedWithLevels_AndItemSectionsSplitKeyAbilities()
         {
             var map = Room();

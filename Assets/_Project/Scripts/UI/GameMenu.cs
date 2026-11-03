@@ -5,6 +5,7 @@ using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
+using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.Generation;
 using ShardsOfTheRealm.World;
@@ -61,28 +62,45 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Pencerenin içi bu kat çözünürlükte kurulur (aşağıdaki ölçüler bu birimde): yazılar yarı boyda.</summary>
         public const float Fine = 2f;
         private const float TabWidth = 184f;
+        private const float TitlePlaqueWidth = 110f;
+        private const float TitlePlaqueHeight = 18f;
         private const float TabHeight = 36f;
         private const float TabGap = 12f;
         private const float TabY = -72f;
-        private const float ContentTop = 116f;
-        private const float ContentInset = 72f;
+        private const float ContentTop = 104f;
+        private const float ContentInset = 48f;
         /// <summary>Alt kenarda pencere çerçevesine yer.</summary>
-        private const float ContentBottom = 80f;
+        private const float ContentBottom = 44f;
         private const float ListWidth = 300f;
         private const float ListGap = 16f;
         private const float ScrollCell = 44f;
         private const float ScrollCellGap = 8f;
-        private const float DollWidth = 490f;
-        private const float BagWidth = 470f;
+        /// <summary>Envanterin üç sütunu: ekipman, seçili eşyanın ayrıntısı, çanta (kalan genişlik).</summary>
+        private const float EquipWidth = 300f;
+        private const float DetailWidth = 300f;
+        private const float ColumnGap = 12f;
         private const float DollSlotSize = 64f;
-        private const float CellSize = 64f;
-        /// <summary>Çanta hücreleri bitişik: çerçeveler birbirine yapışık bir ızgara olur.</summary>
-        private const float CellGap = 0f;
-        private const float TooltipWidth = 420f;
-        /// <summary>Eşya çerçevesi görselinin (equipment_slot.png, 192 px) her kenarındaki saydam pay (11 px).</summary>
-        private const float ItemFrameMargin = 11f / 192f;
-        /// <summary>Siluet 96x128 px, pikseli 3 birim (720p'de ekranın 3 pikseli).</summary>
-        private static readonly Vector2 SilhouetteSize = new Vector2(288f, 384f);
+        /// <summary>Yan sütunların ortadan uzaklığı: kılıç ve kalkan yuvası siluetin ellerinin üstüne düşer.</summary>
+        private const float DollColumn = 72f;
+        /// <summary>Siluet 96x128 px, pikseli 3 birim (720p'de ekranın 3 pikseli); üst kenarı panelin bu kadar altında.</summary>
+        private const float SilhouettePixel = 3f;
+        private const float SilhouetteTop = -20f;
+        /// <summary>Yuva satırlarının siluetteki piksel satırı: baş, göğüs, eller.</summary>
+        private static readonly int[] DollRowPixels = { 14, 42, 70 };
+        /// <summary>Siluetin ayaklarının altı (piksel satırı): karakter bilgisi bunun altında başlar.</summary>
+        private const int SilhouetteFeetPixel = 122;
+        private const float CellSize = 58f;
+        /// <summary>Çanta hücreleri arasında ince boşluk: her hücre kendi kenarlı kutusu.</summary>
+        private const float CellGap = 4f;
+        private const float DetailIconBox = 104f;
+        private const float ActionHeight = 34f;
+        /// <summary>Simge kutunun bu kadarı; çapraz duran kılıç köşegene sığdığı için daha büyük.</summary>
+        private const float IconScale = 0.72f;
+        private const float TiltedIconScale = 0.9f;
+        /// <summary>İki tıklama bu kadar saniye içinde aynı kutuya olursa çift tıklama sayılır.</summary>
+        public const float DoubleClickSeconds = 0.35f;
+        /// <summary>Menü açılırken pencerenin belirme süresi.</summary>
+        private const float OpenSeconds = 0.14f;
         private const float SkillRowHeight = 38f;
         private const int MaxPips = 10;
         private const int BodySize = 8;
@@ -110,10 +128,11 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kayıp Yadigârların işareti: altın baklava.</summary>
         public static readonly Color RelicColor = new Color(1f, 0.62f, 0.15f, 1f);
 
-        private static readonly Color GridLineColor = new Color(0.32f, 0.25f, 0.18f, 1f);
-        private static readonly Color GridCellColor = new Color(0.07f, 0.05f, 0.09f, 1f);
         private static readonly Color CloseRed = new Color(0.95f, 0.26f, 0.2f);
-        private static readonly Color LockedTint = new Color(0.55f, 0.52f, 0.5f, 0.8f);
+        private static readonly Color LockedLabel = new Color(0.36f, 0.33f, 0.32f, 1f);
+        private static readonly Color SlotLabel = new Color(0.55f, 0.5f, 0.46f, 1f);
+        /// <summary>Siluet: ışığın önünde koyu, hafif mavimsi bir gölge gibi.</summary>
+        private static readonly Color SilhouetteTint = new Color(1f, 0.92f, 0.85f, 0.5f);
 
         /// <summary>Yuva adlarının tr.txt anahtarları (EquipmentSlot sırasıyla).</summary>
         private static readonly string[] SlotNames = { Loc.Key("slot.weapon"), Loc.Key("slot.shield"), Loc.Key("slot.armor") };
@@ -136,19 +155,17 @@ namespace ShardsOfTheRealm.UI
             Loc.Key("slot.head"), Loc.Key("slot.necklace"), Loc.Key("slot.armor"), Loc.Key("slot.weapon"), Loc.Key("slot.shield"),
             Loc.Key("slot.ring"), Loc.Key("slot.ring"),
         };
-        /// <summary>Yuvaların siluetin ortasına göre yeri: kask başta, kolye boynun yanında, zırh göğüste, kılıç ve kalkan
-        /// ellerin yanında, yüzükler onların altında.</summary>
-        private static readonly Vector2[] DollPositions =
+        /// <summary>Yuvaların artı biçimindeki yeri (sütun, satır; ortadaki sütun 0): kask üstte, yüzükler kolyenin iki
+        /// yanında, kılıç ve kalkan zırhın iki yanında.</summary>
+        private static readonly Vector2Int[] DollCells =
         {
-            new Vector2(0f, 150f), new Vector2(100f, 118f), new Vector2(0f, 60f), new Vector2(-150f, -6f),
-            new Vector2(150f, -6f), new Vector2(-150f, -96f), new Vector2(150f, -96f),
+            new Vector2Int(0, 0), new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(-1, 2),
+            new Vector2Int(1, 2), new Vector2Int(-1, 1), new Vector2Int(1, 1),
         };
-        /// <summary>Yuvadan uzva ince çizgiler: kolye boyna, kılıç ve kalkan ellere, yüzükler ellere.</summary>
-        private static readonly (Vector2, Vector2)[] LeaderLines =
+        /// <summary>Karakter bilgisi satırlarının adları (RefreshStats bu sırayla doldurur).</summary>
+        private static readonly string[] StatNames =
         {
-            (new Vector2(68f, 118f), new Vector2(24f, 106f)),
-            (new Vector2(-118f, -6f), new Vector2(-56f, -12f)), (new Vector2(118f, -6f), new Vector2(56f, -12f)),
-            (new Vector2(-118f, -90f), new Vector2(-56f, -26f)), (new Vector2(118f, -90f), new Vector2(56f, -26f)),
+            Loc.Key("gamemenu.stat.health"), Loc.Key("gamemenu.stat.damage"), Loc.Key("gamemenu.stat.crit"),
         };
         /// <summary>Çanta hücrelerinin ve parşömenlerin kimlikleri buradan başlar (karakterin yuvaları 0-6).</summary>
         public const int BagIdStart = 100;
@@ -178,13 +195,12 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private DungeonRun run;
         [SerializeField] private ExitPortal exit;
         [SerializeField] private Font font;
-        [SerializeField] private Sprite windowSprite;
         [SerializeField] private Sprite buttonFrame;
         [SerializeField] private Sprite barSprite;
         [SerializeField] private Sprite[] barIcons = new Sprite[0];
         [Tooltip("Envanterde ve ayrıntı kartında eşya simgesinin ahşap çerçevesi (boşsa düz kutu).")]
         [SerializeField] private Sprite itemFrame;
-        [Tooltip("Envanterin solundaki insan silueti (PixelLab).")]
+        [Tooltip("Ekipman yuvalarının arkasındaki insan silueti (PixelLab).")]
         [SerializeField] private Sprite silhouette;
         [Tooltip("Parça pencerenin dışına bırakılınca yere atılan eşya (EquipmentPickup).")]
         [SerializeField] private GameObject pickupPrefab;
@@ -201,6 +217,7 @@ namespace ShardsOfTheRealm.UI
         private readonly List<Button> barButtons = new List<Button>();
         private Text barTip;
         private readonly List<Button> tabButtons = new List<Button>();
+        private readonly List<Image> tabEdges = new List<Image>();
         private readonly List<GameObject> pages = new List<GameObject>();
         private RectTransform window;
         private RectTransform inner;
@@ -211,8 +228,23 @@ namespace ShardsOfTheRealm.UI
         private Text bagCount;
         private RectTransform scrollRow;
         private Text scrollEmpty;
-        private RectTransform tooltip;
-        private RectTransform tooltipContent;
+        private DetailView details;
+        private GameObject detailsCard;
+        private Image detailsFrame;
+        private Image detailsRarity;
+        private Image detailsIcon;
+        private Text detailsName;
+        private Text detailsSubtitle;
+        private Text detailsEmpty;
+        private Button actionButton;
+        private Button dropButton;
+        private readonly Text[] statValues = new Text[3];
+        private readonly List<InventorySlot> scrollViews = new List<InventorySlot>();
+        private int selectedId = -1;
+        private CanvasGroup panelGroup;
+        private float openedAt = -1f;
+        private int lastClickId = -1;
+        private float lastClickTime;
         private Image dragGhost;
         private InventorySlot dragSource;
         private bool dropped;
@@ -241,7 +273,8 @@ namespace ShardsOfTheRealm.UI
         public IReadOnlyList<Button> BarButtons => barButtons;
         public Texture2D MapTexture => mapTexture;
         public string InventoryText(int slot) => slotDetails[slot] ?? string.Empty;
-        public bool IsTooltipShown => tooltip != null && tooltip.gameObject.activeSelf;
+        /// <summary>Ortadaki ayrıntı panelinin başlığı (seçili kutunun adı; yoksa boş).</summary>
+        public string DetailsTitle => detailsCard != null && detailsCard.activeSelf ? detailsName.text : string.Empty;
         /// <summary>Envanterde gösterilen parşömenler (simge sırasıyla, her tür bir kez).</summary>
         public IReadOnlyList<ScrollDefinition> ShownScrolls => shownScrolls;
         /// <summary>Yetenekler sekmesinde listelenen yükseltmeler (liste sırasıyla).</summary>
@@ -261,7 +294,6 @@ namespace ShardsOfTheRealm.UI
             upgrades = playerUpgrades;
             exploration = mapExploration;
             font = labelFont;
-            windowSprite = window;
             buttonFrame = frame;
             barSprite = bar;
             barIcons = icons ?? new Sprite[0];
@@ -287,6 +319,13 @@ namespace ShardsOfTheRealm.UI
             if ((Application.isPlaying && Time.timeScale == 0f) || (playerHealth != null && playerHealth.IsDead))
                 return false;
             panel.SetActive(true);
+            if (Application.isPlaying)
+            {
+                // Pencere hafifçe büyüyerek belirir (Update).
+                openedAt = Time.unscaledTime;
+                panelGroup.alpha = 0f;
+                window.localScale = Vector3.one * 0.98f;
+            }
             if (!OpenMenus.Contains(this))
                 OpenMenus.Add(this);
             ShowTab(tab);
@@ -306,6 +345,9 @@ namespace ShardsOfTheRealm.UI
             if (!IsOpen)
                 return;
             panel.SetActive(false);
+            openedAt = -1f;
+            panelGroup.alpha = 1f;
+            window.localScale = Vector3.one;
             OpenMenus.Remove(this);
             lastClosedFrame = Time.frameCount;
             if (Application.isPlaying)
@@ -325,7 +367,6 @@ namespace ShardsOfTheRealm.UI
         public void ShowTab(Tab tab)
         {
             CurrentTab = tab;
-            HideTooltip();
             for (var i = 0; i < pages.Count; i++)
             {
                 pages[i].SetActive(i == (int)tab);
@@ -334,7 +375,8 @@ namespace ShardsOfTheRealm.UI
                     label.color = i == (int)tab ? ActiveTab : MenuWidgets.ButtonText;
                 var background = tabButtons[i].targetGraphic;
                 if (background != null)
-                    background.color = i == (int)tab ? SelectedCardColor : CardColor;
+                    background.color = i == (int)tab ? InventoryStyle.ButtonFill : InventoryStyle.PanelFill;
+                tabEdges[i].color = i == (int)tab ? InventoryStyle.Gold : InventoryStyle.PanelEdge;
             }
             switch (tab)
             {
@@ -365,7 +407,11 @@ namespace ShardsOfTheRealm.UI
                 var item = slot.HasValue ? ItemIn(slot.Value) : null;
                 ShowItem(view, item, item != null ? equipment.TierOf(slot.Value) : EquipmentTier.White);
                 // Henüz eşyası olmayan yuvalar (kask, kolye, yüzük) soluk.
-                view.Frame.color = slot.HasValue ? Color.white : LockedTint;
+                if (!slot.HasValue)
+                {
+                    view.EdgeColor = view.Frame.color = InventoryStyle.LockedEdge;
+                    view.Label.color = LockedLabel;
+                }
             }
             for (var i = 0; i < Slots.Length; i++)
             {
@@ -379,7 +425,8 @@ namespace ShardsOfTheRealm.UI
             }
             bagCount.text = $"{(bag != null ? bag.Count : 0)}/{EquipmentBag.Size}";
             RefreshScrolls();
-            HideTooltip();
+            RefreshStats();
+            ShowDetails();
         }
 
         private EquipmentBag Bag => equipment != null ? equipment.GetComponent<EquipmentBag>() : null;
@@ -405,28 +452,58 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        /// <summary>Yuvanın karakterdeki kutusu.</summary>
+        public static DollSlot DollOf(EquipmentSlot slot)
+        {
+            switch (slot)
+            {
+                case EquipmentSlot.Shield: return DollSlot.Shield;
+                case EquipmentSlot.Armor: return DollSlot.Armor;
+                default: return DollSlot.Weapon;
+            }
+        }
+
         public static int BagId(int cell) => BagIdStart + cell;
 
         private static bool IsDoll(int id) => id >= 0 && id < DollNames.Length;
 
         private static bool IsBag(int id) => id >= BagIdStart && id < BagIdStart + EquipmentBag.Size;
 
+        private static bool IsScroll(int id) => id >= ScrollIdStart;
+
         private static void ShowItem(InventorySlot view, EquipmentDefinition item, EquipmentTier tier)
         {
             view.Icon.sprite = item != null ? EquipmentPickup.IconOf(item) : null;
             view.Icon.enabled = view.Icon.sprite != null;
             view.Icon.color = Color.white;
+            FitIcon(view.Icon, item, view.Rect.sizeDelta.x);
             tier = item != null ? item.TierFor(tier) : tier;
-            view.TierBar.enabled = item != null && item.hasTiers;
-            view.TierBar.color = EquipmentTiers.ColorOf(tier);
-            view.Glow.enabled = false;
+            Color? rarity = item != null ? InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier)) : (Color?)null;
+            view.Rarity.enabled = rarity.HasValue;
+            if (rarity.HasValue)
+                view.Rarity.color = new Color(rarity.Value.r, rarity.Value.g, rarity.Value.b, InventoryStyle.RarityAlpha);
+            view.EdgeColor = InventoryStyle.EdgeFor(rarity);
+            view.Highlighted = false;
+            view.Frame.color = view.CurrentEdge(0f);
+            if (view.Label != null)
+            {
+                view.Label.enabled = item == null;
+                view.Label.color = SlotLabel;
+            }
+        }
+
+        /// <summary>Simgenin boyu ve açısı: kılıç çapraz durur ve kutunun köşegenine sığdığı için biraz daha büyük.</summary>
+        private static void FitIcon(Image icon, EquipmentDefinition item, float box)
+        {
+            InventoryStyle.Tilt(icon, item);
+            icon.rectTransform.sizeDelta = Vector2.one * box * (InventoryStyle.IsTilted(item) ? TiltedIconScale : IconScale);
         }
 
         /// <summary>count parşömen kutusunun rowWidth'e sığan boyu (en çok ScrollCell).</summary>
         public static float ScrollCellFor(int count, float rowWidth) =>
             count <= 0 ? ScrollCell : Mathf.Min(ScrollCell, Mathf.Floor((rowWidth - ScrollCellGap * (count - 1)) / count));
 
-        /// <summary>Parşömen simgeleri: her tür bir kez, birden fazlaysa köşede "x2" (fareyle ayrıntısı).</summary>
+        /// <summary>Parşömen simgeleri: her tür bir kez, birden fazlaysa köşede "x2" (tıklayınca ayrıntısı).</summary>
         private void RefreshScrolls()
         {
             shownScrolls.Clear();
@@ -439,6 +516,7 @@ namespace ShardsOfTheRealm.UI
                 }
             }
             Clear(scrollRow);
+            scrollViews.Clear();
             scrollEmpty.enabled = shownScrolls.Count == 0;
             // Çok tür varsa kutular satıra sığacak kadar küçülür.
             var cell = ScrollCellFor(shownScrolls.Count, scrollRow.rect.width);
@@ -449,21 +527,36 @@ namespace ShardsOfTheRealm.UI
                     new Vector2(i * (cell + ScrollCellGap), 0f), cell, null);
                 view.Icon.sprite = scroll.icon;
                 view.Icon.enabled = scroll.icon != null;
+                view.Icon.rectTransform.sizeDelta = Vector2.one * cell * IconScale;
+                view.Selected = view.Id == selectedId;
+                view.Frame.color = view.CurrentEdge(0f);
+                scrollViews.Add(view);
                 var count = run.Inventory.CountOf(scroll.id);
                 if (count > 1)
                 {
                     var badge = HudFactory.Label(view.Rect, "Count", font, BodySize, TextAnchor.LowerRight, TitleColor);
                     badge.text = "x" + count;
                     UiFactory.Stretch(badge.rectTransform);
-                    badge.rectTransform.offsetMin = new Vector2(2f, 6f);
-                    badge.rectTransform.offsetMax = new Vector2(-6f, -2f);
+                    badge.rectTransform.offsetMin = new Vector2(2f, 4f);
+                    badge.rectTransform.offsetMax = new Vector2(-5f, -2f);
                 }
             }
         }
 
+        /// <summary>Karakter bilgisi: can, hasar ve kritik ihtimali (oyuncunun şu anki değerleri).</summary>
+        private void RefreshStats()
+        {
+            var health = playerHealth != null ? playerHealth : equipment != null ? equipment.GetComponent<Health>() : null;
+            var combat = equipment != null ? equipment.GetComponent<PlayerCombat>() : null;
+            statValues[0].text = health != null ? $"{health.Current}/{health.Max}" : "-";
+            statValues[1].text = combat != null ? Loc.Number(combat.AttackDamage) : "-";
+            statValues[2].text = combat != null ? Loc.PercentText(combat.CritChance) : "-";
+        }
+
         /// <summary>
         /// Kutudan kutuya taşır: çantadan karakterdeki uygun yuvaya (takar, eskisi o hücreye), karakterden çantaya
-        /// (çıkarır ya da aynı yuvanın parçasıyla yer değiştirir), çantada yer değiştirme. Olduysa true.
+        /// (çıkarır ya da aynı yuvanın parçasıyla yer değiştirir), çantada yer değiştirme. Olduysa true; seçim parçayla
+        /// birlikte yeni kutusuna geçer.
         /// </summary>
         public bool MoveItem(int from, int to)
         {
@@ -481,9 +574,43 @@ namespace ShardsOfTheRealm.UI
                 moved = slot.HasValue && ItemIn(slot.Value) != null && bag.UnequipTo(slot.Value, to - BagIdStart);
             }
             if (moved)
+            {
                 SfxPlayer.Play(SfxId.UiClick);
+                if (selectedId == from)
+                    selectedId = to;
+            }
             RefreshInventory();
+            if (moved)
+                SlotView(to)?.Pulse();
+            else
+                SlotView(from)?.Deny();
             return moved;
+        }
+
+        /// <summary>
+        /// Çift tıklama ve Tak/Çıkar düğmesi: çantadaki parçayı karakterdeki yuvasına takar (eskisi o hücreye geçer);
+        /// takılı parçayı çantanın ilk boş hücresine çıkarır (kılıç çıkarılamaz, çanta doluysa olmaz). Olduysa true.
+        /// </summary>
+        public bool QuickMove(int id)
+        {
+            var bag = Bag;
+            if (bag == null)
+                return false;
+            if (IsBag(id))
+            {
+                var item = bag[id - BagIdStart].item;
+                return item != null && MoveItem(id, (int)DollOf(item.slot));
+            }
+            if (IsDoll(id) && CanDrag(id))
+            {
+                for (var i = 0; i < EquipmentBag.Size; i++)
+                {
+                    if (bag[i].IsEmpty)
+                        return MoveItem(id, BagId(i));
+                }
+            }
+            SlotView(id)?.Deny();
+            return false;
         }
 
         /// <summary>Kutudaki parçayı oyuncunun ayağının dibine bırakır (kılıç elden atılamaz). Olduysa true.</summary>
@@ -511,6 +638,8 @@ namespace ShardsOfTheRealm.UI
             else
                 bag.Take(from - BagIdStart);
             SfxPlayer.Play(SfxId.UiClick);
+            if (selectedId == from)
+                selectedId = -1;
             RefreshInventory();
             return true;
         }
@@ -560,22 +689,43 @@ namespace ShardsOfTheRealm.UI
             return null;
         }
 
-        internal void OnSlotEnter(InventorySlot view)
+        private InventorySlot SlotView(int id)
         {
-            if (dragSource != null)
-            {
-                view.Glow.enabled = true;
-                return;
-            }
-            view.Glow.enabled = true;
-            ShowTooltip(view);
+            if (IsDoll(id))
+                return dollSlots[id];
+            if (IsBag(id))
+                return bagSlots[id - BagIdStart];
+            var index = id - ScrollIdStart;
+            return index >= 0 && index < scrollViews.Count ? scrollViews[index] : null;
         }
 
-        internal void OnSlotExit(InventorySlot view)
+        /// <summary>Seçili kutu (-1: yok): ayrıntısı ortadaki panelde, düğmeler ona işler.</summary>
+        public int SelectedSlot => selectedId;
+
+        /// <summary>Kutuyu seçer: kenarı altın olur, ayrıntısı ortada görünür.</summary>
+        public void Select(int id)
         {
-            // Sürüklerken uygun yuvalar parlak kalır.
-            view.Glow.enabled = dragSource != null && IsDoll(view.Id) && Accepts(view.Id, ItemAt(dragSource.Id));
-            HideTooltip();
+            selectedId = id;
+            ShowDetails();
+        }
+
+        internal void OnSlotEnter(InventorySlot view) => view.Hovered = true;
+
+        internal void OnSlotExit(InventorySlot view) => view.Hovered = false;
+
+        /// <summary>Tıklama seçer; aynı kutuya DoubleClickSeconds içinde ikinci tıklama QuickMove.</summary>
+        internal void OnSlotClick(InventorySlot view)
+        {
+            var now = Time.unscaledTime;
+            if (view.Id == lastClickId && now - lastClickTime <= DoubleClickSeconds)
+            {
+                lastClickId = -1;
+                QuickMove(view.Id);
+                return;
+            }
+            lastClickId = view.Id;
+            lastClickTime = now;
+            Select(view.Id);
         }
 
         internal void OnSlotBeginDrag(InventorySlot view, PointerEventData eventData)
@@ -587,14 +737,20 @@ namespace ShardsOfTheRealm.UI
             }
             dragSource = view;
             dropped = false;
-            HideTooltip();
+            var item = ItemAt(view.Id);
             dragGhost.sprite = view.Icon.sprite;
+            FitIcon(dragGhost, item, CellSize);
             dragGhost.enabled = true;
             dragGhost.transform.SetAsLastSibling();
             view.Icon.color = new Color(1f, 1f, 1f, 0.3f);
-            var item = ItemAt(view.Id);
+            // Parçayı alabilecek yuvaların kenarı yanıp söner; karakterden sürüklenirken boş çanta hücreleri.
             foreach (var doll in dollSlots)
-                doll.Glow.enabled = Accepts(doll.Id, item);
+                doll.Highlighted = Accepts(doll.Id, item);
+            if (IsDoll(view.Id) && SlotOf((DollSlot)view.Id) is EquipmentSlot from && EquipmentBag.CanUnequip(from))
+            {
+                foreach (var cell in bagSlots)
+                    cell.Highlighted = !CanDrag(cell.Id);
+            }
             OnSlotDrag(eventData);
         }
 
@@ -635,98 +791,133 @@ namespace ShardsOfTheRealm.UI
         {
             dragSource = null;
             dragGhost.enabled = false;
+            foreach (var view in dollSlots)
+                view.Highlighted = false;
+            foreach (var view in bagSlots)
+                view.Highlighted = false;
         }
 
-        // ---- Ayrıntı kutusu ----
+        // ---- Ayrıntı paneli ----
 
-        private void ShowTooltip(InventorySlot view)
+        /// <summary>
+        /// Ortadaki panel: seçili kutunun büyük simgesi, adı (tier renginde), türü ve tier'i, özellikleri; parçaysa
+        /// altta Tak/Çıkar ve Yere at düğmeleri. Seçim yoksa ya da kutu boşsa kısa bir yönlendirme.
+        /// </summary>
+        private void ShowDetails()
         {
-            Clear(tooltipContent);
-            if (!DescribeSlotView(tooltipContent, view.Id))
-            {
-                HideTooltip();
+            foreach (var view in dollSlots)
+                MarkSelected(view);
+            foreach (var view in bagSlots)
+                MarkSelected(view);
+            foreach (var view in scrollViews)
+                MarkSelected(view);
+
+            Clear(details.Content);
+            var item = ItemAt(selectedId);
+            var hasSomething = item != null || IsScroll(selectedId) && selectedId - ScrollIdStart < shownScrolls.Count ||
+                               IsDoll(selectedId);
+            detailsEmpty.enabled = !hasSomething;
+            detailsCard.SetActive(hasSomething);
+            actionButton.gameObject.SetActive(item != null);
+            dropButton.gameObject.SetActive(item != null);
+            if (!hasSomething)
                 return;
-            }
-            tooltip.gameObject.SetActive(true);
-            tooltip.SetAsLastSibling();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltip);
 
-            // Kutunun sağında (sığmazsa solunda), üst kenarları hizalı; pencerenin içinde kalır.
-            var corners = new Vector3[4];
-            view.Rect.GetWorldCorners(corners);
-            var min = (Vector2)inner.InverseTransformPoint(corners[0]);
-            var max = (Vector2)inner.InverseTransformPoint(corners[2]);
-            var bounds = inner.rect;
-            var size = tooltip.rect.size;
-            var x = max.x + 12f;
-            if (x + size.x > bounds.xMax - 8f)
-                x = min.x - 12f - size.x;
-            var top = Mathf.Clamp(max.y, bounds.yMin + 8f + size.y, bounds.yMax - 8f);
-            tooltip.anchoredPosition = new Vector2(x, top);
-        }
-
-        private void HideTooltip()
-        {
-            if (tooltip != null)
-                tooltip.gameObject.SetActive(false);
-        }
-
-        /// <summary>Kutunun ayrıntısını yazar; gösterilecek bir şey yoksa false.</summary>
-        private bool DescribeSlotView(RectTransform content, int id)
-        {
-            if (id >= ScrollIdStart)
+            if (item != null)
             {
-                var index = id - ScrollIdStart;
-                if (index >= shownScrolls.Count)
-                    return false;
-                DescribeScroll(content, shownScrolls[index]);
-                return true;
-            }
-            if (IsBag(id))
-            {
-                var entry = Bag != null ? Bag[id - BagIdStart] : default;
-                if (entry.IsEmpty)
-                    return false;
-                DescribeItem(content, entry.item, entry.tier, false, entry.level);
-                // Karşılaştırma için o yuvada takılı olan.
-                var worn = ItemIn(entry.item.slot);
-                if (worn != null)
+                var worn = IsDoll(selectedId);
+                var slot = item.slot;
+                var entry = worn ? new EquipmentBag.Entry(item, equipment.TierOf(slot), equipment.LevelOf(slot)) : Bag[selectedId - BagIdStart];
+                var tier = item.TierFor(entry.tier);
+                var rarity = InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier));
+                ShowCard(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(tier),
+                    Colored(Loc.Get(SlotNames[(int)slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
+                DescribeItem(details.Content, item, tier, worn, entry.level);
+                if (!worn)
                 {
-                    var tier = worn.TierFor(equipment.TierOf(entry.item.slot));
-                    Paragraph(content, Colored(Loc.Get("gamemenu.worn") + " ", DimText) + Colored(worn.Name, EquipmentTiers.ColorOf(tier)), DimText);
+                    // Karşılaştırma için o yuvada takılı olan.
+                    var current = ItemIn(slot);
+                    if (current != null)
+                    {
+                        var currentTier = current.TierFor(equipment.TierOf(slot));
+                        Paragraph(details.Content, Colored(Loc.Get("gamemenu.worn") + " ", DimText) +
+                                                   Colored(current.Name, EquipmentTiers.ColorOf(currentTier)), DimText);
+                    }
                 }
-                Paragraph(content, Colored(Loc.Get("gamemenu.drag_to_equip"), DimText), DimText);
-                return true;
+                else if (!EquipmentBag.CanUnequip(slot))
+                    Paragraph(details.Content, Colored(Loc.Get("gamemenu.weapon_locked"), DimText), DimText);
+                var locked = worn && !EquipmentBag.CanUnequip(slot);
+                SetButton(actionButton, worn ? "gamemenu.unequip" : "gamemenu.equip", !locked);
+                SetButton(dropButton, "gamemenu.drop", !locked);
             }
-            var doll = (DollSlot)id;
-            var slot = SlotOf(doll);
-            if (!slot.HasValue)
+            else if (IsScroll(selectedId))
             {
-                Section(content, Loc.Get(DollNames[id]), SectionColor);
-                Paragraph(content, Loc.Get("gamemenu.slot_soon"), DimText);
-                return true;
+                var scroll = shownScrolls[selectedId - ScrollIdStart];
+                var count = run != null ? run.Inventory.CountOf(scroll.id) : 1;
+                ShowCard(scroll.icon, null, null, scroll.Name, TitleColor,
+                    Colored(Loc.Get("gamemenu.scroll"), DimText) + (count > 1 ? Colored("  x" + count, TitleColor) : string.Empty));
+                if (!string.IsNullOrEmpty(scroll.Description))
+                {
+                    Section(details.Content, Loc.Get("gamemenu.section.effect"), SectionColor);
+                    Paragraph(details.Content, scroll.Description, BodyColor);
+                }
             }
-            var item = ItemIn(slot.Value);
-            if (item == null)
+            else
             {
-                Section(content, Loc.Get(DollNames[id]), SectionColor);
-                Paragraph(content, Loc.Format("gamemenu.slot_drag", Loc.Get(DollNames[id]).ToLower(Loc.Culture)), DimText);
-                return true;
+                // Boş yuva.
+                var name = Loc.Get(DollNames[selectedId]);
+                ShowCard(null, null, null, name, SectionColor, string.Empty);
+                Paragraph(details.Content, SlotOf((DollSlot)selectedId).HasValue
+                    ? Loc.Format("gamemenu.slot_drag", name.ToLower(Loc.Culture))
+                    : Loc.Get("gamemenu.slot_soon"), DimText);
             }
-            DescribeItem(content, item, equipment.TierOf(slot.Value), true, equipment.LevelOf(slot.Value));
-            if (!EquipmentBag.CanUnequip(slot.Value))
-                Paragraph(content, Colored(Loc.Get("gamemenu.weapon_locked"), DimText), DimText);
-            return true;
+            Rebuild(details);
         }
+
+        private void MarkSelected(InventorySlot view)
+        {
+            view.Selected = view.Id == selectedId;
+            view.Frame.color = view.CurrentEdge(0f);
+        }
+
+        /// <summary>Panelin başı: büyük simge kutusu (soluk tier rengi), ad ve alt yazı.</summary>
+        private void ShowCard(Sprite icon, EquipmentDefinition item, Color? rarity, string title, Color titleColor, string subtitle)
+        {
+            detailsIcon.sprite = icon;
+            detailsIcon.enabled = icon != null;
+            if (item != null)
+                FitIcon(detailsIcon, item, DetailIconBox);
+            else
+            {
+                InventoryStyle.Tilt(detailsIcon, null);
+                detailsIcon.rectTransform.sizeDelta = Vector2.one * DetailIconBox * IconScale;
+            }
+            detailsRarity.enabled = rarity.HasValue;
+            if (rarity.HasValue)
+                detailsRarity.color = new Color(rarity.Value.r, rarity.Value.g, rarity.Value.b, InventoryStyle.RarityAlpha);
+            detailsFrame.color = InventoryStyle.EdgeFor(rarity);
+            detailsName.text = title;
+            detailsName.color = titleColor;
+            detailsSubtitle.text = subtitle;
+        }
+
+        private static void SetButton(Button button, string labelKey, bool interactable)
+        {
+            button.interactable = interactable;
+            var label = button.GetComponentInChildren<Text>();
+            label.text = Loc.Get(labelKey);
+            label.color = interactable ? TitleColor : LockedLabel;
+        }
+
+        /// <summary>Tak/Çıkar düğmesi: seçili parçayı takar ya da çantaya çıkarır.</summary>
+        public bool UseSelected() => QuickMove(selectedId);
+
+        /// <summary>Yere at düğmesi: seçili parçayı oyuncunun dibine bırakır.</summary>
+        public bool DropSelected() => DropToGround(selectedId);
 
         private void DescribeItem(RectTransform content, EquipmentDefinition item, EquipmentTier tier, bool worn,
             int level = ItemLevel.Max)
         {
-            tier = item.TierFor(tier);
-            Header(content, EquipmentPickup.IconOf(item), item.Name, EquipmentTiers.ColorOf(tier),
-                Colored(Loc.Get(SlotNames[(int)item.slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, level));
-            Divider(content);
-
             var sections = EquipmentPanel.Sections(item, tier, level);
             if (sections.Stats.Count == 0 && sections.Abilities.Count == 0 && sections.SetBonus.Count == 0)
             {
@@ -759,19 +950,6 @@ namespace ShardsOfTheRealm.UI
                 Paragraph(content, Loc.Get(active ? "gamemenu.set_active" : "gamemenu.set_inactive"), DimText);
                 foreach (var line in sections.SetBonus)
                     Bullet(content, Capitalize(line), active ? BodyColor : DimText, color);
-            }
-        }
-
-        private void DescribeScroll(RectTransform content, ScrollDefinition scroll)
-        {
-            var count = run != null ? run.Inventory.CountOf(scroll.id) : 1;
-            Header(content, scroll.icon, scroll.Name, TitleColor,
-                Colored(Loc.Get("gamemenu.scroll"), DimText) + (count > 1 ? Colored("  x" + count, TitleColor) : string.Empty));
-            Divider(content);
-            if (!string.IsNullOrEmpty(scroll.Description))
-            {
-                Section(content, Loc.Get("gamemenu.section.effect"), SectionColor);
-                Paragraph(content, scroll.Description, BodyColor);
             }
         }
 
@@ -1087,6 +1265,22 @@ namespace ShardsOfTheRealm.UI
             }
             if (IsOpen && CurrentTab == Tab.Map)
                 RefreshMap();
+            Animate();
+        }
+
+        /// <summary>Açılış ve ayrıntı kutusunun belirmesi (oyun durmuşken de: Time.unscaledTime).</summary>
+        private void Animate()
+        {
+            var now = Time.unscaledTime;
+            if (openedAt >= 0f && panel != null)
+            {
+                var t = Mathf.Clamp01((now - openedAt) / OpenSeconds);
+                var ease = 1f - (1f - t) * (1f - t);
+                panelGroup.alpha = ease;
+                window.localScale = Vector3.one * Mathf.Lerp(0.98f, 1f, ease);
+                if (t >= 1f)
+                    openedAt = -1f;
+            }
         }
 
         /// <summary>
@@ -1148,17 +1342,17 @@ namespace ShardsOfTheRealm.UI
             var dim = HudFactory.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(dim);
             panel = dim.gameObject;
+            panelGroup = panel.AddComponent<CanvasGroup>();
             HudFactory.Fill(dim, "Dim", new Color(0f, 0f, 0f, 0.6f)).raycastTarget = true;
 
             window = HudFactory.Rect(dim, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(WindowWidth, WindowHeight));
-            if (windowSprite != null)
-                HudFactory.Sliced(window, "Frame", windowSprite, pixelScale: RunEndScreen.WindowPixelScale);
-            else
-                HudFactory.Frame(window);
-            var title = HudFactory.Label(window, "Title", font, 8, TextAnchor.MiddleCenter, TitleColor);
+            InventoryStyle.Window(window);
+            var plaque = InventoryStyle.TitlePlaque(window, new Vector2(TitlePlaqueWidth, TitlePlaqueHeight));
+            var title = HudFactory.Label(plaque, "Title", font, 8, TextAnchor.MiddleCenter, TitleColor);
             LocalizedText.Set(title, "gamemenu.title");
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -9f), new Vector2(76f, 18f));
+            UiFactory.Stretch(title.rectTransform);
+            title.rectTransform.offsetMin = new Vector2(0f, 1f);
 
             // Pencerenin içi iki kat çözünürlükte: aynı yer, yarı boyda yazı.
             inner = HudFactory.Rect(window, "Fine", new Vector2(0.5f, 0.5f), Vector2.zero,
@@ -1171,9 +1365,12 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < TabLabels.Length; i++)
             {
                 var tab = (Tab)i;
-                var button = MenuWidgets.FramedButton(inner, "Tab" + tab, Loc.Get(TabLabels[i]), font, BodySize, buttonFrame, null, Fine,
+                var button = MenuWidgets.FramedButton(inner, "Tab" + tab, Loc.Get(TabLabels[i]), font, BodySize, null, null, Fine,
                     new Vector2(0.5f, 1f), new Vector2(-tabsWidth / 2f + TabWidth / 2f + i * (TabWidth + TabGap), TabY),
                     new Vector2(TabWidth, TabHeight));
+                // Sekme: kabartmalı yüz (seçiliyken kırmızı-kahve, kenarı altın).
+                Reface(button, false);
+                tabEdges.Add(button.transform.Find("Edge").GetComponent<Image>());
                 var label = button.GetComponentInChildren<Text>();
                 LocalizedText.Set(label, TabLabels[i]);
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -1181,9 +1378,9 @@ namespace ShardsOfTheRealm.UI
                 {
                     // Sekmede şeritteki simgesi ve yanında adı.
                     var icon = HudFactory.Icon(button.transform, "Icon", barIcons[i], Vector2.one * 24f);
-                    Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f), Vector2.one * 24f);
+                    Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(16f, 0f), Vector2.one * 24f);
                     label.alignment = TextAnchor.MiddleLeft;
-                    label.rectTransform.offsetMin = new Vector2(48f, 6f);
+                    label.rectTransform.offsetMin = new Vector2(50f, 6f);
                 }
                 button.onClick.AddListener(() => ShowTab(tab));
                 tabButtons.Add(button);
@@ -1203,13 +1400,34 @@ namespace ShardsOfTheRealm.UI
             panel.SetActive(false);
         }
 
+        /// <summary>
+        /// Hazır düğmenin (MenuWidgets.FramedButton) düz zeminini kabartmalı yüzle (InventoryStyle.ButtonFace) değiştirir;
+        /// yazı ve simge üstte kalır, düğmenin renk değiştirdiği zemin yeni yüz olur.
+        /// </summary>
+        private static void Reface(Button button, bool rivets)
+        {
+            var rect = (RectTransform)button.transform;
+            var old = button.targetGraphic;
+            var before = rect.childCount;
+            var background = InventoryStyle.ButtonFace(rect, InventoryStyle.PanelFill, InventoryStyle.PanelEdge, rivets);
+            for (var i = before; i < rect.childCount; i++)
+                rect.GetChild(i).SetSiblingIndex(i - before);
+            button.targetGraphic = background;
+            if (old != null)
+            {
+                old.gameObject.SetActive(false);
+                if (Application.isPlaying)
+                    Destroy(old.gameObject);
+                else
+                    DestroyImmediate(old.gameObject);
+            }
+        }
+
         /// <summary>Sağ üstte, sekmelerin hizasında kırmızı çarpı: menüyü kapatır.</summary>
         private void BuildCloseButton()
         {
             var rect = HudFactory.Rect(inner, "Close", new Vector2(1f, 1f), new Vector2(-ContentInset, TabY), Vector2.one * TabHeight);
-            HudFactory.Fill(rect, "Border", new Color(0.45f, 0.1f, 0.08f, 1f)).raycastTarget = true;
-            var background = HudFactory.Fill(rect, "Background", new Color(0.16f, 0.04f, 0.04f, 1f), 2f);
-            background.raycastTarget = true;
+            var background = InventoryStyle.ButtonFace(rect, new Color(0.22f, 0.06f, 0.05f, 1f), new Color(0.5f, 0.14f, 0.1f, 1f), false);
             // Çarpı: çapraz iki kırmızı çubuk.
             foreach (var angle in new[] { 45f, -45f })
             {
@@ -1296,144 +1514,211 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Şeridin üstündeki ad yazısı (index &lt; 0 gizler).</summary>
         private void ShowBarTip(int index) => barTip.text = index >= 0 && index < BarTips.Length ? Loc.Get(BarTips[index]) : string.Empty;
 
+        /// <summary>
+        /// Envanter: üç düz panel. Solda ekipman (artı biçiminde yuvalar) ve altında karakter bilgisi; ortada seçili
+        /// kutunun ayrıntısı ve Tak/Çıkar, Yere at düğmeleri; sağda çanta, parşömenler ve kısa kullanım notu.
+        /// </summary>
         private void BuildInventory(RectTransform page)
         {
             var pageHeight = WindowHeight * Fine - ContentTop - ContentBottom;
+            var bagWidth = WindowWidth * Fine - 2f * ContentInset - EquipWidth - DetailWidth - 2f * ColumnGap;
 
-            // Solda karakter: siluet ve üstünde yuvalar (kask başta, zırh göğüste, kılıç ve kalkan ellerde).
-            var doll = HudFactory.Rect(page, "Doll", new Vector2(0f, 1f), Vector2.zero, new Vector2(DollWidth, pageHeight));
-            HudFactory.Fill(doll, "Border", PanelBorder);
-            HudFactory.Fill(doll, "Background", DetailColor, 2f);
-            var figure = HudFactory.Icon(doll, "Silhouette", silhouette, SilhouetteSize);
+            // Ekipman: kask üstte; yüzük, kolye, yüzük; kılıç, zırh, kalkan.
+            var equip = Column(page, "Equipment", 0f, EquipWidth, pageHeight, "gamemenu.section.equipment");
+            // Arkada soluk insan silueti: yuvalar onun başına, göğsüne ve ellerine oturur.
+            var figure = HudFactory.Icon(equip, "Silhouette", silhouette, new Vector2(96f, 128f) * SilhouettePixel);
             figure.enabled = silhouette != null;
-            figure.color = new Color(1f, 1f, 1f, 0.85f);
-            foreach (var (from, to) in LeaderLines)
-                Line(doll, from, to);
+            figure.color = SilhouetteTint;
+            Place(figure.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, SilhouetteTop), new Vector2(96f, 128f) * SilhouettePixel);
             for (var i = 0; i < DollNames.Length; i++)
-                dollSlots[i] = CreateSlot(doll, ((DollSlot)i).ToString(), i, new Vector2(0.5f, 0.5f), DollPositions[i], DollSlotSize,
-                    DollNames[i]);
+            {
+                var cell = DollCells[i];
+                dollSlots[i] = CreateSlot(equip, ((DollSlot)i).ToString(), i, new Vector2(0.5f, 1f),
+                    new Vector2(cell.x * DollColumn, SilhouetteTop - DollRowPixels[cell.y] * SilhouettePixel), DollSlotSize, DollNames[i]);
+                dollSlots[i].Rect.pivot = new Vector2(0.5f, 0.5f);
+            }
+            var statsTop = SilhouetteTop - SilhouetteFeetPixel * SilhouettePixel;
+            ColumnTitle(equip, "gamemenu.section.character", statsTop);
+            for (var i = 0; i < StatNames.Length; i++)
+            {
+                var y = statsTop - 30f - i * 23f;
+                var line = HudFactory.Fill(equip, "StatLine" + i, InventoryStyle.PanelEdge);
+                line.rectTransform.anchorMin = new Vector2(0f, 1f);
+                line.rectTransform.anchorMax = new Vector2(1f, 1f);
+                line.rectTransform.offsetMin = new Vector2(16f, y - 22f);
+                line.rectTransform.offsetMax = new Vector2(-16f, y - 20f);
+                var name = HudFactory.Label(equip, "Stat" + i, font, BodySize, TextAnchor.MiddleLeft, DimText);
+                LocalizedText.Set(name, StatNames[i]);
+                Stretch(name.rectTransform, 18f, y, 18f);
+                name.rectTransform.offsetMax = new Vector2(-18f, y);
+                statValues[i] = HudFactory.Label(equip, "Value" + i, font, BodySize, TextAnchor.MiddleRight, BodyColor);
+                Stretch(statValues[i].rectTransform, 18f, y, 18f);
+                statValues[i].rectTransform.offsetMax = new Vector2(-18f, y);
+            }
 
-            // Sağda çanta (Columns x Rows) ve altında parşömenler.
-            var bagArea = HudFactory.Rect(page, "Bag", new Vector2(0f, 1f), new Vector2(DollWidth + 16f, 0f),
-                new Vector2(BagWidth, pageHeight));
-            StaticSection(bagArea, "gamemenu.section.bag", 0f, BagWidth - 70f);
-            bagCount = HudFactory.Label(bagArea, "Count", font, BodySize, TextAnchor.LowerRight, DimText);
-            Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(64f, 16f));
+            BuildDetails(Column(page, "Details", EquipWidth + ColumnGap, DetailWidth, pageHeight, null), pageHeight);
+
+            // Çanta: başlıkta doluluk, 6x4 hücre; altında parşömenler ve kullanım notu.
+            var bagArea = Column(page, "Bag", EquipWidth + DetailWidth + 2f * ColumnGap, bagWidth, pageHeight, "gamemenu.section.bag");
+            bagCount = HudFactory.Label(bagArea, "Count", font, BodySize, TextAnchor.MiddleRight, TitleColor);
+            Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(-16f, -10f), new Vector2(80f, 16f));
             var gridWidth = EquipmentBag.Columns * (CellSize + CellGap) - CellGap;
-            var left = (BagWidth - gridWidth) / 2f;
+            var left = (bagWidth - gridWidth) / 2f;
             for (var i = 0; i < EquipmentBag.Size; i++)
             {
                 var column = i % EquipmentBag.Columns;
                 var row = i / EquipmentBag.Columns;
                 bagSlots[i] = CreateSlot(bagArea, "Cell" + i, BagId(i), new Vector2(0f, 1f),
-                    new Vector2(left + column * (CellSize + CellGap), -24f - row * (CellSize + CellGap)), CellSize, null, false);
+                    new Vector2(left + column * (CellSize + CellGap), -40f - row * (CellSize + CellGap)), CellSize, null);
             }
 
-            var scrollsTop = -24f - EquipmentBag.Rows * (CellSize + CellGap) - 10f;
-            StaticSection(bagArea, "gamemenu.section.scrolls", scrollsTop, BagWidth);
-            scrollRow = HudFactory.Rect(bagArea, "Scrolls", new Vector2(0f, 1f), new Vector2(left, scrollsTop - 24f),
+            var scrollsTop = -40f - EquipmentBag.Rows * (CellSize + CellGap) - 6f;
+            ColumnTitle(bagArea, "gamemenu.section.scrolls", scrollsTop);
+            scrollRow = HudFactory.Rect(bagArea, "Scrolls", new Vector2(0f, 1f), new Vector2(left, scrollsTop - 30f),
                 new Vector2(gridWidth, ScrollCell));
             scrollEmpty = HudFactory.Label(bagArea, "NoScrolls", font, BodySize, TextAnchor.UpperLeft, DimText);
             LocalizedText.Set(scrollEmpty, "gamemenu.no_scrolls");
-            Place(scrollEmpty.rectTransform, new Vector2(0f, 1f), new Vector2(left, scrollsTop - 28f), new Vector2(gridWidth, 10f));
+            Place(scrollEmpty.rectTransform, new Vector2(0f, 1f), new Vector2(left, scrollsTop - 32f), new Vector2(gridWidth, 10f));
 
             var hint = HudFactory.Label(bagArea, "Hint", font, BodySize, TextAnchor.LowerLeft, DimText);
             hint.lineSpacing = 1.4f;
             LocalizedText.Set(hint, "gamemenu.bag_hint");
-            Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(left, 0f), new Vector2(gridWidth, 30f));
+            Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(left, 12f), new Vector2(gridWidth, 30f));
+        }
+
+        /// <summary>Envanterin bir sütunu: düz panel ve (titleKey varsa) sol üstte başlığı.</summary>
+        private RectTransform Column(RectTransform page, string name, float left, float width, float height, string titleKey)
+        {
+            var rect = HudFactory.Rect(page, name, new Vector2(0f, 1f), new Vector2(left, 0f), new Vector2(width, height));
+            InventoryStyle.Panel(rect).raycastTarget = true;
+            if (titleKey != null)
+            {
+                InventoryStyle.Header(rect, 26f);
+                ColumnTitle(rect, titleKey, -2f);
+            }
+            return rect;
+        }
+
+        /// <summary>Sütun içinde başlık (y: üstten).</summary>
+        private void ColumnTitle(RectTransform column, string key, float y)
+        {
+            var title = HudFactory.Label(column, "Title", font, BodySize, TextAnchor.MiddleLeft, SectionColor);
+            LocalizedText.Set(title, key);
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(16f, y - 10f), new Vector2(200f, 16f));
+        }
+
+        /// <summary>Ortadaki ayrıntı paneli: büyük simge, ad, alt yazı, kaydırılabilir özellikler ve iki düğme.</summary>
+        private void BuildDetails(RectTransform column, float height)
+        {
+            detailsEmpty = HudFactory.Label(column, "Empty", font, BodySize, TextAnchor.MiddleCenter, DimText);
+            LocalizedText.Set(detailsEmpty, "gamemenu.select_item");
+            detailsEmpty.horizontalOverflow = HorizontalWrapMode.Wrap;
+            detailsEmpty.lineSpacing = 1.5f;
+            UiFactory.Stretch(detailsEmpty.rectTransform);
+            detailsEmpty.rectTransform.offsetMin = new Vector2(30f, 0f);
+            detailsEmpty.rectTransform.offsetMax = new Vector2(-30f, 0f);
+
+            var card = HudFactory.Rect(column, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(card);
+            detailsCard = card.gameObject;
+            var box = HudFactory.Rect(card, "IconBox", new Vector2(0.5f, 1f), new Vector2(0f, -18f), Vector2.one * DetailIconBox);
+            box.pivot = new Vector2(0.5f, 1f);
+            detailsFrame = HudFactory.Fill(box, "Frame", InventoryStyle.SlotEdge);
+            HudFactory.Fill(box, "Background", InventoryStyle.SlotFill, 2f);
+            detailsRarity = InventoryStyle.Soft(box, "Rarity", Color.clear, 2f);
+            InventoryStyle.Inset(box, 2f, 3f);
+            detailsIcon = HudFactory.Icon(box, "Icon", null, Vector2.one * DetailIconBox * IconScale);
+            var textTop = -18f - DetailIconBox - 10f;
+            detailsName = HudFactory.Label(card, "Name", font, HeadingSize, TextAnchor.UpperCenter, TitleColor);
+            detailsName.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Stretch(detailsName.rectTransform, 12f, textTop, 22f);
+            detailsName.rectTransform.offsetMax = new Vector2(-12f, textTop);
+            detailsSubtitle = HudFactory.Label(card, "Subtitle", font, BodySize, TextAnchor.UpperCenter, DimText);
+            detailsSubtitle.supportRichText = true;
+            Stretch(detailsSubtitle.rectTransform, 12f, textTop - 26f, 10f);
+            detailsSubtitle.rectTransform.offsetMax = new Vector2(-12f, textTop - 26f);
+            var line = HudFactory.Fill(card, "Line", InventoryStyle.PanelEdge);
+            Stretch(line.rectTransform, 16f, textTop - 44f, 2f);
+            line.rectTransform.offsetMax = new Vector2(-16f, textTop - 44f);
+
+            var buttonsHeight = 2f * ActionHeight + 8f + 14f;
+            var body = HudFactory.Rect(card, "Body", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(body);
+            body.offsetMin = new Vector2(4f, buttonsHeight);
+            body.offsetMax = new Vector2(-4f, textTop - 48f);
+            details = BuildDetail(body, "Stats", 0f, 0f, false);
+            var layout = details.Content.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(10, 10, 4, 8);
+
+            actionButton = ActionButton(card, "Action", 14f + ActionHeight + 8f, UseSelectedClick);
+            dropButton = ActionButton(card, "Drop", 14f, DropSelectedClick);
+        }
+
+        private void UseSelectedClick() => UseSelected();
+
+        private void DropSelectedClick() => DropSelected();
+
+        /// <summary>Panelin altında tam genişlikte düz düğme (y: alttan).</summary>
+        private Button ActionButton(RectTransform parent, string name, float y, UnityEngine.Events.UnityAction onClick)
+        {
+            var rect = HudFactory.Rect(parent, name, new Vector2(0.5f, 0f), Vector2.zero, Vector2.zero);
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.offsetMin = new Vector2(16f, y);
+            rect.offsetMax = new Vector2(-16f, y + ActionHeight);
+            var background = InventoryStyle.ButtonFace(rect, InventoryStyle.ButtonFill, InventoryStyle.ButtonEdge);
+            var label = HudFactory.Label(rect, "Label", font, BodySize, TextAnchor.MiddleCenter, TitleColor);
+            UiFactory.Stretch(label.rectTransform);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.4f, 1.3f, 1.15f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.7f, 1f);
+            colors.disabledColor = new Color(0.55f, 0.5f, 0.48f, 1f);
+            button.colors = colors;
+            button.onClick.AddListener(onClick);
+            return button;
         }
 
         /// <summary>
-        /// Envanter kutusu: koyu zemin, çerçeve (wooden: ahşap; değilse ızgara çizgisi, bitişik kutular ince çizgiyle
-        /// ayrılır), simge, altında tier şeridi; label (tr.txt anahtarı) varsa altında adı.
+        /// Envanter kutusu: ince kenar (dolu kutuda soluk tier rengine çalar; üstüne gelince açılır, seçiliyken altın),
+        /// koyu zemin, alttan yükselen soluk tier rengi, simge ve takınca yanan katman; label (tr.txt anahtarı) varsa
+        /// boş yuvanın ortasında adı.
         /// </summary>
         private InventorySlot CreateSlot(RectTransform parent, string name, int id, Vector2 anchor, Vector2 position, float size,
-            string label, bool wooden = true)
+            string label)
         {
             var rect = HudFactory.Rect(parent, name, anchor, position, Vector2.one * size);
             var view = rect.gameObject.AddComponent<InventorySlot>();
             view.Owner = this;
             view.Id = id;
-            if (!wooden)
-            {
-                // Izgara: çizgi renginde kutu, 1 birim içeride koyu zemin (bitişik iki kutu arasında 2 birimlik çizgi).
-                view.Frame = HudFactory.Fill(rect, "Frame", GridLineColor);
-                view.Frame.raycastTarget = true;
-                view.Background = HudFactory.Fill(rect, "Background", GridCellColor, 1f);
-                view.Background.raycastTarget = true;
-            }
-            else
-            {
-                view.Background = HudFactory.Fill(rect, "Background", CardColor, 2f);
-                view.Background.raycastTarget = true;
-                if (itemFrame != null)
-                {
-                    view.Frame = HudFactory.Icon(rect, "Frame", itemFrame, Vector2.one * size);
-                    view.Frame.preserveAspect = false;
-                    UiFactory.Stretch(view.Frame.rectTransform);
-                    // Görselin kenarındaki saydam payı dışarı taşır: ahşap kenar kutuyu tam doldurur.
-                    var margin = size * ItemFrameMargin;
-                    view.Frame.rectTransform.offsetMin = -Vector2.one * margin;
-                    view.Frame.rectTransform.offsetMax = Vector2.one * margin;
-                }
-                else
-                    view.Frame = HudFactory.Sliced(rect, "Frame", buttonFrame, false, Fine);
-            }
-            view.Glow = HudFactory.Fill(rect, "Glow", new Color(1f, 0.85f, 0.4f, 0.22f), size * 0.12f);
-            view.Glow.enabled = false;
-            view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * size * 0.6f);
-            view.Icon.enabled = false;
-            view.TierBar = HudFactory.Fill(rect, "Tier", Color.white);
-            view.TierBar.rectTransform.anchorMin = new Vector2(0.25f, 0f);
-            view.TierBar.rectTransform.anchorMax = new Vector2(0.75f, 0f);
-            view.TierBar.rectTransform.offsetMin = new Vector2(0f, size * 0.14f);
-            view.TierBar.rectTransform.offsetMax = new Vector2(0f, size * 0.14f + 3f);
-            view.TierBar.enabled = false;
+            view.Frame = HudFactory.Fill(rect, "Frame", InventoryStyle.SlotEdge);
+            view.Frame.raycastTarget = true;
+            view.Background = HudFactory.Fill(rect, "Background", InventoryStyle.SlotFill, 2f);
+            view.Background.raycastTarget = true;
+            view.Rarity = InventoryStyle.Soft(rect, "Rarity", Color.white, 2f);
+            view.Rarity.enabled = false;
+            InventoryStyle.Inset(rect, 2f, 2f);
             if (label != null)
             {
-                view.Label = HudFactory.Label(rect, "Label", font, BodySize, TextAnchor.UpperCenter, DimText);
+                view.Label = HudFactory.Label(rect, "Label", font, BodySize, TextAnchor.MiddleCenter, SlotLabel);
                 LocalizedText.Set(view.Label, label);
-                Place(view.Label.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(120f, 10f));
-                view.Label.rectTransform.pivot = new Vector2(0.5f, 1f);
+                view.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                UiFactory.Stretch(view.Label.rectTransform);
             }
+            view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * size * IconScale);
+            view.Icon.enabled = false;
+            view.Flash = HudFactory.Fill(rect, "Flash", new Color(1f, 1f, 1f, 0f), 2f);
+            view.Flash.enabled = false;
             return view;
         }
 
-        /// <summary>Siluetteki uzvu yuvasına bağlayan ince çizgi (karakterin ortasına göre).</summary>
-        private static void Line(RectTransform parent, Vector2 from, Vector2 to)
-        {
-            var line = HudFactory.Fill(parent, "Line", DividerColor);
-            var rect = line.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = from;
-            var delta = to - from;
-            rect.sizeDelta = new Vector2(delta.magnitude, 2f);
-            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-        }
-
-        /// <summary>Envanterin ayrıntı kutusu ve sürüklenen parçanın hayaleti (her şeyin üstünde).</summary>
+        /// <summary>Sürüklenen parçanın hayaleti (her şeyin üstünde).</summary>
         private void BuildInventoryOverlay()
         {
-            tooltip = HudFactory.Rect(inner, "Tooltip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TooltipWidth, 0f));
-            tooltip.pivot = new Vector2(0f, 1f);
-            HudFactory.Fill(tooltip, "Border", PanelBorder).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            HudFactory.Fill(tooltip, "Background", DetailColor, 2f).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            var outer = tooltip.gameObject.AddComponent<VerticalLayoutGroup>();
-            outer.childControlWidth = outer.childControlHeight = true;
-            outer.childForceExpandWidth = true;
-            outer.childForceExpandHeight = false;
-            tooltip.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            tooltipContent = HudFactory.Rect(tooltip, "Content", new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
-            var layout = tooltipContent.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(14, 14, 12, 14);
-            layout.spacing = 6f;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            tooltip.gameObject.SetActive(false);
-
-            dragGhost = HudFactory.Icon(inner, "DragGhost", null, Vector2.one * CellSize * 0.75f);
+            dragGhost = HudFactory.Icon(inner, "DragGhost", null, Vector2.one * CellSize * IconScale);
             dragGhost.rectTransform.anchorMin = dragGhost.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             dragGhost.enabled = false;
         }

@@ -5,28 +5,108 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Envanterde bir kutu (karakter üstündeki yuva, çanta hücresi ya da parşömen): fare üstüne gelince ayrıntı kutusu,
-    /// sürükleyip başka bir kutuya ya da pencerenin dışına (yere) bırakma. Olayları sahibine (GameMenu) iletir.
+    /// Envanterde bir kutu (karakter üstündeki yuva, çanta hücresi ya da parşömen): tıklayınca seçilir (ayrıntısı
+    /// ortada), çift tıklayınca takılır/çıkarılır, sürükleyip başka bir kutuya ya da pencerenin dışına (yere) bırakılır.
+    /// Olayları sahibine (GameMenu) iletir. Sade canlılık (oyun durmuşken de: Time.unscaled*): üstüne gelince kenarı
+    /// açılır, seçiliyken altın; sürüklenen parçayı alabilecekse kenarı yavaşça yanıp söner; takılınca bir an parlayıp
+    /// zıplar (Pulse), olmayınca kırmızı yanıp titrer (Deny).
     /// </summary>
     public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler,
-        IEndDragHandler, IDropHandler
+        IEndDragHandler, IDropHandler, IPointerClickHandler
     {
+        public const float PopScale = 0.1f;
+
         public GameMenu Owner;
         /// <summary>Kutunun kimliği (GameMenu.DollId / BagId / ScrollId).</summary>
         public int Id;
         public Image Background;
         public Image Frame;
-        /// <summary>Üstüne gelince ya da sürüklenen parçayı alabilecekken parlayan katman.</summary>
-        public Image Glow;
         public Image Icon;
-        public Image TierBar;
+        /// <summary>Alttan yükselen soluk tier rengi.</summary>
+        public Image Rarity;
+        /// <summary>Takınca (beyaz) ya da olmayınca (kırmızı) bir an yanan katman.</summary>
+        public Image Flash;
+        /// <summary>Boş yuvada ortada yazan adı (çanta hücrelerinde yok).</summary>
         public Text Label;
 
+        /// <summary>Kenarın durgun rengi.</summary>
+        public Color EdgeColor = InventoryStyle.SlotEdge;
+        public bool Hovered;
+        public bool Selected;
+        /// <summary>Sürüklenen parçayı alabilir: kenarı yanıp söner.</summary>
+        public bool Highlighted;
+
+        private float flash;
+        private float pop;
+        private float shake;
+        private Color flashColor = Color.white;
+
         public RectTransform Rect => (RectTransform)transform;
+
+        /// <summary>Takıldı / yer değiştirdi: beyaz parlayıp zıplar.</summary>
+        public void Pulse() => Burst(Color.white, false);
+
+        /// <summary>Olmadı (ör. çanta dolu, kılıç çıkarılamaz): kırmızı yanıp titrer.</summary>
+        public void Deny() => Burst(InventoryStyle.Deny, true);
+
+        private void Burst(Color color, bool denied)
+        {
+            flashColor = color;
+            flash = 1f;
+            pop = denied ? 0f : 1f;
+            shake = denied ? 1f : 0f;
+        }
+
+        /// <summary>Kenarın şu anki rengi (Update de kullanır; düzenleyicide de doğru görünsün diye GameMenu çağırır).</summary>
+        public Color CurrentEdge(float time)
+        {
+            if (Selected)
+                return InventoryStyle.Gold;
+            if (Hovered)
+                return InventoryStyle.HoverEdge;
+            if (Highlighted)
+                return Color.Lerp(EdgeColor, InventoryStyle.Gold, 0.5f + 0.5f * Mathf.Sin(time * 6f));
+            return EdgeColor;
+        }
+
+        private void Update()
+        {
+            var dt = Time.unscaledDeltaTime;
+            flash = Mathf.MoveTowards(flash, 0f, dt * 3f);
+            pop = Mathf.MoveTowards(pop, 0f, dt * 5f);
+            shake = Mathf.MoveTowards(shake, 0f, dt * 4f);
+            if (Frame != null)
+                Frame.color = CurrentEdge(Time.unscaledTime);
+            if (Flash != null)
+            {
+                Flash.enabled = flash > 0.01f;
+                Flash.color = new Color(flashColor.r, flashColor.g, flashColor.b, flash * flash * 0.5f);
+            }
+            transform.localScale = Vector3.one * (1f + Mathf.Sin(pop * Mathf.PI) * PopScale);
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.unscaledTime * 60f) * 5f * shake);
+        }
+
+        private void OnDisable()
+        {
+            Hovered = Highlighted = false;
+            flash = pop = shake = 0f;
+            transform.localScale = Vector3.one;
+            transform.localRotation = Quaternion.identity;
+            if (Flash != null)
+                Flash.enabled = false;
+            if (Frame != null)
+                Frame.color = CurrentEdge(0f);
+        }
 
         public void OnPointerEnter(PointerEventData eventData) => Owner?.OnSlotEnter(this);
 
         public void OnPointerExit(PointerEventData eventData) => Owner?.OnSlotExit(this);
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left)
+                Owner?.OnSlotClick(this);
+        }
 
         public void OnBeginDrag(PointerEventData eventData) => Owner?.OnSlotBeginDrag(this, eventData);
 
