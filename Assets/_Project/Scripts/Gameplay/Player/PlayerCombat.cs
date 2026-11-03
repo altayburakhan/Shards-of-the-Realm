@@ -109,8 +109,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>3. Darbe (Kamp): kombo vuruşuna (serinin her 3. saldırısı) eklenen hasar.</summary>
         public int ComboBonusDamage { get; set; }
-        /// <summary>Doluysa sonraki saldırı kesin kritik (Gölge Adım); saldırınca boşalır.</summary>
+        /// <summary>Doluysa sonraki saldırı kesin kritik (Savaş Ritmi); saldırınca boşalır.</summary>
         public bool ForceNextCrit { get; set; }
+
+        /// <summary>
+        /// Bu ana (Time.time) kadar yapılan ilk saldırı kesin kritik (Gölge Adım); saldırınca boşalır. ForceNextCrit'ten
+        /// ayrı: süre dolunca yalnızca bu pencere kapanır, başka bir yerin kurduğu kritik silinmez.
+        /// </summary>
+        public float CritWindowEnd { get; set; } = float.NegativeInfinity;
 
         /// <summary>Duvar Arkası Saldırma (Kamp): açıksa kılıç duvarların arkasındaki düşmana da vurur; kapalıyken duvar engeller.</summary>
         public bool AttackThroughWalls { get; set; }
@@ -276,8 +282,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return false;
 
             ShowSwing();
-            LastHitWasCritical = ForceNextCrit || (critChance > 0f && Random.value < critChance);
+            LastHitWasCritical = ForceNextCrit || Time.time <= CritWindowEnd || (critChance > 0f && Random.value < critChance);
             ForceNextCrit = false;
+            CritWindowEnd = float.NegativeInfinity;
             swingDamage = Mathf.RoundToInt(AttackDamage * PendingAttackMultiplier * SwingDamageMultiplier *
                                            (LastHitWasCritical ? CritDamageMultiplier : 1f));
             swingCritical = LastHitWasCritical;

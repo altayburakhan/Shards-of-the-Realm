@@ -48,7 +48,6 @@ namespace ShardsOfTheRealm.World
         private float healPerTick;
         private float nextHealAt = -1f;
         private float critAt = -1f;
-        private float critUntil = -1f;
         private float blastAt = -1f;
         private int evadedCount;
 
@@ -131,16 +130,11 @@ namespace ShardsOfTheRealm.World
                 healLeft -= amount;
                 nextHealAt = healLeft > 0.5f ? now + SecondWindTick : -1f;
             }
+            // Takla bitince DodgeCritSeconds boyunca ilk vuruş kesin kritik (süre dolunca yalnızca bu pencere kapanır).
             if (critAt >= 0f && now >= critAt && combat != null)
             {
-                combat.ForceNextCrit = true;
-                critUntil = now + DodgeCritSeconds;
+                combat.CritWindowEnd = now + DodgeCritSeconds;
                 critAt = -1f;
-            }
-            if (critUntil >= 0f && now > critUntil && combat != null)
-            {
-                combat.ForceNextCrit = false;
-                critUntil = -1f;
             }
             if (blastAt >= 0f && now >= blastAt)
             {
