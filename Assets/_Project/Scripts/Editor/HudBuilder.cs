@@ -96,7 +96,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static Sprite BarSprite() => HudSprite(BarSpritePath, Vector4.one * BarBorder);
         public static Sprite PlaqueSprite() => HudSprite(PlaqueSpritePath, Vector4.one * BarBorder);
 
-        /// <summary>Ekstra menü şeridinin simgeleri (PixelLab, 32x32): çanta, harita, yetenek ağacı, çark.</summary>
+        /// <summary>Ekstra menü şeridinin simgeleri (32x32, 16x16 çizimin iki katı; tek renk kemik tonu, koyu dış çizgi): çanta, harita, yetenek ağacı, çark.</summary>
         public static readonly string[] MenuIconPaths =
         {
             HudArtFolder + "menu_bag.png", HudArtFolder + "menu_map.png", HudArtFolder + "menu_skills.png",
