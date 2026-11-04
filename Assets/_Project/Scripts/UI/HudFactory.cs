@@ -83,6 +83,19 @@ namespace ShardsOfTheRealm.UI
             return image;
         }
 
+        /// <summary>Ebeveynini dolduran, yuvarlak maskede saat yönünde boşalan görsel (tepeden başlar): bekleme katmanı.</summary>
+        public static Image RadialFill(Transform parent, string name, Sprite mask, Color color)
+        {
+            var image = Fill(parent, name, color);
+            image.sprite = mask;
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Radial360;
+            image.fillOrigin = (int)Image.Origin360.Top;
+            image.fillClockwise = false;
+            image.fillAmount = 0f;
+            return image;
+        }
+
         public static Image Icon(Transform parent, string name, Sprite sprite, Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));

@@ -285,7 +285,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string PaperDollSpritePath = "Assets/_Project/Art/UI/Inventory/paperdoll_silhouette.png";
 
         /// <summary>Ekstra menü şeridinin yeri (sağ alt köşeden).</summary>
-        public static readonly Vector2 GameMenuBarOffset = new Vector2(-8f, 8f);
+        public static readonly Vector2 GameMenuBarOffset = new Vector2(-6f, 2f);
 
         /// <summary>
         /// Keşif takibi (M haritası) ve ekstra menü (sağ altta simgeli şerit: envanter, harita, yetenekler, ayarlar); zindan ve
@@ -305,8 +305,9 @@ namespace ShardsOfTheRealm.EditorTools
             menu.Bind(player.GetComponent<Health>(), player.GetComponent<PlayerInputReader>(),
                 player.GetComponent<ShardsOfTheRealm.Gameplay.Equipment.PlayerEquipment>(), player.GetComponent<PlayerUpgrades>(),
                 exploration, HudBuilder.PixelFont(), HudBuilder.HudSprite(RunEndWindowPath, RunEndWindowBorder),
-                HudBuilder.SlotSprite(), HudBuilder.BridgeSprite(), HudBuilder.MenuIcons(), barOffset, run, exit,
-                HudBuilder.HudSprite(ItemFrameSpritePath), HudBuilder.HudSprite(PaperDollSpritePath), pickupPrefab);
+                HudBuilder.SlotSprite(), HudBuilder.HudSprite(HudBuilder.MenuWingSpritePath), HudBuilder.MenuIcons(), barOffset, run, exit,
+                HudBuilder.HudSprite(ItemFrameSpritePath), HudBuilder.HudSprite(PaperDollSpritePath), pickupPrefab,
+                HudBuilder.HudSprite(HudBuilder.SmallSocketSpritePath));
             return menu;
         }
 

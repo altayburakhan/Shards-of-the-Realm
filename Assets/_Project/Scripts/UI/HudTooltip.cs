@@ -50,7 +50,7 @@ namespace ShardsOfTheRealm.UI
             // Panel ortadan (pivot x = 0.5) ölçülür; panel ekranın ortasında olduğundan kutu ekrandan taşmaz.
             var panel = (RectTransform)rect.parent;
             var x = panel.InverseTransformPoint(target.TransformPoint(target.rect.center)).x;
-            // Kutu normalde can barının üstünde açılır; simge daha yukarıdaysa (durum şeridi) onun üstüne çıkar.
+            // Kutu normalde gövdenin üstünde açılır; simge daha yukarıdaysa (durum şeridi) onun üstüne çıkar.
             if (float.IsNaN(baseY))
                 baseY = rect.anchoredPosition.y;
             var targetTop = panel.InverseTransformPoint(target.TransformPoint(new Vector3(0f, target.rect.yMax, 0f))).y;

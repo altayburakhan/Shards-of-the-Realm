@@ -282,8 +282,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Telefonda HUD şeridi sol üstte, duraklatma tuşunun sağında.</summary>
         public static readonly Vector2 TopPanelPosition = new Vector2(44f, -14f);
         /// <summary>Şerit (ölçeksiz birimde) en az bu kadar geniş ve yüksek: içinde yalnızca can çubuğu olsa da okunsun.</summary>
-        public const float PanelMinWidth = 300f;
-        public const float PanelMinHeight = 30f;
+        /// <summary>Telefonda kanatlar gizli: panel yalnızca küreyi ve hilalleri çevreler.</summary>
+        public static readonly Vector2 PanelSize = new Vector2(116f, 116f);
         public const float MenuBarTopY = -40f;
         public const float RulesBannerY = -96f;
         private const float BelowPanelGap = 4f;
@@ -308,9 +308,7 @@ namespace ShardsOfTheRealm.UI
                         panel = rect;
                         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
                         rect.anchoredPosition = TopPanelPosition;
-                        var size = Ensure<LayoutElement>(rect);
-                        size.minWidth = PanelMinWidth;
-                        size.minHeight = PanelMinHeight;
+                        rect.sizeDelta = PanelSize;
                         break;
                     case "SkillBar":
                         // Kapatılmaz: tuşlar durumunu ondan okuyor; görünmez ve düzende yer kaplamaz.
@@ -321,8 +319,8 @@ namespace ShardsOfTheRealm.UI
                         element.ignoreLayout = true;
                         rect.localScale = Vector3.zero;
                         break;
-                    case "DragonLeft":
-                    case "DragonRight":
+                    case "HudWings":
+                    case "HudGlyphs":
                         rect.gameObject.SetActive(false);
                         break;
                     case "MenuBar":

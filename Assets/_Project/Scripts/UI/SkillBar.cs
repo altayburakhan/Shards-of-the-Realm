@@ -9,11 +9,12 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// HUD panelinin ortasında yetenek çubuğu: Kılıç, Kalkan, Yuvarlanma, Özel (kılıcın Z yeteneği, ör. Buz Kılıcı'nın buz
+    /// HUD'un iki kanadındaki yuvarlak yetenek yuvaları: Kılıç, Kalkan, Yuvarlanma, Özel (kılıcın Z yeteneği, ör. Buz Kılıcı'nın buz
     /// dalgası; yoksa boş) ve Kalkan Özel (kalkanın R yeteneği, ör. Meteorit Kalkan'ın duvarı, Magma Kalkanı'nın alev halkası;
     /// duvar dikiliyken ya da yetenek sürerken kutu parlar, beklemesi kutuda görünür). Kılıç ve Kalkan kutularında eldeki parçaların simgesi durur; fare üstüne gelince parçanın adı tier
-    /// renginde, altında özellikleri ve yeteneğin değerleri yazar. Her kutu bronz çerçeveli, ikonu içinde,
-    /// tuşu altında; bekleme süresinde koyu katman yukarıdan aşağı boşalır ve kalan saniye yazar. Kullanılırken kutu parlar.
+    /// renginde, altında özellikleri ve yeteneğin değerleri yazar. Yuvalar sıra değil üçgen dizilir: sol kanat kılıç hattı
+    /// (Sol Tık, Z, Boşluk), sağ kanat kalkan hattı (Sağ Tık, R, Q). Tuşu yuvanın alt kenarındaki küçük taşta; bekleme
+    /// süresinde koyu katman saat yönünde boşalır ve kalan saniye yazar. Kullanılırken yuva parlar, boş yuvada glif durur.
     /// Fare kutunun üstüne gelince yeteneğin ne yaptığı ve güncel değerleri (hasar, blok, bekleme) yazar.
     /// </summary>
     public class SkillBar : MonoBehaviour, IHudTipSource
@@ -36,14 +37,36 @@ namespace ShardsOfTheRealm.UI
         public static string[] Keys => System.Array.ConvertAll(KeyKeys, Loc.Get);
         public static string[] Names => System.Array.ConvertAll(NameKeys, Loc.Get);
 
-        // Şerit eski genişliğinde (parşömenler ve ekipman varkenki gibi) dursun diye kutular büyük; 16 px simgeler
-        // tam 2 kat (32) çizilir, pikseller keskin kalır.
-        public const float SlotSize = 38f;
-        private const float Gap = 26f;
+        /// <summary>Yuva çapları: Sol ve Sağ Tık büyük, diğerleri küçük. 16 px simgeler tam 2 kat (32) çizilir.</summary>
+        public const float LargeSlotSize = 52f;
+        public const float SlotSize = 44f;
         private const float IconSize = 32f;
-        private const float KeyHeight = 10f;
-        // Bekleme katmanı çerçevenin içinde kalsın.
-        private const float FrameInset = 3f;
+        private const float GlyphSize = 22f;
+        /// <summary>Tuş taşının yuva kenarına binme payı.</summary>
+        private const float KeyOverlap = 6f;
+
+        /// <summary>
+        /// Yuva merkezleri: panelin alt ortasından, 1 birim = 1 çizim pikseli (Tools/ui_art/hud_shard_art.py SOCKETS ile
+        /// aynı). Her kanat bir üçgen: içte büyük yuva, tepede Z / R, dışta Boşluk / Q.
+        /// </summary>
+        public static readonly Vector2[] SlotCenters =
+        {
+            new Vector2(-78f, 34f), new Vector2(78f, 34f), new Vector2(-172f, 34f),
+            new Vector2(-126f, 60f), new Vector2(126f, 60f), new Vector2(172f, 34f),
+        };
+
+        public static float SizeOf(int slot) => slot == Sword || slot == Shield ? LargeSlotSize : SlotSize;
+
+        /// <summary>Yuvaların çizimleri (HUD kurulumu verir; yoksa yuvalar çerçevesiz kurulur).</summary>
+        public struct SlotArt
+        {
+            public Sprite Large, Small, LargeMask, SmallMask;
+            /// <summary>Boş yuvanın glifi (kutu başına; null olabilir).</summary>
+            public Sprite[] Glyphs;
+            /// <summary>Tuş taşı (kutu başına): fare ve boşluk işaretli taşlarda yazı yok, boş taşa tuş adı yazılır.</summary>
+            public Sprite[] KeyCaps;
+            public bool[] KeyHasText;
+        }
         /// <summary>Bundan kısa beklemelerde saniye yazılmaz (kılıcın 0.35 sn'si yanıp sönmesin).</summary>
         private const float MinCooldownForText = 1f;
 
@@ -63,6 +86,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Image[] borders = new Image[0];
         [SerializeField] private Image[] icons = new Image[0];
         [SerializeField] private Text[] keys = new Text[0];
+        [SerializeField] private Image[] glyphs = new Image[0];
         [SerializeField] private Text potionCount;
         private PotionBelt potions;
         private PotionBelt Potions =>
@@ -86,8 +110,8 @@ namespace ShardsOfTheRealm.UI
             slot >= 0 && slot < icons.Length && icons[slot] != null && icons[slot].enabled ? icons[slot].sprite : null;
         public bool IsActive(int slot) => slot >= 0 && slot < active.Length && active[slot];
 
-        /// <summary>Çubuğun kapladığı alan: kutular ve altlarındaki tuş yazıları.</summary>
-        public static Vector2 Size => new Vector2(SlotCount * SlotSize + (SlotCount - 1) * Gap, SlotSize + KeyHeight);
+        /// <summary>Yuvaların kapladığı alan (kanatların genişliği, en yüksek yuvanın tepesi).</summary>
+        public static Vector2 Size => new Vector2(2f * (SlotCenters[Potion].x + SlotSize / 2f), SlotCenters[Special].y + SlotSize / 2f);
 
         /// <summary>Koyu katmanın oranı: 1 = yeni kullanıldı, 0 = hazır.</summary>
         public static float CooldownFill(float remaining, float total) =>
@@ -103,14 +127,13 @@ namespace ShardsOfTheRealm.UI
                 : remaining.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
-        /// <param name="cooldownMask">Kutu şekilliyse (altıgen) bekleme katmanının maskesi: katman şeklin içini doldurur.</param>
-        public void Bind(PlayerCombat playerCombat, PlayerDodge playerDodge, Font font, Sprite[] icons, Sprite frame,
-            HudTooltip tooltip = null, Sprite cooldownMask = null)
+        public void Bind(PlayerCombat playerCombat, PlayerDodge playerDodge, Font font, Sprite[] icons, SlotArt art,
+            HudTooltip tooltip = null)
         {
             combat = playerCombat;
             dodge = playerDodge;
             input = playerCombat != null ? playerCombat.GetComponent<PlayerInputReader>() : null;
-            Build(font, icons, frame, tooltip, cooldownMask);
+            Build(font, icons, art, tooltip);
         }
 
         /// <summary>Gerilim ve Kalkan Darbesi: şu anki ve en çok Gerilim, darbe için gereken (oyuncuda yoksa boş).</summary>
@@ -178,7 +201,7 @@ namespace ShardsOfTheRealm.UI
 
         private static string Number(float value) => Loc.Number(value);
 
-        private void Build(Font font, Sprite[] icons, Sprite frame, HudTooltip tooltip, Sprite cooldownMask = null)
+        private void Build(Font font, Sprite[] icons, SlotArt art, HudTooltip tooltip)
         {
             for (var i = transform.childCount - 1; i >= 0; i--)
                 DestroyImmediate(transform.GetChild(i).gameObject);
@@ -188,60 +211,70 @@ namespace ShardsOfTheRealm.UI
             borders = new Image[SlotCount];
             this.icons = new Image[SlotCount];
             keys = new Text[SlotCount];
-            var width = Size.x;
-            ((RectTransform)transform).sizeDelta = Size;
+            glyphs = new Image[SlotCount];
 
             for (var i = 0; i < SlotCount; i++)
             {
-                var x = -width / 2f + SlotSize / 2f + i * (SlotSize + Gap);
-                var slot = HudFactory.Rect(transform, "Slot_" + SlotIds[i], new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SlotSize, SlotSize));
-                // Kutular üstte, tuş yazıları altta.
-                slot.anchoredPosition = new Vector2(x, KeyHeight / 2f);
+                var size = SizeOf(i);
+                var large = size > SlotSize;
+                var slot = HudFactory.Rect(transform, "Slot_" + SlotIds[i], new Vector2(0.5f, 0f), Vector2.zero, Vector2.one * size);
+                slot.pivot = new Vector2(0.5f, 0.5f);
+                slot.anchoredPosition = SlotCenters[i];
 
-                // Şekilli kutu (altıgen) olduğu gibi çizilir; dikdörtgen kutu dilimli.
-                if (cooldownMask != null)
-                {
-                    borders[i] = HudFactory.Fill(slot, "Frame", Color.white);
-                    borders[i].sprite = frame;
-                }
-                else
-                    borders[i] = HudFactory.Sliced(slot, "Frame", frame);
-                // Kutunun tamamı fareyi yakalar.
+                borders[i] = HudFactory.Fill(slot, "Frame", Color.white);
+                borders[i].sprite = large ? art.Large : art.Small;
+                // Yuvanın tamamı fareyi yakalar.
                 borders[i].raycastTarget = true;
                 slot.gameObject.AddComponent<HudHoverTip>().Bind(tooltip, this, i);
+
+                var glyph = art.Glyphs != null && i < art.Glyphs.Length ? art.Glyphs[i] : null;
+                if (glyph != null)
+                    glyphs[i] = HudFactory.Icon(slot, "Glyph", glyph, Vector2.one * GlyphSize);
+
                 var sprite = icons != null && i < icons.Length ? icons[i] : null;
-                // Simgesi olmayan kutu (Özel, yetenek yokken) boş görünür; beyaz kare çizilmez.
+                // Simgesi olmayan yuva (Özel, yetenek yokken) boş görünür; beyaz kare çizilmez.
                 this.icons[i] = HudFactory.Icon(slot, "Icon", sprite, new Vector2(IconSize, IconSize));
                 this.icons[i].enabled = sprite != null;
+                if (glyphs[i] != null)
+                    glyphs[i].enabled = sprite == null;
 
-                var overlay = cooldownMask != null
-                    ? HudFactory.ShapedFill(slot, "Cooldown", cooldownMask, CooldownTint, true)
-                    : HudFactory.Fill(slot, "Cooldown", HudFactory.Dim, FrameInset);
+                var overlay = HudFactory.RadialFill(slot, "Cooldown", large ? art.LargeMask : art.SmallMask, CooldownTint);
                 overlays[i] = overlay.rectTransform;
                 HudFactory.SetFill(overlays[i], 0f, true);
 
                 timers[i] = HudFactory.Label(slot, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
                 Stretch(timers[i].rectTransform);
 
-                var key = HudFactory.Label(slot, "Key", font, 8, TextAnchor.UpperCenter, HudFactory.KeyText);
-                var keyRect = key.rectTransform;
-                keyRect.anchorMin = keyRect.anchorMax = new Vector2(0.5f, 0f);
-                keyRect.pivot = new Vector2(0.5f, 1f);
-                keyRect.anchoredPosition = new Vector2(0f, -1f);
-                keyRect.sizeDelta = new Vector2(SlotSize + Gap, 10f);
-                LocalizedText.Set(key, KeyKeys[i]);
-                keys[i] = key;
+                BuildKey(slot, i, font, art);
 
-                // İksir: köşede kalan sayı.
+                // İksir: yuvanın sağ alt içinde kalan sayı.
                 if (i == Potion)
                 {
                     potionCount = HudFactory.Label(slot, "Count", font, 8, TextAnchor.LowerRight, new Color(1f, 0.9f, 0.5f));
                     var countRect = potionCount.rectTransform;
                     countRect.anchorMin = countRect.anchorMax = countRect.pivot = new Vector2(1f, 0f);
-                    countRect.anchoredPosition = new Vector2(-2f, 2f);
+                    countRect.anchoredPosition = new Vector2(-7f, 7f);
                     countRect.sizeDelta = new Vector2(20f, 10f);
                 }
             }
+        }
+
+        /// <summary>Yuvanın alt kenarındaki tuş taşı: fare ve boşluk işaretli ya da üstünde tuş harfi.</summary>
+        private void BuildKey(RectTransform slot, int index, Font font, SlotArt art)
+        {
+            var cap = art.KeyCaps != null && index < art.KeyCaps.Length ? art.KeyCaps[index] : null;
+            var size = cap != null ? cap.rect.size : new Vector2(SlotSize, 10f);
+            var key = HudFactory.Rect(slot, "Key", new Vector2(0.5f, 0f), Vector2.zero, size);
+            key.pivot = new Vector2(0.5f, 0.5f);
+            key.anchoredPosition = new Vector2(0f, KeyOverlap - size.y / 2f + 2f);
+            if (cap != null)
+                HudFactory.Fill(key, "Cap", Color.white).sprite = cap;
+            if (cap != null && (art.KeyHasText == null || !art.KeyHasText[index]))
+                return;
+            var label = HudFactory.Label(key, "Label", font, 8, TextAnchor.MiddleCenter, HudFactory.KeyText);
+            Stretch(label.rectTransform);
+            LocalizedText.Set(label, KeyKeys[index]);
+            keys[index] = label;
         }
 
         private void Update()
@@ -335,6 +368,8 @@ namespace ShardsOfTheRealm.UI
             if (icons[slot].sprite != sprite)
                 icons[slot].sprite = sprite;
             icons[slot].enabled = sprite != null;
+            if (slot < glyphs.Length && glyphs[slot] != null)
+                glyphs[slot].enabled = sprite == null;
         }
 
         /// <summary>Bekleme katmanının rengi (kristal teması: koyu çivit, siyah yerine).</summary>

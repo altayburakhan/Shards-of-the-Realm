@@ -46,9 +46,14 @@ namespace ShardsOfTheRealm.UI
             Loc.Key("gamemenu.bar.inventory"), Loc.Key("gamemenu.bar.map"), Loc.Key("gamemenu.bar.skills"),
             Loc.Key("gamemenu.bar.settings"),
         };
-        private const float BarSlotSize = 36f;
-        private const float BarIconSize = 28f;
-        private const float BarSpacing = 6f;
+        private const float BarSlotSize = 44f;
+        private const float BarIconSize = 32f;
+        /// <summary>Menü kanadının ölçüsü ve yuva merkezleri (sol alttan; Tools/ui_art/hud_shard_art.py ile aynı): zikzak dizilir.</summary>
+        public static readonly Vector2 BarSize = new Vector2(208f, 84f);
+        public static readonly Vector2[] BarSlots =
+        {
+            new Vector2(36f, 26f), new Vector2(78f, 48f), new Vector2(120f, 26f), new Vector2(162f, 48f),
+        };
         /// <summary>Şerit alt HUD ile aynı ölçekte çizilir.</summary>
         public const float BarScale = 2f / 3f;
         private static readonly string[] TabLabels =
@@ -197,6 +202,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Font font;
         [SerializeField] private Sprite buttonFrame;
         [SerializeField] private Sprite barSprite;
+        [SerializeField] private Sprite barSocket;
         [SerializeField] private Sprite[] barIcons = new Sprite[0];
         [Tooltip("Envanterde ve ayrıntı kartında eşya simgesinin ahşap çerçevesi (boşsa düz kutu).")]
         [SerializeField] private Sprite itemFrame;
@@ -286,7 +292,7 @@ namespace ShardsOfTheRealm.UI
         public void Bind(Health health, Behaviour input, PlayerEquipment playerEquipment, PlayerUpgrades playerUpgrades,
             MapExploration mapExploration, Font labelFont, Sprite window, Sprite frame, Sprite bar, Sprite[] icons,
             Vector2 offset, DungeonRun dungeonRun = null, ExitPortal exitPortal = null, Sprite itemSlotFrame = null,
-            Sprite paperDoll = null, GameObject equipmentPickup = null)
+            Sprite paperDoll = null, GameObject equipmentPickup = null, Sprite barButton = null)
         {
             playerHealth = health;
             playerInput = input;
@@ -296,6 +302,7 @@ namespace ShardsOfTheRealm.UI
             font = labelFont;
             buttonFrame = frame;
             barSprite = bar;
+            barSocket = barButton;
             barIcons = icons ?? new Sprite[0];
             itemFrame = itemSlotFrame;
             silhouette = paperDoll;
@@ -303,6 +310,18 @@ namespace ShardsOfTheRealm.UI
             barOffset = offset;
             run = dungeonRun;
             exit = exitPortal;
+            EnsureBuilt();
+            panel.SetActive(false);
+        }
+
+        /// <summary>Menü kanadının çizimlerini değiştirir ve menüyü yeniden kurar (sahneyi baştan kurmadan HUD yenilemek için).</summary>
+        public void SetBarArt(Sprite bar, Sprite socket, Vector2 offset)
+        {
+            barSprite = bar;
+            barSocket = socket;
+            barOffset = offset;
+            barButtons.Clear();
+            panel = null;
             EnsureBuilt();
             panel.SetActive(false);
         }
@@ -1444,39 +1463,24 @@ namespace ShardsOfTheRealm.UI
             button.onClick.AddListener(Close);
         }
 
-        /// <summary>Sağ altta alt HUD gibi şerit: simgeli dört düğme, üstüne gelince adı şeridin üstünde yazar.</summary>
+        /// <summary>Sağ altta alt HUD'la aynı dilde küçük kanat: zikzak dizili dört yuvarlak düğme, üstüne gelince adı üstünde yazar.</summary>
         private void BuildBar(RectTransform root)
         {
-            var bar = HudFactory.Rect(root, "MenuBar", new Vector2(1f, 0f), barOffset, Vector2.zero);
+            var bar = HudFactory.Rect(root, "MenuBar", new Vector2(1f, 0f), barOffset, BarSize);
             bar.pivot = new Vector2(1f, 0f);
             bar.localScale = Vector3.one * BarScale;
-            if (barSprite != null)
-            {
-                var background = HudFactory.Sliced(bar, "Background", barSprite, tiled: true);
-                UiFactory.Stretch(background.rectTransform);
-                background.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            }
-            else
-                HudFactory.Fill(bar, "Background", new Color(0.08f, 0.06f, 0.05f, 0.9f)).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            var row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(30, 30, 12, 12);
-            row.spacing = BarSpacing;
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            var fitter = bar.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var wing = HudFactory.Fill(bar, "Background", barSprite != null ? Color.white : new Color(0.08f, 0.06f, 0.05f, 0.9f));
+            wing.sprite = barSprite;
 
             for (var i = 0; i < TabLabels.Length; i++)
             {
                 var tab = (Tab)i;
-                var slot = HudFactory.Rect(bar, "Button" + tab, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * BarSlotSize);
-                var size = slot.gameObject.AddComponent<LayoutElement>();
-                size.preferredWidth = size.preferredHeight = BarSlotSize;
-                var background = HudFactory.Fill(slot, "Background", CardColor, 2f);
+                var slot = HudFactory.Rect(bar, "Button" + tab, Vector2.zero, Vector2.zero, Vector2.one * BarSlotSize);
+                slot.pivot = new Vector2(0.5f, 0.5f);
+                slot.anchoredPosition = BarSlots[i];
+                var background = HudFactory.Fill(slot, "Background", barSocket != null ? Color.white : CardColor);
+                background.sprite = barSocket;
                 background.raycastTarget = true;
-                if (buttonFrame != null)
-                    HudFactory.Sliced(slot, "Frame", buttonFrame);
                 var icon = HudFactory.Icon(slot, "Icon", i < barIcons.Length ? barIcons[i] : null, Vector2.one * BarIconSize);
                 icon.preserveAspect = true;
                 if (icon.sprite == null)
@@ -1500,7 +1504,6 @@ namespace ShardsOfTheRealm.UI
             }
 
             barTip = HudFactory.Label(bar, "Tip", font, 8, TextAnchor.LowerRight, MenuWidgets.ButtonText);
-            barTip.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             barTip.horizontalOverflow = HorizontalWrapMode.Overflow;
             var outline = barTip.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.05f, 0.03f, 0.02f);

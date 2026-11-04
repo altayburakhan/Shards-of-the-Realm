@@ -13,91 +13,77 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Oyun içi HUD'u kurar. Yükseltmeler (bufflar) sol üstte; geri kalan her şey alt ortadaki tek panelde: gümüş
-    /// kabartma çerçeveli koyu çivit taş bir şerit (köşelerde mor kristal), iki ucunda gümüş kaideli kristal kümeleri,
-    /// üst kenarında can oluğu (alt kenarında ince mor Gerilim çubuğu), içinde
-    /// yetenekler (Sol Tık, Sağ Tık, Boşluk, Z); fare simgelerin üstüne gelince üstte açıklaması açılır. Parşömenler ve eldeki
-    /// kılıç/kalkan HUD'da yok (parşömen düğmesi ve envanter ekranı gelecek; ScrollCounter ve EquipmentPanel onlar için).
-    /// Bölüm plakası sağ üstte. Çizimler Art/UI/Hud'da (Tools/ui_art/hud_crystal_art.py; kristal kümesi PixelLab,
-    /// kaynağı Tools/ui_art/source/crystal_ornament_pixellab.png),
-    /// 1 piksel = 1 HUD birimi; yazılar piksel font (Press Start 2P) ile.
+    /// Oyun içi HUD'u kurar ("Kırık Hilal"). Yükseltmeler (bufflar) sol üstte; geri kalan her şey alt ortadaki tek gövdede:
+    /// ortada can küresi, onu iki yandan saran Gerilim hilalleri, iki yana açılan gümüş kanatlar ve her kanatta üçgen dizili
+    /// üç yuvarlak yetenek yuvası. Gövdeye kazınan glifler ve kristaller Gerilim'le parlar. Fare yuvanın üstüne gelince
+    /// üstünde açıklama açılır. Parşömenler ve eldeki kılıç/kalkan HUD'da yok (ScrollCounter ve EquipmentPanel onlar için).
+    /// Bölüm levhası sağ üstte. Çizimler Art/UI/Hud'da (Tools/ui_art/hud_shard_art.py), 1 piksel = 1 HUD birimi;
+    /// yazılar piksel font (Press Start 2P) ile.
     /// </summary>
     public static class HudBuilder
     {
         public const string DodgeIconPath = "Assets/_Project/Art/Generated/icon_dodge.png";
 
         public const string HudArtFolder = "Assets/_Project/Art/UI/Hud/";
-        public const string BarSpritePath = HudArtFolder + "hud_bar.png";
         public const string SlotSpritePath = HudArtFolder + "hud_slot.png";
-        /// <summary>Bölüm/altın levhası: şeritle aynı ahşap, farklı çerçeve (demir bant, altın köşebent).</summary>
-        public const string PlaqueSpritePath = HudArtFolder + "hud_plaque.png";
         /// <summary>Can iksiri (PixelLab, 32 px): HUD kutusu ve yerdeki iksir.</summary>
         public const string PotionIconPath = HudArtFolder + "icon_potion.png";
-        public const string HealthFillSpritePath = HudArtFolder + "hud_health_fill.png";
-        /// <summary>Şeridin uçlarındaki süs: gümüş kaideli mor kristal kümesi (PixelLab, soldurulmuş); soldaki aynalanır.
-        /// Dosya adı eski ejderha çiziminden kaldı.</summary>
-        public const string DragonSpritePath = HudArtFolder + "hud_dragon.png";
 
-        // Kristal Köprü biçimleri (Tools/ui_art/hud_crystal_art.py): dikdörtgen değil, sivri uçlu ve altıgen.
-        /// <summary>Alt HUD ve menü şeridi: iki ucu sivri köprü (9-dilim: sol/sağ 20, alt/üst 12).</summary>
-        public const string BridgeSpritePath = HudArtFolder + "hud_bridge.png";
-        public static readonly Vector4 BridgeBorders = new Vector4(20f, 12f, 20f, 12f);
-        /// <summary>Altıgen yetenek kutusu ve bekleme katmanının maskesi (38x38, dilimsiz).</summary>
-        public const string HexSpritePath = HudArtFolder + "hud_hex.png";
-        public const string HexMaskSpritePath = HudArtFolder + "hud_hex_mask.png";
-        /// <summary>İki ucu sivri can oluğu (9-dilim: sol/sağ 12, alt/üst 6).</summary>
-        public const string HealthFrameSpritePath = HudArtFolder + "hud_health_frame.png";
-        public static readonly Vector4 HealthFrameBorders = new Vector4(12f, 6f, 12f, 6f);
-        /// <summary>Gerilim kristali (dikey elmas) ve dolum maskesi.</summary>
-        public const string GritGemSpritePath = HudArtFolder + "hud_grit_gem.png";
-        public const string GritMaskSpritePath = HudArtFolder + "hud_grit_mask.png";
-        /// <summary>İki ucu sivri sancak: bölüm ve altın levhası (9-dilim: sol/sağ 14, alt/üst 7).</summary>
-        public const string BannerSpritePath = HudArtFolder + "hud_banner.png";
-        public static readonly Vector4 BannerBorders = new Vector4(14f, 7f, 14f, 7f);
-
-        public static Sprite BridgeSprite() => HudSprite(BridgeSpritePath, BridgeBorders);
+        // "Kırık Hilal" çizimleri (Tools/ui_art/hud_shard_art.py).
+        /// <summary>Kanatlı gövde ve üstündeki ışık katmanı (glifler, kristaller): aynı ölçüde, dilimsiz.</summary>
+        public const string WingsSpritePath = HudArtFolder + "hud_wings.png";
+        public const string GlyphsSpritePath = HudArtFolder + "hud_glyphs.png";
+        public const string LargeSocketSpritePath = HudArtFolder + "hud_socket_l.png";
+        public const string SmallSocketSpritePath = HudArtFolder + "hud_socket_s.png";
+        public const string LargeSocketMaskPath = HudArtFolder + "hud_socket_l_mask.png";
+        public const string SmallSocketMaskPath = HudArtFolder + "hud_socket_s_mask.png";
+        public const string OrbBackSpritePath = HudArtFolder + "hud_orb_back.png";
+        public const string OrbFillSpritePath = HudArtFolder + "hud_orb_fill.png";
+        public const string OrbGlassSpritePath = HudArtFolder + "hud_orb_glass.png";
+        public const string OrbFrameSpritePath = HudArtFolder + "hud_orb_frame.png";
+        public const string GritFrameSpritePath = HudArtFolder + "hud_grit_frame.png";
+        public const string GritFillSpritePath = HudArtFolder + "hud_grit_fill.png";
+        public const string PlateSpritePath = HudArtFolder + "hud_plate.png";
+        public const string StatusRingSpritePath = HudArtFolder + "hud_status_ring.png";
+        public const string MenuWingSpritePath = HudArtFolder + "hud_menu_wing.png";
+        /// <summary>Bölüm ve altın levhası: iki ucu üçgen taşlı (9-dilim: sol/sağ 22, alt/üst 9).</summary>
+        public const string CrestSpritePath = HudArtFolder + "hud_crest.png";
+        public static readonly Vector4 CrestBorders = new Vector4(22f, 9f, 22f, 9f);
+        /// <summary>Açıklama kutusu ve ganimet levhası: koyu cam (9-dilim 8).</summary>
+        public const string TipSpritePath = HudArtFolder + "hud_tip.png";
+        public static readonly Vector4 TipBorders = Vector4.one * 8f;
 
         public const string HudPanelName = "HudPanel";
 
-        // 9-dilim kenarları (piksel): şerit ve kutu.
-        private const int BarBorder = 12;
+        /// <summary>Gövdenin ölçüsü (hud_wings.png).</summary>
+        public static readonly Vector2 PanelSize = new Vector2(436f, 112f);
         /// <summary>
         /// Kutunun dilim kenarları (sol, alt, sağ, üst): içteki 1 piksellik gölge sol ve üst kenarda olduğu için o kenarlar 5;
         /// böylece ortası düz kalır, büyük kutularda gölge uzayıp koyu şerit olmaz.
         /// </summary>
         public static readonly Vector4 SlotBorders = new Vector4(5f, 4f, 4f, 5f);
 
-        private const float PanelBottom = 8f;
+        private const float PanelBottom = 2f;
         /// <summary>
         /// Panel (açıklama kutusu dahil) bu oranda küçültülür: ekranı az kaplasın. 2/3: 1080p'de (canvas 3x) her çizim
         /// pikseli tam 2 ekran pikseli olur, çizim ve yazı keskin kalır.
         /// </summary>
         public const float PanelScale = 2f / 3f;
-        // Bölümler arası mesafe (şerit yayvan dursun).
-        private const float PanelSpacing = 16f;
-        // Ejderhanın düz kesik ensesi şeridin dış çizgisine biner; ensenin gerisinde yalnızca boynuz ucu kalır
-        // (çizimde kesik kenar soldan 4 piksel içeride), o da şeridin üstüne uzanır.
-        private const float DragonOverlap = 5f;
-        // Can oluğu: şeridin üst kenarına oturur, iki yandan içeride.
-        // Can oyunun en önemli bilgisi: kalın ve geniş oluk.
-        private const float HealthHeight = 18f;
-        private const float HealthSideInset = 30f;
-        private const float HealthRise = 2f;
-        /// <summary>Can dolumunun sivri uçlardan içerisi (çerçeve dilimi 12; düz kısım 10'dan başlar).</summary>
-        private const float HealthTipInset = 10f;
-        /// <summary>Gerilim kristali: oluğun sol ucunun üstünde, biraz dışarı taşar.</summary>
-        private static readonly Vector2 GritGemSize = new Vector2(36f, 50f);
-        private const float GritGemOffset = -8f;
-        // Oluk çerçevesinin kalınlığı (dolum bunun içinde).
-        private const float FrameInset = 3f;
+        // Kürenin merkezi (panelin alt ortasından) ve parçalarının ölçüleri.
+        private const float OrbCenterY = 58f;
+        private const float OrbGlassSize = 62f;
+        private const float OrbRadius = 39f;
+        private static readonly Vector2 OrbFrameSize = new Vector2(92f, 100f);
+        private static readonly Vector2 GritSize = new Vector2(112f, 100f);
+        // Çerçeve ve hilal çizimlerinde kürenin merkezi alttan 42 pikselde, görselin ortası 50'de.
+        private const float OrbArtRise = 8f;
+        private static readonly Vector2 PlateSize = new Vector2(100f, 15f);
+        // Kürenin tepesindeki taş panelin üstüne 4 birim taşar: durum şeridi onun üstünde.
+        private const float StatusGap = 6f;
         // Bölüm plakasının ekranın sağ üst köşesine uzaklığı.
         private const float PlaqueMargin = 8f;
-        // Açıklama kutusu: can oluğunun hemen üstünde açılır.
         // 8 px fontla satırda ~28 harf.
         private const float TooltipWidth = 240f;
-        private const float TooltipGap = 3f;
-        /// <summary>Durum şeridinin can barından yüksekliği.</summary>
-        private const float StatusGap = 2f;
 
         public static Font PixelFont()
         {
@@ -118,10 +104,7 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         public static Sprite SlotSprite() => HudSprite(SlotSpritePath, SlotBorders);
-
-        /// <summary>Alt HUD şeridinin dokusu (dilimli; ekstra menü şeridi de kullanır).</summary>
-        public static Sprite BarSprite() => HudSprite(BarSpritePath, Vector4.one * BarBorder);
-        public static Sprite PlaqueSprite() => HudSprite(PlaqueSpritePath, Vector4.one * BarBorder);
+        public static Sprite TipSprite() => HudSprite(TipSpritePath, TipBorders);
 
         /// <summary>Ekstra menü şeridinin simgeleri (32x32, 16x16 çizimin iki katı; tek renk kemik tonu, koyu dış çizgi): çanta, harita, yetenek ağacı, çark.</summary>
         public static readonly string[] MenuIconPaths =
@@ -150,30 +133,46 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// Boş şerit: içindekileri soldan sağa dizer ve onlara göre boyunu alır. Ejderhalar düzene katılmaz, uçlara oturur.
-        /// Simgelerin ortak açıklama kutusu da burada kurulur.
+        /// Açık sahnenin HUD'unu yeni çizimlerle değiştirir: yalnızca gövde, levha, ganimet levhası ve menü kanadı. Sahneyi
+        /// baştan kurmaz; prefab'lara ve post-process'e dokunmadığı için Unity'den yapılan ayarlar korunur.
         /// </summary>
+        public static void RefreshHud(GameObject canvas)
+        {
+            var health = Object.FindAnyObjectByType<PlayerCombat>(FindObjectsInactive.Include).GetComponent<Health>();
+            var font = PixelFont();
+            var old = canvas.transform.Find(HudPanelName);
+            var index = old.GetSiblingIndex();
+            Object.DestroyImmediate(old.gameObject);
+
+            var panel = BuildPanel(canvas, font);
+            BuildHealthBar(panel, health, font);
+            BuildStatusBar(panel, health.gameObject, font);
+            BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
+            Tooltip(panel).transform.SetAsLastSibling();
+            panel.SetSiblingIndex(index);
+
+            var plaque = canvas.transform.Find(RoomPlaqueName);
+            if (plaque != null)
+            {
+                HudFactory.SetSliced(plaque.Find("Background").GetComponent<Image>(), HudSprite(CrestSpritePath, CrestBorders), false, PanelScale);
+                plaque.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(18, 18, 7, 6);
+            }
+            var toast = canvas.transform.Find(LootToastName);
+            if (toast != null)
+                HudFactory.SetSliced(toast.Find("Background").GetComponent<Image>(), TipSprite());
+            var menu = canvas.GetComponentInChildren<GameMenu>(true);
+            if (menu != null)
+                menu.SetBarArt(HudSprite(MenuWingSpritePath), HudSprite(SmallSocketSpritePath), DungeonSceneBuilder.GameMenuBarOffset);
+        }
+
+        /// <summary>Boş gövde: kanatlar, üstünde ışık katmanı ve simgelerin ortak açıklama kutusu.</summary>
         public static RectTransform BuildPanel(GameObject canvas, Font font)
         {
-            var panel = HudFactory.Rect(canvas.transform, HudPanelName, new Vector2(0.5f, 0f), new Vector2(0f, PanelBottom), Vector2.zero);
+            var panel = HudFactory.Rect(canvas.transform, HudPanelName, new Vector2(0.5f, 0f), new Vector2(0f, PanelBottom), PanelSize);
             panel.localScale = Vector3.one * PanelScale;
-            // Zemin ayrı bir çocukta: panelin kendi Image'ı olsa düzen boyunu sprite'tan alırdı.
-            var background = HudFactory.Sliced(panel, "Background", BridgeSprite(), tiled: true);
-            Float(background.rectTransform);
-
-            var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            // Köprünün sivri uçları kutulara değmesin: yanlarda geniş pay.
-            row.padding = new RectOffset(34, 34, 12, 11);
-            row.spacing = PanelSpacing;
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var dragon = HudSprite(DragonSpritePath);
-            Dragon(panel, dragon, left: true);
-            Dragon(panel, dragon, left: false);
+            HudFactory.Fill(panel, "HudWings", Color.white).sprite = HudSprite(WingsSpritePath);
+            var glyphs = HudFactory.Fill(panel, "HudGlyphs", new Color(1f, 1f, 1f, PlayerHud.GlyphIdleAlpha));
+            glyphs.sprite = HudSprite(GlyphsSpritePath);
             BuildTooltip(panel, font);
             return panel;
         }
@@ -183,11 +182,11 @@ namespace ShardsOfTheRealm.EditorTools
 
         private static void BuildTooltip(RectTransform panel, Font font)
         {
-            var tip = HudFactory.Rect(panel, "Tooltip", new Vector2(0.5f, 1f),
-                new Vector2(0f, HealthRise + HealthHeight / 2f + TooltipGap), new Vector2(TooltipWidth, 40f));
+            // Gövdenin üstünde açılır: uzun açıklama can küresini ve yuvaları kapatmasın.
+            var tip = HudFactory.Rect(panel, "Tooltip", new Vector2(0.5f, 1f), new Vector2(0f, StatusGap), new Vector2(TooltipWidth, 40f));
             tip.pivot = new Vector2(0.5f, 0f);
             Float(tip);
-            HudFactory.Sliced(tip, "Frame", SlotSprite());
+            HudFactory.Sliced(tip, "Frame", TipSprite());
             var text = HudFactory.Label(tip, "Text", font, 8, TextAnchor.MiddleLeft, Color.white);
             text.supportRichText = true;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -200,23 +199,7 @@ namespace ShardsOfTheRealm.EditorTools
             tip.gameObject.AddComponent<HudTooltip>().Configure(text);
         }
 
-        private static void Dragon(RectTransform panel, Sprite sprite, bool left)
-        {
-            var size = sprite.rect.size;
-            var image = HudFactory.Icon(panel, left ? "DragonLeft" : "DragonRight", sprite, size);
-            var rect = image.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(left ? 0f : 1f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            var x = DragonOverlap - size.x / 2f;
-            rect.anchoredPosition = new Vector2(left ? x : -x, 0f);
-            // Çizim sağa bakar; soldaki aynalanır: ikisi de dışa bakar, düz ensesi şeride yaslanır.
-            if (left)
-                rect.localScale = new Vector3(-1f, 1f, 1f);
-            Float(rect);
-        }
-
-        /// <summary>Panelin dizilimine katılmayan parça (ejderha, can oluğu, açıklama kutusu).</summary>
-        /// <summary>Plakanın içi koyu ve dolu: çerçevenin içinden duvarlar görünüp yazının üstüne binmesin.</summary>
+        /// <summary>Levhanın dizilimine katılmayan parça (zemin, açıklama kutusu).</summary>
         private static void Float(RectTransform rect) => rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 
         /// <summary>Panelin dizilimine kendi boyuyla katılır.</summary>
@@ -230,48 +213,50 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Panelin boyunu hemen hesaplar (sahne kaydedilmeden ve testlerde).</summary>
         public static void Relayout(RectTransform panel) => LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
 
-        /// <summary>Şeridin üst kenarındaki can oluğu: bronz çerçeve, içinde kırmızı dolum ve "Can 80/100".</summary>
+        /// <summary>Gövdenin ortası: Gerilim hilalleri, can küresi (arka cam, sıvı, parlama, çerçeve) ve altında can levhası.</summary>
         public static PlayerHud BuildHealthBar(RectTransform panel, Health health, Font font)
         {
-            var root = HudFactory.Rect(panel, "HealthBar", new Vector2(0.5f, 1f), new Vector2(0f, HealthRise), Vector2.zero);
-            root.anchorMin = new Vector2(0f, 1f);
-            root.anchorMax = new Vector2(1f, 1f);
+            var root = HudFactory.Rect(panel, "HealthBar", new Vector2(0.5f, 0f), new Vector2(0f, OrbCenterY), Vector2.one * OrbGlassSize);
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(-2f * HealthSideInset, HealthHeight);
             Float(root);
 
-            HudFactory.Sliced(root, "Frame", HudSprite(HealthFrameSpritePath, HealthFrameBorders));
-            // Dolum oluğun düz kısmında: sivri uçlar çerçevenin kristal başlıkları.
-            var fill = HudFactory.Fill(root, "Fill", Color.white);
-            fill.sprite = HudSprite(HealthFillSpritePath);
-            fill.rectTransform.offsetMin = new Vector2(HealthTipInset, FrameInset);
-            fill.rectTransform.offsetMax = new Vector2(-HealthTipInset, -FrameInset);
-            var label = HudFactory.Label(root, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
+            // Hilaller kürenin arkasında: alttan yukarı dolar, renk PlayerHud'dan.
+            var crescent = HudFactory.Rect(root, "GritCrescent", new Vector2(0.5f, 0.5f), new Vector2(0f, OrbArtRise), GritSize);
+            crescent.pivot = new Vector2(0.5f, 0.5f);
+            HudFactory.Fill(crescent, "Frame", Color.white).sprite = HudSprite(GritFrameSpritePath);
+            var gritFill = HudFactory.ShapedFill(crescent, "Fill", HudSprite(GritFillSpritePath), PlayerHud.GritLow, true);
+
+            HudFactory.Fill(root, "Back", Color.white).sprite = HudSprite(OrbBackSpritePath);
+            var fill = HudFactory.ShapedFill(root, "Fill", HudSprite(OrbFillSpritePath), Color.white, true);
+            fill.fillAmount = 1f;
+            HudFactory.Fill(root, "Glass", Color.white).sprite = HudSprite(OrbGlassSpritePath);
+
+            var frame = HudFactory.Rect(root, "Frame", new Vector2(0.5f, 0.5f), new Vector2(0f, OrbArtRise), OrbFrameSize);
+            frame.pivot = new Vector2(0.5f, 0.5f);
+            HudFactory.Fill(frame, "Art", Color.white).sprite = HudSprite(OrbFrameSpritePath);
+
+            var plate = HudFactory.Rect(root, "Plate", new Vector2(0.5f, 0.5f), new Vector2(0f, 1f - OrbRadius), PlateSize);
+            plate.pivot = new Vector2(0.5f, 0.5f);
+            HudFactory.Sliced(plate, "Art", HudSprite(PlateSpritePath, new Vector4(10f, 0f, 10f, 0f)));
+            var label = HudFactory.Label(plate, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(label.rectTransform);
 
-            // Gerilim kristali: oluğun sol ucuna oturan dikey elmas, aşağıdan yukarı mor dolar.
-            var gem = HudFactory.Rect(root, "GritCrystal", new Vector2(0f, 0.5f), new Vector2(GritGemOffset, 0f), GritGemSize);
-            gem.pivot = new Vector2(0.5f, 0.5f);
-            var gemFrame = HudFactory.Fill(gem, "Frame", Color.white);
-            gemFrame.sprite = HudSprite(GritGemSpritePath);
-            var gritFill = HudFactory.ShapedFill(gem, "Fill", HudSprite(GritMaskSpritePath), PlayerHud.GritLow, true);
-
             var hud = panel.gameObject.AddComponent<PlayerHud>();
-            // Önce kristal: Bind abone olurken kristal yoksa yedek ince şerit kurardı.
-            hud.BindGrit(gritFill);
+            // Önce hilal: Bind abone olurken bağlı değilse yedek ince şerit kurardı.
+            hud.BindGrit(gritFill, panel.Find("HudGlyphs").GetComponent<Image>());
             hud.Bind(health, label, fill.rectTransform);
             return hud;
         }
 
-        /// <summary>Can barının hemen üstünde, kılıç/kalkan/yetenek yüklerinin simgeleri (yalnız etkin olanlar).</summary>
+        /// <summary>Kürenin üstünde, kılıç/kalkan/yetenek yüklerinin simgeleri (yalnız etkin olanlar).</summary>
         public static StatusBar BuildStatusBar(RectTransform panel, GameObject player, Font font)
         {
             var root = HudFactory.Rect(panel, "StatusBar", new Vector2(0.5f, 1f),
-                new Vector2(0f, HealthRise + HealthHeight / 2f + StatusGap), new Vector2(0f, StatusBar.IconSize));
+                new Vector2(0f, StatusGap), new Vector2(0f, StatusBar.IconSize));
             root.pivot = new Vector2(0.5f, 0f);
             Float(root);
             var bar = root.gameObject.AddComponent<StatusBar>();
-            bar.Bind(player, font, SlotSprite(), Tooltip(panel));
+            bar.Bind(player, font, HudSprite(StatusRingSpritePath), Tooltip(panel));
             bar.SetHexIcon(UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(HexIconPath));
             return bar;
         }
@@ -281,8 +266,11 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static SkillBar BuildSkillBar(RectTransform panel, PlayerCombat combat, PlayerDodge dodge, Font font)
         {
-            var root = HudFactory.Rect(panel, "SkillBar", new Vector2(0.5f, 0.5f), Vector2.zero, SkillBar.Size);
+            var root = HudFactory.Rect(panel, "SkillBar", new Vector2(0.5f, 0f), Vector2.zero, PanelSize);
+            Float(root);
             var bar = root.gameObject.AddComponent<SkillBar>();
+            var cap = HudSprite(HudArtFolder + "hud_key.png");
+            var ward = HudSprite(HudArtFolder + "hud_glyph_r.png");
             bar.Bind(combat, dodge, font, new[]
             {
                 SandboxSceneBuilder.LoadSprite(SandboxSceneBuilder.SwordSpritePath),
@@ -294,8 +282,20 @@ namespace ShardsOfTheRealm.EditorTools
                 null,
                 // Can iksiri (Q).
                 HudSprite(PotionIconPath),
-            }, HudSprite(HexSpritePath), Tooltip(panel), HudSprite(HexMaskSpritePath));
-            Fit(root);
+            }, new SkillBar.SlotArt
+            {
+                Large = HudSprite(LargeSocketSpritePath),
+                Small = HudSprite(SmallSocketSpritePath),
+                LargeMask = HudSprite(LargeSocketMaskPath),
+                SmallMask = HudSprite(SmallSocketMaskPath),
+                Glyphs = new[] { null, ward, null, HudSprite(HudArtFolder + "hud_glyph_z.png"), ward, null },
+                KeyCaps = new[]
+                {
+                    HudSprite(HudArtFolder + "hud_key_lmb.png"), HudSprite(HudArtFolder + "hud_key_rmb.png"),
+                    HudSprite(HudArtFolder + "hud_key_space.png"), cap, cap, cap,
+                },
+                KeyHasText = new[] { false, false, false, true, true, true },
+            }, Tooltip(panel));
             return bar;
         }
 
@@ -356,10 +356,10 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var plaque = HudFactory.Rect(canvas.transform, RoomPlaqueName, Vector2.one, -Vector2.one * PlaqueMargin, Vector2.zero);
             // Doku ayrı çocukta (panelin zemini gibi), yoksa levha boyunu sprite'tan alırdı.
-            Float(HudFactory.Sliced(plaque, "Background", HudSprite(BannerSpritePath, BannerBorders), false, PanelScale).rectTransform);
+            Float(HudFactory.Sliced(plaque, "Background", HudSprite(CrestSpritePath, CrestBorders), false, PanelScale).rectTransform);
             var row = plaque.gameObject.AddComponent<HorizontalLayoutGroup>();
-            // Sancağın sivri uçlarına yazı değmesin.
-            row.padding = new RectOffset(16, 16, 7, 6);
+            // Levhanın uçlarındaki taşlara yazı değmesin.
+            row.padding = new RectOffset(18, 18, 7, 6);
             row.spacing = 6f;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = true;
@@ -382,7 +382,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var panel = HudFactory.Rect(canvas.transform, LootToastName, Vector2.zero, new Vector2(-400f, LootToastY), Vector2.zero);
             panel.localScale = Vector3.one * PanelScale;
-            Float(HudFactory.Sliced(panel, "Background", SlotSprite()).rectTransform);
+            Float(HudFactory.Sliced(panel, "Background", TipSprite()).rectTransform);
             var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(6, 8, 4, 4);
             row.spacing = 4f;

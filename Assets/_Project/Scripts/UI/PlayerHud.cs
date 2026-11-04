@@ -5,10 +5,10 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Oyuncunun canını gösterir (HUD panelinin üst kenarındaki oluk): kırmızı dolum ve üstünde "Can 80/100".
+    /// Oyuncunun canını gösterir (HUD'un ortasındaki küre): kan kırmızısı sıvı alttan dolar, altındaki levhada "Can 80/100".
     /// Geçici kalkan puanı varsa (Hiçlik takımı, Kalkan Darbesi) yanında "+6" yazar. Oyuncuda Gerilim (PlayerGrit) varsa
-    /// can çubuğunun alt kenarında ince mor (kristal) bir Gerilim çubuğu (oyun başlayınca kurulur): darbeye yetecek kadar
-    /// dolunca parlak, yetmiyorsa soluk; Gerilim yetmeden darbe istenince bir an kırmızı yanar.
+    /// küreyi saran iki hilal alttan dolar: darbeye yetecek kadar dolunca parlak, yetmiyorsa soluk; Gerilim yetmeden darbe
+    /// istenince bir an kırmızı yanar. Kanatlardaki glif ve kristal ışığı da Gerilim'le güçlenir.
     /// </summary>
     public class PlayerHud : MonoBehaviour
     {
@@ -22,6 +22,8 @@ namespace ShardsOfTheRealm.UI
         private Gameplay.Player.ShieldBash bash;
         [Tooltip("Gerilim kristalinin dolan maskesi (Filled; boşsa can çubuğunun altında ince şerit kurulur).")]
         [SerializeField] private Image gritFill;
+        [Tooltip("Kanatlardaki glif ve kristal ışığı katmanı (saydamlığı Gerilim'e bağlı).")]
+        [SerializeField] private Image glyphLayer;
         private float gritFlash;
 
         // Kristal teması: darbeye yetince parlak lavanta-mor, yetmezken soluk çivit.
@@ -31,13 +33,22 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Gerilim çubuğunun kalınlığı (HUD birimi).</summary>
         public const float GritHeight = 4f;
 
+        /// <summary>Gerilim boşken glif ışığının saydamlığı (soluk nefes) ve doluyken ulaştığı üst sınır.</summary>
+        public const float GlyphIdleAlpha = 0.1f;
+        public const float GlyphFullAlpha = 0.85f;
+
+        /// <summary>Glif ışığının saydamlığı: Gerilim'le artar, üstüne hafif bir nefes biner.</summary>
+        public static float GlyphAlpha(float gritFraction, float time) =>
+            Mathf.Lerp(GlyphIdleAlpha, GlyphFullAlpha, Mathf.Clamp01(gritFraction)) + 0.05f * Mathf.Sin(time * 2f);
+
         /// <summary>Gerilim çubuğunun dolu oranı (0..1; çubuk yoksa 0).</summary>
         public float GritFraction => gritFill == null ? 0f : gritFill.type == Image.Type.Filled ? gritFill.fillAmount : gritFill.rectTransform.anchorMax.x;
 
         public string HealthText => healthLabel != null ? healthLabel.text : string.Empty;
         public bool HasBar => fill != null;
         /// <summary>Çubuğun dolu oranı (0..1).</summary>
-        public float BarFraction => fill != null ? fill.anchorMax.x : 0f;
+        public float BarFraction => fill == null ? 0f :
+            fill.TryGetComponent(out Image image) && image.type == Image.Type.Filled ? image.fillAmount : fill.anchorMax.x;
 
         public static string FormatHealth(int current, int max, int shield = 0) =>
             shield > 0
@@ -45,7 +56,11 @@ namespace ShardsOfTheRealm.UI
                 : Core.Localization.Loc.Format("hud.health", current, max);
 
         /// <summary>Gerilim kristalinin dolumunu bağlar (HUD kurulumu; Filled görsel).</summary>
-        public void BindGrit(Image crystalFill) => gritFill = crystalFill;
+        public void BindGrit(Image crystalFill, Image glyphs = null)
+        {
+            gritFill = crystalFill;
+            glyphLayer = glyphs;
+        }
 
         public void Bind(Health health, Text label, RectTransform barFill = null)
         {
@@ -140,6 +155,12 @@ namespace ShardsOfTheRealm.UI
             }
             var ready = bash == null || grit.Current >= bash.MinGrit;
             gritFill.color = Color.Lerp(ready ? GritReady : GritLow, GritDenied, gritFlash);
+            if (glyphLayer != null)
+            {
+                var glow = Color.Lerp(Color.white, GritDenied, gritFlash);
+                glow.a = GlyphAlpha(grit.Fraction, Time.unscaledTime);
+                glyphLayer.color = glow;
+            }
         }
 
         private void OnChanged(int current, int max)
