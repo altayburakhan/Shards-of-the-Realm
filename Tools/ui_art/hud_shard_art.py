@@ -1,6 +1,6 @@
 # "Kirik Hilal" HUD cizimleri (1 piksel = 1 panel birimi). Bicimler isaretli uzaklik alanlariyla (SDF) tanimlanir,
 # kabartma isigi sol ustten hesaplanir ve sinirli renk rampalarina indirilir: elle golgelenmis metal gibi durur.
-# Kullanim: python3 hud_shard_art.py <cikti_klasoru>
+# Kullanim: python3 hud_shard_art.py <Art/UI/Hud klasoru> (menu cizimleri yanindaki Menu/Resources/MenuArt'a yazilir)
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'character_pipeline'))
 from png import write_png
@@ -521,8 +521,209 @@ ASSETS = (
     ('hud_menu_wing', menu_wing), ('hud_crest', crest), ('hud_tip', tip_frame),
 )
 
+# ---- Oyun menusu (envanter): HUD'la ayni tas, gumus ve kristal. Cikti Art/UI/Menu/Resources/MenuArt (Resources.Load) ----
+
+def chamfer_field(w, h, c):
+    pts = [(c, 0), (w - c, 0), (w, c), (w, h - c), (w - c, h), (c, h), (0, h - c), (0, c)]
+    return lambda x, y: polygon(x, y, pts)
+
+def seamless_stone(x, y, period=22):
+    # stone_at'in dosenebilen hali: butun desenler period'a bolunur.
+    a = (x + y) % period; b = (x - y) % period
+    if a == 0 or b == 0: return STONE[0]
+    if a == 1 and ((x % period) // 5) % 2 == 0: return STONE[3]
+    return STONE[2] if ((x % period) * 7 + (y % period) * 3) % 11 else STONE[1]
+
+def menu_window():
+    # Pencere (9-dilim 24, orta 44 dosenir): kesik koseli kalin gumus kabartma, koyu cizgi, mor ic cizgi, faset tas.
+    n, border = 92, 24
+    f = chamfer_field(n, n, 12)
+    px = canvas(n, n)
+    for row in range(n):
+        for col in range(n):
+            x, y = col + 0.5, n - row - 0.5
+            d = f(x, y)
+            if d > 0: continue
+            t = -d
+            gx, gy = field_grad(f, x, y)
+            if t < 1: px[row][col] = OUT
+            elif t < 6: px[row][col] = ramp(METAL, bevel_light(gx, gy, t - 1, 5))
+            elif t < 7: px[row][col] = OUT
+            elif t < 8: px[row][col] = CRYSTAL[3] if gx * LIGHT[0] + gy * LIGHT[1] > 0 else CRYSTAL[0]
+            else: px[row][col] = seamless_stone(col - border, row - border)
+    return n, n, px
+
+def menu_corner():
+    # Pencere kosesi (sol ust; digerleri aynalanir): gumus topuz, ucgen tas ve disa uzanan kristal kumesi.
+    n = 48
+    px = canvas(n, n)
+    c = 21
+    for deg, ln, wd in ((135, 20, 5), (168, 16, 4), (102, 16, 4)):
+        shard(px, c, n - c, math.radians(deg), ln, wd, h=n, ox=0)
+    def f(x, y):
+        return smin(circle(x, y, c, c, 12), min(segment(x, y, c, c, n, c, 7, 3), segment(x, y, c, c, c, 0, 7, 3)), 5)
+    for row in range(n):
+        for col in range(n):
+            x, y = col + 0.5, n - row - 0.5
+            # Tuval y'si alttan: kose tuvalin sol ustunde dursun diye y aynalanir.
+            yy = n - y
+            d = f(x, yy)
+            if d > 1: continue
+            if d > 0: px[row][col] = OUT; continue
+            gx, gy = field_grad(f, x, yy)
+            px[row][col] = ramp(METAL, bevel_light(gx, -gy, -d, 4)) if -d < 4 else (OUT if -d < 5 else stone_at(col, row))
+    triangle_gem(px, c, n - c, 6, n)
+    return n, n, px
+
+def menu_panel():
+    # Icerik paneli (9-dilim 12, orta 12 dosenir): ince gumus kenar, koyu cam zemin.
+    n, border = 36, 12
+    f = chamfer_field(n, n, 5)
+    px = canvas(n, n)
+    fill, dot = hx('#141026'), hx('#191430')
+    for row in range(n):
+        for col in range(n):
+            x, y = col + 0.5, n - row - 0.5
+            d = f(x, y)
+            if d > 0: continue
+            t = -d
+            gx, gy = field_grad(f, x, y)
+            if t < 1: px[row][col] = OUT
+            elif t < 3: px[row][col] = ramp(METAL[:6], bevel_light(gx, gy, t - 1, 2))
+            elif t < 4: px[row][col] = OUT
+            else: px[row][col] = dot if (col - row) % 12 == 0 else fill
+    return n, n, px
+
+def white_shape(w, h, f):
+    px = canvas(w, h)
+    for row in range(h):
+        for col in range(w):
+            if f(col + 0.5, h - row - 0.5) <= 0: px[row][col] = (255, 255, 255, 255)
+    return w, h, px
+
+def menu_chamfer():
+    # Duz beyaz kesik koseli sekil (9-dilim 6): dugme ve hucre zemini, rengi Image.color'dan.
+    return white_shape(18, 18, chamfer_field(18, 18, 4))
+
+def menu_gloss():
+    # Dugmenin kabartmasi (9-dilim 6): ust kenarda isik, alt kenarda golge, orta saydam.
+    n = 18
+    f = chamfer_field(n, n, 4)
+    px = canvas(n, n)
+    for row in range(n):
+        for col in range(n):
+            x, y = col + 0.5, n - row - 0.5
+            t = -f(x, y)
+            if t < 0 or t > 2: continue
+            gx, gy = field_grad(f, x, y)
+            lit = gx * LIGHT[0] + gy * LIGHT[1]
+            px[row][col] = (255, 255, 255, 60) if lit > 0 else (0, 0, 0, 110)
+    return n, n, px
+
+def cell_frame():
+    # Canta hucresinin cercevesi (9-dilim 6): acik gumus, Image.color ile boyanir; icerisi saydam, ust ic kenarda golge.
+    n = 18
+    f = chamfer_field(n, n, 4)
+    px = canvas(n, n)
+    ramp_light = METAL[3:6]
+    for row in range(n):
+        for col in range(n):
+            x, y = col + 0.5, n - row - 0.5
+            d = f(x, y)
+            if d > 0: continue
+            t = -d
+            gx, gy = field_grad(f, x, y)
+            lit = gx * LIGHT[0] + gy * LIGHT[1]
+            if t < 1: px[row][col] = OUT
+            elif t < 3: px[row][col] = ramp(ramp_light, 0.5 + 0.5 * lit)
+            elif t < 4 and lit > 0: px[row][col] = (0, 0, 0, 130)
+    return n, n, px
+
+def inv_ring(size, rim):
+    # Yuvarlak yuvanin halkasi: acik gumus (Image.color ile boyanir), icerisi saydam, ust ic kenarda golge.
+    px = canvas(size, size)
+    c = (size - 1) / 2
+    r = size / 2
+    ramp_light = METAL[3:]
+    for row in range(size):
+        for col in range(size):
+            dx, dy = col - c, c - row
+            q = math.hypot(dx, dy)
+            t = r - 0.5 - q
+            if t < 0: continue
+            lit = (dx * LIGHT[0] + dy * LIGHT[1]) / (q or 1)
+            if t < 1: px[row][col] = OUT
+            elif t < rim:
+                m = (t - 1) / max(rim - 1, 1)
+                px[row][col] = ramp(ramp_light, 0.5 + 0.5 * lit * (1 if m < 0.5 else -1))
+            elif t < rim + 1: px[row][col] = OUT
+            elif t < rim + 3 and lit > 0.2: px[row][col] = (0, 0, 0, 120)
+    return size, size, px
+
+def inv_disc(size, inset=1):
+    c = (size - 1) / 2
+    return white_shape(size, size, lambda x, y: math.hypot(x - 0.5 - c, y - 0.5 - c) - (size / 2 - inset))
+
+def inv_glow(size, inset=2):
+    # Tier rengi: yuvanin icinde alttan yukari sonen beyaz.
+    w, h, px = inv_disc(size, inset)
+    for row in range(h):
+        k = (row + 0.5) / h
+        a = int(255 * k ** 2.2)
+        for col in range(w):
+            if px[row][col][3]: px[row][col] = (255, 255, 255, a)
+    return w, h, px
+
+def accessory_glyph(kind):
+    # Kucuk yuvalarin isareti (16x16): yazi sigmaz, yuzuk ve kolye cizimi durur.
+    n = 16
+    px = canvas(n, n)
+    c = hx('#ffffff')
+    if kind == 'ring':
+        for row in range(n):
+            for col in range(n):
+                q = math.hypot(col - 7.5, row - 9)
+                if 3.6 <= q <= 5.4: px[row][col] = c
+        for x, y in ((6, 3), (7, 2), (8, 2), (9, 3), (7, 3), (8, 3), (7, 4), (8, 4)): px[y][x] = c
+    else:
+        pts = [(7.5 + 6 * math.cos(math.pi * i / 10), 1 + 6.5 * math.sin(math.pi * i / 10)) for i in range(11)]
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            line(px, ax, ay, bx, by, c)
+        for x, y in ((7, 8), (8, 8), (6, 9), (9, 9), (5, 10), (10, 10), (6, 11), (9, 11), (7, 12), (8, 12), (7, 13), (8, 13)):
+            px[y][x] = c
+        for x in range(6, 10): px[10][x] = c
+    return n, n, px
+
+def watermark():
+    # Bos ayrinti panelinin filigrani (72x72): kirik ucgen parca, ince cizgiler; rengi ve saydamligi Image.color'dan.
+    n = 72
+    px = canvas(n, n)
+    c = (255, 255, 255, 255)
+    top, left, right = (35, 3), (3, 62), (68, 62)
+    for a, b in ((top, left), (top, right), (left, right)):
+        line(px, a[0], a[1], b[0], b[1], c)
+    inner_top, inner_l, inner_r = (35, 17), (14, 56), (57, 56)
+    for a, b in ((inner_top, inner_l), (inner_top, inner_r), (inner_l, inner_r)):
+        line(px, a[0], a[1], b[0], b[1], c)
+    for a, b in (((35, 17), (29, 34)), ((29, 34), (41, 40)), ((41, 40), (35, 56))):
+        line(px, a[0], a[1], b[0], b[1], c)
+    return n, n, px
+
+MENU_ASSETS = (
+    ('menu_window', menu_window), ('menu_corner', menu_corner), ('menu_panel', menu_panel), ('menu_chamfer', menu_chamfer),
+    ('menu_gloss', menu_gloss), ('menu_crest', crest), ('inv_cell_frame', cell_frame),
+    ('inv_ring_l', lambda: inv_ring(48, 4)), ('inv_ring_s', lambda: inv_ring(30, 3)),
+    ('inv_disc_l', lambda: inv_disc(48)), ('inv_disc_s', lambda: inv_disc(30)),
+    ('inv_glow_l', lambda: inv_glow(48)), ('inv_glow_s', lambda: inv_glow(30)),
+    ('inv_watermark', watermark), ('inv_glyph_ring', lambda: accessory_glyph('ring')), ('inv_glyph_necklace', lambda: accessory_glyph('necklace')),
+)
+
 if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for name, fn in ASSETS:
         write_png(os.path.join(out, name + '.png'), *fn())
+    menu = os.path.join(out, '..', 'Menu', 'Resources', 'MenuArt')
+    os.makedirs(menu, exist_ok=True)
+    for name, fn in MENU_ASSETS:
+        write_png(os.path.join(menu, name + '.png'), *fn())
