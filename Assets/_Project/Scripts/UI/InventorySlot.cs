@@ -5,10 +5,10 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Envanterde bir kutu (karakter üstündeki yuva, çanta hücresi ya da parşömen): tıklayınca seçilir (ayrıntısı
-    /// ortada), çift tıklayınca takılır/çıkarılır, sürükleyip başka bir kutuya ya da pencerenin dışına (yere) bırakılır.
+    /// Envanterde bir kutu (karakter üstündeki yuva, çanta hücresi ya da parşömen): üstüne gelince ayrıntısı yanında
+    /// açılır, çift tıklayınca takılır/çıkarılır, sürükleyip başka bir kutuya ya da pencerenin dışına (yere) bırakılır.
     /// Olayları sahibine (GameMenu) iletir. Sade canlılık (oyun durmuşken de: Time.unscaled*): üstüne gelince kenarı
-    /// açılır, seçiliyken altın; sürüklenen parçayı alabilecekse kenarı yavaşça yanıp söner; takılınca bir an parlayıp
+    /// açılır; sürüklenen parçayı alabilecekse kenarı yavaşça yanıp söner; takılınca bir an parlayıp
     /// zıplar (Pulse), olmayınca kırmızı yanıp titrer (Deny).
     /// </summary>
     public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler,
@@ -34,7 +34,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kenarın durgun rengi.</summary>
         public Color EdgeColor = InventoryStyle.SlotEdge;
         public bool Hovered;
-        public bool Selected;
         /// <summary>Sürüklenen parçayı alabilir: kenarı yanıp söner.</summary>
         public bool Highlighted;
 
@@ -62,8 +61,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kenarın şu anki rengi (Update de kullanır; düzenleyicide de doğru görünsün diye GameMenu çağırır).</summary>
         public Color CurrentEdge(float time)
         {
-            if (Selected)
-                return InventoryStyle.Gold;
             if (Hovered)
                 return InventoryStyle.HoverEdge;
             if (Highlighted)

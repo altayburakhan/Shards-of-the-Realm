@@ -694,28 +694,13 @@ def accessory_glyph(kind):
         for x in range(6, 10): px[10][x] = c
     return n, n, px
 
-def watermark():
-    # Bos ayrinti panelinin filigrani (72x72): kirik ucgen parca, ince cizgiler; rengi ve saydamligi Image.color'dan.
-    n = 72
-    px = canvas(n, n)
-    c = (255, 255, 255, 255)
-    top, left, right = (35, 3), (3, 62), (68, 62)
-    for a, b in ((top, left), (top, right), (left, right)):
-        line(px, a[0], a[1], b[0], b[1], c)
-    inner_top, inner_l, inner_r = (35, 17), (14, 56), (57, 56)
-    for a, b in ((inner_top, inner_l), (inner_top, inner_r), (inner_l, inner_r)):
-        line(px, a[0], a[1], b[0], b[1], c)
-    for a, b in (((35, 17), (29, 34)), ((29, 34), (41, 40)), ((41, 40), (35, 56))):
-        line(px, a[0], a[1], b[0], b[1], c)
-    return n, n, px
-
 MENU_ASSETS = (
     ('menu_window', menu_window), ('menu_corner', menu_corner), ('menu_panel', menu_panel), ('menu_chamfer', menu_chamfer),
     ('menu_gloss', menu_gloss), ('menu_crest', crest), ('inv_cell_frame', cell_frame),
     ('inv_ring_l', lambda: inv_ring(48, 4)), ('inv_ring_s', lambda: inv_ring(30, 3)),
     ('inv_disc_l', lambda: inv_disc(48)), ('inv_disc_s', lambda: inv_disc(30)),
     ('inv_glow_l', lambda: inv_glow(48)), ('inv_glow_s', lambda: inv_glow(30)),
-    ('inv_watermark', watermark), ('inv_glyph_ring', lambda: accessory_glyph('ring')), ('inv_glyph_necklace', lambda: accessory_glyph('necklace')),
+    ('inv_glyph_ring', lambda: accessory_glyph('ring')), ('inv_glyph_necklace', lambda: accessory_glyph('necklace')),
 )
 
 if __name__ == '__main__':

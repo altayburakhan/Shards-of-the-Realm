@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
@@ -224,12 +225,16 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(menu.QuickMove((int)GameMenu.DollSlot.Weapon), "Kılıç çıkarılamaz");
             Assert.IsFalse(menu.QuickMove(GameMenu.BagId(5)), "Boş hücre bir şey yapmaz");
 
-            menu.Select(GameMenu.BagId(0));
-            Assert.AreEqual(load("iron_shield").Name, menu.DetailsTitle, "Seçilen parçanın ayrıntısı ortada");
-            Assert.IsTrue(menu.UseSelected(), "Tak düğmesi seçili parçayı takar (eskisiyle yer değiştirir)");
-            Assert.AreEqual((int)GameMenu.DollSlot.Shield, menu.SelectedSlot, "Seçim parçayla birlikte yuvasına geçer");
-            menu.Select(-1);
-            Assert.AreEqual(string.Empty, menu.DetailsTitle, "Seçim yoksa ayrıntı yok");
+            menu.ShowTip(GameMenu.BagId(0));
+            Assert.AreEqual(load("iron_shield").Name, menu.TipTitle, "Üstüne gelinen parçanın ayrıntısı açılır");
+            Assert.IsTrue(menu.QuickMove(GameMenu.BagId(0)), "Takılınca eskisiyle yer değiştirir");
+            Assert.AreEqual(load("iron_shield").Name, menu.TipTitle, "Kutunun yeni içeriğini yazar");
+            menu.ShowTip(GameMenu.BagId(5));
+            Assert.IsFalse(menu.IsTipShown, "Boş çanta hücresinde kutu yok");
+            menu.ShowTip((int)GameMenu.DollSlot.Boots);
+            Assert.AreEqual(Loc.Get("slot.boots"), menu.TipTitle, "Boş yuva adını yazar");
+            menu.ShowTip(-1);
+            Assert.AreEqual(string.Empty, menu.TipTitle, "Fare ayrılınca kapanır");
             menu.Close();
         }
 

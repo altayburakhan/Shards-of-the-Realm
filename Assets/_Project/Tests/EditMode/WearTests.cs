@@ -1,0 +1,127 @@
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using ShardsOfTheRealm.EditorTools;
+using ShardsOfTheRealm.Gameplay.Equipment;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using ShardsOfTheRealm.UI;
+using ShardsOfTheRealm.World;
+using UnityEditor;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Tests
+{
+    /// <summary>Ayakkabı ve eldiven yuvaları; envanterde fareyle açılan ayrıntı kutusu.</summary>
+    public class WearTests
+    {
+        private GameObject hero;
+        private GameObject canvas;
+        private PlayerEquipment equipment;
+        private EquipmentBag bag;
+        private GameMenu menu;
+
+        private static EquipmentDefinition Load(string id) =>
+            AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id));
+
+        [SetUp]
+        public void SetUp()
+        {
+            hero = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                SandboxSceneBuilder.PrefabPath(SandboxSceneBuilder.DefaultRoot)));
+            // EditMode'da Awake çalışmaz: değerler elle kurulur.
+            var upgrades = hero.GetComponent<PlayerUpgrades>();
+            typeof(PlayerUpgrades).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(upgrades, null);
+            equipment = hero.GetComponent<PlayerEquipment>();
+            bag = hero.GetComponent<EquipmentBag>();
+            equipment.Equip(Load("wooden_sword"));
+            canvas = new GameObject("Canvas", typeof(Canvas));
+            var go = new GameObject("GameMenu", typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            menu = go.AddComponent<GameMenu>();
+            menu.Bind(null, null, equipment, null, null, null, null, null, null, null, Vector2.zero);
+            menu.Open(GameMenu.Tab.Inventory);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            menu.Close();
+            Object.DestroyImmediate(canvas);
+            Object.DestroyImmediate(hero);
+        }
+
+        [TestCase("linen_shoes", EquipmentSlot.Boots)]
+        [TestCase("leather_boots", EquipmentSlot.Boots)]
+        [TestCase("chain_boots", EquipmentSlot.Boots)]
+        [TestCase("linen_gloves", EquipmentSlot.Gloves)]
+        [TestCase("leather_gloves", EquipmentSlot.Gloves)]
+        [TestCase("chain_gloves", EquipmentSlot.Gloves)]
+        public void Wear_IsValid_HasIcon_AndStats(string id, EquipmentSlot slot)
+        {
+            var item = Load(id);
+            Assert.IsNotNull(item, id);
+            Assert.AreEqual(slot, item.slot);
+            Assert.IsTrue(item.IsValid);
+            Assert.IsNotNull(EquipmentPickup.IconOf(item), "Menüde ve yerde görünen resmi");
+            Assert.IsNotEmpty(item.modifiers);
+        }
+
+        [TestCase("chain_boots", GameMenu.DollSlot.Boots, GameMenu.DollSlot.Gloves, PlayerStat.MoveSpeed)]
+        [TestCase("chain_gloves", GameMenu.DollSlot.Gloves, GameMenu.DollSlot.Boots, PlayerStat.AttackSpeed)]
+        public void Wear_GoesOnlyInItsSlot_AndItsStatsComeAndGo(string id, GameMenu.DollSlot doll, GameMenu.DollSlot wrong, PlayerStat stat)
+        {
+            var item = Load(id);
+            var stats = hero.GetComponent<PlayerUpgrades>().Stats;
+            var before = stats.Get(stat);
+            bag.TryAdd(item, EquipmentTier.Blue);
+            menu.RefreshInventory();
+
+            Assert.IsFalse(menu.MoveItem(GameMenu.BagId(0), (int)wrong), "Başka yuvaya girmez");
+            Assert.IsTrue(menu.QuickMove(GameMenu.BagId(0)), "Çift tıkla kendi yuvasına");
+            Assert.AreSame(item, equipment.ItemIn(item.slot));
+            Assert.AreEqual(EquipmentTier.Blue, equipment.TierOf(item.slot));
+            Assert.Greater(stats.Get(stat), before);
+
+            Assert.IsTrue(menu.QuickMove((int)doll), "Çantaya çıkar");
+            Assert.IsNull(equipment.ItemIn(item.slot));
+            Assert.AreEqual(before, stats.Get(stat), 1e-4f);
+            Assert.AreSame(item, bag[0].item);
+        }
+
+        [Test]
+        public void Wear_DoesNotDrop_LikeArmor()
+        {
+            var loot = EquipmentBuilder.LootSets();
+            Assert.IsFalse(loot.Any(item => item.slot == EquipmentSlot.Boots || item.slot == EquipmentSlot.Gloves));
+        }
+
+        [Test]
+        public void Tip_FitsTheWindow_ForEveryItem()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:EquipmentDefinition", new[] { EquipmentBuilder.Folder }))
+            {
+                var item = AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                bag.Take(0);
+                bag.TryAdd(item, EquipmentTier.Orange);
+                menu.RefreshInventory();
+                menu.ShowTip(GameMenu.BagId(0));
+                Assert.AreEqual(item.Name, menu.TipTitle);
+                Assert.Greater(menu.TipSize.y, 60f, item.id + " kutusu içeriğe göre uzar");
+                Assert.LessOrEqual(menu.TipSize.y, GameMenu.TipMaxHeight, item.id + " pencereye sığar");
+            }
+        }
+
+        [Test]
+        public void TipPosition_OpensBesideTheSlot_AndStaysInTheWindow()
+        {
+            var area = new Rect(-560f, -320f, 1120f, 640f);
+            var size = new Vector2(GameMenu.TipWidth, 200f);
+            var left = GameMenu.TipPosition(new Rect(-400f, 0f, 64f, 64f), area, size);
+            Assert.Greater(left.x, -336f, "Yer varsa sağında");
+            var right = GameMenu.TipPosition(new Rect(400f, 0f, 72f, 72f), area, size);
+            Assert.LessOrEqual(right.x + size.x, 400f, "Sağa sığmazsa solunda");
+            var low = GameMenu.TipPosition(new Rect(0f, -310f, 72f, 72f), area, size);
+            Assert.GreaterOrEqual(low.y - size.y, area.yMin, "Alttan taşmaz");
+        }
+    }
+}
