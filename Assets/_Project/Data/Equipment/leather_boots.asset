@@ -27,16 +27,28 @@ MonoBehaviour:
   effects: []
   ability: 0
   chestChanceBonus: 0
-  tierGlow: 0
+  tierGlow: 1
   tiers:
   - modifiers: []
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 1
+      operation: 1
+      value: 1.01
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 1
+      operation: 1
+      value: 1.02
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 1
+      operation: 1
+      value: 1.03
     effects: []
-  - modifiers: []
+  - modifiers:
+    - stat: 1
+      operation: 1
+      value: 1.04
     effects: []
   hasTiers: 1

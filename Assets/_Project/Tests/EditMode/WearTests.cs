@@ -1,4 +1,4 @@
-using System.Linq;
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 using ShardsOfTheRealm.EditorTools;
@@ -19,6 +19,8 @@ namespace ShardsOfTheRealm.Tests
         private PlayerEquipment equipment;
         private EquipmentBag bag;
         private GameMenu menu;
+
+        private const string DungeonScenePath = "Assets/_Project/Scenes/Dungeon.unity";
 
         private static EquipmentDefinition Load(string id) =>
             AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EquipmentBuilder.AssetPath(id));
@@ -88,11 +90,23 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreSame(item, bag[0].item);
         }
 
-        [Test]
-        public void Wear_DoesNotDrop_LikeArmor()
+        [TestCase("gambeson")]
+        [TestCase("leather_cuirass")]
+        [TestCase("chainmail")]
+        [TestCase("linen_shoes")]
+        [TestCase("leather_boots")]
+        [TestCase("chain_boots")]
+        [TestCase("linen_gloves")]
+        [TestCase("leather_gloves")]
+        [TestCase("chain_gloves")]
+        public void Clothes_DropLikeSwordsAndShields_AndGrowWithTier(string id)
         {
-            var loot = EquipmentBuilder.LootSets();
-            Assert.IsFalse(loot.Any(item => item.slot == EquipmentSlot.Boots || item.slot == EquipmentSlot.Gloves));
+            var item = Load(id);
+            var guid = AssetDatabase.AssetPathToGUID(EquipmentBuilder.AssetPath(id));
+            StringAssert.Contains(guid, File.ReadAllText(DungeonScenePath), "Zindandaki düşme havuzunda");
+            Assert.IsTrue(item.tierGlow, "Yerde tier rengi görünür");
+            Assert.IsNotEmpty(item.modifiers, "Değeri var");
+            Assert.Greater(item.ModifiersFor(EquipmentTier.Orange).Count, item.ModifiersFor(EquipmentTier.White).Count, "Tier ekler");
         }
 
         [Test]

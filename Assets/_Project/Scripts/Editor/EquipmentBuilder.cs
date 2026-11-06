@@ -1045,14 +1045,14 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// Zırhlar (Tools/character_pipeline/armor_frames.py ile PixelLab transfer_outfit çıktısından). Şimdilik yalnız
-        /// Sandbox'ta denenir, düşmez; değerleri sonra belirlenecek.
+        /// Zırhlar (Tools/character_pipeline/armor_frames.py ile PixelLab transfer_outfit çıktısından): kılıç ve kalkan gibi
+        /// düşer. Değerler yer tutucu; giysi güncellemesinde belirlenecek.
         /// </summary>
         public static EquipmentDefinition[] Armors() => new[]
         {
-            Armor("gambeson", "Gambeson"),
-            Armor("leather_cuirass", "Deri Zırh"),
-            Armor("chainmail", "Zincir Zırh"),
+            Armor("gambeson", "Gambeson", MaxHealth(10f)),
+            Armor("leather_cuirass", "Deri Zırh", MaxHealth(20f)),
+            Armor("chainmail", "Zincir Zırh", MaxHealth(30f)),
         };
 
         public static EquipmentDefinition Armor(string id, string displayName, params StatModifier[] defaults)
@@ -1068,16 +1068,15 @@ namespace ShardsOfTheRealm.EditorTools
                 .Where(s => s != null)
                 .ToArray();
             item.armorIcon = SandboxSceneBuilder.LoadSprite($"{ArmorArtFolder}{id}_icon.png");
-            item.tierGlow = false;
-            return Save(item);
+            return WithTiers(WithModifiers(Save(item), defaults), ArmorTiers());
         }
 
         /// <summary>Ayakkabı ve eldivenlerin resimleri: Art/UI/Inventory/Wear/{id}.png.</summary>
         public const string WearArtFolder = "Assets/_Project/Art/UI/Inventory/Wear/";
 
         /// <summary>
-        /// Ayakkabı (hareket hızı) ve eldivenler (saldırı hızı): karakterde görünmezler. Zırhlar gibi şimdilik yalnız
-        /// Sandbox'ta denenir, düşmez.
+        /// Ayakkabı (hareket hızı) ve eldivenler (saldırı hızı): karakterde görünmezler, kılıç ve kalkan gibi düşerler.
+        /// Değerler yer tutucu; giysi güncellemesinde belirlenecek.
         /// </summary>
         public static EquipmentDefinition[] Wears() => new[]
         {
@@ -1093,9 +1092,27 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var item = GetOrCreate(id, displayName, slot, defaults);
             item.armorIcon = SandboxSceneBuilder.LoadSprite($"{WearArtFolder}{id}.png");
-            item.tierGlow = false;
-            return Save(item);
+            return WithTiers(Save(item), slot == EquipmentSlot.Boots ? BootsTiers() : GlovesTiers());
         }
+
+        /// <summary>Düşmanlardan düşen bütün parçalar: kılıç ve kalkan takımları, zırhlar, ayakkabı ve eldivenler.</summary>
+        public static EquipmentDefinition[] Drops() => LootSets().Concat(Armors()).Concat(Wears()).ToArray();
+
+        // Giysilerin yer tutucu tier eklemeleri (yeşil, mavi, mor, turuncu).
+        private static TierValues[] ArmorTiers() => new[]
+        {
+            Tier(Mods(MaxHealth(5f))), Tier(Mods(MaxHealth(10f))), Tier(Mods(MaxHealth(15f))), Tier(Mods(MaxHealth(20f))),
+        };
+
+        private static TierValues[] BootsTiers() => new[]
+        {
+            Tier(Mods(MoveSpeed(0.01f))), Tier(Mods(MoveSpeed(0.02f))), Tier(Mods(MoveSpeed(0.03f))), Tier(Mods(MoveSpeed(0.04f))),
+        };
+
+        private static TierValues[] GlovesTiers() => new[]
+        {
+            Tier(Mods(AttackSpeed(0.01f))), Tier(Mods(AttackSpeed(0.02f))), Tier(Mods(AttackSpeed(0.03f))), Tier(Mods(AttackSpeed(0.04f))),
+        };
 
         /// <summary>Sandık olasılığı eklemesi (Altın parçalar).</summary>
         public static EquipmentDefinition WithChestBonus(EquipmentDefinition item, float bonus)

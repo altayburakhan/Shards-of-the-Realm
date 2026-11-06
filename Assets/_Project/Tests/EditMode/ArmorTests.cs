@@ -77,7 +77,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var armor = Chainmail();
             Assert.AreSame(armor.armorIcon, EquipmentPickup.IconOf(armor));
-            Assert.IsFalse(TierGlow.Shows(armor, EquipmentTier.Orange), "Zırhta tier aurası yok");
+            Assert.IsTrue(TierGlow.Shows(armor, EquipmentTier.Orange), "Kılıç ve kalkan gibi yerde tier rengi görünür");
         }
     }
 }

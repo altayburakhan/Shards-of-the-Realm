@@ -498,7 +498,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var director = level.GetComponent<DungeonRun>().SpawnDirector;
             Assert.IsTrue(director.HasEquipmentPickupPrefab, "Düşmandan düşen silah/kalkan için prefab bağlı olmalı");
-            Assert.AreEqual(10 + EquipmentBuilder.Candidates.Length * 2, director.EquipmentPool.Count,
+            Assert.AreEqual(10 + EquipmentBuilder.Candidates.Length * 2 + 9, director.EquipmentPool.Count,
                 "Demir, altın, meteorit, buz, sarmaşık ve adaylardan eklenen bütün takımlar");
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.EquipmentPickupPrefabPath(TestRoot));

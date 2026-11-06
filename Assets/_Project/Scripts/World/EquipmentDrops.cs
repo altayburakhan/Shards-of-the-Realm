@@ -4,7 +4,7 @@ using ShardsOfTheRealm.Core;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşmanların silah/kalkan düşürmesi. Bölümün harita seed'inden türeyen kendi akışını ("equip") kullanır:
+    /// Düşmanların ekipman (silah, kalkan, zırh, ayakkabı, eldiven) düşürmesi. Bölümün harita seed'inden türeyen kendi akışını ("equip") kullanır:
     /// aynı bölümde aynı düşman hep aynı parçayı düşürür; parşömen düşürmeleriyle karışmaz.
     /// </summary>
     public static class EquipmentDrops
