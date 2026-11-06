@@ -151,13 +151,15 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             return true;
         }
 
-        /// <summary>Takılı parçayı çıkarır (kılıç hariç): kalkan ya da zırh.</summary>
+        /// <summary>Takılı parçayı çıkarır (kılıç hariç): kalkan, zırh, ayakkabı ya da eldiven.</summary>
         public static void Unequip(PlayerEquipment equipment, EquipmentSlot slot)
         {
             if (slot == EquipmentSlot.Shield)
                 equipment.UnequipShield();
             else if (slot == EquipmentSlot.Armor)
                 equipment.UnequipArmor();
+            else
+                equipment.UnequipWear(slot);
         }
     }
 }

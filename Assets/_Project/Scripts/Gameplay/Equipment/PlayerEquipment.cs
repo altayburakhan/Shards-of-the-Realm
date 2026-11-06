@@ -28,15 +28,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Giyilen zırh (yoksa null: deri kıyafet).</summary>
         public EquipmentDefinition Armor { get; private set; }
         public EquipmentTier ArmorTier { get; private set; }
+        /// <summary>Ayakkabı ve eldiven: karakterde görünmez, yalnız değerleri işler (yoksa null).</summary>
+        public EquipmentDefinition Boots { get; private set; }
+        public EquipmentTier BootsTier { get; private set; }
+        public EquipmentDefinition Gloves { get; private set; }
+        public EquipmentTier GlovesTier { get; private set; }
         /// <summary>Takılı parçaların eşya seviyesi (ItemLevel; bulundukları bölüm).</summary>
         public int WeaponLevel { get; private set; } = ItemLevel.Max;
         public int ShieldLevel { get; private set; } = ItemLevel.Max;
         public int ArmorLevel { get; private set; } = ItemLevel.Max;
+        public int BootsLevel { get; private set; } = ItemLevel.Max;
+        public int GlovesLevel { get; private set; } = ItemLevel.Max;
 
         public int LevelOf(EquipmentSlot slot) => slot switch
         {
             EquipmentSlot.Weapon => WeaponLevel,
             EquipmentSlot.Shield => ShieldLevel,
+            EquipmentSlot.Boots => BootsLevel,
+            EquipmentSlot.Gloves => GlovesLevel,
             _ => ArmorLevel,
         };
 
@@ -44,6 +53,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             EquipmentSlot.Weapon => WeaponTier,
             EquipmentSlot.Shield => ShieldTier,
+            EquipmentSlot.Boots => BootsTier,
+            EquipmentSlot.Gloves => GlovesTier,
             _ => ArmorTier,
         };
 
@@ -51,6 +62,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             EquipmentSlot.Weapon => Weapon,
             EquipmentSlot.Shield => Shield,
+            EquipmentSlot.Boots => Boots,
+            EquipmentSlot.Gloves => Gloves,
             _ => Armor,
         };
 
@@ -134,6 +147,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 ShieldRemoved = false;
                 rig.SetShield(item.shieldViews);
             }
+            else if (item.slot == EquipmentSlot.Boots)
+            {
+                Boots = item;
+                BootsTier = tier;
+                BootsLevel = level;
+            }
+            else if (item.slot == EquipmentSlot.Gloves)
+            {
+                Gloves = item;
+                GlovesTier = tier;
+                GlovesLevel = level;
+            }
             else
             {
                 Armor = item;
@@ -143,8 +168,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     look.SetArmor(item.armorFrames);
             }
 
-            // Tier aurası: yeşilden itibaren eşyanın çevresinde tier renginde (zırhta yok).
-            if (item.slot != EquipmentSlot.Armor)
+            // Tier aurası: yeşilden itibaren elde tutulan eşyanın çevresinde tier renginde.
+            if (item.slot == EquipmentSlot.Weapon || item.slot == EquipmentSlot.Shield)
             {
                 var glow = TierGlow.On(item.slot == EquipmentSlot.Weapon ? rig.Weapon : rig.Shield, tierGlowMaterial);
                 if (glow != null)
@@ -169,6 +194,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (upgrades != null && upgrades.Stats != null)
                 upgrades.SetEquipmentModifiers(EquipmentSlot.Armor.ToString(), System.Array.Empty<StatModifier>());
             Unequipped?.Invoke(EquipmentSlot.Armor);
+        }
+
+        /// <summary>Ayakkabıyı ya da eldiveni çıkarır: değerleri kalkar.</summary>
+        public void UnequipWear(EquipmentSlot slot)
+        {
+            if (ItemIn(slot) == null)
+                return;
+            if (slot == EquipmentSlot.Boots)
+                Boots = null;
+            else if (slot == EquipmentSlot.Gloves)
+                Gloves = null;
+            else
+                return;
+            if (upgrades == null)
+                upgrades = GetComponent<PlayerUpgrades>();
+            if (upgrades != null && upgrades.Stats != null)
+                upgrades.SetEquipmentModifiers(slot.ToString(), System.Array.Empty<StatModifier>());
+            Unequipped?.Invoke(slot);
         }
 
         /// <summary>Kalkanı elden bırakır (ör. yere duvar olarak dikilince): görsel ve değerleri kalkar, blok yapılamaz.</summary>

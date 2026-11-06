@@ -305,9 +305,9 @@ namespace ShardsOfTheRealm.UI
             if (GUILayout.Button("+", GUILayout.Width(28f)))
                 SelectedLevel = selectedLevel + 1;
             GUILayout.EndHorizontal();
-            foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor })
+            foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor, EquipmentSlot.Boots, EquipmentSlot.Gloves })
             {
-                GUILayout.Label("— " + Loc.Get(slot == EquipmentSlot.Weapon ? "slot.weapon" : slot == EquipmentSlot.Shield ? "slot.shield" : "slot.armor"));
+                GUILayout.Label("— " + Loc.Get(SlotKey(slot)));
                 var items = new List<EquipmentDefinition>();
                 foreach (var item in equipment)
                 {
@@ -331,6 +331,15 @@ namespace ShardsOfTheRealm.UI
                     playerEquipment.UnequipArmor();
             }
         }
+
+        private static string SlotKey(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Weapon => "slot.weapon",
+            EquipmentSlot.Shield => "slot.shield",
+            EquipmentSlot.Boots => "slot.boots",
+            EquipmentSlot.Gloves => "slot.gloves",
+            _ => "slot.armor",
+        };
 
         private void DrawWorld()
         {

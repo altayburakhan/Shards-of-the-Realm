@@ -78,7 +78,7 @@ namespace ShardsOfTheRealm.World
                 return null;
             if (equipment.slot == EquipmentSlot.Weapon)
                 return equipment.weaponSprite;
-            if (equipment.slot == EquipmentSlot.Armor)
+            if (equipment.slot != EquipmentSlot.Shield)
                 return equipment.armorIcon;
             return equipment.shieldViews != null && equipment.shieldViews.Length > 0 ? equipment.shieldViews[0] : null;
         }

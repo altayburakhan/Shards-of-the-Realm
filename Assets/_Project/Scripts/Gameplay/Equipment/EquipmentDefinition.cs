@@ -10,6 +10,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         Shield,
         /// <summary>Gövdeye giyilen zırh: gövdenin her karesine o karenin zırh katmanı yapıştırılır (CharacterLook).</summary>
         Armor,
+        /// <summary>Ayakkabı: karakterde görünmez, yalnız değerleri işler.</summary>
+        Boots,
+        /// <summary>Eldiven: karakterde görünmez, yalnız değerleri işler.</summary>
+        Gloves,
     }
 
     /// <summary>Parçanın kazandırdığı yetenek (değerlerin dışında).</summary>
@@ -53,7 +57,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public Sprite[] shieldViews = new Sprite[0];
         [Tooltip("Zırh: gövde karelerinin zırh katmanları (adları gövde karesiyle aynı, ör. body_idle_south_0).")]
         public Sprite[] armorFrames = new Sprite[0];
-        [Tooltip("Zırh: yerde ve menüde görünen resmi.")]
+        [Tooltip("Zırh, ayakkabı, eldiven: yerde ve menüde görünen resmi.")]
         public Sprite armorIcon;
         [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
         public List<StatModifier> modifiers = new List<StatModifier>();
@@ -150,7 +154,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             EquipmentSlot.Weapon => weaponSprite != null,
             EquipmentSlot.Shield => shieldViews != null && shieldViews.Length == ShieldViewCount,
-            _ => armorFrames != null && armorFrames.Length > 0,
+            EquipmentSlot.Armor => armorFrames != null && armorFrames.Length > 0,
+            _ => armorIcon != null,
         };
     }
 }

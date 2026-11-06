@@ -338,6 +338,7 @@ namespace ShardsOfTheRealm.EditorTools
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
             var equipment = new[] { startWeapon, startShield }.Concat(EquipmentBuilder.LootSets())
                 .Concat(EquipmentBuilder.Armors())
+                .Concat(EquipmentBuilder.Wears())
                 .Where(e => e != null)
                 .ToArray();
             var bosses = new[] { DungeonSceneBuilder.CursedKnightPrefabPath(root), DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }

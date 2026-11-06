@@ -1072,6 +1072,31 @@ namespace ShardsOfTheRealm.EditorTools
             return Save(item);
         }
 
+        /// <summary>Ayakkabı ve eldivenlerin resimleri: Art/UI/Inventory/Wear/{id}.png.</summary>
+        public const string WearArtFolder = "Assets/_Project/Art/UI/Inventory/Wear/";
+
+        /// <summary>
+        /// Ayakkabı (hareket hızı) ve eldivenler (saldırı hızı): karakterde görünmezler. Zırhlar gibi şimdilik yalnız
+        /// Sandbox'ta denenir, düşmez.
+        /// </summary>
+        public static EquipmentDefinition[] Wears() => new[]
+        {
+            Wear("linen_shoes", "Keten Ayakkabı", EquipmentSlot.Boots, MoveSpeed(0.03f)),
+            Wear("leather_boots", "Deri Çizme", EquipmentSlot.Boots, MoveSpeed(0.05f)),
+            Wear("chain_boots", "Zincir Çizme", EquipmentSlot.Boots, MoveSpeed(0.07f)),
+            Wear("linen_gloves", "Keten Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.03f)),
+            Wear("leather_gloves", "Deri Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.05f)),
+            Wear("chain_gloves", "Zincir Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.07f)),
+        };
+
+        private static EquipmentDefinition Wear(string id, string displayName, EquipmentSlot slot, params StatModifier[] defaults)
+        {
+            var item = GetOrCreate(id, displayName, slot, defaults);
+            item.armorIcon = SandboxSceneBuilder.LoadSprite($"{WearArtFolder}{id}.png");
+            item.tierGlow = false;
+            return Save(item);
+        }
+
         /// <summary>Sandık olasılığı eklemesi (Altın parçalar).</summary>
         public static EquipmentDefinition WithChestBonus(EquipmentDefinition item, float bonus)
         {
