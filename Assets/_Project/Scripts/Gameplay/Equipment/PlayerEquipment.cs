@@ -25,7 +25,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public EquipmentDefinition Shield { get; private set; }
         public EquipmentTier WeaponTier { get; private set; }
         public EquipmentTier ShieldTier { get; private set; }
-        /// <summary>Giyilen zırh (yoksa null: deri kıyafet).</summary>
+        /// <summary>Giyilen zırh (yoksa null). Karakterde görünmez, yalnız değerleri işler.</summary>
         public EquipmentDefinition Armor { get; private set; }
         public EquipmentTier ArmorTier { get; private set; }
         /// <summary>Ayakkabı ve eldiven: karakterde görünmez, yalnız değerleri işler (yoksa null).</summary>
@@ -164,8 +164,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 Armor = item;
                 ArmorTier = tier;
                 ArmorLevel = level;
-                if (TryGetComponent(out Appearance.CharacterLook look))
-                    look.SetArmor(item.armorFrames);
             }
 
             // Tier aurası: yeşilden itibaren elde tutulan eşyanın çevresinde tier renginde.
@@ -181,14 +179,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Equipped?.Invoke(item);
         }
 
-        /// <summary>Zırhı çıkarır: gövde deri kıyafete döner, zırhın değerleri kalkar.</summary>
+        /// <summary>Zırhı çıkarır: değerleri kalkar.</summary>
         public void UnequipArmor()
         {
             if (Armor == null)
                 return;
             Armor = null;
-            if (TryGetComponent(out Appearance.CharacterLook look))
-                look.SetArmor(null);
             if (upgrades == null)
                 upgrades = GetComponent<PlayerUpgrades>();
             if (upgrades != null && upgrades.Stats != null)

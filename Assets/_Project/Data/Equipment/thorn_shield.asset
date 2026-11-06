@@ -23,7 +23,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 33d51680da4745f409cbe9663c53c6b0, type: 3}
   - {fileID: 21300000, guid: bfb4fcfef8bf3514280894438cbe0801, type: 3}
   - {fileID: 21300000, guid: a28bae11f222bbe4a988843cff2ed5b2, type: 3}
-  armorFrames: []
   armorIcon: {fileID: 0}
   modifiers: []
   effects:

@@ -18,7 +18,6 @@ MonoBehaviour:
   weaponSprite: {fileID: 21300000, guid: 547bcd9d1a6adac4e9581380c1ce2fbf, type: 3}
   gripPixel: {x: 7, y: 26.5}
   shieldViews: []
-  armorFrames: []
   armorIcon: {fileID: 0}
   modifiers: []
   effects: []

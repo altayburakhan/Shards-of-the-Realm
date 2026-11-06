@@ -97,6 +97,8 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
 
         private void Awake()
         {
+            // Sınıfın sabit zırhı: takılan zırh görünüşü değiştirmez.
+            SetArmor(ClassArmor.Warrior);
             if (appearance == null)
                 Apply(CharacterAppearance.Current);
         }

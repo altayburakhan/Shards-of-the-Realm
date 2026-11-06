@@ -8,7 +8,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     {
         Weapon,
         Shield,
-        /// <summary>Gövdeye giyilen zırh: gövdenin her karesine o karenin zırh katmanı yapıştırılır (CharacterLook).</summary>
+        /// <summary>Zırh: karakterde görünmez (görünüş sınıfın sabit zırhı, ClassArmor), yalnız değerleri işler.</summary>
         Armor,
         /// <summary>Ayakkabı: karakterde görünmez, yalnız değerleri işler.</summary>
         Boots,
@@ -55,8 +55,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public Vector2 gripPixel;
         [Tooltip("Kalkan görünüşleri: ön, ön çapraz, yan, arka çapraz, arka.")]
         public Sprite[] shieldViews = new Sprite[0];
-        [Tooltip("Zırh: gövde karelerinin zırh katmanları (adları gövde karesiyle aynı, ör. body_idle_south_0).")]
-        public Sprite[] armorFrames = new Sprite[0];
         [Tooltip("Zırh, ayakkabı, eldiven: yerde ve menüde görünen resmi.")]
         public Sprite armorIcon;
         [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
@@ -154,7 +152,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             EquipmentSlot.Weapon => weaponSprite != null,
             EquipmentSlot.Shield => shieldViews != null && shieldViews.Length == ShieldViewCount,
-            EquipmentSlot.Armor => armorFrames != null && armorFrames.Length > 0,
             _ => armorIcon != null,
         };
     }

@@ -42,4 +42,4 @@ equip_art.py        PixelLab'den seçilen silah/kalkan adaylarını kırpar, kı
                     kalkanın önden görünüşünden çapraz/yan/arka görünüşleri türetir.
 armor_frames.py     Zırh katmanı: transfer_outfit ile zırh giydirilmiş kaynak karelerden gövdenin bütün karelerinin
                     zırh katmanını çıkarır (doğu ve koşarken-saldırı kareleri mirror_east.py / runattack_body.py ile;
-                    ikisi de VARIANTS ortam değişkeniyle başka bir ~m klasörü alabilir). Takla karelerinde zırh yok.
+                    ikisi de VARIANTS ortam değişkeniyle başka bir ~m klasörü alabilir). Takla karelerinde zırh yok. Çıktı sınıfın sabit görünüşüdür (Art/Characters/WarriorArmor); takılan zırhlar karakterde görünmez.

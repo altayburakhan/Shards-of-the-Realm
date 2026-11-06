@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ShardsOfTheRealm.Gameplay.Appearance;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEditor;
@@ -19,7 +20,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string WeaponArtFolder = "Assets/_Project/Art/Characters/Weapons/";
         public const string ShieldArtFolder = "Assets/_Project/Art/Characters/Shields/";
         public static readonly string[] ShieldViewNames = { "south", "south-west", "west", "north-west", "north" };
-        /// <summary>Zırh katmanları: Art/Characters/Armor/{id}/body_*.png (gövde kareleriyle aynı adlar), simge {id}_icon.png.</summary>
+        /// <summary>Zırh simgeleri: Art/Characters/Armor/{id}_icon.png.</summary>
         public const string ArmorArtFolder = "Assets/_Project/Art/Characters/Armor/";
 
         public const string StartingWeaponId = "wooden_sword";
@@ -1045,33 +1046,61 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>
-        /// Zırhlar (Tools/character_pipeline/armor_frames.py ile PixelLab transfer_outfit çıktısından): kılıç ve kalkan gibi
-        /// düşer. Değerler yer tutucu; giysi güncellemesinde belirlenecek.
+        /// Zırhlar: karakterde görünmezler (WarriorArmor), kılıç ve kalkan gibi düşerler. Değerler yer tutucu; giysi
+        /// güncellemesinde belirlenecek.
         /// </summary>
         public static EquipmentDefinition[] Armors() => new[]
         {
             Armor("gambeson", "Gambeson", MaxHealth(10f)),
             Armor("leather_cuirass", "Deri Zırh", MaxHealth(20f)),
             Armor("chainmail", "Zincir Zırh", MaxHealth(30f)),
+            Armor("studded_leather", "Çivili Deri Zırh", MaxHealth(25f)),
+            Armor("ring_mail", "Halkalı Zırh", MaxHealth(30f)),
+            Armor("scale_mail", "Pul Zırh", MaxHealth(35f)),
+            Armor("brigandine", "Brigandin", MaxHealth(40f)),
+            Armor("breastplate", "Göğüslük", MaxHealth(45f)),
+            Armor("plate_armor", "Levha Zırh", MaxHealth(50f)),
+            Armor("knight_armor", "Şövalye Zırhı", MaxHealth(55f)),
+            Armor("shadow_armor", "Gölge Zırhı", MaxHealth(55f)),
+            Armor("dragonscale_armor", "Ejder Pulu Zırh", MaxHealth(60f)),
+            Armor("crystal_armor", "Kristal Zırh", MaxHealth(60f)),
         };
 
         public static EquipmentDefinition Armor(string id, string displayName, params StatModifier[] defaults)
         {
             var item = GetOrCreate(id, displayName, EquipmentSlot.Armor, defaults);
-            var folder = ArmorArtFolder + id;
+            item.armorIcon = SandboxSceneBuilder.LoadSprite($"{ArmorArtFolder}{id}_icon.png");
+            return WithTiers(WithModifiers(Save(item), defaults), ArmorTiers());
+        }
+
+        /// <summary>
+        /// Savaşçının sabit zırhı (Tools/character_pipeline/armor_frames.py ile PixelLab transfer_outfit çıktısından):
+        /// Resources/WarriorArmor, CharacterLook yükler.
+        /// </summary>
+        public static ClassArmor WarriorArmor()
+        {
+            const string path = "Assets/_Project/Resources/" + ClassArmor.WarriorResource + ".asset";
+            var armor = AssetDatabase.LoadAssetAtPath<ClassArmor>(path);
+            if (armor == null)
+            {
+                armor = ScriptableObject.CreateInstance<ClassArmor>();
+                AssetDatabase.CreateAsset(armor, path);
+            }
             // Katman oyunda gövde karesine yapıştırılır: doku okunabilir olmalı.
-            HairAnchorsBuilder.EnsureReadable(folder + "/");
-            item.armorFrames = AssetDatabase.FindAssets("t:Sprite", new[] { folder })
+            HairAnchorsBuilder.EnsureReadable(WarriorArmorFolder + "/");
+            armor.layers = AssetDatabase.FindAssets("t:Sprite", new[] { WarriorArmorFolder })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .OrderBy(p => p, System.StringComparer.Ordinal)
                 .Select(AssetDatabase.LoadAssetAtPath<Sprite>)
                 .Where(s => s != null)
                 .ToArray();
-            item.armorIcon = SandboxSceneBuilder.LoadSprite($"{ArmorArtFolder}{id}_icon.png");
-            return WithTiers(WithModifiers(Save(item), defaults), ArmorTiers());
+            EditorUtility.SetDirty(armor);
+            AssetDatabase.SaveAssetIfDirty(armor);
+            return armor;
         }
 
         /// <summary>Ayakkabı ve eldivenlerin resimleri: Art/UI/Inventory/Wear/{id}.png.</summary>
+        public const string WarriorArmorFolder = "Assets/_Project/Art/Characters/WarriorArmor";
         public const string WearArtFolder = "Assets/_Project/Art/UI/Inventory/Wear/";
 
         /// <summary>

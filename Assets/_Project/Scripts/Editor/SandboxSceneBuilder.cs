@@ -779,6 +779,7 @@ namespace ShardsOfTheRealm.EditorTools
         {
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
             EquipmentBuilder.LootSets();
+            EquipmentBuilder.WarriorArmor();
 
             var weaponPivot = new GameObject("WeaponPivot").transform;
             weaponPivot.SetParent(player.transform, false);
