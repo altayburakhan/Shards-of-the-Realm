@@ -84,20 +84,21 @@ namespace ShardsOfTheRealm.UI
         private const float EquipWidth = 300f;
         private const float DetailWidth = 300f;
         private const float ColumnGap = 12f;
-        private const float DollSlotSize = 64f;
-        /// <summary>Yan sütunların ortadan uzaklığı: kılıç ve kalkan yuvası siluetin ellerinin üstüne düşer.</summary>
-        private const float DollColumn = 72f;
+        /// <summary>Yuvarlak yuvaların çapı: ana yuvalar ve en alttaki küçük takı yuvaları (kolye, yüzük).</summary>
+        public const float DollSlotSize = 64f;
+        public const float AccessorySlotSize = 40f;
         /// <summary>Siluet 96x128 px, pikseli 3 birim (720p'de ekranın 3 pikseli); üst kenarı panelin bu kadar altında.</summary>
         private const float SilhouettePixel = 3f;
         private const float SilhouetteTop = -20f;
-        /// <summary>Yuva satırlarının siluetteki piksel satırı: baş, göğüs, eller.</summary>
-        private static readonly int[] DollRowPixels = { 14, 42, 70 };
         /// <summary>Siluetin ayaklarının altı (piksel satırı): karakter bilgisi bunun altında başlar.</summary>
         private const int SilhouetteFeetPixel = 122;
-        private const float CellSize = 58f;
+        // 56 birim = 42 çizim pikseli: hücre çerçevesi keskin kalır.
+        private const float CellSize = 56f;
         /// <summary>Çanta hücreleri arasında ince boşluk: her hücre kendi kenarlı kutusu.</summary>
-        private const float CellGap = 4f;
+        private const float CellGap = 6f;
         private const float DetailIconBox = 104f;
+        // 72 çizim pikseli.
+        private const float WatermarkSize = 96f;
         private const float ActionHeight = 34f;
         /// <summary>Simge kutunun bu kadarı; çapraz duran kılıç köşegene sığdığı için daha büyük.</summary>
         private const float IconScale = 0.72f;
@@ -112,18 +113,18 @@ namespace ShardsOfTheRealm.UI
         private const int HeadingSize = 16;
 
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
-        private static readonly Color BodyColor = new Color(0.9f, 0.86f, 0.78f);
-        private static readonly Color DimText = new Color(0.62f, 0.58f, 0.52f);
+        private static readonly Color BodyColor = new Color(0.88f, 0.86f, 0.95f);
+        private static readonly Color DimText = new Color(0.6f, 0.57f, 0.72f);
         private static readonly Color ActiveTab = new Color(1f, 0.85f, 0.4f);
-        private static readonly Color SectionColor = new Color(0.86f, 0.64f, 0.34f);
-        private static readonly Color DividerColor = new Color(0.55f, 0.4f, 0.22f, 0.7f);
+        private static readonly Color SectionColor = new Color(0.72f, 0.62f, 0.95f);
+        private static readonly Color DividerColor = new Color(0.42f, 0.37f, 0.58f, 0.7f);
         private static readonly Color SetActiveColor = new Color(0.55f, 0.9f, 0.45f);
         private static readonly Color CardColor = new Color(0.06f, 0.04f, 0.09f, 0.82f);
-        private static readonly Color SelectedCardColor = new Color(0.3f, 0.21f, 0.1f, 0.92f);
+        private static readonly Color SelectedCardColor = new Color(0.2f, 0.14f, 0.36f, 0.92f);
         private static readonly Color SelectedFrameTint = new Color(1f, 0.85f, 0.45f);
         private static readonly Color DetailColor = new Color(0.05f, 0.035f, 0.06f, 1f);
-        private static readonly Color PanelBorder = new Color(0.62f, 0.46f, 0.24f, 1f);
-        private static readonly Color PipEmpty = new Color(0.2f, 0.16f, 0.14f, 1f);
+        private static readonly Color PanelBorder = new Color(0.54f, 0.5f, 0.68f, 1f);
+        private static readonly Color PipEmpty = new Color(0.16f, 0.13f, 0.24f, 1f);
 
         public static readonly Color FloorColor = new Color(0.47f, 0.4f, 0.32f, 1f);
         public static readonly Color WallColor = new Color(0.2f, 0.15f, 0.11f, 1f);
@@ -134,10 +135,10 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color RelicColor = new Color(1f, 0.62f, 0.15f, 1f);
 
         private static readonly Color CloseRed = new Color(0.95f, 0.26f, 0.2f);
-        private static readonly Color LockedLabel = new Color(0.36f, 0.33f, 0.32f, 1f);
-        private static readonly Color SlotLabel = new Color(0.55f, 0.5f, 0.46f, 1f);
-        /// <summary>Siluet: ışığın önünde koyu, hafif mavimsi bir gölge gibi.</summary>
-        private static readonly Color SilhouetteTint = new Color(1f, 0.92f, 0.85f, 0.5f);
+        private static readonly Color LockedLabel = new Color(0.34f, 0.31f, 0.44f, 1f);
+        private static readonly Color SlotLabel = new Color(0.52f, 0.49f, 0.64f, 1f);
+        /// <summary>Siluet: kristal ışığında soluk mor bir gölge gibi.</summary>
+        private static readonly Color SilhouetteTint = new Color(0.72f, 0.62f, 1f, 0.42f);
 
         /// <summary>Yuva adlarının tr.txt anahtarları (EquipmentSlot sırasıyla).</summary>
         private static readonly string[] SlotNames = { Loc.Key("slot.weapon"), Loc.Key("slot.shield"), Loc.Key("slot.armor") };
@@ -160,13 +161,26 @@ namespace ShardsOfTheRealm.UI
             Loc.Key("slot.head"), Loc.Key("slot.necklace"), Loc.Key("slot.armor"), Loc.Key("slot.weapon"), Loc.Key("slot.shield"),
             Loc.Key("slot.ring"), Loc.Key("slot.ring"),
         };
-        /// <summary>Yuvaların artı biçimindeki yeri (sütun, satır; ortadaki sütun 0): kask üstte, yüzükler kolyenin iki
-        /// yanında, kılıç ve kalkan zırhın iki yanında.</summary>
-        private static readonly Vector2Int[] DollCells =
+        /// <summary>
+        /// Yuvaların yeri (x: ortadan birim, y: siluetin piksel satırı; DollSlot sırasıyla): kask başta, zırh göğüste, kılıç
+        /// ve kalkan ellerde; kolye ve yüzükler en altta küçük bir üçlü.
+        /// </summary>
+        private static readonly Vector2[] DollSpots =
         {
-            new Vector2Int(0, 0), new Vector2Int(0, 1), new Vector2Int(0, 2), new Vector2Int(-1, 2),
-            new Vector2Int(1, 2), new Vector2Int(-1, 1), new Vector2Int(1, 1),
+            new Vector2(0f, 14f), new Vector2(0f, 102f), new Vector2(0f, 42f), new Vector2(-72f, 70f),
+            new Vector2(72f, 70f), new Vector2(-50f, 102f), new Vector2(50f, 102f),
         };
+
+        /// <summary>Küçük takı yuvası mı (kolye, yüzük)?</summary>
+        public static bool IsAccessory(DollSlot slot) =>
+            slot == DollSlot.Necklace || slot == DollSlot.RingLeft || slot == DollSlot.RingRight;
+
+        public static float DollSizeOf(DollSlot slot) => IsAccessory(slot) ? AccessorySlotSize : DollSlotSize;
+
+        /// <summary>Yuvanın panelin üst ortasından uzaklığı.</summary>
+        public static Vector2 DollPosition(DollSlot slot) =>
+            new Vector2(DollSpots[(int)slot].x, SilhouetteTop - DollSpots[(int)slot].y * SilhouettePixel);
+
         /// <summary>Karakter bilgisi satırlarının adları (RefreshStats bu sırayla doldurur).</summary>
         private static readonly string[] StatNames =
         {
@@ -242,6 +256,7 @@ namespace ShardsOfTheRealm.UI
         private Text detailsName;
         private Text detailsSubtitle;
         private Text detailsEmpty;
+        private Image detailsMark;
         private Button actionButton;
         private Button dropButton;
         private readonly Text[] statValues = new Text[3];
@@ -429,7 +444,8 @@ namespace ShardsOfTheRealm.UI
                 if (!slot.HasValue)
                 {
                     view.EdgeColor = view.Frame.color = InventoryStyle.LockedEdge;
-                    view.Label.color = LockedLabel;
+                    if (view.Label != null)
+                        view.Label.color = LockedLabel;
                 }
             }
             for (var i = 0; i < Slots.Length; i++)
@@ -509,6 +525,8 @@ namespace ShardsOfTheRealm.UI
                 view.Label.enabled = item == null;
                 view.Label.color = SlotLabel;
             }
+            if (view.Glyph != null)
+                view.Glyph.enabled = item == null;
         }
 
         /// <summary>Simgenin boyu ve açısı: kılıç çapraz durur ve kutunun köşegenine sığdığı için biraz daha büyük.</summary>
@@ -835,7 +853,7 @@ namespace ShardsOfTheRealm.UI
             var item = ItemAt(selectedId);
             var hasSomething = item != null || IsScroll(selectedId) && selectedId - ScrollIdStart < shownScrolls.Count ||
                                IsDoll(selectedId);
-            detailsEmpty.enabled = !hasSomething;
+            detailsEmpty.enabled = detailsMark.enabled = !hasSomething;
             detailsCard.SetActive(hasSomething);
             actionButton.gameObject.SetActive(item != null);
             dropButton.gameObject.SetActive(item != null);
@@ -1388,7 +1406,7 @@ namespace ShardsOfTheRealm.UI
                     new Vector2(0.5f, 1f), new Vector2(-tabsWidth / 2f + TabWidth / 2f + i * (TabWidth + TabGap), TabY),
                     new Vector2(TabWidth, TabHeight));
                 // Sekme: kabartmalı yüz (seçiliyken kırmızı-kahve, kenarı altın).
-                Reface(button, false);
+                Reface(button);
                 tabEdges.Add(button.transform.Find("Edge").GetComponent<Image>());
                 var label = button.GetComponentInChildren<Text>();
                 LocalizedText.Set(label, TabLabels[i]);
@@ -1423,12 +1441,12 @@ namespace ShardsOfTheRealm.UI
         /// Hazır düğmenin (MenuWidgets.FramedButton) düz zeminini kabartmalı yüzle (InventoryStyle.ButtonFace) değiştirir;
         /// yazı ve simge üstte kalır, düğmenin renk değiştirdiği zemin yeni yüz olur.
         /// </summary>
-        private static void Reface(Button button, bool rivets)
+        private static void Reface(Button button)
         {
             var rect = (RectTransform)button.transform;
             var old = button.targetGraphic;
             var before = rect.childCount;
-            var background = InventoryStyle.ButtonFace(rect, InventoryStyle.PanelFill, InventoryStyle.PanelEdge, rivets);
+            var background = InventoryStyle.ButtonFace(rect, InventoryStyle.PanelFill, InventoryStyle.PanelEdge);
             for (var i = before; i < rect.childCount; i++)
                 rect.GetChild(i).SetSiblingIndex(i - before);
             button.targetGraphic = background;
@@ -1446,7 +1464,7 @@ namespace ShardsOfTheRealm.UI
         private void BuildCloseButton()
         {
             var rect = HudFactory.Rect(inner, "Close", new Vector2(1f, 1f), new Vector2(-ContentInset, TabY), Vector2.one * TabHeight);
-            var background = InventoryStyle.ButtonFace(rect, new Color(0.22f, 0.06f, 0.05f, 1f), new Color(0.5f, 0.14f, 0.1f, 1f), false);
+            var background = InventoryStyle.ButtonFace(rect, new Color(0.3f, 0.06f, 0.15f, 1f), new Color(0.62f, 0.16f, 0.26f, 1f));
             // Çarpı: çapraz iki kırmızı çubuk.
             foreach (var angle in new[] { 45f, -45f })
             {
@@ -1526,18 +1544,20 @@ namespace ShardsOfTheRealm.UI
             var pageHeight = WindowHeight * Fine - ContentTop - ContentBottom;
             var bagWidth = WindowWidth * Fine - 2f * ContentInset - EquipWidth - DetailWidth - 2f * ColumnGap;
 
-            // Ekipman: kask üstte; yüzük, kolye, yüzük; kılıç, zırh, kalkan.
+            // Ekipman: yuvarlak yuvalar siluetin üstünde, en altta küçük takı üçlüsü.
             var equip = Column(page, "Equipment", 0f, EquipWidth, pageHeight, "gamemenu.section.equipment");
-            // Arkada soluk insan silueti: yuvalar onun başına, göğsüne ve ellerine oturur.
+            // Arkada soluk insan silueti: yuvalar onun başına, göğsüne ve ellerine oturur; takılar ayakların üstünde.
             var figure = HudFactory.Icon(equip, "Silhouette", silhouette, new Vector2(96f, 128f) * SilhouettePixel);
             figure.enabled = silhouette != null;
             figure.color = SilhouetteTint;
             Place(figure.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, SilhouetteTop), new Vector2(96f, 128f) * SilhouettePixel);
             for (var i = 0; i < DollNames.Length; i++)
             {
-                var cell = DollCells[i];
-                dollSlots[i] = CreateSlot(equip, ((DollSlot)i).ToString(), i, new Vector2(0.5f, 1f),
-                    new Vector2(cell.x * DollColumn, SilhouetteTop - DollRowPixels[cell.y] * SilhouettePixel), DollSlotSize, DollNames[i]);
+                var doll = (DollSlot)i;
+                var accessory = IsAccessory(doll);
+                dollSlots[i] = CreateSlot(equip, doll.ToString(), i, new Vector2(0.5f, 1f), DollPosition(doll), DollSizeOf(doll),
+                    accessory ? null : DollNames[i], true,
+                    accessory ? InventoryStyle.Art(doll == DollSlot.Necklace ? "inv_glyph_necklace" : "inv_glyph_ring") : null);
                 dollSlots[i].Rect.pivot = new Vector2(0.5f, 0.5f);
             }
             var statsTop = SilhouetteTop - SilhouetteFeetPixel * SilhouettePixel;
@@ -1621,16 +1641,19 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(detailsEmpty.rectTransform);
             detailsEmpty.rectTransform.offsetMin = new Vector2(30f, 0f);
             detailsEmpty.rectTransform.offsetMax = new Vector2(-30f, 0f);
+            // Yazının üstünde soluk parça filigranı: seçim yapılınca yazıyla birlikte gizlenir.
+            detailsMark = HudFactory.Icon(detailsEmpty.transform, "Watermark", InventoryStyle.Art("inv_watermark"), Vector2.one * WatermarkSize);
+            detailsMark.color = new Color(SectionColor.r, SectionColor.g, SectionColor.b, 0.22f);
+            detailsMark.rectTransform.anchoredPosition = new Vector2(0f, WatermarkSize / 2f + 24f);
 
             var card = HudFactory.Rect(column, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(card);
             detailsCard = card.gameObject;
             var box = HudFactory.Rect(card, "IconBox", new Vector2(0.5f, 1f), new Vector2(0f, -18f), Vector2.one * DetailIconBox);
             box.pivot = new Vector2(0.5f, 1f);
-            detailsFrame = HudFactory.Fill(box, "Frame", InventoryStyle.SlotEdge);
-            HudFactory.Fill(box, "Background", InventoryStyle.SlotFill, 2f);
-            detailsRarity = InventoryStyle.Soft(box, "Rarity", Color.clear, 2f);
-            InventoryStyle.Inset(box, 2f, 3f);
+            InventoryStyle.SlotBackground(box, false, DetailIconBox);
+            detailsRarity = InventoryStyle.SlotRarity(box, false, DetailIconBox, Color.clear);
+            detailsFrame = InventoryStyle.SlotFrame(box, false, DetailIconBox);
             detailsIcon = HudFactory.Icon(box, "Icon", null, Vector2.one * DetailIconBox * IconScale);
             var textTop = -18f - DetailIconBox - 10f;
             detailsName = HudFactory.Label(card, "Name", font, HeadingSize, TextAnchor.UpperCenter, TitleColor);
@@ -1691,19 +1714,18 @@ namespace ShardsOfTheRealm.UI
         /// boş yuvanın ortasında adı.
         /// </summary>
         private InventorySlot CreateSlot(RectTransform parent, string name, int id, Vector2 anchor, Vector2 position, float size,
-            string label)
+            string label, bool round = false, Sprite glyph = null)
         {
             var rect = HudFactory.Rect(parent, name, anchor, position, Vector2.one * size);
             var view = rect.gameObject.AddComponent<InventorySlot>();
             view.Owner = this;
             view.Id = id;
-            view.Frame = HudFactory.Fill(rect, "Frame", InventoryStyle.SlotEdge);
-            view.Frame.raycastTarget = true;
-            view.Background = HudFactory.Fill(rect, "Background", InventoryStyle.SlotFill, 2f);
+            view.Background = InventoryStyle.SlotBackground(rect, round, size);
             view.Background.raycastTarget = true;
-            view.Rarity = InventoryStyle.Soft(rect, "Rarity", Color.white, 2f);
+            view.Rarity = InventoryStyle.SlotRarity(rect, round, size, Color.white);
             view.Rarity.enabled = false;
-            InventoryStyle.Inset(rect, 2f, 2f);
+            view.Frame = InventoryStyle.SlotFrame(rect, round, size);
+            view.Frame.raycastTarget = true;
             if (label != null)
             {
                 view.Label = HudFactory.Label(rect, "Label", font, BodySize, TextAnchor.MiddleCenter, SlotLabel);
@@ -1711,9 +1733,14 @@ namespace ShardsOfTheRealm.UI
                 view.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 UiFactory.Stretch(view.Label.rectTransform);
             }
+            if (glyph != null)
+            {
+                view.Glyph = HudFactory.Icon(rect, "Glyph", glyph, Vector2.one * glyph.rect.width * InventoryStyle.ArtPixel);
+                view.Glyph.color = LockedLabel;
+            }
             view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * size * IconScale);
             view.Icon.enabled = false;
-            view.Flash = HudFactory.Fill(rect, "Flash", new Color(1f, 1f, 1f, 0f), 2f);
+            view.Flash = InventoryStyle.SlotFlash(rect, round, size);
             view.Flash.enabled = false;
             return view;
         }
@@ -1728,7 +1755,7 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildMap(RectTransform page)
         {
-            HudFactory.Fill(page, "Background", new Color(0.03f, 0.02f, 0.04f, 0.9f));
+            InventoryStyle.Panel(page);
             var image = new GameObject("Map", typeof(RectTransform), typeof(RawImage));
             image.transform.SetParent(page, false);
             mapImage = image.GetComponent<RawImage>();
@@ -1908,8 +1935,15 @@ namespace ShardsOfTheRealm.UI
             $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
             Loc.Get("gamemenu.map.close");
 
-        private Slider VolumeRow(RectTransform page, string name, string labelKey, float y) =>
-            MenuWidgets.LocalizedVolumeSlider(page, name, labelKey, font, y, Fine);
+        /// <summary>Ses satırı, menünün renklerinde: mor kristal dolgu, gümüş tutamaç, çivit oluk (ana menüdeki altın kalır).</summary>
+        private Slider VolumeRow(RectTransform page, string name, string labelKey, float y)
+        {
+            var slider = MenuWidgets.LocalizedVolumeSlider(page, name, labelKey, font, y, Fine);
+            slider.fillRect.GetComponent<Image>().color = SectionColor;
+            slider.handleRect.GetComponent<Image>().color = BodyColor;
+            slider.transform.Find("Track").GetComponent<Image>().color = InventoryStyle.PanelEdge;
+            return slider;
+        }
 
         /// <summary>Ayrıntı kartında bölüm başlığı (renkli) ve sağına uzanan çizgi.</summary>
         private void Section(RectTransform content, string label, Color color)
@@ -1983,7 +2017,7 @@ namespace ShardsOfTheRealm.UI
             var box = HudFactory.Rect(row, "Key", new Vector2(0f, 1f), new Vector2(0f, 3f), new Vector2(18f, 16f));
             box.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             HudFactory.Fill(box, "Border", TitleColor);
-            HudFactory.Fill(box, "Background", new Color(0.12f, 0.08f, 0.04f, 1f), 1f);
+            HudFactory.Fill(box, "Background", new Color(0.08f, 0.06f, 0.14f, 1f), 1f);
             var letter = HudFactory.Label(box, "Letter", font, BodySize, TextAnchor.MiddleCenter, TitleColor);
             letter.text = key;
             UiFactory.Stretch(letter.rectTransform);

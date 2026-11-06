@@ -28,6 +28,8 @@ namespace ShardsOfTheRealm.UI
         public Image Flash;
         /// <summary>Boş yuvada ortada yazan adı (çanta hücrelerinde yok).</summary>
         public Text Label;
+        /// <summary>Boş küçük yuvada ortadaki çizim (yazı sığmayan kolye ve yüzük).</summary>
+        public Image Glyph;
 
         /// <summary>Kenarın durgun rengi.</summary>
         public Color EdgeColor = InventoryStyle.SlotEdge;
