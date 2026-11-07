@@ -58,6 +58,26 @@ namespace ShardsOfTheRealm.Tests
         [TestCase("linen_gloves", EquipmentSlot.Gloves)]
         [TestCase("leather_gloves", EquipmentSlot.Gloves)]
         [TestCase("chain_gloves", EquipmentSlot.Gloves)]
+        [TestCase("studded_boots", EquipmentSlot.Boots)]
+        [TestCase("ring_mail_boots", EquipmentSlot.Boots)]
+        [TestCase("scale_boots", EquipmentSlot.Boots)]
+        [TestCase("brigandine_boots", EquipmentSlot.Boots)]
+        [TestCase("iron_boots", EquipmentSlot.Boots)]
+        [TestCase("plate_boots", EquipmentSlot.Boots)]
+        [TestCase("knight_boots", EquipmentSlot.Boots)]
+        [TestCase("shadow_boots", EquipmentSlot.Boots)]
+        [TestCase("dragonscale_boots", EquipmentSlot.Boots)]
+        [TestCase("crystal_boots", EquipmentSlot.Boots)]
+        [TestCase("studded_gloves", EquipmentSlot.Gloves)]
+        [TestCase("ring_mail_gloves", EquipmentSlot.Gloves)]
+        [TestCase("scale_gauntlets", EquipmentSlot.Gloves)]
+        [TestCase("brigandine_gloves", EquipmentSlot.Gloves)]
+        [TestCase("iron_gauntlets", EquipmentSlot.Gloves)]
+        [TestCase("plate_gauntlets", EquipmentSlot.Gloves)]
+        [TestCase("knight_gauntlets", EquipmentSlot.Gloves)]
+        [TestCase("shadow_gloves", EquipmentSlot.Gloves)]
+        [TestCase("dragonscale_gauntlets", EquipmentSlot.Gloves)]
+        [TestCase("crystal_gauntlets", EquipmentSlot.Gloves)]
         public void Wear_IsValid_HasIcon_AndStats(string id, EquipmentSlot slot)
         {
             var item = Load(id);
@@ -66,6 +86,15 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsTrue(item.IsValid);
             Assert.IsNotNull(EquipmentPickup.IconOf(item), "Menüde ve yerde görünen resmi");
             Assert.IsNotEmpty(item.modifiers);
+        }
+
+        [Test]
+        public void BootsAndGloves_AsManyAsArmors()
+        {
+            var wears = EquipmentBuilder.Wears();
+            var armors = EquipmentBuilder.Armors().Length;
+            Assert.AreEqual(armors, System.Array.FindAll(wears, w => w.slot == EquipmentSlot.Boots).Length, "Zırhlarla aynı sayıda ayakkabı");
+            Assert.AreEqual(armors, System.Array.FindAll(wears, w => w.slot == EquipmentSlot.Gloves).Length, "Zırhlarla aynı sayıda eldiven");
         }
 
         [TestCase("chain_boots", GameMenu.DollSlot.Boots, GameMenu.DollSlot.Gloves, PlayerStat.MoveSpeed)]

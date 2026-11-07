@@ -1115,6 +1115,27 @@ namespace ShardsOfTheRealm.EditorTools
             Wear("linen_gloves", "Keten Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.03f)),
             Wear("leather_gloves", "Deri Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.05f)),
             Wear("chain_gloves", "Zincir Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.07f)),
+            // Zırhlarla aynı sayıda: 10 yeni ayakkabı ve eldiven (PixelLab simgeleri; değerler yer tutucu).
+            Wear("studded_boots", "Çivili Çizme", EquipmentSlot.Boots, MoveSpeed(0.06f)),
+            Wear("ring_mail_boots", "Halkalı Çizme", EquipmentSlot.Boots, MoveSpeed(0.07f)),
+            Wear("scale_boots", "Pul Çizme", EquipmentSlot.Boots, MoveSpeed(0.08f)),
+            Wear("brigandine_boots", "Brigandin Çizme", EquipmentSlot.Boots, MoveSpeed(0.09f)),
+            Wear("iron_boots", "Demir Çizme", EquipmentSlot.Boots, MoveSpeed(0.10f)),
+            Wear("plate_boots", "Levha Çizme", EquipmentSlot.Boots, MoveSpeed(0.11f)),
+            Wear("knight_boots", "Şövalye Çizmesi", EquipmentSlot.Boots, MoveSpeed(0.12f)),
+            Wear("shadow_boots", "Gölge Çizmesi", EquipmentSlot.Boots, MoveSpeed(0.12f)),
+            Wear("dragonscale_boots", "Ejder Pulu Çizme", EquipmentSlot.Boots, MoveSpeed(0.13f)),
+            Wear("crystal_boots", "Kristal Çizme", EquipmentSlot.Boots, MoveSpeed(0.13f)),
+            Wear("studded_gloves", "Çivili Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.06f)),
+            Wear("ring_mail_gloves", "Halkalı Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.07f)),
+            Wear("scale_gauntlets", "Pul Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.08f)),
+            Wear("brigandine_gloves", "Brigandin Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.09f)),
+            Wear("iron_gauntlets", "Demir Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.10f)),
+            Wear("plate_gauntlets", "Levha Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.11f)),
+            Wear("knight_gauntlets", "Şövalye Eldiveni", EquipmentSlot.Gloves, AttackSpeed(0.12f)),
+            Wear("shadow_gloves", "Gölge Eldiveni", EquipmentSlot.Gloves, AttackSpeed(0.12f)),
+            Wear("dragonscale_gauntlets", "Ejder Pulu Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.13f)),
+            Wear("crystal_gauntlets", "Kristal Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.13f)),
         };
 
         private static EquipmentDefinition Wear(string id, string displayName, EquipmentSlot slot, params StatModifier[] defaults)
