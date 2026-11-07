@@ -24,8 +24,8 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Zırh simgeleri: Art/Characters/Armor/{id}_icon.png.</summary>
         public const string ArmorArtFolder = "Assets/_Project/Art/Characters/Armor/";
 
-        public const string StartingWeaponId = "wooden_sword";
-        public const string StartingShieldId = "wooden_shield";
+        public const string StartingWeaponId = EquipmentDefinition.StarterWeaponId;
+        public const string StartingShieldId = EquipmentDefinition.StarterShieldId;
 
         public static string AssetPath(string id) => $"{Folder}/{id}.asset";
 

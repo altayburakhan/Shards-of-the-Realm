@@ -115,5 +115,18 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains(Core.Localization.Loc.Get("damage_type.fire"),
                 UI.EquipmentPanel.Describe(magma, EquipmentTier.White));
         }
+    
+        [Test]
+        public void WoodenSet_IsStarter_TooltipSaysCannotDrop()
+        {
+            foreach (var id in new[] { "wooden_sword", "wooden_shield" })
+            {
+                var item = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EditorTools.EquipmentBuilder.AssetPath(id));
+                Assert.IsTrue(item.IsStarter, id);
+                StringAssert.Contains(Core.Localization.Loc.Get("equipment.starter_locked"), UI.EquipmentPanel.Describe(item));
+            }
+            var iron = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EditorTools.EquipmentBuilder.AssetPath("iron_sword"));
+            Assert.IsFalse(iron.IsStarter);
+        }
     }
 }

@@ -88,6 +88,8 @@ namespace ShardsOfTheRealm.UI
                 lines.Add(Loc.Format("equipment.set_bonus_line", line));
             if (lines.Count == 1)
                 lines.Add(Loc.Get("gamemenu.no_extras"));
+            if (item.IsStarter)
+                lines.Add(Loc.Get("equipment.starter_locked"));
             return HudTooltip.Format(item.Name, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
         }
 

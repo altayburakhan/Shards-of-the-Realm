@@ -55,20 +55,18 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void SkeletonsResistBloodAndPoison_WeakToSound_NoEnemyFullyImmune()
+        public void SkeletonsImmuneToBloodAndPoison_WeakToSound()
         {
             var table = Resources.Load<EnemyDamageTable>(EnemyDamageTable.ResourceName);
-            var skeleton = table.Find("Skeleton");
-            Assert.Greater(skeleton.Resistance(DamageType.Blood), 0.5f);
-            Assert.Greater(skeleton.Resistance(DamageType.Poison), 0.5f);
-            Assert.Less(skeleton.Resistance(DamageType.Sound), 0f);
-            foreach (var entry in table.entries)
+            foreach (var id in new[] { "Skeleton", "SkeletonArcher", "GiantSkeleton" })
             {
-                for (var i = 0; i < DamageTypes.Count; i++)
-                    Assert.Less(entry.Resistance((DamageType)i), 1f, entry.id + " hiçbir kılıca bağışık değil");
+                var skeleton = table.Find(id);
+                Assert.AreEqual(1f, skeleton.Resistance(DamageType.Blood), id);
+                Assert.AreEqual(1f, skeleton.Resistance(DamageType.Poison), id);
+                Assert.Less(skeleton.Resistance(DamageType.Sound), 0f, id);
             }
         }
-    
+
         [Test]
         public void EncounterCard_ShowsAttackWeakAndResist()
         {

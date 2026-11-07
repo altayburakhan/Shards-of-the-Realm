@@ -1,6 +1,6 @@
 SHARDS OF THE REALM - EKİPMAN LİSTESİ
 ============================================================
-Başlangıç takımı (Tahta) düşmez; diğer bütün kılıç, kalkan, zırh, ayakkabı ve eldivenler düşmanlardan, boss'lardan ve
+Başlangıç takımı (Tahta) düşmez ve yere atılamaz (hep envanterde kalır); diğer bütün kılıç, kalkan, zırh, ayakkabı ve eldivenler düşmanlardan, boss'lardan ve
 sandıklardan düşebilir. Zırh, ayakkabı ve eldiven 13'er parça; karakterde görünmezler, yalnız değerleri işler.
 Zırh, ayakkabı ve eldiven değerleri şimdilik yer tutucu (Tier satırları: temel değerin üstüne eklenen).
 

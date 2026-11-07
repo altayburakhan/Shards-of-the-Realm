@@ -23,11 +23,11 @@ namespace ShardsOfTheRealm.EditorTools
             Row("GoblinArcher", DamageType.Physical, (DamageType.Poison, 0.25f), (DamageType.Fire, -0.25f)),
             // Bombacı: ateşle yaşar; ıslanınca fitili söner.
             Row("GoblinBomber", DamageType.Fire, (DamageType.Fire, 0.5f), (DamageType.Water, -0.5f)),
-            // İskeletler: kanı ve iç organı yok (Kan, Zehir çok az işler; tam bağışıklık kılıcı işe yaramaz kılmasın); kemikleri titreşimle çatlar (Ses).
-            Row("Skeleton", DamageType.Physical, (DamageType.Blood, 0.75f), (DamageType.Poison, 0.75f), (DamageType.Sound, -0.5f)),
-            Row("SkeletonArcher", DamageType.Physical, (DamageType.Blood, 0.75f), (DamageType.Poison, 0.75f), (DamageType.Sound, -0.5f)),
-            Row("GiantSkeleton", DamageType.Physical, (DamageType.Physical, 0.15f), (DamageType.Blood, 0.75f),
-                (DamageType.Poison, 0.75f), (DamageType.Sound, -0.5f)),
+            // İskeletler: kanı ve iç organı yok (Kan ve Zehir bağışık; tahta kılıç hep envanterde, fizikselle vurulur); kemikleri titreşimle çatlar (Ses).
+            Row("Skeleton", DamageType.Physical, (DamageType.Blood, 1f), (DamageType.Poison, 1f), (DamageType.Sound, -0.5f)),
+            Row("SkeletonArcher", DamageType.Physical, (DamageType.Blood, 1f), (DamageType.Poison, 1f), (DamageType.Sound, -0.5f)),
+            Row("GiantSkeleton", DamageType.Physical, (DamageType.Physical, 0.15f), (DamageType.Blood, 1f),
+                (DamageType.Poison, 1f), (DamageType.Sound, -0.5f)),
             // Nekromant: çürütür ve çürümeye alışkındır; alev ona işler.
             Row("Necromancer", DamageType.Rot, (DamageType.Rot, 0.5f), (DamageType.Fire, -0.25f)),
             // Kalkanlı Asker: ağır zırh (Fiziksel), metal zırhı yıldırımı çeker.

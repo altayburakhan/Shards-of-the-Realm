@@ -61,8 +61,8 @@ MonoBehaviour:
     lightning: 0
     sound: -0.5
     rot: 0
-    poison: 0.75
-    blood: 0.75
+    poison: 1
+    blood: 1
   - id: SkeletonArcher
     attackType: 0
     physical: 0
@@ -71,8 +71,8 @@ MonoBehaviour:
     lightning: 0
     sound: -0.5
     rot: 0
-    poison: 0.75
-    blood: 0.75
+    poison: 1
+    blood: 1
   - id: GiantSkeleton
     attackType: 0
     physical: 0.15
@@ -81,8 +81,8 @@ MonoBehaviour:
     lightning: 0
     sound: -0.5
     rot: 0
-    poison: 0.75
-    blood: 0.75
+    poison: 1
+    blood: 1
   - id: Necromancer
     attackType: 5
     physical: 0

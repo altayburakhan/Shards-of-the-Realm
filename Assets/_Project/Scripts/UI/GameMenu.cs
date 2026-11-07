@@ -679,6 +679,13 @@ namespace ShardsOfTheRealm.UI
             }
             else
                 return false;
+            if (!entry.IsEmpty && entry.item.IsStarter)
+            {
+                // Tahta takım envanterde kalmak zorunda.
+                SlotView(from)?.Deny();
+                RefreshInventory();
+                return false;
+            }
             if (entry.IsEmpty || !SpawnPickup(entry))
                 return false;
             if (equipped.HasValue)

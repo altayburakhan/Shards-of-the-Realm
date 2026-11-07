@@ -736,6 +736,7 @@ stat.armor = Armor +{0} (resists physical damage)
 stat.resistance = {0} resistance +{1}%
 stat.weakness = {0} weakness +{1}%
 equipment.damage_type = Damage type: {0}
+equipment.starter_locked = Starter item: cannot be dropped
 tier.white = White
 tier.green = Green
 tier.blue = Blue
