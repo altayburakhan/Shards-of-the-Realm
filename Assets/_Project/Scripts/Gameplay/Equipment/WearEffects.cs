@@ -112,6 +112,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickLeather();
             TickChain();
             TickStudded();
+            TickRing();
         }
 
         private GameObject lastBlockedSource;
@@ -166,12 +167,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StreakOnHit(target, direction, dealt);
             CounterOnHit(target);
             OpenHole(target);
+            RingOnHit(target);
         }
 
         private void OnDamaged(DamageInfo hit, int dealt)
         {
             if (dealt > 0)
                 PaddingOnHurt();
+            RingOnHurt(hit, blockedHitSource != null && blockedHitSource == hit.Source);
             if (hit.Amount > 0 || blockedHitSource != null)
                 RivetOnHurt(hit);
         }

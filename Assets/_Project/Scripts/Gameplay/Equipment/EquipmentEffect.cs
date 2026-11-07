@@ -573,6 +573,40 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         WearSetSpikeThornsMultiplier,
         /// <summary>Giysi takımı: takla yolundaki her düşmana bir Delik (Çivili Eldiven de takılıysa).</summary>
         WearSetSpikeHoles,
+        /// <summary>Halkalı Zırh, İletken Halkalar: her bu kadar darbede 1 Kıvılcım (en fazla SparkMax; 0 = yok).</summary>
+        SparkEveryHits,
+        /// <summary>Sonraki kılıç vuruşu Kıvılcım başına bu kadar Yıldırım hasarı boşaltır.</summary>
+        SparkDamage,
+        /// <summary>Boşalan yıldırım bu kadar yakındaki düşmana sıçrar (yarı hasar).</summary>
+        SparkJumps,
+        /// <summary>1 ise Yıldırım hasarı alınca hemen 1 Kıvılcım.</summary>
+        SparkOnLightningHurt,
+        /// <summary>Giysi takımı: bloklanan darbeler de Kıvılcım için sayılır (1).</summary>
+        WearSetSparkBlocks,
+        /// <summary>Giysi takımı: Kıvılcımlar dolunca 2 sn bu oranda hareket hızı.</summary>
+        WearSetSparkFullSpeed,
+        /// <summary>Halkalı Eldiven, Kıvılcım Kıvrımı: her bu kadar isabette yakındaki düşmanlara yıldırım sıçrar (0 = yok).</summary>
+        ArcEveryHits,
+        /// <summary>Sıçrayan yıldırımın hasarı.</summary>
+        ArcDamage,
+        /// <summary>Sıçrayan yıldırımın düşman sayısı.</summary>
+        ArcTargets,
+        /// <summary>Yıldırım'a zayıf düşmanları bu kadar sn sersemletir.</summary>
+        ArcStunWeak,
+        /// <summary>Giysi takımı: her sıçrama Kıvılcım sayacına bu kadar darbe ekler.</summary>
+        WearSetArcSparkHits,
+        /// <summary>Giysi takımı: her sıçrama doğrudan bu kadar Kıvılcım verir.</summary>
+        WearSetArcSparks,
+        /// <summary>Halkalı Çizme, Statik Adım: her bu kadar birim yürüyüşte Statik dolar (0 = yok).</summary>
+        StaticEveryUnits,
+        /// <summary>Dolu Statik sonraki vuruşa bu kadar Yıldırım hasarı ekler.</summary>
+        StaticDamage,
+        /// <summary>Statik yakındaki bu kadar düşmana sıçrar.</summary>
+        StaticJumps,
+        /// <summary>Giysi takımı: Statik dolunca bu kadar Kıvılcım.</summary>
+        WearSetStaticSparks,
+        /// <summary>Giysi takımı: Statik dolunca 1 sn bu oranda hareket hızı.</summary>
+        WearSetStaticSpeed,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

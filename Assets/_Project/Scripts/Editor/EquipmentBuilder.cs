@@ -1323,6 +1323,39 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.SpikeStepBleedDamage, 2f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f),
                         E(EquipmentEffect.WearSetSpikeHoles, 1f)),
                 };
+                case "ring_mail": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f), Resist(PlayerStat.LightningResistance, 0.10f)),
+                        E(EquipmentEffect.SparkEveryHits, 5f), E(EquipmentEffect.SparkDamage, 4f)),
+                    Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.LightningResistance, 0.15f)),
+                        E(EquipmentEffect.SparkEveryHits, 4f), E(EquipmentEffect.SparkDamage, 4f)),
+                    Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.LightningResistance, 0.20f)),
+                        E(EquipmentEffect.SparkEveryHits, 4f), E(EquipmentEffect.SparkDamage, 6f), E(EquipmentEffect.SparkJumps, 1f),
+                        E(EquipmentEffect.WearSetSparkBlocks, 1f)),
+                    Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.LightningResistance, 0.30f)),
+                        E(EquipmentEffect.SparkEveryHits, 3f), E(EquipmentEffect.SparkDamage, 8f), E(EquipmentEffect.SparkJumps, 2f),
+                        E(EquipmentEffect.SparkOnLightningHurt, 1f), E(EquipmentEffect.WearSetSparkBlocks, 1f),
+                        E(EquipmentEffect.WearSetSparkFullSpeed, 0.10f)),
+                };
+                case "ring_mail_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.ArcEveryHits, 6f), E(EquipmentEffect.ArcDamage, 4f), E(EquipmentEffect.ArcTargets, 1f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.ArcEveryHits, 5f), E(EquipmentEffect.ArcDamage, 5f), E(EquipmentEffect.ArcTargets, 1f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.ArcEveryHits, 5f), E(EquipmentEffect.ArcDamage, 6f), E(EquipmentEffect.ArcTargets, 2f),
+                        E(EquipmentEffect.WearSetArcSparkHits, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.ArcEveryHits, 4f), E(EquipmentEffect.ArcDamage, 8f), E(EquipmentEffect.ArcTargets, 2f),
+                        E(EquipmentEffect.ArcStunWeak, 0.3f), E(EquipmentEffect.WearSetArcSparks, 1f)),
+                };
+                case "ring_mail_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.StaticEveryUnits, 8f), E(EquipmentEffect.StaticDamage, 4f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.StaticEveryUnits, 6f), E(EquipmentEffect.StaticDamage, 5f)),
+                    Tier(Mods(MoveSpeed(0.03f), Resist(PlayerStat.LightningResistance, 0.05f)), E(EquipmentEffect.StaticEveryUnits, 6f),
+                        E(EquipmentEffect.StaticDamage, 6f), E(EquipmentEffect.WearSetStaticSparks, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.LightningResistance, 0.10f)), E(EquipmentEffect.StaticEveryUnits, 5f),
+                        E(EquipmentEffect.StaticDamage, 8f), E(EquipmentEffect.StaticJumps, 1f), E(EquipmentEffect.WearSetStaticSparks, 1f),
+                        E(EquipmentEffect.WearSetStaticSpeed, 0.10f)),
+                };
                 default: return null;
             }
         }
