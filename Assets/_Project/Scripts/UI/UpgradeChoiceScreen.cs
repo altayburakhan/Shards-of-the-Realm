@@ -4,6 +4,7 @@ using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace ShardsOfTheRealm.UI
@@ -195,16 +196,39 @@ namespace ShardsOfTheRealm.UI
 
         public float InputGuardSeconds { get; set; } = DefaultInputGuardSeconds;
 
+        /// <summary>
+        /// Koruma sürerken tıklamaya devam edilirse koruma uzar: oyuncu bu kadar saniye tıklamadan durunca biter. Böylece
+        /// saldırı tuşunu uzun süre art arda basan oyuncu da yanlışlıkla kart seçmez (SHA-12).
+        /// </summary>
+        public const float QuietSeconds = 0.35f;
+        /// <summary>Korunurken kartların soluk görünümü (tıklanamaz oldukları anlaşılsın).</summary>
+        public const float GuardedCardAlpha = 0.55f;
+
         private float shownAt = float.NegativeInfinity;
+        private float lastGuardedPressAt = float.NegativeInfinity;
 
         /// <summary>Açılış koruması sürüyor mu (tıklamalar yok sayılır)?</summary>
-        public bool IsGuarded => Time.realtimeSinceStartup - shownAt < InputGuardSeconds;
+        public bool IsGuarded => GuardedAt(Time.realtimeSinceStartup);
+
+        /// <summary>Verilen anda korunuyor mu: açılıştan beri süre dolmadıysa ya da korunurken son basıştan beri sessizlik yoksa.</summary>
+        public bool GuardedAt(float now) =>
+            now - shownAt < InputGuardSeconds || (lastGuardedPressAt >= shownAt && now - lastGuardedPressAt < QuietSeconds);
+
+        /// <summary>Oyuncu bastı (fare, dokunma): koruma sürüyorsa uzatır.</summary>
+        public void NotePress(float now)
+        {
+            if (IsShown && GuardedAt(now))
+                lastGuardedPressAt = now;
+        }
 
         public void Show(IReadOnlyList<UpgradeDefinition> upgrades)
         {
             // Kâhin'in yeniden atması da ekranı yeniler: o zaman koruma yeniden başlamaz (oyuncu zaten bilerek tıkladı).
             if (!IsShown)
+            {
                 shownAt = Time.realtimeSinceStartup;
+                lastGuardedPressAt = float.NegativeInfinity;
+            }
             EnsureBuilt();
             Wire();
             offer.Clear();
@@ -228,6 +252,9 @@ namespace ShardsOfTheRealm.UI
             if (titleText != null)
                 titleText.text = run != null && !string.IsNullOrEmpty(run.PendingUpgradeTitle) ? run.PendingUpgradeTitle : Title;
             panel.SetActive(true);
+            // Açılışta kartlar hemen soluk başlasın.
+            shownGuarded = !IsGuarded;
+            RefreshGuard();
         }
 
         /// <summary>Armanın üstüne gelindi: kartın sağ üstünün altında alt dalın adı ve açıklaması.</summary>
@@ -285,6 +312,38 @@ namespace ShardsOfTheRealm.UI
             EnsureBuilt();
             Wire();
             Hide();
+        }
+
+        private bool shownGuarded;
+
+        private void Update()
+        {
+            if (!IsShown)
+                return;
+            if ((Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+                (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame))
+                NotePress(Time.realtimeSinceStartup);
+            RefreshGuard();
+        }
+
+        /// <summary>Korunurken kartlar soluk ve tıklanamaz; koruma bitince açılır (Update'ten; testlerde elle).</summary>
+        public void RefreshGuard()
+        {
+            var guarded = IsGuarded;
+            if (guarded == shownGuarded)
+                return;
+            shownGuarded = guarded;
+            foreach (var card in cards)
+            {
+                if (card == null)
+                    continue;
+                card.interactable = !guarded;
+                if (!card.TryGetComponent(out CanvasGroup group))
+                    group = card.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = guarded ? GuardedCardAlpha : 1f;
+            }
+            if (rerollButton != null)
+                rerollButton.interactable = !guarded;
         }
 
         private void OnEnable()
