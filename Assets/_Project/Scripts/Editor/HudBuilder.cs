@@ -43,6 +43,9 @@ namespace ShardsOfTheRealm.EditorTools
         public const string OrbFrameSpritePath = HudArtFolder + "hud_orb_frame.png";
         public const string GritFrameSpritePath = HudArtFolder + "hud_grit_frame.png";
         public const string GritFillSpritePath = HudArtFolder + "hud_grit_fill.png";
+        /// <summary>Kalkan Darbesi hazır ışıkları: hilallerin dış halesi ve büyük yuvanın çevresindeki halka.</summary>
+        public const string GritGlowSpritePath = HudArtFolder + "hud_grit_glow.png";
+        public const string SocketGlowSpritePath = HudArtFolder + "hud_socket_glow_l.png";
         public const string PlateSpritePath = HudArtFolder + "hud_plate.png";
         public const string StatusRingSpritePath = HudArtFolder + "hud_status_ring.png";
         public const string MenuWingSpritePath = HudArtFolder + "hud_menu_wing.png";
@@ -75,6 +78,13 @@ namespace ShardsOfTheRealm.EditorTools
         private const float OrbRadius = 39f;
         private static readonly Vector2 OrbFrameSize = new Vector2(92f, 100f);
         private static readonly Vector2 GritSize = new Vector2(112f, 100f);
+        private static readonly Vector2 GritGlowSize = new Vector2(128f, 116f);
+        // Fare bu iki şeridin (hilallerin) üstüne gelince Gerilim açıklaması açılır: kürenin kendisi değil.
+        private static readonly Vector2 GritHoverSize = new Vector2(16f, 70f);
+        private const float GritHoverX = 44f;
+        // "+ Sol Tık" taşı kalkan yuvasının tam üstünde (kürenin çerçevesine binmesin).
+        private static readonly Vector2 BashCueOffset = new Vector2(0f, 36f);
+        private static readonly Vector2 BashCueSize = new Vector2(25f, 13f);
         // Çerçeve ve hilal çizimlerinde kürenin merkezi alttan 42 pikselde, görselin ortası 50'de.
         private const float OrbArtRise = 8f;
         private static readonly Vector2 PlateSize = new Vector2(100f, 15f);
@@ -121,7 +131,7 @@ namespace ShardsOfTheRealm.EditorTools
             var panel = BuildPanel(canvas, font);
             BuildHealthBar(panel, health, font);
             BuildStatusBar(panel, health.gameObject, font);
-            BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
+            BuildBashCue(panel, BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font), font);
             BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
             BuildMobileControls(canvas, font);
             BuildEncounterScreen(canvas, font);
@@ -147,7 +157,7 @@ namespace ShardsOfTheRealm.EditorTools
             var panel = BuildPanel(canvas, font);
             BuildHealthBar(panel, health, font);
             BuildStatusBar(panel, health.gameObject, font);
-            BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font);
+            BuildBashCue(panel, BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font), font);
             Tooltip(panel).transform.SetAsLastSibling();
             panel.SetSiblingIndex(index);
 
@@ -221,6 +231,11 @@ namespace ShardsOfTheRealm.EditorTools
             Float(root);
 
             // Hilaller kürenin arkasında: alttan yukarı dolar, renk PlayerHud'dan.
+            var halo = HudFactory.Rect(root, "GritGlow", new Vector2(0.5f, 0.5f), new Vector2(0f, OrbArtRise), GritGlowSize);
+            halo.pivot = new Vector2(0.5f, 0.5f);
+            var gritGlow = HudFactory.Fill(halo, "Art", PlayerHud.GritReady);
+            gritGlow.sprite = HudSprite(GritGlowSpritePath);
+            gritGlow.enabled = false;
             var crescent = HudFactory.Rect(root, "GritCrescent", new Vector2(0.5f, 0.5f), new Vector2(0f, OrbArtRise), GritSize);
             crescent.pivot = new Vector2(0.5f, 0.5f);
             HudFactory.Fill(crescent, "Frame", Color.white).sprite = HudSprite(GritFrameSpritePath);
@@ -245,7 +260,54 @@ namespace ShardsOfTheRealm.EditorTools
             // Önce hilal: Bind abone olurken bağlı değilse yedek ince şerit kurardı.
             hud.BindGrit(gritFill, panel.Find("HudGlyphs").GetComponent<Image>());
             hud.Bind(health, label, fill.rectTransform);
+            hud.BindBashCue(gritGlow, null, null);
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var hover = HudFactory.Fill(root, side < 0f ? "GritHoverL" : "GritHoverR", Color.clear);
+                Place(hover.rectTransform, new Vector2(side * GritHoverX, 0f), GritHoverSize);
+                hover.raycastTarget = true;
+                hover.gameObject.AddComponent<HudHoverTip>().Bind(Tooltip(panel), hud, 0);
+            }
             return hud;
+        }
+
+        private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        /// <summary>
+        /// Kalkan yuvasına Kalkan Darbesi hazır işaretleri: yuvanın arkasında halka ve tam üstünde "+ Sol Tık" taşı
+        /// (yuvanın kendi tuşu Sağ Tık: ikisi birlikte darbe). PlayerHud yakar ve söndürür.
+        /// </summary>
+        public static void BuildBashCue(RectTransform panel, SkillBar bar, Font font)
+        {
+            var hud = panel.GetComponent<PlayerHud>();
+            var slot = (RectTransform)bar.transform.Find("Slot_" + SkillBar.SlotIds[SkillBar.Shield]);
+            if (hud == null || slot == null)
+                return;
+            var ring = HudFactory.Rect(slot, "BashGlow", new Vector2(0.5f, 0.5f), Vector2.zero,
+                Vector2.one * (SkillBar.LargeSlotSize + 16f));
+            ring.pivot = new Vector2(0.5f, 0.5f);
+            ring.SetAsFirstSibling();
+            var glow = HudFactory.Fill(ring, "Art", PlayerHud.GritReady);
+            glow.sprite = HudSprite(SocketGlowSpritePath);
+            glow.enabled = false;
+
+            var cue = HudFactory.Rect(slot, "BashCue", new Vector2(0.5f, 0.5f), BashCueOffset, BashCueSize);
+            cue.pivot = new Vector2(0.5f, 0.5f);
+            var plus = HudFactory.Label(cue, "Plus", font, 8, TextAnchor.MiddleCenter, PlayerHud.GritReady);
+            plus.text = "+";
+            plus.gameObject.AddComponent<Outline>().effectColor = new Color(0.04f, 0.03f, 0.07f, 1f);
+            Place(plus.rectTransform, new Vector2(-BashCueSize.x / 2f + 4f, 0f), new Vector2(8f, BashCueSize.y));
+            var cap = HudFactory.Fill(cue, "Cap", Color.white);
+            cap.sprite = HudSprite(HudArtFolder + "hud_key_lmb.png");
+            Place(cap.rectTransform, new Vector2(BashCueSize.x / 2f - 7.5f, 0f), new Vector2(15f, 13f));
+            cue.gameObject.SetActive(false);
+
+            hud.BindBashCue(panel.Find("HealthBar/GritGlow/Art").GetComponent<Image>(), glow, cue);
         }
 
         /// <summary>Kürenin üstünde, kılıç/kalkan/yetenek yüklerinin simgeleri (yalnız etkin olanlar).</summary>

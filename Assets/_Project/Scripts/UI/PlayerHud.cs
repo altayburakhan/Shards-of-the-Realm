@@ -8,9 +8,11 @@ namespace ShardsOfTheRealm.UI
     /// Oyuncunun canını gösterir (HUD'un ortasındaki küre): kan kırmızısı sıvı alttan dolar, altındaki levhada "Can 80/100".
     /// Geçici kalkan puanı varsa (Hiçlik takımı, Kalkan Darbesi) yanında "+6" yazar. Oyuncuda Gerilim (PlayerGrit) varsa
     /// küreyi saran iki hilal alttan dolar: darbeye yetecek kadar dolunca parlak, yetmiyorsa soluk; Gerilim yetmeden darbe
-    /// istenince bir an kırmızı yanar. Kanatlardaki glif ve kristal ışığı da Gerilim'le güçlenir.
+    /// istenince bir an kırmızı yanar. Kanatlardaki glif ve kristal ışığı da Gerilim'le güçlenir. Kalkan Darbesi
+    /// vurulabilir olunca hilallerin dışı ve kalkan yuvasının çevresi nabız gibi yanar, kalkan yuvasında "+ Sol Tık" taşı
+    /// belirir (blok + saldırı = darbe). Fare hilallerin üstüne gelince Gerilim'in açıklaması açılır.
     /// </summary>
-    public class PlayerHud : MonoBehaviour
+    public class PlayerHud : MonoBehaviour, IHudTipSource
     {
         [SerializeField] private Health target;
         [SerializeField] private Text healthLabel;
@@ -25,10 +27,23 @@ namespace ShardsOfTheRealm.UI
         [Tooltip("Kanatlardaki glif ve kristal ışığı katmanı (saydamlığı Gerilim'e bağlı).")]
         [SerializeField] private Image glyphLayer;
         private float gritFlash;
+        [Tooltip("Hilallerin dış halesi (Kalkan Darbesi hazırken yanar).")]
+        [SerializeField] private Image gritGlow;
+        [Tooltip("Kalkan yuvasının çevresindeki halka (Kalkan Darbesi hazırken yanar).")]
+        [SerializeField] private Image bashGlow;
+        [Tooltip("Kalkan yuvasındaki \"+ Sol Tık\" taşı (Kalkan Darbesi hazırken görünür).")]
+        [SerializeField] private RectTransform bashCue;
+
+        /// <summary>Nabzın hızı (radyan/sn) ve hazır ışıklarının en düşük/en yüksek saydamlığı.</summary>
+        public const float PulseSpeed = 5f;
+        public const float GlowMinAlpha = 0.35f;
+        public const float GlowMaxAlpha = 0.9f;
+        /// <summary>"+ Sol Tık" taşının büyüklüğü (HUD küçük olduğu için yuvanın tuşundan iri).</summary>
+        public const float CueScale = 1.4f;
 
         // Kristal teması: darbeye yetince parlak lavanta-mor, yetmezken soluk çivit.
         public static readonly Color GritReady = new Color(0.74f, 0.6f, 0.95f, 1f);
-        public static readonly Color GritLow = new Color(0.36f, 0.29f, 0.52f, 1f);
+        public static readonly Color GritLow = new Color(0.47f, 0.38f, 0.7f, 1f);
         public static readonly Color GritDenied = new Color(1f, 0.25f, 0.2f, 1f);
         /// <summary>Gerilim çubuğunun kalınlığı (HUD birimi).</summary>
         public const float GritHeight = 4f;
@@ -54,6 +69,42 @@ namespace ShardsOfTheRealm.UI
             shield > 0
                 ? Core.Localization.Loc.Format("hud.health_shield", current, max, shield)
                 : Core.Localization.Loc.Format("hud.health", current, max);
+
+        /// <summary>Kalkan Darbesi vurulabilir mi: elde kalkan var, Gerilim yetiyor ve bekleme bitti.</summary>
+        public static bool BashReady(float grit, float minGrit, bool available, float cooldownRemaining) =>
+            available && grit > 0f && grit >= minGrit && cooldownRemaining <= 0f;
+
+        /// <summary>0..1 arası nabız (hazır ışıkları).</summary>
+        public static float Pulse(float time) => 0.5f + 0.5f * Mathf.Sin(time * PulseSpeed);
+
+        /// <summary>Şu an Kalkan Darbesi hazır mı (HUD'un gösterdiği).</summary>
+        public bool IsBashReady => grit != null && bash != null &&
+                                   BashReady(grit.Current, bash.MinGrit, bash.IsAvailable, bash.CooldownRemaining);
+
+        /// <summary>"+ Sol Tık" taşı görünüyor mu.</summary>
+        public bool IsBashCueShown => bashCue != null && bashCue.gameObject.activeSelf;
+
+        /// <summary>Kalkan Darbesi hazır ışıklarını bağlar (HUD kurulumu).</summary>
+        public void BindBashCue(Image crescentGlow, Image socketGlow, RectTransform cue)
+        {
+            gritGlow = crescentGlow;
+            bashGlow = socketGlow;
+            bashCue = cue;
+            RefreshBashCue(Time.unscaledTime);
+        }
+
+        /// <summary>Hilallerin açıklaması: Gerilim nasıl dolar, nasıl harcanır ve şu anki değerler.</summary>
+        public string TipFor(int index)
+        {
+            if (grit == null)
+                return string.Empty;
+            var body = Core.Localization.Loc.Format("hud.grit.tip", Core.Localization.Loc.Number(grit.PerfectMultiplier),
+                Core.Localization.Loc.Number(bash != null ? bash.MinGrit : 0f));
+            if (bash != null)
+                body += "\n" + Core.Localization.Loc.Format("skillbar.grit.values", Core.Localization.Loc.Number(Mathf.Floor(grit.Current)),
+                    Core.Localization.Loc.Number(Mathf.Floor(grit.Max)), Core.Localization.Loc.Number(bash.DamageFor(grit.Current)));
+            return HudTooltip.Format(Core.Localization.Loc.Get("hud.grit.name"), body);
+        }
 
         /// <summary>Gerilim kristalinin dolumunu bağlar (HUD kurulumu; Filled görsel).</summary>
         public void BindGrit(Image crystalFill, Image glyphs = null)
@@ -154,12 +205,41 @@ namespace ShardsOfTheRealm.UI
                 gritFill.enabled = grit.Fraction > 0.02f;
             }
             var ready = bash == null || grit.Current >= bash.MinGrit;
-            gritFill.color = Color.Lerp(ready ? GritReady : GritLow, GritDenied, gritFlash);
+            var color = ready ? GritReady : GritLow;
+            if (IsBashReady)
+                color = Color.Lerp(GritReady, Color.white, 0.35f * Pulse(Time.unscaledTime));
+            gritFill.color = Color.Lerp(color, GritDenied, gritFlash);
+            RefreshBashCue(Time.unscaledTime);
             if (glyphLayer != null)
             {
                 var glow = Color.Lerp(Color.white, GritDenied, gritFlash);
                 glow.a = GlyphAlpha(grit.Fraction, Time.unscaledTime);
                 glyphLayer.color = glow;
+            }
+        }
+
+        /// <summary>Hazır ışıkları: darbe vurulabilirken nabız gibi yanar, taş görünür; değilse söner.</summary>
+        private void RefreshBashCue(float time)
+        {
+            var ready = IsBashReady;
+            var pulse = Pulse(time);
+            var glow = GritReady;
+            glow.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, pulse);
+            if (gritGlow != null)
+            {
+                gritGlow.enabled = ready;
+                gritGlow.color = glow;
+            }
+            if (bashGlow != null)
+            {
+                bashGlow.enabled = ready;
+                bashGlow.color = glow;
+            }
+            if (bashCue != null)
+            {
+                if (bashCue.gameObject.activeSelf != ready)
+                    bashCue.gameObject.SetActive(ready);
+                bashCue.localScale = Vector3.one * (CueScale + 0.1f * pulse);
             }
         }
 

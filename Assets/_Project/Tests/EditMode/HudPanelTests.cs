@@ -178,6 +178,33 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void BashReady_NeedsShieldGritAndCooldown()
+        {
+            Assert.IsTrue(PlayerHud.BashReady(10f, 10f, true, 0f));
+            Assert.IsFalse(PlayerHud.BashReady(9f, 10f, true, 0f), "Gerilim yetmiyor");
+            Assert.IsFalse(PlayerHud.BashReady(10f, 10f, false, 0f), "Elde kalkan yok");
+            Assert.IsFalse(PlayerHud.BashReady(10f, 10f, true, 0.5f), "Bekleme sürüyor");
+            Assert.IsFalse(PlayerHud.BashReady(0f, 0f, true, 0f), "Boş Gerilim'le hazır sayılmaz");
+        }
+
+        [Test]
+        public void BashCue_OnShieldSocket_HiddenUntilReady_AndGritHasHoverTip()
+        {
+            var cue = panel.Find("SkillBar/Slot_Shield/BashCue");
+            Assert.IsNotNull(cue, "Kalkan yuvasında \"+ Sol Tık\" taşı");
+            Assert.IsFalse(cue.gameObject.activeSelf, "Darbe hazır değilken gizli");
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.SocketGlowSpritePath),
+                panel.Find("SkillBar/Slot_Shield/BashGlow/Art").GetComponent<Image>().sprite);
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.GritGlowSpritePath),
+                panel.Find("HealthBar/GritGlow/Art").GetComponent<Image>().sprite);
+            var hud = panel.GetComponent<PlayerHud>();
+            Assert.IsFalse(hud.IsBashCueShown);
+            foreach (var side in new[] { "GritHoverL", "GritHoverR" })
+                Assert.IsNotNull(panel.Find("HealthBar/" + side).GetComponent<HudHoverTip>(), "Hilallerin üstüne gelince açıklama");
+            StringAssert.Contains(Core.Localization.Loc.Get("hud.grit.name"), hud.TipFor(0));
+        }
+
+        [Test]
         public void RoomPlaque_InTheTopRight()
         {
             var label = HudBuilder.BuildRoomPlaque(canvas, HudBuilder.PixelFont());

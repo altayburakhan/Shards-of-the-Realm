@@ -437,6 +437,38 @@ def grit_mask():
                 px[row][col] = (v, v, v, 255)
     return w, h, px
 
+# Gerilim hazir isiklari (beyaz, yumusak; PlayerHud boyar ve nabiz gibi yakar). Kure merkezi alttan GRIT_GLOW_W/2-8'de
+# degil: hilal cizimiyle ayni ortada durmasi icin merkez alttan 50'de, gorselin ortasi 58'de (OrbArtRise 8).
+GRIT_GLOW_W, GRIT_GLOW_H = 128, 116
+GLOW_REACH = 7.0
+
+def grit_glow():
+    w, h = GRIT_GLOW_W, GRIT_GLOW_H
+    cx, cy = w / 2, 50
+    px = canvas(w, h)
+    for row in range(h):
+        for col in range(w):
+            x, y = col + 0.5 - cx, h - row - 0.5 - cy
+            d = grit_field(x, y, 2.0)
+            if 0 < d < GLOW_REACH:
+                a = int(230 * (1 - d / GLOW_REACH) ** 1.6)
+                if a > 0: px[row][col] = (255, 255, 255, a)
+    return w, h, px
+
+def socket_glow(size, reach=8.0):
+    # Yuvanin disinda halka parlamasi (kalkan yuvasi: Kalkan Darbesi hazir).
+    n = int(size + 2 * reach)
+    px = canvas(n, n)
+    c = n / 2
+    r = size / 2
+    for row in range(n):
+        for col in range(n):
+            d = math.hypot(col + 0.5 - c, row + 0.5 - c) - r
+            if -2 < d < reach:
+                a = int(240 * (1 - max(d, 0) / reach) ** 1.5)
+                if a > 0: px[row][col] = (255, 255, 255, a)
+    return n, n, px
+
 def plate(w=84, h=15):
     # Can yazisinin levhasi: iki ucu sivri, gumus kenar.
     px = canvas(w, h)
@@ -614,7 +646,8 @@ ASSETS = (
     ('hud_wings', wings), ('hud_socket_l', lambda: socket(LARGE, gold=True)), ('hud_socket_s', lambda: socket(SMALL)),
     ('hud_socket_l_mask', lambda: disc_mask(LARGE)), ('hud_socket_s_mask', lambda: disc_mask(SMALL)),
     ('hud_orb_back', orb_back), ('hud_orb_fill', orb_fill), ('hud_orb_glass', orb_glass), ('hud_orb_frame', orb_frame),
-    ('hud_grit_frame', grit_frame), ('hud_grit_fill', grit_mask), ('hud_plate', plate), ('hud_glyphs', glyphs_layer),
+    ('hud_grit_frame', grit_frame), ('hud_grit_fill', grit_mask), ('hud_grit_glow', grit_glow),
+    ('hud_socket_glow_l', lambda: socket_glow(LARGE)), ('hud_plate', plate), ('hud_glyphs', glyphs_layer),
     ('hud_glyph_z', lambda: empty_glyph('fang')), ('hud_glyph_r', lambda: empty_glyph('ward')),
     ('hud_key', keycap), ('hud_key_lmb', lambda: keycap(mark=mouse_mark(True))), ('hud_key_rmb', lambda: keycap(mark=mouse_mark(False))),
     ('hud_key_space', lambda: keycap(w=25, mark=space_mark)), ('hud_status_ring', lambda: socket(24, rim=3)),
