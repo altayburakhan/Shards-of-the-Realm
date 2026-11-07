@@ -35,10 +35,13 @@ namespace ShardsOfTheRealm.Tests
             stats.SetBase(PlayerStat.AttackDamage, 10f);
             for (var i = 0; i < 3; i++)
                 stats.AddModifiers(new[] { StatModifier.Multiply(PlayerStat.AttackDamage, 1.2f) });
-            Assert.AreEqual(16f, stats.Get(PlayerStat.AttackDamage), 0.0001f, "Üç kez +%20 = +%60 (×1.73 değil)");
+            // Yetenek bonusları üst üste bindikçe azalır (SHA-5): 20 + 20×0.85 + 20×0.85² = +%51.45 (×1.73 de +%60 da değil).
+            var stacked = 0.2f * (1f + PlayerStats.StackFalloff + PlayerStats.StackFalloff * PlayerStats.StackFalloff);
+            Assert.AreEqual(10f * (1f + stacked), stats.Get(PlayerStat.AttackDamage), 0.0001f, "Üç kez +%20, azalarak");
+            Assert.Less(stats.Get(PlayerStat.AttackDamage), 16f, "Düz toplamdan az");
 
             stats.SetGroup("heavy", new[] { StatModifier.Multiply(PlayerStat.AttackDamage, 2f) });
-            Assert.AreEqual(26f, stats.Get(PlayerStat.AttackDamage), 0.0001f, "+%60 ve +%100 = +%160");
+            Assert.AreEqual(10f * (2f + stacked), stats.Get(PlayerStat.AttackDamage), 0.0001f, "Ekipman gibi yetenek dışı +%100 tam sayılır");
 
             stats.SetBase(PlayerStat.AttackSpeed, 1f);
             stats.SetGroup("slow", new[] { StatModifier.Multiply(PlayerStat.AttackSpeed, 0.4f), StatModifier.Multiply(PlayerStat.AttackSpeed, 1.15f) });

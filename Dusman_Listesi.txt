@@ -136,8 +136,8 @@ Hangi tür ne sıklıkla çıkar:
    Nekromant %7, Yarasa %4, Okçu İskelet %2.
 
 Not : Her dusman, kendi cikma asamasindan sonraki her bolumde guclenir (Dusman Ayarlari > Denge'den duzenlenir):
-      can   = taban x (1 + 0.07 x (bolum - ilk bolum))     ornek Goblin: 15. bolumde x1.98, 24. bolumde x2.61
-      hasar = taban x (1 + 0.04 x (bolum - ilk bolum))     ornek Goblin: 15. bolumde x1.56, 24. bolumde x1.92
+      can   = taban x (1 + 0.20 x (bolum - ilk bolum))     ornek Goblin: 15. bolumde x3.8, 24. bolumde x5.6
+      hasar = taban x (1 + 0.05 x (bolum - ilk bolum))     ornek Goblin: 15. bolumde x1.7, 24. bolumde x2.15
       Kan Ayi gibi kurallar bunun ustune carpilir.
 
 ############################################################

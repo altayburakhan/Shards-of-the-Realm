@@ -204,29 +204,64 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         }
 
         /// <summary>
-        /// Değer: (temel + eklemeler) × (1 + yüzdelerin toplamı). Yüzdeler (çarpanlar) birbirini çarpmaz, toplanır:
-        /// üç kez +%20 hasar +%60 olur (×1.73 değil); +%100 ile -%60 birlikte +%40. Toplam -%100'ün altına inmez.
+        /// Aynı değere gelen yüzdelik yetenek bonusları üst üste bindikçe azalır (SHA-5): büyükten küçüğe sıralanır, her biri
+        /// bir öncekinin bu katı etkiyle eklenir (1., 0.85, 0.72...). Düz eklemeler (ör. kristal parçasının -%3 direnci, +can),
+        /// ekipman, Kamp gelişimleri ve olumsuz etkiler tam sayılır.
+        /// </summary>
+        public const float StackFalloff = 0.85f;
+        public const string UpgradeGroupPrefix = "upgrade:";
+
+        private readonly List<float> stackedPercents = new List<float>();
+
+        /// <summary>
+        /// Değer: (temel + eklemeler) × (1 + yüzdelerin toplamı). Yüzdeler (çarpanlar) birbirini çarpmaz, toplanır;
+        /// yetenek bonusları ise üst üste bindikçe azalır (StackFalloff): üç kez +%20 hasar +%51 olur (20 + 17 + 14.4).
+        /// Toplam -%100'ün altına inmez.
         /// </summary>
         public float Get(PlayerStat stat)
         {
             var add = 0f;
             var percent = 0f;
-            Accumulate(modifiers, stat, ref add, ref percent);
-            foreach (var group in groups.Values)
-                Accumulate(group, stat, ref add, ref percent);
+            stackedPercents.Clear();
+            Accumulate(modifiers, stat, ref add, ref percent, true);
+            foreach (var pair in groups)
+                Accumulate(pair.Value, stat, ref add, ref percent, pair.Key.StartsWith(UpgradeGroupPrefix, StringComparison.Ordinal));
+            percent += Diminished(stackedPercents);
             return Clamp(stat, (baseValues[(int)stat] + add) * Mathf.Max(0f, 1f + percent));
         }
 
-        private static void Accumulate(List<StatModifier> list, PlayerStat stat, ref float add, ref float percent)
+        /// <summary>Üst üste binen bonusların toplamı: büyükten küçüğe, her biri StackFalloff katı azalarak.</summary>
+        public static float Diminished(List<float> bonuses)
+        {
+            if (bonuses.Count == 0)
+                return 0f;
+            bonuses.Sort((a, b) => b.CompareTo(a));
+            var total = 0f;
+            var weight = 1f;
+            foreach (var bonus in bonuses)
+            {
+                total += bonus * weight;
+                weight *= StackFalloff;
+            }
+            return total;
+        }
+
+        private void Accumulate(List<StatModifier> list, PlayerStat stat, ref float add, ref float percent, bool fromUpgrades)
         {
             foreach (var modifier in list)
             {
                 if (modifier.stat != stat)
                     continue;
                 if (modifier.operation == StatOperation.Add)
+                {
                     add += modifier.value;
+                    continue;
+                }
+                var value = modifier.value - 1f;
+                if (fromUpgrades && value > 0f)
+                    stackedPercents.Add(value);
                 else
-                    percent += modifier.value - 1f;
+                    percent += value;
             }
         }
 

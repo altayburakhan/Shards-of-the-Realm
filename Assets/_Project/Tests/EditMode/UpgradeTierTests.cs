@@ -86,7 +86,8 @@ namespace ShardsOfTheRealm.Tests
             upgrades.Apply(AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"{DungeonSceneBuilder.UpgradeFolder}/strength.asset"));
             upgrades.Apply(Load("heavy_blow"));
             upgrades.Apply(Load("heavy_blow"));
-            Assert.AreEqual(10f * (1f + 0.2f + 0.6f), combat.AttackDamage, 0.001f, "Güç kalır, yalnızca Ağır Darbe tier'ı değişir; yüzdeler toplanır");
+            Assert.AreEqual(10f * (1f + 0.6f + 0.2f * PlayerStats.StackFalloff), combat.AttackDamage, 0.001f,
+                "Güç kalır, yalnızca Ağır Darbe tier'ı değişir; yüzdeler toplanır, ikinci bonus azalarak (SHA-5)");
         }
 
         [Test]
