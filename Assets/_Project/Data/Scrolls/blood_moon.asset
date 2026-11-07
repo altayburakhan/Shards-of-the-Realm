@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: blood_moon
   displayName: "Kan Ay\u0131 Par\u015F\xF6meni"
-  description: "D\xFC\u015Fmanlar %25 h\u0131zl\u0131, %25 g\xFC\xE7l\xFC. Temizleyince \xF6zellik k\xFCresi."
+  description: "D\xFC\u015Fmanlar %30 h\u0131zl\u0131, %60 g\xFC\xE7l\xFC, %50 dayan\u0131kl\u0131. Temizleyince \xF6zellik k\xFCresi."
   icon: {fileID: 21300000, guid: 95d504d8c5a10d24bb6c26573db2e6b9, type: 3}
   modifiers: []
   rules: 04000000i
