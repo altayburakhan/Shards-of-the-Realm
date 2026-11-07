@@ -669,42 +669,42 @@ ZIRHLAR
    Simge            : Art/Characters/Armor/gambeson_icon.png
    Şu anki değerler : +10 Azami can
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Kapitone Dolgu* — Bir süre hasar almazsan dolgu "dolar"; dolu dolgu bir sonraki darbenin hasarını azaltır ve boşalır. Hafif zırh: sık atılan, vurup kaçan oyuncuyu ödüllendirir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Azami can. Kapitone Dolgu: 6 saniye hasar almazsan sonraki darbenin hasarı 3 azalır (en az 1).
+      Mavi    : +10 Azami can. Dolgu 5 saniyede dolar, darbenin hasarı 5 azalır.
+      Mor     : +15 Azami can. Dolgu 4 saniyede dolar, darbenin hasarı 6 azalır; dolgu bir darbeyi emdiğinde 2 saniye %10 hareket hızı kazanırsın. [Keten Ayakkabı + Keten Eldiven varsa] : Dolgu doluyken hareket hızın %5 artar.
+      Turuncu : +20 Azami can. Dolgu 3 saniyede dolar, darbenin hasarı 8 azalır; emdiğinde 2 saniye %15 hareket hızı ve 1 atılma hakkın geri gelir. [Keten Ayakkabı + Keten Eldiven varsa] : Dolgu bir darbeyi emdiğinde vuran düşmanı 2 birim geri iter.
 
 2. Deri Zırh   (leather_cuirass)
    Görünüş          : Sert koyu deri göğüslük, demir omuzluk ve bileklik
    Simge            : Art/Characters/Armor/leather_cuirass_icon.png
    Şu anki değerler : +20 Azami can
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Av Kokusu* — Öldürdüğün düşmanlar seni azıcık iyileştirir; üst tierlerde her öldürme kısa süreli, birikebilen saldırı hızı verir. Kalabalık odalarda zincirleme öldürmeyi ödüllendirir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Azami can. Her öldürme 1 can yeniler.
+      Mavi    : +10 Azami can. Her öldürme 2 can yeniler; odadaki son düşmanı öldürünce ekstra 5 can.
+      Mor     : +15 Azami can. Her öldürme 2 can yeniler ve 3 saniye %6 saldırı hızı verir (en fazla 3 kez birikir, süre her öldürmede yenilenir). [Deri Çizme + Deri Eldiven varsa] : Her Av Kokusu katı başına %3 hareket hızı.
+      Turuncu : +20 Azami can. Her öldürme 3 can yeniler ve 3 saniye %8 saldırı hızı verir (en fazla 3 kez birikir); 3 kat doluyken yaptığın ilk vuruş 1,5 kat hasar verir ve katları sıfırlar. [Deri Çizme + Deri Eldiven varsa] : Odayı temizlediğinde ekstra 10 can.
 
 3. Zincir Zırh   (chainmail)
    Görünüş          : Kısa kollu demir zincir gömlek, deri kemer
    Simge            : Art/Characters/Armor/chainmail_icon.png
    Şu anki değerler : +30 Azami can
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Halka Şıngırtısı* — Halkalar darbeyi dağıtır: blokladığın her darbe ekstra Gerilim verir; üst tierlerde kusursuz blok saldıranı sersemletir. Savaşçının blok ve Kalkan Darbesi döngüsünü hızlandırır.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Azami can. Blokladığın her darbe +1 ekstra Gerilim verir.
+      Mavi    : +10 Azami can. Blok başına +2 ekstra Gerilim.
+      Mor     : +15 Azami can. Blok başına +2 ekstra Gerilim; kusursuz blok saldıranı 0,5 saniye sersemletir. [Zincir Çizme + Zincir Eldiven varsa] : Gerilim en az yarı doluyken alınan hasar %5 azalır.
+      Turuncu : +20 Azami can. Blok başına +3 ekstra Gerilim; kusursuz blok saldıranı 1 saniye sersemletir ve ona 10 hasar yansıtır. [Zincir Çizme + Zincir Eldiven varsa] : Gerilim en az yarı doluyken alınan hasar %10 azalır.
 
 4. Çivili Deri Zırh   (studded_leather)
    Görünüş          : Kahverengi deri, gümüş perçinli
