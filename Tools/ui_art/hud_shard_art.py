@@ -124,10 +124,106 @@ def shards(px):
             a = math.radians(deg)
             shard(px, sx * cx, cy, a if sx > 0 else math.pi - a, ln, wd)
 
+# ---- Sinif susu: kanatlarin arkasinda sinifi gosteren parcalar (savasci: kilic ve kalkan) ----
+LEATHER = [hx(c) for c in ('#24140c', '#3e2414', '#5e3820', '#80542e')]
+STEEL = METAL[2:]
+
+def stamp(px, layer, h=H, ox=None):
+    # Katmani dis cizgisiyle panele basar (koordinatlar panel birimi, y yukari).
+    ox = W / 2 if ox is None else ox
+    cells = {(int(x + ox), h - 1 - int(y)): c for (x, y), c in layer.items()}
+    for (X, Y) in list(cells):
+        for dX, dY in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (X + dX, Y + dY) not in cells: put(px, X + dX, Y + dY, OUT)
+    for (X, Y), c in cells.items(): put(px, X, Y, c)
+
+def sword(bx, by, deg, blade=34, guard=7):
+    # Kabzadan ucuna: topuz, deri sap, altin balcak, celik bicak (ortasi oluklu, isiga bakan yuz parlak).
+    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
+    end = 12 + blade
+    layer = {}
+    span = int(end + guard) + 2
+    for py in range(int(by - span), int(by + span) + 1):
+        for pxx in range(int(bx - span), int(bx + span) + 1):
+            dx, dy = pxx + 0.5 - bx, py + 0.5 - by
+            u = dx * ca + dy * sa; v = -dx * sa + dy * ca
+            lit = 1 if v * (-sa * LIGHT[0] + ca * LIGHT[1]) > 0 else -1
+            c = None
+            if 9 <= u < 12 and abs(v) <= guard - (0 if u >= 10 else 1.2):
+                c = ramp(GOLD, 0.55 + 0.4 * lit if abs(v) < guard - 1 else 0.3)
+            elif 12 <= u <= end:
+                k = 0.8 * blade
+                half = 3.1 if u - 12 < k else 3.1 * (end - u) / (blade - k)
+                if abs(v) <= half:
+                    if abs(v) < 0.7 and u - 12 < k - 2: c = STEEL[1]
+                    else: c = ramp(STEEL, 0.55 + 0.4 * lit + 0.1 * (u - 12) / blade)
+            elif 3 <= u < 9 and abs(v) <= 1.3:
+                c = ramp(LEATHER, 0.6 + 0.3 * lit if (int(u) % 2) else 0.35)
+            elif math.hypot(u - 1.6, v) <= 2.1:
+                c = ramp(GOLD, 0.7 + 0.3 * lit)
+            if c: layer[(pxx, py)] = c
+    return layer
+
+def heater_pts(w, h):
+    # Kalkan cizgisi: duz ust, dik yanlar, sivri alt (merkez 0,0).
+    pts = [(-w / 2, h / 2), (w / 2, h / 2)]
+    for i in range(1, 12):
+        t = i / 12
+        pts.append((w / 2 * (1 - t ** 1.8), h / 2 - 0.35 * h - 0.65 * h * t ** 1.15 + 0.0))
+    pts.append((0, -h / 2))
+    pts += [(-x, y) for x, y in reversed(pts[2:-1])]
+    return pts
+
+def shield(cx, cy, deg, w=30, h=36):
+    # Kalkan: gumus kenar, kan kirmizisi alan, ortada capraz altin serit ve topuz.
+    a = math.radians(deg); ca, sa = math.cos(a), math.sin(a)
+    pts = heater_pts(w, h)
+    f = lambda u, v: polygon(u, v, pts)
+    layer = {}
+    span = int(max(w, h)) + 2
+    for py in range(int(cy - span), int(cy + span) + 1):
+        for pxx in range(int(cx - span), int(cx + span) + 1):
+            dx, dy = pxx + 0.5 - cx, py + 0.5 - cy
+            u = dx * ca + dy * sa; v = -dx * sa + dy * ca
+            # u: yatay, v: dikey (kalkanin kendi ekseni)
+            u, v = dx * ca + dy * sa, -dx * sa + dy * ca
+            d = f(u, v)
+            if d > 0: continue
+            t = -d
+            gx = f(u + 0.7, v) - f(u - 0.7, v); gy = f(u, v + 0.7) - f(u, v - 0.7)
+            n = math.hypot(gx, gy) or 1
+            gx, gy = (gx * ca - gy * sa) / n, (gx * sa + gy * ca) / n
+            if t < 3:
+                c = ramp(METAL[1:], bevel_light(gx, gy, t, 3))
+            elif t < 4:
+                c = OUT
+            elif abs(u) < 1.6 or abs(v - h * 0.12) < 1.6:
+                c = ramp(GOLD, 0.62 + 0.3 * (1 if (u < 0 or v > h * 0.12) else -1) * 0.5)
+            else:
+                shade = 0.5 + 0.28 * (-(u / w) * 1.2 + (v / h)) - 0.12 * clamp((t - 4) / 6)
+                c = ramp(BLOOD[:5], shade)
+            if math.hypot(u, v - h * 0.12) < 3.2:
+                c = GOLD[3] if math.hypot(u + 1, v - h * 0.12 - 1) < 1.3 else GOLD[2]
+            layer[(pxx, py)] = c
+    return layer
+
+def warrior_arms(px):
+    # Her kanatta: ust yuvanin arkasinda kalkan, onun arkasinda capraz iki kilic; kurenin yanlarinda saplanmis kilic.
+    for sx in (-1, 1):
+        m = lambda d: d if sx > 0 else 180 - d
+        stamp(px, sword(sx * 98, 106, m(-58), blade=44))
+        stamp(px, sword(sx * 154, 106, m(-122), blade=44))
+        stamp(px, shield(sx * 126, 91, -6 * sx, 34, 38))
+        stamp(px, sword(sx * 196, 94, m(-75), blade=40, guard=6))
+        stamp(px, sword(sx * 60, 104, m(-112), blade=34, guard=6))
+
+HUD_CLASS = 'warrior'
+HUD_DECOR = {'warrior': warrior_arms, 'crystal': shards}
+
 def wings():
     px = canvas(W, H)
-    # Govdenin arkasinda kristal kumeleri.
-    shards(px)
+    # Govdenin arkasinda sinif susu (savasci: kilic ve kalkan).
+    HUD_DECOR[HUD_CLASS](px)
     for row in range(H):
         y = H - 1 - row + 0.5
         for col in range(W):
@@ -387,14 +483,18 @@ WING_GLYPHS = (('sever', -125), ('veil', 125))
 def glyphs_layer():
     # Isik katmani: kazinan glifler ve kristaller; HudGlyphGlow saydamligini Gerilim'e gore degistirir.
     crystal = canvas(W, H)
-    shards(crystal)
+    HUD_DECOR[HUD_CLASS](crystal)
     px = canvas(W, H)
     for row in range(H):
         for col in range(W):
             c = crystal[row][col]
             x, y = col - W / 2 + 0.5, H - 1 - row + 0.5
-            if c[3] and c != OUT and wing_field(x, y) > 1.2:
+            if not c[3] or c == OUT or wing_field(x, y) <= 1.2: continue
+            if c in CRYSTAL:
                 px[row][col] = (GLOW[2][0], GLOW[2][1], GLOW[2][2], 110 if c in CRYSTAL[:3] else 170)
+            elif c in STEEL[2:]:
+                # Savasci: yalniz celik agizlar parlar; kalkan ve balcak rengini korur.
+                px[row][col] = (GLOW[2][0], GLOW[2][1], GLOW[2][2], 150)
     for name, gx in WING_GLYPHS:
         glyph(px, name, int(gx + W / 2 - GLYPH / 2), GLYPH_ROW, GLYPH, GLOW[2])
     return W, H, px
