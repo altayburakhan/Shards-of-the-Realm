@@ -1096,42 +1096,42 @@ ELDİVENLER
    Simge            : Art/UI/Inventory/Wear/studded_gloves.png
    Şu anki değerler : +%6 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Çivili Yumruk* — Perçinli eller zırh deler: her kılıç vuruşu düşmana bir *Delik* açar, Delik başına düşmanın Fiziksel direnci kısa süre düşer. Delikler dolunca düşman kanar. Zırhlı düşmanlara (Kalkanlı Asker, Dev İskelet, bosslar) karşı.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Çivili Yumruk: her vuruş 3 saniye Delik açar, Delik başına Fiziksel direnç -%3 (en fazla 3 Delik).
+      Mavi    : +%2 Saldırı hızı. Delik başına -%4.
+      Mor     : +%3 Saldırı hızı. Delik başına -%5; 3 Delik dolunca düşman 2 saniye kanar (saniyede 2 Kan hasarı). [Çivili Deri Zırh varsa] : Perçin Dikeni'nin geri tepmesi düşmandaki Delik başına +2.
+      Turuncu : +%4 Saldırı hızı. Delik başına -%6, en fazla 4 Delik; dolunca 3 saniye kanar (saniyede 3). [Çivili Deri Zırh varsa] : Geri tepme Delik başına +3.
 
 5. Halkalı Eldiven   (ring_mail_gloves)
    Görünüş          : Deri üstüne dikili çelik halkalar
    Simge            : Art/UI/Inventory/Wear/ring_mail_gloves.png
    Şu anki değerler : +%7 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Kıvılcım Kıvrımı* — Halkalar vuruştan kıvılcım çıkarır: belli sayıda isabetten sonra yakındaki bir düşmana küçük bir yıldırım sıçrar. Halkalı Zırh'ın Kıvılcım'larını daha hızlı doldurur. Kalabalık odalarda hasarı yayar.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Kıvılcım Kıvrımı: her 6. isabette yakındaki 1 düşmana 4 Yıldırım hasarı sıçrar.
+      Mavi    : +%2 Saldırı hızı. Her 5. isabette, 5 hasar.
+      Mor     : +%3 Saldırı hızı. Her 5. isabette, 6 hasar, 2 düşmana sıçrar. [Halkalı Zırh varsa] : Her sıçrama Kıvılcım sayacına 1 darbe ekler.
+      Turuncu : +%4 Saldırı hızı. Her 4. isabette, 8 hasar, 2 düşmana sıçrar; Yıldırım'a zayıf düşmanları 0,3 saniye sersemletir. [Halkalı Zırh varsa] : Her sıçrama doğrudan 1 Kıvılcım verir.
 
 6. Pul Eldiven   (scale_gauntlets)
    Görünüş          : Üst üste binen çelik pullar
    Simge            : Art/UI/Inventory/Wear/scale_gauntlets.png
    Şu anki değerler : +%8 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Pul Keskinliği* — Pullu eller düşmanın zaafını bulur: kılıcının tipine zayıf düşmanlara daha çok hasar verirsin, o tipe dirençli düşmanların direnci daha az işler (tam bağışıklığı delmez). Doğru kılıcı doğru düşmana karşı seçen oyuncuyu ödüllendirir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Kılıcının tipine zayıf düşmanlara %5 fazla hasar.
+      Mavi    : +%2 Saldırı hızı. Zayıf düşmanlara %8 fazla; kılıcının tipine dirençli düşmanların direnci %10 az işler.
+      Mor     : +%3 Saldırı hızı. Zayıf düşmanlara %10 fazla; direnç %15 az işler. [Pul Zırh varsa] : Pul Uyumu 1 saniye uzun sürer.
+      Turuncu : +%4 Saldırı hızı. Zayıf düşmanlara %15 fazla; direnç %25 az işler. [Pul Zırh varsa] : Pul Uyumu 2 saniye uzun sürer ve uyum sağladığın tipte saldıran düşmanlara da Pul Keskinliği işler.
 
 7. Brigandin Eldiven   (brigandine_gloves)
    Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
