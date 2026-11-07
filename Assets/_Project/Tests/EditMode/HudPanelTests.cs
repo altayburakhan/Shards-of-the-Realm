@@ -39,6 +39,8 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.AreEqual(new Vector2(0.5f, 0f), panel.anchorMin);
             Assert.AreEqual(HudBuilder.PanelScale, panel.localScale.x, 1e-4f, "Ekranı az kaplasın diye küçültülmüş");
+            Assert.Less(HudBuilder.PanelScale, 2f / 3f, "Kullanıcı 2/3'ü büyük buldu");
+            Assert.AreEqual(HudBuilder.PanelScale, GameMenu.BarScale, 1e-4f, "Sağ alttaki menü kanadı alt HUD'la aynı ölçekte");
             var wings = panel.Find("HudWings").GetComponent<Image>();
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<Sprite>(HudBuilder.WingsSpritePath), wings.sprite);
             Assert.AreEqual(wings.sprite.rect.size, HudBuilder.PanelSize, "1 piksel = 1 HUD birimi");

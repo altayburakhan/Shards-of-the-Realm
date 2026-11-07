@@ -65,10 +65,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         private const float PanelBottom = 2f;
         /// <summary>
-        /// Panel (açıklama kutusu dahil) bu oranda küçültülür: ekranı az kaplasın. 2/3: 1080p'de (canvas 3x) her çizim
-        /// pikseli tam 2 ekran pikseli olur, çizim ve yazı keskin kalır.
+        /// Panel (açıklama kutusu dahil) bu oranda küçültülür: ekranı az kaplasın. Kullanıcı 2/3'ü (1080p'de çizim pikseli
+        /// başına tam 2 ekran pikseli) büyük buldu; 0.6'da 8 px yazı 1080p'de ~14 piksel kalır, hâlâ okunur.
         /// </summary>
-        public const float PanelScale = 2f / 3f;
+        public const float PanelScale = 0.6f;
         // Kürenin merkezi (panelin alt ortasından) ve parçalarının ölçüleri.
         private const float OrbCenterY = 58f;
         private const float OrbGlassSize = 62f;

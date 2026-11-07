@@ -55,8 +55,8 @@ namespace ShardsOfTheRealm.UI
         {
             new Vector2(36f, 26f), new Vector2(78f, 48f), new Vector2(120f, 26f), new Vector2(162f, 48f),
         };
-        /// <summary>Şerit alt HUD ile aynı ölçekte çizilir.</summary>
-        public const float BarScale = 2f / 3f;
+        /// <summary>Şerit alt HUD ile aynı ölçekte çizilir (HudBuilder.PanelScale).</summary>
+        public const float BarScale = 0.6f;
         private static readonly string[] TabLabels =
         {
             Loc.Key("gamemenu.tab.inventory"), Loc.Key("gamemenu.tab.map"), Loc.Key("gamemenu.tab.skills"),
