@@ -1475,6 +1475,37 @@ namespace ShardsOfTheRealm.EditorTools
                     Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.QuakeDamage, 12f), E(EquipmentEffect.QuakeStun, 0.3f),
                         E(EquipmentEffect.WearSetBulwarkKeep, 1f)),
                 };
+                case "knight_armor": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.DuelDamage, 0.08f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.DuelDamage, 0.10f), E(EquipmentEffect.DuelGuard, 0.10f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.DuelDamage, 0.12f), E(EquipmentEffect.DuelGuard, 0.12f),
+                        E(EquipmentEffect.DuelKillHeal, 5f), E(EquipmentEffect.WearSetDuelGrit, 10f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.DuelDamage, 0.15f), E(EquipmentEffect.DuelGuard, 0.15f),
+                        E(EquipmentEffect.DuelKillHeal, 8f), E(EquipmentEffect.DuelFreeBash, 1f),
+                        E(EquipmentEffect.WearSetDuelGrit, 15f), E(EquipmentEffect.WearSetDuelSpeed, 0.15f)),
+                };
+                case "knight_gauntlets": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.HonorDamage, 0.03f), E(EquipmentEffect.HonorMax, 3f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.HonorDamage, 0.03f), E(EquipmentEffect.HonorMax, 4f),
+                        E(EquipmentEffect.HonorKeepHalf, 1f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.HonorDamage, 0.03f), E(EquipmentEffect.HonorMax, 5f),
+                        E(EquipmentEffect.HonorKeepHalf, 1f), E(EquipmentEffect.HonorKillHeal, 5f), E(EquipmentEffect.WearSetHonorRival, 2f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.HonorDamage, 0.04f), E(EquipmentEffect.HonorMax, 5f),
+                        E(EquipmentEffect.HonorKeepHalf, 1f), E(EquipmentEffect.HonorKillHeal, 5f), E(EquipmentEffect.OathStrike, 1.5f),
+                        E(EquipmentEffect.OathStun, 0.5f), E(EquipmentEffect.WearSetHonorRival, 2f), E(EquipmentEffect.WearSetOathRival, 2f)),
+                };
+                case "knight_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.ChargeDamage, 0.15f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.ChargeDamage, 0.20f), E(EquipmentEffect.ChargePush, 0.50f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.ChargeDamage, 0.25f), E(EquipmentEffect.ChargePush, 0.50f),
+                        E(EquipmentEffect.ChargeStun, 0.3f), E(EquipmentEffect.WearSetChargeRivalGrit, 5f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.ChargeDamage, 0.35f), E(EquipmentEffect.ChargePush, 0.50f),
+                        E(EquipmentEffect.ChargeStun, 0.5f), E(EquipmentEffect.ChargeArrowGuard, 0.50f),
+                        E(EquipmentEffect.WearSetChargeRivalGrit, 5f), E(EquipmentEffect.WearSetChargeRivalStun, 1f)),
+                };
                 default: return null;
             }
         }

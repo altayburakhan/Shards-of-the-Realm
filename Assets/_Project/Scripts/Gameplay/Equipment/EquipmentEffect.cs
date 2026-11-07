@@ -725,6 +725,46 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         QuakeStun,
         /// <summary>Giysi takımı: takladan sonra Kale Duruşu sıfırlanmaz: bu oranı kalır (0.5 yarısı, 1 hepsi).</summary>
         WearSetBulwarkKeep,
+        /// <summary>Şövalye Zırhı, Düello: Rakip'e bu oranda fazla hasar (0 = Düello yok).</summary>
+        DuelDamage,
+        /// <summary>Rakip'ten bu oranda az hasar.</summary>
+        DuelGuard,
+        /// <summary>Rakip ölünce yenilenen can.</summary>
+        DuelKillHeal,
+        /// <summary>1 ise Rakip ölünce sonraki Kalkan Darbesi Gerilim harcamaz.</summary>
+        DuelFreeBash,
+        /// <summary>Giysi takımı: Rakip ölünce bu kadar Gerilim.</summary>
+        WearSetDuelGrit,
+        /// <summary>Giysi takımı: Rakip ölünce 2 sn bu oranda hareket hızı.</summary>
+        WearSetDuelSpeed,
+        /// <summary>Şövalye Eldiveni, Onur: aynı düşmana art arda vuruş başına bu oranda fazla hasar (0 = yok).</summary>
+        HonorDamage,
+        /// <summary>En fazla Onur katı.</summary>
+        HonorMax,
+        /// <summary>1 ise hedef değişince katlar sıfırlanmaz, yarıya iner.</summary>
+        HonorKeepHalf,
+        /// <summary>Onur doluyken vurduğun düşman ölürse yenilenen can.</summary>
+        HonorKillHeal,
+        /// <summary>Onur dolunca sonraki vuruş Yemin Darbesi: bu kat hasar (0 = yok), sonra katlar sıfırlanır.</summary>
+        OathStrike,
+        /// <summary>Yemin Darbesi'nin sersemletmesi (sn).</summary>
+        OathStun,
+        /// <summary>Giysi takımı: Rakip'e vuruş bu kadar Onur katı verir.</summary>
+        WearSetHonorRival,
+        /// <summary>Giysi takımı: Rakip'e Yemin Darbesi bu kat hasar verir.</summary>
+        WearSetOathRival,
+        /// <summary>Şövalye Çizmesi, Hücum: 1 sn düz koşunca sonraki vuruş bu oranda fazla hasar (0 = yok).</summary>
+        ChargeDamage,
+        /// <summary>Hücum vuruşunun itmesi bu oranda fazla.</summary>
+        ChargePush,
+        /// <summary>Hücum vuruşunun sersemletmesi (sn).</summary>
+        ChargeStun,
+        /// <summary>Koşarken (Hücum dolarken ya da doluyken) oklardan alınan hasar bu oranda az.</summary>
+        ChargeArrowGuard,
+        /// <summary>Giysi takımı: Rakip'e Hücum vuruşu bu kadar Gerilim.</summary>
+        WearSetChargeRivalGrit,
+        /// <summary>Giysi takımı: Hücum Rakip'i bu kadar sn sersemletir.</summary>
+        WearSetChargeRivalStun,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

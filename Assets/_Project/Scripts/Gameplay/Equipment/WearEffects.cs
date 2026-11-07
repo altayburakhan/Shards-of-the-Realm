@@ -130,6 +130,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var deltaTime = float.IsNegativeInfinity(lastTickAt) ? 0f : Mathf.Max(0f, now - lastTickAt);
             lastTickAt = now;
             TickPlate(deltaTime);
+            TickKnight(deltaTime);
         }
 
         private float lastTickAt = float.NegativeInfinity;
@@ -157,16 +158,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             LeatherOnRoomStarted();
             woundUsedThisRoom = false;
+            rival = null;
             lastRunUsedThisRoom = false;
         }
 
         public int ModifyOutgoing(Health target, int damage) =>
-            Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage)))));
+            Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage))))));
 
         private void OnKilled(Health target)
         {
             LeatherOnKill();
             BrigandOnKill();
+            KnightOnKill(target);
         }
 
         private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
@@ -186,6 +189,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = GritGuardFilter(amount);
             amount = PlateFilter(hit, amount);
             amount = BigHitFilter(amount);
+            amount = DuelFilter(hit, amount);
             var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
@@ -202,6 +206,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             RingOnHit(target);
             FuryOnHit(dealt);
             HeavyOnHit(target, direction);
+            KnightOnHit(target, direction);
         }
 
         private void OnDamaged(DamageInfo hit, int dealt)

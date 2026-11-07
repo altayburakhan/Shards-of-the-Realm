@@ -79,6 +79,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public bool IsAvailable => grit != null &&
                                    (equipment == null || (equipment.ItemIn(EquipmentSlot.Shield) != null && !equipment.ShieldRemoved));
 
+        /// <summary>Sonraki darbe Gerilim harcamaz (en az Gerilim'le vurulmuş sayılır; Şövalye Zırhı).</summary>
+        public bool FreeNext { get; set; }
+
         /// <summary>Kalkan tutuluyorken, Gerilim yetiyorsa ve bekleme bittiyse vurur.</summary>
         public bool TryBash()
         {
@@ -86,14 +89,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 Awake();
             if (!IsAvailable || !combat.IsBlocking || IsBashing || Timer.Remaining(Time.time) > 0f)
                 return false;
-            if (grit.Current < minGrit)
+            if (grit.Current < minGrit && !FreeNext)
             {
                 SfxPlayer.Play(SfxId.UiError);
                 NotEnoughGrit?.Invoke();
                 return false;
             }
             Timer.TryUse(Time.time);
-            spentGrit = grit.Spend();
+            if (FreeNext)
+            {
+                FreeNext = false;
+                spentGrit = minGrit;
+            }
+            else
+                spentGrit = grit.Spend();
             if (effects != null && shieldFraction > 0f)
                 effects.AddShieldPoints(Mathf.RoundToInt(spentGrit * shieldFraction), shieldSeconds);
 
