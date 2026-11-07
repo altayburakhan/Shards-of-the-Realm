@@ -1123,3 +1123,24 @@ damage_type.sound = Sound
 damage_type.rot = Rot
 damage_type.poison = Poison
 damage_type.blood = Blood
+
+# Giysi etkileri (SHA-21)
+effect.padding_seconds = Quilted Padding: fills after {0} s without taking damage
+effect.padding_block = Full padding reduces the next hit by {0}
+effect.padding_speed_boost = When the padding absorbs a hit: {1}% move speed for {0} s
+effect.padding_dodge_refund = When the padding absorbs a hit you regain a dodge charge
+effect.wear_set_padding_full_speed = {0}% move speed while the padding is full
+effect.wear_set_padding_push = when the padding absorbs a hit the attacker is pushed back {0} units
+effect.streak_attack_speed = Flurry: consecutive landed swings build Flurry, {0}% attack speed per stack
+effect.streak_max = Up to {0} Flurry
+effect.streak_dodge_cooldown = While Flurry is full, dodge cooldown is {0}% shorter
+effect.streak_double_hit = While Flurry is full, swings have a {0}% chance to hit twice (half damage)
+effect.wear_set_streak_padding_early = While Flurry is full, Quilted Padding fills {0} s sooner
+effect.wear_set_streak_padding_instant = When Flurry fills, Quilted Padding fills instantly
+effect.dodge_speed_boost = Light Step: {0}% move speed after a dodge
+effect.dodge_speed_seconds = The post-dodge speed lasts {0} s
+effect.dodge_distance = Dodge distance {0}% longer
+effect.wear_set_evade_fills_padding = dodging through a hit fills Quilted Padding instantly
+effect.wear_set_evade_attack_speed = dodging through a hit gives {1}% attack speed for {0} s
+stat.dodge_cooldown_percent = Dodge cooldown -{0}%
+equipment.wear_set_line = Set ({0}): {1}

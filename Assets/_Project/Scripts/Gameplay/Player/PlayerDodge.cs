@@ -85,6 +85,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
         }
 
+        /// <summary>Takla mesafesi bu oranda uzun (Keten Ayakkabı; hız artar, süre aynı).</summary>
+        public float DistanceBonus { get; set; }
+
+        /// <summary>Bir yuvarlanma hakkını hemen geri verir (Gambeson'un dolgusu). Hak eksik değilse bir şey yapmaz.</summary>
+        public void RefundCharge()
+        {
+            Refill();
+            if (refills.Count > 0)
+                refills.RemoveAt(refills.Count - 1);
+        }
+
         /// <summary>Bütün yuvarlanma haklarını hemen doldurur (Kusursuz Blok).</summary>
         public void RestoreCharges() => refills.Clear();
 
@@ -98,7 +109,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             var aim = combat != null ? combat.Aim : movement.Facing;
             var direction = ChooseDirection(moveInput, aim);
-            movement.Dash(direction * speed, duration);
+            movement.Dash(direction * speed * (1f + Mathf.Max(0f, DistanceBonus)), duration);
             health.GrantInvulnerability(InvulnerableSeconds);
             if (combat != null)
                 combat.SetBlocking(false);

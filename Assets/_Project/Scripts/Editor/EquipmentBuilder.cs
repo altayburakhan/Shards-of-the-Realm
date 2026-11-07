@@ -1190,7 +1190,60 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>Düşmanlardan düşen bütün parçalar: kılıç ve kalkan takımları, zırhlar, ayakkabı ve eldivenler.</summary>
-        public static EquipmentDefinition[] Drops() => LootSets().Concat(Armors()).Concat(Wears()).ToArray();
+        public static EquipmentDefinition[] Drops() => LootSets().Concat(Armors()).Concat(Wears()).Select(WithWearDesign).ToArray();
+
+        private static StatModifier DodgeCooldown(float shorter) => StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - shorter);
+        private static EquipmentEffectValue E(EquipmentEffect effect, float value) => Effect(effect, value);
+
+        /// <summary>
+        /// Giysilerin tasarlanmış tierleri (Ekipman_Listesi.txt; yeşil, mavi, mor, turuncu): temel değer eklemeleri ve
+        /// özellikleri. Tasarımı yapılan giysiler burada; tasarım kaynağı bu olduğu için tierleri her kurulumda yazar.
+        /// </summary>
+        public static TierValues[] WearDesign(string id)
+        {
+            switch (id)
+            {
+                case "gambeson": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.PaddingSeconds, 6f), E(EquipmentEffect.PaddingBlock, 3f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.PaddingSeconds, 5f), E(EquipmentEffect.PaddingBlock, 5f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.PaddingSeconds, 4f), E(EquipmentEffect.PaddingBlock, 6f),
+                        E(EquipmentEffect.PaddingSpeedBoost, 0.10f), E(EquipmentEffect.WearSetPaddingFullSpeed, 0.05f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.PaddingSeconds, 3f), E(EquipmentEffect.PaddingBlock, 8f),
+                        E(EquipmentEffect.PaddingSpeedBoost, 0.15f), E(EquipmentEffect.PaddingDodgeRefund, 1f),
+                        E(EquipmentEffect.WearSetPaddingPush, 2f)),
+                };
+                case "linen_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.StreakAttackSpeed, 0.02f), E(EquipmentEffect.StreakMax, 3f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.StreakAttackSpeed, 0.02f), E(EquipmentEffect.StreakMax, 4f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.StreakAttackSpeed, 0.02f), E(EquipmentEffect.StreakMax, 5f),
+                        E(EquipmentEffect.StreakDodgeCooldown, 0.15f), E(EquipmentEffect.WearSetStreakPaddingEarly, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.StreakAttackSpeed, 0.03f), E(EquipmentEffect.StreakMax, 5f),
+                        E(EquipmentEffect.StreakDodgeCooldown, 0.15f), E(EquipmentEffect.StreakDoubleHit, 0.10f),
+                        E(EquipmentEffect.WearSetStreakPaddingEarly, 99f)),
+                };
+                case "linen_shoes": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f), DodgeCooldown(0.05f))),
+                    Tier(Mods(MoveSpeed(0.02f), DodgeCooldown(0.08f)), E(EquipmentEffect.DodgeSpeedBoost, 0.10f),
+                        E(EquipmentEffect.DodgeSpeedSeconds, 1f)),
+                    Tier(Mods(MoveSpeed(0.03f), DodgeCooldown(0.10f)), E(EquipmentEffect.DodgeSpeedBoost, 0.15f),
+                        E(EquipmentEffect.DodgeSpeedSeconds, 1f), E(EquipmentEffect.WearSetEvadeFillsPadding, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f), DodgeCooldown(0.15f)), E(EquipmentEffect.DodgeSpeedBoost, 0.20f),
+                        E(EquipmentEffect.DodgeSpeedSeconds, 1.5f), E(EquipmentEffect.DodgeDistance, 0.15f),
+                        E(EquipmentEffect.WearSetEvadeFillsPadding, 1f), E(EquipmentEffect.WearSetEvadeAttackSpeed, 0.10f)),
+                };
+                default: return null;
+            }
+        }
+
+        /// <summary>Tasarımı olan giysinin tierlerini yazar (öncekinin üstüne).</summary>
+        public static EquipmentDefinition WithWearDesign(EquipmentDefinition item)
+        {
+            var design = item != null ? WearDesign(item.id) : null;
+            return design != null ? Save(WithTiers(item, design, force: true)) : item;
+        }
 
         // Giysilerin yer tutucu tier eklemeleri (yeşil, mavi, mor, turuncu).
         private static TierValues[] ArmorTiers() => new[]

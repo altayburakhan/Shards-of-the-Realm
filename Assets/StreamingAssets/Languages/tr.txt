@@ -1125,3 +1125,24 @@ damage_type.sound = Ses
 damage_type.rot = Çürüme
 damage_type.poison = Zehir
 damage_type.blood = Kan
+
+# Giysi etkileri (SHA-21)
+effect.padding_seconds = Kapitone Dolgu: {0} sn hasar almazsan dolgu dolar
+effect.padding_block = Dolu dolgu sonraki darbenin hasarını {0} azaltır
+effect.padding_speed_boost = Dolgu bir darbeyi emince {0} sn %{1} hareket hızı
+effect.padding_dodge_refund = Dolgu bir darbeyi emince bir takla hakkın geri gelir
+effect.wear_set_padding_full_speed = dolgu doluyken %{0} hareket hızı
+effect.wear_set_padding_push = dolgu emince vuran düşman {0} birim geri itilir
+effect.streak_attack_speed = Seri Vuruş: art arda isabet eden savurmalar Seri biriktirir, Seri başına %{0} saldırı hızı
+effect.streak_max = En fazla {0} Seri
+effect.streak_dodge_cooldown = Seri doluyken takla bekleme süresi %{0} kısa
+effect.streak_double_hit = Seri doluyken savurmalar %{0} ihtimalle ikinci kez vurur (yarı hasar)
+effect.wear_set_streak_padding_early = Seri doluyken Kapitone Dolgu {0} sn erken dolar
+effect.wear_set_streak_padding_instant = Seri dolunca Kapitone Dolgu hemen dolar
+effect.dodge_speed_boost = Hafif Adım: takladan sonra %{0} hareket hızı
+effect.dodge_speed_seconds = Takla sonrası hızlanma {0} sn sürer
+effect.dodge_distance = Takla mesafesi %{0} uzun
+effect.wear_set_evade_fills_padding = taklayla bir vuruştan kaçınca Kapitone Dolgu hemen dolar
+effect.wear_set_evade_attack_speed = taklayla kaçınca {0} sn %{1} saldırı hızı
+stat.dodge_cooldown_percent = Takla bekleme süresi -%{0}
+equipment.wear_set_line = Takım ({0}): {1}

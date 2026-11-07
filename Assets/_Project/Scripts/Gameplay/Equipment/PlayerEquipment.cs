@@ -91,6 +91,28 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             (Weapon != null ? Weapon.EffectValue(effect, WeaponTier) : 0f) +
             (Shield != null ? Shield.EffectValue(effect, ShieldTier) : 0f);
 
+        /// <summary>Takılı giysilerin (zırh, ayakkabı, eldiven) bu etkideki değerlerinin toplamı (takım bonusu hariç).</summary>
+        public float WearEffect(EquipmentEffect effect) =>
+            (Armor != null ? Armor.EffectValue(effect, ArmorTier) : 0f) +
+            (Boots != null ? Boots.EffectValue(effect, BootsTier) : 0f) +
+            (Gloves != null ? Gloves.EffectValue(effect, GlovesTier) : 0f);
+
+        /// <summary>Giysi takımı bonusu: takımı tam olan giysilerin (WearSets) bu etkideki değerlerinin toplamı.</summary>
+        public float WearSetEffect(EquipmentEffect effect)
+        {
+            var total = 0f;
+            var armor = Armor != null ? Armor.id : null;
+            var boots = Boots != null ? Boots.id : null;
+            var gloves = Gloves != null ? Gloves.id : null;
+            if (Armor != null && WearSets.IsActive(armor, armor, boots, gloves))
+                total += Armor.EffectValue(effect, ArmorTier);
+            if (Boots != null && WearSets.IsActive(boots, armor, boots, gloves))
+                total += Boots.EffectValue(effect, BootsTier);
+            if (Gloves != null && WearSets.IsActive(gloves, armor, boots, gloves))
+                total += Gloves.EffectValue(effect, GlovesTier);
+            return total;
+        }
+
         /// <summary>Takım bonusu: kılıç ve kalkan aynı takımdansa iki parçadaki değerin büyüğü, değilse 0.</summary>
         public float SetEffect(EquipmentEffect effect) =>
             HasFullSet ? Mathf.Max(Weapon.EffectValue(effect, WeaponTier), Shield.EffectValue(effect, ShieldTier)) : 0f;
@@ -111,6 +133,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             // Eşya etkilerini uygulayan bileşen (eski prefab'larda yoksa eklenir).
             if (!TryGetComponent(out EquipmentEffects _))
                 gameObject.AddComponent<EquipmentEffects>();
+            // Giysilerin (zırh, eldiven, ayakkabı) etkileri.
+            if (!TryGetComponent(out WearEffects _))
+                gameObject.AddComponent<WearEffects>();
             rig = GetComponent<EquipmentRig>();
             upgrades = GetComponent<PlayerUpgrades>();
         }

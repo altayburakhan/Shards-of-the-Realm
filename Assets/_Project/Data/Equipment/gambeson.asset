@@ -35,20 +35,46 @@ MonoBehaviour:
     - stat: 39
       operation: 0
       value: 5
-    effects: []
+    effects:
+    - effect: 219
+      value: 6
+    - effect: 220
+      value: 3
   - modifiers:
     - stat: 39
       operation: 0
       value: 10
-    effects: []
+    effects:
+    - effect: 219
+      value: 5
+    - effect: 220
+      value: 5
   - modifiers:
     - stat: 39
       operation: 0
       value: 15
-    effects: []
+    effects:
+    - effect: 219
+      value: 4
+    - effect: 220
+      value: 6
+    - effect: 221
+      value: 0.1
+    - effect: 223
+      value: 0.05
   - modifiers:
     - stat: 39
       operation: 0
       value: 20
-    effects: []
+    effects:
+    - effect: 219
+      value: 3
+    - effect: 220
+      value: 8
+    - effect: 221
+      value: 0.15
+    - effect: 222
+      value: 1
+    - effect: 224
+      value: 2
   hasTiers: 1

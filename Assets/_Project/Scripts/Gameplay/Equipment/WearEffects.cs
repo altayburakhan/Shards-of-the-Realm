@@ -1,0 +1,140 @@
+using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Player;
+using ShardsOfTheRealm.Gameplay.Upgrades;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Gameplay.Equipment
+{
+    /// <summary>
+    /// Giysilerin (zırh, eldiven, ayakkabı) tier ve giysi takımı etkileri (Ekipman_Listesi.txt). Her takım kendi dosyasında
+    /// (WearEffects.&lt;Takım&gt;.cs). Değerler PlayerEquipment.WearEffect / WearSetEffect'ten okunur. PlayerEquipment
+    /// uyanınca eklenir (prefab'da olmasına gerek yok).
+    /// </summary>
+    [RequireComponent(typeof(PlayerEquipment))]
+    public partial class WearEffects : MonoBehaviour, IIncomingDamageFilter
+    {
+        private PlayerEquipment equipment;
+        private PlayerCombat combat;
+        private PlayerDodge dodge;
+        private PlayerUpgrades upgrades;
+        private EquipmentEffects effects;
+        private Health health;
+        private readonly Dictionary<string, bool> groupOn = new Dictionary<string, bool>();
+        private bool subscribed;
+
+        /// <summary>Olasılıklı etkilerin zarı (0..1); testler sabit değer verebilir.</summary>
+        public System.Func<float> Roll = () => Random.value;
+
+        /// <summary>Zaman (testler elle verebilir).</summary>
+        public System.Func<float> Clock = () => Time.time;
+
+        private float Now => Clock();
+
+        private PlayerEquipment Equipment => equipment != null ? equipment : equipment = GetComponent<PlayerEquipment>();
+
+        private float Wear(EquipmentEffect effect) => Equipment.WearEffect(effect);
+        private float WearSet(EquipmentEffect effect) => Equipment.WearSetEffect(effect);
+
+        private void Awake() => Bind();
+
+        private void Bind()
+        {
+            combat = GetComponent<PlayerCombat>();
+            dodge = GetComponent<PlayerDodge>();
+            upgrades = GetComponent<PlayerUpgrades>();
+            effects = GetComponent<EquipmentEffects>();
+            health = GetComponent<Health>();
+        }
+
+        private void OnEnable()
+        {
+            if (subscribed)
+                return;
+            Bind();
+            if (combat != null)
+                combat.HitLanded += OnHitLanded;
+            if (health != null)
+            {
+                health.Damaged += OnDamaged;
+                health.Evaded += OnEvaded;
+            }
+            if (dodge != null)
+                dodge.Dodged += OnDodged;
+            subscribed = true;
+        }
+
+        private void OnDisable()
+        {
+            if (!subscribed)
+                return;
+            if (combat != null)
+                combat.HitLanded -= OnHitLanded;
+            if (health != null)
+            {
+                health.Damaged -= OnDamaged;
+                health.Evaded -= OnEvaded;
+            }
+            if (dodge != null)
+                dodge.Dodged -= OnDodged;
+            subscribed = false;
+        }
+
+        private void Update() => Tick();
+
+        /// <summary>Zamana bağlı durumları ilerletir (Update'ten; testlerde elle).</summary>
+        public void Tick()
+        {
+            if (dodge != null)
+                dodge.DistanceBonus = Wear(EquipmentEffect.DodgeDistance);
+            TickLinen();
+        }
+
+        public DamageInfo Filter(DamageInfo hit)
+        {
+            if (hit.Amount <= 0)
+                return hit;
+            var amount = PaddingFilter(hit);
+            return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
+        }
+
+        private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt)
+        {
+            if (target == null || dealt <= 0)
+                return;
+            StreakOnHit(target, direction, dealt);
+        }
+
+        private void OnDamaged(DamageInfo hit, int dealt)
+        {
+            if (dealt > 0)
+                PaddingOnHurt();
+        }
+
+        private void OnEvaded(DamageInfo hit)
+        {
+            if (dodge != null && dodge.IsDodging)
+                LinenOnEvade();
+        }
+
+        private void OnDodged(Vector2 direction, float seconds) => LinenOnDodge();
+
+        /// <summary>Koşula bağlı değer grubu: durum değişince açılır / kapanır (her karede yeniden hesaplanmaz).</summary>
+        private void SetGroup(string key, bool on, params StatModifier[] modifiers)
+        {
+            groupOn.TryGetValue(key, out var was);
+            if (was == on && !on)
+                return;
+            groupOn[key] = on;
+            if (upgrades != null && upgrades.Stats != null)
+                upgrades.SetTemporaryModifiers("wear:" + key, on ? modifiers : new StatModifier[0]);
+        }
+
+        /// <summary>Süreli değer eklemesi (EquipmentEffects'in süre sayacıyla).</summary>
+        private void Timed(string key, StatModifier modifier, float seconds)
+        {
+            if (effects != null)
+                effects.TemporaryStat("wear:" + key, modifier, seconds);
+        }
+    }
+}

@@ -84,13 +84,24 @@ namespace ShardsOfTheRealm.UI
             lines.AddRange(sections.Stats);
             lines.AddRange(sections.Abilities);
             // Takım bonusları en sonda.
+            var partners = WearPartners(item);
             foreach (var line in sections.SetBonus)
-                lines.Add(Loc.Format("equipment.set_bonus_line", line));
+                lines.Add(partners != null ? Loc.Format("equipment.wear_set_line", partners, line) : Loc.Format("equipment.set_bonus_line", line));
             if (lines.Count == 1)
                 lines.Add(Loc.Get("gamemenu.no_extras"));
             if (item.IsStarter)
                 lines.Add(Loc.Get("equipment.starter_locked"));
             return HudTooltip.Format(item.Name, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
+        }
+
+        /// <summary>Giysinin takım ortakları ("Keten Ayakkabı + Keten Eldiven" ya da "Gambeson"); giysi değilse null.</summary>
+        public static string WearPartners(EquipmentDefinition item)
+        {
+            if (item == null || item.slot == EquipmentSlot.Weapon || item.slot == EquipmentSlot.Shield ||
+                !WearSets.TryFind(item.id, out var set))
+                return null;
+            string NameOf(string id) => Loc.GetOr($"equipment.{id}.name", id);
+            return item.id == set.Armor ? NameOf(set.Boots) + " + " + NameOf(set.Gloves) : NameOf(set.Armor);
         }
 
         /// <summary>Parçanın özellikleri bölüm bölüm: değerler, tuşlu/özel yetenekler (Z:, R:, kalkan vuruşu...) ve takım bonusu.</summary>
@@ -170,6 +181,8 @@ namespace ShardsOfTheRealm.UI
                     return add ? Loc.Format("stat.crit_chance", Percent(modifier.value)) : null;
                 case PlayerStat.Armor:
                     return add ? Loc.Format("stat.armor", Number(modifier.value)) : null;
+                case PlayerStat.DodgeCooldown:
+                    return !add && modifier.value < 1f ? Loc.Format("stat.dodge_cooldown_percent", Percent(1f - modifier.value)) : null;
                 case PlayerStat.FireResistance:
                 case PlayerStat.WaterResistance:
                 case PlayerStat.LightningResistance:
@@ -366,6 +379,23 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.ArcaneBlockAll: return Loc.Get("effect.arcane_block_all");
                 case EquipmentEffect.BlockEfficiency: return Loc.Format("effect.block_efficiency", Percent(value));
                 case EquipmentEffect.BlockSensitize: return Loc.Format("effect.block_sensitize", Number(EquipmentEffects.SensitizeSeconds), Percent(value));
+                case EquipmentEffect.PaddingSeconds: return Loc.Format("effect.padding_seconds", Number(value));
+                case EquipmentEffect.PaddingBlock: return Loc.Format("effect.padding_block", Number(value));
+                case EquipmentEffect.PaddingSpeedBoost: return Loc.Format("effect.padding_speed_boost", Number(WearEffects.PaddingSpeedSeconds), Percent(value));
+                case EquipmentEffect.PaddingDodgeRefund: return Loc.Get("effect.padding_dodge_refund");
+                case EquipmentEffect.WearSetPaddingFullSpeed: return Loc.Format("effect.wear_set_padding_full_speed", Percent(value));
+                case EquipmentEffect.WearSetPaddingPush: return Loc.Format("effect.wear_set_padding_push", Number(value));
+                case EquipmentEffect.StreakAttackSpeed: return Loc.Format("effect.streak_attack_speed", Percent(value));
+                case EquipmentEffect.StreakMax: return Loc.Format("effect.streak_max", Number(value));
+                case EquipmentEffect.StreakDodgeCooldown: return Loc.Format("effect.streak_dodge_cooldown", Percent(value));
+                case EquipmentEffect.StreakDoubleHit: return Loc.Format("effect.streak_double_hit", Percent(value));
+                case EquipmentEffect.WearSetStreakPaddingEarly: return value >= WearEffects.InstantFill
+                    ? Loc.Get("effect.wear_set_streak_padding_instant") : Loc.Format("effect.wear_set_streak_padding_early", Number(value));
+                case EquipmentEffect.DodgeSpeedBoost: return Loc.Format("effect.dodge_speed_boost", Percent(value));
+                case EquipmentEffect.DodgeSpeedSeconds: return Loc.Format("effect.dodge_speed_seconds", Number(value));
+                case EquipmentEffect.DodgeDistance: return Loc.Format("effect.dodge_distance", Percent(value));
+                case EquipmentEffect.WearSetEvadeFillsPadding: return Loc.Get("effect.wear_set_evade_fills_padding");
+                case EquipmentEffect.WearSetEvadeAttackSpeed: return Loc.Format("effect.wear_set_evade_attack_speed", Number(WearEffects.EvadeAttackSpeedSeconds), Percent(value));
                 case EquipmentEffect.FireResistance: return value >= 1f ? Loc.Get("effect.fire_resistance_max") : Loc.Format("effect.fire_resistance", Percent(value));
                 case EquipmentEffect.BurnDamageReduction: return Loc.Format("effect.burn_damage_reduction", Percent(value));
                 case EquipmentEffect.BurnImmunity: return Loc.Get("effect.burn_immunity");

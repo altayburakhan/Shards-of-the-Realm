@@ -447,6 +447,42 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockEfficiency,
         /// <summary>Bloklanan saldırgan 4 sn bu oranda fazla hasar alır.</summary>
         BlockSensitize,
+
+        // ---- Giysiler (zırh, eldiven, ayakkabı; WearEffects). "WearSet" ile başlayanlar giysi takımı bonusudur:
+        // zırhta aynı setin ayakkabısı ve eldiveni, eldiven ve ayakkabıda aynı setin zırhı takılıysa geçerli (WearSets).
+
+        /// <summary>Gambeson, Kapitone Dolgu: bu kadar sn hasar almayınca dolgu dolar (0 = yok).</summary>
+        PaddingSeconds,
+        /// <summary>Dolu dolgunun sonraki darbeden düştüğü hasar (en az 1 kalır).</summary>
+        PaddingBlock,
+        /// <summary>Dolgu bir darbeyi emince 2 sn bu oranda hareket hızı.</summary>
+        PaddingSpeedBoost,
+        /// <summary>1 ise dolgu bir darbeyi emince 1 takla hakkı geri gelir.</summary>
+        PaddingDodgeRefund,
+        /// <summary>Giysi takımı: dolgu doluyken bu oranda hareket hızı.</summary>
+        WearSetPaddingFullSpeed,
+        /// <summary>Giysi takımı: dolgu emdiğinde vuran düşman bu kadar birim geri itilir.</summary>
+        WearSetPaddingPush,
+        /// <summary>Keten Eldiven, Seri Vuruş: Seri başına saldırı hızı (0 = yok).</summary>
+        StreakAttackSpeed,
+        /// <summary>En fazla Seri.</summary>
+        StreakMax,
+        /// <summary>Seri doluyken takla bekleme süresi bu oranda kısa.</summary>
+        StreakDodgeCooldown,
+        /// <summary>Seri doluyken savurmanın ikinci kez vurma olasılığı (yarı hasar).</summary>
+        StreakDoubleHit,
+        /// <summary>Giysi takımı: Seri doluyken dolgu bu kadar sn erken dolar (WearEffects.InstantFill ve üstü: hemen).</summary>
+        WearSetStreakPaddingEarly,
+        /// <summary>Keten Ayakkabı, Hafif Adım: takladan sonra bu oranda hareket hızı.</summary>
+        DodgeSpeedBoost,
+        /// <summary>Takla sonrası hızlanmanın süresi (sn).</summary>
+        DodgeSpeedSeconds,
+        /// <summary>Takla mesafesi bu oranda uzun.</summary>
+        DodgeDistance,
+        /// <summary>Giysi takımı: taklayla bir vuruştan kaçınca dolgu hemen dolar (1).</summary>
+        WearSetEvadeFillsPadding,
+        /// <summary>Giysi takımı: taklayla kaçınca 1 sn bu oranda saldırı hızı.</summary>
+        WearSetEvadeAttackSpeed,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
@@ -462,8 +498,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             this.value = value;
         }
 
-        /// <summary>Takım bonusu mu (kılıç ve kalkan aynı takımdansa geçerli)?</summary>
+        /// <summary>Takım bonusu mu (kılıç ve kalkan aynı takımdansa; giysilerde giysi takımı tamsa geçerli)?</summary>
         public static bool IsSetBonus(EquipmentEffect effect) =>
-            effect.ToString().StartsWith("Set", StringComparison.Ordinal);
+            effect.ToString().StartsWith("Set", StringComparison.Ordinal) || IsWearSetBonus(effect);
+
+        /// <summary>Giysi takımı bonusu mu ("WearSet...")?</summary>
+        public static bool IsWearSetBonus(EquipmentEffect effect) =>
+            effect.ToString().StartsWith("WearSet", StringComparison.Ordinal);
     }
 }
