@@ -867,182 +867,182 @@ AYAKKABILAR
    Simge            : Art/UI/Inventory/Wear/linen_shoes.png
    Şu anki değerler : +%3 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Hafif Adım* — Keten ayakkabı takla bekleme süresini kısaltır, takladan sonra kısa süre hızlandırır. Gambeson'la taklayla vuruştan kaçmak dolguyu doldurur.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Takla bekleme süresi %5 kısa.
+      Mavi    : +%2 Hareket hızı. Takla bekleme süresi %8 kısa; takladan sonra 1 saniye %10 hareket hızı.
+      Mor     : +%3 Hareket hızı. Bekleme %10 kısa; takla sonrası 1 saniye %15 hız. [Gambeson varsa] : Taklayla bir vuruştan kaçarsan Kapitone Dolgu hemen dolar.
+      Turuncu : +%4 Hareket hızı. Bekleme %15 kısa; takla sonrası 1,5 saniye %20 hız; takla mesafesi %15 uzun. [Gambeson varsa] : Kaçış dolguyu doldurur ve 1 saniye %10 saldırı hızı verir.
 
 2. Deri Çizme   (leather_boots)
    Görünüş          : Kahverengi deri çizme, tokalı
    Simge            : Art/UI/Inventory/Wear/leather_boots.png
    Şu anki değerler : +%5 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *İz Sürücü* — Avcının çizmesi: öldürdükçe kısa süre hızlanırsın, tuzaklar sana daha az zarar verir. Deri Zırh'ın Av Kokusu katlarını uzatır.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Öldürünce 2 saniye %8 hareket hızı.
+      Mavi    : +%2 Hareket hızı. Öldürünce 2 saniye %10 hız; tuzaklardan alınan hasar %20 az.
+      Mor     : +%3 Hareket hızı. Öldürünce 3 saniye %12 hız; tuzak hasarı %25 az. [Deri Zırh varsa] : Av Kokusu katları 1 saniye uzun sürer.
+      Turuncu : +%4 Hareket hızı. Öldürünce 3 saniye %15 hız; tuzak hasarı %30 az; bölüm temizlenince portala kadar %30 hız. [Deri Zırh varsa] : Av Kokusu katları 2 saniye uzun sürer.
 
 3. Zincir Çizme   (chain_boots)
    Görünüş          : Demir zincir örgü çizme
    Simge            : Art/UI/Inventory/Wear/chain_boots.png
    Şu anki değerler : +%7 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Sağlam Duruş* — Zincir çizme blok yaparken ayağını yere sağlam basar: blokta hareket daha az yavaşlar ve daha az savrulursun. Zincir Zırh'ın Gerilim kazancını artırır.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Blok yaparken hareket yavaşlaması %15 az.
+      Mavi    : +%2 Hareket hızı. Blokta yavaşlama %25 az; blokta geri savrulma %25 az.
+      Mor     : +%3 Hareket hızı. Blokta yavaşlama %35 az, savrulma %40 az. [Zincir Zırh varsa] : Halka Şıngırtısı blok başına +1 Gerilim daha verir.
+      Turuncu : +%4 Hareket hızı. Blokta yavaşlama %50 az; blokta hiç savrulmazsın. [Zincir Zırh varsa] : Halka Şıngırtısı blok başına +2 Gerilim daha verir.
 
 4. Çivili Çizme   (studded_boots)
    Görünüş          : Kahverengi deri, gümüş perçinli
    Simge            : Art/UI/Inventory/Wear/studded_boots.png
    Şu anki değerler : +%6 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Dikenli Taban* — Çivili tabanlar takla yolundaki düşmanlara batar: taklayla içinden geçtiğin düşmanlar Fiziksel hasar alır, üst tierlerde kanar. Çivili takımla birlikte dikenli bir savaşçı olursun.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Takla yolundaki düşmanlar 3 Fiziksel hasar alır.
+      Mavi    : +%2 Hareket hızı. Takla yolundakiler 5 hasar alır.
+      Mor     : +%3 Hareket hızı. Takla yolundakiler 6 hasar alır. [Çivili Deri Zırh varsa] : Takladan sonra 1 saniye Perçin Dikeni'nin geri tepmesi iki katı.
+      Turuncu : +%4 Hareket hızı. Takla yolundakiler 8 hasar alır ve 2 saniye kanar (saniyede 2 Kan hasarı). [Çivili Deri Zırh varsa] : Geri tepme iki katı; Çivili Eldiven de varsa taklada her düşmana 1 Delik açılır.
 
 5. Halkalı Çizme   (ring_mail_boots)
    Görünüş          : Deri üstüne dikili çelik halkalar
    Simge            : Art/UI/Inventory/Wear/ring_mail_boots.png
    Şu anki değerler : +%7 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Statik Adım* — Halkalı çizme yürüdükçe statik elektrik toplar: belli bir yol yürüyünce Statik dolar, sonraki kılıç vuruşu ek Yıldırım hasarı verir. Hareket ederek savaşan oyuncu için; Halkalı Zırh'a Kıvılcım verir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Her 8 birim yürüyüşte Statik dolar; sonraki vuruş +4 Yıldırım hasarı.
+      Mavi    : +%2 Hareket hızı. Her 6 birimde dolar; +5 Yıldırım hasarı.
+      Mor     : +%3 Hareket hızı. Her 6 birimde, +6 hasar; Yıldırım direnci +%5. [Halkalı Zırh varsa] : Statik dolunca 1 Kıvılcım da kazanırsın.
+      Turuncu : +%4 Hareket hızı. Her 5 birimde, +8 hasar ve yakındaki 1 düşmana sıçrar; Yıldırım direnci +%10. [Halkalı Zırh varsa] : Statik dolunca 1 Kıvılcım ve 1 saniye %10 hız.
 
 6. Pul Çizme   (scale_boots)
    Görünüş          : Üst üste binen çelik pullar
    Simge            : Art/UI/Inventory/Wear/scale_boots.png
    Şu anki değerler : +%8 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Kaygan Pullar* — Pullar seni tutan etkilerden sıyırır: yavaşlatmalar ve sabitlemeler (sarmaşık, buz) daha kısa sürer, Su'ya direnç verir. Pul Zırh'ın uyumu sürerken hızlanırsın.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Yavaşlatmalar %15 kısa sürer.
+      Mavi    : +%2 Hareket hızı. Yavaşlatmalar %25 kısa; Su direnci +%10.
+      Mor     : +%3 Hareket hızı. Yavaşlatmalar %35 kısa; Su direnci +%10. [Pul Zırh varsa] : Pul Uyumu sürerken %10 hareket hızı.
+      Turuncu : +%4 Hareket hızı. Yavaşlatmalar %50 kısa, sabitlenmeler %50 kısa; Su direnci +%15. [Pul Zırh varsa] : Uyum sürerken %15 hareket hızı.
 
 7. Brigandin Çizme   (brigandine_boots)
    Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
    Simge            : Art/UI/Inventory/Wear/brigandine_boots.png
    Şu anki değerler : +%9 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Son Koşu* — Canın azalınca bacakların hızlanır: eşiğin altındayken hareket hızın artar ve takla daha çabuk dolar. Brigandin takımıyla düşük canda hem hızlı hem tehlikeli olursun.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Canın %40'ın altındayken %10 hareket hızı.
+      Mavi    : +%2 Hareket hızı. Canın %40'ın altındayken %12 hız ve takla bekleme süresi %10 kısa.
+      Mor     : +%3 Hareket hızı. Canın %50'nin altındayken %15 hız, takla bekleme %15 kısa. [Brigandin varsa] : Eşiğin altındayken her öldürme 2 can daha yeniler.
+      Turuncu : +%4 Hareket hızı. Canın %50'nin altındayken %20 hız, takla bekleme %20 kısa; bölümde eşiğin altına ilk düşüşünde takla hakların dolar. [Brigandin varsa] : Eşiğin altındayken her öldürme 3 can daha yeniler.
 
 8. Demir Çizme   (iron_boots)
    Görünüş          : Ağır koyu demir
    Simge            : Art/UI/Inventory/Wear/iron_boots.png
    Şu anki değerler : +%10 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Demir Topuk* — Demir çizme Kalkan Darbesi'ne güç katar: darbe sırasında ileri atılırsın, yoldaki düşmanları itersin. Göğüslük'le önden dalan bir takım olur.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Kalkan Darbesi'nde 0,5 birim ileri atılırsın.
+      Mavi    : +%2 Hareket hızı. Darbede 1 birim atılırsın; geri savrulma %20 az.
+      Mor     : +%3 Hareket hızı. Darbede 1,5 birim atılırsın, yoldaki düşmanları itersin. [Göğüslük varsa] : Darbeden sonra 1 saniye Ön Levha arkadan gelen vuruşları da azaltır.
+      Turuncu : +%4 Hareket hızı. Darbede 2 birim atılırsın, yoldakileri itersin; atılırken hasar almazsın. [Göğüslük varsa] : Ön Levha 2 saniye arkayı da korur.
 
 9. Levha Çizme   (plate_boots)
    Görünüş          : Cilalı çelik levha
    Simge            : Art/UI/Inventory/Wear/plate_boots.png
    Şu anki değerler : +%11 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Sarsıntı* — Ağır levha çizmeler yere inince sarsar: takla bitince çevrene hasar veren bir sarsıntı çıkar, üst tierlerde yavaşlatır ve sersemletir. Levha Zırh'ın Kale Duruşu takladan sonra sıfırlanmaz.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Takla bitince 1,5 birim içine 4 Fiziksel hasar.
+      Mavi    : +%2 Hareket hızı. Sarsıntı 6 hasar ve 1 saniye %20 yavaşlatma.
+      Mor     : +%3 Hareket hızı. Sarsıntı 8 hasar, %20 yavaşlatma. [Levha Zırh varsa] : Takladan sonra Kale Duruşu sıfırlanmaz, yarıya iner.
+      Turuncu : +%4 Hareket hızı. Sarsıntı 12 hasar, 0,3 saniye sersemletme. [Levha Zırh varsa] : Takladan sonra Kale Duruşu hiç azalmaz.
 
 10. Şövalye Çizmesi   (knight_boots)
    Görünüş          : Cilalı çelik, altın süslemeli
    Simge            : Art/UI/Inventory/Wear/knight_boots.png
    Şu anki değerler : +%12 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Hücum* — Şövalye koşarak saldırır: 1 saniye aynı yöne koşunca Hücum dolar, sonraki vuruş daha sert iner ve daha çok iter. Şövalye Zırhı'nın Rakip'ine dalmak için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. 1 saniye düz koşunca sonraki vuruş +%15 hasar.
+      Mavi    : +%2 Hareket hızı. Hücum vuruşu +%20 hasar, %50 fazla itme.
+      Mor     : +%3 Hareket hızı. Hücum +%25 hasar, 0,3 saniye sersemletme. [Şövalye Zırhı varsa] : Rakip'e Hücum vuruşu +5 Gerilim verir.
+      Turuncu : +%4 Hareket hızı. Hücum +%35 hasar, 0,5 saniye sersemletme; koşarken oklardan %50 az hasar. [Şövalye Zırhı varsa] : Hücum Rakip'i 1 saniye sersemletir.
 
 11. Gölge Çizmesi   (shadow_boots)
    Görünüş          : Siyah deri, mavi-mor taşlı
    Simge            : Art/UI/Inventory/Wear/shadow_boots.png
    Şu anki değerler : +%12 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Sessiz Adım* — Düşmanlar seni daha geç fark eder; seni henüz fark etmemiş düşmana ilk vuruşun çok sert iner. Gölge takımıyla sinsi bir oyun tarzı.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Düşmanların seni fark etme mesafesi %15 kısa.
+      Mavi    : +%2 Hareket hızı. Fark etme mesafesi %20 kısa; seni fark etmemiş düşmana ilk vuruş +%25 hasar.
+      Mor     : +%3 Hareket hızı. Mesafe %25 kısa, ilk vuruş +%40. [Gölge Zırhı varsa] : Gölge yarım saniye uzun sürer.
+      Turuncu : +%4 Hareket hızı. Mesafe %35 kısa; fark etmemiş düşmana ilk vuruş kesin kritik; Gölge'deyken %15 hareket hızı. [Gölge Zırhı varsa] : Gölge yarım saniye uzun sürer ve Gölge'den öldürme 1 saniye %10 hız verir.
 
 12. Ejder Pulu Çizme   (dragonscale_boots)
    Görünüş          : Koyu yeşil ve kırmızı ejder pulları
    Simge            : Art/UI/Inventory/Wear/dragonscale_boots.png
    Şu anki değerler : +%13 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Ateş İzi* — Ejder pulu çizme takla yolunda yanan bir iz bırakır; izin üstünden geçen düşmanlar yanar. Ateş direnci verir. Ejder takımıyla yakma etkileri uzar.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Takla yolunda 2 saniye yanan iz; üstünden geçen düşman 2 saniye yanar (saniyede 2 Ateş).
+      Mavi    : +%2 Hareket hızı. Yanma saniyede 3; Ateş direnci +%10.
+      Mor     : +%3 Hareket hızı. İz 3 saniye sürer; iz üstündeyken %10 hareket hızı; Ateş direnci +%10. [Ejder Pulu Zırh varsa] : Ejder Kanı'nın yakmaları 1 saniye uzun sürer.
+      Turuncu : +%4 Hareket hızı. İz 3 saniye, yanma saniyede 4; Ateş direnci +%15. [Ejder Pulu Zırh varsa] : Yakmalar 1 saniye uzun ve Ejder Kükremesi'nin alanı 1 birim geniş.
 
 13. Kristal Çizme   (crystal_boots)
    Görünüş          : Buz mavisi kristal
    Simge            : Art/UI/Inventory/Wear/crystal_boots.png
    Şu anki değerler : +%13 Hareket hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Kristal Kayma* — Takla bittiği yerde kısa süre kristal bir alan büyür; içindeki düşmanlar yavaşlar, turuncuda ilk girişte donar. Su'ya direnç verir. Kristal Zırh'ın parçaları alanda hızlı büyür.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Hareket hızı
-      Mavi    : +%2 Hareket hızı
-      Mor     : +%3 Hareket hızı
-      Turuncu : +%4 Hareket hızı
+      Yeşil   : +%1 Hareket hızı. Takla bitince 1,5 saniye kristal alan; içindeki düşmanlar %20 yavaş.
+      Mavi    : +%2 Hareket hızı. Alan %30 yavaşlatır; Su direnci +%10.
+      Mor     : +%3 Hareket hızı. Alan 2 saniye, %30 yavaşlatma; Su direnci +%10. [Kristal Zırh varsa] : Alanın içindeyken Kristal Parçaları %50 hızlı büyür.
+      Turuncu : +%4 Hareket hızı. Alan 2,5 saniye, %40 yavaşlatma; alana ilk giren düşman 0,5 saniye donar; Su direnci +%15. [Kristal Zırh varsa] : Alanda parçalar iki kat hızlı büyür.
 
 
 ############################################################
