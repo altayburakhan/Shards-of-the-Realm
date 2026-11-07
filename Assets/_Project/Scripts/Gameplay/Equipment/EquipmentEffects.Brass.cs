@@ -138,7 +138,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             foreach (var target in targets.ToArray())
             {
                 var direction = (Vector2)target.transform.position - origin;
-                target.TakeDamage(new DamageInfo(damage, direction, 2f, gameObject));
+                target.TakeDamage(new DamageInfo(damage, direction, 2f, gameObject).WithType(DamageType.Sound));
                 if (stun > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
                     stagger.Apply(direction.normalized * 2f, 0.15f, stun);
             }

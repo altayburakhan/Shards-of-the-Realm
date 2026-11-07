@@ -19,6 +19,7 @@ MonoBehaviour:
   gripPixel: {x: 0, y: 0}
   shieldViews: []
   armorIcon: {fileID: 21300000, guid: abf113e2b23051c4685402e5777ff0f4, type: 3}
+  damageType: 0
   modifiers:
   - stat: 1
     operation: 1

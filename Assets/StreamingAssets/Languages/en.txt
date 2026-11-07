@@ -735,6 +735,7 @@ stat.crit_chance = Critical chance +{0}%
 stat.armor = Armor +{0} (resists physical damage)
 stat.resistance = {0} resistance +{1}%
 stat.weakness = {0} weakness +{1}%
+equipment.damage_type = Damage type: {0}
 tier.white = White
 tier.green = Green
 tier.blue = Blue

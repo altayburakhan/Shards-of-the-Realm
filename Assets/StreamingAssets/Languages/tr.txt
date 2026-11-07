@@ -737,6 +737,7 @@ stat.crit_chance = Kritik ihtimali +%{0}
 stat.armor = Zırh +{0} (fiziksel hasara direnç)
 stat.resistance = {0} direnci +%{1}
 stat.weakness = {0} zayıflığı +%{1}
+equipment.damage_type = Hasar tipi: {0}
 tier.white = Beyaz
 tier.green = Yeşil
 tier.blue = Mavi

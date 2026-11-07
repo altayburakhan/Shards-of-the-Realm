@@ -94,7 +94,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             MeleeHitScanner.FindTargets(origin, aim, BloodWaveRange, BloodWaveArc, Faction.Enemy, targets);
             var dealt = 0;
             foreach (var target in targets.ToArray())
-                dealt += target.TakeDamage(new DamageInfo(damage, (Vector2)target.transform.position - origin, 2f, gameObject));
+                dealt += target.TakeDamage(new DamageInfo(damage, (Vector2)target.transform.position - origin, 2f, gameObject).WithType(DamageType.Blood));
             var heal = Mathf.RoundToInt(dealt * Equipment.Effect(EquipmentEffect.BloodWaveHeal));
             if (heal > 0 && OwnHealth != null)
                 OwnHealth.Heal(heal);

@@ -178,7 +178,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var triggers = Equipment.Effect(EquipmentEffect.PhoenixBoltTriggers) > 0f;
             foreach (var target in hits)
             {
-                target.TakeDamage(new DamageInfo(damage, direction, 2f, gameObject));
+                target.TakeDamage(new DamageInfo(damage, direction, 2f, gameObject).WithType(DamageType.Fire));
                 if (!target.IsDead && burn > 0)
                     Burn.Ignite(target, PhoenixBoltBurnSeconds, burn, gameObject);
                 if (triggers && PhoenixFlameMax > 0 && PhoenixFlames >= PhoenixFlameMax && !target.IsDead)

@@ -57,6 +57,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public Sprite[] shieldViews = new Sprite[0];
         [Tooltip("Zırh, ayakkabı, eldiven: yerde ve menüde görünen resmi.")]
         public Sprite armorIcon;
+        [Tooltip("Silah: vuruşlarının hasar tipi (ör. Magma Kılıcı Ateş). Öteki parçalarda kullanılmaz.")]
+        public Combat.DamageType damageType = Combat.DamageType.Physical;
         [Tooltip("Takılıyken oyuncuya kattığı değerler (ör. silah hasarı, blok).")]
         public List<StatModifier> modifiers = new List<StatModifier>();
         [Tooltip("Değerlerin dışındaki etkileri (tier eklemeleri bunlara toplanır).")]

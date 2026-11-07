@@ -116,6 +116,8 @@ namespace ShardsOfTheRealm.UI
             if (item == null)
                 return sections;
             tier = item.TierFor(tier);
+            if (item.slot == EquipmentSlot.Weapon && item.damageType != DamageType.Physical)
+                sections.Stats.Add(Loc.Format("equipment.damage_type", Loc.Get(DamageTypes.Key(item.damageType))));
             foreach (var modifier in item.ModifiersFor(tier, level))
             {
                 var line = DescribeModifier(modifier);

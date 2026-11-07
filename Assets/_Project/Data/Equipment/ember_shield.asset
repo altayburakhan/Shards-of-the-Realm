@@ -24,7 +24,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5fa62f0e1b51f344584672302a0bf10f, type: 3}
   - {fileID: 21300000, guid: 28e8fecace097df49b297fcf1339d9b2, type: 3}
   armorIcon: {fileID: 0}
-  modifiers: []
+  damageType: 0
+  modifiers:
+  - stat: 40
+    operation: 0
+    value: 0.2
   effects: []
   ability: 0
   chestChanceBonus: 0

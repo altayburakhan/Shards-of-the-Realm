@@ -81,7 +81,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             foreach (var target in targets.ToArray())
             {
                 var direction = (Vector2)target.transform.position - origin;
-                target.TakeDamage(new DamageInfo(damage, direction, 0f, gameObject));
+                target.TakeDamage(new DamageInfo(damage, direction, 0f, gameObject).WithType(DamageType.Fire));
                 Burn.Ignite(target, MagmaSprayBurnSeconds, burnDamage, gameObject, extend);
             }
             SfxPlayer.Play(SfxId.MagmaSpray, origin);

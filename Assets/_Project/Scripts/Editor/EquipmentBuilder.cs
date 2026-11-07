@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using ShardsOfTheRealm.Gameplay.Appearance;
+using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEditor;
@@ -70,7 +71,46 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.BlockFrost, 1f), Effect(EquipmentEffect.FreezeSeconds, 1f)), FrostShieldTiers()),
             WithTiers(Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)), VineSwordTiers()),
             WithTiers(Shield("vine_shield", "Sarmaşık Kalkanı"), VineShieldTiers()),
-        }.Concat(CandidateSets().Select(Configure)).ToArray();
+        }.Concat(CandidateSets().Select(Configure)).Select(WithDamageType).ToArray();
+
+        /// <summary>Takımın kılıç vuruşlarının hasar tipi (listede olmayanlar fiziksel).</summary>
+        public static DamageType WeaponTypeOf(string setKey) => setKey switch
+        {
+            "magma" or "ember" or "phoenix" or "ash" => DamageType.Fire,
+            "sea" or "frost" => DamageType.Water,
+            "storm" => DamageType.Lightning,
+            "brass" => DamageType.Sound,
+            "rusted" => DamageType.Rot,
+            "swamp" => DamageType.Poison,
+            "blood" or "thorn" or "cursed" => DamageType.Blood,
+            _ => DamageType.Physical,
+        };
+
+        /// <summary>Takımın kalkanının temel direnci: tipli kalkan kendi tipine %20 (Kül ve Şimşek kalkanının zaten
+        /// kendi direnç etkileri var), metal kalkanlar zırh puanı. Yoksa null.</summary>
+        public static StatModifier? ShieldResistanceOf(string setKey) => setKey switch
+        {
+            "magma" or "ember" or "phoenix" => Resist(PlayerStat.FireResistance, 0.20f),
+            "sea" or "frost" => Resist(PlayerStat.WaterResistance, 0.20f),
+            "brass" => Resist(PlayerStat.SoundResistance, 0.20f),
+            "rusted" or "holy" => Resist(PlayerStat.RotResistance, 0.20f),
+            "swamp" or "thorn" => Resist(PlayerStat.PoisonResistance, 0.20f),
+            "blood" => Resist(PlayerStat.BloodResistance, 0.20f),
+            "iron" or "bronze" => ArmorPoints(5f),
+            "knight" or "dwarven" => ArmorPoints(8f),
+            _ => (StatModifier?)null,
+        };
+
+        /// <summary>Kılıca hasar tipini, kalkana tip direncini yazar (direnç değeri zaten varsa korunur).</summary>
+        public static EquipmentDefinition WithDamageType(EquipmentDefinition item)
+        {
+            if (item.slot == EquipmentSlot.Weapon)
+                item.damageType = WeaponTypeOf(item.SetKey);
+            else if (item.slot == EquipmentSlot.Shield && ShieldResistanceOf(item.SetKey) is StatModifier resist &&
+                     !item.modifiers.Exists(m => m.stat == resist.stat))
+                item.modifiers.Add(resist);
+            return Save(item);
+        }
 
         /// <summary>Adaylardan listeye (Ekipman_Listesi.txt) geçmiş takımların temel değerleri ve tierleri.</summary>
         private static EquipmentDefinition Configure(EquipmentDefinition item)

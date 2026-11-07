@@ -24,6 +24,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public EquipmentDefinition Weapon { get; private set; }
         public EquipmentDefinition Shield { get; private set; }
         public EquipmentTier WeaponTier { get; private set; }
+
+        /// <summary>Kılıç vuruşlarının hasar tipi (kılıç yoksa fiziksel).</summary>
+        public Combat.DamageType WeaponType => Weapon != null ? Weapon.damageType : Combat.DamageType.Physical;
         public EquipmentTier ShieldTier { get; private set; }
         /// <summary>Giyilen zırh (yoksa null). Karakterde görünmez, yalnız değerleri işler.</summary>
         public EquipmentDefinition Armor { get; private set; }

@@ -100,5 +100,20 @@ namespace ShardsOfTheRealm.Tests
                 }
             }
         }
+    
+        [Test]
+        public void Swords_HitWithTheirSetType_ShieldsResistIt()
+        {
+            Assert.AreEqual(DamageType.Fire, EditorTools.EquipmentBuilder.WeaponTypeOf("magma"));
+            Assert.AreEqual(DamageType.Water, EditorTools.EquipmentBuilder.WeaponTypeOf("sea"));
+            Assert.AreEqual(DamageType.Sound, EditorTools.EquipmentBuilder.WeaponTypeOf("brass"));
+            Assert.AreEqual(DamageType.Physical, EditorTools.EquipmentBuilder.WeaponTypeOf("iron"));
+            var magma = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EditorTools.EquipmentBuilder.AssetPath("magma_sword"));
+            Assert.AreEqual(DamageType.Fire, magma.damageType);
+            var shield = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(EditorTools.EquipmentBuilder.AssetPath("sea_shield"));
+            Assert.IsTrue(shield.modifiers.Exists(m => m.stat == PlayerStat.WaterResistance && m.value > 0f));
+            StringAssert.Contains(Core.Localization.Loc.Get("damage_type.fire"),
+                UI.EquipmentPanel.Describe(magma, EquipmentTier.White));
+        }
     }
 }

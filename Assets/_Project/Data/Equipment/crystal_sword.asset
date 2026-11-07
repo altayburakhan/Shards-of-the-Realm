@@ -19,6 +19,7 @@ MonoBehaviour:
   gripPixel: {x: 6, y: 27}
   shieldViews: []
   armorIcon: {fileID: 0}
+  damageType: 0
   modifiers: []
   effects:
   - effect: 153

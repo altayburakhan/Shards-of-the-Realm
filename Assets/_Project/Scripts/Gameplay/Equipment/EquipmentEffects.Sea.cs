@@ -161,7 +161,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 angle, Faction.Enemy, targets);
             foreach (var target in targets.ToArray())
             {
-                target.TakeDamage(new DamageInfo(damage, direction, 3f, gameObject));
+                target.TakeDamage(new DamageInfo(damage, direction, 3f, gameObject).WithType(DamageType.Water));
                 StartWaterRegen();
             }
             SfxPlayer.Play(SfxId.WaterJet, origin);
