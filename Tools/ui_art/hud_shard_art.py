@@ -18,8 +18,8 @@ GLOW = [hx(c) for c in ('#6f52c8', '#a68af0', '#dcd0ff')]
 BLOOD = [hx(c) for c in ('#3c0a22', '#6a1030', '#a01a3c', '#d03048', '#f0606a', '#ffb0a8')]
 
 # Panelin olculeri ve yuvalarin yerleri (SkillBar.cs ile ayni; y yukari, x ortadan).
-# Yukseklik 124: kanatlarin ustunde sinif susune yer (SHA-16; eskiden 112). Her sey alttan olculur, yuvalar yerinde.
-W, H = 436, 124
+# Genislik 520: iki yanda HUD'a yaslanan sinif susune yer (SHA-17; govde 436). Her sey ortadan ve alttan olculur.
+W, H = 520, 112
 ORB_Y, ORB_R = 58, 39
 LARGE, SMALL = 52, 44
 SOCKETS = [(-78, 34, LARGE), (-126, 60, SMALL), (-172, 34, SMALL), (78, 34, LARGE), (126, 60, SMALL), (172, 34, SMALL)]
@@ -242,15 +242,11 @@ def shield(cx, cy, deg, w=30, h=36):
     return layer
 
 def warrior_arms(px):
-    # Her kanatta: ust yuvanin arkasinda kalkan, omuzlarindan kabzalari cikan capraz iki kilic; kurenin yaninda ve kanat
-    # ucunda saplanmis kilic. Hepsi HUD'un gumus, tas ve mor kristal dilinde.
-    for sx in (-1, 1):
-        m = lambda d: d if sx > 0 else 180 - d
-        stamp(px, sword(sx * 96, 121, m(-60), blade=46, guard=8))
-        stamp(px, sword(sx * 156, 121, m(-120), blade=46, guard=8))
-        stamp(px, shield(sx * 126, 98, -5 * sx, 36, 42))
-        stamp(px, sword(sx * 198, 104, m(-76), blade=44, guard=7))
-        stamp(px, sword(sx * 60, 114, m(-110), blade=40, guard=7))
+    # HUD'a yaslanmis savasci takimi: solda (kilic hatti) ucu yere degen iki kilic, kabzalari kanadin ucuna dayali;
+    # sagda (kalkan hatti) kenari kanada dayali, sivri ucu yerde bir kalkan.
+    stamp(px, sword(-231, 76, 180 + 78, blade=64, guard=7))
+    stamp(px, sword(-212, 92, 180 + 66, blade=88, guard=8))
+    stamp(px, shield(222, 26, 13, 40, 50))
 
 HUD_CLASS = 'warrior'
 HUD_DECOR = {'warrior': warrior_arms, 'crystal': shards}
