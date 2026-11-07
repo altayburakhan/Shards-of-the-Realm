@@ -59,7 +59,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string HudPanelName = "HudPanel";
 
         /// <summary>Gövdenin ölçüsü (hud_wings.png).</summary>
-        public static readonly Vector2 PanelSize = new Vector2(436f, 112f);
+        public static readonly Vector2 PanelSize = new Vector2(436f, 124f);
         /// <summary>
         /// Kutunun dilim kenarları (sol, alt, sağ, üst): içteki 1 piksellik gölge sol ve üst kenarda olduğu için o kenarlar 5;
         /// böylece ortası düz kalır, büyük kutularda gölge uzayıp koyu şerit olmaz.
