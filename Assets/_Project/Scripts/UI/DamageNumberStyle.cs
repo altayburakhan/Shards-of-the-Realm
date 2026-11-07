@@ -24,6 +24,9 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color PoisonColor = new Color(0.45f, 0.95f, 0.35f);
         public static readonly Color LightningColor = new Color(0.65f, 0.85f, 1f);
         public static readonly Color RotColor = new Color(0.7f, 0.65f, 0.3f);
+        public static readonly Color WaterColor = new Color(0.35f, 0.7f, 1f);
+        public static readonly Color SoundColor = new Color(0.95f, 0.85f, 0.55f);
+        public static readonly Color BloodColor = new Color(0.85f, 0.15f, 0.25f);
         /// <summary>Can yenileme yazısı ("+2", yanında su damlası).</summary>
         public static readonly Color HealColor = new Color(0.4f, 1f, 0.55f);
 
@@ -54,6 +57,31 @@ namespace ShardsOfTheRealm.UI
                 case DamageKind.Rot: return RotColor;
                 default: return ColorFor(amount, critical);
             }
+        }
+
+        /// <summary>Fiziksel olmayan vuruş tipinin rengi (fizikselde null: hasara göre yeşil → kırmızı).</summary>
+        public static Color? TypeColor(DamageType type)
+        {
+            switch (type)
+            {
+                case DamageType.Fire: return BurnColor;
+                case DamageType.Water: return WaterColor;
+                case DamageType.Lightning: return LightningColor;
+                case DamageType.Sound: return SoundColor;
+                case DamageType.Rot: return RotColor;
+                case DamageType.Poison: return PoisonColor;
+                case DamageType.Blood: return BloodColor;
+                default: return null;
+            }
+        }
+
+        /// <summary>Vuruşun rengi: kritik hep kırmızı; fiziksel olmayan tip kendi renginde; fiziksel hasara göre.</summary>
+        public static Color ColorFor(int amount, bool critical, DamageType type)
+        {
+            if (critical)
+                return CritColor;
+            var color = TypeColor(type);
+            return color ?? ColorFor(amount, false);
         }
 
         public static Color ColorFor(int amount, bool critical)

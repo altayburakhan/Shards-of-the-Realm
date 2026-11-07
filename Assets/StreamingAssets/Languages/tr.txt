@@ -1107,3 +1107,13 @@ status.counter_buff = Karşı saldırı coşkusu
 status.kill_shield = Yüzyüze koruması
 status.hex = Lanet
 status.hex_effect = Alınan hasar +%{0} ({1} sn)
+
+# Hasar tipleri (SHA-20)
+damage_type.physical = Fiziksel
+damage_type.fire = Ateş
+damage_type.water = Su
+damage_type.lightning = Yıldırım
+damage_type.sound = Ses
+damage_type.rot = Çürüme
+damage_type.poison = Zehir
+damage_type.blood = Kan

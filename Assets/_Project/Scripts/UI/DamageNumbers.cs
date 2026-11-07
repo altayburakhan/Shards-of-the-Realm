@@ -88,7 +88,11 @@ namespace ShardsOfTheRealm.UI
                 Show(HeadOf(target), DamageNumberStyle.PlayerHurtText(dealt), DamageNumberStyle.PlayerHurtColor, false, null);
             else if (target.Faction == Faction.Enemy && target.GetComponent<SecretWall>() == null &&
                      target.GetComponent<HiddenChest>() == null && target.GetComponent<BreakableProp>() == null)
-                Show(HeadOf(target), DamageNumberStyle.ShownAmount(hit.Amount, dealt), hit.IsCritical);
+            {
+                var amount = DamageNumberStyle.ShownAmount(hit.Amount, dealt);
+                Show(HeadOf(target), DamageNumberStyle.TextFor(amount, hit.IsCritical),
+                    DamageNumberStyle.ColorFor(amount, hit.IsCritical, hit.Type), hit.IsCritical, null);
+            }
         }
 
         /// <summary>Verilen noktada bir hasar yazısı başlatır (yanma ve zehirde yanında simgesi).</summary>

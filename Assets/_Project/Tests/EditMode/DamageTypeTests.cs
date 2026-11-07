@@ -1,0 +1,74 @@
+using NUnit.Framework;
+using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.UI;
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Tests
+{
+    public class DamageTypeTests
+    {
+        private static Health NewTarget(out DamageResistances resistances, out GameObject go)
+        {
+            go = new GameObject("Target");
+            var health = go.AddComponent<Health>();
+            health.Configure(1000, Faction.Enemy, 0f);
+            resistances = go.AddComponent<DamageResistances>();
+            return health;
+        }
+
+        [Test]
+        public void Type_DefaultsFromKind_AndWithTypeKeepsTheRest()
+        {
+            Assert.AreEqual(DamageType.Physical, new DamageInfo(5, Vector2.right).Type);
+            Assert.AreEqual(DamageType.Fire, new DamageInfo(5, Vector2.right, kind: DamageKind.Burn).Type);
+            Assert.AreEqual(DamageType.Blood, new DamageInfo(5, Vector2.right, kind: DamageKind.Bleed).Type);
+            var hit = new DamageInfo(7, Vector2.up, 2f, null, true).WithType(DamageType.Sound);
+            Assert.AreEqual(DamageType.Sound, hit.Type);
+            Assert.AreEqual(7, hit.Amount);
+            Assert.IsTrue(hit.IsCritical);
+            Assert.AreEqual(DamageType.Sound, hit.With(3, 0f).Type, "With tipi korur");
+        }
+
+        [Test]
+        public void Apply_ResistWeakImmune()
+        {
+            Assert.AreEqual(75, DamageResistances.Apply(100, 0.25f));
+            Assert.AreEqual(150, DamageResistances.Apply(100, -0.5f));
+            Assert.AreEqual(0, DamageResistances.Apply(100, 1f));
+            Assert.AreEqual(1, DamageResistances.Apply(2, 0.9f), "Dirençte en az 1");
+            Assert.AreEqual(10, DamageResistances.Apply(100, 0.95f), "Bağışıklık dışı en fazla %90");
+        }
+
+        [Test]
+        public void Health_ResistsByType_HitsAndOverTime()
+        {
+            var health = NewTarget(out var resistances, out var go);
+            try
+            {
+                resistances.Set(DamageType.Fire, 0.5f);
+                resistances.Set(DamageType.Water, -0.5f);
+                resistances.Set(DamageType.Physical, 0.2f);
+
+                Assert.AreEqual(20, health.TakeDamage(new DamageInfo(40, Vector2.right).WithType(DamageType.Fire)));
+                Assert.AreEqual(60, health.TakeDamage(new DamageInfo(40, Vector2.right).WithType(DamageType.Water)));
+                Assert.AreEqual(40, health.TakeDamage(new DamageInfo(50, Vector2.right)), "Fiziksel: zırh");
+                Assert.AreEqual(50, health.TakeDamage(new DamageInfo(50, Vector2.right, ignoresArmor: true)),
+                    "Zırhı yoksayan vuruş fiziksel direnci atlar");
+                Assert.AreEqual(5, health.TakeDamageOverTime(10, null, DamageKind.Burn), "Yanma Ateş tipinde");
+                Assert.AreEqual(10, health.TakeDamageOverTime(10, null, DamageKind.Poison), "Zehre direnç yok");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void NumberColor_ByType_CritStaysRed()
+        {
+            Assert.AreEqual(DamageNumberStyle.WaterColor, DamageNumberStyle.ColorFor(20, false, DamageType.Water));
+            Assert.AreEqual(DamageNumberStyle.CritColor, DamageNumberStyle.ColorFor(20, true, DamageType.Water));
+            Assert.AreEqual(DamageNumberStyle.ColorFor(20, false), DamageNumberStyle.ColorFor(20, false, DamageType.Physical));
+        }
+    }
+}

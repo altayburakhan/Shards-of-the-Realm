@@ -141,6 +141,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 return 0;
             }
 
+            hit = Resist(hit);
             foreach (var filter in GetComponents<IIncomingDamageFilter>())
             {
                 if (hit.IgnoresArmor && filter is IArmorFilter)
@@ -175,15 +176,30 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// Ölüyse 0.
         /// </summary>
         public int TakeDamageOverTime(int amount, GameObject source, DamageKind kind = DamageKind.Hit)
+            => TakeDamageOverTime(amount, source, kind, DamageTypes.FromKind(kind));
+
+        /// <summary>Süreli hasar, tipi teslim biçiminden farklı (ör. Su tipinde süreli hasar).</summary>
+        public int TakeDamageOverTime(int amount, GameObject source, DamageKind kind, DamageType type)
         {
             if (IsDead)
                 return 0;
+            if (TryGetComponent(out DamageResistances resistances))
+                amount = resistances.Resist(amount, type);
             foreach (var filter in GetComponents<IOverTimeDamageFilter>())
                 amount = filter.FilterOverTime(amount, kind, source);
-            var hit = new DamageInfo(Amplify(amount), Vector2.zero, 0f, source, false, kind);
+            var hit = new DamageInfo(Amplify(amount), Vector2.zero, 0f, source, false, kind, false, type);
             if (hit.Amount > 0 && hit.Amount >= Current && GuardsDeath())
                 hit = hit.With(0, 0f);
             return Report(hit, Pool.TakeDamage(hit.Amount));
+        }
+
+        /// <summary>Tipine göre direnç / zayıflık (DamageResistances yoksa olduğu gibi).</summary>
+        private DamageInfo Resist(DamageInfo hit)
+        {
+            if (hit.Amount <= 0 || !TryGetComponent(out DamageResistances resistances))
+                return hit;
+            var amount = resistances.Resist(hit.Amount, hit.Type, hit.IgnoresArmor);
+            return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
         }
 
         /// <summary>Ölümcül hasarı bir guard karşıladı mı (hepsine sorulur)?</summary>

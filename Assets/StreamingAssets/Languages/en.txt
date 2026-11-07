@@ -1105,3 +1105,13 @@ status.counter_buff = Counterattack frenzy
 status.hex = Curse
 status.hex_effect = Damage taken +{0}% ({1} s)
 status.kill_shield = Face to Face guard
+
+# Damage types (SHA-20)
+damage_type.physical = Physical
+damage_type.fire = Fire
+damage_type.water = Water
+damage_type.lightning = Lightning
+damage_type.sound = Sound
+damage_type.rot = Rot
+damage_type.poison = Poison
+damage_type.blood = Blood
