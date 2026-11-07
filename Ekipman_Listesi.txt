@@ -1,6 +1,8 @@
 SHARDS OF THE REALM - EKİPMAN LİSTESİ
 ============================================================
-Başlangıç takımı (Tahta) düşmez; diğer bütün kılıç ve kalkanlar düşebilir; zırhlar şimdilik düşmez.
+Başlangıç takımı (Tahta) düşmez; diğer bütün kılıç, kalkan, zırh, ayakkabı ve eldivenler düşmanlardan, boss'lardan ve
+sandıklardan düşebilir. Zırh, ayakkabı ve eldiven 13'er parça; karakterde görünmezler, yalnız değerleri işler.
+Zırh, ayakkabı ve eldiven değerleri şimdilik yer tutucu (Tier satırları: temel değerin üstüne eklenen).
 
 
 ############################################################
@@ -664,42 +666,556 @@ ZIRHLAR
 
 1. Gambeson   (gambeson)
    Görünüş          : Kapitone kumaş, bej-kahve, elmas dikişli
-   Şu anki değerler : -
+   Simge            : Art/Characters/Armor/gambeson_icon.png
+   Şu anki değerler : +10 Azami can
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
-      Beyaz   : 
-      Yeşil   : 
-      Mavi    : 
-      Mor     : 
-      Turuncu : 
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
 
 2. Deri Zırh   (leather_cuirass)
    Görünüş          : Sert koyu deri göğüslük, demir omuzluk ve bileklik
-   Şu anki değerler : -
+   Simge            : Art/Characters/Armor/leather_cuirass_icon.png
+   Şu anki değerler : +20 Azami can
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
-      Beyaz   : 
-      Yeşil   : 
-      Mavi    : 
-      Mor     : 
-      Turuncu : 
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
 
 3. Zincir Zırh   (chainmail)
    Görünüş          : Kısa kollu demir zincir gömlek, deri kemer
-   Şu anki değerler : -
+   Simge            : Art/Characters/Armor/chainmail_icon.png
+   Şu anki değerler : +30 Azami can
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
-      Beyaz   : 
-      Yeşil   : 
-      Mavi    : 
-      Mor     : 
-      Turuncu : 
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+4. Çivili Deri Zırh   (studded_leather)
+   Görünüş          : Kahverengi deri, gümüş perçinli
+   Simge            : Art/Characters/Armor/studded_leather_icon.png
+   Şu anki değerler : +25 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+5. Halkalı Zırh   (ring_mail)
+   Görünüş          : Deri üstüne dikili çelik halkalar
+   Simge            : Art/Characters/Armor/ring_mail_icon.png
+   Şu anki değerler : +30 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+6. Pul Zırh   (scale_mail)
+   Görünüş          : Üst üste binen çelik pullar
+   Simge            : Art/Characters/Armor/scale_mail_icon.png
+   Şu anki değerler : +35 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+7. Brigandin   (brigandine)
+   Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
+   Simge            : Art/Characters/Armor/brigandine_icon.png
+   Şu anki değerler : +40 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+8. Göğüslük   (breastplate)
+   Görünüş          : Tek parça çelik göğüslük
+   Simge            : Art/Characters/Armor/breastplate_icon.png
+   Şu anki değerler : +45 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+9. Levha Zırh   (plate_armor)
+   Görünüş          : Cilalı çelik levha zırh, omuzluklu
+   Simge            : Art/Characters/Armor/plate_armor_icon.png
+   Şu anki değerler : +50 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+10. Şövalye Zırhı   (knight_armor)
+   Görünüş          : Cilalı çelik, altın süslemeli
+   Simge            : Art/Characters/Armor/knight_armor_icon.png
+   Şu anki değerler : +55 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+11. Gölge Zırhı   (shadow_armor)
+   Görünüş          : Siyah zırh, ortasında parlayan mor taş
+   Simge            : Art/Characters/Armor/shadow_armor_icon.png
+   Şu anki değerler : +55 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+12. Ejder Pulu Zırh   (dragonscale_armor)
+   Görünüş          : Ejder pullarından zırh
+   Simge            : Art/Characters/Armor/dragonscale_armor_icon.png
+   Şu anki değerler : +60 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
+
+13. Kristal Zırh   (crystal_armor)
+   Görünüş          : Buz mavisi kristal zırh
+   Simge            : Art/Characters/Armor/crystal_armor_icon.png
+   Şu anki değerler : +60 Azami can
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +5 Azami can
+      Mavi    : +10 Azami can
+      Mor     : +15 Azami can
+      Turuncu : +20 Azami can
 
 
+############################################################
+AYAKKABILAR
+############################################################
 
+1. Keten Ayakkabı   (linen_shoes)
+   Görünüş          : Açık bej keten, yumuşak
+   Simge            : Art/UI/Inventory/Wear/linen_shoes.png
+   Şu anki değerler : +%3 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+2. Deri Çizme   (leather_boots)
+   Görünüş          : Kahverengi deri çizme, tokalı
+   Simge            : Art/UI/Inventory/Wear/leather_boots.png
+   Şu anki değerler : +%5 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+3. Zincir Çizme   (chain_boots)
+   Görünüş          : Demir zincir örgü çizme
+   Simge            : Art/UI/Inventory/Wear/chain_boots.png
+   Şu anki değerler : +%7 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+4. Çivili Çizme   (studded_boots)
+   Görünüş          : Kahverengi deri, gümüş perçinli
+   Simge            : Art/UI/Inventory/Wear/studded_boots.png
+   Şu anki değerler : +%6 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+5. Halkalı Çizme   (ring_mail_boots)
+   Görünüş          : Deri üstüne dikili çelik halkalar
+   Simge            : Art/UI/Inventory/Wear/ring_mail_boots.png
+   Şu anki değerler : +%7 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+6. Pul Çizme   (scale_boots)
+   Görünüş          : Üst üste binen çelik pullar
+   Simge            : Art/UI/Inventory/Wear/scale_boots.png
+   Şu anki değerler : +%8 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+7. Brigandin Çizme   (brigandine_boots)
+   Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
+   Simge            : Art/UI/Inventory/Wear/brigandine_boots.png
+   Şu anki değerler : +%9 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+8. Demir Çizme   (iron_boots)
+   Görünüş          : Ağır koyu demir
+   Simge            : Art/UI/Inventory/Wear/iron_boots.png
+   Şu anki değerler : +%10 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+9. Levha Çizme   (plate_boots)
+   Görünüş          : Cilalı çelik levha
+   Simge            : Art/UI/Inventory/Wear/plate_boots.png
+   Şu anki değerler : +%11 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+10. Şövalye Çizmesi   (knight_boots)
+   Görünüş          : Cilalı çelik, altın süslemeli
+   Simge            : Art/UI/Inventory/Wear/knight_boots.png
+   Şu anki değerler : +%12 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+11. Gölge Çizmesi   (shadow_boots)
+   Görünüş          : Siyah deri, mavi-mor taşlı
+   Simge            : Art/UI/Inventory/Wear/shadow_boots.png
+   Şu anki değerler : +%12 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+12. Ejder Pulu Çizme   (dragonscale_boots)
+   Görünüş          : Koyu yeşil ve kırmızı ejder pulları
+   Simge            : Art/UI/Inventory/Wear/dragonscale_boots.png
+   Şu anki değerler : +%13 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+13. Kristal Çizme   (crystal_boots)
+   Görünüş          : Buz mavisi kristal
+   Simge            : Art/UI/Inventory/Wear/crystal_boots.png
+   Şu anki değerler : +%13 Hareket hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Hareket hızı
+      Mavi    : +%2 Hareket hızı
+      Mor     : +%3 Hareket hızı
+      Turuncu : +%4 Hareket hızı
+
+
+############################################################
+ELDİVENLER
+############################################################
+
+1. Keten Eldiven   (linen_gloves)
+   Görünüş          : Açık bej keten eldiven
+   Simge            : Art/UI/Inventory/Wear/linen_gloves.png
+   Şu anki değerler : +%3 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+2. Deri Eldiven   (leather_gloves)
+   Görünüş          : Kahverengi deri eldiven
+   Simge            : Art/UI/Inventory/Wear/leather_gloves.png
+   Şu anki değerler : +%5 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+3. Zincir Eldiven   (chain_gloves)
+   Görünüş          : Demir zincir örgü eldiven
+   Simge            : Art/UI/Inventory/Wear/chain_gloves.png
+   Şu anki değerler : +%7 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+4. Çivili Eldiven   (studded_gloves)
+   Görünüş          : Kahverengi deri, gümüş perçinli
+   Simge            : Art/UI/Inventory/Wear/studded_gloves.png
+   Şu anki değerler : +%6 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+5. Halkalı Eldiven   (ring_mail_gloves)
+   Görünüş          : Deri üstüne dikili çelik halkalar
+   Simge            : Art/UI/Inventory/Wear/ring_mail_gloves.png
+   Şu anki değerler : +%7 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+6. Pul Eldiven   (scale_gauntlets)
+   Görünüş          : Üst üste binen çelik pullar
+   Simge            : Art/UI/Inventory/Wear/scale_gauntlets.png
+   Şu anki değerler : +%8 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+7. Brigandin Eldiven   (brigandine_gloves)
+   Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
+   Simge            : Art/UI/Inventory/Wear/brigandine_gloves.png
+   Şu anki değerler : +%9 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+8. Demir Eldiven   (iron_gauntlets)
+   Görünüş          : Ağır koyu demir
+   Simge            : Art/UI/Inventory/Wear/iron_gauntlets.png
+   Şu anki değerler : +%10 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+9. Levha Eldiven   (plate_gauntlets)
+   Görünüş          : Cilalı çelik levha
+   Simge            : Art/UI/Inventory/Wear/plate_gauntlets.png
+   Şu anki değerler : +%11 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+10. Şövalye Eldiveni   (knight_gauntlets)
+   Görünüş          : Cilalı çelik, altın süslemeli
+   Simge            : Art/UI/Inventory/Wear/knight_gauntlets.png
+   Şu anki değerler : +%12 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+11. Gölge Eldiveni   (shadow_gloves)
+   Görünüş          : Siyah deri, mavi-mor taşlı
+   Simge            : Art/UI/Inventory/Wear/shadow_gloves.png
+   Şu anki değerler : +%12 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+12. Ejder Pulu Eldiven   (dragonscale_gauntlets)
+   Görünüş          : Koyu yeşil ve kırmızı ejder pulları
+   Simge            : Art/UI/Inventory/Wear/dragonscale_gauntlets.png
+   Şu anki değerler : +%13 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
+
+13. Kristal Eldiven   (crystal_gauntlets)
+   Görünüş          : Buz mavisi kristal
+   Simge            : Art/UI/Inventory/Wear/crystal_gauntlets.png
+   Şu anki değerler : +%13 Saldırı hızı
+   Yeni ad          : 
+   Özellikler       : 
+   Özel yetenek (Z) : 
+   Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
+      Beyaz   : -
+      Yeşil   : +%1 Saldırı hızı
+      Mavi    : +%2 Saldırı hızı
+      Mor     : +%3 Saldırı hızı
+      Turuncu : +%4 Saldırı hızı
