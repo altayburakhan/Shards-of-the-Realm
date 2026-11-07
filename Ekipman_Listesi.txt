@@ -1054,42 +1054,42 @@ ELDİVENLER
    Simge            : Art/UI/Inventory/Wear/linen_gloves.png
    Şu anki değerler : +%3 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Seri Vuruş* — Hafif keten eller hızlanır: art arda isabet eden her kılıç vuruşu (1,5 saniye içinde) 1 Seri biriktirir, Seri başına saldırı hızı artar. Vurmayı bırakınca Seri söner. Gambeson'la birlikte vurup kaçan oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Seri Vuruş: Seri başına +%2 saldırı hızı (en fazla 3).
+      Mavi    : +%2 Saldırı hızı. En fazla 4 Seri.
+      Mor     : +%3 Saldırı hızı. En fazla 5 Seri; Seri doluyken takla bekleme süresi %15 kısa. [Gambeson varsa] : Seri doluyken Kapitone Dolgu 1 saniye erken dolar.
+      Turuncu : +%4 Saldırı hızı. En fazla 5 Seri, Seri başına +%3; Seri doluyken savurmalar %10 ihtimalle ikinci kez vurur (yarı hasar). [Gambeson varsa] : Seri dolunca Kapitone Dolgu hemen dolar.
 
 2. Deri Eldiven   (leather_gloves)
    Görünüş          : Kahverengi deri eldiven
    Simge            : Art/UI/Inventory/Wear/leather_gloves.png
    Şu anki değerler : +%5 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Sıkı Kavrayış* — Avcının eldiveni: kritik vuruş ihtimali verir, kritik vuruşlar düşmanı bir an sersemletir, kritikle öldürülen düşmanlar ek altın düşürebilir. Deri Zırh'ın Av Kokusu'yla birlikte zincirleme öldürmeyi ödüllendirir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Kritik ihtimali +%2.
+      Mavi    : +%2 Saldırı hızı. Kritik ihtimali +%3; kritik vuruş düşmanı 0,3 saniye sersemletir.
+      Mor     : +%3 Saldırı hızı. Kritik ihtimali +%4; kritikle öldürülen düşman %25 ihtimalle 1 ek altın düşürür. [Deri Zırh varsa] : Av Kokusu katı başına +%2 kritik ihtimali.
+      Turuncu : +%4 Saldırı hızı. Kritik ihtimali +%5; sersemletme 0,5 saniye; kritikle öldürme %40 ihtimalle 2 ek altın. [Deri Zırh varsa] : Av Kokusu katı başına +%3 kritik ihtimali.
 
 3. Zincir Eldiven   (chain_gloves)
    Görünüş          : Demir zincir örgü eldiven
    Simge            : Art/UI/Inventory/Wear/chain_gloves.png
    Şu anki değerler : +%7 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Karşı Vuruş* — Zincirli eller bloktan hemen saldırıya geçer: başarılı bloktan sonraki ilk kılıç vuruşu daha sert iner, kusursuz bloktan sonra çok daha sert. Savaşçının blok ve vuruş döngüsünü güçlendirir; Zincir Zırh'ın Halka Şıngırtısı'yla tam bir takım olur.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Karşı Vuruş: başarılı bloktan sonraki ilk vuruş +%10 hasar.
+      Mavi    : +%2 Saldırı hızı. Bloktan sonra +%15, kusursuz bloktan sonra +%30 hasar.
+      Mor     : +%3 Saldırı hızı. Bloktan sonra +%15, kusursuz bloktan sonra +%35; Karşı Vuruş isabet edince +3 Gerilim. [Zincir Zırh varsa] : Karşı Vuruş düşmanı 0,3 saniye sersemletir.
+      Turuncu : +%4 Saldırı hızı. Bloktan sonra +%20, kusursuz bloktan sonra +%50; Karşı Vuruş Kalkan Darbesi'nin bekleme süresini 1 saniye kısaltır. [Zincir Zırh varsa] : Sersemletme 0,5 saniye ve +5 Gerilim.
 
 4. Çivili Eldiven   (studded_gloves)
    Görünüş          : Kahverengi deri, gümüş perçinli
