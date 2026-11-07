@@ -4,6 +4,17 @@ Başlangıç takımı (Tahta) düşmez; diğer bütün kılıç, kalkan, zırh, 
 sandıklardan düşebilir. Zırh, ayakkabı ve eldiven 13'er parça; karakterde görünmezler, yalnız değerleri işler.
 Zırh, ayakkabı ve eldiven değerleri şimdilik yer tutucu (Tier satırları: temel değerin üstüne eklenen).
 
+HASAR TİPLERİ: Fiziksel, Ateş, Su, Yıldırım, Ses, Çürüme, Zehir, Kan.
+   - Zırh: zırh parçalarının değeri. Fiziksel hasarı Zırh / (Zırh + 100) oranında azaltır (20 Zırh %17, 50 Zırh %33,
+     100 Zırh %50). Kristal Kılıç gibi zırhı yoksayan vuruşlar bunu atlar.
+   - Kılıçlar takımının tipiyle vurur: Ateş (Magma, Kor, Anka, Kül), Su (Deniz, Buz), Yıldırım (Şimşek), Ses (Pirinç),
+     Çürüme (Paslı), Zehir (Bataklık), Kan (Kan, Diken, Lanetli); ötekiler Fiziksel. Z yeteneklerinin vuruşları da
+     tiplidir (Magma püskürtmesi Ateş, su jeti Su, ses dalgası Ses, kan dalgası Kan).
+   - Kalkanlar: tipli kalkan kendi tipine %20 direnç verir (Magma/Kor/Anka: Ateş, Deniz/Buz: Su, Pirinç: Ses,
+     Paslı/Kutsal: Çürüme, Bataklık/Diken: Zehir, Kan: Kan); Demir ve Bronz +5, Şövalye ve Cüce +8 Zırh.
+     (Kül ve Şimşek kalkanlarının kendi ateş / yıldırım dirençleri zaten var.)
+   - Düşmanların saldırı tipi, direnç ve zayıflıkları: Assets/_Project/Resources/EnemyDamageTypes (Unity'den düzenlenir).
+
 
 ############################################################
 KILIÇLAR
@@ -667,184 +678,184 @@ ZIRHLAR
 1. Gambeson   (gambeson)
    Görünüş          : Kapitone kumaş, bej-kahve, elmas dikişli
    Simge            : Art/Characters/Armor/gambeson_icon.png
-   Şu anki değerler : +10 Azami can
+   Şu anki değerler : +10 Zırh
    Yeni ad          : 
    Özellikler       : *Kapitone Dolgu* — Bir süre hasar almazsan dolgu "dolar"; dolu dolgu bir sonraki darbenin hasarını azaltır ve boşalır. Hafif zırh: sık atılan, vurup kaçan oyuncuyu ödüllendirir.
    Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can. Kapitone Dolgu: 6 saniye hasar almazsan sonraki darbenin hasarı 3 azalır (en az 1).
-      Mavi    : +10 Azami can. Dolgu 5 saniyede dolar, darbenin hasarı 5 azalır.
-      Mor     : +15 Azami can. Dolgu 4 saniyede dolar, darbenin hasarı 6 azalır; dolgu bir darbeyi emdiğinde 2 saniye %10 hareket hızı kazanırsın. [Keten Ayakkabı + Keten Eldiven varsa] : Dolgu doluyken hareket hızın %5 artar.
-      Turuncu : +20 Azami can. Dolgu 3 saniyede dolar, darbenin hasarı 8 azalır; emdiğinde 2 saniye %15 hareket hızı ve 1 atılma hakkın geri gelir. [Keten Ayakkabı + Keten Eldiven varsa] : Dolgu bir darbeyi emdiğinde vuran düşmanı 2 birim geri iter.
+      Yeşil   : +5 Zırh. Kapitone Dolgu: 6 saniye hasar almazsan sonraki darbenin hasarı 3 azalır (en az 1).
+      Mavi    : +10 Zırh. Dolgu 5 saniyede dolar, darbenin hasarı 5 azalır.
+      Mor     : +15 Zırh. Dolgu 4 saniyede dolar, darbenin hasarı 6 azalır; dolgu bir darbeyi emdiğinde 2 saniye %10 hareket hızı kazanırsın. [Keten Ayakkabı + Keten Eldiven varsa] : Dolgu doluyken hareket hızın %5 artar.
+      Turuncu : +20 Zırh. Dolgu 3 saniyede dolar, darbenin hasarı 8 azalır; emdiğinde 2 saniye %15 hareket hızı ve 1 atılma hakkın geri gelir. [Keten Ayakkabı + Keten Eldiven varsa] : Dolgu bir darbeyi emdiğinde vuran düşmanı 2 birim geri iter.
 
 2. Deri Zırh   (leather_cuirass)
    Görünüş          : Sert koyu deri göğüslük, demir omuzluk ve bileklik
    Simge            : Art/Characters/Armor/leather_cuirass_icon.png
-   Şu anki değerler : +20 Azami can
+   Şu anki değerler : +20 Zırh
    Yeni ad          : 
    Özellikler       : *Av Kokusu* — Öldürdüğün düşmanlar seni azıcık iyileştirir; üst tierlerde her öldürme kısa süreli, birikebilen saldırı hızı verir. Kalabalık odalarda zincirleme öldürmeyi ödüllendirir.
    Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can. Her öldürme 1 can yeniler.
-      Mavi    : +10 Azami can. Her öldürme 2 can yeniler; odadaki son düşmanı öldürünce ekstra 5 can.
-      Mor     : +15 Azami can. Her öldürme 2 can yeniler ve 3 saniye %6 saldırı hızı verir (en fazla 3 kez birikir, süre her öldürmede yenilenir). [Deri Çizme + Deri Eldiven varsa] : Her Av Kokusu katı başına %3 hareket hızı.
-      Turuncu : +20 Azami can. Her öldürme 3 can yeniler ve 3 saniye %8 saldırı hızı verir (en fazla 3 kez birikir); 3 kat doluyken yaptığın ilk vuruş 1,5 kat hasar verir ve katları sıfırlar. [Deri Çizme + Deri Eldiven varsa] : Odayı temizlediğinde ekstra 10 can.
+      Yeşil   : +5 Zırh. Her öldürme 1 can yeniler.
+      Mavi    : +10 Zırh. Her öldürme 2 can yeniler; odadaki son düşmanı öldürünce ekstra 5 can.
+      Mor     : +15 Zırh. Her öldürme 2 can yeniler ve 3 saniye %6 saldırı hızı verir (en fazla 3 kez birikir, süre her öldürmede yenilenir). [Deri Çizme + Deri Eldiven varsa] : Her Av Kokusu katı başına %3 hareket hızı.
+      Turuncu : +20 Zırh. Her öldürme 3 can yeniler ve 3 saniye %8 saldırı hızı verir (en fazla 3 kez birikir); 3 kat doluyken yaptığın ilk vuruş 1,5 kat hasar verir ve katları sıfırlar. [Deri Çizme + Deri Eldiven varsa] : Odayı temizlediğinde ekstra 10 can.
 
 3. Zincir Zırh   (chainmail)
    Görünüş          : Kısa kollu demir zincir gömlek, deri kemer
    Simge            : Art/Characters/Armor/chainmail_icon.png
-   Şu anki değerler : +30 Azami can
+   Şu anki değerler : +30 Zırh
    Yeni ad          : 
    Özellikler       : *Halka Şıngırtısı* — Halkalar darbeyi dağıtır: blokladığın her darbe ekstra Gerilim verir; üst tierlerde kusursuz blok saldıranı sersemletir. Savaşçının blok ve Kalkan Darbesi döngüsünü hızlandırır.
    Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can. Blokladığın her darbe +1 ekstra Gerilim verir.
-      Mavi    : +10 Azami can. Blok başına +2 ekstra Gerilim.
-      Mor     : +15 Azami can. Blok başına +2 ekstra Gerilim; kusursuz blok saldıranı 0,5 saniye sersemletir. [Zincir Çizme + Zincir Eldiven varsa] : Gerilim en az yarı doluyken alınan hasar %5 azalır.
-      Turuncu : +20 Azami can. Blok başına +3 ekstra Gerilim; kusursuz blok saldıranı 1 saniye sersemletir ve ona 10 hasar yansıtır. [Zincir Çizme + Zincir Eldiven varsa] : Gerilim en az yarı doluyken alınan hasar %10 azalır.
+      Yeşil   : +5 Zırh. Blokladığın her darbe +1 ekstra Gerilim verir.
+      Mavi    : +10 Zırh. Blok başına +2 ekstra Gerilim.
+      Mor     : +15 Zırh. Blok başına +2 ekstra Gerilim; kusursuz blok saldıranı 0,5 saniye sersemletir. [Zincir Çizme + Zincir Eldiven varsa] : Gerilim en az yarı doluyken alınan hasar %5 azalır.
+      Turuncu : +20 Zırh. Blok başına +3 ekstra Gerilim; kusursuz blok saldıranı 1 saniye sersemletir ve ona 10 hasar yansıtır. [Zincir Çizme + Zincir Eldiven varsa] : Gerilim en az yarı doluyken alınan hasar %10 azalır.
 
 4. Çivili Deri Zırh   (studded_leather)
    Görünüş          : Kahverengi deri, gümüş perçinli
    Simge            : Art/Characters/Armor/studded_leather_icon.png
-   Şu anki değerler : +25 Azami can
+   Şu anki değerler : +25 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 5. Halkalı Zırh   (ring_mail)
    Görünüş          : Deri üstüne dikili çelik halkalar
    Simge            : Art/Characters/Armor/ring_mail_icon.png
-   Şu anki değerler : +30 Azami can
+   Şu anki değerler : +30 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 6. Pul Zırh   (scale_mail)
    Görünüş          : Üst üste binen çelik pullar
    Simge            : Art/Characters/Armor/scale_mail_icon.png
-   Şu anki değerler : +35 Azami can
+   Şu anki değerler : +35 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 7. Brigandin   (brigandine)
    Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
    Simge            : Art/Characters/Armor/brigandine_icon.png
-   Şu anki değerler : +40 Azami can
+   Şu anki değerler : +40 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 8. Göğüslük   (breastplate)
    Görünüş          : Tek parça çelik göğüslük
    Simge            : Art/Characters/Armor/breastplate_icon.png
-   Şu anki değerler : +45 Azami can
+   Şu anki değerler : +45 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 9. Levha Zırh   (plate_armor)
    Görünüş          : Cilalı çelik levha zırh, omuzluklu
    Simge            : Art/Characters/Armor/plate_armor_icon.png
-   Şu anki değerler : +50 Azami can
+   Şu anki değerler : +50 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 10. Şövalye Zırhı   (knight_armor)
    Görünüş          : Cilalı çelik, altın süslemeli
    Simge            : Art/Characters/Armor/knight_armor_icon.png
-   Şu anki değerler : +55 Azami can
+   Şu anki değerler : +55 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 11. Gölge Zırhı   (shadow_armor)
    Görünüş          : Siyah zırh, ortasında parlayan mor taş
    Simge            : Art/Characters/Armor/shadow_armor_icon.png
-   Şu anki değerler : +55 Azami can
+   Şu anki değerler : +55 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 12. Ejder Pulu Zırh   (dragonscale_armor)
    Görünüş          : Ejder pullarından zırh
    Simge            : Art/Characters/Armor/dragonscale_armor_icon.png
-   Şu anki değerler : +60 Azami can
+   Şu anki değerler : +60 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 13. Kristal Zırh   (crystal_armor)
    Görünüş          : Buz mavisi kristal zırh
    Simge            : Art/Characters/Armor/crystal_armor_icon.png
-   Şu anki değerler : +60 Azami can
+   Şu anki değerler : +60 Zırh
    Yeni ad          : 
    Özellikler       : 
    Özel yetenek (Z) : 
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Azami can
-      Mavi    : +10 Azami can
-      Mor     : +15 Azami can
-      Turuncu : +20 Azami can
+      Yeşil   : +5 Zırh
+      Mavi    : +10 Zırh
+      Mor     : +15 Zırh
+      Turuncu : +20 Zırh
 
 
 ############################################################

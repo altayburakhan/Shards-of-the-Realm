@@ -68,5 +68,14 @@ namespace ShardsOfTheRealm.Tests
                     Assert.Less(entry.Resistance((DamageType)i), 1f, entry.id + " hiçbir kılıca bağışık değil");
             }
         }
+    
+        [Test]
+        public void EncounterCard_ShowsAttackWeakAndResist()
+        {
+            var line = UI.EncounterScreen.DamageTypeLine("Slime");
+            StringAssert.Contains(Core.Localization.Loc.Get("damage_type.poison"), line);
+            StringAssert.Contains(Core.Localization.Loc.Get("damage_type.fire"), line);
+            Assert.IsNull(UI.EncounterScreen.DamageTypeLine("NotAnEnemy"));
+        }
     }
 }

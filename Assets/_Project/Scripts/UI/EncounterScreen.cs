@@ -123,8 +123,8 @@ namespace ShardsOfTheRealm.UI
             encounter = default;
             if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
-            encounter = new Encounter(definition.id, definition.Name, Loc.Get("encounter.kind.new_enemy"), definition.EncounterText,
-                definition.EncounterTip, definition.sprite, definition.tint);
+            encounter = new Encounter(definition.id, definition.Name, Loc.Get("encounter.kind.new_enemy"),
+                WithDamageTypes(definition.EncounterText, definition.id), definition.EncounterTip, definition.sprite, definition.tint);
             return true;
         }
 
@@ -134,9 +134,49 @@ namespace ShardsOfTheRealm.UI
             encounter = default;
             if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
-            encounter = new Encounter(BossPrefix + definition.name, definition.Name, Loc.Get("encounter.kind.boss"), definition.EncounterText,
-                definition.EncounterTip, bossSprite, Color.white);
+            encounter = new Encounter(BossPrefix + definition.name, definition.Name, Loc.Get("encounter.kind.boss"),
+                WithDamageTypes(definition.EncounterText, definition.name), definition.EncounterTip, bossSprite, Color.white);
             return true;
+        }
+
+        private static string WithDamageTypes(string text, string tableId)
+        {
+            var line = DamageTypeLine(tableId);
+            return string.IsNullOrEmpty(line) ? text : text + "\n\n" + line;
+        }
+
+        /// <summary>
+        /// Türün hasar tipleri satırı: "Saldırısı: Zehir · Zayıf: Ateş · Dirençli: Fiziksel, Su" (tip adları kendi
+        /// renginde). Tabloda yoksa null.
+        /// </summary>
+        public static string DamageTypeLine(string tableId)
+        {
+            var entry = EnemyDamageTable.Current?.Find(tableId);
+            if (entry == null)
+                return null;
+            var weak = new List<string>();
+            var strong = new List<string>();
+            for (var i = 0; i < DamageTypes.Count; i++)
+            {
+                var type = (DamageType)i;
+                var value = entry.Resistance(type);
+                if (value < 0f)
+                    weak.Add(TypeName(type));
+                else if (value > 0f)
+                    strong.Add(TypeName(type));
+            }
+            var parts = new List<string> { Loc.Format("encounter.attack_type", TypeName(entry.attackType)) };
+            if (weak.Count > 0)
+                parts.Add(Loc.Format("encounter.weak_to", string.Join(", ", weak)));
+            if (strong.Count > 0)
+                parts.Add(Loc.Format("encounter.resists", string.Join(", ", strong)));
+            return string.Join("  ·  ", parts);
+        }
+
+        private static string TypeName(DamageType type)
+        {
+            var color = DamageNumberStyle.TypeColor(type) ?? new Color(0.85f, 0.85f, 0.85f);
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{Loc.Get(DamageTypes.Key(type))}</color>";
         }
 
         public static string EliteId(EliteElement element) => ElitePrefix + element;
