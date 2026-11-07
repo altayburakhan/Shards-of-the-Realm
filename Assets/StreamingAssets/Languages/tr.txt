@@ -891,6 +891,7 @@ skillbar.shield.values = Bloklanan hasar -%{0}
 skillbar.grit.tip = Sağ tık basılıyken sol tık: Kalkan Darbesi\nBütün Gerilimi harcar (en az {0}): önündekilere vurur ve sersemletir,\nharcananın %{1} kadarı kısa süre kalkan olur
 skillbar.grit.values = Gerilim {0}/{1}  Darbe hasarı {2}
 skillbar.dodge.tip = Boşluk: hareket yönüne takla\nkısa bir an hasar almaz
+skillbar.dodge.charges = Yük: {0}/{1} (her biri ayrı dolar)
 skillbar.special.none = Z: kılıcın özel yeteneği\n(takılı eşyada yok)
 skillbar.shield_special.none = R: kalkanın özel yeteneği\n(takılı eşyada yok)
 skillbar.potion.tip = Q: iç, azami canın %{0} kadarını yeniler\nKemerde {1}/{2}\nDüşmanlardan ve sandıklardan düşer

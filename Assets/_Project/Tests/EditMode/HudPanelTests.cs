@@ -205,6 +205,23 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void DodgeSlot_ShowsChargesOnlyWithMoreThanOne_SHA13()
+        {
+            Assert.AreEqual(string.Empty, SkillBar.ChargeText(1, 1), "Tek takla hakkında sayı yok");
+            Assert.AreEqual("2", SkillBar.ChargeText(2, 3));
+            var bar = panel.Find("SkillBar").GetComponent<SkillBar>();
+            Assert.IsNotNull(panel.Find("SkillBar/Slot_Dodge/Count"), "Takla yuvasında sayı yeri");
+            var dodge = player.GetComponent<PlayerDodge>();
+            dodge.ExtraCharges = 2;
+            bar.RefreshDodgeCharges(0f);
+            Assert.AreEqual(dodge.MaxCharges.ToString(), bar.DodgeCountText, "Yükler dolu: hepsi yazar");
+            Assert.AreEqual(bar.DodgeCountText, bar.CountOf(SkillBar.Dodge), "Telefon tuşu da aynı sayıyı gösterir");
+            dodge.ExtraCharges = 0;
+            bar.RefreshDodgeCharges(0f);
+            Assert.AreEqual(string.Empty, bar.DodgeCountText);
+        }
+
+        [Test]
         public void RoomPlaque_InTheTopRight()
         {
             var label = HudBuilder.BuildRoomPlaque(canvas, HudBuilder.PixelFont());

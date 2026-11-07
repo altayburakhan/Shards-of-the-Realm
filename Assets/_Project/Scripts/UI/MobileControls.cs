@@ -180,7 +180,7 @@ namespace ShardsOfTheRealm.UI
                 view.AimKnob.SetActive(held);
             view.Fill.color = held || skillBar.IsActive(slot) ? PressedColor : FillColor;
             if (view.Count != null)
-                view.Count.text = skillBar.PotionCountText;
+                view.Count.text = skillBar.CountOf(slot);
         }
 
         /// <summary>Yürüme çubuğu: görünmez geniş bölge; dokunulan yerde çubuk açılır, bırakınca dinlenme yerine döner.</summary>
@@ -235,7 +235,7 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(view.Label.rectTransform);
             view.Timer = HudFactory.Label(rect, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(view.Timer.rectTransform);
-            if (spec.Slot == SkillBar.Potion)
+            if (spec.Slot == SkillBar.Potion || spec.Slot == SkillBar.Dodge)
             {
                 view.Count = HudFactory.Label(rect, "Count", font, 8, TextAnchor.LowerRight, HudFactory.KeyText);
                 UiFactory.Stretch(view.Count.rectTransform);

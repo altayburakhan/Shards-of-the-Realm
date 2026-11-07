@@ -889,6 +889,7 @@ skillbar.shield.values = Blocked damage -{0}%
 skillbar.grit.tip = Left click while holding right click: Shield Strike\nSpends all your Grit (at least {0}): hits and stuns enemies in front,\n{1}% of what you spent becomes a short shield
 skillbar.grit.values = Grit {0}/{1}  Strike damage {2}
 skillbar.dodge.tip = Space: roll in your movement direction\nbriefly invulnerable
+skillbar.dodge.charges = Charges: {0}/{1} (each refills separately)
 skillbar.special.none = Z: the sword's special ability\n(none on the equipped item)
 skillbar.shield_special.none = R: the shield's special ability\n(none on the equipped item)
 skillbar.potion.tip = Q: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests

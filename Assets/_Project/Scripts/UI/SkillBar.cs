@@ -93,6 +93,20 @@ namespace ShardsOfTheRealm.UI
             potions != null || combat == null ? potions : potions = combat.GetComponent<PotionBelt>();
         /// <summary>İksir kutusunun köşesindeki sayı.</summary>
         public string PotionCountText => potionCount != null ? potionCount.text : string.Empty;
+        [Tooltip("Takla yuvasının köşesindeki kalan yük sayısı (birden çok yük varken).")]
+        [SerializeField] private Text dodgeCount;
+        private int shownCharges = -1;
+        private float chargePop;
+        /// <summary>Yük geri gelince sayının bir an büyüyüp küçülmesi (sn).</summary>
+        public const float ChargePopSeconds = 0.35f;
+        /// <summary>Takla yuvasındaki yük sayısı (tek yükte boş).</summary>
+        public string DodgeCountText => dodgeCount != null ? dodgeCount.text : string.Empty;
+
+        /// <summary>Yük sayısı: birden çok yük alınmışsa kalan yük, yoksa boş (tek takla hakkında sayı gösterilmez).</summary>
+        public static string ChargeText(int charges, int maxCharges) => maxCharges > 1 ? Mathf.Max(0, charges).ToString() : string.Empty;
+
+        /// <summary>Kutunun köşesindeki sayı (iksir, takla yükü; telefon tuşları kopyalar).</summary>
+        public string CountOf(int slot) => slot == Potion ? PotionCountText : slot == Dodge ? DodgeCountText : string.Empty;
         private readonly bool[] available = { true, true, true, true, true, true };
 
         /// <summary>Kutunun yeteneği şu an kullanılabilir mi (Z / R takılı eşyaya bağlı)?</summary>
@@ -162,7 +176,9 @@ namespace ShardsOfTheRealm.UI
                         GritText());
                 case Dodge:
                     return HudTooltip.Format(Names[Dodge], Loc.Get("skillbar.dodge.tip") + (dodge == null ? string.Empty :
-                        "\n" + Loc.Format("skill.cooldown", Number(dodge.CooldownSeconds))));
+                        "\n" + Loc.Format("skill.cooldown", Number(dodge.CooldownSeconds)) + (dodge.MaxCharges > 1
+                            ? "\n" + Loc.Format("skillbar.dodge.charges", Number(dodge.Charges), Number(dodge.MaxCharges))
+                            : string.Empty)));
                 case Special:
                     var special = Effects != null ? Effects.SpecialDescription : null;
                     return HudTooltip.Format(Names[Special], special != null
@@ -247,16 +263,37 @@ namespace ShardsOfTheRealm.UI
 
                 BuildKey(slot, i, font, art);
 
-                // İksir: yuvanın sağ alt içinde kalan sayı.
+                // İksir ve takla yükü: yuvanın sağ alt içinde kalan sayı.
                 if (i == Potion)
-                {
-                    potionCount = HudFactory.Label(slot, "Count", font, 8, TextAnchor.LowerRight, new Color(1f, 0.9f, 0.5f));
-                    var countRect = potionCount.rectTransform;
-                    countRect.anchorMin = countRect.anchorMax = countRect.pivot = new Vector2(1f, 0f);
-                    countRect.anchoredPosition = new Vector2(-7f, 7f);
-                    countRect.sizeDelta = new Vector2(20f, 10f);
-                }
+                    potionCount = CountLabel(slot, font);
+                else if (i == Dodge)
+                    dodgeCount = CountLabel(slot, font);
             }
+        }
+
+        private static Text CountLabel(RectTransform slot, Font font)
+        {
+            var count = HudFactory.Label(slot, "Count", font, 8, TextAnchor.LowerRight, new Color(1f, 0.9f, 0.5f));
+            count.gameObject.AddComponent<Outline>().effectColor = new Color(0.04f, 0.03f, 0.07f, 1f);
+            var countRect = count.rectTransform;
+            countRect.anchorMin = countRect.anchorMax = countRect.pivot = new Vector2(1f, 0f);
+            countRect.anchoredPosition = new Vector2(-7f, 7f);
+            countRect.sizeDelta = new Vector2(20f, 10f);
+            return count;
+        }
+
+        /// <summary>Takla yükü: kalan sayı; yük geri gelince sayı bir an büyür (Update'ten; testlerde elle).</summary>
+        public void RefreshDodgeCharges(float deltaTime)
+        {
+            if (dodge == null || dodgeCount == null)
+                return;
+            var charges = dodge.Charges;
+            if (shownCharges >= 0 && charges > shownCharges && dodge.MaxCharges > 1)
+                chargePop = ChargePopSeconds;
+            shownCharges = charges;
+            dodgeCount.text = ChargeText(charges, dodge.MaxCharges);
+            chargePop = Mathf.Max(0f, chargePop - deltaTime);
+            dodgeCount.rectTransform.localScale = Vector3.one * (1f + 0.6f * chargePop / ChargePopSeconds);
         }
 
         /// <summary>Yuvanın alt kenarındaki tuş taşı: fare ve boşluk işaretli ya da üstünde tuş harfi.</summary>
@@ -290,6 +327,7 @@ namespace ShardsOfTheRealm.UI
             {
                 Show(Dodge, dodge.CooldownRemaining, dodge.CooldownSeconds);
                 SetActive(Dodge, dodge.IsDodging);
+                RefreshDodgeCharges(Time.deltaTime);
             }
             if (input != null)
                 SetActive(Special, input.IsSpecialPressed);
