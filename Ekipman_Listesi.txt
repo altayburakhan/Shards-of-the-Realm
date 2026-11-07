@@ -2,7 +2,7 @@ SHARDS OF THE REALM - EKİPMAN LİSTESİ
 ============================================================
 Başlangıç takımı (Tahta) düşmez ve yere atılamaz (hep envanterde kalır); diğer bütün kılıç, kalkan, zırh, ayakkabı ve eldivenler düşmanlardan, boss'lardan ve
 sandıklardan düşebilir. Zırh, ayakkabı ve eldiven 13'er parça; karakterde görünmezler, yalnız değerleri işler.
-Zırh, ayakkabı ve eldiven değerleri şimdilik yer tutucu (Tier satırları: temel değerin üstüne eklenen).
+Zırh, ayakkabı ve eldivenlerin aşağıdaki tier özellikleri ve takım bonusları oyunda (SHA-21); değerleri Assets/_Project/Scripts/Editor/EquipmentBuilder.cs (WearDesign) içinde.
 
 HASAR TİPLERİ: Fiziksel, Ateş, Su, Yıldırım, Ses, Çürüme, Zehir, Kan.
    - Zırh: zırh parçalarının değeri. Fiziksel hasarı Zırh / (Zırh + 100) oranında azaltır (20 Zırh %17, 50 Zırh %33,
