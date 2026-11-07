@@ -202,6 +202,7 @@ namespace ShardsOfTheRealm.Tests
             foreach (var side in new[] { "GritHoverL", "GritHoverR" })
                 Assert.IsNotNull(panel.Find("HealthBar/" + side).GetComponent<HudHoverTip>(), "Hilallerin üstüne gelince açıklama");
             StringAssert.Contains(Core.Localization.Loc.Get("hud.grit.name"), hud.TipFor(0));
+            StringAssert.Contains(Core.Localization.Loc.Get("hud.grit.class"), hud.TipFor(0), "Sınıf özelliği olduğu yazar");
         }
 
         [Test]

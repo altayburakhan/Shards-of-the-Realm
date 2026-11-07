@@ -80,8 +80,9 @@ namespace ShardsOfTheRealm.EditorTools
         private static readonly Vector2 GritSize = new Vector2(112f, 100f);
         private static readonly Vector2 GritGlowSize = new Vector2(128f, 116f);
         // Fare bu iki şeridin (hilallerin) üstüne gelince Gerilim açıklaması açılır: kürenin kendisi değil.
-        private static readonly Vector2 GritHoverSize = new Vector2(16f, 70f);
-        private const float GritHoverX = 44f;
+        // Hilal ekranda ince: alan çerçevenin dış kenarını da kapsasın ki fare kolay tuttursun.
+        private static readonly Vector2 GritHoverSize = new Vector2(24f, 80f);
+        private const float GritHoverX = 45f;
         // "+ Sol Tık" taşı kalkan yuvasının tam üstünde (kürenin çerçevesine binmesin).
         private static readonly Vector2 BashCueOffset = new Vector2(0f, 36f);
         private static readonly Vector2 BashCueSize = new Vector2(25f, 13f);

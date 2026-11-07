@@ -949,6 +949,7 @@ hud.relics = Yadigârlar {0}/{1}
 hud.health = Can {0}/{1}
 hud.health_shield = Can {0}/{1} +{2}
 hud.grit.name = Gerilim
+hud.grit.class = Savaşçının sınıf özelliği
 hud.grit.tip = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Sol Tık: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
 hint.warrior.block = <color=#ffd966>Sağ Tık</color> basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
 hint.warrior.block.touch = <color=#ffd966>Blok</color> tuşuna basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.

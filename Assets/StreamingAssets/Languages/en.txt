@@ -947,6 +947,7 @@ hud.relics = Relics {0}/{1}
 hud.health = HP {0}/{1}
 hud.health_shield = HP {0}/{1} +{2}
 hud.grit.name = Grit
+hud.grit.class = Warrior class feature
 hud.grit.tip = Damage you block with your shield builds up here.\nRaise the shield right before a hit (perfect block) to gain {0}x as much.\nWith at least {1} Grit, left click while holding your shield: Shield Strike.\nIt slowly fades if you stop blocking.
 hint.warrior.block = Hold <color=#ffd966>Right Click</color> to raise your shield.\nIt cuts the damage of hits coming from the front.
 hint.warrior.block.touch = Hold the <color=#ffd966>Block</color> button to raise your shield.\nIt cuts the damage of hits coming from the front.

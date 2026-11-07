@@ -98,7 +98,8 @@ namespace ShardsOfTheRealm.UI
         {
             if (grit == null)
                 return string.Empty;
-            var body = Core.Localization.Loc.Format("hud.grit.tip", Core.Localization.Loc.Number(grit.PerfectMultiplier),
+            var body = "<color=#c8b0ff>" + Core.Localization.Loc.Get("hud.grit.class") + "</color>\n" +
+                       Core.Localization.Loc.Format("hud.grit.tip", Core.Localization.Loc.Number(grit.PerfectMultiplier),
                 Core.Localization.Loc.Number(bash != null ? bash.MinGrit : 0f));
             if (bash != null)
                 body += "\n" + Core.Localization.Loc.Format("skillbar.grit.values", Core.Localization.Loc.Number(Mathf.Floor(grit.Current)),
