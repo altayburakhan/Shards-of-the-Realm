@@ -543,6 +543,36 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlockKnockbackReduction,
         /// <summary>Giysi takımı: blok başına bu kadar ek Gerilim (Halka Şıngırtısı'na).</summary>
         WearSetChainBlockGrit,
+        /// <summary>Çivili Deri Zırh, Perçin Dikeni: seni yakın dövüşte vuran düşman bu kadar Fiziksel hasar alır.</summary>
+        RivetThorns,
+        /// <summary>Blokladığın yakın dövüş vuruşunda geri tepmenin oranı (0.5 = yarısı, 1 = tamamı).</summary>
+        RivetBlockFraction,
+        /// <summary>Geri tepme düşmanın Fiziksel direncini 3 sn bu kadar düşürür (Zırh Delme).</summary>
+        RivetArmorPierce,
+        /// <summary>Giysi takımı: geri tepme düşmanı bu kadar sn kanatır.</summary>
+        WearSetRivetBleedSeconds,
+        /// <summary>Giysi takımı: geri tepme kanamasının saniyedeki hasarı.</summary>
+        WearSetRivetBleedDamage,
+        /// <summary>Çivili Eldiven, Çivili Yumruk: her vuruşun açtığı Delik başına düşmanın Fiziksel direnci bu kadar düşer.</summary>
+        HolePierce,
+        /// <summary>En fazla Delik.</summary>
+        HoleMax,
+        /// <summary>Delikler dolunca düşman bu kadar sn kanar.</summary>
+        HoleBleedSeconds,
+        /// <summary>Delik kanamasının saniyedeki hasarı.</summary>
+        HoleBleedDamage,
+        /// <summary>Giysi takımı: Perçin Dikeni'nin geri tepmesi düşmandaki Delik başına bu kadar artar.</summary>
+        WearSetHoleThorns,
+        /// <summary>Çivili Çizme, Dikenli Taban: takla yolundaki düşmanlar bu kadar Fiziksel hasar alır.</summary>
+        SpikeStepDamage,
+        /// <summary>Takla yolundakiler bu kadar sn kanar (saniyede SpikeStepBleedDamage).</summary>
+        SpikeStepBleedSeconds,
+        /// <summary>Dikenli Taban kanamasının saniyedeki hasarı.</summary>
+        SpikeStepBleedDamage,
+        /// <summary>Giysi takımı: takladan sonra 1 sn Perçin Dikeni geri tepmesi bu kat.</summary>
+        WearSetSpikeThornsMultiplier,
+        /// <summary>Giysi takımı: takla yolundaki her düşmana bir Delik (Çivili Eldiven de takılıysa).</summary>
+        WearSetSpikeHoles,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

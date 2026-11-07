@@ -426,6 +426,21 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.BlockKnockbackReduction: return value >= 1f ? Loc.Get("effect.block_knockback_immune")
                     : Loc.Format("effect.block_knockback_reduction", Percent(value));
                 case EquipmentEffect.WearSetChainBlockGrit: return Loc.Format("effect.wear_set_chain_block_grit", Number(value));
+                case EquipmentEffect.RivetThorns: return Loc.Format("effect.rivet_thorns", Number(value));
+                case EquipmentEffect.RivetBlockFraction: return value >= 1f ? Loc.Get("effect.rivet_block_full") : Loc.Format("effect.rivet_block_fraction", Percent(value));
+                case EquipmentEffect.RivetArmorPierce: return Loc.Format("effect.rivet_armor_pierce", Number(WearEffects.ArmorPierceSeconds), Percent(value));
+                case EquipmentEffect.WearSetRivetBleedSeconds: return Loc.Format("effect.wear_set_rivet_bleed_seconds", Number(value));
+                case EquipmentEffect.WearSetRivetBleedDamage: return Loc.Format("effect.bleed_damage", Number(value));
+                case EquipmentEffect.HolePierce: return Loc.Format("effect.hole_pierce", Number(WearEffects.HoleSeconds), Percent(value));
+                case EquipmentEffect.HoleMax: return Loc.Format("effect.hole_max", Number(value));
+                case EquipmentEffect.HoleBleedSeconds: return Loc.Format("effect.hole_bleed_seconds", Number(value));
+                case EquipmentEffect.HoleBleedDamage: return Loc.Format("effect.bleed_damage", Number(value));
+                case EquipmentEffect.WearSetHoleThorns: return Loc.Format("effect.wear_set_hole_thorns", Number(value));
+                case EquipmentEffect.SpikeStepDamage: return Loc.Format("effect.spike_step_damage", Number(value));
+                case EquipmentEffect.SpikeStepBleedSeconds: return Loc.Format("effect.spike_step_bleed_seconds", Number(value));
+                case EquipmentEffect.SpikeStepBleedDamage: return Loc.Format("effect.bleed_damage", Number(value));
+                case EquipmentEffect.WearSetSpikeThornsMultiplier: return Loc.Format("effect.wear_set_spike_thorns", Number(WearEffects.AfterDodgeThornSeconds), Number(value));
+                case EquipmentEffect.WearSetSpikeHoles: return Loc.Get("effect.wear_set_spike_holes");
                 case EquipmentEffect.WearSetEvadeAttackSpeed: return Loc.Format("effect.wear_set_evade_attack_speed", Number(WearEffects.EvadeAttackSpeedSeconds), Percent(value));
                 case EquipmentEffect.FireResistance: return value >= 1f ? Loc.Get("effect.fire_resistance_max") : Loc.Format("effect.fire_resistance", Percent(value));
                 case EquipmentEffect.BurnDamageReduction: return Loc.Format("effect.burn_damage_reduction", Percent(value));

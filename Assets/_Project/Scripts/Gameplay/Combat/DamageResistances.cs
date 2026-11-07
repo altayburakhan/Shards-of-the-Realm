@@ -20,7 +20,48 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public float Get(DamageType type)
         {
             var index = (int)type;
-            return values != null && index >= 0 && index < values.Length ? values[index] : 0f;
+            var value = values != null && index >= 0 && index < values.Length ? values[index] : 0f;
+            // Bağışıklık (1) azaltmayla delinmez.
+            return value >= MaxValue ? MaxValue : Mathf.Clamp(value - ShredOf(type), MinValue, MaxValue);
+        }
+
+        private struct Shred
+        {
+            public DamageType type;
+            public float amount;
+            public float until;
+        }
+
+        private readonly System.Collections.Generic.Dictionary<string, Shred> shreds =
+            new System.Collections.Generic.Dictionary<string, Shred>();
+
+        /// <summary>Zaman (testler elle verebilir).</summary>
+        public static System.Func<float> Clock = () => Time.time;
+
+        /// <summary>
+        /// Direnci seconds boyunca amount kadar düşürür (ör. Çivili takımın Delik'i ve Zırh Delme'si). Aynı anahtar
+        /// birikmez: yenisi değeri ve süreyi yeniler.
+        /// </summary>
+        public void ShredFor(string key, DamageType type, float amount, float seconds)
+        {
+            if (amount <= 0f || seconds <= 0f)
+                return;
+            shreds[key] = new Shred { type = type, amount = amount, until = Clock() + seconds };
+        }
+
+        /// <summary>Şu an süren azaltmaların toplamı.</summary>
+        public float ShredOf(DamageType type)
+        {
+            if (shreds.Count == 0)
+                return 0f;
+            var now = Clock();
+            var total = 0f;
+            foreach (var shred in shreds.Values)
+            {
+                if (shred.type == type && now < shred.until)
+                    total += shred.amount;
+            }
+            return total;
         }
 
         public void Set(DamageType type, float value)

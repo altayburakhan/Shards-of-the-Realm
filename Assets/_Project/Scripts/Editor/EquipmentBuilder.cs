@@ -1295,6 +1295,34 @@ namespace ShardsOfTheRealm.EditorTools
                     Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.BlockSlowReduction, 0.50f), E(EquipmentEffect.BlockKnockbackReduction, 1f),
                         E(EquipmentEffect.WearSetChainBlockGrit, 2f)),
                 };
+                case "studded_leather": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.RivetThorns, 3f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.RivetThorns, 5f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.RivetThorns, 6f), E(EquipmentEffect.RivetBlockFraction, 0.5f),
+                        E(EquipmentEffect.WearSetRivetBleedSeconds, 2f), E(EquipmentEffect.WearSetRivetBleedDamage, 2f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.RivetThorns, 8f), E(EquipmentEffect.RivetBlockFraction, 1f),
+                        E(EquipmentEffect.RivetArmorPierce, 0.15f),
+                        E(EquipmentEffect.WearSetRivetBleedSeconds, 3f), E(EquipmentEffect.WearSetRivetBleedDamage, 3f)),
+                };
+                case "studded_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.HolePierce, 0.03f), E(EquipmentEffect.HoleMax, 3f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.HolePierce, 0.04f), E(EquipmentEffect.HoleMax, 3f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.HolePierce, 0.05f), E(EquipmentEffect.HoleMax, 3f),
+                        E(EquipmentEffect.HoleBleedSeconds, 2f), E(EquipmentEffect.HoleBleedDamage, 2f), E(EquipmentEffect.WearSetHoleThorns, 2f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.HolePierce, 0.06f), E(EquipmentEffect.HoleMax, 4f),
+                        E(EquipmentEffect.HoleBleedSeconds, 3f), E(EquipmentEffect.HoleBleedDamage, 3f), E(EquipmentEffect.WearSetHoleThorns, 3f)),
+                };
+                case "studded_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.SpikeStepDamage, 3f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.SpikeStepDamage, 5f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.SpikeStepDamage, 6f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.SpikeStepDamage, 8f), E(EquipmentEffect.SpikeStepBleedSeconds, 2f),
+                        E(EquipmentEffect.SpikeStepBleedDamage, 2f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f),
+                        E(EquipmentEffect.WearSetSpikeHoles, 1f)),
+                };
                 default: return null;
             }
         }

@@ -111,11 +111,16 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickLinen();
             TickLeather();
             TickChain();
+            TickStudded();
         }
 
         private GameObject lastBlockedSource;
 
-        private void OnBlocked(DamageInfo hit) => lastBlockedSource = hit.Source;
+        private void OnBlocked(DamageInfo hit)
+        {
+            lastBlockedSource = hit.Source;
+            blockedHitSource = hit.Source;
+        }
 
         private void OnBlockAbsorbed(int prevented, bool perfect)
         {
@@ -160,12 +165,15 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 return;
             StreakOnHit(target, direction, dealt);
             CounterOnHit(target);
+            OpenHole(target);
         }
 
         private void OnDamaged(DamageInfo hit, int dealt)
         {
             if (dealt > 0)
                 PaddingOnHurt();
+            if (hit.Amount > 0 || blockedHitSource != null)
+                RivetOnHurt(hit);
         }
 
         private void OnEvaded(DamageInfo hit)
@@ -174,7 +182,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 LinenOnEvade();
         }
 
-        private void OnDodged(Vector2 direction, float seconds) => LinenOnDodge();
+        private void OnDodged(Vector2 direction, float seconds)
+        {
+            LinenOnDodge();
+            StuddedOnDodge();
+        }
 
         /// <summary>Koşula bağlı değer grubu: durum değişince açılır / kapanır (her karede yeniden hesaplanmaz).</summary>
         private void SetGroup(string key, bool on, params StatModifier[] modifiers)
