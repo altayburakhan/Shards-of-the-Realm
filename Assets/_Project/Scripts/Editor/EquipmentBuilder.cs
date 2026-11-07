@@ -1572,6 +1572,40 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.FireTrailDamage, 4f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f),
                         E(EquipmentEffect.WearSetRoarRadius, 1f)),
                 };
+                case "crystal_armor": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.ShardCount, 1f), E(EquipmentEffect.ShardAbsorb, 0.5f),
+                        E(EquipmentEffect.ShardRegrow, 20f)),
+                    Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.ShardCount, 1f),
+                        E(EquipmentEffect.ShardAbsorb, 0.5f), E(EquipmentEffect.ShardRegrow, 15f)),
+                    Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.WaterResistance, 0.15f)), E(EquipmentEffect.ShardCount, 2f),
+                        E(EquipmentEffect.ShardAbsorb, 0.5f), E(EquipmentEffect.ShardRegrow, 15f), E(EquipmentEffect.ShardShatterDamage, 10f),
+                        E(EquipmentEffect.WearSetShardInvulnerable, 1f)),
+                    Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.WaterResistance, 0.20f)), E(EquipmentEffect.ShardCount, 2f),
+                        E(EquipmentEffect.ShardAbsorb, 1f), E(EquipmentEffect.ShardRegrow, 12f), E(EquipmentEffect.ShardShatterDamage, 15f),
+                        E(EquipmentEffect.ShardShatterSlow, 0.30f), E(EquipmentEffect.WearSetShardInvulnerable, 1.5f)),
+                };
+                case "crystal_gauntlets": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.CrystallizeHits, 6f), E(EquipmentEffect.CrystallizeDamage, 15f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.CrystallizeHits, 5f), E(EquipmentEffect.CrystallizeDamage, 20f)),
+                    Tier(Mods(AttackSpeed(0.03f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.CrystallizeHits, 5f),
+                        E(EquipmentEffect.CrystallizeDamage, 20f), E(EquipmentEffect.CrystallizeSlow, 0.30f),
+                        E(EquipmentEffect.WearSetCrystallizeRegrow, 3f)),
+                    Tier(Mods(AttackSpeed(0.04f), Resist(PlayerStat.WaterResistance, 0.15f)), E(EquipmentEffect.CrystallizeHits, 4f),
+                        E(EquipmentEffect.CrystallizeDamage, 30f), E(EquipmentEffect.CrystallizeMaxHealth, 0.03f),
+                        E(EquipmentEffect.WearSetCrystallizeInstant, 20f)),
+                };
+                case "crystal_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.CrystalFieldSeconds, 1.5f), E(EquipmentEffect.CrystalFieldSlow, 0.20f)),
+                    Tier(Mods(MoveSpeed(0.02f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.CrystalFieldSeconds, 1.5f),
+                        E(EquipmentEffect.CrystalFieldSlow, 0.30f)),
+                    Tier(Mods(MoveSpeed(0.03f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.CrystalFieldSeconds, 2f),
+                        E(EquipmentEffect.CrystalFieldSlow, 0.30f), E(EquipmentEffect.WearSetFieldRegrow, 1.5f)),
+                    Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.WaterResistance, 0.15f)), E(EquipmentEffect.CrystalFieldSeconds, 2.5f),
+                        E(EquipmentEffect.CrystalFieldSlow, 0.40f), E(EquipmentEffect.CrystalFieldFreeze, 0.5f), E(EquipmentEffect.WearSetFieldRegrow, 2f)),
+                };
                 default: return null;
             }
         }

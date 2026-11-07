@@ -835,6 +835,38 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         WearSetDragonBurnSeconds,
         /// <summary>Giysi takımı: Ejder Kükremesi'nin alanı bu kadar birim geniş.</summary>
         WearSetRoarRadius,
+        /// <summary>Kristal Zırh, Kristal Parçaları: parça sayısı (0 = yok).</summary>
+        ShardCount,
+        /// <summary>Bir parçanın emdiği hasar oranı (1 = tamamı).</summary>
+        ShardAbsorb,
+        /// <summary>Kırılan parçanın yeniden büyüme süresi (sn).</summary>
+        ShardRegrow,
+        /// <summary>Kırılan parça çevresine bu kadar Fiziksel hasar verir.</summary>
+        ShardShatterDamage,
+        /// <summary>Kırılan parçanın 1 sn yavaşlatması (oran).</summary>
+        ShardShatterSlow,
+        /// <summary>Giysi takımı: parça kırılınca bu kadar sn hasar almazsın.</summary>
+        WearSetShardInvulnerable,
+        /// <summary>Kristal Eldiven, Kristalleşme: bu kadar Kristalde düşman Kırılır (0 = yok).</summary>
+        CrystallizeHits,
+        /// <summary>Kırılan düşmana sonraki vuruşun ek hasarı.</summary>
+        CrystallizeDamage,
+        /// <summary>Kırılma düşmanı 0,5 sn bu oranda yavaşlatır.</summary>
+        CrystallizeSlow,
+        /// <summary>Kırılma ek hasarına düşmanın azami canının bu oranı (bosslarda üçte biri).</summary>
+        CrystallizeMaxHealth,
+        /// <summary>Giysi takımı: her Kırılma bir parçanın yeniden büyümesini bu kadar sn kısaltır.</summary>
+        WearSetCrystallizeRegrow,
+        /// <summary>Giysi takımı: Kırılma kırık bir parçayı hemen büyütür (en fazla bu kadar sn'de bir).</summary>
+        WearSetCrystallizeInstant,
+        /// <summary>Kristal Çizme, Kristal Kayma: takla bittiği yerde bu kadar sn kristal alan (0 = yok).</summary>
+        CrystalFieldSeconds,
+        /// <summary>Alandaki düşmanlar bu oranda yavaş.</summary>
+        CrystalFieldSlow,
+        /// <summary>Alana ilk giren düşman bu kadar sn donar.</summary>
+        CrystalFieldFreeze,
+        /// <summary>Giysi takımı: alanın içindeyken parçalar bu kat hızlı büyür (1.5 = %50 hızlı).</summary>
+        WearSetFieldRegrow,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

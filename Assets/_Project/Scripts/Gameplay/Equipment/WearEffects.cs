@@ -133,6 +133,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickKnight(deltaTime);
             TickShadow();
             TickDragon();
+            TickCrystal(deltaTime);
         }
 
         private float lastTickAt = float.NegativeInfinity;
@@ -166,7 +167,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         }
 
         public int ModifyOutgoing(Health target, int damage) =>
-            Dragon(target, Shadow(target, Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage))))))));
+            Crystallize(target, Dragon(target, Shadow(target, Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage)))))))));
 
         private void OnKilled(Health target)
         {
@@ -198,6 +199,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = DuelFilter(hit, amount);
             amount = ShadowFilter(amount);
             amount = BurningGuardFilter(hit, amount);
+            // Kristal parçaları en son, kalan hasarı emer.
+            amount = ShardFilter(amount);
             var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
@@ -215,6 +218,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             FuryOnHit(dealt);
             HeavyOnHit(target, direction);
             DragonOnHit(target);
+            CrystallizeOnHit(target);
             KnightOnHit(target, direction);
         }
 
