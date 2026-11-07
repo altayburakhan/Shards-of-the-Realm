@@ -458,6 +458,18 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.StaticJumps: return Loc.Format("effect.static_jumps", Number(value));
                 case EquipmentEffect.WearSetStaticSparks: return Loc.Get("effect.wear_set_static_sparks");
                 case EquipmentEffect.WearSetStaticSpeed: return Loc.Format("effect.wear_set_static_speed", Number(WearEffects.StaticSpeedSeconds), Percent(value));
+                case EquipmentEffect.AdaptResist: return Loc.Format("effect.adapt_resist", Percent(value));
+                case EquipmentEffect.AdaptSeconds: return Loc.Format("effect.adapt_seconds", Number(value));
+                case EquipmentEffect.AdaptSlots: return Loc.Format("effect.adapt_slots", Number(value));
+                case EquipmentEffect.OverTimeShorten: return Loc.Format("effect.over_time_shorten", Percent(value));
+                case EquipmentEffect.WearSetAdaptDamage: return Loc.Format("effect.wear_set_adapt_damage", Percent(value));
+                case EquipmentEffect.KeenWeakBonus: return Loc.Format("effect.keen_weak_bonus", Percent(value));
+                case EquipmentEffect.KeenResistPierce: return Loc.Format("effect.keen_resist_pierce", Percent(value));
+                case EquipmentEffect.WearSetAdaptSeconds: return Loc.Format("effect.wear_set_adapt_seconds", Number(value));
+                case EquipmentEffect.WearSetKeenAdapted: return Loc.Get("effect.wear_set_keen_adapted");
+                case EquipmentEffect.SlowShorten: return Loc.Format("effect.slow_shorten", Percent(value));
+                case EquipmentEffect.RootShorten: return Loc.Format("effect.root_shorten", Percent(value));
+                case EquipmentEffect.WearSetAdaptSpeed: return Loc.Format("effect.wear_set_adapt_speed", Percent(value));
                 case EquipmentEffect.WearSetEvadeAttackSpeed: return Loc.Format("effect.wear_set_evade_attack_speed", Number(WearEffects.EvadeAttackSpeedSeconds), Percent(value));
                 case EquipmentEffect.FireResistance: return value >= 1f ? Loc.Get("effect.fire_resistance_max") : Loc.Format("effect.fire_resistance", Percent(value));
                 case EquipmentEffect.BurnDamageReduction: return Loc.Format("effect.burn_damage_reduction", Percent(value));

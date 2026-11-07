@@ -28,6 +28,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Etkiler: süreyi seconds'a yeniler.</summary>
         public void Apply(float seconds, int damagePerTick, float interval, GameObject from)
         {
+            seconds *= StatusDuration.Scale(this, StatusKind.OverTime);
             if (seconds <= 0f || damagePerTick <= 0 || interval <= 0f)
                 return;
             if (!IsActive)
@@ -50,6 +51,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 Apply(seconds, damagePerTick, interval, from);
                 return;
             }
+            seconds *= StatusDuration.Scale(this, StatusKind.OverTime);
             if (seconds <= 0f)
                 return;
             remaining += seconds;

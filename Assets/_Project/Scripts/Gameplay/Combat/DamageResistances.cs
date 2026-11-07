@@ -49,7 +49,18 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             shreds[key] = new Shred { type = type, amount = amount, until = Clock() + seconds };
         }
 
-        /// <summary>Şu an süren azaltmaların toplamı.</summary>
+        /// <summary>Anahtarın azaltmasını / artırmasını hemen bitirir.</summary>
+        public void ClearFor(string key) => shreds.Remove(key);
+
+        /// <summary>Direnci seconds boyunca amount kadar artırır (ör. Pul Uyumu). Anahtarı ShredFor'la ortaktır.</summary>
+        public void GrantFor(string key, DamageType type, float amount, float seconds)
+        {
+            if (amount <= 0f || seconds <= 0f)
+                return;
+            shreds[key] = new Shred { type = type, amount = -amount, until = Clock() + seconds };
+        }
+
+        /// <summary>Şu an süren azaltmaların toplamı (artırmalar eksi).</summary>
         public float ShredOf(DamageType type)
         {
             if (shreds.Count == 0)

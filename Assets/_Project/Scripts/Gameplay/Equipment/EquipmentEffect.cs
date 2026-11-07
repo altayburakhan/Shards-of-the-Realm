@@ -607,6 +607,30 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         WearSetStaticSparks,
         /// <summary>Giysi takımı: Statik dolunca 1 sn bu oranda hareket hızı.</summary>
         WearSetStaticSpeed,
+        /// <summary>Pul Zırh, Pul Uyumu: fiziksel olmayan bir tipten hasar alınca o tipe bu kadar direnç (0 = yok).</summary>
+        AdaptResist,
+        /// <summary>Uyumun süresi (sn).</summary>
+        AdaptSeconds,
+        /// <summary>Aynı anda uyum sağlanan tip sayısı (verilmezse 1).</summary>
+        AdaptSlots,
+        /// <summary>Üstündeki süreli hasarlar bu oranda kısa sürer.</summary>
+        OverTimeShorten,
+        /// <summary>Giysi takımı: uyum sürerken o tipte saldıran düşmanlara bu oranda fazla hasar.</summary>
+        WearSetAdaptDamage,
+        /// <summary>Pul Eldiven, Pul Keskinliği: kılıcın tipine zayıf düşmanlara bu oranda fazla hasar.</summary>
+        KeenWeakBonus,
+        /// <summary>Kılıcın tipine dirençli düşmanların direnci bu oranda az işler (bağışıklık hariç).</summary>
+        KeenResistPierce,
+        /// <summary>Giysi takımı: Pul Uyumu bu kadar sn uzun sürer.</summary>
+        WearSetAdaptSeconds,
+        /// <summary>Giysi takımı: uyum sağlanan tipte saldıran düşmanlara da Keskinlik işler (1).</summary>
+        WearSetKeenAdapted,
+        /// <summary>Pul Çizme, Kaygan Pullar: yavaşlatmalar bu oranda kısa sürer.</summary>
+        SlowShorten,
+        /// <summary>Sabitlenmeler bu oranda kısa sürer.</summary>
+        RootShorten,
+        /// <summary>Giysi takımı: uyum sürerken bu oranda hareket hızı.</summary>
+        WearSetAdaptSpeed,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

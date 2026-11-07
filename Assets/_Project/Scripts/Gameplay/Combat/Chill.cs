@@ -64,7 +64,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 return null;
             if (!target.TryGetComponent(out Chill chill))
                 chill = target.gameObject.AddComponent<Chill>();
-            chill.Apply(fraction, seconds);
+            chill.Apply(fraction, seconds * StatusDuration.Scale(target, StatusKind.Slow));
             return chill;
         }
 

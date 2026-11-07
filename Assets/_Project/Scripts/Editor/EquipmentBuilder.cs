@@ -1356,6 +1356,33 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.StaticDamage, 8f), E(EquipmentEffect.StaticJumps, 1f), E(EquipmentEffect.WearSetStaticSparks, 1f),
                         E(EquipmentEffect.WearSetStaticSpeed, 0.10f)),
                 };
+                case "scale_mail": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.AdaptResist, 0.10f), E(EquipmentEffect.AdaptSeconds, 4f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.AdaptResist, 0.15f), E(EquipmentEffect.AdaptSeconds, 5f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.AdaptResist, 0.20f), E(EquipmentEffect.AdaptSeconds, 5f),
+                        E(EquipmentEffect.OverTimeShorten, 0.20f), E(EquipmentEffect.WearSetAdaptDamage, 0.10f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.AdaptResist, 0.30f), E(EquipmentEffect.AdaptSeconds, 6f),
+                        E(EquipmentEffect.AdaptSlots, 2f), E(EquipmentEffect.OverTimeShorten, 0.30f), E(EquipmentEffect.WearSetAdaptDamage, 0.15f)),
+                };
+                case "scale_gauntlets": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.KeenWeakBonus, 0.05f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.KeenWeakBonus, 0.08f), E(EquipmentEffect.KeenResistPierce, 0.10f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.KeenWeakBonus, 0.10f), E(EquipmentEffect.KeenResistPierce, 0.15f),
+                        E(EquipmentEffect.WearSetAdaptSeconds, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.KeenWeakBonus, 0.15f), E(EquipmentEffect.KeenResistPierce, 0.25f),
+                        E(EquipmentEffect.WearSetAdaptSeconds, 2f), E(EquipmentEffect.WearSetKeenAdapted, 1f)),
+                };
+                case "scale_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.SlowShorten, 0.15f)),
+                    Tier(Mods(MoveSpeed(0.02f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.SlowShorten, 0.25f)),
+                    Tier(Mods(MoveSpeed(0.03f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.SlowShorten, 0.35f),
+                        E(EquipmentEffect.WearSetAdaptSpeed, 0.10f)),
+                    Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.WaterResistance, 0.15f)), E(EquipmentEffect.SlowShorten, 0.50f),
+                        E(EquipmentEffect.RootShorten, 0.50f), E(EquipmentEffect.WearSetAdaptSpeed, 0.15f)),
+                };
                 default: return null;
             }
         }

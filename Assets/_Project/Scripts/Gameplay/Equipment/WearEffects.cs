@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// uyanınca eklenir (prefab'da olmasına gerek yok).
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
-    public partial class WearEffects : MonoBehaviour, IIncomingDamageFilter, IOutgoingDamageModifier
+    public partial class WearEffects : MonoBehaviour, IIncomingDamageFilter, IOutgoingDamageModifier, IStatusDurationFilter
     {
         /// <summary>Giysinin kazandırdığı altın (Deri Eldiven); run'ın altın kasası dinler (World).</summary>
         public static event System.Action<int> GoldEarned;
@@ -113,6 +113,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickChain();
             TickStudded();
             TickRing();
+            TickScale();
         }
 
         private GameObject lastBlockedSource;
@@ -135,7 +136,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Yeni bölüm başladı (World/DungeonRun çağırır).</summary>
         public void OnRoomStarted() => LeatherOnRoomStarted();
 
-        public int ModifyOutgoing(Health target, int damage) => HuntEmpower(CounterEmpower(target, damage));
+        public int ModifyOutgoing(Health target, int damage) => Keen(target, HuntEmpower(CounterEmpower(target, damage)));
 
         private void OnKilled(Health target) => LeatherOnKill();
 
@@ -175,6 +176,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (dealt > 0)
                 PaddingOnHurt();
             RingOnHurt(hit, blockedHitSource != null && blockedHitSource == hit.Source);
+            if (dealt > 0)
+                Adapt(hit.Type);
             if (hit.Amount > 0 || blockedHitSource != null)
                 RivetOnHurt(hit);
         }

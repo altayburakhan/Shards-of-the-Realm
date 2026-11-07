@@ -29,6 +29,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Kanama uygular: süreyi seconds'a yeniler, katı maxStacks'e kadar bir artırır.</summary>
         public void Apply(float seconds, int maxStacks, GameObject from, int perStack = DefaultDamagePerStack)
         {
+            seconds *= StatusDuration.Scale(this, StatusKind.OverTime);
             if (seconds <= 0f || maxStacks <= 0)
                 return;
             if (!IsBleeding)

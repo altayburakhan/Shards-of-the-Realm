@@ -29,7 +29,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             if (target == null || target.IsDead || seconds <= 0f)
                 return null;
             var root = target.TryGetComponent(out Root existing) ? existing : target.gameObject.AddComponent<Root>();
-            root.rootedUntil = Mathf.Max(root.rootedUntil, Time.time + seconds);
+            root.rootedUntil = Mathf.Max(root.rootedUntil, Time.time + seconds * StatusDuration.Scale(target, StatusKind.Root));
             root.ShowVines(true);
             return root;
         }
