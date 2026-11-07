@@ -52,8 +52,13 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains(MainMenuScreen.DescriptionHint, menu.ClassDescriptionText);
             menu.ShowClassDescription(0);
             StringAssert.Contains("Kılıç ve kalkan kuşanır", menu.ClassDescriptionText, "Üstüne gelince açıklama");
+            StringAssert.Contains(Core.Localization.Loc.Get("class.warrior.feature_title"), menu.ClassDescriptionText,
+                "Sınıf özelliği (Gerilim) anlatılır");
+            StringAssert.Contains(Core.Localization.Loc.Get("class.controls_title"), menu.ClassDescriptionText, "Kontroller yazar");
             menu.ShowClassDescription(1);
             StringAssert.Contains("Yakında", menu.ClassDescriptionText);
+            StringAssert.DoesNotContain(Core.Localization.Loc.Get("class.controls_title"), menu.ClassDescriptionText,
+                "Kilitli sınıfta ayrıntı sütunları gizli");
             Assert.IsFalse(menu.ChooseClass(1), "Kilitli sınıf oyunu başlatmamalı");
             Assert.IsTrue(menu.ChooseClass(0));
         }

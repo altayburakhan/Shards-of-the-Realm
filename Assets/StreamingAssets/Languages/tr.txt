@@ -57,6 +57,14 @@ menu.class_hint = Bir sınıfın üstüne gel.
 # ------------------------------------------------------------
 class.warrior.name = Savaşçı
 class.warrior.description = Kılıç ve kalkan kuşanır. Hem saldırı hem de savunma konusunda iyidir.
+class.warrior.role = Yakın dövüş · Savunma ve karşı saldırı
+class.warrior.overview = Kılıç ve kalkan kuşanır. Hem saldırıda hem savunmada güçlüdür: vuruşları kalkanıyla karşılar, biriktirdiği gücü düşmana geri çevirir.
+class.warrior.controls = <color=#ffd966>Sol Tık</color>  Kılıçla vur\n<color=#ffd966>Sağ Tık</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>Boşluk</color>  Takla at
+class.warrior.controls.touch = <color=#ffd966>Saldırı</color>  Kılıçla vur\n<color=#ffd966>Blok</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>Takla</color>  Takla at
+class.warrior.feature_title = Sınıf özelliği: Gerilim
+class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>Sol Tık</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
+class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>Saldırı</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
+class.controls_title = Kontroller
 class.mage.name = Büyücü
 class.ranger.name = Okçu
 class.locked = Yakında.

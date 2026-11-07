@@ -352,41 +352,96 @@ namespace ShardsOfTheRealm.UI
         }
 
         private const float CardWidth = 280f;
-        private const float CardHeight = 230f;
+        private const float CardHeight = 196f;
         private const float CardGap = 24f;
         private const float CrestSize = 128f;
-        private const float DescriptionHeight = 110f;
+        // Pencere ve ayrıntı kutusu (1280x720 tuval): kartlar üstte, altında iki sütunlu ayrıntı, en altta Geri.
+        private static readonly Vector2 ClassPanelSize = new Vector2(1120f, 700f);
+        private const float CardsCenterY = 184f;
+        private static readonly Vector2 DetailBoxSize = new Vector2(1040f, 356f);
+        private const float DetailBoxCenterY = -106f;
+        private const float DetailPad = 24f;
+        private const float LeftColumnWidth = 420f;
+        private const float ColumnGap = 40f;
+        private const float ColumnsTop = 92f;
         public static string DescriptionHint => Loc.Get("menu.class_hint");
         private static readonly Color CardGold = new Color(1f, 0.85f, 0.4f);
         private static readonly Color DescriptionColor = new Color(0.9f, 0.86f, 0.78f);
+        private static readonly Color RoleColor = new Color(0.66f, 0.61f, 0.58f);
+        private static readonly Color FeatureColor = new Color(0.78f, 0.69f, 1f);
         private static readonly Color LockedCrest = new Color(0.16f, 0.13f, 0.2f, 1f);
         /// <summary>Kartın koyu zemini: şeridin rengi buna doğru koyulaşır.</summary>
         private static readonly Color CardShade = new Color(0.08f, 0.06f, 0.1f, 1f);
 
+        // Ayrıntı kutusu: başlık (ad ya da "üstüne gel"), rol, solda genel bakış ve kontroller, sağda sınıf özelliği.
         [SerializeField] private Text classDescription;
+        [SerializeField] private Text classRole;
+        [SerializeField] private Text classOverview;
+        [SerializeField] private Text classControlsTitle;
+        [SerializeField] private Text classControls;
+        [SerializeField] private Text classFeatureTitle;
+        [SerializeField] private Text classFeature;
+        [SerializeField] private GameObject classColumns;
 
-        /// <summary>Kartların altındaki açıklama kutusunun yazısı.</summary>
-        public string ClassDescriptionText => classDescription != null ? classDescription.text : string.Empty;
+        /// <summary>Ayrıntı kutusunun bütün yazısı (başlık, rol, sütunlar).</summary>
+        public string ClassDescriptionText
+        {
+            get
+            {
+                var parts = new List<string>();
+                foreach (var text in new[] { classDescription, classRole, classOverview, classControlsTitle, classControls, classFeatureTitle, classFeature })
+                {
+                    if (text != null && text.isActiveAndEnabled && !string.IsNullOrEmpty(text.text))
+                        parts.Add(text.text);
+                }
+                return string.Join("\n", parts);
+            }
+        }
 
-        /// <summary>Kartın üstüne gelindi (-1: ayrıldı): altta sınıfın adı ve açıklaması.</summary>
+        /// <summary>
+        /// Kartın üstüne gelindi (-1: ayrıldı): altta sınıfın adı, rolü, genel bakışı, kontrolleri ve sınıf özelliği.
+        /// Kilitli sınıfta yalnız adı ve "Yakında". Telefonda fare olmadığı için ayrılınca ilk açık sınıf yazar.
+        /// </summary>
         public void ShowClassDescription(int index)
         {
             if (classDescription == null)
                 return;
+            if ((index < 0 || index >= ClassCatalog.All.Length) && Core.PlatformInfo.IsMobile)
+                index = System.Array.FindIndex(ClassCatalog.All, option => option.Unlocked);
             if (index < 0 || index >= ClassCatalog.All.Length)
             {
                 classDescription.text = $"<color=#9a8f86>{DescriptionHint}</color>";
+                SetDetails(string.Empty, false);
                 return;
             }
             var option = ClassCatalog.All[index];
-            classDescription.text = $"<color=#ffd966>{option.Name}</color>\n{option.Description}";
+            classDescription.text = $"<color=#ffd966>{option.Name}</color>";
+            if (!option.HasDetails)
+            {
+                SetDetails(option.Description, false);
+                return;
+            }
+            SetDetails(option.Detail("role"), true);
+            var touch = Core.PlatformInfo.IsMobile;
+            classOverview.text = option.Detail("overview");
+            classControlsTitle.text = Loc.Get("class.controls_title");
+            classControls.text = option.Detail("controls", touch);
+            classFeatureTitle.text = option.Detail("feature_title");
+            classFeature.text = option.Detail("feature", touch);
         }
 
-        /// <summary>Ortada çerçeveli pencere: sınıf kartları, altında açıklama kutusu ve Geri.</summary>
+        private void SetDetails(string role, bool columns)
+        {
+            if (classRole != null)
+                classRole.text = role;
+            if (classColumns != null)
+                classColumns.SetActive(columns);
+        }
+
+        /// <summary>Ortada çerçeveli pencere: sınıf kartları, altında iki sütunlu ayrıntı kutusu ve Geri.</summary>
         private void BuildClassPanel(RectTransform root)
         {
-            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(3f * CardWidth + 2f * CardGap + 80f, 520f));
+            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, ClassPanelSize);
             classPanel = panel.gameObject;
             if (frameSprite != null)
                 HudFactory.Sliced(panel, "Frame", frameSprite, false, PixelScale);
@@ -404,28 +459,73 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < classCards.Length; i++)
             {
                 var x = (i - (classCards.Length - 1) / 2f) * (CardWidth + CardGap);
-                classCards[i] = BuildClassCard(panel, i, new Vector2(x, 65f));
+                classCards[i] = BuildClassCard(panel, i, new Vector2(x, CardsCenterY));
             }
 
-            // Açıklama kutusu: kartların altında, fare bir kartın üstündeyken onun açıklaması.
-            var boxWidth = 3f * CardWidth + 2f * CardGap;
-            var box = HudFactory.Rect(panel, "Description", new Vector2(0.5f, 0.5f), new Vector2(0f, -121f),
-                new Vector2(boxWidth, DescriptionHeight));
+            BuildDetailBox(panel);
+
+            backButton = CreateFramedButton(panel, "Back", "common.back", 16, new Vector2(0.5f, 0f), new Vector2(0f, 16f),
+                new Vector2(160f, 40f));
+        }
+
+        /// <summary>Kartların altındaki ayrıntı kutusu: fare bir kartın üstündeyken onun ayrıntıları.</summary>
+        private void BuildDetailBox(RectTransform panel)
+        {
+            var box = HudFactory.Rect(panel, "Description", new Vector2(0.5f, 0.5f), new Vector2(0f, DetailBoxCenterY), DetailBoxSize);
             var boxFill = HudFactory.Fill(box, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
             boxFill.raycastTarget = false;
             if (frameSprite != null)
                 HudFactory.Sliced(box, "Frame", frameSprite, false, PixelScale);
-            classDescription = HudFactory.Label(box, "Text", font, 16, TextAnchor.MiddleCenter, DescriptionColor);
-            classDescription.supportRichText = true;
-            classDescription.horizontalOverflow = HorizontalWrapMode.Wrap;
-            classDescription.lineSpacing = 1.4f;
-            UiFactory.Stretch(classDescription.rectTransform);
-            classDescription.rectTransform.offsetMin = new Vector2(24f, 10f);
-            classDescription.rectTransform.offsetMax = new Vector2(-24f, -10f);
-            ShowClassDescription(-1);
 
-            backButton = CreateFramedButton(panel, "Back", "common.back", 16, new Vector2(0.5f, 0f), new Vector2(0f, 40f),
-                new Vector2(160f, 40f));
+            var inner = DetailBoxSize.x - 2f * DetailPad;
+            classDescription = DetailLabel(box, "Header", 24, TextAnchor.MiddleCenter, DescriptionColor,
+                new Vector2(0f, -14f), new Vector2(inner, 30f));
+            classDescription.supportRichText = true;
+            classRole = DetailLabel(box, "Role", 16, TextAnchor.MiddleCenter, RoleColor, new Vector2(0f, -48f), new Vector2(inner, 22f));
+
+            var columns = HudFactory.Rect(box, "Columns", new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            columns.anchorMin = Vector2.zero;
+            columns.anchorMax = Vector2.one;
+            columns.offsetMin = columns.offsetMax = Vector2.zero;
+            classColumns = columns.gameObject;
+            var rule = HudFactory.Fill(columns, "Rule", new Color(1f, 0.85f, 0.4f, 0.3f));
+            rule.raycastTarget = false;
+            Place(rule.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(inner, 2f));
+            var split = HudFactory.Fill(columns, "Split", new Color(1f, 0.85f, 0.4f, 0.18f));
+            split.raycastTarget = false;
+            var splitX = -DetailBoxSize.x / 2f + DetailPad + LeftColumnWidth + ColumnGap / 2f;
+            var columnHeight = DetailBoxSize.y - ColumnsTop - 14f;
+            Place(split.rectTransform, new Vector2(0.5f, 1f), new Vector2(splitX, -ColumnsTop), new Vector2(2f, columnHeight));
+
+            // Sol sütun: genel bakış, altında kontroller.
+            var leftX = -DetailBoxSize.x / 2f + DetailPad + LeftColumnWidth / 2f;
+            classOverview = DetailLabel(columns, "Overview", 14, TextAnchor.UpperLeft, DescriptionColor,
+                new Vector2(leftX, -ColumnsTop), new Vector2(LeftColumnWidth, 120f));
+            classControlsTitle = DetailLabel(columns, "ControlsTitle", 16, TextAnchor.UpperLeft, CardGold,
+                new Vector2(leftX, -ColumnsTop - 124f), new Vector2(LeftColumnWidth, 22f));
+            classControls = DetailLabel(columns, "Controls", 14, TextAnchor.UpperLeft, DescriptionColor,
+                new Vector2(leftX, -ColumnsTop - 150f), new Vector2(LeftColumnWidth, 80f));
+
+            // Sağ sütun: sınıf özelliği.
+            var rightWidth = inner - LeftColumnWidth - ColumnGap;
+            var rightX = DetailBoxSize.x / 2f - DetailPad - rightWidth / 2f;
+            classFeatureTitle = DetailLabel(columns, "FeatureTitle", 16, TextAnchor.UpperLeft, FeatureColor,
+                new Vector2(rightX, -ColumnsTop), new Vector2(rightWidth, 22f));
+            classFeature = DetailLabel(columns, "Feature", 14, TextAnchor.UpperLeft, DescriptionColor,
+                new Vector2(rightX, -ColumnsTop - 28f), new Vector2(rightWidth, columnHeight - 28f));
+            ShowClassDescription(-1);
+        }
+
+        private Text DetailLabel(RectTransform parent, string name, int size, TextAnchor anchor, Color color, Vector2 position,
+            Vector2 dimensions)
+        {
+            var label = HudFactory.Label(parent, name, font, size, anchor, color);
+            label.supportRichText = true;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            label.lineSpacing = 1.22f;
+            Place(label.rectTransform, new Vector2(0.5f, 1f), position, dimensions);
+            return label;
         }
 
         /// <summary>
