@@ -261,38 +261,67 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>
         /// Yadigâr Kasası: çıkışın çevresindeki yürünebilir hücrelere VaultChestCount sandık ve bir iksir. Konan sandıklar.
+        /// İksir de çıkışın üstüne değil kendi hücresine konur: çıkışa basmak bölümü bitirdiği için oradaki iksir alınamıyordu
+        /// (SHA-10).
         /// </summary>
         public List<Chest> SpawnVault()
         {
             var chests = new List<Chest>();
             if (chestPrefab == null || currentMap == null)
                 return chests;
-            var exit = currentMap.Exit;
-            var cells = new List<Vector2Int>();
-            for (var radius = 2; radius <= 4 && cells.Count < VaultChestCount; radius++)
+            var cells = VaultCells(currentMap, VaultChestCount);
+            for (var i = 0; i < cells.Count; i++)
             {
-                for (var dy = -radius; dy <= radius && cells.Count < VaultChestCount; dy++)
-                for (var dx = -radius; dx <= radius && cells.Count < VaultChestCount; dx++)
-                {
-                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != radius)
-                        continue;
-                    var cell = new Vector2Int(exit.x + dx, exit.y + dy);
-                    if (currentMap.IsWalkable(cell) && !cells.Contains(cell) &&
-                        currentMap.IsWalkable(cell + Vector2Int.down) && !cells.Exists(c => (c - cell).sqrMagnitude < 4))
-                        cells.Add(cell);
-                }
-            }
-            foreach (var cell in cells)
-            {
-                var instance = Create(chestPrefab, cell);
+                var instance = Create(chestPrefab, cells[i]);
                 if (instance != null && instance.TryGetComponent(out Chest chest))
                 {
                     chest.Opened += OnChestOpened;
                     chests.Add(chest);
                 }
             }
-            DropPotion(painter.CellCenter(exit), SeedHash.Combine(currentMapSeed, RelicHunt.RelicStream));
+            var potionCell = PotionCell(currentMap, cells);
+            DropPotion(painter.CellCenter(potionCell), SeedHash.Combine(currentMapSeed, RelicHunt.RelicStream));
             return chests;
+        }
+
+        /// <summary>İksirin yeri: çıkışa en yakın, ama üstünde ya da bitişiğinde olmayan, sandıklardan boş yürünebilir hücre.</summary>
+        public static Vector2Int PotionCell(MapData map, List<Vector2Int> taken)
+        {
+            var exit = map.Exit;
+            for (var radius = 2; radius <= 8; radius++)
+            {
+                for (var dy = -radius; dy <= radius; dy++)
+                for (var dx = -radius; dx <= radius; dx++)
+                {
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != radius)
+                        continue;
+                    var cell = new Vector2Int(exit.x + dx, exit.y + dy);
+                    if (map.IsWalkable(cell) && (taken == null || !taken.Contains(cell)))
+                        return cell;
+                }
+            }
+            return exit;
+        }
+
+        /// <summary>Kasanın yerleri: çıkıştan en az 2 hücre uzakta, alt komşusu da yürünebilir, birbirine bitişik olmayan hücreler.</summary>
+        public static List<Vector2Int> VaultCells(MapData map, int count)
+        {
+            var exit = map.Exit;
+            var cells = new List<Vector2Int>();
+            for (var radius = 2; radius <= 5 && cells.Count < count; radius++)
+            {
+                for (var dy = -radius; dy <= radius && cells.Count < count; dy++)
+                for (var dx = -radius; dx <= radius && cells.Count < count; dx++)
+                {
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != radius)
+                        continue;
+                    var cell = new Vector2Int(exit.x + dx, exit.y + dy);
+                    if (map.IsWalkable(cell) && !cells.Contains(cell) &&
+                        map.IsWalkable(cell + Vector2Int.down) && !cells.Exists(c => (c - cell).sqrMagnitude < 4))
+                        cells.Add(cell);
+                }
+            }
+            return cells;
         }
 
         public void SetPortalPrefab(GameObject prefab) => portalPrefab = prefab;
