@@ -1234,6 +1234,39 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.DodgeSpeedSeconds, 1.5f), E(EquipmentEffect.DodgeDistance, 0.15f),
                         E(EquipmentEffect.WearSetEvadeFillsPadding, 1f), E(EquipmentEffect.WearSetEvadeAttackSpeed, 0.10f)),
                 };
+                case "leather_cuirass": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.HuntKillHeal, 1f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.HuntKillHeal, 2f), E(EquipmentEffect.HuntClearHeal, 5f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.HuntKillHeal, 2f), E(EquipmentEffect.HuntClearHeal, 5f),
+                        E(EquipmentEffect.HuntAttackSpeed, 0.06f), E(EquipmentEffect.HuntMaxStacks, 3f), E(EquipmentEffect.HuntSeconds, 3f),
+                        E(EquipmentEffect.WearSetHuntMoveSpeed, 0.03f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.HuntKillHeal, 3f), E(EquipmentEffect.HuntClearHeal, 5f),
+                        E(EquipmentEffect.HuntAttackSpeed, 0.08f), E(EquipmentEffect.HuntMaxStacks, 3f), E(EquipmentEffect.HuntSeconds, 3f),
+                        E(EquipmentEffect.HuntEmpowered, 1.5f), E(EquipmentEffect.WearSetHuntClearHeal, 10f)),
+                };
+                case "leather_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f), Crit(0.02f))),
+                    Tier(Mods(AttackSpeed(0.02f), Crit(0.03f)), E(EquipmentEffect.CritStun, 0.3f)),
+                    Tier(Mods(AttackSpeed(0.03f), Crit(0.04f)), E(EquipmentEffect.CritStun, 0.3f),
+                        E(EquipmentEffect.CritKillGoldChance, 0.25f), E(EquipmentEffect.CritKillGold, 1f),
+                        E(EquipmentEffect.WearSetHuntCritChance, 0.02f)),
+                    Tier(Mods(AttackSpeed(0.04f), Crit(0.05f)), E(EquipmentEffect.CritStun, 0.5f),
+                        E(EquipmentEffect.CritKillGoldChance, 0.40f), E(EquipmentEffect.CritKillGold, 2f),
+                        E(EquipmentEffect.WearSetHuntCritChance, 0.03f)),
+                };
+                case "leather_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.KillSpeedBoost, 0.08f), E(EquipmentEffect.KillSpeedSeconds, 2f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.KillSpeedBoost, 0.10f), E(EquipmentEffect.KillSpeedSeconds, 2f),
+                        E(EquipmentEffect.TrapDamageReduction, 0.20f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.KillSpeedBoost, 0.12f), E(EquipmentEffect.KillSpeedSeconds, 3f),
+                        E(EquipmentEffect.TrapDamageReduction, 0.25f), E(EquipmentEffect.WearSetHuntSeconds, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.KillSpeedBoost, 0.15f), E(EquipmentEffect.KillSpeedSeconds, 3f),
+                        E(EquipmentEffect.TrapDamageReduction, 0.30f), E(EquipmentEffect.ClearSpeedBoost, 0.30f),
+                        E(EquipmentEffect.WearSetHuntSeconds, 2f)),
+                };
                 default: return null;
             }
         }

@@ -483,6 +483,40 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         WearSetEvadeFillsPadding,
         /// <summary>Giysi takımı: taklayla kaçınca 1 sn bu oranda saldırı hızı.</summary>
         WearSetEvadeAttackSpeed,
+        /// <summary>Deri Zırh, Av Kokusu: her öldürmede yenilenen can.</summary>
+        HuntKillHeal,
+        /// <summary>Odadaki son düşmanı öldürünce (oda temizlenince) yenilenen can.</summary>
+        HuntClearHeal,
+        /// <summary>Av Kokusu katı başına saldırı hızı (kat: öldürme başına, HuntSeconds sürer).</summary>
+        HuntAttackSpeed,
+        /// <summary>En fazla Av Kokusu katı.</summary>
+        HuntMaxStacks,
+        /// <summary>Av Kokusu katının süresi (sn; her öldürmede yenilenir).</summary>
+        HuntSeconds,
+        /// <summary>Katlar doluyken ilk vuruşun hasar çarpanı (ör. 1.5); vuruş katları sıfırlar (0 = yok).</summary>
+        HuntEmpowered,
+        /// <summary>Giysi takımı: Av Kokusu katı başına hareket hızı.</summary>
+        WearSetHuntMoveSpeed,
+        /// <summary>Giysi takımı: oda temizlenince ek can.</summary>
+        WearSetHuntClearHeal,
+        /// <summary>Deri Eldiven: kritik vuruş düşmanı bu kadar sn sersemletir.</summary>
+        CritStun,
+        /// <summary>Kritikle öldürülen düşmanın ek altın düşürme olasılığı.</summary>
+        CritKillGoldChance,
+        /// <summary>Kritikle öldürmenin ek altını.</summary>
+        CritKillGold,
+        /// <summary>Giysi takımı: Av Kokusu katı başına kritik ihtimali.</summary>
+        WearSetHuntCritChance,
+        /// <summary>Deri Çizme, İz Sürücü: öldürünce bu oranda hareket hızı.</summary>
+        KillSpeedBoost,
+        /// <summary>Öldürme sonrası hızlanmanın süresi (sn).</summary>
+        KillSpeedSeconds,
+        /// <summary>Tuzaklardan (ve tehlikeli alanlardan) alınan hasar bu oranda az.</summary>
+        TrapDamageReduction,
+        /// <summary>Oda temizlenince sonraki odaya kadar bu oranda hareket hızı.</summary>
+        ClearSpeedBoost,
+        /// <summary>Giysi takımı: Av Kokusu katları bu kadar sn uzun sürer.</summary>
+        WearSetHuntSeconds,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

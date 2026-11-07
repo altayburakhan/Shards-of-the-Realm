@@ -12,8 +12,17 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// uyanınca eklenir (prefab'da olmasına gerek yok).
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
-    public partial class WearEffects : MonoBehaviour, IIncomingDamageFilter
+    public partial class WearEffects : MonoBehaviour, IIncomingDamageFilter, IOutgoingDamageModifier
     {
+        /// <summary>Giysinin kazandırdığı altın (Deri Eldiven); run'ın altın kasası dinler (World).</summary>
+        public static event System.Action<int> GoldEarned;
+
+        private static void EarnGold(int amount)
+        {
+            if (amount > 0)
+                GoldEarned?.Invoke(amount);
+        }
+
         private PlayerEquipment equipment;
         private PlayerCombat combat;
         private PlayerDodge dodge;
@@ -53,7 +62,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 return;
             Bind();
             if (combat != null)
+            {
                 combat.HitLanded += OnHitLanded;
+                combat.Killed += OnKilled;
+            }
+            Health.AnyDamaged += OnAnyDamaged;
             if (health != null)
             {
                 health.Damaged += OnDamaged;
@@ -69,7 +82,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (!subscribed)
                 return;
             if (combat != null)
+            {
                 combat.HitLanded -= OnHitLanded;
+                combat.Killed -= OnKilled;
+            }
+            Health.AnyDamaged -= OnAnyDamaged;
             if (health != null)
             {
                 health.Damaged -= OnDamaged;
@@ -88,6 +105,25 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (dodge != null)
                 dodge.DistanceBonus = Wear(EquipmentEffect.DodgeDistance);
             TickLinen();
+            TickLeather();
+        }
+
+        /// <summary>Normal bölümdeki son düşman öldü (World/DungeonRun çağırır).</summary>
+        public void OnRoomCleared() => LeatherOnRoomCleared();
+
+        /// <summary>Yeni bölüm başladı (World/DungeonRun çağırır).</summary>
+        public void OnRoomStarted() => LeatherOnRoomStarted();
+
+        public int ModifyOutgoing(Health target, int damage) => HuntEmpower(damage);
+
+        private void OnKilled(Health target) => LeatherOnKill();
+
+        private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
+        {
+            if (target == null || target == health || dealt <= 0 || hit.Source != gameObject)
+                return;
+            if (hit.IsCritical && hit.Kind == DamageKind.Hit)
+                LeatherOnCrit(target);
         }
 
         public DamageInfo Filter(DamageInfo hit)
@@ -95,6 +131,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (hit.Amount <= 0)
                 return hit;
             var amount = PaddingFilter(hit);
+            amount = TrapFilter(hit, amount);
             return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
         }
 

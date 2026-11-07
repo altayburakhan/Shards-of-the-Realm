@@ -6,24 +6,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Tests
 {
     /// <summary>Keten takımı (Ekipman_Listesi.txt): Gambeson'un dolgusu, Keten Eldiven'in Serisi, Keten Ayakkabı, takım bonusu.</summary>
-    public class LinenWearTests : EquipmentEffectTestBase
+    public class LinenWearTests : WearTestBase
     {
-        private float now;
-
-        private WearEffects Wear(GameObject player)
-        {
-            var wear = player.GetComponent<WearEffects>() ?? player.AddComponent<WearEffects>();
-            typeof(WearEffects).GetMethod("Awake", System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.NonPublic).Invoke(wear, null);
-            wear.Clock = () => now;
-            wear.Roll = () => 0f;
-            return wear;
-        }
-
-        private static void Invoke(WearEffects wear, string method, params object[] args) =>
-            typeof(WearEffects).GetMethod(method, System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.NonPublic).Invoke(wear, args);
-
         [Test]
         public void WearSets_ArmorNeedsBootsAndGloves_OthersNeedArmor()
         {

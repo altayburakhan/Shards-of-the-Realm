@@ -59,6 +59,8 @@ namespace ShardsOfTheRealm.World
                 Subscribe();
         }
 
+        private void AddWearGold(int amount) => Add(amount, GoldSource.Enemy);
+
         /// <summary>Run'a altın ekler (riskte).</summary>
         public void Add(int amount, GoldSource source = GoldSource.Enemy)
         {
@@ -116,6 +118,7 @@ namespace ShardsOfTheRealm.World
             if (player != null)
                 player.Died += OnDeath;
             GoldPickup.AnyCollected += Add;
+            Gameplay.Equipment.WearEffects.GoldEarned += AddWearGold;
         }
 
         private void Unsubscribe()
@@ -130,6 +133,7 @@ namespace ShardsOfTheRealm.World
             if (player != null)
                 player.Died -= OnDeath;
             GoldPickup.AnyCollected -= Add;
+            Gameplay.Equipment.WearEffects.GoldEarned -= AddWearGold;
         }
 
         /// <summary>Bölümden çıkılıyor: yerde kalan paralar toplanır, normal bölüm geçme altını verilir.</summary>

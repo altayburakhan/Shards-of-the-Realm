@@ -346,6 +346,7 @@ namespace ShardsOfTheRealm.World
 
             level.Build(firstMapSeed ?? Progress.CurrentMapSeed);
             SpawnContents();
+            PlayerWear()?.OnRoomStarted();
             RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
         }
 
@@ -422,7 +423,16 @@ namespace ShardsOfTheRealm.World
             if (!IsInBossRoom && Rules != null)
                 Rules.OnEnemiesRemaining(remaining);
             EnemiesRemainingChanged?.Invoke(remaining);
+            if (!IsInBossRoom && remaining == 0 && lastRemaining > 0)
+                PlayerWear()?.OnRoomCleared();
+            lastRemaining = remaining;
         }
+
+        private int lastRemaining;
+
+        /// <summary>Oyuncunun giysi etkileri (oda temizlenince / başlayınca haber verilir).</summary>
+        private Gameplay.Equipment.WearEffects PlayerWear() =>
+            level != null && level.Player != null ? level.Player.GetComponent<Gameplay.Equipment.WearEffects>() : null;
 
         private void OnDisable()
         {
@@ -619,7 +629,8 @@ namespace ShardsOfTheRealm.World
                 SpawnContents();
                 if (leftBossRoom)
                     HealPlayerForClear();
-                RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
+                PlayerWear()?.OnRoomStarted();
+            RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
             else if (bossRoom && !IsInBossRoom)
             {
