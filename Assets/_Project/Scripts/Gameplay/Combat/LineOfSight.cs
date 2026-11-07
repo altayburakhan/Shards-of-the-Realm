@@ -29,6 +29,25 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             return true;
         }
 
+        /// <summary>
+        /// Bu genişlikte bir gövde (yarıçap) aradaki yolu duvara takılmadan geçer mi? Dar tünel ağzında düz gidip köşeye
+        /// yüklenen düşmanlar için (SHA-6).
+        /// </summary>
+        public static bool IsWideClear(Vector2 from, Vector2 to, float radius)
+        {
+            var delta = to - from;
+            var distance = delta.magnitude;
+            if (distance < 0.0001f || radius <= 0f)
+                return IsClear(from, to);
+            var count = Physics2D.CircleCast(from, radius, delta / distance, SolidOnly, Hits, distance);
+            for (var i = 0; i < count; i++)
+            {
+                if (Blocks(Hits[i].collider))
+                    return false;
+            }
+            return true;
+        }
+
         /// <summary>Bu collider görüşü keser mi? (Katı ve hareket etmeyen.)</summary>
         public static bool Blocks(Collider2D collider)
         {

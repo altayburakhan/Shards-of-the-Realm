@@ -500,13 +500,38 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 facing = toTarget.normalized;
         }
 
+        /// <summary>
+        /// Yol bulucuyla mı gitmeli: uzaktaysa ya da yakın ama gövdesinin genişliğiyle düz yolu duvara takılıyorsa (dar tünel
+        /// ağzında köşeye yüklenip sıkışmasın; SHA-6).
+        /// </summary>
+        public static bool ShouldNavigate(float distance, bool straightPathClear) =>
+            distance > DirectApproachDistance || !straightPathClear;
+
         private Vector2 ChaseDirection(Vector2 toTarget)
         {
-            if (Navigation != null && toTarget.magnitude > DirectApproachDistance &&
+            var distance = toTarget.magnitude;
+            if (Navigation != null &&
+                ShouldNavigate(distance, distance > DirectApproachDistance ||
+                                         LineOfSight.IsWideClear(body.position, body.position + toTarget, BodyRadius * 0.9f)) &&
                 Navigation.TryGetDirection(body.position, out var direction))
                 return direction;
 
             return toTarget.normalized;
+        }
+
+        private float bodyRadius = -1f;
+
+        /// <summary>Gövdenin dünya biriminde yarıçapı (çarpışma çemberi; yoksa küçük bir varsayılan).</summary>
+        private float BodyRadius
+        {
+            get
+            {
+                if (bodyRadius < 0f)
+                    bodyRadius = TryGetComponent(out CircleCollider2D circle) && !circle.isTrigger
+                        ? circle.radius * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y))
+                        : 0.25f;
+                return bodyRadius;
+            }
         }
 
         private void PerformAttack()
