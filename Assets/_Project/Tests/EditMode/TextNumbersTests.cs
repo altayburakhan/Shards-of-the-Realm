@@ -91,7 +91,8 @@ namespace ShardsOfTheRealm.Tests
                 {
                     if (MayHaveTypedNumbers(pair.Key))
                         continue;
-                    var text = Regex.Replace(Placeholder.Replace(pair.Value, ""), @"<size=\d+>", "");
+                    // Yazı boyu ve renk kodu (<color=#ffd966>) oyun değeri değil.
+                    var text = Regex.Replace(Placeholder.Replace(pair.Value, ""), @"<size=\d+>|<color=#[0-9a-fA-F]{6,8}>", "");
                     Assert.IsFalse(Digit.IsMatch(text), $"{code} {pair.Key}: sayı elle yazılmış → {{0}} kullan: \"{pair.Value}\"");
                 }
             }

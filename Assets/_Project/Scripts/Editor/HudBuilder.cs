@@ -133,6 +133,7 @@ namespace ShardsOfTheRealm.EditorTools
             BuildStatusBar(panel, health.gameObject, font);
             BuildBashCue(panel, BuildSkillBar(panel, health.GetComponent<PlayerCombat>(), health.GetComponent<PlayerDodge>(), font), font);
             BuildCurseLabel(canvas, health.GetComponent<PlayerCurse>(), font);
+            BuildClassHints(canvas, health.GetComponent<PlayerCombat>(), font);
             BuildMobileControls(canvas, font);
             BuildEncounterScreen(canvas, font);
             BuildShardTablet(canvas, font);
@@ -170,6 +171,8 @@ namespace ShardsOfTheRealm.EditorTools
             var toast = canvas.transform.Find(LootToastName);
             if (toast != null)
                 HudFactory.SetSliced(toast.Find("Background").GetComponent<Image>(), TipSprite());
+            if (canvas.transform.Find(ClassHintsName) == null)
+                BuildClassHints(canvas, health.GetComponent<PlayerCombat>(), font);
             var menu = canvas.GetComponentInChildren<GameMenu>(true);
             if (menu != null)
                 menu.SetBarArt(HudSprite(MenuWingSpritePath), HudSprite(SmallSocketSpritePath), DungeonSceneBuilder.GameMenuBarOffset);
@@ -308,6 +311,35 @@ namespace ShardsOfTheRealm.EditorTools
             cue.gameObject.SetActive(false);
 
             hud.BindBashCue(panel.Find("HealthBar/GritGlow/Art").GetComponent<Image>(), glow, cue);
+        }
+
+        public const string ClassHintsName = "ClassHints";
+        // İpucu kutusu HUD gövdesinin ve durum şeridinin üstünde, ortada; yazı HUD'dan iri (okunsun diye ölçeksiz).
+        private const float HintBottom = 96f;
+        private const float HintWidth = 300f;
+
+        /// <summary>Sınıf mekaniğini öğreten ipucu kutusu (ClassHints): koyu cam, ortalı yazı; saydam başlar.</summary>
+        public static ClassHints BuildClassHints(GameObject canvas, PlayerCombat combat, Font font)
+        {
+            var root = HudFactory.Rect(canvas.transform, ClassHintsName, new Vector2(0.5f, 0f), new Vector2(0f, HintBottom),
+                new Vector2(HintWidth, 0f));
+            root.pivot = new Vector2(0.5f, 0f);
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            Float(HudFactory.Sliced(root, "Frame", TipSprite()).rectTransform);
+            var layout = root.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(10, 10, 7, 7);
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            root.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var text = HudFactory.Label(root, "Text", font, 8, TextAnchor.MiddleCenter, Color.white);
+            text.supportRichText = true;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.lineSpacing = 1.3f;
+            var hints = root.gameObject.AddComponent<ClassHints>();
+            hints.Bind(combat, group, text);
+            return hints;
         }
 
         /// <summary>Kürenin üstünde, kılıç/kalkan/yetenek yüklerinin simgeleri (yalnız etkin olanlar).</summary>

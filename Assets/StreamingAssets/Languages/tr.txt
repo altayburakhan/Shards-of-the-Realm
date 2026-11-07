@@ -941,6 +941,12 @@ hud.health = Can {0}/{1}
 hud.health_shield = Can {0}/{1} +{2}
 hud.grit.name = Gerilim
 hud.grit.tip = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Sol Tık: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
+hint.warrior.block = <color=#ffd966>Sağ Tık</color> basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
+hint.warrior.block.touch = <color=#ffd966>Blok</color> tuşuna basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
+hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak birikir (kürenin yanındaki hilaller).\nVuruştan hemen önce kalkanı kaldırırsan {0} katı dolar.
+hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Sol Tık</color>: bütün Gerilimi harcar, önündekileri sersemletir.
+hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Saldırı</color> tuşu: bütün Gerilimi harcar, önündekileri sersemletir.
+hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
 hud.curse = Lanet: {0}
 hud.curse_rooms = {0} bölüm
 mobile.attack = Saldırı
@@ -1034,6 +1040,7 @@ shard.continue = Devam (E / Boşluk)
 camp.tablet_reward = Üç parça toplanınca açılır: {0}
 sandbox.give_shard = Kristal parçası ver
 sandbox.reset_shards = Parçaları sıfırla
+sandbox.reset_hints = Sınıf ipuçlarını sıfırla
 
 # ------------------------------------------------------------
 # Hikâye

@@ -245,6 +245,8 @@ namespace ShardsOfTheRealm.UI
                 GivePotion();
             if (GUILayout.Button(Loc.Get("sandbox.reset_encounters")))
                 FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
+            if (GUILayout.Button(Loc.Get("sandbox.reset_hints")))
+                ClassHints.ResetSeen();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Loc.Get("sandbox.give_shard")))
                 FindFirstObjectByType<ShardTabletScreen>()?.GrantNext();
