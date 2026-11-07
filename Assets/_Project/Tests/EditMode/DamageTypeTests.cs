@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Equipment;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.UI;
 using UnityEngine;
 
@@ -69,6 +71,34 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(DamageNumberStyle.WaterColor, DamageNumberStyle.ColorFor(20, false, DamageType.Water));
             Assert.AreEqual(DamageNumberStyle.CritColor, DamageNumberStyle.ColorFor(20, true, DamageType.Water));
             Assert.AreEqual(DamageNumberStyle.ColorFor(20, false), DamageNumberStyle.ColorFor(20, false, DamageType.Physical));
+        }
+    
+        [Test]
+        public void Armor_GivesPhysicalResistance_WithDiminishingReturns()
+        {
+            Assert.AreEqual(0f, PlayerUpgrades.ArmorFraction(0f), 1e-5f);
+            Assert.AreEqual(0.5f, PlayerUpgrades.ArmorFraction(100f), 1e-5f);
+            Assert.AreEqual(20f / 120f, PlayerUpgrades.ArmorFraction(20f), 1e-5f);
+            Assert.AreEqual(1f - 0.5f * 0.9f, PlayerUpgrades.PhysicalFraction(100f, 0.1f), 1e-5f, "Tablet direnciyle çarpılır");
+            Assert.AreEqual(PlayerStat.FireResistance, PlayerUpgrades.ResistanceStat(DamageType.Fire));
+            Assert.AreEqual(PlayerStat.BloodResistance, PlayerUpgrades.ResistanceStat(DamageType.Blood));
+        }
+
+        [Test]
+        public void ArmorPieces_GiveArmorNotMaxHealth()
+        {
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:EquipmentDefinition", new[] { "Assets/_Project/Data/Equipment" }))
+            {
+                var item = UnityEditor.AssetDatabase.LoadAssetAtPath<EquipmentDefinition>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (item == null || item.slot != EquipmentSlot.Armor)
+                    continue;
+                foreach (var tier in new[] { EquipmentTier.White, EquipmentTier.Orange })
+                {
+                    var mods = item.ModifiersFor(tier);
+                    Assert.IsTrue(mods.Exists(m => m.stat == PlayerStat.Armor && m.value > 0f), item.id + " zırh verir");
+                    Assert.IsFalse(mods.Exists(m => m.stat == PlayerStat.MaxHealth), item.id + " azami can vermez");
+                }
+            }
         }
     }
 }

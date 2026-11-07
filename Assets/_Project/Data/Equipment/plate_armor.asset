@@ -20,7 +20,7 @@ MonoBehaviour:
   shieldViews: []
   armorIcon: {fileID: 21300000, guid: 6c2c7d07104e8dd4b9430ead0552d397, type: 3}
   modifiers:
-  - stat: 0
+  - stat: 39
     operation: 0
     value: 50
   effects: []
@@ -31,22 +31,22 @@ MonoBehaviour:
   - modifiers: []
     effects: []
   - modifiers:
-    - stat: 0
+    - stat: 39
       operation: 0
       value: 5
     effects: []
   - modifiers:
-    - stat: 0
+    - stat: 39
       operation: 0
       value: 10
     effects: []
   - modifiers:
-    - stat: 0
+    - stat: 39
       operation: 0
       value: 15
     effects: []
   - modifiers:
-    - stat: 0
+    - stat: 39
       operation: 0
       value: 20
     effects: []

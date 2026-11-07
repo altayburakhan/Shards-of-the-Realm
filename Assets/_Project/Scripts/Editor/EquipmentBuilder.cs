@@ -829,6 +829,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         private static StatModifier Damage(float value) => StatModifier.Add(PlayerStat.AttackDamage, value);
         private static StatModifier MaxHealth(float value) => StatModifier.Add(PlayerStat.MaxHealth, value);
+        /// <summary>Zırh puanı: fiziksel hasara direnç (zırh parçaları).</summary>
+        private static StatModifier ArmorPoints(float value) => StatModifier.Add(PlayerStat.Armor, value);
+        /// <summary>Hasar tipine direnç (0.2 = %20).</summary>
+        private static StatModifier Resist(PlayerStat stat, float value) => StatModifier.Add(stat, value);
         private static StatModifier Crit(float value) => StatModifier.Add(PlayerStat.CritChance, value);
         private static EquipmentEffectValue Effect(EquipmentEffect effect, float value) => new EquipmentEffectValue(effect, value);
         private static TierValues Tier(StatModifier[] modifiers, params EquipmentEffectValue[] effects) =>
@@ -1051,19 +1055,19 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static EquipmentDefinition[] Armors() => new[]
         {
-            Armor("gambeson", "Gambeson", MaxHealth(10f)),
-            Armor("leather_cuirass", "Deri Zırh", MaxHealth(20f)),
-            Armor("chainmail", "Zincir Zırh", MaxHealth(30f)),
-            Armor("studded_leather", "Çivili Deri Zırh", MaxHealth(25f)),
-            Armor("ring_mail", "Halkalı Zırh", MaxHealth(30f)),
-            Armor("scale_mail", "Pul Zırh", MaxHealth(35f)),
-            Armor("brigandine", "Brigandin", MaxHealth(40f)),
-            Armor("breastplate", "Göğüslük", MaxHealth(45f)),
-            Armor("plate_armor", "Levha Zırh", MaxHealth(50f)),
-            Armor("knight_armor", "Şövalye Zırhı", MaxHealth(55f)),
-            Armor("shadow_armor", "Gölge Zırhı", MaxHealth(55f)),
-            Armor("dragonscale_armor", "Ejder Pulu Zırh", MaxHealth(60f)),
-            Armor("crystal_armor", "Kristal Zırh", MaxHealth(60f)),
+            Armor("gambeson", "Gambeson", ArmorPoints(10f)),
+            Armor("leather_cuirass", "Deri Zırh", ArmorPoints(20f)),
+            Armor("chainmail", "Zincir Zırh", ArmorPoints(30f)),
+            Armor("studded_leather", "Çivili Deri Zırh", ArmorPoints(25f)),
+            Armor("ring_mail", "Halkalı Zırh", ArmorPoints(30f)),
+            Armor("scale_mail", "Pul Zırh", ArmorPoints(35f)),
+            Armor("brigandine", "Brigandin", ArmorPoints(40f)),
+            Armor("breastplate", "Göğüslük", ArmorPoints(45f)),
+            Armor("plate_armor", "Levha Zırh", ArmorPoints(50f)),
+            Armor("knight_armor", "Şövalye Zırhı", ArmorPoints(55f)),
+            Armor("shadow_armor", "Gölge Zırhı", ArmorPoints(55f)),
+            Armor("dragonscale_armor", "Ejder Pulu Zırh", ArmorPoints(60f)),
+            Armor("crystal_armor", "Kristal Zırh", ArmorPoints(60f)),
         };
 
         public static EquipmentDefinition Armor(string id, string displayName, params StatModifier[] defaults)
@@ -1151,7 +1155,7 @@ namespace ShardsOfTheRealm.EditorTools
         // Giysilerin yer tutucu tier eklemeleri (yeşil, mavi, mor, turuncu).
         private static TierValues[] ArmorTiers() => new[]
         {
-            Tier(Mods(MaxHealth(5f))), Tier(Mods(MaxHealth(10f))), Tier(Mods(MaxHealth(15f))), Tier(Mods(MaxHealth(20f))),
+            Tier(Mods(ArmorPoints(5f))), Tier(Mods(ArmorPoints(10f))), Tier(Mods(ArmorPoints(15f))), Tier(Mods(ArmorPoints(20f))),
         };
 
         private static TierValues[] BootsTiers() => new[]

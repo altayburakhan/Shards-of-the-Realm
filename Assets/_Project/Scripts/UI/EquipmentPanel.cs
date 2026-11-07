@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core.Localization;
+using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using ShardsOfTheRealm.World;
@@ -163,9 +164,33 @@ namespace ShardsOfTheRealm.UI
                     return add ? null : Loc.Format("stat.move_speed_percent", Percent(modifier.value - 1f));
                 case PlayerStat.CritChance:
                     return add ? Loc.Format("stat.crit_chance", Percent(modifier.value)) : null;
+                case PlayerStat.Armor:
+                    return add ? Loc.Format("stat.armor", Number(modifier.value)) : null;
+                case PlayerStat.FireResistance:
+                case PlayerStat.WaterResistance:
+                case PlayerStat.LightningResistance:
+                case PlayerStat.SoundResistance:
+                case PlayerStat.RotResistance:
+                case PlayerStat.PoisonResistance:
+                case PlayerStat.BloodResistance:
+                    return add ? ResistanceText(modifier.stat, modifier.value) : null;
                 default:
                     return null;
             }
+        }
+
+        /// <summary>"Ateş direnci +%20" / "Ateş zayıflığı +%20".</summary>
+        public static string ResistanceText(PlayerStat stat, float value)
+        {
+            var type = DamageType.Physical;
+            for (var i = 1; i < DamageTypes.Count; i++)
+            {
+                if (PlayerUpgrades.ResistanceStat((DamageType)i) == stat)
+                    type = (DamageType)i;
+            }
+            var name = Loc.Get(DamageTypes.Key(type));
+            return value >= 0f ? Loc.Format("stat.resistance", name, Percent(value))
+                : Loc.Format("stat.weakness", name, Percent(-value));
         }
 
         /// <summary>Etkinin açıklaması (değer 0 ise ya da sandık şansıysa null: sandık şansı ayrı satırda).</summary>

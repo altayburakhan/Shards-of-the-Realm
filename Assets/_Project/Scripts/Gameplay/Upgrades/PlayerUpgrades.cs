@@ -212,13 +212,41 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             ApplyFighterEffects();
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));
-            // Fiziksel Direnç (tablet ödülü): alınınca bileşen eklenir.
-            var resistance = stats.Get(PlayerStat.PhysicalResistance);
-            if (resistance > 0f || GetComponent<PhysicalResistance>() != null)
+            ApplyResistances();
+        }
+
+        /// <summary>Zırh puanının fiziksel hasardan azalttığı oran: 20 zırh %17, 50 zırh %33, 100 zırh %50.</summary>
+        public const float ArmorScale = 100f;
+
+        public static float ArmorFraction(float armor) => armor <= 0f ? 0f : armor / (armor + ArmorScale);
+
+        /// <summary>Fiziksel direnç: zırh ve Fiziksel Direnç (tablet ödülü) çarpılarak birleşir.</summary>
+        public static float PhysicalFraction(float armor, float physicalResistance) =>
+            1f - (1f - ArmorFraction(armor)) * (1f - Mathf.Clamp(physicalResistance, 0f, 0.9f));
+
+        /// <summary>Hasar tipinin direnç değeri (fiziksel hariç: o zırhtan).</summary>
+        public static PlayerStat ResistanceStat(DamageType type) => type switch
+        {
+            DamageType.Fire => PlayerStat.FireResistance,
+            DamageType.Water => PlayerStat.WaterResistance,
+            DamageType.Lightning => PlayerStat.LightningResistance,
+            DamageType.Sound => PlayerStat.SoundResistance,
+            DamageType.Rot => PlayerStat.RotResistance,
+            DamageType.Poison => PlayerStat.PoisonResistance,
+            DamageType.Blood => PlayerStat.BloodResistance,
+            _ => PlayerStat.PhysicalResistance,
+        };
+
+        /// <summary>Zırh ve tip dirençlerini oyuncunun DamageResistances'ına yazar.</summary>
+        private void ApplyResistances()
+        {
+            var resistances = DamageResistances.On(gameObject);
+            resistances.Set(DamageType.Physical,
+                PhysicalFraction(stats.Get(PlayerStat.Armor), stats.Get(PlayerStat.PhysicalResistance)));
+            for (var i = 1; i < DamageTypes.Count; i++)
             {
-                if (!TryGetComponent(out PhysicalResistance armor))
-                    armor = gameObject.AddComponent<PhysicalResistance>();
-                armor.Fraction = resistance;
+                var type = (DamageType)i;
+                resistances.Set(type, stats.Get(ResistanceStat(type)));
             }
         }
     }

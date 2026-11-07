@@ -80,6 +80,16 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         PerfectBlockDodgeReset,
         /// <summary>Sağlam Kalkan 3. kademe: Gerilim sınırı bu oran kadar büyür (0.25 = %25).</summary>
         GritCapBonus,
+        /// <summary>Zırh puanı (zırh parçaları): fiziksel hasar Armor / (Armor + 100) oranında azalır (PlayerUpgrades.ArmorFraction).</summary>
+        Armor,
+        /// <summary>Hasar tiplerine direnç (0.2 = %20 az; eksi değer zayıflık): DamageResistances'a yazılır.</summary>
+        FireResistance,
+        WaterResistance,
+        LightningResistance,
+        SoundResistance,
+        RotResistance,
+        PoisonResistance,
+        BloodResistance,
     }
 
     public enum StatOperation
@@ -120,6 +130,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.CleaveFalloff:
                 case PlayerStat.BleedLifesteal:
                 case PlayerStat.PhysicalResistance:
+                case PlayerStat.FireResistance:
+                case PlayerStat.WaterResistance:
+                case PlayerStat.LightningResistance:
+                case PlayerStat.SoundResistance:
+                case PlayerStat.RotResistance:
+                case PlayerStat.PoisonResistance:
+                case PlayerStat.BloodResistance:
                 case PlayerStat.RhythmDamagePerStack:
                 case PlayerStat.RhythmAttackSpeedPerStack:
                 case PlayerStat.PerfectBlockDamage:
@@ -278,6 +295,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.BlockArc: return Mathf.Clamp(value, 0f, 360f);
                 case PlayerStat.CleaveFalloff: return Mathf.Clamp01(value);
                 case PlayerStat.PhysicalResistance: return Mathf.Clamp(value, 0f, 0.9f);
+                case PlayerStat.FireResistance:
+                case PlayerStat.WaterResistance:
+                case PlayerStat.LightningResistance:
+                case PlayerStat.SoundResistance:
+                case PlayerStat.RotResistance:
+                case PlayerStat.PoisonResistance:
+                case PlayerStat.BloodResistance:
+                    return Mathf.Clamp(value, -1f, 1f);
                 case PlayerStat.BleedLifesteal: return Mathf.Clamp01(value);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);
                 default: return Mathf.Max(0f, value);

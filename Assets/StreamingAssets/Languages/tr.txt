@@ -307,7 +307,7 @@ upgrade.wide_range.tier1 = Savurma açısı +{0}°\nSaldırı menzili +{1} birim
 upgrade.wide_range.tier2 = Savurma açısı +{0}°\nSaldırı menzili +{1} birim
 upgrade.wide_range.tier3 = Savurma açısı +{0}°\nSaldırı menzili +{1} birim
 upgrade.physical_resistance.name = Fiziksel Direnç
-upgrade.physical_resistance.description = Alınan vuruş hasarı -%{0}
+upgrade.physical_resistance.description = Alınan fiziksel hasar -%{0}
 
 # ------------------------------------------------------------
 # Kamp gelişimleri
@@ -734,6 +734,9 @@ stat.max_health = Azami can +{0}
 stat.max_health_percent = Azami can +%{0}
 stat.move_speed_percent = Hareket hızı +%{0}
 stat.crit_chance = Kritik ihtimali +%{0}
+stat.armor = Zırh +{0} (fiziksel hasara direnç)
+stat.resistance = {0} direnci +%{1}
+stat.weakness = {0} zayıflığı +%{1}
 tier.white = Beyaz
 tier.green = Yeşil
 tier.blue = Mavi
