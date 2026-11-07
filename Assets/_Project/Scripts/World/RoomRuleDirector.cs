@@ -26,6 +26,7 @@ namespace ShardsOfTheRealm.World
         public const float DarknessGold = RuleValues.DarknessGold;
         public const float BloodMoonDamage = RuleValues.BloodMoonDamage;
         public const float BloodMoonSpeed = RuleValues.BloodMoonSpeed;
+        public const float BloodMoonHealth = RuleValues.BloodMoonHealth;
         public static readonly Color BloodMoonColor = new Color(1f, 0.38f, 0.36f);
         public const float BloodMoonAmbient = 1.25f;
         /// <summary>Kuralların ödül derecesi (EquipmentTierOdds.RewardLuck; birden çok kural varsa en iyisi).</summary>
@@ -119,6 +120,7 @@ namespace ShardsOfTheRealm.World
             var bloodMoon = Has(RoomRule.BloodMoon);
             spawnDirector.EnemyDamageMultiplier = bloodMoon ? BloodMoonDamage : 1f;
             spawnDirector.EnemySpeedMultiplier = bloodMoon ? BloodMoonSpeed : 1f;
+            spawnDirector.EnemyHealthMultiplier = bloodMoon ? BloodMoonHealth : 1f;
         }
 
         /// <summary>Yerleşimden sonra: ışık, Altın Ateşi süresi; ödül bölüm temizlenince.</summary>

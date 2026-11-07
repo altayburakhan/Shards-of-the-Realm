@@ -182,6 +182,17 @@ namespace ShardsOfTheRealm.World
         public bool IsAwaitingScrollChoice { get; private set; }
         /// <summary>Şu anki bölümü oluşturan parşömenler (sade bölümde boş).</summary>
         public IReadOnlyList<ScrollDefinition> CurrentScrolls { get; private set; } = NoScrolls;
+
+        /// <summary>Bu bölüm bu parşömenle mi kuruldu.</summary>
+        public bool HasScroll(string id)
+        {
+            foreach (var scroll in CurrentScrolls)
+            {
+                if (scroll != null && scroll.id == id)
+                    return true;
+            }
+            return false;
+        }
         /// <summary>Şu anki bölümde etkin sinerjiler; yerleşim (Faz 6) özelliklerini buradan okur.</summary>
         public IReadOnlyList<ScrollSynergy> CurrentSynergies { get; private set; } = NoSynergies;
         public IReadOnlyList<ScrollSynergy> Synergies => synergies;
@@ -805,6 +816,12 @@ namespace ShardsOfTheRealm.World
                 Rules.Prepare(CurrentRules);
                 Rules.MapFragments = SpawnPlanner.HasFeature(CurrentSynergies, SynergyFeature.HiddenChest);
                 Rules.LevelHasPits = level.CurrentMap != null && level.CurrentMap.Count(CellType.Pit) > 0;
+            }
+            // Savaş parşömeni: düşmanlar daha sert (Kan Ayı'nın üstüne çarpılır; SHA-15).
+            if (HasScroll(RuleValues.WarScrollId))
+            {
+                spawnDirector.EnemyDamageMultiplier *= RuleValues.WarDamage;
+                spawnDirector.EnemyHealthMultiplier *= RuleValues.WarHealth;
             }
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
             if (Rules != null)

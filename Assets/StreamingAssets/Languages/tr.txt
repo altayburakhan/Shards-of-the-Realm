@@ -355,7 +355,7 @@ meta.wind_stride.description = +%{0} hareket hızı
 # Parşömenler
 # ------------------------------------------------------------
 scroll.blood_moon.name = Kan Ayı Parşömeni
-scroll.blood_moon.description = Düşmanlar %{0} hızlı, %{1} güçlü. Temizleyince özellik küresi kazanırsın.
+scroll.blood_moon.description = Düşmanlar %{0} hızlı, %{1} güçlü, %{2} dayanıklı. Temizleyince özellik küresi kazanırsın.
 scroll.bone_legion.name = Kemik Ordusu Parşömeni
 scroll.bone_legion.description = Yalnızca ölümsüz düşmanlar gelir, kalabalıklardır. Temizleyince garanti parça kazanırsın.
 scroll.darkness.name = Karanlık Parşömeni
@@ -371,7 +371,7 @@ scroll.mystery.description = Gizli geçit ve tuzak artar. Sandıklar gizemli. Ke
 scroll.treasure.name = Hazine Parşömeni
 scroll.treasure.description = Ekstra sandık ve ganimet olasılığını artırır; daha az düşman ve tuzak.
 scroll.war.name = Savaş Parşömeni
-scroll.war.description = Düşman yoğunluğunu ve tuzakları artırır, çukurları azaltır; daha zor karşılaşmalar.
+scroll.war.description = Düşman yoğunluğunu ve tuzakları artırır, çukurları azaltır. Düşmanlar %{0} güçlü, %{1} dayanıklı.
 
 # ------------------------------------------------------------
 # Sinerjiler
@@ -919,7 +919,7 @@ rule.name.mystery = Bilinmeyen
 rule.description.darkness = Işıklar söner; düşmanlar {0} kat altın düşürür.
 rule.description.giant_hunt = Az düşman, hepsi elit. Temizleyince garanti parça.
 rule.description.bone_legion = Yalnızca ölümsüzler, kalabalıklar. Temizleyince garanti parça.
-rule.description.blood_moon = Düşmanlar %{0} hızlı, %{1} güçlü. Temizleyince özellik küresi.
+rule.description.blood_moon = Düşmanlar %{0} hızlı, %{1} güçlü, %{2} dayanıklı. Temizleyince özellik küresi.
 rule.description.gold_rush = Süre sınırı! Yetişirsen altın ve garanti parça.
 rule.description.relics = Harita açık. {0} yadigârı bul: her biri güç verir, hepsi birlikte kasayı açar.
 rule.description.mystery = Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü {0} kat.

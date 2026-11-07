@@ -353,7 +353,7 @@ meta.wind_stride.description = +{0}% movement speed
 # Scrolls
 # ------------------------------------------------------------
 scroll.blood_moon.name = Blood Moon Scroll
-scroll.blood_moon.description = Enemies are {0}% faster and {1}% tougher. Clear the floor for a trait orb.
+scroll.blood_moon.description = Enemies are {0}% faster, hit {1}% harder and have {2}% more health. Clear the floor for a trait orb.
 scroll.bone_legion.name = Bone Legion Scroll
 scroll.bone_legion.description = Undead only, and lots of them. Clear the floor for a guaranteed item.
 scroll.darkness.name = Darkness Scroll
@@ -369,7 +369,7 @@ scroll.mystery.description = More secret passages and traps. Chests are mysterio
 scroll.treasure.name = Treasure Scroll
 scroll.treasure.description = Raises the chance of chests and loot; fewer enemies and traps.
 scroll.war.name = War Scroll
-scroll.war.description = More enemies and traps, fewer pits; tougher encounters.
+scroll.war.description = More enemies and traps, fewer pits. Enemies hit {0}% harder and have {1}% more health.
 
 # ------------------------------------------------------------
 # Synergies
@@ -917,7 +917,7 @@ rule.name.mystery = The Unknown
 rule.description.darkness = The lights go out; enemies drop {0}× gold.
 rule.description.giant_hunt = Few enemies, all elites. Clear the floor for a guaranteed item.
 rule.description.bone_legion = Undead only, and lots of them. Clear the floor for a guaranteed item.
-rule.description.blood_moon = Enemies are {0}% faster and {1}% tougher. Clear the floor for a trait orb.
+rule.description.blood_moon = Enemies are {0}% faster, hit {1}% harder and have {2}% more health. Clear the floor for a trait orb.
 rule.description.gold_rush = Time limit! Make it in time for gold and a guaranteed item.
 rule.description.relics = The map is revealed. Find {0} relics: each grants power, together they open the vault.
 rule.description.mystery = Chests are mysterious. Touch the Oracle Stone for a random rule and a {0}× reward.

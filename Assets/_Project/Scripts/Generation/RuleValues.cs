@@ -11,9 +11,14 @@ namespace ShardsOfTheRealm.Generation
     {
         /// <summary>Karanlık: düşmanların altın çarpanı.</summary>
         public const float DarknessGold = 2f;
-        /// <summary>Kan Ayı: düşmanların hasar ve hız çarpanı.</summary>
-        public const float BloodMoonDamage = 1.25f;
-        public const float BloodMoonSpeed = 1.25f;
+        /// <summary>Kan Ayı: düşmanların hasar, hız ve can çarpanı (SHA-15: sert; ödül aynı).</summary>
+        public const float BloodMoonDamage = 1.6f;
+        public const float BloodMoonSpeed = 1.3f;
+        public const float BloodMoonHealth = 1.5f;
+        /// <summary>Savaş parşömeni: düşmanların hasar ve can çarpanı (sayıları zaten artar; SHA-15).</summary>
+        public const float WarDamage = 1.4f;
+        public const float WarHealth = 1.4f;
+        public const string WarScrollId = "war";
         /// <summary>Keşif: bölgedeki yadigâr sayısı.</summary>
         public const int RelicCount = 3;
         /// <summary>Gizem: Kehanet Taşı'yla gelen kuralın ödül katı.</summary>
@@ -36,7 +41,9 @@ namespace ShardsOfTheRealm.Generation
                     return new object[] { Loc.Number(DarknessGold) };
                 case "rule.description.blood_moon":
                 case "scroll.blood_moon.description":
-                    return new object[] { Loc.Percent(BloodMoonSpeed - 1f), Loc.Percent(BloodMoonDamage - 1f) };
+                    return new object[] { Loc.Percent(BloodMoonSpeed - 1f), Loc.Percent(BloodMoonDamage - 1f), Loc.Percent(BloodMoonHealth - 1f) };
+                case "scroll.war.description":
+                    return new object[] { Loc.Percent(WarDamage - 1f), Loc.Percent(WarHealth - 1f) };
                 case "rule.description.relics":
                 case "scroll.exploration.description":
                     return new object[] { Loc.Number(RelicCount) };

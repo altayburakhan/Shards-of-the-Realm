@@ -53,6 +53,10 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(1f, director.MinEliteChance);
                 Assert.AreEqual(Gameplay.Enemies.EnemyTags.Undead, director.RequiredEnemyTags);
                 Assert.AreEqual(RoomRuleDirector.BloodMoonDamage, director.EnemyDamageMultiplier);
+                Assert.AreEqual(RoomRuleDirector.BloodMoonHealth, director.EnemyHealthMultiplier, "Kan Ayı: düşmanlar daha canlı (SHA-15)");
+                Assert.GreaterOrEqual(Generation.RuleValues.BloodMoonDamage, 1.5f, "Sert: hasar en az %50 artar");
+                Assert.Greater(Generation.RuleValues.WarDamage, 1f, "Savaş parşömeni de düşmanları sertleştirir");
+                Assert.Greater(Generation.RuleValues.WarHealth, 1f);
                 rules.Begin(0, 1);
                 Assert.Less(light.intensity, 0.4f * 0.5f, "Karanlık");
                 Assert.AreEqual(RoomRuleDirector.BloodMoonColor, light.color);
@@ -62,6 +66,8 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(1f, director.EnemyGoldMultiplier);
                 Assert.AreEqual(0f, director.MinEliteChance);
                 Assert.AreEqual(Gameplay.Enemies.EnemyTags.None, director.RequiredEnemyTags);
+                rules.Prepare(new RoomRule[0]);
+                Assert.AreEqual(1f, director.EnemyHealthMultiplier, "Kural yoksa can çarpanı sıfırlanır");
             }
             finally
             {
