@@ -1180,53 +1180,53 @@ ELDİVENLER
    Simge            : Art/UI/Inventory/Wear/knight_gauntlets.png
    Şu anki değerler : +%12 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Onur* — Şövalye kavgasını bitirir: aynı düşmana art arda vurdukça Onur katı birikir, kat başına hasar artar. Turuncuda dolu Onur bir *Yemin Darbesi*ne dönüşür. Şövalye Zırhı'nın Düello'suyla Rakip'i hızla devirir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Onur: aynı düşmana art arda her vuruş 1 kat, kat başına +%3 hasar (en fazla 3; hedef değişince sıfırlanır).
+      Mavi    : +%2 Saldırı hızı. En fazla 4 kat; hedef değişince katlar sıfırlanmaz, yarıya iner.
+      Mor     : +%3 Saldırı hızı. En fazla 5 kat; Onur doluyken vurduğun düşman ölürse 5 can yenilenir. [Şövalye Zırhı varsa] : Rakip'e her vuruş 2 Onur katı verir.
+      Turuncu : +%4 Saldırı hızı. Kat başına +%4, en fazla 5; Onur dolunca sonraki vuruş Yemin Darbesi olur: 1,5 kat hasar ve 0,5 saniye sersemletme, sonra katlar sıfırlanır. [Şövalye Zırhı varsa] : Rakip'e Yemin Darbesi 2 kat hasar verir.
 
 11. Gölge Eldiveni   (shadow_gloves)
    Görünüş          : Siyah deri, mavi-mor taşlı
    Simge            : Art/UI/Inventory/Wear/shadow_gloves.png
    Şu anki değerler : +%12 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Gölge Bıçağı* — Düşmanın arkasından (sana sırtı dönükken) vurduğun vuruşlar çok daha sert iner ve kritik olma ihtimali artar. Arkadan öldürmek seni hızlandırır. Gölge Zırhı'yla Gölge'deki her vuruş arkadan sayılır.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Arkadan vuruş +%15 hasar.
+      Mavi    : +%2 Saldırı hızı. Arkadan vuruş +%20 hasar ve +%10 kritik ihtimali.
+      Mor     : +%3 Saldırı hızı. Arkadan +%25 hasar, +%15 kritik; arkadan öldürme 1 saniye %20 hareket hızı verir. [Gölge Zırhı varsa] : Gölge'deyken her vuruş arkadan sayılır.
+      Turuncu : +%4 Saldırı hızı. Arkadan +%35 hasar, +%20 kritik; arkadan öldürme takla bekleme süresini sıfırlar. [Gölge Zırhı varsa] : Gölge yarım saniye daha uzun sürer.
 
 12. Ejder Pulu Eldiven   (dragonscale_gauntlets)
    Görünüş          : Koyu yeşil ve kırmızı ejder pulları
    Simge            : Art/UI/Inventory/Wear/dragonscale_gauntlets.png
    Şu anki değerler : +%13 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Ejder Pençesi* — Yanan düşmanlara daha çok hasar verirsin; üst tierlerde yanan düşman ölünce küçük bir ateş patlaması çıkar. Ateş tipli kılıçlarla ve Ejder Pulu Zırh'la yakıp patlatan bir takım olur.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Yanan düşmanlara %8 fazla hasar.
+      Mavi    : +%2 Saldırı hızı. Yanan düşmanlara %12 fazla; kılıcınla başlattığın yanmalar 1 saniye uzun sürer.
+      Mor     : +%3 Saldırı hızı. Yanan düşmanlara %15 fazla; yanan düşman ölünce 2 birim içine 8 Ateş hasarı patlar. [Ejder Pulu Zırh varsa] : Ejder Kanı'nın yakma ihtimali +%5.
+      Turuncu : +%4 Saldırı hızı. Yanan düşmanlara %20 fazla; patlama 12 Ateş hasarı verir ve vurduklarını yakar. [Ejder Pulu Zırh varsa] : Yakma ihtimali +%10, Ejder Kükremesi +10 hasar.
 
 13. Kristal Eldiven   (crystal_gauntlets)
    Görünüş          : Buz mavisi kristal
    Simge            : Art/UI/Inventory/Wear/crystal_gauntlets.png
    Şu anki değerler : +%13 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Kristalleşme* — Her vuruş düşmana bir Kristal işler; Kristaller dolunca düşman *Kırılır* ve bir sonraki vuruş ek hasar verir. Uzun dövüşlerde (boss, dev iskelet) sabit ek hasar sağlar. Ayrıca Su'ya direnç verir. Kristal Zırh'ın parçalarını daha çabuk büyütür.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Kristalleşme: 6 Kristalde düşman Kırılır; sonraki vuruş +15 Fiziksel hasar.
+      Mavi    : +%2 Saldırı hızı. 5 Kristalde Kırılır, +20 hasar.
+      Mor     : +%3 Saldırı hızı. 5 Kristalde, +20 hasar ve 0,5 saniye yavaşlatma. Su direnci +%10. [Kristal Zırh varsa] : Her Kırılma bir Kristal Parçası'nın yeniden büyümesini 3 saniye kısaltır.
+      Turuncu : +%4 Saldırı hızı. 4 Kristalde, +30 hasar ve düşmanın azami canının %3'ü (bosslarda %1). Su direnci +%15. [Kristal Zırh varsa] : Kırılma kırık bir Kristal Parçası'nı hemen büyütür (en fazla 20 saniyede bir).
