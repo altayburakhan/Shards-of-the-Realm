@@ -140,7 +140,7 @@ namespace ShardsOfTheRealm.Tests
             var counter = HudBuilder.BuildScrollCounter(canvas, null, new[] { war }, HudBuilder.PixelFont());
             var tip = counter.TipFor(0);
             StringAssert.Contains(war.displayName, tip);
-            StringAssert.Contains(war.description, tip);
+            StringAssert.Contains(war.Description, tip, "Dil dosyasından, değerleri doldurulmuş açıklama");
             Assert.IsNotNull(counter.transform.GetChild(0).GetComponent<HudHoverTip>(), "Parşömenin üstüne gelince açılır");
         }
 
