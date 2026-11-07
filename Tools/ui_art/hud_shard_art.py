@@ -241,15 +241,30 @@ def shield(cx, cy, deg, w=30, h=36):
             layer[(pxx, py)] = c
     return layer
 
+SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'source')
+
+def paste(px, path, left, bottom, flip=False, h=H, ox=None):
+    # PixelLab cizimini panele basar: sol kenari 'left' (ortadan), alt kenari 'bottom' (alttan). Govdeden once
+    # cagrilinca govdenin arkasinda kalir (yaslanmis gorunur).
+    from png import read_png
+    ox = W / 2 if ox is None else ox
+    w, ih, img = read_png(os.path.join(SOURCE, path))
+    for row in range(ih):
+        for col in range(w):
+            c = img[row][w - 1 - col if flip else col]
+            if c[3] < 128: continue
+            put(px, int(left + col + ox), h - 1 - int(bottom + ih - 1 - row), (c[0], c[1], c[2], 255))
+
 def warrior_arms(px):
-    # HUD'a yaslanmis savasci takimi: solda (kilic hatti) ucu yere degen iki kilic, kabzalari kanadin ucuna dayali;
-    # sagda (kalkan hatti) kenari kanada dayali, sivri ucu yerde bir kalkan.
-    stamp(px, sword(-231, 76, 180 + 78, blade=64, guard=7))
-    stamp(px, sword(-212, 92, 180 + 66, blade=88, guard=8))
-    stamp(px, shield(222, 26, 13, 40, 50))
+    # HUD'a yaslanmis savasci takimi (PixelLab, HUD paletiyle): solda (kilic hatti) kabzasi kanadin ucuna dayali, ucu
+    # yerde kilic; sagda (kalkan hatti) kanadin kenarina dayali kalkan.
+    paste(px, 'warrior_sword.png', -254, 0)
+    paste(px, 'warrior_shield.png', 195, 0)
 
 HUD_CLASS = 'warrior'
-HUD_DECOR = {'warrior': warrior_arms, 'crystal': shards}
+# Govdenin arkasindaki sus ve onundeki sus (sinifa gore).
+HUD_DECOR = {'warrior': lambda px: None, 'crystal': shards}
+HUD_FRONT = {'warrior': warrior_arms}
 
 def wings():
     px = canvas(W, H)
@@ -283,6 +298,8 @@ def wings():
                     px[row][col] = OUT
     for (name, gx) in WING_GLYPHS:
         glyph(px, name, int(gx + W / 2 - GLYPH / 2), GLYPH_ROW, GLYPH, METAL[2])
+    # Govdenin onunde duran sus (yaslanmis kilic ve kalkan).
+    HUD_FRONT.get(HUD_CLASS, lambda _: None)(px)
     return W, H, px
 
 def socket(size, rim=5, gold=False):
@@ -558,6 +575,14 @@ def glyphs_layer():
             elif c in STEEL[2:]:
                 # Savasci: yalniz celik agizlar parlar; kalkan ve balcak rengini korur.
                 px[row][col] = (GLOW[2][0], GLOW[2][1], GLOW[2][2], 150)
+    # Onde duran susun mor taslari da parlar (kilic ve kalkandaki kristaller).
+    front = canvas(W, H)
+    HUD_FRONT.get(HUD_CLASS, lambda _: None)(front)
+    for row in range(H):
+        for col in range(W):
+            c = front[row][col]
+            if c[3] and c in CRYSTAL[2:]:
+                px[row][col] = (GLOW[2][0], GLOW[2][1], GLOW[2][2], 120 if c == CRYSTAL[2] else 170)
     for name, gx in WING_GLYPHS:
         glyph(px, name, int(gx + W / 2 - GLYPH / 2), GLYPH_ROW, GLYPH, GLOW[2])
     return W, H, px
