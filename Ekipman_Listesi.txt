@@ -764,42 +764,42 @@ ZIRHLAR
    Simge            : Art/Characters/Armor/brigandine_icon.png
    Şu anki değerler : +40 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Savaş Yarası* — Paralı askerin zırhı: canın azaldıkça daha sert vurursun. Canın eşiğin altındayken kılıç hasarı artar; üst tierlerde bu sırada öldürmeler can yeniler. Ayrıca Kan'a direnç verir. Riskli, son nefeste dönüş yapmayı seven oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Savaş Yarası: canın %40'ın altındayken kılıç hasarı +%8.
+      Mavi    : +10 Zırh. Canın %40'ın altındayken kılıç hasarı +%12. Kan direnci +%10.
+      Mor     : +15 Zırh. Canın %50'nin altındayken kılıç hasarı +%15 ve her öldürme 3 can yeniler. Kan direnci +%15. [Brigandin Çizme + Brigandin Eldiven varsa] : Bölümde eşiğin altına ilk düştüğünde 2 saniye hasar almazsın.
+      Turuncu : +20 Zırh. Canın %50'nin altındayken kılıç hasarı +%20, saldırı hızı +%10, her öldürme 4 can yeniler. Kan direnci +%20. [Brigandin Çizme + Brigandin Eldiven varsa] : Eşiğin altına ilk düştüğünde 3 saniye hasar almazsın ve çevrendeki düşmanlar geri itilir.
 
 8. Göğüslük   (breastplate)
    Görünüş          : Tek parça çelik göğüslük
    Simge            : Art/Characters/Armor/breastplate_icon.png
    Şu anki değerler : +45 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Ön Levha* — Tek parça çelik göğsünü korur: yüzünün döndüğü yönden gelen vuruşlar daha az acıtır, oklar levhadan sekebilir. Arkadan gelene karşı korumaz. Düşmanı karşısına alıp pozisyonunu iyi seçen oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Ön Levha: önünden gelen vuruşlar %8 az hasar verir.
+      Mavi    : +10 Zırh. Önden gelen vuruşlar %12 az; önden gelen oklar %10 ihtimalle seker, hasar vermez.
+      Mor     : +15 Zırh. Önden %15 az; okların sekme ihtimali %20, seken ok geri uçar ve atana çarpar. [Demir Çizme + Demir Eldiven varsa] : Arkadan gelen vuruşlar da %8 az hasar verir.
+      Turuncu : +20 Zırh. Önden %20 az; sekme ihtimali %30, seken ok geri uçar; önden blokladığın vuruşlar %20 fazla Gerilim verir. [Demir Çizme + Demir Eldiven varsa] : Arkadan gelen vuruşlar %12 az hasar verir.
 
 9. Levha Zırh   (plate_armor)
    Görünüş          : Cilalı çelik levha zırh, omuzluklu
    Simge            : Art/Characters/Armor/plate_armor_icon.png
    Şu anki değerler : +50 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Sarsılmaz* — En ağır zırh: vuruşlar seni savuramaz, büyük darbelerin hasarı azalır, sersemletmeler kısa sürer. Bedeli: metal Yıldırım'ı çeker (Yıldırım'a zayıflık). Turuncuda yerinde durdukça Zırh biriktirir (*Kale Duruşu*). Boss'lara ve ağır vuran düşmanlara göğüs geren oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Geri savrulma %30 azalır. Bedel: Yıldırım zayıflığı %10.
+      Mavi    : +10 Zırh. Savrulma %50 azalır; 20'den büyük tek vuruşların hasarı 3 azalır. Yıldırım zayıflığı %10.
+      Mor     : +15 Zırh. Savrulmazsın; büyük vuruşlar 5 azalır; sersemletmeler %30 kısa sürer. Yıldırım zayıflığı %10. [Levha Çizme + Levha Eldiven varsa] : Yıldırım zayıflığı kalkar.
+      Turuncu : +20 Zırh. Savrulmazsın; büyük vuruşlar 8 azalır; sersemletmeler %50 kısa sürer. Kale Duruşu: yerinde durduğun her saniye +3 Zırh birikir (en fazla +15; yürüyünce 2 saniyede söner). Yıldırım zayıflığı %10. [Levha Çizme + Levha Eldiven varsa] : Zayıflık kalkar, Kale Duruşu en fazla +25.
 
 10. Şövalye Zırhı   (knight_armor)
    Görünüş          : Cilalı çelik, altın süslemeli
