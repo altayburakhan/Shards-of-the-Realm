@@ -335,9 +335,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var canSee = !needsSight || CanSee(toTarget);
             seesTarget = canSee;
 
+            // Gizlenen hedef (Gölge takımı): beklerken daha geç fark edilir, okçu yeni ok atamaz.
+            var stealth = hasTarget ? Target.GetComponent<IStealth>() : null;
+            if (stealth != null && brain.State == EnemyState.Idle && stealth.AwarenessScale > 0f)
+                distance /= stealth.AwarenessScale;
+            var mayShoot = !definition.ranged || (canSee && (stealth == null || !stealth.HiddenFromRanged));
+
             var previous = brain.State;
             brain.TimeMultiplier = AttackSlow.TimeMultiplierOf(this);
-            var attackLands = brain.Tick(Time.time, distance, hasTarget, canSee, !definition.ranged || canSee);
+            var attackLands = brain.Tick(Time.time, distance, hasTarget, canSee, mayShoot);
 
             if (brain.State == EnemyState.Windup && previous != EnemyState.Windup)
             {

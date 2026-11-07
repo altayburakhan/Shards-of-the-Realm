@@ -131,6 +131,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             lastTickAt = now;
             TickPlate(deltaTime);
             TickKnight(deltaTime);
+            TickShadow();
         }
 
         private float lastTickAt = float.NegativeInfinity;
@@ -163,13 +164,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         }
 
         public int ModifyOutgoing(Health target, int damage) =>
-            Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage))))));
+            Shadow(target, Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage)))))));
 
         private void OnKilled(Health target)
         {
             LeatherOnKill();
             BrigandOnKill();
             KnightOnKill(target);
+            ShadowOnKill(target);
         }
 
         private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
@@ -190,6 +192,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = PlateFilter(hit, amount);
             amount = BigHitFilter(amount);
             amount = DuelFilter(hit, amount);
+            amount = ShadowFilter(amount);
             var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
@@ -233,6 +236,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             LinenOnDodge();
             StuddedOnDodge();
+            ShadowOnDodge();
         }
 
         /// <summary>Koşula bağlı değer grubu: durum değişince açılır / kapanır (her karede yeniden hesaplanmaz).</summary>

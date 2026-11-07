@@ -1506,6 +1506,39 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.ChargeStun, 0.5f), E(EquipmentEffect.ChargeArrowGuard, 0.50f),
                         E(EquipmentEffect.WearSetChargeRivalGrit, 5f), E(EquipmentEffect.WearSetChargeRivalStun, 1f)),
                 };
+                case "shadow_armor": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.ShadowSeconds, 1.5f), E(EquipmentEffect.ShadowStrike, 0.20f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.ShadowSeconds, 2f), E(EquipmentEffect.ShadowStrike, 0.30f),
+                        E(EquipmentEffect.ShadowHideRanged, 1f)),
+                    Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.RotResistance, 0.15f)), E(EquipmentEffect.ShadowSeconds, 2f),
+                        E(EquipmentEffect.ShadowStrike, 0.30f), E(EquipmentEffect.ShadowHideRanged, 1f), E(EquipmentEffect.ShadowCrit, 1f),
+                        E(EquipmentEffect.WearSetShadowKillDodge, 1f)),
+                    Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.RotResistance, 0.20f)), E(EquipmentEffect.ShadowSeconds, 2.5f),
+                        E(EquipmentEffect.ShadowStrike, 0.50f), E(EquipmentEffect.ShadowHideRanged, 1f), E(EquipmentEffect.ShadowCrit, 1f),
+                        E(EquipmentEffect.ShadowGuard, 0.20f), E(EquipmentEffect.WearSetShadowKillDodge, 1f),
+                        E(EquipmentEffect.WearSetShadowKillShadow, 1f)),
+                };
+                case "shadow_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.BackstabDamage, 0.15f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.BackstabDamage, 0.20f), E(EquipmentEffect.BackstabCrit, 0.10f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.BackstabDamage, 0.25f), E(EquipmentEffect.BackstabCrit, 0.15f),
+                        E(EquipmentEffect.BackstabKillSpeed, 0.20f), E(EquipmentEffect.WearSetShadowBackstab, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.BackstabDamage, 0.35f), E(EquipmentEffect.BackstabCrit, 0.20f),
+                        E(EquipmentEffect.BackstabKillSpeed, 0.20f), E(EquipmentEffect.BackstabKillDodge, 1f),
+                        E(EquipmentEffect.WearSetShadowBackstab, 1f), E(EquipmentEffect.WearSetShadowSeconds, 0.5f)),
+                };
+                case "shadow_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.StealthAwareness, 0.15f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.StealthAwareness, 0.20f), E(EquipmentEffect.AmbushDamage, 0.25f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.StealthAwareness, 0.25f), E(EquipmentEffect.AmbushDamage, 0.40f),
+                        E(EquipmentEffect.WearSetShadowSeconds, 0.5f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.StealthAwareness, 0.35f), E(EquipmentEffect.AmbushDamage, 0.40f),
+                        E(EquipmentEffect.AmbushCrit, 1f), E(EquipmentEffect.ShadowSpeed, 0.15f),
+                        E(EquipmentEffect.WearSetShadowSeconds, 0.5f), E(EquipmentEffect.WearSetShadowKillSpeed, 0.10f)),
+                };
                 default: return null;
             }
         }

@@ -765,6 +765,42 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         WearSetChargeRivalGrit,
         /// <summary>Giysi takımı: Hücum Rakip'i bu kadar sn sersemletir.</summary>
         WearSetChargeRivalStun,
+        /// <summary>Gölge Zırhı, Gölge Örtüsü: takladan sonra bu kadar sn Gölge (0 = yok).</summary>
+        ShadowSeconds,
+        /// <summary>Gölge'deki ilk vuruşa bu oranda ek hasar.</summary>
+        ShadowStrike,
+        /// <summary>1 ise Gölge'deyken okçular yeni ok atamaz.</summary>
+        ShadowHideRanged,
+        /// <summary>1 ise Gölge'deki ilk vuruş kesin kritik.</summary>
+        ShadowCrit,
+        /// <summary>Gölge'deyken alınan hasar bu oranda az.</summary>
+        ShadowGuard,
+        /// <summary>Giysi takımı: Gölge'den öldürme bir takla hakkı verir (1).</summary>
+        WearSetShadowKillDodge,
+        /// <summary>Giysi takımı: Gölge'den öldürme bu kadar sn yeniden Gölge.</summary>
+        WearSetShadowKillShadow,
+        /// <summary>Gölge Eldiveni, Gölge Bıçağı: arkadan vuruş bu oranda fazla hasar.</summary>
+        BackstabDamage,
+        /// <summary>Arkadan vuruşun kritik (kritik çarpanı kadar) olasılığı.</summary>
+        BackstabCrit,
+        /// <summary>Arkadan öldürünce 1 sn bu oranda hareket hızı.</summary>
+        BackstabKillSpeed,
+        /// <summary>1 ise arkadan öldürme takla beklemesini sıfırlar.</summary>
+        BackstabKillDodge,
+        /// <summary>Giysi takımı: Gölge'deyken her vuruş arkadan sayılır (1).</summary>
+        WearSetShadowBackstab,
+        /// <summary>Giysi takımı: Gölge bu kadar sn uzun sürer.</summary>
+        WearSetShadowSeconds,
+        /// <summary>Gölge Çizmesi, Sessiz Adım: düşmanların seni fark etme mesafesi bu oranda kısa.</summary>
+        StealthAwareness,
+        /// <summary>Seni fark etmemiş düşmana ilk vuruş bu oranda fazla hasar.</summary>
+        AmbushDamage,
+        /// <summary>1 ise fark etmemiş düşmana ilk vuruş kesin kritik (kritik çarpanı kadar).</summary>
+        AmbushCrit,
+        /// <summary>Gölge'deyken bu oranda hareket hızı.</summary>
+        ShadowSpeed,
+        /// <summary>Giysi takımı: Gölge'den öldürme 1 sn bu oranda hareket hızı.</summary>
+        WearSetShadowKillSpeed,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
