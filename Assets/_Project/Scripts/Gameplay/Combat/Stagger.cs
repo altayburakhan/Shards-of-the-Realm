@@ -41,6 +41,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
         public void Apply(Vector2 pushVelocity, float pushSeconds, float stunSeconds = 0f)
         {
+            if (stunSeconds > 0f)
+                stunSeconds *= StatusDuration.Scale(this, StatusKind.Stun);
             push = pushVelocity;
             startTime = Time.time;
             pushDuration = Mathf.Max(0f, pushSeconds);

@@ -693,6 +693,38 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BashLungeInvulnerable,
         /// <summary>Giysi takımı: Kalkan Darbesi'nden sonra bu kadar sn Ön Levha arkayı da korur.</summary>
         WearSetBashGuardBack,
+        /// <summary>Levha Zırh, Sarsılmaz: BigHitThreshold'dan büyük tek vuruşlardan düşülen hasar.</summary>
+        BigHitReduction,
+        /// <summary>Sersemletmeler bu oranda kısa sürer.</summary>
+        StunShorten,
+        /// <summary>Kale Duruşu: yerinde durduğun her saniye bu kadar Zırh (0 = yok).</summary>
+        BulwarkPerSecond,
+        /// <summary>Kale Duruşu'nun en fazla Zırhı.</summary>
+        BulwarkMax,
+        /// <summary>Giysi takımı: Yıldırım direncine ekleme (Levha'nın zayıflığını kapatır).</summary>
+        WearSetPlateLightning,
+        /// <summary>Giysi takımı: Kale Duruşu'nun en fazlasına ekleme.</summary>
+        WearSetBulwarkMax,
+        /// <summary>Levha Eldiven, Ağır El: her bu kadar savurmada bir Ağır Darbe (0 = yok).</summary>
+        HeavyEvery,
+        /// <summary>Ağır Darbe'nin ek hasarı (oran).</summary>
+        HeavyDamage,
+        /// <summary>Ağır Darbe'nin sersemletmesi (sn).</summary>
+        HeavyStun,
+        /// <summary>Ağır Darbe'yle duvara çarpan düşmanın ek hasarı.</summary>
+        HeavyWallDamage,
+        /// <summary>Giysi takımı: Kale Duruşu en yüksekteyken her savurma Ağır Darbe (1).</summary>
+        WearSetBulwarkHeavy,
+        /// <summary>Giysi takımı: yerinde dururken Ağır Darbe bu oranda fazla hasar.</summary>
+        WearSetStillHeavyDamage,
+        /// <summary>Levha Çizme, Sarsıntı: takla bitince çevreye bu kadar hasar.</summary>
+        QuakeDamage,
+        /// <summary>Sarsıntının yavaşlatması (oran, 1 sn).</summary>
+        QuakeSlow,
+        /// <summary>Sarsıntının sersemletmesi (sn).</summary>
+        QuakeStun,
+        /// <summary>Giysi takımı: takladan sonra Kale Duruşu sıfırlanmaz: bu oranı kalır (0.5 yarısı, 1 hepsi).</summary>
+        WearSetBulwarkKeep,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

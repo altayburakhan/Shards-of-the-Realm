@@ -96,6 +96,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             StatusKind.OverTime => 1f - Mathf.Clamp01(Wear(EquipmentEffect.OverTimeShorten)),
             StatusKind.Slow => 1f - Mathf.Clamp01(Wear(EquipmentEffect.SlowShorten)),
             StatusKind.Root => 1f - Mathf.Clamp01(Wear(EquipmentEffect.RootShorten)),
+            StatusKind.Stun => 1f - Mathf.Clamp01(Wear(EquipmentEffect.StunShorten)),
             _ => 1f,
         };
 

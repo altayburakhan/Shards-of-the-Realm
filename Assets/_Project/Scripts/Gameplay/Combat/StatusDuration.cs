@@ -11,6 +11,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         Slow,
         /// <summary>Sabitlenme (Root).</summary>
         Root,
+        /// <summary>Sersemleme (Stagger).</summary>
+        Stun,
     }
 
     /// <summary>Canlının üstündeki durum etkilerinin süresini değiştiren bileşen (ör. Pul takımı kısaltır).</summary>

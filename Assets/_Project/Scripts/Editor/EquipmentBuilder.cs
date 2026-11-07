@@ -1442,6 +1442,39 @@ namespace ShardsOfTheRealm.EditorTools
                     Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.BashLunge, 2f), E(EquipmentEffect.KnockbackReduction, 0.20f),
                         E(EquipmentEffect.BashLungePush, 1f), E(EquipmentEffect.BashLungeInvulnerable, 1f), E(EquipmentEffect.WearSetBashGuardBack, 2f)),
                 };
+                case "plate_armor": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f), Resist(PlayerStat.LightningResistance, -0.10f)),
+                        E(EquipmentEffect.KnockbackReduction, 0.30f)),
+                    Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.LightningResistance, -0.10f)),
+                        E(EquipmentEffect.KnockbackReduction, 0.50f), E(EquipmentEffect.BigHitReduction, 3f)),
+                    Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.LightningResistance, -0.10f)),
+                        E(EquipmentEffect.KnockbackReduction, 1f), E(EquipmentEffect.BigHitReduction, 5f), E(EquipmentEffect.StunShorten, 0.30f),
+                        E(EquipmentEffect.WearSetPlateLightning, 0.10f)),
+                    Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.LightningResistance, -0.10f)),
+                        E(EquipmentEffect.KnockbackReduction, 1f), E(EquipmentEffect.BigHitReduction, 8f), E(EquipmentEffect.StunShorten, 0.50f),
+                        E(EquipmentEffect.BulwarkPerSecond, 3f), E(EquipmentEffect.BulwarkMax, 15f),
+                        E(EquipmentEffect.WearSetPlateLightning, 0.10f), E(EquipmentEffect.WearSetBulwarkMax, 10f)),
+                };
+                case "plate_gauntlets": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.HeavyEvery, 4f), E(EquipmentEffect.HeavyDamage, 0.20f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.HeavyEvery, 4f), E(EquipmentEffect.HeavyDamage, 0.25f),
+                        E(EquipmentEffect.HeavyStun, 0.2f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.HeavyEvery, 3f), E(EquipmentEffect.HeavyDamage, 0.30f),
+                        E(EquipmentEffect.HeavyStun, 0.3f), E(EquipmentEffect.WearSetBulwarkHeavy, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.HeavyEvery, 3f), E(EquipmentEffect.HeavyDamage, 0.40f),
+                        E(EquipmentEffect.HeavyStun, 0.4f), E(EquipmentEffect.HeavyWallDamage, 10f), E(EquipmentEffect.WearSetStillHeavyDamage, 0.20f)),
+                };
+                case "plate_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.QuakeDamage, 4f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.QuakeDamage, 6f), E(EquipmentEffect.QuakeSlow, 0.20f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.QuakeDamage, 8f), E(EquipmentEffect.QuakeSlow, 0.20f),
+                        E(EquipmentEffect.WearSetBulwarkKeep, 0.5f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.QuakeDamage, 12f), E(EquipmentEffect.QuakeStun, 0.3f),
+                        E(EquipmentEffect.WearSetBulwarkKeep, 1f)),
+                };
                 default: return null;
             }
         }

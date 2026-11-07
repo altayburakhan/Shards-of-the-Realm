@@ -126,7 +126,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickScale();
             TickBrigand();
             TickIron();
+            var now = Now;
+            var deltaTime = float.IsNegativeInfinity(lastTickAt) ? 0f : Mathf.Max(0f, now - lastTickAt);
+            lastTickAt = now;
+            TickPlate(deltaTime);
         }
+
+        private float lastTickAt = float.NegativeInfinity;
 
         private GameObject lastBlockedSource;
 
@@ -155,7 +161,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         }
 
         public int ModifyOutgoing(Health target, int damage) =>
-            Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage))));
+            Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage)))));
 
         private void OnKilled(Health target)
         {
@@ -179,6 +185,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = TrapFilter(hit, amount);
             amount = GritGuardFilter(amount);
             amount = PlateFilter(hit, amount);
+            amount = BigHitFilter(amount);
             var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
@@ -194,6 +201,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             OpenHole(target);
             RingOnHit(target);
             FuryOnHit(dealt);
+            HeavyOnHit(target, direction);
         }
 
         private void OnDamaged(DamageInfo hit, int dealt)
