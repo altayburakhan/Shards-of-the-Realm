@@ -111,7 +111,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 var offset = (Vector2)target.transform.position - center;
                 var direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector2.down;
                 var amount = target.Faction == Faction.Enemy ? Mathf.RoundToInt(damage * FriendlyDamageFraction) : damage;
-                target.TakeDamage(new DamageInfo(amount, direction, knockback, gameObject));
+                target.TakeDamage(new DamageInfo(amount, direction, knockback, gameObject).WithType(DamageType.Fire));
             }
 
             SfxPlayer.Play(SfxId.PhoenixBlast, center);

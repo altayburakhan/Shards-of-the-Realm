@@ -247,6 +247,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 definition.attackWindup, definition.attackRecovery, definition.attackCooldown) { Hunting = hunting };
             health.Configure(definition.maxHealth, Faction.Enemy, invulnerabilityAfterHit);
             health.SetVoice(definition.hurtSound, definition.deathSound);
+            ApplyDamageTypes();
             if (spriteRenderer != null && definition.sprite != null)
                 spriteRenderer.sprite = definition.sprite;
             // Aynı çizimi paylaşan türler (ör. bombacı goblin) gövde rengiyle ayrılır. Renk gövdeye de yazılır: HitFlash
@@ -255,6 +256,18 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 spriteRenderer.color = definition.tint;
             if (flash != null)
                 flash.SetBaseColor(definition.tint);
+        }
+
+        /// <summary>Saldırısının hasar tipi (EnemyDamageTable; tabloda yoksa fiziksel).</summary>
+        public DamageType AttackType => definition != null ? EnemyDamageTable.AttackTypeOf(definition.id) : DamageType.Physical;
+
+        /// <summary>Türün (ve elitse elementinin) dirençlerini yazar.</summary>
+        public void ApplyDamageTypes()
+        {
+            if (definition == null)
+                return;
+            var elite = TryGetComponent(out EnemyElite eliteComponent) ? eliteComponent.Element : Core.EliteElement.None;
+            EnemyDamageTable.ApplyTo(gameObject, definition.id, elite);
         }
 
         private void OnEnable()
@@ -561,7 +574,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             foreach (var target in hits)
             {
                 var blocked = target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(attackDirection);
-                var dealt = target.TakeDamage(new DamageInfo(AttackDamage, attackDirection, definition.attackKnockback, gameObject));
+                var dealt = target.TakeDamage(new DamageInfo(AttackDamage, attackDirection, definition.attackKnockback, gameObject)
+                    .WithType(AttackType));
                 if (dealt > 0 && !blocked)
                     ApplyHitEffects(target);
             }
@@ -610,6 +624,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 if (this != null && dealt > 0 && !(target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(direction)))
                     ApplyHitEffects(target);
             };
+            projectile.Type = AttackType;
             projectile.Launch(attackDirection, definition.projectileSpeed, AttackDamage,
                 definition.attackKnockback, hostile, gameObject);
         }

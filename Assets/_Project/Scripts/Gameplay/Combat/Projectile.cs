@@ -31,6 +31,9 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Bir canlıya isabet etti: (vurulan, düşülen hasar).</summary>
         public event Action<Health, int> Struck;
 
+        /// <summary>Vuruşun hasar tipi (atan ayarlar; varsayılan fiziksel).</summary>
+        public DamageType Type { get; set; } = DamageType.Physical;
+
         public void Launch(Vector2 newDirection, float newSpeed, int newDamage, float newKnockback, Faction target, GameObject owner)
         {
             direction = newDirection.sqrMagnitude > 0f ? newDirection.normalized : Vector2.down;
@@ -77,7 +80,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             {
                 if (health.Faction != targetFaction || health.IsDead)
                     return false;
-                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source));
+                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source).WithType(Type));
                 Struck?.Invoke(health, dealt);
                 Vanish();
                 return true;

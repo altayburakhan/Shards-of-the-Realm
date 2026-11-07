@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09e39cb6b31f7c8428bfaeadcd01393e, type: 3}
+  m_Name: EnemyDamageTypes
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDamageTable
+  entries:
+  - id: Bat
+    attackType: 7
+    physical: 0
+    fire: 0
+    water: 0
+    lightning: 0
+    sound: -0.5
+    rot: 0
+    poison: 0.25
+    blood: 0
+  - id: Goblin
+    attackType: 0
+    physical: 0
+    fire: -0.25
+    water: 0
+    lightning: 0
+    sound: 0
+    rot: 0
+    poison: 0.25
+    blood: 0
+  - id: GoblinArcher
+    attackType: 0
+    physical: 0
+    fire: -0.25
+    water: 0
+    lightning: 0
+    sound: 0
+    rot: 0
+    poison: 0.25
+    blood: 0
+  - id: GoblinBomber
+    attackType: 1
+    physical: 0
+    fire: 0.5
+    water: -0.5
+    lightning: 0
+    sound: 0
+    rot: 0
+    poison: 0
+    blood: 0
+  - id: Skeleton
+    attackType: 0
+    physical: 0
+    fire: 0
+    water: 0
+    lightning: 0
+    sound: -0.5
+    rot: 0
+    poison: 0.75
+    blood: 0.75
+  - id: SkeletonArcher
+    attackType: 0
+    physical: 0
+    fire: 0
+    water: 0
+    lightning: 0
+    sound: -0.5
+    rot: 0
+    poison: 0.75
+    blood: 0.75
+  - id: GiantSkeleton
+    attackType: 0
+    physical: 0.15
+    fire: 0
+    water: 0
+    lightning: 0
+    sound: -0.5
+    rot: 0
+    poison: 0.75
+    blood: 0.75
+  - id: Necromancer
+    attackType: 5
+    physical: 0
+    fire: -0.25
+    water: 0
+    lightning: 0
+    sound: 0
+    rot: 0.5
+    poison: 0
+    blood: 0
+  - id: ShieldSoldier
+    attackType: 0
+    physical: 0.25
+    fire: 0
+    water: 0
+    lightning: -0.5
+    sound: 0
+    rot: 0
+    poison: 0
+    blood: 0
+  - id: Slime
+    attackType: 6
+    physical: 0.25
+    fire: -0.5
+    water: 0.5
+    lightning: 0
+    sound: 0
+    rot: 0
+    poison: 0.75
+    blood: 0
+  - id: SlimeSmall
+    attackType: 6
+    physical: 0.25
+    fire: -0.5
+    water: 0.5
+    lightning: 0
+    sound: 0
+    rot: 0
+    poison: 0.75
+    blood: 0
+  - id: Mimic
+    attackType: 0
+    physical: 0.15
+    fire: -0.5
+    water: 0
+    lightning: 0
+    sound: 0
+    rot: 0
+    poison: 0
+    blood: 0.5
+  - id: MadSoldier
+    attackType: 0
+    physical: 0.15
+    fire: 0
+    water: 0
+    lightning: -0.25
+    sound: 0
+    rot: 0
+    poison: 0
+    blood: 0
+  - id: Minotaur
+    attackType: 0
+    physical: 0.2
+    fire: 0
+    water: 0
+    lightning: 0
+    sound: -0.25
+    rot: 0
+    poison: 0
+    blood: 0
+  - id: CursedKnight
+    attackType: 0
+    physical: 0.2
+    fire: 0
+    water: 0
+    lightning: -0.25
+    sound: 0
+    rot: 0.5
+    poison: 0
+    blood: 0.5

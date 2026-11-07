@@ -236,6 +236,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             aura = auraFrames;
             transform.localScale *= ScaleOf(element);
             ApplyStats();
+            GetComponent<EnemyController>().ApplyDamageTypes();
             body = GetComponent<EnemyController>().GetComponentInChildren<SpriteRenderer>();
 
             if (element == EliteElement.Earth)

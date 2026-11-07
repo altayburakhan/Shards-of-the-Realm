@@ -246,6 +246,7 @@ namespace ShardsOfTheRealm.EditorTools
             director.SetGoldPickupPrefab(goldPrefab);
             director.SetDeathAngelPrefab(angelPrefab);
             director.SetEquipmentDrops(equipmentPrefab, EquipmentBuilder.Drops());
+            EnemyDamageTableBuilder.Build();
             director.SetEliteAuras(EliteAuras());
             LightingBuilder.AddWallTorches(level, root);
             run.SpawnDirector = director;
