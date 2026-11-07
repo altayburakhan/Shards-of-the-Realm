@@ -703,9 +703,11 @@ namespace ShardsOfTheRealm.UI
                 return false;
             var position = equipment.transform.position;
             position.z = 0f;
-            // Bölüm değişince temizlensin diye düşmanların düşürdükleriyle aynı yerde.
-            var parent = run != null && run.SpawnDirector != null ? run.SpawnDirector.transform : null;
-            var instance = Instantiate(pickupPrefab, position, Quaternion.identity, parent);
+            // Bölüm değişince temizlensin diye düşmanların düşürdükleriyle aynı listeye (SHA-9: yoksa yeni haritada kalıyordu).
+            var director = run != null ? run.SpawnDirector : null;
+            var instance = Instantiate(pickupPrefab, position, Quaternion.identity, director != null ? director.transform : null);
+            if (director != null)
+                director.Adopt(instance);
             if (!instance.TryGetComponent(out EquipmentPickup pickup))
             {
                 DestroyImmediate(instance);

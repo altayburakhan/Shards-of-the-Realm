@@ -151,6 +151,8 @@ namespace ShardsOfTheRealm.World
                 return null;
             var instance = Instantiate(pickupPrefab, transform.position + Vector3.down * 0.8f, Quaternion.identity, transform.parent);
             instance.SetActive(true);
+            if (transform.parent != null && transform.parent.TryGetComponent(out SpawnDirector director))
+                director.Adopt(instance);
             if (!instance.TryGetComponent(out EquipmentPickup pickup))
                 return null;
             pickup.SetItem(weapon, tier, Mathf.Max(1, RoomNumber));

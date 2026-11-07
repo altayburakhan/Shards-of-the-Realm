@@ -938,6 +938,12 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Başka yerde yaratılan nesneyi bölümün nesnelerine katar (bölüm temizlenince o da kalkar).</summary>
+        /// <summary>Yerde duran, bölümle birlikte silinmesi gereken eşya mı (ekipman, iksir, parşömen, altın, küre, yadigâr).</summary>
+        public static bool IsLoosePickup(GameObject go) =>
+            go != null && (go.GetComponent<EquipmentPickup>() != null || go.GetComponent<PotionPickup>() != null ||
+                           go.GetComponent<ScrollPickup>() != null || go.GetComponent<GoldPickup>() != null ||
+                           go.GetComponent<UpgradeOrbPickup>() != null || go.GetComponent<RelicPickup>() != null);
+
         public void Adopt(GameObject instance)
         {
             if (instance == null || spawned.Contains(instance))
@@ -955,6 +961,14 @@ namespace ShardsOfTheRealm.World
             }
             spawned.Clear();
             hiddenObjects.Clear();
+            // Listeye girmeden altına konmuş yerdeki eşyalar da gitsin: yoksa yeni haritada aynı yerde, duvar içinde
+            // kalırlar (SHA-9).
+            for (var i = transform.childCount - 1; i >= 0; i--)
+            {
+                var child = transform.GetChild(i).gameObject;
+                if (IsLoosePickup(child))
+                    DestroySpawned(child);
+            }
 
             foreach (var asset in runtimeAssets)
             {
