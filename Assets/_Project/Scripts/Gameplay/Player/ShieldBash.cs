@@ -63,6 +63,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float Reach => reach;
         public bool IsBashing => elapsed >= 0f && elapsed < duration;
         public float CooldownRemaining => Timer.Remaining(Time.time);
+
+        /// <summary>Bekleme süresini kısaltır (Zincir Eldiven'in Karşı Vuruşu).</summary>
+        public void ShortenCooldown(float seconds) => Timer.Shorten(seconds);
         private Cooldown Timer => timer ??= new Cooldown(cooldownSeconds);
 
         /// <summary>Kalkan vuruşu başladı (nişan yönü).</summary>

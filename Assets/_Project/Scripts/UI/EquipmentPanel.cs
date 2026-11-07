@@ -412,6 +412,20 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.TrapDamageReduction: return Loc.Format("effect.trap_damage_reduction", Percent(value));
                 case EquipmentEffect.ClearSpeedBoost: return Loc.Format("effect.clear_speed_boost", Percent(value));
                 case EquipmentEffect.WearSetHuntSeconds: return Loc.Format("effect.wear_set_hunt_seconds", Number(value));
+                case EquipmentEffect.ChainBlockGrit: return Loc.Format("effect.chain_block_grit", Number(value));
+                case EquipmentEffect.ChainPerfectStun: return Loc.Format("effect.chain_perfect_stun", Number(value));
+                case EquipmentEffect.ChainPerfectReflect: return Loc.Format("effect.chain_perfect_reflect", Number(value));
+                case EquipmentEffect.WearSetGritGuard: return Loc.Format("effect.wear_set_grit_guard", Percent(value));
+                case EquipmentEffect.CounterDamage: return Loc.Format("effect.counter_damage", Percent(value));
+                case EquipmentEffect.CounterPerfectDamage: return Loc.Format("effect.counter_perfect_damage", Percent(value));
+                case EquipmentEffect.CounterGrit: return Loc.Format("effect.counter_grit", Number(value));
+                case EquipmentEffect.CounterBashCooldown: return Loc.Format("effect.counter_bash_cooldown", Number(value));
+                case EquipmentEffect.WearSetCounterStun: return Loc.Format("effect.wear_set_counter_stun", Number(value));
+                case EquipmentEffect.WearSetCounterGrit: return Loc.Format("effect.wear_set_counter_grit", Number(value));
+                case EquipmentEffect.BlockSlowReduction: return Loc.Format("effect.block_slow_reduction", Percent(value));
+                case EquipmentEffect.BlockKnockbackReduction: return value >= 1f ? Loc.Get("effect.block_knockback_immune")
+                    : Loc.Format("effect.block_knockback_reduction", Percent(value));
+                case EquipmentEffect.WearSetChainBlockGrit: return Loc.Format("effect.wear_set_chain_block_grit", Number(value));
                 case EquipmentEffect.WearSetEvadeAttackSpeed: return Loc.Format("effect.wear_set_evade_attack_speed", Number(WearEffects.EvadeAttackSpeedSeconds), Percent(value));
                 case EquipmentEffect.FireResistance: return value >= 1f ? Loc.Get("effect.fire_resistance_max") : Loc.Format("effect.fire_resistance", Percent(value));
                 case EquipmentEffect.BurnDamageReduction: return Loc.Format("effect.burn_damage_reduction", Percent(value));

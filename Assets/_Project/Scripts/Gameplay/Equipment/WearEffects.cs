@@ -65,6 +65,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 combat.HitLanded += OnHitLanded;
                 combat.Killed += OnKilled;
+                combat.Blocked += OnBlocked;
+                combat.BlockAbsorbed += OnBlockAbsorbed;
             }
             Health.AnyDamaged += OnAnyDamaged;
             if (health != null)
@@ -85,6 +87,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 combat.HitLanded -= OnHitLanded;
                 combat.Killed -= OnKilled;
+                combat.Blocked -= OnBlocked;
+                combat.BlockAbsorbed -= OnBlockAbsorbed;
             }
             Health.AnyDamaged -= OnAnyDamaged;
             if (health != null)
@@ -106,6 +110,17 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 dodge.DistanceBonus = Wear(EquipmentEffect.DodgeDistance);
             TickLinen();
             TickLeather();
+            TickChain();
+        }
+
+        private GameObject lastBlockedSource;
+
+        private void OnBlocked(DamageInfo hit) => lastBlockedSource = hit.Source;
+
+        private void OnBlockAbsorbed(int prevented, bool perfect)
+        {
+            ChainOnBlock(lastBlockedSource, perfect);
+            lastBlockedSource = null;
         }
 
         /// <summary>Normal bölümdeki son düşman öldü (World/DungeonRun çağırır).</summary>
@@ -114,7 +129,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Yeni bölüm başladı (World/DungeonRun çağırır).</summary>
         public void OnRoomStarted() => LeatherOnRoomStarted();
 
-        public int ModifyOutgoing(Health target, int damage) => HuntEmpower(damage);
+        public int ModifyOutgoing(Health target, int damage) => HuntEmpower(CounterEmpower(target, damage));
 
         private void OnKilled(Health target) => LeatherOnKill();
 
@@ -132,6 +147,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 return hit;
             var amount = PaddingFilter(hit);
             amount = TrapFilter(hit, amount);
+            amount = GritGuardFilter(amount);
+            var knockback = BlockKnockback(hit);
+            if (!Mathf.Approximately(knockback, hit.Knockback))
+                return hit.With(amount, knockback);
             return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
         }
 
@@ -140,6 +159,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (target == null || dealt <= 0)
                 return;
             StreakOnHit(target, direction, dealt);
+            CounterOnHit(target);
         }
 
         private void OnDamaged(DamageInfo hit, int dealt)

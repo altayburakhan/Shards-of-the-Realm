@@ -517,6 +517,32 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         ClearSpeedBoost,
         /// <summary>Giysi takımı: Av Kokusu katları bu kadar sn uzun sürer.</summary>
         WearSetHuntSeconds,
+        /// <summary>Zincir Zırh, Halka Şıngırtısı: blokladığın her darbe bu kadar ek Gerilim verir.</summary>
+        ChainBlockGrit,
+        /// <summary>Kusursuz blok saldıranı bu kadar sn sersemletir.</summary>
+        ChainPerfectStun,
+        /// <summary>Kusursuz blok saldırana bu kadar Fiziksel hasar yansıtır.</summary>
+        ChainPerfectReflect,
+        /// <summary>Giysi takımı: Gerilim en az yarı doluyken alınan hasar bu oranda az.</summary>
+        WearSetGritGuard,
+        /// <summary>Zincir Eldiven, Karşı Vuruş: başarılı bloktan sonraki ilk vuruşa bu oranda ek hasar.</summary>
+        CounterDamage,
+        /// <summary>Kusursuz bloktan sonraki ilk vuruşa bu oranda ek hasar.</summary>
+        CounterPerfectDamage,
+        /// <summary>Karşı Vuruş isabet edince bu kadar Gerilim.</summary>
+        CounterGrit,
+        /// <summary>Karşı Vuruş Kalkan Darbesi'nin bekleme süresini bu kadar sn kısaltır.</summary>
+        CounterBashCooldown,
+        /// <summary>Giysi takımı: Karşı Vuruş düşmanı bu kadar sn sersemletir.</summary>
+        WearSetCounterStun,
+        /// <summary>Giysi takımı: Karşı Vuruş isabet edince bu kadar ek Gerilim.</summary>
+        WearSetCounterGrit,
+        /// <summary>Zincir Çizme, Sağlam Duruş: blokta hareket yavaşlaması bu oranda az.</summary>
+        BlockSlowReduction,
+        /// <summary>Blokta geri savrulma bu oranda az (1 = hiç savrulmaz).</summary>
+        BlockKnockbackReduction,
+        /// <summary>Giysi takımı: blok başına bu kadar ek Gerilim (Halka Şıngırtısı'na).</summary>
+        WearSetChainBlockGrit,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

@@ -32,6 +32,9 @@ namespace ShardsOfTheRealm.Core
 
         public void Reset() => readyAt = float.NegativeInfinity;
 
+        /// <summary>Kalan bekleme süresini seconds kadar kısaltır.</summary>
+        public void Shorten(float seconds) => readyAt -= Mathf.Max(0f, seconds);
+
         /// <summary>Bekleme süresi değişirken kalan süreyi taşır (yeni süreden uzun olamaz).</summary>
         public void CarryRemaining(Cooldown previous, float now)
         {

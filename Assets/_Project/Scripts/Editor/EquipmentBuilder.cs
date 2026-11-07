@@ -1267,6 +1267,34 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.TrapDamageReduction, 0.30f), E(EquipmentEffect.ClearSpeedBoost, 0.30f),
                         E(EquipmentEffect.WearSetHuntSeconds, 2f)),
                 };
+                case "chainmail": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.ChainBlockGrit, 1f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.ChainBlockGrit, 2f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.ChainBlockGrit, 2f), E(EquipmentEffect.ChainPerfectStun, 0.5f),
+                        E(EquipmentEffect.WearSetGritGuard, 0.05f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.ChainBlockGrit, 3f), E(EquipmentEffect.ChainPerfectStun, 1f),
+                        E(EquipmentEffect.ChainPerfectReflect, 10f), E(EquipmentEffect.WearSetGritGuard, 0.10f)),
+                };
+                case "chain_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.CounterDamage, 0.10f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.CounterDamage, 0.15f), E(EquipmentEffect.CounterPerfectDamage, 0.30f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.CounterDamage, 0.15f), E(EquipmentEffect.CounterPerfectDamage, 0.35f),
+                        E(EquipmentEffect.CounterGrit, 3f), E(EquipmentEffect.WearSetCounterStun, 0.3f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.CounterDamage, 0.20f), E(EquipmentEffect.CounterPerfectDamage, 0.50f),
+                        E(EquipmentEffect.CounterGrit, 3f), E(EquipmentEffect.CounterBashCooldown, 1f),
+                        E(EquipmentEffect.WearSetCounterStun, 0.5f), E(EquipmentEffect.WearSetCounterGrit, 5f)),
+                };
+                case "chain_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.BlockSlowReduction, 0.15f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.BlockSlowReduction, 0.25f), E(EquipmentEffect.BlockKnockbackReduction, 0.25f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.BlockSlowReduction, 0.35f), E(EquipmentEffect.BlockKnockbackReduction, 0.40f),
+                        E(EquipmentEffect.WearSetChainBlockGrit, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.BlockSlowReduction, 0.50f), E(EquipmentEffect.BlockKnockbackReduction, 1f),
+                        E(EquipmentEffect.WearSetChainBlockGrit, 2f)),
+                };
                 default: return null;
             }
         }
