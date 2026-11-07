@@ -722,42 +722,42 @@ ZIRHLAR
    Simge            : Art/Characters/Armor/studded_leather_icon.png
    Şu anki değerler : +25 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Perçin Dikeni* — Seni yakın dövüşte vuran düşman perçinlere çarpar ve Fiziksel hasar geri alır. Üst tierlerde bloklanan vuruşlarda da geri teper ve düşmanın zırhını deler. Önde durup kalabalığa göğüs geren oyuncuyu ödüllendirir.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Perçin Dikeni: seni yakın dövüşte vuran düşman 3 Fiziksel hasar alır.
+      Mavi    : +10 Zırh. Geri tepen hasar 5.
+      Mor     : +15 Zırh. Geri tepen hasar 6; blokladığın yakın dövüş vuruşlarında da yarısı geri teper. [Çivili Çizme + Çivili Eldiven varsa] : Geri tepme düşmanı 2 saniye kanatır (saniyede 2 Kan hasarı).
+      Turuncu : +20 Zırh. Geri tepen hasar 8, blokta da tamamı; geri tepme düşmanın Fiziksel direncini 3 saniye %15 düşürür (Zırh Delme). [Çivili Çizme + Çivili Eldiven varsa] : Kanama 3 saniye sürer, saniyede 3 Kan hasarı.
 
 5. Halkalı Zırh   (ring_mail)
    Görünüş          : Deri üstüne dikili çelik halkalar
    Simge            : Art/Characters/Armor/ring_mail_icon.png
    Şu anki değerler : +30 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *İletken Halkalar* — Çelik halkalar darbelerden kıvılcım toplar: belli sayıda darbe alınca 1 *Kıvılcım* birikir (en fazla 3). Sonraki kılıç vuruşu biriken Kıvılcımları Yıldırım hasarı olarak boşaltır. Ayrıca Yıldırım'a biraz direnç verir. Darbe alıp karşılık veren oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh, Yıldırım direnci +%10. Her 5 darbede 1 Kıvılcım; kılıç vuruşu Kıvılcım başına 4 Yıldırım ek hasar verir.
+      Mavi    : +10 Zırh, Yıldırım direnci +%15. Her 4 darbede 1 Kıvılcım.
+      Mor     : +15 Zırh, Yıldırım direnci +%20. Her 4 darbede 1 Kıvılcım, Kıvılcım başına 6 hasar; boşalan yıldırım yakındaki 1 düşmana da sıçrar (yarı hasar). [Halkalı Çizme + Halkalı Eldiven varsa] : Blokladığın darbeler de Kıvılcım için sayılır.
+      Turuncu : +20 Zırh, Yıldırım direnci +%30. Her 3 darbede 1 Kıvılcım, Kıvılcım başına 8 hasar, 2 düşmana sıçrar; Yıldırım hasarı aldığında hemen 1 Kıvılcım kazanırsın. [Halkalı Çizme + Halkalı Eldiven varsa] : Blok da sayılır; 3 Kıvılcım dolunca 2 saniye %10 hareket hızı.
 
 6. Pul Zırh   (scale_mail)
    Görünüş          : Üst üste binen çelik pullar
    Simge            : Art/Characters/Armor/scale_mail_icon.png
    Şu anki değerler : +35 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Pul Uyumu* — Üst üste binen pullar vurulduğu tipe alışır: Fiziksel olmayan bir tipten (Ateş, Zehir, Kan...) hasar alınca kısa süre o tipe direnç kazanırsın. Üst tierlerde süreli hasarlar (yanma, zehir, kanama, çürüme) daha kısa sürer. Elementli düşmanlarla dolu odalarda parlar.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Pul Uyumu: Fiziksel olmayan bir tipten hasar alınca o tipe 4 saniye %10 direnç.
+      Mavi    : +10 Zırh. Uyum 5 saniye, %15 direnç.
+      Mor     : +15 Zırh. Uyum 5 saniye, %20 direnç; üstündeki süreli hasarlar %20 daha kısa sürer. [Pul Çizme + Pul Eldiven varsa] : Uyum sürerken o tipte saldıran düşmanlara %10 fazla hasar verirsin.
+      Turuncu : +20 Zırh. Uyum 6 saniye, %30 direnç, aynı anda 2 tipe uyum sağlanır; süreli hasarlar %30 daha kısa sürer. [Pul Çizme + Pul Eldiven varsa] : Uyum sürerken o tipte saldıran düşmanlara %15 fazla hasar verirsin.
 
 7. Brigandin   (brigandine)
    Görünüş          : Koyu kırmızı kumaş, pirinç perçinler
