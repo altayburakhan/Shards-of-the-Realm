@@ -132,6 +132,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickPlate(deltaTime);
             TickKnight(deltaTime);
             TickShadow();
+            TickDragon();
         }
 
         private float lastTickAt = float.NegativeInfinity;
@@ -160,11 +161,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             LeatherOnRoomStarted();
             woundUsedThisRoom = false;
             rival = null;
+            roarUsedThisRoom = false;
             lastRunUsedThisRoom = false;
         }
 
         public int ModifyOutgoing(Health target, int damage) =>
-            Shadow(target, Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage)))))));
+            Dragon(target, Shadow(target, Knight(target, Heavy(Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage))))))));
 
         private void OnKilled(Health target)
         {
@@ -180,6 +182,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 return;
             if (hit.IsCritical && hit.Kind == DamageKind.Hit)
                 LeatherOnCrit(target);
+            if (target.IsDead && target.Faction == Faction.Enemy)
+                DragonOnEnemyDeath(target);
         }
 
         public DamageInfo Filter(DamageInfo hit)
@@ -193,6 +197,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = BigHitFilter(amount);
             amount = DuelFilter(hit, amount);
             amount = ShadowFilter(amount);
+            amount = BurningGuardFilter(hit, amount);
             var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
@@ -209,6 +214,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             RingOnHit(target);
             FuryOnHit(dealt);
             HeavyOnHit(target, direction);
+            DragonOnHit(target);
             KnightOnHit(target, direction);
         }
 
@@ -237,6 +243,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             LinenOnDodge();
             StuddedOnDodge();
             ShadowOnDodge();
+            DragonOnDodge();
         }
 
         /// <summary>Koşula bağlı değer grubu: durum değişince açılır / kapanır (her karede yeniden hesaplanmaz).</summary>

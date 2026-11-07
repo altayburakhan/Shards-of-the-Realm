@@ -1539,6 +1539,39 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.AmbushCrit, 1f), E(EquipmentEffect.ShadowSpeed, 0.15f),
                         E(EquipmentEffect.WearSetShadowSeconds, 0.5f), E(EquipmentEffect.WearSetShadowKillSpeed, 0.10f)),
                 };
+                case "dragonscale_armor": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f), Resist(PlayerStat.FireResistance, 0.20f))),
+                    Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.FireResistance, 0.30f)), E(EquipmentEffect.DragonIgnite, 0.10f),
+                        E(EquipmentEffect.DragonBurnSeconds, 2f), E(EquipmentEffect.DragonBurnDamage, 3f)),
+                    Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.FireResistance, 0.40f)), E(EquipmentEffect.DragonIgnite, 0.15f),
+                        E(EquipmentEffect.DragonBurnSeconds, 2f), E(EquipmentEffect.DragonBurnDamage, 3f), E(EquipmentEffect.BurningGuard, 0.10f),
+                        E(EquipmentEffect.WearSetBurnSpread, 1f)),
+                    Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.FireResistance, 0.50f)), E(EquipmentEffect.DragonIgnite, 0.20f),
+                        E(EquipmentEffect.DragonBurnSeconds, 3f), E(EquipmentEffect.DragonBurnDamage, 3f), E(EquipmentEffect.BurningGuard, 0.10f),
+                        E(EquipmentEffect.DragonRoar, 25f), E(EquipmentEffect.WearSetBurnSpread, 2f)),
+                };
+                case "dragonscale_gauntlets": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.BurningDamage, 0.08f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.BurningDamage, 0.12f), E(EquipmentEffect.BurnExtend, 1f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.BurningDamage, 0.15f), E(EquipmentEffect.BurnExtend, 1f),
+                        E(EquipmentEffect.BurnDeathBlast, 8f), E(EquipmentEffect.WearSetDragonIgnite, 0.05f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.BurningDamage, 0.20f), E(EquipmentEffect.BurnExtend, 1f),
+                        E(EquipmentEffect.BurnDeathBlast, 12f), E(EquipmentEffect.BurnDeathIgnite, 1f),
+                        E(EquipmentEffect.WearSetDragonIgnite, 0.10f), E(EquipmentEffect.WearSetRoarDamage, 10f)),
+                };
+                case "dragonscale_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.FireTrailSeconds, 2f), E(EquipmentEffect.FireTrailDamage, 2f)),
+                    Tier(Mods(MoveSpeed(0.02f), Resist(PlayerStat.FireResistance, 0.10f)), E(EquipmentEffect.FireTrailSeconds, 2f),
+                        E(EquipmentEffect.FireTrailDamage, 3f)),
+                    Tier(Mods(MoveSpeed(0.03f), Resist(PlayerStat.FireResistance, 0.10f)), E(EquipmentEffect.FireTrailSeconds, 3f),
+                        E(EquipmentEffect.FireTrailDamage, 3f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.FireResistance, 0.15f)), E(EquipmentEffect.FireTrailSeconds, 3f),
+                        E(EquipmentEffect.FireTrailDamage, 4f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f),
+                        E(EquipmentEffect.WearSetRoarRadius, 1f)),
+                };
                 default: return null;
             }
         }

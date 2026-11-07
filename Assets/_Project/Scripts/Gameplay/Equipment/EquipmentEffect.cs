@@ -801,6 +801,40 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         ShadowSpeed,
         /// <summary>Giysi takımı: Gölge'den öldürme 1 sn bu oranda hareket hızı.</summary>
         WearSetShadowKillSpeed,
+        /// <summary>Ejder Pulu Zırh, Ejder Kanı: kılıç vuruşunun düşmanı yakma olasılığı.</summary>
+        DragonIgnite,
+        /// <summary>Ejder Kanı yakmasının süresi (sn; saniyede DragonBurnDamage Ateş).</summary>
+        DragonBurnSeconds,
+        /// <summary>Ejder Kanı yakmasının saniyedeki hasarı.</summary>
+        DragonBurnDamage,
+        /// <summary>Yanan düşmanlardan alınan hasar bu oranda az.</summary>
+        BurningGuard,
+        /// <summary>Ejder Kükremesi: can %30'un altına düşünce (bölümde bir kez) çevreye bu kadar Ateş hasarı (0 = yok).</summary>
+        DragonRoar,
+        /// <summary>Giysi takımı: yanan düşman ölünce yanma bu kadar yakındaki düşmana sıçrar.</summary>
+        WearSetBurnSpread,
+        /// <summary>Ejder Pulu Eldiven, Ejder Pençesi: yanan düşmanlara bu oranda fazla hasar.</summary>
+        BurningDamage,
+        /// <summary>Kılıçla vurduğun yanan düşmanın yanması bir kez bu kadar sn uzar.</summary>
+        BurnExtend,
+        /// <summary>Yanan düşman ölünce çevresine bu kadar Ateş hasarı patlar.</summary>
+        BurnDeathBlast,
+        /// <summary>1 ise patlama vurduklarını yakar.</summary>
+        BurnDeathIgnite,
+        /// <summary>Giysi takımı: Ejder Kanı'nın yakma olasılığına ekleme.</summary>
+        WearSetDragonIgnite,
+        /// <summary>Giysi takımı: Ejder Kükremesi'ne ek hasar.</summary>
+        WearSetRoarDamage,
+        /// <summary>Ejder Pulu Çizme, Ateş İzi: takla yolundaki iz bu kadar sn yanar (0 = yok).</summary>
+        FireTrailSeconds,
+        /// <summary>İzin üstünden geçen düşmanın yanmasının saniyedeki hasarı (2 sn).</summary>
+        FireTrailDamage,
+        /// <summary>İz üstündeyken bu oranda hareket hızı.</summary>
+        FireTrailSpeed,
+        /// <summary>Giysi takımı: Ejder Kanı yakmaları bu kadar sn uzun.</summary>
+        WearSetDragonBurnSeconds,
+        /// <summary>Giysi takımı: Ejder Kükremesi'nin alanı bu kadar birim geniş.</summary>
+        WearSetRoarRadius,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
