@@ -631,6 +631,38 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         RootShorten,
         /// <summary>Giysi takımı: uyum sürerken bu oranda hareket hızı.</summary>
         WearSetAdaptSpeed,
+        /// <summary>Brigandin, Savaş Yarası: can bu oranın altındayken eşik altı sayılır (ör. 0.4).</summary>
+        WoundThreshold,
+        /// <summary>Eşik altında kılıç hasarı bu oranda fazla.</summary>
+        WoundDamage,
+        /// <summary>Eşik altında her öldürme bu kadar can yeniler.</summary>
+        WoundKillHeal,
+        /// <summary>Eşik altında bu oranda saldırı hızı.</summary>
+        WoundAttackSpeed,
+        /// <summary>Giysi takımı: bölümde eşiğin altına ilk düşüşte bu kadar sn hasar almazsın.</summary>
+        WearSetWoundInvulnerable,
+        /// <summary>Giysi takımı: eşiğin altına ilk düşüşte çevredeki düşmanlar bu kadar birim itilir.</summary>
+        WearSetWoundPush,
+        /// <summary>Brigandin Eldiven, Öfke: her hasar alışta bir kat (4 sn), kat başına kılıç hasarı bu oranda fazla.</summary>
+        FuryDamage,
+        /// <summary>En fazla Öfke katı.</summary>
+        FuryMax,
+        /// <summary>Öfke doluyken vuruşlar bu oranda can çalar.</summary>
+        FuryLifesteal,
+        /// <summary>Giysi takımı: eşik altındayken her hasar 2 Öfke katı verir (1).</summary>
+        WearSetFuryDouble,
+        /// <summary>Giysi takımı: eşik altındayken Öfke katları sönmez (1).</summary>
+        WearSetFuryHold,
+        /// <summary>Brigandin Çizme, Son Koşu: can bu oranın altındayken hızlanırsın.</summary>
+        LastRunThreshold,
+        /// <summary>Eşik altında bu oranda hareket hızı.</summary>
+        LastRunSpeed,
+        /// <summary>Eşik altında takla bekleme süresi bu oranda kısa.</summary>
+        LastRunDodgeCooldown,
+        /// <summary>1 ise bölümde eşiğin altına ilk düşüşte takla hakların dolar.</summary>
+        LastRunRestoreDodge,
+        /// <summary>Giysi takımı: eşik altındayken her öldürme bu kadar can daha yeniler.</summary>
+        WearSetLastRunKillHeal,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

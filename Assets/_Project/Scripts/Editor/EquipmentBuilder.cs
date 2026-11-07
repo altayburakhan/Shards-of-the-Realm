@@ -1383,6 +1383,38 @@ namespace ShardsOfTheRealm.EditorTools
                     Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.WaterResistance, 0.15f)), E(EquipmentEffect.SlowShorten, 0.50f),
                         E(EquipmentEffect.RootShorten, 0.50f), E(EquipmentEffect.WearSetAdaptSpeed, 0.15f)),
                 };
+                case "brigandine": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.WoundThreshold, 0.4f), E(EquipmentEffect.WoundDamage, 0.08f)),
+                    Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.BloodResistance, 0.10f)), E(EquipmentEffect.WoundThreshold, 0.4f),
+                        E(EquipmentEffect.WoundDamage, 0.12f)),
+                    Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.BloodResistance, 0.15f)), E(EquipmentEffect.WoundThreshold, 0.5f),
+                        E(EquipmentEffect.WoundDamage, 0.15f), E(EquipmentEffect.WoundKillHeal, 3f),
+                        E(EquipmentEffect.WearSetWoundInvulnerable, 2f)),
+                    Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.BloodResistance, 0.20f)), E(EquipmentEffect.WoundThreshold, 0.5f),
+                        E(EquipmentEffect.WoundDamage, 0.20f), E(EquipmentEffect.WoundKillHeal, 4f), E(EquipmentEffect.WoundAttackSpeed, 0.10f),
+                        E(EquipmentEffect.WearSetWoundInvulnerable, 3f), E(EquipmentEffect.WearSetWoundPush, 2f)),
+                };
+                case "brigandine_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.FuryDamage, 0.03f), E(EquipmentEffect.FuryMax, 3f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.FuryDamage, 0.03f), E(EquipmentEffect.FuryMax, 4f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.FuryDamage, 0.03f), E(EquipmentEffect.FuryMax, 5f),
+                        E(EquipmentEffect.FuryLifesteal, 0.05f), E(EquipmentEffect.WearSetFuryDouble, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.FuryDamage, 0.04f), E(EquipmentEffect.FuryMax, 5f),
+                        E(EquipmentEffect.FuryLifesteal, 0.08f), E(EquipmentEffect.WearSetFuryDouble, 1f), E(EquipmentEffect.WearSetFuryHold, 1f)),
+                };
+                case "brigandine_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.LastRunThreshold, 0.4f), E(EquipmentEffect.LastRunSpeed, 0.10f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.LastRunThreshold, 0.4f), E(EquipmentEffect.LastRunSpeed, 0.12f),
+                        E(EquipmentEffect.LastRunDodgeCooldown, 0.10f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.LastRunThreshold, 0.5f), E(EquipmentEffect.LastRunSpeed, 0.15f),
+                        E(EquipmentEffect.LastRunDodgeCooldown, 0.15f), E(EquipmentEffect.WearSetLastRunKillHeal, 2f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.LastRunThreshold, 0.5f), E(EquipmentEffect.LastRunSpeed, 0.20f),
+                        E(EquipmentEffect.LastRunDodgeCooldown, 0.20f), E(EquipmentEffect.LastRunRestoreDodge, 1f),
+                        E(EquipmentEffect.WearSetLastRunKillHeal, 3f)),
+                };
                 default: return null;
             }
         }

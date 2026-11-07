@@ -114,6 +114,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickStudded();
             TickRing();
             TickScale();
+            TickBrigand();
         }
 
         private GameObject lastBlockedSource;
@@ -134,11 +135,21 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public void OnRoomCleared() => LeatherOnRoomCleared();
 
         /// <summary>Yeni bölüm başladı (World/DungeonRun çağırır).</summary>
-        public void OnRoomStarted() => LeatherOnRoomStarted();
+        public void OnRoomStarted()
+        {
+            LeatherOnRoomStarted();
+            woundUsedThisRoom = false;
+            lastRunUsedThisRoom = false;
+        }
 
-        public int ModifyOutgoing(Health target, int damage) => Keen(target, HuntEmpower(CounterEmpower(target, damage)));
+        public int ModifyOutgoing(Health target, int damage) =>
+            Brigand(Keen(target, HuntEmpower(CounterEmpower(target, damage))));
 
-        private void OnKilled(Health target) => LeatherOnKill();
+        private void OnKilled(Health target)
+        {
+            LeatherOnKill();
+            BrigandOnKill();
+        }
 
         private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
         {
@@ -169,6 +180,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             CounterOnHit(target);
             OpenHole(target);
             RingOnHit(target);
+            FuryOnHit(dealt);
         }
 
         private void OnDamaged(DamageInfo hit, int dealt)
@@ -177,7 +189,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 PaddingOnHurt();
             RingOnHurt(hit, blockedHitSource != null && blockedHitSource == hit.Source);
             if (dealt > 0)
+            {
                 Adapt(hit.Type);
+                FuryOnHurt();
+            }
             if (hit.Amount > 0 || blockedHitSource != null)
                 RivetOnHurt(hit);
         }
