@@ -1138,42 +1138,42 @@ ELDİVENLER
    Simge            : Art/UI/Inventory/Wear/brigandine_gloves.png
    Şu anki değerler : +%9 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Öfke* — Paralı askerin elleri acıyla güçlenir: her hasar aldığında 1 Öfke katı birikir (4 saniye sürer, yeni hasar süreyi yeniler); kat başına kılıç hasarı artar. Üst tierlerde dolu Öfke can çalar. Brigandin'in Savaş Yarası'yla birlikte düşük canda tehlikeli bir oyuncu yaratır.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Öfke: kat başına +%3 kılıç hasarı (en fazla 3 kat).
+      Mavi    : +%2 Saldırı hızı. En fazla 4 kat.
+      Mor     : +%3 Saldırı hızı. En fazla 5 kat; 5 kat doluyken vuruşlar %5 can çalar. [Brigandin varsa] : Savaş Yarası eşiğinin altındayken her hasar 2 Öfke katı verir.
+      Turuncu : +%4 Saldırı hızı. Kat başına +%4, en fazla 5 kat; dolu Öfke %8 can çalar. [Brigandin varsa] : Eşiğin altındayken Öfke katları sönmez.
 
 8. Demir Eldiven   (iron_gauntlets)
    Görünüş          : Ağır koyu demir
    Simge            : Art/UI/Inventory/Wear/iron_gauntlets.png
    Şu anki değerler : +%10 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Demir Pençe* — Ağır demir eldiven kalkanı daha sert iter: Kalkan Darbesi daha çok hasar verir ve daha uzun sersemletir; üst tierlerde düşmanın saldırı hazırlığını keser. Göğüslük'le (Ön Levha) önden savaşan bir takım olur.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Kalkan Darbesi +4 hasar.
+      Mavi    : +%2 Saldırı hızı. Kalkan Darbesi +6 hasar, sersemletme +0,2 saniye.
+      Mor     : +%3 Saldırı hızı. Kalkan Darbesi +8 hasar, sersemletme +0,3 saniye; darbe düşmanın saldırı hazırlığını keser (saldırısı boşa gider). [Göğüslük varsa] : Ön Levha'dan seken her ok +3 Gerilim verir.
+      Turuncu : +%4 Saldırı hızı. Kalkan Darbesi +12 hasar, sersemletme +0,5 saniye, hazırlığı keser; darbenin vurduğu her düşman 2 can yeniler. [Göğüslük varsa] : Ön Levha'nın ok sekme ihtimali +%10.
 
 9. Levha Eldiven   (plate_gauntlets)
    Görünüş          : Cilalı çelik levha
    Simge            : Art/UI/Inventory/Wear/plate_gauntlets.png
    Şu anki değerler : +%11 Saldırı hızı
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Ağır El* — Levha eldivenle her birkaç savurmada bir *Ağır Darbe* inersin: daha çok hasar, daha çok itme, kısa sersemletme. Turuncuda duvara çarpan düşman ek hasar alır. Levha Zırh'ın Kale Duruşu'yla yerinde durup ezen oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +%1 Saldırı hızı
-      Mavi    : +%2 Saldırı hızı
-      Mor     : +%3 Saldırı hızı
-      Turuncu : +%4 Saldırı hızı
+      Yeşil   : +%1 Saldırı hızı. Ağır El: her 4. savurma Ağır Darbe (+%20 hasar, %50 fazla itme).
+      Mavi    : +%2 Saldırı hızı. Her 4. savurma, +%25 hasar; Ağır Darbe 0,2 saniye sersemletir.
+      Mor     : +%3 Saldırı hızı. Her 3. savurma, +%30 hasar, 0,3 saniye sersemletme. [Levha Zırh varsa] : Kale Duruşu en yüksekteyken her savurma Ağır Darbe olur.
+      Turuncu : +%4 Saldırı hızı. Her 3. savurma, +%40 hasar, 0,4 saniye sersemletme; Ağır Darbe'yle duvara çarpan düşman 10 ek hasar alır. [Levha Zırh varsa] : Yerinde dururken Ağır Darbe %20 daha fazla hasar verir.
 
 10. Şövalye Eldiveni   (knight_gauntlets)
    Görünüş          : Cilalı çelik, altın süslemeli
