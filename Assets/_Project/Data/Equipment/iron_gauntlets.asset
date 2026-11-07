@@ -35,20 +35,42 @@ MonoBehaviour:
     - stat: 3
       operation: 1
       value: 1.01
-    effects: []
+    effects:
+    - effect: 330
+      value: 4
   - modifiers:
     - stat: 3
       operation: 1
       value: 1.02
-    effects: []
+    effects:
+    - effect: 330
+      value: 6
+    - effect: 331
+      value: 0.2
   - modifiers:
     - stat: 3
       operation: 1
       value: 1.03
-    effects: []
+    effects:
+    - effect: 330
+      value: 8
+    - effect: 331
+      value: 0.3
+    - effect: 333
+      value: 3
   - modifiers:
     - stat: 3
       operation: 1
       value: 1.04
-    effects: []
+    effects:
+    - effect: 330
+      value: 12
+    - effect: 331
+      value: 0.5
+    - effect: 332
+      value: 2
+    - effect: 333
+      value: 3
+    - effect: 334
+      value: 0.1
   hasTiers: 1

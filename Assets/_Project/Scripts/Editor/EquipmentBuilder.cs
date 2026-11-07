@@ -1415,6 +1415,33 @@ namespace ShardsOfTheRealm.EditorTools
                         E(EquipmentEffect.LastRunDodgeCooldown, 0.20f), E(EquipmentEffect.LastRunRestoreDodge, 1f),
                         E(EquipmentEffect.WearSetLastRunKillHeal, 3f)),
                 };
+                case "breastplate": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.FrontPlate, 0.08f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.FrontPlate, 0.12f), E(EquipmentEffect.ArrowDeflect, 0.10f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.FrontPlate, 0.15f), E(EquipmentEffect.ArrowDeflect, 0.20f),
+                        E(EquipmentEffect.ArrowReturn, 1f), E(EquipmentEffect.WearSetBackPlate, 0.08f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.FrontPlate, 0.20f), E(EquipmentEffect.ArrowDeflect, 0.30f),
+                        E(EquipmentEffect.ArrowReturn, 1f), E(EquipmentEffect.FrontBlockGrit, 0.20f), E(EquipmentEffect.WearSetBackPlate, 0.12f)),
+                };
+                case "iron_gauntlets": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.IronBashDamage, 4f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.IronBashDamage, 6f), E(EquipmentEffect.IronBashStun, 0.2f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.IronBashDamage, 8f), E(EquipmentEffect.IronBashStun, 0.3f),
+                        E(EquipmentEffect.WearSetDeflectGrit, 3f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.IronBashDamage, 12f), E(EquipmentEffect.IronBashStun, 0.5f),
+                        E(EquipmentEffect.IronBashHeal, 2f), E(EquipmentEffect.WearSetDeflectGrit, 3f), E(EquipmentEffect.WearSetDeflectChance, 0.10f)),
+                };
+                case "iron_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.BashLunge, 0.5f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.BashLunge, 1f), E(EquipmentEffect.KnockbackReduction, 0.20f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.BashLunge, 1.5f), E(EquipmentEffect.KnockbackReduction, 0.20f),
+                        E(EquipmentEffect.BashLungePush, 1f), E(EquipmentEffect.WearSetBashGuardBack, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.BashLunge, 2f), E(EquipmentEffect.KnockbackReduction, 0.20f),
+                        E(EquipmentEffect.BashLungePush, 1f), E(EquipmentEffect.BashLungeInvulnerable, 1f), E(EquipmentEffect.WearSetBashGuardBack, 2f)),
+                };
                 default: return null;
             }
         }

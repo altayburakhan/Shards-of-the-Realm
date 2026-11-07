@@ -142,7 +142,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float PendingAttackMultiplier { get; set; } = 1f;
 
         /// <summary>Saldırı ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
-        public Vector2 Aim => hasAim ? aim : movement.Facing;
+        public Vector2 Aim => hasAim ? aim : movement != null ? movement.Facing : Vector2.down;
 
         public bool IsSwinging => Time.time < swingStartedAt + swingVisualSeconds;
         public float SwingVisualSeconds => swingVisualSeconds;

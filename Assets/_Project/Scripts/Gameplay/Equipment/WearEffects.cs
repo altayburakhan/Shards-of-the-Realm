@@ -76,6 +76,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
             if (dodge != null)
                 dodge.Dodged += OnDodged;
+            if (TryGetComponent(out ShieldBash bashing))
+            {
+                bashing.Bashed += OnBashed;
+                bashing.HitLanded += OnBashHit;
+            }
             subscribed = true;
         }
 
@@ -98,6 +103,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             }
             if (dodge != null)
                 dodge.Dodged -= OnDodged;
+            if (TryGetComponent(out ShieldBash bashing))
+            {
+                bashing.Bashed -= OnBashed;
+                bashing.HitLanded -= OnBashHit;
+            }
             subscribed = false;
         }
 
@@ -115,6 +125,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickRing();
             TickScale();
             TickBrigand();
+            TickIron();
         }
 
         private GameObject lastBlockedSource;
@@ -127,6 +138,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         private void OnBlockAbsorbed(int prevented, bool perfect)
         {
+            FrontBlockGritBonus(prevented, perfect);
             ChainOnBlock(lastBlockedSource, perfect);
             lastBlockedSource = null;
         }
@@ -166,7 +178,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var amount = PaddingFilter(hit);
             amount = TrapFilter(hit, amount);
             amount = GritGuardFilter(amount);
-            var knockback = BlockKnockback(hit);
+            amount = PlateFilter(hit, amount);
+            var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
             return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;

@@ -663,6 +663,36 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         LastRunRestoreDodge,
         /// <summary>Giysi takımı: eşik altındayken her öldürme bu kadar can daha yeniler.</summary>
         WearSetLastRunKillHeal,
+        /// <summary>Göğüslük, Ön Levha: önünden gelen vuruşlar bu oranda az hasar verir.</summary>
+        FrontPlate,
+        /// <summary>Önden gelen okların sekme (hasar vermeme) olasılığı.</summary>
+        ArrowDeflect,
+        /// <summary>1 ise seken ok atana çarpar.</summary>
+        ArrowReturn,
+        /// <summary>Önden blokladığın vuruşlar bu oranda fazla Gerilim verir.</summary>
+        FrontBlockGrit,
+        /// <summary>Giysi takımı: arkadan gelen vuruşlar bu oranda az hasar verir.</summary>
+        WearSetBackPlate,
+        /// <summary>Demir Eldiven, Demir Pençe: Kalkan Darbesi'ne ek hasar.</summary>
+        IronBashDamage,
+        /// <summary>Kalkan Darbesi'nin ek sersemletmesi (sn).</summary>
+        IronBashStun,
+        /// <summary>Kalkan Darbesi'nin vurduğu her düşman bu kadar can yeniler.</summary>
+        IronBashHeal,
+        /// <summary>Giysi takımı: seken her ok bu kadar Gerilim verir.</summary>
+        WearSetDeflectGrit,
+        /// <summary>Giysi takımı: ok sekme olasılığına ekleme.</summary>
+        WearSetDeflectChance,
+        /// <summary>Demir Çizme, Demir Topuk: Kalkan Darbesi'nde bu kadar birim ileri atılırsın.</summary>
+        BashLunge,
+        /// <summary>Geri savrulma bu oranda az (her zaman).</summary>
+        KnockbackReduction,
+        /// <summary>1 ise atılırken yoldaki düşmanları itersin.</summary>
+        BashLungePush,
+        /// <summary>1 ise atılırken hasar almazsın.</summary>
+        BashLungeInvulnerable,
+        /// <summary>Giysi takımı: Kalkan Darbesi'nden sonra bu kadar sn Ön Levha arkayı da korur.</summary>
+        WearSetBashGuardBack,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>
