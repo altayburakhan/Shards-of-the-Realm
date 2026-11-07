@@ -806,56 +806,56 @@ ZIRHLAR
    Simge            : Art/Characters/Armor/knight_armor_icon.png
    Şu anki değerler : +55 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Düello* — Şövalye tek rakibe odaklanır: odada ilk vurduğun düşman *Rakip* olur (üstünde altın işaret). Rakip'e daha çok hasar verir, ondan daha az hasar alırsın. Rakip ölünce en yakın düşman yeni Rakip olur. Boss hep Rakip'tir. Kalabalıkta tek tek avlanan oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Düello: Rakip'e %8 fazla hasar.
+      Mavi    : +10 Zırh. Rakip'e %10 fazla hasar, Rakip'ten %10 az hasar.
+      Mor     : +15 Zırh. Rakip'e %12 fazla, Rakip'ten %12 az hasar; Rakip ölünce 5 can yenilenir. [Şövalye Çizmesi + Şövalye Eldiveni varsa] : Rakip ölünce +10 Gerilim.
+      Turuncu : +20 Zırh. Rakip'e %15 fazla, Rakip'ten %15 az hasar; Rakip ölünce 8 can ve sonraki Kalkan Darbesi Gerilim harcamaz. [Şövalye Çizmesi + Şövalye Eldiveni varsa] : Rakip ölünce +15 Gerilim ve 2 saniye %15 hareket hızı.
 
 11. Gölge Zırhı   (shadow_armor)
    Görünüş          : Siyah zırh, ortasında parlayan mor taş
    Simge            : Art/Characters/Armor/shadow_armor_icon.png
    Şu anki değerler : +55 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Gölge Örtüsü* — Taklanın ardından kısa süre gölgeye karışırsın (*Gölge*). Gölge'deyken ilk vuruşun çok daha sert iner; üst tierlerde kesin kritiktir ve okçular seni hedef alamaz. Taklayla girip vurup çıkan oyuncu için.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Gölge Örtüsü: takladan sonra 1,5 saniye Gölge; Gölge'deki ilk vuruş %20 fazla hasar verir.
+      Mavi    : +10 Zırh. Gölge 2 saniye, ilk vuruş %30 fazla; Gölge'deyken okçular sana yeni ok atamaz.
+      Mor     : +15 Zırh. Gölge'deki ilk vuruş kesin kritik; Çürüme direnci +%15. [Gölge Çizmesi + Gölge Eldiveni varsa] : Gölge'den vuruşla bir düşman öldürürsen 1 takla hakkın geri gelir.
+      Turuncu : +20 Zırh. Gölge 2,5 saniye; ilk vuruş kesin kritik ve %20 fazla hasar; Gölge'deyken alınan hasar %20 az. Çürüme direnci +%20. [Gölge Çizmesi + Gölge Eldiveni varsa] : Gölge'den öldürme takla hakkını geri verir ve 1 saniye yeniden Gölge'ye girersin.
 
 12. Ejder Pulu Zırh   (dragonscale_armor)
    Görünüş          : Ejder pullarından zırh
    Simge            : Art/Characters/Armor/dragonscale_armor_icon.png
    Şu anki değerler : +60 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Ejder Kanı* — Ejder pulları ateşe dayanır ve ateşi besler: yüksek Ateş direnci, vuruşların düşmanı yakabilir, yanan düşmanlar sana daha az zarar verir. Turuncuda can azalınca bir kez *Ejder Kükremesi* patlar. Ateş tipli kılıçlarla (Magma, Kor, Anka, Kül) çok iyi gider.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. Ateş direnci +%20.
+      Mavi    : +10 Zırh. Ateş direnci +%30; kılıç vuruşu %10 ihtimalle düşmanı 2 saniye yakar (saniyede 3 Ateş hasarı).
+      Mor     : +15 Zırh. Ateş direnci +%40; yakma ihtimali %15; yanan düşmanlardan alınan hasar %10 az. [Ejder Pulu Çizme + Ejder Pulu Eldiven varsa] : Yanan bir düşman ölünce yanma yakındaki 1 düşmana sıçrar.
+      Turuncu : +20 Zırh. Ateş direnci +%50; yakma ihtimali %20, 3 saniye; Ejder Kükremesi: canın %30'un altına düşünce (bölümde bir kez) çevrene 25 Ateş hasarı verir ve düşmanları iter. [Ejder Pulu Çizme + Ejder Pulu Eldiven varsa] : Yanma 2 düşmana sıçrar.
 
 13. Kristal Zırh   (crystal_armor)
    Görünüş          : Buz mavisi kristal zırh
    Simge            : Art/Characters/Armor/crystal_armor_icon.png
    Şu anki değerler : +60 Zırh
    Yeni ad          : 
-   Özellikler       : 
-   Özel yetenek (Z) : 
+   Özellikler       : *Kristal Parçaları* — Zırhın üstünde kristal parçaları büyür. Her parça bir vuruşu emer ve kırılır; kırılan parça bir süre sonra yeniden büyür. Üst tierlerde kırılan parça etrafa saçılıp düşmanlara vurur. Ayrıca Su'ya direnç verir. Ağır tek vuruşlara (boss, dev iskelet) karşı en iyi zırh.
+   Özel yetenek (Z) : -
    Tierler (Beyaz / Yeşil / Mavi / Mor / Turuncu):
       Beyaz   : -
-      Yeşil   : +5 Zırh
-      Mavi    : +10 Zırh
-      Mor     : +15 Zırh
-      Turuncu : +20 Zırh
+      Yeşil   : +5 Zırh. 1 Kristal Parçası: bir vuruşun hasarının %50'sini emer ve kırılır; 20 saniyede yeniden büyür.
+      Mavi    : +10 Zırh. Parça 15 saniyede yeniden büyür. Su direnci +%10.
+      Mor     : +15 Zırh. 2 parça, 15 saniyede büyür; kırılan parça çevresindeki düşmanlara 10 Fiziksel hasar verir. Su direnci +%15. [Kristal Çizme + Kristal Eldiven varsa] : Parça kırılınca 1 saniye hasar almazsın.
+      Turuncu : +20 Zırh. 2 parça, 12 saniyede büyür; parça vuruşu tamamen emer; kırılınca çevreye 15 hasar verir ve düşmanları 1 saniye yavaşlatır. Su direnci +%20. [Kristal Çizme + Kristal Eldiven varsa] : Parça kırılınca 1,5 saniye hasar almazsın.
 
 
 ############################################################
