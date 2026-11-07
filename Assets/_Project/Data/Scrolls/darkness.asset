@@ -16,5 +16,8 @@ MonoBehaviour:
   displayName: "Karanl\u0131k Par\u015F\xF6meni"
   description: "I\u015F\u0131klar s\xF6ner; d\xFC\u015Fmanlar 2 kat alt\u0131n d\xFC\u015F\xFCr\xFCr."
   icon: {fileID: 21300000, guid: aad512091eee6a443b2be3b370bbbe6a, type: 3}
-  modifiers: []
+  modifiers:
+  - parameter: 15
+    operation: 1
+    value: 0
   rules: 01000000i

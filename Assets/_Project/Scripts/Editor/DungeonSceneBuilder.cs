@@ -482,7 +482,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Bölüm kuralı getiren parşömenler (RoomRule): başlangıçta verilmez, yerden ve düşmanlardan çıkar.</summary>
         public static readonly (string id, string name, RoomRule rule, GenerationModifier[] modifiers)[] RuleScrolls =
         {
-            ("darkness", "Karanlık Parşömeni", RoomRule.Darkness, new GenerationModifier[0]),
+            // Karanlıkta görülmeyen çukura düşülmesin (SHA-14): bu bölümde çukur oyulmaz.
+            ("darkness", "Karanlık Parşömeni", RoomRule.Darkness,
+                new[] { GenerationModifier.Multiply(GenerationParameter.PitChance, 0f) }),
             ("giant_hunt", "Dev Avı Parşömeni", RoomRule.GiantHunt,
                 new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 0.45f) }),
             ("bone_legion", "Kemik Ordusu Parşömeni", RoomRule.BoneLegion,

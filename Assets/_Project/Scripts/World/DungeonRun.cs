@@ -804,6 +804,7 @@ namespace ShardsOfTheRealm.World
             {
                 Rules.Prepare(CurrentRules);
                 Rules.MapFragments = SpawnPlanner.HasFeature(CurrentSynergies, SynergyFeature.HiddenChest);
+                Rules.LevelHasPits = level.CurrentMap != null && level.CurrentMap.Count(CellType.Pit) > 0;
             }
             spawnDirector.Spawn(level.CurrentMap, level.Seed, level.Settings, CurrentSynergies);
             if (Rules != null)

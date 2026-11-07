@@ -77,6 +77,12 @@ namespace ShardsOfTheRealm.World
         /// <summary>Bu bölümde kehanetle gelen kural (yoksa None).</summary>
         public RoomRule OracleRule { get; private set; }
 
+        /// <summary>
+        /// Bölümde çukur var mı (DungeonRun her bölümde ayarlar). Varsa Kehanet Karanlık getirmez: karanlıkta görülmeyen
+        /// çukura düşülmesin (SHA-14; Karanlık parşömeniyle kurulan bölümde zaten çukur oyulmaz).
+        /// </summary>
+        public bool LevelHasPits { get; set; }
+
         /// <summary>Saklı Zenginlik (Hazine + Keşif): yadigârlar harita parçasıdır; DungeonRun her bölümde ayarlar.</summary>
         public bool MapFragments { get; set; }
         public const int FragmentGold = RuleValues.FragmentGold;
@@ -157,7 +163,7 @@ namespace ShardsOfTheRealm.World
             var choices = new List<RoomRule>();
             foreach (var rule in OracleRules)
             {
-                if (!Has(rule))
+                if (!Has(rule) && !(rule == RoomRule.Darkness && LevelHasPits))
                     choices.Add(rule);
             }
             if (choices.Count == 0)
