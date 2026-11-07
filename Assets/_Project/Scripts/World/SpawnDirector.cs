@@ -147,7 +147,7 @@ namespace ShardsOfTheRealm.World
         {
             if (challengePrefab == null || map == null)
                 return null;
-            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed, ChallengeShrine.ShrineStream, avoid);
+            var cell = PickFeatureCell(map, mapSeed, ChallengeShrine.ShrineStream, avoid);
             if (cell == null)
                 return null;
             var instance = Create(challengePrefab, cell.Value);
@@ -392,7 +392,7 @@ namespace ShardsOfTheRealm.World
             }
             for (var i = chests.Count; i < MinMysteryChests && chestPrefab != null; i++)
             {
-                var cell = AngelPlacement.PickCell(currentMap, LastPlan, currentMapSeed,
+                var cell = PickFeatureCell(currentMap, currentMapSeed,
                     SeedHash.Combine(MysteryChest.MysteryStream, (ulong)i), chests.ConvertAll(c => CellOf(c.transform.position)));
                 if (cell == null)
                     break;
@@ -463,7 +463,7 @@ namespace ShardsOfTheRealm.World
         {
             if (oraclePrefab == null || currentMap == null)
                 return null;
-            var cell = AngelPlacement.PickCell(currentMap, LastPlan, currentMapSeed, OracleStone.OracleStream, null);
+            var cell = PickFeatureCell(currentMap, currentMapSeed, OracleStone.OracleStream, null);
             if (cell == null)
                 return null;
             var instance = Create(oraclePrefab, cell.Value);
@@ -668,7 +668,7 @@ namespace ShardsOfTheRealm.World
         {
             if (cursedChestPrefab == null || map == null)
                 return null;
-            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed, CursedChest.CursedStream, avoid);
+            var cell = PickFeatureCell(map, mapSeed, CursedChest.CursedStream, avoid);
             if (cell == null)
                 return null;
             var instance = Create(cursedChestPrefab, cell.Value);
@@ -688,7 +688,7 @@ namespace ShardsOfTheRealm.World
         {
             if (altarPrefab == null || map == null)
                 return null;
-            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed, BloodAltar.AltarStream, avoid);
+            var cell = PickFeatureCell(map, mapSeed, BloodAltar.AltarStream, avoid);
             if (cell == null)
                 return null;
             var instance = Create(altarPrefab, cell.Value);
@@ -696,6 +696,39 @@ namespace ShardsOfTheRealm.World
                 return null;
             altar.Used += _ => AltarUsed?.Invoke();
             return altar;
+        }
+
+        /// <summary>
+        /// Özel nesnelerin (melek, sunak, meydan okuma taşı, Kehanet Taşı, gizem ve lanetli sandık) birbirinden en az bu kadar
+        /// hücre uzak durması: üst üste ya da yan yana çıkmasınlar (SHA-11).
+        /// </summary>
+        public const int FeatureSpacing = 2;
+        private readonly List<Vector2Int> featureCells = new List<Vector2Int>();
+
+        /// <summary>Bu bölümde yerleşmiş özel nesnelerin hücreleri.</summary>
+        public IReadOnlyList<Vector2Int> FeatureCells => featureCells;
+
+        /// <summary>
+        /// Özel nesneye yer seçer: önce diğer özel nesnelerden FeatureSpacing uzakta; öyle yer yoksa yalnız onların hücresi
+        /// dışında. Seçilen hücre ayrılır.
+        /// </summary>
+        public Vector2Int? PickFeatureCell(MapData map, ulong mapSeed, ulong stream, IEnumerable<Vector2Int> avoid)
+        {
+            var exact = new List<Vector2Int>(featureCells);
+            if (avoid != null)
+                exact.AddRange(avoid);
+            var spaced = new List<Vector2Int>();
+            foreach (var cell in exact)
+            {
+                for (var dy = -FeatureSpacing; dy <= FeatureSpacing; dy++)
+                for (var dx = -FeatureSpacing; dx <= FeatureSpacing; dx++)
+                    spaced.Add(new Vector2Int(cell.x + dx, cell.y + dy));
+            }
+            var picked = AngelPlacement.PickCell(map, LastPlan, mapSeed, stream, spaced) ??
+                         AngelPlacement.PickCell(map, LastPlan, mapSeed, stream, exact);
+            if (picked.HasValue)
+                featureCells.Add(picked.Value);
+            return picked;
         }
 
         /// <summary>Dünyadaki noktanın hücresi.</summary>
@@ -708,7 +741,7 @@ namespace ShardsOfTheRealm.World
         {
             if (deathAngelPrefab == null || map == null)
                 return null;
-            var cell = AngelPlacement.PickCell(map, LastPlan, mapSeed);
+            var cell = PickFeatureCell(map, mapSeed, AngelPlacement.AngelStream, null);
             if (cell == null)
                 return null;
             var instance = Create(deathAngelPrefab, cell.Value);
@@ -961,6 +994,7 @@ namespace ShardsOfTheRealm.World
             }
             spawned.Clear();
             hiddenObjects.Clear();
+            featureCells.Clear();
             // Listeye girmeden altına konmuş yerdeki eşyalar da gitsin: yoksa yeni haritada aynı yerde, duvar içinde
             // kalırlar (SHA-9).
             for (var i = transform.childCount - 1; i >= 0; i--)
