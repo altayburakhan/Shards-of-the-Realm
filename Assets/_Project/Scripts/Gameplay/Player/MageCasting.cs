@@ -14,7 +14,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Atarken asa savrulur (PlayerCombat.PlayGesture). Yalnızca büyücüde açık (PlayerClassLoadout).
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
-    public class MageCasting : MonoBehaviour
+    public partial class MageCasting : MonoBehaviour
     {
         [Tooltip("Okun hızı (birim/sn).")]
         [SerializeField] private float boltSpeed = 10f;
@@ -59,6 +59,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 dodge = GetComponent<PlayerDodge>();
             if (dodge != null)
                 dodge.Blinked += OnBlinked;
+            if (Echo != null)
+                Echo.GhostSpawned += OnGhostSpawned;
         }
 
         private void OnDisable()
@@ -66,30 +68,21 @@ namespace ShardsOfTheRealm.Gameplay.Player
             queue.Combined -= OnCombined;
             if (dodge != null)
                 dodge.Blinked -= OnBlinked;
+            if (echo != null)
+                echo.GhostSpawned -= OnGhostSpawned;
         }
 
-        /// <summary>Işınlanma: kalkışta ve varışta mor kürecik patlaması, arada sönen ince iz.</summary>
         private void OnBlinked(Vector2 from, Vector2 to)
         {
-            if (!Application.isPlaying)
-                return;
-            var sprite = BoltSprite();
-            for (var i = 0; i < 10; i++)
-            {
-                var dir = (Vector2)(Quaternion.Euler(0f, 0f, i * 36f) * Vector2.right);
-                Mote(from, dir * 0.6f, sprite, 0.25f, 1.2f, 0.4f);
-                Mote(to + dir * 0.7f, -dir * 0.6f, sprite, 0.2f, 0.5f, 1.3f);
-            }
-            if ((to - from).sqrMagnitude > 0.01f)
-                Line(from, to, 0.12f, new Color(0.6f, 0.5f, 1f));
-            Spark(to, sprite, 2f);
+            if (Application.isPlaying)
+                ShowBlink(from, to);
         }
 
         /// <summary>Türetme anı: oyuncunun üstünde türeyen elementin renginde kısa parlama ve çınlama.</summary>
         private void OnCombined(int slot, MagicElement result)
         {
             Echo?.Add(MageEcho.PerCombine);
-            Spark((Vector2)transform.position + Vector2.up * 0.6f, ElementSprite(result), 1.6f);
+            Spark((Vector2)transform.position + Vector2.up * 0.8f, ElementIcon(result), 0.8f);
             SfxPlayer.Play(SfxId.ArcaneEcho, transform.position);
         }
 
@@ -227,7 +220,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (!spell.HasValue)
             {
                 LastBolt = SpawnBolt(origin, aim, damage, critical, DamageType.Physical, boltKnockback, boltSpeed, boltRange,
-                    1f, BoltSprite());
+                    1f, BoltSprite(), null);
                 SfxPlayer.Play(SfxId.ArrowShoot, center);
                 return;
             }
@@ -236,7 +229,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 case SpellForm.Boulder:
                     LastBolt = SpawnBolt(origin, aim, damage, critical, value.Type, value.Knockback(boltKnockback),
-                        boltSpeed * value.SpeedFactor, value.Range(boltRange), value.Scale, ElementSprite(value.Dominant));
+                        boltSpeed * value.SpeedFactor, value.Range(boltRange), value.Scale, ElementSprite(value.Dominant),
+                        value.Dominant);
                     LastBolt.Pierces = value.Pierces;
                     LastBolt.IgnoresArmor = value.IgnoresArmor;
                     var push = aim * value.Knockback(boltKnockback);
@@ -271,7 +265,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var arc = SpellShape.SprayArcDegrees(spell);
             MeleeHitScanner.FindTargets(center, aim, length, arc, Faction.Enemy, hits);
             Strike(spell, damage, critical, aim, false, center);
-            // Geçici görsel: koni boyunca saçılan element kürecikleri.
+            if (ShowSpray(origin, aim, length, arc, spell.Dominant))
+                return;
             var sprite = ElementSprite(spell.Dominant);
             var motes = 6 + 3 * spell.Count;
             for (var i = 0; i < motes; i++)
@@ -291,7 +286,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
             MeleeHitScanner.FindTargetsInBox(center, new Vector2(length, width), angle, Faction.Enemy, hits);
             Strike(spell, damage, critical, aim, false, from);
-            Line(origin, origin + aim * length, width, ElementColor(spell.Dominant));
+            ShowBolt(origin, origin + aim * length, width, spell.Dominant);
             if (spell.ChainJumps > 0)
                 Chain(spell, damage, critical);
         }
@@ -332,7 +327,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     jumps++;
                     struck.Add(next);
                     Hit(spell, next, damage, critical, (to - at).normalized);
-                    Line(at, to, SpellShape.BeamWidth * 0.7f, ElementColor(spell.Dominant));
+                    ShowBolt(at, to, SpellShape.BeamWidth * 0.7f, spell.Dominant);
                 }
             }
             SfxPlayer.Play(SfxId.LightningChain, transform.position);
@@ -348,18 +343,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (spell.CloudSeconds > 0f)
             {
                 var blind = spell.BlindSeconds;
-                MageZone.Spawn(center, radius, spell.CloudSeconds, ElementColor(MagicElement.Steam), glowMaterial,
-                    sortingOrder, target => Blind.Apply(target, ElementSpell.MissChance, Mathf.Min(blind, 1f)));
+                DressZone(MageZone.Spawn(center, radius, spell.CloudSeconds, ElementColor(MagicElement.Steam), glowMaterial,
+                    sortingOrder, target => Blind.Apply(target, ElementSpell.MissChance, Mathf.Min(blind, 1f))), MagicElement.Steam);
             }
             if (spell.GroundSeconds > 0f)
                 Ground(center, spell, radius);
-            var sprite = ElementSprite(spell.Dominant);
-            var motes = 14 + 4 * spell.Count;
-            for (var i = 0; i < motes; i++)
-            {
-                var dir = (Vector2)(Quaternion.Euler(0f, 0f, i * 360f / motes) * Vector2.right);
-                Mote(center + dir * 0.3f, dir * (radius - 0.3f), sprite, 0.25f, 1f, 1.4f);
-            }
+            ShowRing(center, radius, spell.Dominant);
         }
 
         /// <summary>hits'teki düşmanlara vurur (duvar arkasındakiler hariç); outward ise itme oyuncudan dışa doğru.</summary>
@@ -399,9 +388,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var burnDps = spell.BurnDamagePerSecond;
             var source = gameObject;
-            MageZone.Spawn(center, radius > 0f ? radius : spell.GroundRadius, spell.GroundSeconds,
+            DressZone(MageZone.Spawn(center, radius > 0f ? radius : spell.GroundRadius, spell.GroundSeconds,
                 ElementColor(MagicElement.Magma), glowMaterial, sortingOrder,
-                target => Burn.Ignite(target, ElementSpell.BurnBaseSeconds, Mathf.Max(1, burnDps), source));
+                target => Burn.Ignite(target, ElementSpell.BurnBaseSeconds, Mathf.Max(1, burnDps), source)), MagicElement.Magma);
         }
 
         /// <summary>Biçime ve baskın elemente göre atış sesi.</summary>
@@ -557,8 +546,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             switch (reaction)
             {
                 case MagicElement.Steam:
-                    MageZone.Spawn(at, ReactionCloudRadius, ReactionCloudSeconds, ElementColor(MagicElement.Steam), glowMaterial,
-                        sortingOrder, t => Blind.Apply(t, ElementSpell.MissChance, 1f));
+                    DressZone(MageZone.Spawn(at, ReactionCloudRadius, ReactionCloudSeconds, ElementColor(MagicElement.Steam),
+                        glowMaterial, sortingOrder, t => Blind.Apply(t, ElementSpell.MissChance, 1f)), MagicElement.Steam);
                     target.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Water);
                     break;
                 case MagicElement.Poison:
@@ -568,8 +557,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     target.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Poison);
                     break;
                 case MagicElement.Magma:
-                    MageZone.Spawn(at, ReactionGroundRadius, ReactionGroundSeconds, ElementColor(MagicElement.Magma), glowMaterial,
-                        sortingOrder, t => Burn.Ignite(t, ElementSpell.BurnBaseSeconds, ElementSpell.BurnDamagePerMagma, source));
+                    DressZone(MageZone.Spawn(at, ReactionGroundRadius, ReactionGroundSeconds, ElementColor(MagicElement.Magma),
+                        glowMaterial, sortingOrder,
+                        t => Burn.Ignite(t, ElementSpell.BurnBaseSeconds, ElementSpell.BurnDamagePerMagma, source)), MagicElement.Magma);
                     target.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Fire);
                     break;
                 case MagicElement.Storm:
@@ -587,7 +577,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                         if (!other.IsDead && other.TryGetComponent(out Stagger stagger))
                             stagger.Apply(away * ReactionThunderPush, other.KnockbackSeconds, ReactionThunderStun);
                     }
-                    Burst(at, ReactionThunderRadius, MagicElement.Thunder);
                     break;
                 default:
                     target.TakeDamageOverTime(Mathf.RoundToInt(damage * 1.5f), source, DamageKind.Hit, DamageType.Physical);
@@ -595,7 +584,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                         ElementSpell.ArmorBreakSeconds);
                     break;
             }
-            Spark(at + Vector2.up * 0.4f, ElementSprite(reaction), 2.2f);
+            ShowReaction(at, reaction);
             SfxPlayer.Play(ReactionSound(reaction), at);
             Echo?.Add(MageEcho.PerReaction);
         }
@@ -622,7 +611,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     visited.Add(next);
                     marks.Consume();
                     next.TakeDamageOverTime(damage, gameObject, DamageKind.Hit, DamageType.Lightning);
-                    Line(at, to, SpellShape.BeamWidth * 0.7f, ElementColor(MagicElement.Storm));
+                    ShowBolt(at, to, SpellShape.BeamWidth * 0.7f, MagicElement.Storm);
+                    ShowImpact(to, MagicElement.Storm, 1f);
                 }
             }
         }
@@ -676,7 +666,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         private Projectile SpawnBolt(Vector2 position, Vector2 direction, int damage, bool critical, DamageType type,
-            float knockback, float speed, float range, float scale, Sprite sprite)
+            float knockback, float speed, float range, float scale, Sprite sprite, MagicElement? element)
         {
             var bolt = new GameObject("MageBolt");
             bolt.transform.position = position;
@@ -700,7 +690,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             projectile.Critical = critical;
             projectile.Type = type;
             projectile.ImpactSound = SfxId.None;
-            projectile.Vanished += point => Spark(point, sprite, scale);
+            projectile.Vanished += point => ShowImpact(point, element, scale);
+            if (element.HasValue)
+                DressBolt(bolt, renderer, element.Value, range / Mathf.Max(0.1f, speed));
             projectile.Launch(direction, speed, damage, knockback, Faction.Enemy, gameObject);
             return projectile;
         }

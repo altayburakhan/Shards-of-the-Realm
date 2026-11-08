@@ -145,7 +145,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 {
                     icon.enabled = now.HasValue;
                     if (now.HasValue)
-                        icon.sprite = MageCasting.ElementSprite(now.Value);
+                        icon.sprite = MageCasting.ElementIcon(now.Value);
                 }
             }
             if (icon != null && icon.enabled)
@@ -159,7 +159,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             go.transform.SetParent(transform, false);
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sortingOrder = 40;
-            go.transform.localScale = Vector3.one * 1.3f;
+            go.transform.localScale = Vector3.one * (MageVfx.Icon(MagicElement.Fire) != null ? 0.55f : 1.3f);
             return renderer;
         }
 

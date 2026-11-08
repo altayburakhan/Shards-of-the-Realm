@@ -155,7 +155,7 @@ namespace ShardsOfTheRealm.UI
                     orb.enabled = j < n;
                     if (!orb.enabled)
                         continue;
-                    orb.sprite = MageCasting.ElementSprite(recipe[j]);
+                    orb.sprite = MageCasting.ElementIcon(recipe[j]);
                     orb.rectTransform.anchoredPosition = new Vector2((j - (n - 1) / 2f) * (RecipeOrbSize - 1f), 2f);
                 }
             }
@@ -244,7 +244,7 @@ namespace ShardsOfTheRealm.UI
                 orbs[i].enabled = filled;
                 if (!filled)
                     continue;
-                orbs[i].sprite = MageCasting.ElementSprite(queue[i]);
+                orbs[i].sprite = MageCasting.ElementIcon(queue[i]);
                 // Doluyken soldaki (en eski) sıradaki elementle düşecek.
                 orbs[i].color = full && i == 0 ? new Color(1f, 1f, 1f, OldestAlpha) : Color.white;
             }

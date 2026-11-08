@@ -26,6 +26,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private readonly List<Health> inside = new List<Health>();
 
         public float Radius => radius;
+        public float Seconds => seconds;
+
+        private Sprite[] puffFrames;
+        private float puffScale;
+        private Color puffTint;
+        private Material puffMaterial;
+
+        /// <summary>Her tıkta alanın içinde rastgele bir yerde duman tüttürür (Buhar bulutu).</summary>
+        public void SetPuffs(Sprite[] frames, float scale, Color tint, Material material)
+        {
+            puffFrames = frames;
+            puffScale = scale;
+            puffTint = tint;
+            puffMaterial = material;
+            Puff();
+        }
+
+        private void Puff()
+        {
+            if (puffFrames == null || puffFrames.Length == 0 || age >= seconds * 0.85f)
+                return;
+            var at = (Vector2)transform.position + UnityEngine.Random.insideUnitCircle * radius * 0.7f;
+            var order = spriteRenderer != null ? spriteRenderer.sortingOrder + 9 : MageVfx.SortingOrder;
+            MageVfx.Play(puffFrames, at, 0f, Vector2.one * puffScale, new Color(puffTint.r, puffTint.g, puffTint.b, 0.8f),
+                0.6f, puffMaterial, order);
+        }
 
         /// <summary>Alan kurar (oyunda; testlerde Tick elle çağrılır).</summary>
         public static MageZone Spawn(Vector2 center, float radius, float seconds, Color color, Material material,
@@ -56,6 +82,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 nextTick += TickSeconds;
                 Tick();
+                Puff();
             }
             Paint(Mathf.Clamp01(age / seconds));
             if (age >= seconds)
