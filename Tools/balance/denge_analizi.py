@@ -58,10 +58,10 @@ STATS = [
     "RhythmMaxStacks", "RhythmDamagePerStack", "RhythmAttackSpeedPerStack", "RhythmMaxCrit", "PerfectBlockKnockback",
     "PerfectBlockStunSeconds", "PerfectBlockDamage", "PerfectBlockDodgeReset", "GritCapBonus", "Armor",
     "FireResistance", "WaterResistance", "LightningResistance", "SoundResistance", "RotResistance",
-    "PoisonResistance", "BloodResistance", "GritGainBonus",
+    "PoisonResistance", "BloodResistance", "GritGainBonus", "EarthResistance",
 ]
 S = {name: i for i, name in enumerate(STATS)}
-DAMAGE_TYPES = ["physical", "fire", "water", "lightning", "sound", "rot", "poison", "blood"]
+DAMAGE_TYPES = ["physical", "fire", "water", "lightning", "sound", "rot", "poison", "blood", "earth"]
 TYPE_TR = ["Fiziksel", "Ateş", "Su", "Yıldırım", "Ses", "Çürüme", "Zehir", "Kan"]
 SLOTS = ["weapon", "shield", "armor", "boots", "gloves"]
 SLOT_TR = {"weapon": "Kılıç", "shield": "Kalkan", "armor": "Zırh", "boots": "Ayakkabı", "gloves": "Eldiven"}

@@ -1123,6 +1123,7 @@ damage_type.sound = Sound
 damage_type.rot = Rot
 damage_type.poison = Poison
 damage_type.blood = Blood
+damage_type.earth = Earth
 
 # Giysi etkileri (SHA-21)
 effect.padding_seconds = Quilted Padding: fills after {0} s without taking damage

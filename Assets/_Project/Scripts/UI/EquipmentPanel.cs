@@ -190,6 +190,7 @@ namespace ShardsOfTheRealm.UI
                 case PlayerStat.RotResistance:
                 case PlayerStat.PoisonResistance:
                 case PlayerStat.BloodResistance:
+                case PlayerStat.EarthResistance:
                     return add ? ResistanceText(modifier.stat, modifier.value) : null;
                 default:
                     return null;

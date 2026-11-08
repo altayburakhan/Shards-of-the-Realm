@@ -36,11 +36,13 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         Rot,
         Poison,
         Blood,
+        /// <summary>Toprak (büyücünün dördüncü temel elementi): kaya, deprem; iskeletlerin kemiğini kırar.</summary>
+        Earth,
     }
 
     public static class DamageTypes
     {
-        public const int Count = 8;
+        public const int Count = 9;
 
         /// <summary>Teslim biçiminin varsayılan tipi: yanma Ateş, zehir Zehir, kanama Kan, yıldırım Yıldırım, çürüme Çürüme.</summary>
         public static DamageType FromKind(DamageKind kind) => kind switch

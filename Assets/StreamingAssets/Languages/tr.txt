@@ -1125,6 +1125,7 @@ damage_type.sound = Ses
 damage_type.rot = Çürüme
 damage_type.poison = Zehir
 damage_type.blood = Kan
+damage_type.earth = Toprak
 
 # Giysi etkileri (SHA-21)
 effect.padding_seconds = Kapitone Dolgu: {0} sn hasar almazsan dolgu dolar

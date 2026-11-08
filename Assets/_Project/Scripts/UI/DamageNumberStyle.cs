@@ -27,6 +27,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color WaterColor = new Color(0.35f, 0.7f, 1f);
         public static readonly Color SoundColor = new Color(0.95f, 0.85f, 0.55f);
         public static readonly Color BloodColor = new Color(0.85f, 0.15f, 0.25f);
+        /// <summary>Toprak: kahve-toprak sarısı.</summary>
+        public static readonly Color EarthColor = new Color(0.8f, 0.6f, 0.3f);
         /// <summary>Can yenileme yazısı ("+2", yanında su damlası).</summary>
         public static readonly Color HealColor = new Color(0.4f, 1f, 0.55f);
 
@@ -71,6 +73,7 @@ namespace ShardsOfTheRealm.UI
                 case DamageType.Rot: return RotColor;
                 case DamageType.Poison: return PoisonColor;
                 case DamageType.Blood: return BloodColor;
+                case DamageType.Earth: return EarthColor;
                 default: return null;
             }
         }

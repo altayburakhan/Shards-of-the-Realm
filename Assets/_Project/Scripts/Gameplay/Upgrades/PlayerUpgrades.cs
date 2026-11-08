@@ -237,6 +237,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             DamageType.Rot => PlayerStat.RotResistance,
             DamageType.Poison => PlayerStat.PoisonResistance,
             DamageType.Blood => PlayerStat.BloodResistance,
+            DamageType.Earth => PlayerStat.EarthResistance,
             _ => PlayerStat.PhysicalResistance,
         };
 

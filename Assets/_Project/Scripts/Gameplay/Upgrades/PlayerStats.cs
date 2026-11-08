@@ -92,6 +92,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         BloodResistance,
         /// <summary>Sağlam Kalkan: bloktan dolan Gerilim bu oran kadar fazla (0.2 = %20).</summary>
         GritGainBonus,
+        /// <summary>Toprak hasarına direnç (diğer tip dirençleri gibi).</summary>
+        EarthResistance,
     }
 
     public enum StatOperation
@@ -140,6 +142,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.RotResistance:
                 case PlayerStat.PoisonResistance:
                 case PlayerStat.BloodResistance:
+                case PlayerStat.EarthResistance:
                 case PlayerStat.RhythmDamagePerStack:
                 case PlayerStat.RhythmAttackSpeedPerStack:
                 case PlayerStat.PerfectBlockDamage:
@@ -305,6 +308,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.RotResistance:
                 case PlayerStat.PoisonResistance:
                 case PlayerStat.BloodResistance:
+                case PlayerStat.EarthResistance:
                     return Mathf.Clamp(value, -1f, 1f);
                 case PlayerStat.BleedLifesteal: return Mathf.Clamp01(value);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);
