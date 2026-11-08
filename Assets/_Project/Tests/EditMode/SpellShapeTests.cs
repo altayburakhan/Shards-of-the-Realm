@@ -18,7 +18,9 @@ namespace ShardsOfTheRealm.Tests
         public void Forward_PicksByPriority()
         {
             Assert.AreEqual(SpellForm.Boulder, SpellShape.For(Spell(MagicElement.Lightning, MagicElement.Earth), false));
-            Assert.AreEqual(SpellForm.Beam, SpellShape.For(Spell(MagicElement.Fire, MagicElement.Lightning), false));
+            Assert.AreEqual(SpellForm.Beam, SpellShape.For(Spell(MagicElement.Water, MagicElement.Lightning), false), "Fırtına ışın");
+            Assert.AreEqual(SpellForm.Spray, SpellShape.For(Spell(MagicElement.Fire, MagicElement.Lightning), false), "Gök Gürültüsü dalga");
+            Assert.AreEqual(SpellForm.Boulder, SpellShape.For(Spell(MagicElement.Fire, MagicElement.Earth), false), "Magma lav topu");
             Assert.AreEqual(SpellForm.Spray, SpellShape.For(Spell(MagicElement.Fire, MagicElement.Water), false));
         }
 

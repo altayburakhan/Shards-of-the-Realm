@@ -7,7 +7,7 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Büyücünün element çubuğu (HUD): can küresinin üstünde, Kırık Hilal yuvalarıyla aynı çerçevede üç büyük yuva. Dolu
-    /// yuvada elementin renkli küresi parlar, boş yuva sönük. Doluyken bir sonraki element en eskisini (soldakini)
+    /// yuvada elementin renkli küresi parlar, boş yuva sönük; iki element birleşince türeyen yuvanın küresi bir an büyür. Doluyken bir sonraki element en eskisini (soldakini)
     /// düşürür: o yuva hafifçe solar. Sahne yüklenince oyuncu büyücüyse kendini HUD panelinin içine kurar (sahne
     /// kurulumuna dokunmaz; Dungeon da Sandbox da aynı).
     /// </summary>
@@ -26,6 +26,10 @@ namespace ShardsOfTheRealm.UI
         private Image[] frames;
         private Image[] orbs;
         private bool dirty = true;
+        private float[] pops;
+        /// <summary>Türeyen yuvanın büyüyüp sönmesi (sn) ve en fazla büyümesi.</summary>
+        public const float PopSeconds = 0.3f;
+        public const float PopScale = 0.35f;
 
         public int ShownCount { get; private set; }
 
@@ -72,8 +76,12 @@ namespace ShardsOfTheRealm.UI
         public void Bind(MageCasting mage, Sprite socket)
         {
             if (caster != null)
+            {
                 caster.Queue.Changed -= MarkDirty;
+                caster.Queue.Combined -= OnCombined;
+            }
             caster = mage;
+            pops = new float[ElementQueue.Capacity];
             if (frames == null)
             {
                 frames = new Image[ElementQueue.Capacity];
@@ -89,16 +97,28 @@ namespace ShardsOfTheRealm.UI
                 }
             }
             if (caster != null)
+            {
                 caster.Queue.Changed += MarkDirty;
+                caster.Queue.Combined += OnCombined;
+            }
             dirty = true;
         }
 
         private void MarkDirty() => dirty = true;
 
+        private void OnCombined(int slot, MagicElement result)
+        {
+            if (pops != null && slot >= 0 && slot < pops.Length)
+                pops[slot] = PopSeconds;
+        }
+
         private void OnDestroy()
         {
             if (caster != null)
+            {
                 caster.Queue.Changed -= MarkDirty;
+                caster.Queue.Combined -= OnCombined;
+            }
         }
 
         private void LateUpdate()
@@ -114,6 +134,11 @@ namespace ShardsOfTheRealm.UI
             }
             if (dirty)
                 Refresh();
+            for (var i = 0; pops != null && i < pops.Length; i++)
+            {
+                pops[i] = Mathf.Max(0f, pops[i] - Time.unscaledDeltaTime);
+                orbs[i].rectTransform.localScale = Vector3.one * (1f + PopScale * (pops[i] / PopSeconds));
+            }
         }
 
         /// <summary>Yuvaları çubuğa göre boyar (testler elle çağırabilir).</summary>

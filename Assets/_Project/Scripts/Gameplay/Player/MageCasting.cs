@@ -31,7 +31,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public const int BoltPixels = 7;
         private const float PixelsPerUnit = 52f;
         private static Sprite boltSprite;
-        private static readonly Sprite[] elementSprites = new Sprite[4];
+        private static readonly Sprite[] elementSprites = new Sprite[ElementRecipes.ElementCount];
 
         private PlayerCombat combat;
         private readonly ElementQueue queue = new ElementQueue();
@@ -50,6 +50,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public void SetGlowMaterial(Material material) => glowMaterial = material;
 
+        private void OnEnable() => queue.Combined += OnCombined;
+
+        private void OnDisable() => queue.Combined -= OnCombined;
+
+        /// <summary>Türetme anı: oyuncunun üstünde türeyen elementin renginde kısa parlama ve çınlama.</summary>
+        private void OnCombined(int slot, MagicElement result)
+        {
+            Spark((Vector2)transform.position + Vector2.up * 0.6f, ElementSprite(result), 1.6f);
+            SfxPlayer.Play(SfxId.ArcaneEcho, transform.position);
+        }
+
         private PlayerCombat Combat => combat != null ? combat : combat = GetComponent<PlayerCombat>();
 
         /// <summary>Çubuğa element ekler (doluysa en eskisi düşer). Kapalıyken eklemez.</summary>
@@ -67,7 +78,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private readonly System.Collections.Generic.List<Health> hits = new System.Collections.Generic.List<Health>();
 
-        /// <summary>Sol tık: ileri atar (boş çubukta temel ok; Toprak kaya, Yıldırım ışın, yoksa püskürtme).</summary>
+        /// <summary>Sol tık: ileri atar (boş çubukta temel ok; Toprak/Kristal/Magma ağır mermi, Yıldırım/Fırtına ışın, yoksa püskürtme).</summary>
         public bool TryCastForward() => TryCast(false);
 
         /// <summary>Sağ tık: çubuktaki elementleri çevrene halka olarak atar (boş çubukta hiçbir şey).</summary>
@@ -104,8 +115,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     case SpellForm.Boulder:
                         LastBolt = SpawnBolt(origin, aim, damage, critical, value.Type, value.Knockback(boltKnockback),
                             boltSpeed * value.SpeedFactor, value.Range(boltRange), value.Scale, ElementSprite(value.Dominant));
+                        LastBolt.Pierces = value.Pierces;
+                        LastBolt.IgnoresArmor = value.IgnoresArmor;
                         var source = gameObject;
-                        LastBolt.Struck += (target, _) => ApplyEffects(value, target, source);
+                        var push = aim * value.Knockback(boltKnockback);
+                        LastBolt.Struck += (target, _) =>
+                        {
+                            // Gök Gürültüsü: kaya da sersemletir.
+                            if (value.StunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                                stagger.Apply(push, target.KnockbackSeconds, value.StunSeconds);
+                            ApplyEffects(value, target, source);
+                        };
+                        // Magma: lav topu söndüğü yerde yanan zemin bırakır.
+                        if (value.GroundSeconds > 0f)
+                            LastBolt.Vanished += point => Ground(point, value);
                         break;
                     case SpellForm.Beam:
                         CastBeam(origin, aim, value, damage, critical);
@@ -117,15 +140,16 @@ namespace ShardsOfTheRealm.Gameplay.Player
                         CastRing(value, damage, critical);
                         break;
                 }
+                SfxPlayer.Play(CastSound(form.Value, value), transform.position);
             }
             else
             {
                 var damage = Mathf.RoundToInt(Combat.AttackDamage * crit);
                 LastBolt = SpawnBolt(origin, aim, damage, critical, DamageType.Physical, boltKnockback, boltSpeed, boltRange,
                     1f, BoltSprite());
+                SfxPlayer.Play(SfxId.ArrowShoot, transform.position);
             }
             Combat.PlayGesture();
-            SfxPlayer.Play(SfxId.ArrowShoot, transform.position);
             return true;
         }
 
@@ -157,6 +181,49 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MeleeHitScanner.FindTargetsInBox(center, new Vector2(length, width), angle, Faction.Enemy, hits);
             Strike(spell, damage, critical, aim, false);
             Line(origin, origin + aim * length, width, ElementColor(spell.Dominant));
+            if (spell.ChainJumps > 0)
+                Chain(spell, damage, critical);
+        }
+
+        private readonly System.Collections.Generic.List<Health> chainCandidates = new System.Collections.Generic.List<Health>();
+
+        /// <summary>
+        /// Fırtına: ışının vurduğu her düşmandan ChainRange içindeki, henüz vurulmamış en yakın düşmana sıçrar (ChainJumps
+        /// kez); ıslak (Su ile yavaşlamış) düşmana iki kat uzaktan sıçrar.
+        /// </summary>
+        private void Chain(ElementSpell spell, int damage, bool critical)
+        {
+            var struck = new System.Collections.Generic.List<Health>(hits);
+            var queueIndex = 0;
+            var jumps = 0;
+            while (queueIndex < struck.Count && jumps < spell.ChainJumps * Mathf.Max(1, hits.Count))
+            {
+                var from = struck[queueIndex++];
+                if (from == null)
+                    continue;
+                var budget = spell.ChainJumps;
+                Vector2 at = from.transform.position;
+                MeleeHitScanner.FindTargets(at, Vector2.zero, ElementSpell.ChainRange * 2f, 360f, Faction.Enemy, chainCandidates);
+                chainCandidates.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
+                    .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
+                foreach (var next in chainCandidates)
+                {
+                    if (budget <= 0)
+                        break;
+                    if (struck.Contains(next))
+                        continue;
+                    Vector2 to = next.transform.position;
+                    var reach = Chill.IsSlowedNow(next) ? ElementSpell.ChainRange * 2f : ElementSpell.ChainRange;
+                    if ((to - at).sqrMagnitude > reach * reach || !LineOfSight.IsClear(at, to, next.transform))
+                        continue;
+                    budget--;
+                    jumps++;
+                    struck.Add(next);
+                    Hit(spell, next, damage, critical, (to - at).normalized);
+                    Line(at, to, SpellShape.BeamWidth * 0.7f, ElementColor(spell.Dominant));
+                }
+            }
+            SfxPlayer.Play(SfxId.LightningChain, transform.position);
         }
 
         /// <summary>Halka: oyuncunun çevresindeki bütün düşmanlara vurur ve onları dışa iter.</summary>
@@ -166,6 +233,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
             Vector2 center = transform.position;
             MeleeHitScanner.FindTargets(center, Vector2.zero, radius, 360f, Faction.Enemy, hits);
             Strike(spell, damage, critical, Vector2.zero, true);
+            // Buhar çevrende bulut olur (içindekiler kör), Magma yanan zemin.
+            if (spell.CloudSeconds > 0f)
+            {
+                var blind = spell.BlindSeconds;
+                MageZone.Spawn(center, radius, spell.CloudSeconds, ElementColor(MagicElement.Steam), glowMaterial,
+                    sortingOrder, target => Blind.Apply(target, ElementSpell.MissChance, Mathf.Min(blind, 1f)));
+            }
+            if (spell.GroundSeconds > 0f)
+                Ground(center, spell, radius);
             var sprite = ElementSprite(spell.Dominant);
             var motes = 14 + 4 * spell.Count;
             for (var i = 0; i < motes; i++)
@@ -179,7 +255,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void Strike(ElementSpell spell, int damage, bool critical, Vector2 direction, bool outward)
         {
             Vector2 from = transform.position;
-            var knockback = spell.Knockback(boltKnockback);
             for (var i = hits.Count - 1; i >= 0; i--)
             {
                 var target = hits[i];
@@ -190,8 +265,50 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     continue;
                 }
                 var push = outward || direction.sqrMagnitude < 0.0001f ? (at - from).normalized : direction;
-                target.TakeDamage(new DamageInfo(damage, push, knockback, gameObject, critical).WithType(spell.Type));
-                ApplyEffects(spell, target, gameObject);
+                Hit(spell, target, damage, critical, push);
+            }
+        }
+
+        /// <summary>
+        /// Bir düşmana büyünün vuruşu ve etkileri. Gök Gürültüsü itmeyi sersemletmeyle birlikte verir (Stagger), zırhı
+        /// Kristal yok sayar.
+        /// </summary>
+        private void Hit(ElementSpell spell, Health target, int damage, bool critical, Vector2 push)
+        {
+            var knockback = spell.Knockback(boltKnockback);
+            var stun = spell.StunSeconds;
+            target.TakeDamage(new DamageInfo(damage, push, stun > 0f ? 0f : knockback, gameObject, critical,
+                DamageKind.Hit, spell.IgnoresArmor, spell.Type));
+            if (stun > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                stagger.Apply(push * knockback, target.KnockbackSeconds, stun);
+            ApplyEffects(spell, target, gameObject);
+        }
+
+        /// <summary>Magma'nın yanan zemini: içindekiler her tıkta yanar (yanığı tazelenir).</summary>
+        private void Ground(Vector2 center, ElementSpell spell, float radius = 0f)
+        {
+            var burnDps = spell.BurnDamagePerSecond;
+            var source = gameObject;
+            MageZone.Spawn(center, radius > 0f ? radius : spell.GroundRadius, spell.GroundSeconds,
+                ElementColor(MagicElement.Magma), glowMaterial, sortingOrder,
+                target => Burn.Ignite(target, ElementSpell.BurnBaseSeconds, Mathf.Max(1, burnDps), source));
+        }
+
+        /// <summary>Biçime ve baskın elemente göre atış sesi.</summary>
+        private static SfxId CastSound(SpellForm form, ElementSpell spell)
+        {
+            switch (spell.Dominant)
+            {
+                case MagicElement.Thunder: return SfxId.SoundWave;
+                case MagicElement.Fire:
+                case MagicElement.Magma: return form == SpellForm.Boulder ? SfxId.EmberBurst : SfxId.MagmaSpray;
+                case MagicElement.Water:
+                case MagicElement.Steam:
+                case MagicElement.Poison: return form == SpellForm.Ring ? SfxId.IceWave : SfxId.WaterJet;
+                case MagicElement.Lightning:
+                case MagicElement.Storm: return SfxId.LightningStrike;
+                case MagicElement.Crystal: return SfxId.StarBurst;
+                default: return form == SpellForm.Ring ? SfxId.ArcaneWave : SfxId.DwarfSlam;
             }
         }
 
@@ -253,7 +370,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             fade.Color = color;
         }
 
-        /// <summary>Elementlerin düşmana etkisi: Ateş yakar, Su yavaşlatır, Toprak zırhı (fiziksel direnci) kırar.</summary>
+        /// <summary>
+        /// Elementlerin düşmana etkisi: Ateş/Magma yakar, Su yavaşlatır, Toprak zırhı (fiziksel direnci) kırar, Buhar kör
+        /// eder, Zehir birikir ve iyileşmeyi durdurur.
+        /// </summary>
         public static void ApplyEffects(ElementSpell spell, Health target, GameObject source)
         {
             if (target == null || target.IsDead)
@@ -265,6 +385,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (spell.ArmorBreak > 0f)
                 DamageResistances.On(target.gameObject).ShredFor(ElementSpell.ArmorBreakKey, DamageType.Physical,
                     spell.ArmorBreak, ElementSpell.ArmorBreakSeconds);
+            if (spell.BlindSeconds > 0f)
+                Blind.Apply(target, ElementSpell.MissChance, spell.BlindSeconds);
+            if (spell.PoisonDamagePerSecond > 0)
+            {
+                // Zehir birikir: süren zehrin süresine eklenir; iyileşme durur.
+                var poison = target.TryGetComponent(out Poison existing) ? existing : target.gameObject.AddComponent<Poison>();
+                poison.Extend(spell.PoisonSeconds, spell.PoisonDamagePerSecond, 1f, source);
+                target.BlockHealing(spell.HealBlock);
+            }
         }
 
         private Projectile SpawnBolt(Vector2 position, Vector2 direction, int damage, bool critical, DamageType type,
@@ -318,7 +447,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MagicElement.Fire => new Color(1f, 0.6f, 0.2f),
             MagicElement.Water => new Color(0.35f, 0.7f, 1f),
             MagicElement.Lightning => new Color(1f, 0.95f, 0.45f),
-            _ => new Color(0.75f, 0.55f, 0.3f),
+            MagicElement.Earth => new Color(0.75f, 0.55f, 0.3f),
+            MagicElement.Steam => new Color(0.88f, 0.92f, 0.95f),
+            MagicElement.Poison => new Color(0.55f, 0.9f, 0.3f),
+            MagicElement.Magma => new Color(1f, 0.38f, 0.1f),
+            MagicElement.Storm => new Color(0.5f, 0.9f, 1f),
+            MagicElement.Thunder => new Color(0.95f, 0.75f, 1f),
+            _ => new Color(0.75f, 0.95f, 1f),
         };
 
         private static Color ElementEdge(MagicElement element) => element switch
@@ -326,7 +461,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MagicElement.Fire => new Color(0.85f, 0.2f, 0.08f, 0.85f),
             MagicElement.Water => new Color(0.12f, 0.3f, 0.85f, 0.85f),
             MagicElement.Lightning => new Color(0.65f, 0.5f, 1f, 0.85f),
-            _ => new Color(0.4f, 0.26f, 0.12f, 0.9f),
+            MagicElement.Earth => new Color(0.4f, 0.26f, 0.12f, 0.9f),
+            MagicElement.Steam => new Color(0.55f, 0.62f, 0.7f, 0.8f),
+            MagicElement.Poison => new Color(0.25f, 0.5f, 0.12f, 0.9f),
+            MagicElement.Magma => new Color(0.45f, 0.12f, 0.08f, 0.95f),
+            MagicElement.Storm => new Color(0.2f, 0.35f, 0.9f, 0.9f),
+            MagicElement.Thunder => new Color(0.55f, 0.3f, 0.75f, 0.9f),
+            _ => new Color(0.35f, 0.55f, 0.95f, 0.9f),
         };
 
         public static Sprite BoltSprite() =>

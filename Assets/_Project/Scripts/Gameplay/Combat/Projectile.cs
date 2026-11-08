@@ -34,6 +34,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Vuruşun hasar tipi (atan ayarlar; varsayılan fiziksel).</summary>
         public DamageType Type { get; set; } = DamageType.Physical;
 
+        /// <summary>Düşmanları delip geçer (her birine bir kez vurur; büyücünün kristal mızrağı). Duvarda yine söner.</summary>
+        public bool Pierces { get; set; }
+
+        /// <summary>Zırhı yok sayar (büyücünün Kristal'i).</summary>
+        public bool IgnoresArmor { get; set; }
+
+        private readonly System.Collections.Generic.HashSet<Health> pierced = new System.Collections.Generic.HashSet<Health>();
+
         /// <summary>Kritik vuruş (hasar yazısı kırmızı ve büyük; büyücünün oku).</summary>
         public bool Critical { get; set; }
 
@@ -94,10 +102,13 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             var health = other.GetComponentInParent<Health>();
             if (health != null)
             {
-                if (health.Faction != targetFaction || health.IsDead)
+                if (health.Faction != targetFaction || health.IsDead || (Pierces && !pierced.Add(health)))
                     return false;
-                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source, Critical).WithType(Type));
+                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source, Critical,
+                    DamageKind.Hit, IgnoresArmor, Type));
                 Struck?.Invoke(health, dealt);
+                if (Pierces)
+                    return false;
                 Vanish();
                 return true;
             }

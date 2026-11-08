@@ -5,19 +5,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
         /// <summary>Boş çubuk: temel büyü oku.</summary>
         Bolt,
-        /// <summary>İleri, Toprak varsa: ağır, yavaş mermi (kaya).</summary>
+        /// <summary>İleri, Toprak/Kristal/Magma varsa: ağır mermi (kaya, kristal mızrak, lav topu).</summary>
         Boulder,
-        /// <summary>İleri, Yıldırım varsa (Toprak yoksa): anlık, delip geçen ışın.</summary>
+        /// <summary>İleri, Yıldırım/Fırtına varsa (ağır element yoksa): anlık, delip geçen ışın.</summary>
         Beam,
-        /// <summary>İleri, yalnız Ateş/Su: kısa koni püskürtme.</summary>
+        /// <summary>İleri, kalanlar (Ateş, Su, Buhar, Zehir, Gök Gürültüsü): kısa koni püskürtme.</summary>
         Spray,
         /// <summary>Çevrene (sağ tık): oyuncunun etrafında dışa iten halka.</summary>
         Ring,
     }
 
     /// <summary>
-    /// Biçim seçimi ve boyutları (saf hesap). Sol tık ileri atar: Toprak varsa kaya, yoksa Yıldırım varsa ışın, yoksa
-    /// koni püskürtme. Sağ tık aynı elementleri oyuncunun çevresinde halka yapar. Element sayısı biçimin boyunu, genişliğini
+    /// Biçim seçimi ve boyutları (saf hesap). Sol tık ileri atar: Toprak/Kristal/Magma varsa ağır mermi, yoksa
+    /// Yıldırım/Fırtına varsa ışın, yoksa koni püskürtme. Sağ tık aynı elementleri oyuncunun çevresinde halka yapar. Element sayısı biçimin boyunu, genişliğini
     /// büyütür.
     /// </summary>
     public static class SpellShape
@@ -41,9 +41,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (around)
                 return SpellForm.Ring;
             var s = spell.Value;
-            if (s.CountOf(MagicElement.Earth) > 0)
+            if (s.Has(MagicElement.Earth) || s.Has(MagicElement.Crystal) || s.Has(MagicElement.Magma))
                 return SpellForm.Boulder;
-            if (s.CountOf(MagicElement.Lightning) > 0)
+            if (s.Has(MagicElement.Lightning) || s.Has(MagicElement.Storm))
                 return SpellForm.Beam;
             return SpellForm.Spray;
         }

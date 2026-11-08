@@ -11,13 +11,16 @@ namespace ShardsOfTheRealm.Tests
         public void FullBar_DropsOldest()
         {
             var queue = new ElementQueue();
+            // Fire+Water → Steam; Water+Earth → Poison; Fire+Lightning → Thunder; türetilmişler birleşmez.
             queue.Add(MagicElement.Fire);
             queue.Add(MagicElement.Water);
-            queue.Add(MagicElement.Lightning);
+            queue.Add(MagicElement.Water);
             queue.Add(MagicElement.Earth);
-            Assert.AreEqual(ElementQueue.Capacity, queue.Count);
-            Assert.AreEqual(MagicElement.Water, queue[0]);
-            Assert.AreEqual(MagicElement.Earth, queue[2]);
+            queue.Add(MagicElement.Fire);
+            queue.Add(MagicElement.Lightning);
+            CollectionAssert.AreEqual(new[] { MagicElement.Steam, MagicElement.Poison, MagicElement.Thunder }, queue.Elements);
+            queue.Add(MagicElement.Earth);
+            CollectionAssert.AreEqual(new[] { MagicElement.Poison, MagicElement.Thunder, MagicElement.Earth }, queue.Elements);
         }
 
         [Test]
@@ -49,14 +52,66 @@ namespace ShardsOfTheRealm.Tests
         public void Dominant_IsMostCommon_TieGoesToLatest()
         {
             var queue = new ElementQueue();
-            queue.Add(MagicElement.Earth);
+            queue.Add(MagicElement.Fire);
             queue.Add(MagicElement.Water);
+            queue.Add(MagicElement.Earth);
             queue.Add(MagicElement.Earth);
             Assert.AreEqual(MagicElement.Earth, queue.Build().Value.Dominant);
             queue.Clear();
             queue.Add(MagicElement.Fire);
             queue.Add(MagicElement.Water);
-            Assert.AreEqual(MagicElement.Water, queue.Build().Value.Dominant);
+            queue.Add(MagicElement.Earth);
+            Assert.AreEqual(MagicElement.Earth, queue.Build().Value.Dominant, "Buhar ve Toprak eşit: son eklenen");
+        }
+
+        [Test]
+        public void EveryPair_Derives_AndCombinesWithLatestMatch()
+        {
+            Assert.AreEqual(MagicElement.Steam, ElementRecipes.Combine(MagicElement.Water, MagicElement.Fire));
+            Assert.AreEqual(MagicElement.Poison, ElementRecipes.Combine(MagicElement.Earth, MagicElement.Water));
+            Assert.AreEqual(MagicElement.Magma, ElementRecipes.Combine(MagicElement.Fire, MagicElement.Earth));
+            Assert.AreEqual(MagicElement.Storm, ElementRecipes.Combine(MagicElement.Lightning, MagicElement.Water));
+            Assert.AreEqual(MagicElement.Thunder, ElementRecipes.Combine(MagicElement.Fire, MagicElement.Lightning));
+            Assert.AreEqual(MagicElement.Crystal, ElementRecipes.Combine(MagicElement.Earth, MagicElement.Lightning));
+            Assert.IsNull(ElementRecipes.Combine(MagicElement.Fire, MagicElement.Fire));
+
+            var queue = new ElementQueue();
+            var combined = -1;
+            queue.Combined += (slot, _) => combined = slot;
+            queue.Add(MagicElement.Fire);
+            queue.Add(MagicElement.Fire);
+            queue.Add(MagicElement.Water);
+            CollectionAssert.AreEqual(new[] { MagicElement.Fire, MagicElement.Steam }, queue.Elements);
+            Assert.AreEqual(1, combined);
+        }
+
+        [Test]
+        public void Derived_HitHarder_AndCarryTheirEffect()
+        {
+            ElementSpell Pair(MagicElement a, MagicElement b)
+            {
+                var q = new ElementQueue();
+                q.Add(a);
+                q.Add(b);
+                return q.Build().Value;
+            }
+            var steam = Pair(MagicElement.Fire, MagicElement.Water);
+            Assert.AreEqual(ElementSpell.DerivedDamage, steam.Damage());
+            Assert.Greater(steam.BlindSeconds, 0f);
+            Assert.AreEqual(DamageType.Water, steam.Type);
+            var poison = Pair(MagicElement.Water, MagicElement.Earth);
+            Assert.Greater(poison.PoisonDamagePerSecond, 0);
+            Assert.Greater(poison.HealBlock, 0f);
+            Assert.AreEqual(DamageType.Poison, poison.Type);
+            Assert.Greater(Pair(MagicElement.Fire, MagicElement.Earth).GroundSeconds, 0f);
+            Assert.Greater(Pair(MagicElement.Water, MagicElement.Lightning).ChainJumps, 0);
+            var thunder = Pair(MagicElement.Fire, MagicElement.Lightning);
+            Assert.Greater(thunder.StunSeconds, 0f);
+            Assert.AreEqual(DamageType.Sound, thunder.Type);
+            var crystal = Pair(MagicElement.Earth, MagicElement.Lightning);
+            Assert.IsTrue(crystal.IgnoresArmor);
+            Assert.IsTrue(crystal.Pierces);
+            Assert.AreEqual(DamageType.Physical, crystal.Type);
         }
 
         [Test]
