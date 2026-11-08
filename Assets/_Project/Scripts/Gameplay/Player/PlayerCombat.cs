@@ -295,6 +295,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Saldırı beklemesi dolduysa kullanır (büyücünün atışı; kılıç savurması TryAttack'te).</summary>
         public bool TryUseAttackTimer() => AttackTimer.TryUse(Time.time);
 
+        /// <summary>Saldırı beklemesini seconds kadar uzatır (büyücünün element büyüsü daha uzun bekletir).</summary>
+        public void DelayAttack(float seconds) => AttackTimer.Delay(seconds);
+
         /// <summary>Kritik mi: Gölge Adım gibi zorunlu kritik ya da şans. Zorunlu kritik harcanır.</summary>
         public bool RollCritical()
         {

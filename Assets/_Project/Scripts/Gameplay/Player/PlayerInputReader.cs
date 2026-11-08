@@ -29,6 +29,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction specialAction;
         private InputAction shieldSpecialAction;
         private InputAction potionAction;
+        private InputAction[] elementActions;
         private PotionBelt potions;
         private Camera cachedCamera;
 
@@ -134,6 +135,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreateShieldSpecialAction() =>
             CreateButton("ShieldSpecial", "<Keyboard>/r", "<Gamepad>/leftShoulder");
 
+        /// <summary>Büyücünün element tuşları: 1 Ateş, 2 Su, 3 Yıldırım, 4 Toprak (MagicElement sırasıyla).</summary>
+        public static InputAction[] CreateElementActions() => new[]
+        {
+            CreateButton("ElementFire", "<Keyboard>/1", "<Keyboard>/numpad1"),
+            CreateButton("ElementWater", "<Keyboard>/2", "<Keyboard>/numpad2"),
+            CreateButton("ElementLightning", "<Keyboard>/3", "<Keyboard>/numpad3"),
+            CreateButton("ElementEarth", "<Keyboard>/4", "<Keyboard>/numpad4"),
+        };
+
         public static InputAction CreateAimStickAction()
         {
             var action = new InputAction("AimStick", InputActionType.Value, expectedControlType: "Vector2");
@@ -185,6 +195,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction = CreateSpecialAction();
             shieldSpecialAction = CreateShieldSpecialAction();
             potionAction = CreatePotionAction();
+            elementActions = CreateElementActions();
         }
 
         private void OnEnable()
@@ -199,6 +210,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction.Enable();
             shieldSpecialAction.Enable();
             potionAction.Enable();
+            foreach (var action in elementActions)
+                action.Enable();
         }
 
         private void OnDisable()
@@ -213,6 +226,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction.Disable();
             shieldSpecialAction.Disable();
             potionAction.Disable();
+            foreach (var action in elementActions)
+                action.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
             if (movement != null)
                 movement.SetMoveInput(Vector2.zero);
@@ -232,6 +247,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction.Dispose();
             shieldSpecialAction.Dispose();
             potionAction?.Dispose();
+            if (elementActions != null)
+                foreach (var action in elementActions)
+                    action.Dispose();
         }
 
         private void Update()
@@ -271,6 +289,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Büyücü (kılıç kapalı): sol tık büyü atar. Bileşen oyun başında eklenmiş olabilir.
             if (!combat.MeleeEnabled && caster == null)
                 caster = GetComponent<MageCasting>();
+            // Element tuşları (yalnızca büyücü): atıştan önce, aynı karede basılan element de büyüye girsin.
+            if (caster != null && caster.enabled)
+                for (var i = 0; i < elementActions.Length; i++)
+                    if (elementActions[i].WasPressedThisFrame())
+                        caster.AddElement((MagicElement)i);
             if (attack && !combat.MeleeEnabled && caster != null && caster.enabled)
                 caster.TryCastForward();
             else if (attack)
