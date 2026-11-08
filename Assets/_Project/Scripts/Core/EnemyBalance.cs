@@ -16,7 +16,7 @@ namespace ShardsOfTheRealm.Core
         [Header("Bölümle güçlenme")]
         [Tooltip("Can: kendi ilk bölümünden sonraki her bölümde taban canın bu oranı kadar artış (0.2 = %20). " +
                  "çarpan = 1 + bu × (bölüm - ilk bölüm)")]
-        [Min(0f)] public float healthGrowthPerRoom = 0.2f;
+        [Min(0f)] public float healthGrowthPerRoom = 0.25f;
         [Tooltip("Hasar: kendi ilk bölümünden sonraki her bölümde taban hasarın bu oranı kadar artış (0.05 = %5).")]
         [Min(0f)] public float damageGrowthPerRoom = 0.05f;
 

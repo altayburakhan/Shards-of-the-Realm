@@ -77,7 +77,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void PhysicalResistance_ReducesHitsByThreePercentPerStack_NotDamageOverTime()
+        public void PhysicalResistance_ReducesHitsByFourPercentPerStack_NotDamageOverTime()
         {
             var go = new GameObject("Player");
             try
@@ -90,8 +90,8 @@ namespace ShardsOfTheRealm.Tests
                     stats.AddModifiers(upgrade.modifiers);
                 var resistance = go.AddComponent<PhysicalResistance>();
                 resistance.Fraction = stats.Get(PlayerStat.PhysicalResistance);
-                Assert.AreEqual(0.3f, resistance.Fraction, 0.001f, "10 kez: %30");
-                Assert.AreEqual(70, health.TakeDamage(new DamageInfo(100, Vector2.right)), "Vuruş %30 az");
+                Assert.AreEqual(0.4f, resistance.Fraction, 0.001f, "10 kez: %40");
+                Assert.AreEqual(60, health.TakeDamage(new DamageInfo(100, Vector2.right)), "Vuruş %40 az");
                 Assert.AreEqual(10, health.TakeDamageOverTime(10, null, DamageKind.Poison), "Zehir azalmaz");
             }
             finally

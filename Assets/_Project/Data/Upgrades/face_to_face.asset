@@ -27,7 +27,7 @@ MonoBehaviour:
       value: 1
     - stat: 11
       operation: 0
-      value: 0.3
+      value: 0.4
   - description: "D\xFC\u015Fman \xF6ld\xFCr\xFCnce {0} sn boyunca ald\u0131\u011F\u0131n hasar %{1} azal\u0131r"
     modifiers:
     - stat: 10

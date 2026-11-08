@@ -90,6 +90,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         RotResistance,
         PoisonResistance,
         BloodResistance,
+        /// <summary>Sağlam Kalkan: bloktan dolan Gerilim bu oran kadar fazla (0.2 = %20).</summary>
+        GritGainBonus,
     }
 
     public enum StatOperation
@@ -122,6 +124,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             {
                 case PlayerStat.CritChance:
                 case PlayerStat.GritCapBonus:
+                case PlayerStat.GritGainBonus:
                 case PlayerStat.BlockReduction:
                 case PlayerStat.BlockMoveMultiplier:
                 case PlayerStat.KillShieldReduction:

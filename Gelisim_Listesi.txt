@@ -278,7 +278,7 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 --- GENEL (her sınıfa çıkar; aynısı birden çok kez alınabilir) ---
 
 1. Güç   (strength)
-   Etki             : Kılıç hasarı +%20
+   Etki             : Kılıç hasarı +%15
    En fazla         : 5 kez
 
 2. Seri Kılıç   (quick_blade)
@@ -301,12 +301,17 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
    Etki             : Azami canın %40'ı kadar hemen iyileş
    En fazla         : 99 kez
 
+   Fiziksel Direnç   (physical_resistance)
+   Etki             : Alınan fiziksel hasar -%4 (Zırh ile çarpılarak birleşir)
+   En fazla         : 5 kez
+   Not              : Zindan tableti açıkken teklif edilir (requiredTablet: dungeon).
+
 --- SAVAŞÇI: DÖVÜŞÇÜ (saldırı ve hasar odaklı yol; 3 kademe, her alış bir sonraki kademe) ---
 
 7. Kan Tutkusu   (blood_passion)
    Kademe 1         : Kılıç hasarı +%10; vurduğun düşman 3 sn kanar (saniyede 5 hasar)
-   Kademe 2         : Kılıç hasarı +%10; saldırı hızı +%20; her vuruş kanamayı 3 kata kadar artırır
-   Kademe 3         : Kılıç hasarı +%30; saldırı hızı +%40; kanama 3 kata kadar; kanama hasarının %10'u kadar can yenilersin
+   Kademe 2         : Kılıç hasarı +%10; saldırı hızı +%10; her vuruş kanamayı 3 kata kadar artırır
+   Kademe 3         : Kılıç hasarı +%30; saldırı hızı +%25; kanama 3 kata kadar; kanama hasarının %10'u kadar can yenilersin
 
 8. Ağır Darbe   (heavy_blow)
    Kademe 1         : Kılıç hasarı +%30; saldırı hızı -%20; itme +2 birim
@@ -343,9 +348,10 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 --- SAVAŞÇI: MUHAFIZ (savunma ve karşı saldırı odaklı yol; 3 kademe) ---
 
 12. Sağlam Kalkan   (sturdy_shield)
-   Kademe 1         : Blok önden gelen hasarın %90'ını keser
-   Kademe 2         : Blok önden gelen hasarın tamamını keser; blok yaparken yavaşlamazsın
-   Kademe 3         : Tamamını keser; yavaşlamazsın; bloklanan saldırgan 1 sn sersemler; Gerilim sınırı %25 büyür
+   Kademe 1         : Blok önden gelen hasarın %95'ini keser (+%20); bloktan dolan Gerilim %20 fazla
+   Kademe 2         : Blok önden gelen hasarın tamamını keser; blok yaparken yavaşlamazsın; Gerilim %30 fazla
+   Kademe 3         : Tamamını keser; yavaşlamazsın; bloklanan saldırgan 1 sn sersemler; Gerilim sınırı %25 büyür;
+                      Gerilim %40 fazla
 
 13. Karşı Saldırı   (counter_attack)
    Kademe 1         : Önden gelen bir vuruşu bloklayınca sonraki ilk kılıç vuruşun 1.5× hasar verir
@@ -354,7 +360,7 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
                       hareket hızı +2, saldırı hızı +%60
 
 14. Yüzyüze   (face_to_face)
-   Kademe 1         : Düşman öldürünce 1 sn boyunca aldığın hasar %30 azalır
+   Kademe 1         : Düşman öldürünce 1 sn boyunca aldığın hasar %40 azalır
    Kademe 2         : Düşman öldürünce 2 sn boyunca aldığın hasar %50 azalır
    Kademe 3         : Düşman öldürünce 2 sn boyunca aldığın hasar %70 azalır
 
@@ -365,6 +371,7 @@ PARŞÖMENLER (bir sonraki bölümü değiştirir)
 
 16. Kusursuz Blok   (perfect_block)
    Kademe 1         : Kalkanı vuruştan en çok 0.2 sn önce kaldırırsan şok dalgası çıkar: 2 birim içindeki düşmanlar itilir (itme 6)
-   Kademe 2         : İtme 6; dalgaya yakalanan düşmanlar 1 sn sersemler
-   Kademe 3         : İtme 8; 1.5 sn sersemletme; kılıç hasarının %100'ü kadar hasar; yuvarlanma hakları ve Gerilim barı dolar
+                      ve 2 sn sersemler
+   Kademe 2         : İtme 6; dalgaya yakalanan düşmanlar 4 sn sersemler
+   Kademe 3         : İtme 8; 8 sn sersemletme; kılıç hasarının %100'ü kadar hasar; yuvarlanma hakları ve Gerilim barı dolar
    Not              : İki dalga arası en az 0.5 sn (ok yağmuru tek dalga çıkarır).

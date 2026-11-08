@@ -31,6 +31,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Sınırı büyüten oran (Sağlam Kalkan 3. kademe: 0.25 = sınır %25 büyük).</summary>
         public float CapBonus { get; set; }
 
+        /// <summary>Bloktan dolan Gerilimi büyüten oran (Sağlam Kalkan: 0.2 = %20 fazla).</summary>
+        public float GainBonus { get; set; }
+
         public float CapFraction => capFraction;
         public float DecayDelay => decayDelay;
         public float DecayPerSecond => decayPerSecond;
@@ -69,8 +72,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return spent;
         }
 
-        /// <summary>Kesilen hasardan dolan miktar (kusursuz blokta katı).</summary>
-        public float GainFor(int prevented, bool perfect) => Mathf.Max(0, prevented) * (perfect ? perfectMultiplier : 1f);
+        /// <summary>Kesilen hasardan dolan miktar (kusursuz blokta katı; GainBonus kadar fazla).</summary>
+        public float GainFor(int prevented, bool perfect) =>
+            Mathf.Max(0, prevented) * (perfect ? perfectMultiplier : 1f) * (1f + Mathf.Max(0f, GainBonus));
 
         /// <summary>Erime (Update'ten; testlerde elle).</summary>
         public void Tick(float deltaTime, float now)

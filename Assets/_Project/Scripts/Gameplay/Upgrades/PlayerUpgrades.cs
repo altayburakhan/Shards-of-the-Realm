@@ -208,7 +208,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             if (dodge != null)
                 dodge.CooldownSeconds = stats.Get(PlayerStat.DodgeCooldown);
             if (TryGetComponent(out PlayerGrit grit))
+            {
                 grit.CapBonus = stats.Get(PlayerStat.GritCapBonus);
+                grit.GainBonus = stats.Get(PlayerStat.GritGainBonus);
+            }
             ApplyFighterEffects();
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));

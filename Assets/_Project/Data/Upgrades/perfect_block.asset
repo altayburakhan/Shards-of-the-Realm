@@ -14,17 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
   id: perfect_block
   displayName: Kusursuz Blok
-  description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0})"
+  description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0}) ve {1} sn sersemler"
   icon: {fileID: 21300000, guid: a3f9541123c521e4ca1039d3d4c4ad45, type: 3}
   category: 2
   classId: warrior
   subclass: Sentinel
   tiers:
-  - description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0})"
-    modifiers:
-    - stat: 34
-      operation: 0
-      value: 6
   - description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0}) ve {1} sn sersemler"
     modifiers:
     - stat: 34
@@ -32,15 +27,23 @@ MonoBehaviour:
       value: 6
     - stat: 35
       operation: 0
-      value: 1
-  - description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0}), {1} sn sersemler ve k\u0131l\u0131\xE7 hasar\u0131n\u0131n %{2} kadar hasar al\u0131r\nYuvarlanma bekleme s\xFCren s\u0131f\u0131rlan\u0131r"
+      value: 2
+  - description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0}) ve {1} sn sersemler"
+    modifiers:
+    - stat: 34
+      operation: 0
+      value: 6
+    - stat: 35
+      operation: 0
+      value: 4
+  - description: "Kalkan\u0131 vuru\u015Ftan hemen \xF6nce kald\u0131r\u0131rsan bir \u015Fok dalgas\u0131 \xE7\u0131kar:\nyak\u0131ndaki d\xFC\u015Fmanlar geri itilir (itme {0}), {1} sn sersemler ve k\u0131l\u0131\xE7 hasar\u0131n\u0131n %{2} kadar hasar al\u0131r\nYuvarlanma bekleme s\xFCren s\u0131f\u0131rlan\u0131r ve Gerilim bar\u0131n dolar"
     modifiers:
     - stat: 34
       operation: 0
       value: 8
     - stat: 35
       operation: 0
-      value: 1.5
+      value: 8
     - stat: 36
       operation: 0
       value: 1

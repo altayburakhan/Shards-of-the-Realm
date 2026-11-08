@@ -23,7 +23,7 @@ MonoBehaviour:
   modifiers:
   - stat: 28
     operation: 0
-    value: 0.03
+    value: 0.04
   healPercent: 0
   effect: 0
   masteryVisual: 0

@@ -86,7 +86,7 @@ namespace ShardsOfTheRealm.Tests
             upgrades.Apply(AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"{DungeonSceneBuilder.UpgradeFolder}/strength.asset"));
             upgrades.Apply(Load("heavy_blow"));
             upgrades.Apply(Load("heavy_blow"));
-            Assert.AreEqual(10f * (1f + 0.6f + 0.2f * PlayerStats.StackFalloff), combat.AttackDamage, 0.001f,
+            Assert.AreEqual(10f * (1f + 0.6f + 0.15f * PlayerStats.StackFalloff), combat.AttackDamage, 0.001f,
                 "Güç kalır, yalnızca Ağır Darbe tier'ı değişir; yüzdeler toplanır, ikinci bonus azalarak (SHA-5)");
         }
 
@@ -104,7 +104,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(baseArc + 80f, combat.SwingArc, 0.001f, "Tier 3: açı +80");
 
             upgrades.Apply(Load("sturdy_shield"));
-            Assert.AreEqual(0.9f, combat.BlockReduction, 0.001f);
+            Assert.AreEqual(0.95f, combat.BlockReduction, 0.001f);
             Assert.AreEqual(0.5f, combat.BlockMoveMultiplier, 0.001f, "Tier 1'de blokta hâlâ yavaş");
             upgrades.Apply(Load("sturdy_shield"));
             Assert.AreEqual(1f, combat.BlockReduction, 0.001f, "Tier 2: hasarın tamamı");
@@ -118,7 +118,7 @@ namespace ShardsOfTheRealm.Tests
             var shield = player.GetComponent<KillShield>();
             Assert.IsNotNull(shield);
             Assert.AreEqual(1f, shield.Seconds, 0.001f);
-            Assert.AreEqual(0.3f, shield.Reduction, 0.001f);
+            Assert.AreEqual(0.4f, shield.Reduction, 0.001f);
             upgrades.Apply(Load("face_to_face"));
             upgrades.Apply(Load("face_to_face"));
             Assert.AreEqual(2f, shield.Seconds, 0.001f);
@@ -263,7 +263,7 @@ namespace ShardsOfTheRealm.Tests
             typeof(PlayerCombat).GetProperty("BlockStartedAt").SetValue(combat, Time.time);
             perfect.OnBlocked(default);
             Assert.IsTrue(stagger.IsStaggered, "Tier 1: yakındaki düşman itilir");
-            Assert.IsFalse(stagger.IsStunned, "Tier 1'de sersemletme yok");
+            Assert.IsTrue(stagger.IsStunned, "Tier 1: 2 sn sersemletir");
             Assert.AreEqual(50, attacker.Current, "Tier 1'de hasar yok");
 
             upgrades.Apply(blockUpgrade);

@@ -86,5 +86,36 @@ namespace ShardsOfTheRealm.Tests
             upgrades.Apply(sturdy);
             Assert.AreEqual(0.25f, grit.CapBonus, 0.001f, "3. kademe: sınır %25 büyük");
         }
+
+        [Test]
+        public void SturdyShield_BuildsMoreGritPerTier()
+        {
+            var grit = Grit();
+            var upgrades = player.GetComponent<Gameplay.Upgrades.PlayerUpgrades>();
+            var sturdy = AssetDatabase.LoadAssetAtPath<Gameplay.Upgrades.UpgradeDefinition>("Assets/_Project/Data/Upgrades/sturdy_shield.asset");
+            var expected = new[] { 0.2f, 0.3f, 0.4f };
+            foreach (var bonus in expected)
+            {
+                upgrades.Apply(sturdy);
+                Assert.AreEqual(bonus, grit.GainBonus, 0.001f);
+                Assert.AreEqual(10f * (1f + bonus), grit.GainFor(10, false), 0.01f);
+                Assert.AreEqual(20f * (1f + bonus), grit.GainFor(10, true), 0.01f, "Kusursuz blokta da artar");
+            }
+        }
+
+        [Test]
+        public void PerfectBlock_StunsTwoFourEightSeconds()
+        {
+            var block = AssetDatabase.LoadAssetAtPath<Gameplay.Upgrades.UpgradeDefinition>("Assets/_Project/Data/Upgrades/perfect_block.asset");
+            var expected = new[] { 2f, 4f, 8f };
+            for (var tier = 1; tier <= 3; tier++)
+            {
+                var stun = 0f;
+                foreach (var modifier in block.ModifiersAt(tier))
+                    if (modifier.stat == Gameplay.Upgrades.PlayerStat.PerfectBlockStunSeconds)
+                        stun = modifier.value;
+                Assert.AreEqual(expected[tier - 1], stun, 0.001f, $"{tier}. kademe");
+            }
+        }
     }
 }

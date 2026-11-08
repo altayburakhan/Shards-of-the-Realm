@@ -76,10 +76,10 @@ namespace ShardsOfTheRealm.EditorTools
                     Mul(PlayerStat.AttackDamage, 1.1f), Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 1f),
                     Add(PlayerStat.BleedDamage, 5f)),
                 Tier(T("blood_passion.tier2"),
-                    Mul(PlayerStat.AttackDamage, 1.1f), Mul(PlayerStat.AttackSpeed, 1.2f),
+                    Mul(PlayerStat.AttackDamage, 1.1f), Mul(PlayerStat.AttackSpeed, 1.1f),
                     Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedDamage, 5f)),
                 Tier(T("blood_passion.tier3"),
-                    Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 1.4f),
+                    Mul(PlayerStat.AttackDamage, 1.3f), Mul(PlayerStat.AttackSpeed, 1.25f),
                     Add(PlayerStat.BleedSeconds, 3f), Add(PlayerStat.BleedMaxStacks, 3f), Add(PlayerStat.BleedLifesteal, 0.1f),
                     Add(PlayerStat.BleedDamage, 5f)));
 
@@ -93,16 +93,18 @@ namespace ShardsOfTheRealm.EditorTools
 
             Upgrade("sturdy_shield", "Sağlam Kalkan", Sentinel, UpgradeEffect.None,
                 Tier(T("sturdy_shield.tier1"),
-                    Add(PlayerStat.BlockReduction, 0.15f)),
+                    Add(PlayerStat.BlockReduction, 0.2f), Add(PlayerStat.GritGainBonus, 0.2f)),
                 Tier(T("sturdy_shield.tier2"),
-                    Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f)),
+                    Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f),
+                    Add(PlayerStat.GritGainBonus, 0.3f)),
                 Tier(T("sturdy_shield.tier3"),
                     Add(PlayerStat.BlockReduction, 0.25f), Add(PlayerStat.BlockMoveMultiplier, 0.5f),
-                    Add(PlayerStat.BlockStunSeconds, 1f), Add(PlayerStat.GritCapBonus, 0.25f)));
+                    Add(PlayerStat.BlockStunSeconds, 1f), Add(PlayerStat.GritCapBonus, 0.25f),
+                    Add(PlayerStat.GritGainBonus, 0.4f)));
 
             Upgrade("face_to_face", "Yüzyüze", Sentinel, UpgradeEffect.KillShield,
                 Tier(T("face_to_face.tier1"),
-                    Add(PlayerStat.KillShieldSeconds, 1f), Add(PlayerStat.KillShieldReduction, 0.3f)),
+                    Add(PlayerStat.KillShieldSeconds, 1f), Add(PlayerStat.KillShieldReduction, 0.4f)),
                 Tier(T("face_to_face.tier2"),
                     Add(PlayerStat.KillShieldSeconds, 2f), Add(PlayerStat.KillShieldReduction, 0.5f)),
                 Tier(T("face_to_face.tier3"),
@@ -140,11 +142,11 @@ namespace ShardsOfTheRealm.EditorTools
             // Kalkan vuruştan hemen önce (PerfectBlock.WindowSeconds) kaldırılırsa çevreye şok dalgası.
             Upgrade("perfect_block", "Kusursuz Blok", Sentinel, UpgradeEffect.PerfectBlock,
                 Tier(T("perfect_block.tier1"),
-                    Add(PlayerStat.PerfectBlockKnockback, 6f)),
+                    Add(PlayerStat.PerfectBlockKnockback, 6f), Add(PlayerStat.PerfectBlockStunSeconds, 2f)),
                 Tier(T("perfect_block.tier2"),
-                    Add(PlayerStat.PerfectBlockKnockback, 6f), Add(PlayerStat.PerfectBlockStunSeconds, 1f)),
+                    Add(PlayerStat.PerfectBlockKnockback, 6f), Add(PlayerStat.PerfectBlockStunSeconds, 4f)),
                 Tier(T("perfect_block.tier3"),
-                    Add(PlayerStat.PerfectBlockKnockback, 8f), Add(PlayerStat.PerfectBlockStunSeconds, 1.5f),
+                    Add(PlayerStat.PerfectBlockKnockback, 8f), Add(PlayerStat.PerfectBlockStunSeconds, 8f),
                     Add(PlayerStat.PerfectBlockDamage, 1f), Add(PlayerStat.PerfectBlockDodgeReset, 1f)));
 
             // Son tier alınınca karakterde görünen efektler.

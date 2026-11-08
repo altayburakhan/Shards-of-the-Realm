@@ -41,7 +41,7 @@ MonoBehaviour:
       value: 1.1
     - stat: 3
       operation: 1
-      value: 1.2
+      value: 1.1
     - stat: 23
       operation: 0
       value: 3
@@ -58,7 +58,7 @@ MonoBehaviour:
       value: 1.3
     - stat: 3
       operation: 1
-      value: 1.4
+      value: 1.25
     - stat: 23
       operation: 0
       value: 3
