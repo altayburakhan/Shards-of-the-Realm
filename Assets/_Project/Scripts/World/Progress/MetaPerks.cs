@@ -1,6 +1,7 @@
 using ShardsOfTheRealm.Core;
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.Gameplay.Player;
 using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
@@ -25,6 +26,10 @@ namespace ShardsOfTheRealm.World
         public const float BlastRadius = 1.6f;
         public static readonly ulong PerkStream = SeedHash.FromString("meta-perks");
         public static readonly Color ShockwaveColor = new Color(0.55f, 0.9f, 1f, 0.85f);
+        /// <summary>Şok Dalgası'nın kareleri (PixelLab "Combo Shockwave"; Tools/equipment_fx/import_vfx.py ile).</summary>
+        public const string ShockwaveFramesPath = "Effects/ComboShockwave";
+        /// <summary>Dalganın uçuş hızı (birim/sn): ShockwaveLength'i bu hızla geçer.</summary>
+        public const float ShockwaveSpeed = 12f;
         public static readonly Color BlastColor = new Color(1f, 0.6f, 0.25f, 0.85f);
 
         /// <summary>Gizli Bilgi açık mı (harita ve gizli duvarlar okur).</summary>
@@ -171,8 +176,54 @@ namespace ShardsOfTheRealm.World
             var angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             var hits = HitEnemies(Physics2D.OverlapBoxAll(center, new Vector2(ShockwaveLength, ShockwaveWidth), angle),
                 damage, direction);
-            Flash(center, new Vector2(ShockwaveLength, ShockwaveWidth * 0.6f), angle, ShockwaveColor);
+            if (!PlayShockwave(direction, angle))
+                Flash(center, new Vector2(ShockwaveLength, ShockwaveWidth * 0.6f), angle, ShockwaveColor);
             return hits;
+        }
+
+        private static Sprite[] shockwaveFrames;
+
+        /// <summary>Şok Dalgası'nın kareleri, ad sırasıyla (combowave_0, _1 ... _13); yoksa boş.</summary>
+        public static Sprite[] ShockwaveFrames
+        {
+            get
+            {
+                if (shockwaveFrames == null)
+                {
+                    var loaded = Resources.LoadAll<Sprite>(ShockwaveFramesPath);
+                    System.Array.Sort(loaded, (a, b) => FrameIndex(a.name).CompareTo(FrameIndex(b.name)));
+                    shockwaveFrames = loaded;
+                }
+                return shockwaveFrames;
+            }
+        }
+
+        private static int FrameIndex(string name)
+        {
+            var underscore = name.LastIndexOf('_');
+            return underscore >= 0 && int.TryParse(name.Substring(underscore + 1), out var index) ? index : 0;
+        }
+
+        /// <summary>Enerji hilali oyuncudan bakış yönüne uçar; kareleri dalganın süresine sığdırır.</summary>
+        private bool PlayShockwave(Vector2 direction, float angle)
+        {
+            var frames = ShockwaveFrames;
+            if (!Application.isPlaying || frames.Length == 0)
+                return false;
+            var seconds = ShockwaveLength / ShockwaveSpeed;
+            var holder = new GameObject("ComboShockwave");
+            holder.transform.SetPositionAndRotation(transform.position, Quaternion.Euler(0f, 0f, angle));
+            var material = TryGetComponent(out EquipmentEffects effects) ? effects.EffectMaterial : null;
+            var wave = EffectFlipbook.Play(frames, holder.transform.position, angle, frames.Length / seconds, material,
+                EquipmentVfx.SortingOrder);
+            if (wave == null)
+            {
+                Destroy(holder);
+                return false;
+            }
+            wave.transform.SetParent(holder.transform, true);
+            EffectMover.Launch(holder, direction * ShockwaveSpeed, seconds);
+            return true;
         }
 
         // ---- Şanslı Kaçış ----
