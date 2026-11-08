@@ -121,3 +121,6 @@ InitTestScene*.unity*
 # Indirilen ham asset paketleri (kullanilan kareler Art/ThirdParty altina kopyalanir)
 /[Aa]ssets/prid/
 /[Aa]ssets/prid.meta
+
+# Yerel tasarim notlari (commit edilmez)
+/*.txt
