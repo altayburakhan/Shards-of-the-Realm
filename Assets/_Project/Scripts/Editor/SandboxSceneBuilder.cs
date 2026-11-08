@@ -780,6 +780,7 @@ namespace ShardsOfTheRealm.EditorTools
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
             EquipmentBuilder.LootSets();
             EquipmentBuilder.WarriorArmor();
+            EquipmentBuilder.MageRobe();
 
             var weaponPivot = new GameObject("WeaponPivot").transform;
             weaponPivot.SetParent(player.transform, false);
@@ -890,7 +891,7 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
             // Seçili sınıfa göre kurulum (büyücüde kılıç/kalkan kapanır); diğer bileşenlerden önce çalışır.
-            player.AddComponent<PlayerClassLoadout>();
+            player.AddComponent<PlayerClassLoadout>().SetMageWeapon(EquipmentBuilder.StartingStaff());
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
             var animator = player.AddComponent<SpriteFrameAnimator>();
             animator.Configure(body, idle, BodyFrames("run"));

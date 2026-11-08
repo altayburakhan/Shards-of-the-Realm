@@ -35,6 +35,10 @@ namespace ShardsOfTheRealm.EditorTools
             (WithoutTierGlow(Weapon(StartingWeaponId, "Tahta Kılıç", new Vector2(4f, 25f))),
              WithoutTierGlow(Shield(StartingShieldId, "Tahta Kalkan")));
 
+        /// <summary>Büyücünün Tahta Asası: başlangıç silahı, değer vermez (görsel: Weapons/wooden_staff.png).</summary>
+        public static EquipmentDefinition StartingStaff() =>
+            WithoutTierGlow(Weapon(EquipmentDefinition.StarterStaffId, "Tahta Asa", new Vector2(3f, 27f)));
+
         public static EquipmentDefinition WithoutTierGlow(EquipmentDefinition item)
         {
             item.tierGlow = false;
@@ -1121,9 +1125,16 @@ namespace ShardsOfTheRealm.EditorTools
         /// Savaşçının sabit zırhı (Tools/character_pipeline/armor_frames.py ile PixelLab transfer_outfit çıktısından):
         /// Resources/WarriorArmor, CharacterLook yükler.
         /// </summary>
-        public static ClassArmor WarriorArmor()
+        public static ClassArmor WarriorArmor() => BuildClassArmor(ClassArmor.WarriorResource, WarriorArmorFolder);
+
+        /// <summary>Büyücünün cübbesi (Tools/character_pipeline/mage_robe.py): Resources/MageRobe.</summary>
+        public static ClassArmor MageRobe() => BuildClassArmor(ClassArmor.MageResource, MageRobeFolder);
+
+        public const string MageRobeFolder = "Assets/_Project/Art/Characters/MageRobe";
+
+        private static ClassArmor BuildClassArmor(string resource, string folder)
         {
-            const string path = "Assets/_Project/Resources/" + ClassArmor.WarriorResource + ".asset";
+            var path = "Assets/_Project/Resources/" + resource + ".asset";
             var armor = AssetDatabase.LoadAssetAtPath<ClassArmor>(path);
             if (armor == null)
             {
@@ -1131,8 +1142,8 @@ namespace ShardsOfTheRealm.EditorTools
                 AssetDatabase.CreateAsset(armor, path);
             }
             // Katman oyunda gövde karesine yapıştırılır: doku okunabilir olmalı.
-            HairAnchorsBuilder.EnsureReadable(WarriorArmorFolder + "/");
-            armor.layers = AssetDatabase.FindAssets("t:Sprite", new[] { WarriorArmorFolder })
+            HairAnchorsBuilder.EnsureReadable(folder + "/");
+            armor.layers = AssetDatabase.FindAssets("t:Sprite", new[] { folder })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .OrderBy(p => p, System.StringComparer.Ordinal)
                 .Select(AssetDatabase.LoadAssetAtPath<Sprite>)

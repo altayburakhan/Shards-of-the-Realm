@@ -40,11 +40,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public const string StarterWeaponId = "wooden_sword";
         public const string StarterShieldId = "wooden_shield";
+        /// <summary>Büyücünün başlangıç asası (düşmez, atılamaz).</summary>
+        public const string StarterStaffId = "wooden_staff";
 
         public string id = "equipment";
 
         /// <summary>Başlangıç takımı (Tahta Kılıç ve Kalkan): yere atılamaz, hep envanterde kalır.</summary>
-        public bool IsStarter => id == StarterWeaponId || id == StarterShieldId;
+        public bool IsStarter => id == StarterWeaponId || id == StarterShieldId || id == StarterStaffId;
         public string displayName = "Equipment";
 
         /// <summary>Oyunda görünen ad: tr.txt'den (equipment.&lt;id&gt;.name), yoksa displayName.</summary>

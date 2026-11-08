@@ -97,8 +97,10 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
 
         private void Awake()
         {
-            // Sınıfın sabit zırhı: takılan zırh görünüşü değiştirmez.
-            SetArmor(ClassArmor.Warrior);
+            // Sınıfın sabit zırhı (büyücüde cübbe): takılan zırh görünüşü değiştirmez. Oyuncuda sınıf
+            // PlayerClassLoadout'tan (daha önce çalışır), başka yerde (karakter yaratma) menü seçiminden.
+            var loadout = GetComponentInParent<Player.PlayerClassLoadout>();
+            SetArmor(ClassArmor.For(loadout != null ? loadout.ClassId : Core.PlayerClasses.Selected));
             if (appearance == null)
                 Apply(CharacterAppearance.Current);
         }

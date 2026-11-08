@@ -256,6 +256,7 @@ equipment.void_shield.name = Void Shield
 equipment.void_sword.name = Void Sword
 equipment.wooden_shield.name = Wooden Shield
 equipment.wooden_sword.name = Wooden Sword
+equipment.wooden_staff.name = Wooden Staff
 
 # ------------------------------------------------------------
 # Traits

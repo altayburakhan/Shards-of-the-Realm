@@ -258,6 +258,7 @@ equipment.void_shield.name = Hiçlik Kalkanı
 equipment.void_sword.name = Hiçlik Kılıcı
 equipment.wooden_shield.name = Tahta Kalkan
 equipment.wooden_sword.name = Tahta Kılıç
+equipment.wooden_staff.name = Tahta Asa
 
 # ------------------------------------------------------------
 # Özellikler

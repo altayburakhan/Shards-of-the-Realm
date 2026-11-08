@@ -1726,6 +1726,7 @@ MonoBehaviour:
   classOverride: 
   mageMaxHealth: 75
   mageMoveSpeed: 4.2
+  mageWeapon: {fileID: 11400000, guid: 6a7466e9eb62c234d9cb5f1991bf35cf, type: 2}
 --- !u!1 &3574950401101333302
 GameObject:
   m_ObjectHideFlags: 0

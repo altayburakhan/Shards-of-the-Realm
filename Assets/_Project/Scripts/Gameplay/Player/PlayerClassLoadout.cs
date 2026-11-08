@@ -10,7 +10,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Oyuncuyu seçili sınıfa göre kurar (tek oyuncu prefabı, iki sınıf). Diğer bileşenlerden önce çalışır ki
     /// PlayerUpgrades temel değerleri sınıfınkinden alsın.
     /// Savaşçı: prefab olduğu gibi. Büyücü: azami can ve hareket hızı büyücünün; kılıç savurma, kalkan, Gerilim,
-    /// Kalkan Darbesi ve kalkana bağlı bileşenler kapanır, kılıç ve kalkan görünmez. Nişan, takla, iksir ve ekipman
+    /// Kalkan Darbesi ve kalkana bağlı bileşenler kapanır; elinde kılıç yerine Tahta Asa, kalkan görünmez; görünüşü cübbe
+    /// (CharacterLook, ClassArmor.For). Nişan, takla, iksir ve ekipman
     /// değerleri çalışmaya devam eder. Büyücünün kendi saldırısı sonraki adımlarda (SHA-26) gelir.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -21,11 +22,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [Header("Büyücü")]
         [SerializeField] private int mageMaxHealth = 75;
         [SerializeField] private float mageMoveSpeed = 4.2f;
+        [Tooltip("Büyücünün başlangıç silahı (Tahta Asa); kalkan yuvası boş başlar.")]
+        [SerializeField] private Equipment.EquipmentDefinition mageWeapon;
 
         public string ClassId { get; private set; } = PlayerClasses.Warrior;
         public bool IsMage => PlayerClasses.IsMage(ClassId);
         public int MageMaxHealth => mageMaxHealth;
         public float MageMoveSpeed => mageMoveSpeed;
+
+        public void SetMageWeapon(Equipment.EquipmentDefinition weapon) => mageWeapon = weapon;
 
         public string ClassOverride
         {
@@ -69,9 +74,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     behaviour.enabled = false;
             }
 
+            // Başlangıç silahı kılıç yerine asa (PlayerEquipment Start'ta takar). Tahta Kalkan yuvada kalır (kalkanı
+            // varsayan kodlar bozulmasın) ama görünmez ve kullanılamaz; yerine Odak gelecek (SHA-38).
+            if (mageWeapon != null && TryGetComponent(out Equipment.PlayerEquipment equipment))
+                equipment.Configure(mageWeapon, equipment.StartingShield);
             if (TryGetComponent(out EquipmentRig rig))
             {
-                if (rig.Weapon != null)
+                if (mageWeapon == null && rig.Weapon != null)
                     rig.Weapon.gameObject.SetActive(false);
                 if (rig.Shield != null)
                     rig.Shield.gameObject.SetActive(false);
