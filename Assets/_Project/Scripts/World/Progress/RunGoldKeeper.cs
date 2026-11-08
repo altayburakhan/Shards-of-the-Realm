@@ -178,6 +178,14 @@ namespace ShardsOfTheRealm.World
 
         private void OnVictory() => Settle(true);
 
+        /// <summary>Kasaya doğrudan altın ekler (test aracı); eksi değer düşer, kasa 0'ın altına inmez.</summary>
+        public void AddBank(int amount)
+        {
+            Data.bank = Mathf.Max(0, Data.bank + amount);
+            ProgressStore.Save(Data);
+            BankChanged?.Invoke(Data.bank);
+        }
+
         private void EndRun(int banked)
         {
             if (!runActive)

@@ -386,6 +386,15 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        /// <summary>Kasaya altın ekler (test aracı); eksi değer düşer, kasa 0'ın altına inmez.</summary>
+        public void AddBank(int amount)
+        {
+            data ??= ProgressStore.LoadSettled();
+            data.bank = Mathf.Max(0, data.bank + amount);
+            ProgressStore.Save(data);
+            Refresh();
+        }
+
         private void Refresh()
         {
             if (bankLabel != null)
