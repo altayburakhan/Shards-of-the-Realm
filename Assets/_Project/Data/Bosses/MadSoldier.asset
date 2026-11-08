@@ -30,10 +30,10 @@ MonoBehaviour:
   stompPushDistance: 2
   chargeStunSeconds: 0
   chargePushesAside: 0
-  chargeWidth: 1.4
+  chargeWidth: 1.6
   enragedSlashArcBonus: 20
-  enragedSlashReach: 2.6
-  enragedChargeWidthMultiplier: 1.4
+  enragedSlashReach: 2.8
+  enragedChargeWidthMultiplier: 1.6
   tuning:
     slashReach: 2.5
     slamReach: 4
@@ -67,3 +67,41 @@ MonoBehaviour:
     stompWidth: 2.5
     stompWaveSpeed: 0
     stompWaveThickness: 1.5
+    basicComboHits: 1
+    enragedComboHits: 0
+    comboGapSeconds: 0.4
+    phantomTelegraph: 1.2
+    bladeRainTelegraph: 0.6
+    chainTelegraph: 0.8
+    chainReach: 8
+    throwTelegraph: 0.8
+    throwShieldOnEnrage: 0
+  knight:
+    frontShield: 0
+    shieldPassThrough: 0.2
+    shieldArc: 140
+    enragedSpeedMultiplier: 1
+    echoCount: 0
+    enragedEchoCount: 0
+    echoDelay: 0.7
+    echoDamage: 20
+    phantomCount: 2
+    enragedPhantomCount: 3
+    phantomDistance: 2.6
+    phantomDamage: 25
+    phantomDashSeconds: 0.25
+    bladeCount: 6
+    enragedBladeCount: 9
+    bladeInterval: 0.35
+    bladeFallDelay: 0.8
+    bladeRadius: 0.8
+    bladeDamage: 20
+    hexSeconds: 5
+    hexBonus: 0.2
+    chainSpeed: 11
+    chainLength: 3
+    chainSeconds: 3.5
+    chainYankDamage: 5
+    throwDamage: 30
+    throwDistance: 7
+    throwSpeed: 12

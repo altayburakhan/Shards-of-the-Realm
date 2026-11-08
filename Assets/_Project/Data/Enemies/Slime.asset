@@ -26,9 +26,9 @@ MonoBehaviour:
   aggroRange: 6
   attackDamage: 10
   attackRange: 0.8
-  attackWindup: 0.45
+  attackWindup: 0.2
   attackRecovery: 0.8
-  attackCooldown: 1.1
+  attackCooldown: 1
   attackKnockback: 3
   ranged: 0
   projectile: {fileID: 0}
