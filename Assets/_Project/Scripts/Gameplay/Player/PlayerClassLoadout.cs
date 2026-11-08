@@ -60,12 +60,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
             TryGetComponent(out PlayerDodge dodge);
             if (dodge != null)
                 dodge.Blinks = IsMage;
+            var echo = GetComponent<MageEcho>();
             if (!IsMage)
             {
                 if (casting != null)
                     casting.enabled = false;
+                if (echo != null)
+                    echo.enabled = false;
                 return;
             }
+            // Sınıf özelliği: Yankı (Gerilim'in yerine).
+            if (echo == null)
+                echo = gameObject.AddComponent<MageEcho>();
+            echo.enabled = true;
             if (casting == null)
                 casting = gameObject.AddComponent<MageCasting>();
             casting.enabled = true;

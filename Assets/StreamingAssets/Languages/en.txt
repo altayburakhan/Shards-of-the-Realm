@@ -1356,3 +1356,9 @@ reaction.magma = MAGMA!
 reaction.storm = STORM!
 reaction.thunder = THUNDER!
 reaction.crystal = CRYSTAL!
+
+# Echo (mage class feature, HUD crescents)
+hud.echo.name = Echo
+hud.echo.class = Mage class feature
+hud.echo.tip = Fills as you fuse elements and trigger reactions on enemies; casting the same element over and over does not.\nEvery teleport leaves a faint Echo where you left.\nTeleport while it is full and the Echo becomes a ghost: for {0} s it recasts every spell you cast from where it stands.
+hud.echo.values = Echo {0}/{1}

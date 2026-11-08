@@ -88,6 +88,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Türetme anı: oyuncunun üstünde türeyen elementin renginde kısa parlama ve çınlama.</summary>
         private void OnCombined(int slot, MagicElement result)
         {
+            Echo?.Add(MageEcho.PerCombine);
             Spark((Vector2)transform.position + Vector2.up * 0.6f, ElementSprite(result), 1.6f);
             SfxPlayer.Play(SfxId.ArcaneEcho, transform.position);
         }
@@ -130,67 +131,105 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var aim = Combat.Aim.sqrMagnitude > 0.0001f ? Combat.Aim.normalized : Vector2.down;
             var critical = Combat.RollCritical();
             var crit = critical ? Combat.CritDamageMultiplier : 1f;
-            var origin = (Vector2)transform.position + aim * spawnOffset;
             LastSpell = spell;
             LastForm = form;
-            hits.Clear();
+            int damage;
             if (spell.HasValue)
             {
-                var value = spell.Value;
                 queue.Clear();
                 var power = Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f;
-                var damage = Mathf.RoundToInt(value.Damage(power) * crit);
-                Combat.DelayAttack(Combat.AttackCooldownSeconds * (value.CooldownFactor - 1f));
-                switch (form.Value)
-                {
-                    case SpellForm.Boulder:
-                        LastBolt = SpawnBolt(origin, aim, damage, critical, value.Type, value.Knockback(boltKnockback),
-                            boltSpeed * value.SpeedFactor, value.Range(boltRange), value.Scale, ElementSprite(value.Dominant));
-                        LastBolt.Pierces = value.Pierces;
-                        LastBolt.IgnoresArmor = value.IgnoresArmor;
-                        var source = gameObject;
-                        var push = aim * value.Knockback(boltKnockback);
-                        LastBolt.Struck += (target, _) =>
-                        {
-                            // Gök Gürültüsü: kaya da sersemletir.
-                            if (value.StunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
-                                stagger.Apply(push, target.KnockbackSeconds, value.StunSeconds);
-                            Affect(value, target);
-                        };
-                        // Magma: lav topu söndüğü yerde yanan zemin bırakır.
-                        if (value.GroundSeconds > 0f)
-                            LastBolt.Vanished += point => Ground(point, value);
-                        break;
-                    case SpellForm.Beam:
-                        CastBeam(origin, aim, value, damage, critical);
-                        break;
-                    case SpellForm.Spray:
-                        CastSpray(origin, aim, value, damage, critical);
-                        break;
-                    default:
-                        CastRing(value, damage, critical);
-                        break;
-                }
-                SfxPlayer.Play(CastSound(form.Value, value), transform.position);
+                damage = Mathf.RoundToInt(spell.Value.Damage(power) * crit);
+                Combat.DelayAttack(Combat.AttackCooldownSeconds * (spell.Value.CooldownFactor - 1f));
             }
             else
+                damage = Mathf.RoundToInt(Combat.AttackDamage * crit);
+            Release(spell, form.Value, transform.position, aim, damage, critical);
+            // Yankı hayaletleri aynı büyüyü kendi yerlerinden atar (imleç varsa ona doğru, yoksa aynı yöne).
+            if (Echo != null)
             {
-                var damage = Mathf.RoundToInt(Combat.AttackDamage * crit);
-                LastBolt = SpawnBolt(origin, aim, damage, critical, DamageType.Physical, boltKnockback, boltSpeed, boltRange,
-                    1f, BoltSprite());
-                SfxPlayer.Play(SfxId.ArrowShoot, transform.position);
+                var cursor = Input != null ? Input.CursorWorld : null;
+                foreach (var ghost in new System.Collections.Generic.List<Vector2>(Echo.ActiveGhosts))
+                {
+                    var ghostAim = aim;
+                    if (cursor.HasValue && (cursor.Value - ghost).sqrMagnitude > 0.04f)
+                        ghostAim = (cursor.Value - ghost).normalized;
+                    StartCoroutine(EchoRelease(spell, form.Value, ghost, ghostAim, damage, critical));
+                }
             }
             Combat.PlayGesture();
             return true;
         }
 
+        private MageEcho echo;
+        private PlayerInputReader input;
+        private MageEcho Echo => echo != null ? echo : echo = GetComponent<MageEcho>();
+        private PlayerInputReader Input => input != null ? input : input = GetComponent<PlayerInputReader>();
+
+        /// <summary>
+        /// Hayaletin tekrarı EchoDelay sonra çıkar: gerçek bir yankı gibi duyulsun ve düşmanların vuruş sonrası kısa
+        /// dokunulmazlığına (0,15 sn) takılmasın.
+        /// </summary>
+        public const float EchoDelay = 0.2f;
+
+        private System.Collections.IEnumerator EchoRelease(ElementSpell? spell, SpellForm form, Vector2 at, Vector2 aim,
+            int damage, bool critical)
+        {
+            yield return new WaitForSeconds(EchoDelay);
+            Release(spell, form, at, aim, damage, critical);
+        }
+
+        /// <summary>Büyüyü center noktasından salar (oyuncunun ya da Yankı hayaletinin yeri).</summary>
+        private void Release(ElementSpell? spell, SpellForm form, Vector2 center, Vector2 aim, int damage, bool critical)
+        {
+            var origin = center + aim * spawnOffset;
+            hits.Clear();
+            if (!spell.HasValue)
+            {
+                LastBolt = SpawnBolt(origin, aim, damage, critical, DamageType.Physical, boltKnockback, boltSpeed, boltRange,
+                    1f, BoltSprite());
+                SfxPlayer.Play(SfxId.ArrowShoot, center);
+                return;
+            }
+            var value = spell.Value;
+            switch (form)
+            {
+                case SpellForm.Boulder:
+                    LastBolt = SpawnBolt(origin, aim, damage, critical, value.Type, value.Knockback(boltKnockback),
+                        boltSpeed * value.SpeedFactor, value.Range(boltRange), value.Scale, ElementSprite(value.Dominant));
+                    LastBolt.Pierces = value.Pierces;
+                    LastBolt.IgnoresArmor = value.IgnoresArmor;
+                    var push = aim * value.Knockback(boltKnockback);
+                    LastBolt.Struck += (target, _) =>
+                    {
+                        // Gök Gürültüsü: kaya da sersemletir.
+                        if (value.StunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
+                            stagger.Apply(push, target.KnockbackSeconds, value.StunSeconds);
+                        Affect(value, target);
+                    };
+                    // Magma: lav topu söndüğü yerde yanan zemin bırakır.
+                    if (value.GroundSeconds > 0f)
+                        LastBolt.Vanished += point => Ground(point, value);
+                    break;
+                case SpellForm.Beam:
+                    CastBeam(origin, aim, value, damage, critical, center);
+                    break;
+                case SpellForm.Spray:
+                    CastSpray(origin, aim, value, damage, critical, center);
+                    break;
+                default:
+                    CastRing(value, damage, critical, center);
+                    break;
+            }
+            SfxPlayer.Play(CastSound(form, value), center);
+        }
+
         /// <summary>Koni püskürtme: önündeki yayın içindeki (duvar arkası değil) bütün düşmanlara anında vurur.</summary>
-        private void CastSpray(Vector2 origin, Vector2 aim, ElementSpell spell, int damage, bool critical)
+        private void CastSpray(Vector2 origin, Vector2 aim, ElementSpell spell, int damage, bool critical, Vector2 center)
         {
             var length = SpellShape.SprayLength(spell);
             var arc = SpellShape.SprayArcDegrees(spell);
-            MeleeHitScanner.FindTargets(transform.position, aim, length, arc, Faction.Enemy, hits);
-            Strike(spell, damage, critical, aim, false);
+            MeleeHitScanner.FindTargets(center, aim, length, arc, Faction.Enemy, hits);
+            Strike(spell, damage, critical, aim, false, center);
             // Geçici görsel: koni boyunca saçılan element kürecikleri.
             var sprite = ElementSprite(spell.Dominant);
             var motes = 6 + 3 * spell.Count;
@@ -203,14 +242,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         /// <summary>Işın: nişan yönünde ilk duvara kadar uzanan, yolundaki bütün düşmanları delip geçen anlık çizgi.</summary>
-        private void CastBeam(Vector2 origin, Vector2 aim, ElementSpell spell, int damage, bool critical)
+        private void CastBeam(Vector2 origin, Vector2 aim, ElementSpell spell, int damage, bool critical, Vector2 from)
         {
             var length = WallDistance(origin, aim, SpellShape.BeamReach(spell));
             var width = SpellShape.BeamThickness(spell);
             var center = origin + aim * (length / 2f);
             var angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
             MeleeHitScanner.FindTargetsInBox(center, new Vector2(length, width), angle, Faction.Enemy, hits);
-            Strike(spell, damage, critical, aim, false);
+            Strike(spell, damage, critical, aim, false, from);
             Line(origin, origin + aim * length, width, ElementColor(spell.Dominant));
             if (spell.ChainJumps > 0)
                 Chain(spell, damage, critical);
@@ -259,12 +298,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         /// <summary>Halka: oyuncunun çevresindeki bütün düşmanlara vurur ve onları dışa iter.</summary>
-        private void CastRing(ElementSpell spell, int damage, bool critical)
+        private void CastRing(ElementSpell spell, int damage, bool critical, Vector2 center)
         {
             var radius = SpellShape.RingReach(spell);
-            Vector2 center = transform.position;
             MeleeHitScanner.FindTargets(center, Vector2.zero, radius, 360f, Faction.Enemy, hits);
-            Strike(spell, damage, critical, Vector2.zero, true);
+            Strike(spell, damage, critical, Vector2.zero, true, center);
             // Buhar çevrende bulut olur (içindekiler kör), Magma yanan zemin.
             if (spell.CloudSeconds > 0f)
             {
@@ -284,9 +322,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         /// <summary>hits'teki düşmanlara vurur (duvar arkasındakiler hariç); outward ise itme oyuncudan dışa doğru.</summary>
-        private void Strike(ElementSpell spell, int damage, bool critical, Vector2 direction, bool outward)
+        private void Strike(ElementSpell spell, int damage, bool critical, Vector2 direction, bool outward, Vector2 from)
         {
-            Vector2 from = transform.position;
             for (var i = hits.Count - 1; i >= 0; i--)
             {
                 var target = hits[i];
@@ -519,6 +556,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
             Spark(at + Vector2.up * 0.4f, ElementSprite(reaction), 2.2f);
             SfxPlayer.Play(ReactionSound(reaction), at);
+            Echo?.Add(MageEcho.PerReaction);
         }
 
         /// <summary>Fırtına tepkimesi: bu düşmandan başlayıp ReactionStormRange içindeki bütün ıslak düşmanlara sıçrar (ıslaklık harcanır).</summary>
