@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// PlayerUpgrades temel değerleri sınıfınkinden alsın.
     /// Savaşçı: prefab olduğu gibi. Büyücü: azami can ve hareket hızı büyücünün; kılıç savurma, kalkan, Gerilim,
     /// Kalkan Darbesi ve kalkana bağlı bileşenler kapanır; elinde kılıç yerine Tahta Asa, kalkan görünmez; görünüşü cübbe
-    /// (CharacterLook, ClassArmor.For). Nişan, takla, iksir ve ekipman
+    /// (CharacterLook, ClassArmor.For). Takla yerine ışınlanma (PlayerDodge.Blinks). Nişan, iksir ve ekipman
     /// değerleri çalışmaya devam eder. Sol tık büyücüde MageCasting'e gider (temel büyü oku: 4 hasar, 0,4 sn).
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -26,6 +26,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private int mageBoltDamage = 4;
         [Tooltip("Temel büyü okunun beklemesi (sn; saldırı hızı yükseltmeleri kısaltır).")]
         [SerializeField] private float mageCastCooldown = 0.4f;
+        [Tooltip("Işınlanmanın beklemesi (sn; takla beklemesi yükseltmeleri kısaltır).")]
+        [SerializeField] private float mageBlinkCooldown = 2.5f;
         [Tooltip("Büyücünün başlangıç silahı (Tahta Asa); kalkan yuvası boş başlar.")]
         [SerializeField] private Equipment.EquipmentDefinition mageWeapon;
 
@@ -55,6 +57,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (TryGetComponent(out PlayerUpgrades upgrades))
                 upgrades.SetClassId(ClassId);
             var casting = GetComponent<MageCasting>();
+            TryGetComponent(out PlayerDodge dodge);
+            if (dodge != null)
+                dodge.Blinks = IsMage;
             if (!IsMage)
             {
                 if (casting != null)
@@ -69,6 +74,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 health.SetMaxHealth(mageMaxHealth);
             if (TryGetComponent(out PlayerMovement movement))
                 movement.MoveSpeed = mageMoveSpeed;
+            // Takla yerine ışınlanma (3 birim, 2,5 sn; haklar ve takla yükseltmeleri işler).
+            if (dodge != null)
+                dodge.CooldownSeconds = mageBlinkCooldown;
             if (TryGetComponent(out PlayerCombat combat))
             {
                 combat.MeleeEnabled = false;

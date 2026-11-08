@@ -11,6 +11,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// duruluyorsa nişana (fareye) doğru. Bekleme süresi vardır. Yuvarlanırken takla animasyonu oynar
     /// (PlayerAnimationDriver, Dodged olayıyla); takla karelerinde kılıç ve kalkan görünmez (soketleri yok).
     /// Fazladan hak varsa (Elf Kalkanı) art arda o kadar takla atılır; harcanan haklar sırayla bekleme süresinde dolar.
+    /// Işınlanma kipinde (büyücü; PlayerClassLoadout açar) takla yerine aynı yöne BlinkDistance kadar anlık ışınlanır:
+    /// duvarın içine girilmez (yol kapalıysa en uzak boş noktaya), dokunulmazlık, haklar, bekleme ve Dodged olayı aynı
+    /// (Elf Kalkanı, Kamp'ın takla dalı ve HUD ışınlanmaya da işler); takla animasyonu oynamaz.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement), typeof(Health))]
     public class PlayerDodge : MonoBehaviour
@@ -20,6 +23,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [Tooltip("Hasar almama süresi (yuvarlanmadan biraz uzun: çıkışta da korur).")]
         [SerializeField] private float invulnerableSeconds = 0.25f;
         [SerializeField] private float cooldown = 2f;
+        [Tooltip("Işınlanma kipi (büyücü): takla yerine anlık ışınlanma.")]
+        [SerializeField] private bool blink;
+        [SerializeField] private float blinkDistance = 3f;
+        [Tooltip("Işınlanma 'atılıyor' sayılan kısa süre (eşya etkileri için).")]
+        [SerializeField] private float blinkSeconds = 0.12f;
 
         private PlayerMovement movement;
         private PlayerCombat combat;
@@ -65,8 +73,37 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
         /// <summary>Hak kaldıysa 0; yoksa ilk hakkın dolmasına kalan süre.</summary>
         public float CooldownRemaining => Charges > 0 ? 0f : Mathf.Max(0f, refills[0] - Time.time);
-        public bool IsDodging => Time.time < startedAt + duration;
-        public float Duration => duration;
+        public bool IsDodging => Time.time < startedAt + Duration;
+        public float Duration => blink ? blinkSeconds : duration;
+
+        /// <summary>Işınlanma kipi (büyücü).</summary>
+        public bool Blinks
+        {
+            get => blink;
+            set => blink = value;
+        }
+
+        public float BlinkDistance => blinkDistance * (1f + Mathf.Max(0f, DistanceBonus));
+
+        /// <summary>Işınlandı: (kalkış, varış). Görsel efekt için.</summary>
+        public event Action<Vector2, Vector2> Blinked;
+
+        /// <summary>Yerinde duvara takılmadan gidilebilecek en uzak mesafe (radius genişliğinde gövde, en fazla max).</summary>
+        public static float FreeDistance(Vector2 from, Vector2 direction, float max, float radius, Transform self)
+        {
+            var filter = new ContactFilter2D { useTriggers = false };
+            var hits = new RaycastHit2D[16];
+            var count = Physics2D.CircleCast(from, Mathf.Max(0.01f, radius), direction, filter, hits, max);
+            var best = max;
+            for (var i = 0; i < count; i++)
+            {
+                var collider = hits[i].collider;
+                if (collider == null || (self != null && collider.transform.IsChildOf(self)) || !LineOfSight.Blocks(collider))
+                    continue;
+                best = Mathf.Min(best, hits[i].distance);
+            }
+            return Mathf.Max(0f, best - 0.02f);
+        }
 
         /// <summary>Yuvarlanma başladı: yön ve süre (sn).</summary>
         public event Action<Vector2, float> Dodged;
@@ -109,15 +146,35 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             var aim = combat != null ? combat.Aim : movement.Facing;
             var direction = ChooseDirection(moveInput, aim);
-            movement.Dash(direction * speed * (1f + Mathf.Max(0f, DistanceBonus)), duration);
+            if (blink)
+                Teleport(direction);
+            else
+                movement.Dash(direction * speed * (1f + Mathf.Max(0f, DistanceBonus)), duration);
             health.GrantInvulnerability(InvulnerableSeconds);
             if (combat != null)
                 combat.SetBlocking(false);
 
             startedAt = Time.time;
-            SfxPlayer.Play(SfxId.Dodge);
-            Dodged?.Invoke(direction, duration);
+            SfxPlayer.Play(blink ? SfxId.VoidStep : SfxId.Dodge);
+            Dodged?.Invoke(direction, Duration);
             return true;
+        }
+
+        /// <summary>Yöndeki ilk duvara kadar (en fazla BlinkDistance) anında yer değiştirir.</summary>
+        private void Teleport(Vector2 direction)
+        {
+            Vector2 from = transform.position;
+            var radius = 0.15f;
+            if (TryGetComponent(out Collider2D own) && !own.isTrigger)
+                radius = Mathf.Min(own.bounds.extents.x, own.bounds.extents.y);
+            var to = from + direction * FreeDistance(from, direction, BlinkDistance, radius, transform);
+            if (TryGetComponent(out Rigidbody2D body))
+            {
+                body.position = to;
+                body.linearVelocity = Vector2.zero;
+            }
+            transform.position = new Vector3(to.x, to.y, transform.position.z);
+            Blinked?.Invoke(from, to);
         }
 
         private void Awake()

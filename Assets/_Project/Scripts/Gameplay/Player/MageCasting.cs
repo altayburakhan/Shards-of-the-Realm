@@ -50,9 +50,40 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public void SetGlowMaterial(Material material) => glowMaterial = material;
 
-        private void OnEnable() => queue.Combined += OnCombined;
+        private PlayerDodge dodge;
 
-        private void OnDisable() => queue.Combined -= OnCombined;
+        private void OnEnable()
+        {
+            queue.Combined += OnCombined;
+            if (dodge == null)
+                dodge = GetComponent<PlayerDodge>();
+            if (dodge != null)
+                dodge.Blinked += OnBlinked;
+        }
+
+        private void OnDisable()
+        {
+            queue.Combined -= OnCombined;
+            if (dodge != null)
+                dodge.Blinked -= OnBlinked;
+        }
+
+        /// <summary>Işınlanma: kalkışta ve varışta mor kürecik patlaması, arada sönen ince iz.</summary>
+        private void OnBlinked(Vector2 from, Vector2 to)
+        {
+            if (!Application.isPlaying)
+                return;
+            var sprite = BoltSprite();
+            for (var i = 0; i < 10; i++)
+            {
+                var dir = (Vector2)(Quaternion.Euler(0f, 0f, i * 36f) * Vector2.right);
+                Mote(from, dir * 0.6f, sprite, 0.25f, 1.2f, 0.4f);
+                Mote(to + dir * 0.7f, -dir * 0.6f, sprite, 0.2f, 0.5f, 1.3f);
+            }
+            if ((to - from).sqrMagnitude > 0.01f)
+                Line(from, to, 0.12f, new Color(0.6f, 0.5f, 1f));
+            Spark(to, sprite, 2f);
+        }
 
         /// <summary>Türetme anı: oyuncunun üstünde türeyen elementin renginde kısa parlama ve çınlama.</summary>
         private void OnCombined(int slot, MagicElement result)

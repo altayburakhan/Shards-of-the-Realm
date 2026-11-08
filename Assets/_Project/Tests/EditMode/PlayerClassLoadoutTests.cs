@@ -42,6 +42,9 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(PlayerUpgrades.MageClassId, player.GetComponent<PlayerUpgrades>().ClassId);
             Assert.AreEqual(4, combat.BaseAttackDamage, "Temel büyü oku 4 hasar");
             Assert.IsTrue(player.GetComponent<MageCasting>().enabled);
+            var dodge = player.GetComponent<PlayerDodge>();
+            Assert.IsTrue(dodge.Blinks, "Büyücü takla yerine ışınlanır");
+            Assert.AreEqual(2.5f, dodge.CooldownSeconds, 0.001f);
         }
 
         [Test]
@@ -51,6 +54,7 @@ namespace ShardsOfTheRealm.Tests
             loadout.Apply(PlayerClasses.Warrior);
             Assert.IsTrue(player.GetComponent<PlayerCombat>().MeleeEnabled);
             Assert.IsFalse(player.GetComponent<MageCasting>().enabled, "Savaşçı büyü atmaz");
+            Assert.IsFalse(player.GetComponent<PlayerDodge>().Blinks, "Savaşçı takla atar");
             Assert.AreEqual(PlayerUpgrades.WarriorClassId, player.GetComponent<PlayerUpgrades>().ClassId);
         }
     }
