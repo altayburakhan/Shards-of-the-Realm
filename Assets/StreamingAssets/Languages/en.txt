@@ -64,6 +64,14 @@ class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops b
 class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit.\n<color=#c8b0ff>Time it:</color> raising the shield right before a hit (perfect block) fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>Attack</color> while holding the shield for a Shield Strike. Spends all Grit; hits and stuns enemies in front and gives a brief shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
 class.controls_title = Controls
 class.mage.name = Mage
+class.mage.description = Builds spells by queuing and combining elements. Strikes from afar and turns enemies against each other.
+class.mage.role = Ranged · Element fusion and reactions
+class.mage.overview = Spells are not handed to you: queue Fire, Water, Lightning and Earth, combine them and cast. Two elements fuse into a new one (Water + Earth = Poison); a spell that meets the element already on an enemy reacts. Low health, escapes by teleporting.
+class.mage.controls = <color=#ffd966>1 2 3 4</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Left Click</color>  Cast forward\n<color=#ffd966>Right Click</color>  Cast around you\n<color=#ffd966>Space</color>  Teleport
+class.mage.controls.touch = <color=#ffd966>Element buttons</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Attack</color>  Cast forward\n<color=#ffd966>Around</color>  Cast around you\n<color=#ffd966>Dodge</color>  Teleport
+class.mage.feature_title = Class feature: Echo
+class.mage.feature = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the crescents beside the health orb.
+class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the crescents beside the health orb.
 class.ranger.name = Ranger
 class.locked = Coming soon.
 class.unknown = Class

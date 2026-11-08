@@ -66,6 +66,14 @@ class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar 
 class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>Saldırı</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
 class.controls_title = Kontroller
 class.mage.name = Büyücü
+class.mage.description = Elementleri dizip birleştirerek büyü kurar. Uzaktan vurur, düşmanları birbirine düşürür.
+class.mage.role = Uzak menzil · Element türetme ve tepkimeler
+class.mage.overview = Büyüleri hazır gelmez: Ateş, Su, Yıldırım ve Toprak'ı dizer, birleştirir ve atar. İki element yeni bir element olur (Su + Toprak = Zehir); düşmanın üstündeki elementle buluşan büyü tepkimeye girer. Canı azdır, ışınlanarak kaçar.
+class.mage.controls = <color=#ffd966>1 2 3 4</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>Sol Tık</color>  İleri at\n<color=#ffd966>Sağ Tık</color>  Çevrene at\n<color=#ffd966>Boşluk</color>  Işınlan
+class.mage.controls.touch = <color=#ffd966>Element düğmeleri</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>Saldırı</color>  İleri at\n<color=#ffd966>Çevre</color>  Çevrene at\n<color=#ffd966>Takla</color>  Işınlan
+class.mage.feature_title = Sınıf özelliği: Yankı
+class.mage.feature = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin iki yanındaki hilallerde dolar.
+class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin iki yanındaki hilallerde dolar.
 class.ranger.name = Okçu
 class.locked = Yakında.
 class.unknown = Sınıf

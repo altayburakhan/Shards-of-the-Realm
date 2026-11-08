@@ -889,6 +889,8 @@ namespace ShardsOfTheRealm.EditorTools
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
+            // Seçili sınıfa göre kurulum (büyücüde kılıç/kalkan kapanır); diğer bileşenlerden önce çalışır.
+            player.AddComponent<PlayerClassLoadout>();
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
             var animator = player.AddComponent<SpriteFrameAnimator>();
             animator.Configure(body, idle, BodyFrames("run"));

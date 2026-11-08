@@ -79,6 +79,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool IsBlocking { get; private set; }
 
+        /// <summary>Kılıç savurma ve kalkan açık mı (büyücüde kapalı: PlayerClassLoadout). Nişan ve değerler yine işler.</summary>
+        public bool MeleeEnabled { get; set; } = true;
+
         /// <summary>Kalkanın en son kaldırıldığı an (Kusursuz Blok).</summary>
         public float BlockStartedAt { get; private set; } = float.NegativeInfinity;
 
@@ -280,7 +283,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Saldırı yapıldıysa true (bekleme süresindeyse veya bloklarken false).</summary>
         public bool TryAttack()
         {
-            if (IsBlocking || !AttackTimer.TryUse(Time.time))
+            if (!MeleeEnabled || IsBlocking || !AttackTimer.TryUse(Time.time))
                 return false;
 
             ShowSwing();
@@ -321,7 +324,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public void SetBlocking(bool blocking)
         {
-            blocking &= CanBlock;
+            blocking &= CanBlock && MeleeEnabled;
             if (blocking && !IsBlocking)
                 BlockStartedAt = Time.time;
             IsBlocking = blocking;

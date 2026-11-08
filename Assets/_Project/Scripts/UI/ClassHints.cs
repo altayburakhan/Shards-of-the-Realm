@@ -105,6 +105,9 @@ namespace ShardsOfTheRealm.UI
         {
             if (subscribed || combat == null)
                 return;
+            // Savaşçı ipuçları (blok, Gerilim, Kalkan Darbesi) büyücüde çıkmaz.
+            if (combat.TryGetComponent(out PlayerClassLoadout loadout) && loadout.IsMage)
+                return;
             grit = combat.GetComponent<PlayerGrit>();
             bash = combat.GetComponent<ShieldBash>();
             combat.BlockAbsorbed += OnBlockAbsorbed;
