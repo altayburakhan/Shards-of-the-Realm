@@ -294,7 +294,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 for (var i = 0; i < elementActions.Length; i++)
                     if (elementActions[i].WasPressedThisFrame())
                         caster.AddElement((MagicElement)i);
-            if (attack && !combat.MeleeEnabled && caster != null && caster.enabled)
+            var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
+            // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
+            if (mage && blockAction.WasPressedThisFrame())
+                caster.TryCastAround();
+            if (attack && mage)
                 caster.TryCastForward();
             else if (attack)
             {
