@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core.Audio;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Player
@@ -11,6 +12,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// FaintSeconds'lık soluk bir Yankı bırakır (yalnızca görsel). Bar doluyken ışınlanınca Yankı hayalete döner:
     /// GhostSeconds boyunca büyücünün attığı her büyüyü kendi yerinden tekrar atar (MageCasting); bar boşalır.
     /// Hayalet sürerken Yankı dolmaz. HUD'da can küresinin yanındaki hilallerde görünür (PlayerHud).
+    /// Ayna Rünü (Rünbilimci): hayalet MirrorSeconds uzun kalır; MirrorGhosts 2 ise dolu barla ışınlanmadan sonra hayalet
+    /// sürerken bir sonraki ışınlanma da hayalet bırakır (aynı anda 2); MirrorFinale varsa hayalet ölürken son büyüyü o
+    /// kat güçle atar (GhostFaded, MageCasting).
     /// </summary>
     public class MageEcho : MonoBehaviour
     {
@@ -24,6 +28,24 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerDodge dodge;
         private SpriteRenderer body;
         private readonly List<Ghost> ghosts = new List<Ghost>();
+        private PlayerUpgrades upgrades;
+        private int extraGhosts;
+        private float extraGhostsUntil;
+
+        /// <summary>Testler Ayna Rünü değerlerini doğrudan verebilir (null: PlayerUpgrades'in değerleri).</summary>
+        public Func<PlayerStat, float> StatSource { get; set; }
+
+        private float Stat(PlayerStat stat)
+        {
+            if (StatSource != null)
+                return StatSource(stat);
+            if (upgrades == null)
+                upgrades = GetComponent<PlayerUpgrades>();
+            return upgrades != null && upgrades.Stats != null ? upgrades.Stats.Get(stat) : 0f;
+        }
+
+        /// <summary>Büyü tekrarlayan hayaletin süresi (Ayna Rünü uzatır).</summary>
+        public float GhostDuration => GhostSeconds + Stat(PlayerStat.MirrorSeconds);
 
         /// <summary>Saat (testler elle verebilir).</summary>
         public static Func<float> Clock = () => Time.time;
@@ -60,10 +82,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Hayalet doğdu (yer).</summary>
         public event Action<Vector2> GhostSpawned;
 
+        /// <summary>Büyü tekrarlayan hayalet söndü (yer, Ayna Rünü 3'ün güç katı; 0 = yok).</summary>
+        public event Action<Vector2, float> GhostFaded;
+
         private class Ghost
         {
             public Vector2 Position;
             public float Until;
+            public float Total;
             public bool Casts;
             public SpriteRenderer Renderer;
         }
@@ -82,18 +108,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Işınlanma çıkışı: bar doluysa hayalet (büyü tekrarlar, bar boşalır), değilse soluk Yankı.</summary>
         public void LeaveEcho(Vector2 position)
         {
+            var now = Clock();
             var casts = IsFull;
             if (casts)
             {
                 current = 0f;
                 Changed?.Invoke();
+                // Ayna Rünü 2: bu hayalet sürerken sonraki ışınlanmalar da hayalet bırakır.
+                extraGhosts = Mathf.Max(0, Mathf.RoundToInt(Stat(PlayerStat.MirrorGhosts)) - 1);
+                extraGhostsUntil = now + GhostDuration;
+            }
+            else if (extraGhosts > 0 && now < extraGhostsUntil)
+            {
+                casts = true;
+                extraGhosts--;
+            }
+            if (casts)
+            {
                 SfxPlayer.Play(SfxId.ArcaneEcho, position);
                 GhostSpawned?.Invoke(position);
             }
+            var total = casts ? GhostDuration : FaintSeconds;
             ghosts.Add(new Ghost
             {
                 Position = position,
-                Until = Clock() + (casts ? GhostSeconds : FaintSeconds),
+                Until = now + total,
+                Total = total,
                 Casts = casts,
                 Renderer = Application.isPlaying ? CreateImage(position, casts) : null,
             });
@@ -128,14 +168,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 var left = ghost.Until - now;
                 if (ghost.Renderer != null)
                 {
-                    var total = ghost.Casts ? GhostSeconds : FaintSeconds;
-                    var fade = Mathf.Clamp01(left / Mathf.Min(0.4f, total));
+                    var fade = Mathf.Clamp01(left / Mathf.Min(0.4f, ghost.Total));
                     var c = ghost.Casts ? new Color(0.6f, 0.75f, 1f) : new Color(0.7f, 0.6f, 1f);
                     c.a = (ghost.Casts ? 0.55f + 0.15f * Mathf.Sin(now * 8f) : 0.3f) * fade;
                     ghost.Renderer.color = c;
                 }
                 if (left > 0f)
                     continue;
+                if (ghost.Casts)
+                {
+                    var finale = Stat(PlayerStat.MirrorFinale);
+                    if (finale > 0f)
+                        GhostFaded?.Invoke(ghost.Position, finale);
+                }
                 if (ghost.Renderer != null)
                     Destroy(ghost.Renderer.gameObject);
                 ghosts.RemoveAt(i);

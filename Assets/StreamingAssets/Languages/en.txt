@@ -79,6 +79,8 @@ subclass.fighter.name = Fighter
 subclass.fighter.description = A path focused on attack and damage.
 subclass.sentinel.name = Sentinel
 subclass.sentinel.description = A path focused on defense and counterattacks.
+subclass.runesmith.name = Runesmith
+subclass.runesmith.description = A path that reshapes spells: fork, ricochet, orbit, delay and mirror.
 
 # ------------------------------------------------------------
 # Character creation
@@ -301,6 +303,26 @@ upgrade.spell_power.name = Spell Power
 upgrade.spell_power.description = Spell damage +{0}%
 upgrade.quick_word.name = Quick Word
 upgrade.quick_word.description = Casting speed +{0}%
+upgrade.fork.name = Fork
+upgrade.fork.tier1 = Forward cast +{0} fork: extra bolt or beam\nSprays get wider
+upgrade.fork.tier2 = Forward cast +{0} fork: extra bolt or beam\nSprays get wider
+upgrade.fork.tier3 = Forward cast +{0} fork: extra bolt or beam\nBolts split into {1} on hit
+upgrade.ricochet.name = Ricochet
+upgrade.ricochet.tier1 = Bolts and beams bounce off walls {0} time(s)
+upgrade.ricochet.tier2 = Bolts and beams bounce off walls {0} times\nEach bounce +{1}% damage
+upgrade.ricochet.tier3 = Bolts and beams bounce off walls {0} times\nEach bounce +{1}% damage\nBolts also bounce from enemy to enemy
+upgrade.orbit.name = Orbit
+upgrade.orbit.tier1 = Your area cast becomes {0} orb(s) circling you for {1} s
+upgrade.orbit.tier2 = Your area cast becomes {0} orbs circling you for {1} s
+upgrade.orbit.tier3 = Your area cast becomes {0} orbs circling you for {1} s\nBlinking hurls the orbs where you go
+upgrade.delay_rune.name = Delay
+upgrade.delay_rune.tier1 = Heavy bolts explode {0} s after landing, {1}% stronger
+upgrade.delay_rune.tier2 = Heavy bolts are laid as a trap in front of you\nExplodes {0}% stronger when stepped on
+upgrade.delay_rune.tier3 = Heavy bolts lay {1} traps instead, {0}% stronger\nLightning between them strikes crossing enemies for {2}% of spell damage
+upgrade.mirror_rune.name = Mirror Rune
+upgrade.mirror_rune.tier1 = Echo ghosts last {0} s longer
+upgrade.mirror_rune.tier2 = Echo ghosts last {0} s longer\nWhile a ghost lives, your next blink leaves one too ({1} Echoes at once)
+upgrade.mirror_rune.tier3 = Echo ghosts last {0} s longer\n{1} Echoes at once\nA fading Echo casts your last spell at {2}x power
 upgrade.sturdy_shield.name = Sturdy Shield
 upgrade.sturdy_shield.tier1 = Blocking stops {0}% more of frontal damage\nBlocking builds {1}% more Grit
 upgrade.sturdy_shield.tier2 = Blocking stops {0}% more of frontal damage\nYou move {1}% faster while blocking\nBlocking builds {2}% more Grit

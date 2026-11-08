@@ -38516,6 +38516,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4540638a5f40f1c498b7fdcbdfd557d6, type: 2}
   - {fileID: 11400000, guid: 8854978143accfd45bed4a6069ab9565, type: 2}
   - {fileID: 11400000, guid: e7f11f6a175452243a24441b5c1f6e1c, type: 2}
+  - {fileID: 11400000, guid: 08fe7a72003739c4aa51c24817e55102, type: 2}
+  - {fileID: 11400000, guid: 8f716f3c1246a944bb03e235a59de607, type: 2}
+  - {fileID: 11400000, guid: c9200d7c13e7ea1489545282de34f4c9, type: 2}
+  - {fileID: 11400000, guid: 33ee3a82f329fb44f8c74686a6d44d16, type: 2}
+  - {fileID: 11400000, guid: 07724d5fb90a84b46ae7e2346fbaa671, type: 2}
   equipment:
   - {fileID: 11400000, guid: 77d87c1ff29d8ef4bb948760b78fff9b, type: 2}
   - {fileID: 11400000, guid: 367e5863e8939444a8ff69d391e56aca, type: 2}

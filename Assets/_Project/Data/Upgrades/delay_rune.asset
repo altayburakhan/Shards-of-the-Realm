@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: delay_rune
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: delay_rune
+  displayName: Gecikme
+  description: "A\u011F\u0131r mermi de\u011Fdi\u011Fi yerde {0} sn sonra patlar, %{1} g\xFC\xE7l\xFC"
+  icon: {fileID: 21300000, guid: e2351627b6e451f41886474790cdde31, type: 3}
+  category: 2
+  classId: mage
+  subclass: Runesmith
+  tiers:
+  - description: "A\u011F\u0131r mermi de\u011Fdi\u011Fi yerde {0} sn sonra patlar, %{1} g\xFC\xE7l\xFC"
+    modifiers:
+    - stat: 57
+      operation: 0
+      value: 1
+    - stat: 58
+      operation: 0
+      value: 0.4
+  - description: "A\u011F\u0131r mermi \xF6n\xFCne tuzak olarak b\u0131rak\u0131l\u0131r\nD\xFC\u015Fman bas\u0131nca %{0} g\xFC\xE7l\xFC patlar"
+    modifiers:
+    - stat: 58
+      operation: 0
+      value: 0.4
+    - stat: 59
+      operation: 0
+      value: 1
+  - description: "A\u011F\u0131r mermi yerine \xF6n\xFCne {1} tuzak b\u0131rak\u0131l\u0131r, %{0} g\xFC\xE7l\xFC\nAralar\u0131ndaki y\u0131ld\u0131r\u0131m \xE7izgisi ge\xE7en d\xFC\u015Fmana b\xFCy\xFC hasar\u0131n\u0131n %{2} oran\u0131nda vurur"
+    modifiers:
+    - stat: 58
+      operation: 0
+      value: 0.4
+    - stat: 59
+      operation: 0
+      value: 3
+    - stat: 60
+      operation: 0
+      value: 0.3
+  modifiers: []
+  healPercent: 0
+  effect: 0
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

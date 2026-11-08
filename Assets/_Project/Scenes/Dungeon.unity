@@ -23710,9 +23710,11 @@ MonoBehaviour:
   subclassIds:
   - Fighter
   - Sentinel
+  - Runesmith
   subclassIcons:
   - {fileID: 21300000, guid: 94d152448f2eae14699b540ac03421b2, type: 3}
   - {fileID: 21300000, guid: 676582d8e5ef6fe41afd68a39b3b7091, type: 3}
+  - {fileID: 21300000, guid: 687b93ed8c9918d49a262f4365d1c4f3, type: 3}
   tip: {fileID: 525264775}
   rerollButton: {fileID: 487868657}
   rerollLabel: {fileID: 336893242}
@@ -39814,6 +39816,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e2da70d112c566c4d9b4b0503803b75a, type: 2}
   - {fileID: 11400000, guid: 8854978143accfd45bed4a6069ab9565, type: 2}
   - {fileID: 11400000, guid: e7f11f6a175452243a24441b5c1f6e1c, type: 2}
+  - {fileID: 11400000, guid: 08fe7a72003739c4aa51c24817e55102, type: 2}
+  - {fileID: 11400000, guid: 8f716f3c1246a944bb03e235a59de607, type: 2}
+  - {fileID: 11400000, guid: c9200d7c13e7ea1489545282de34f4c9, type: 2}
+  - {fileID: 11400000, guid: 33ee3a82f329fb44f8c74686a6d44d16, type: 2}
+  - {fileID: 11400000, guid: 07724d5fb90a84b46ae7e2346fbaa671, type: 2}
   playerUpgrades: {fileID: 1965530363}
   bossRoom: 1
   bossPrefab: {fileID: 1955677876312405265, guid: 891c27adcdf22a0449f1ff2dc3c924b1, type: 3}

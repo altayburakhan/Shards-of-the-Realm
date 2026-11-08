@@ -30,6 +30,7 @@ namespace ShardsOfTheRealm.UI
         {
             new SubclassInfo("Fighter", Loc.Key("subclass.fighter.name"), Loc.Key("subclass.fighter.description")),
             new SubclassInfo("Sentinel", Loc.Key("subclass.sentinel.name"), Loc.Key("subclass.sentinel.description")),
+            new SubclassInfo("Runesmith", Loc.Key("subclass.runesmith.name"), Loc.Key("subclass.runesmith.description")),
         };
 
         /// <summary>Bilinmeyen alt dal için adı kimliği, açıklaması boş.</summary>

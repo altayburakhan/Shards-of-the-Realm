@@ -94,6 +94,36 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         GritGainBonus,
         /// <summary>Toprak hasarına direnç (diğer tip dirençleri gibi).</summary>
         EarthResistance,
+        /// <summary>Çatallanma: ileri atışın ek mermi/ışın sayısı.</summary>
+        ForkCount,
+        /// <summary>Çatallanma 3: isabet eden mermi bu kadar parçaya bölünür (0 = bölünmez).</summary>
+        ForkSplit,
+        /// <summary>Sekme: mermi ve ışının duvardan sekme sayısı.</summary>
+        BounceCount,
+        /// <summary>Sekme: her sekmede hasar artışı (0.15 = %15).</summary>
+        BounceDamage,
+        /// <summary>Sekme 3: 1 ise mermi düşmandan da sıradaki düşmana seker.</summary>
+        BounceEnemies,
+        /// <summary>Yörünge: çevrene atış bu kadar dönen küre olur (0 = halka).</summary>
+        OrbitOrbs,
+        /// <summary>Yörünge: kürelerin dönme süresi (sn).</summary>
+        OrbitSeconds,
+        /// <summary>Yörünge 3: 1 ise ışınlanınca küreler gidilen yöne fırlar.</summary>
+        OrbitLaunch,
+        /// <summary>Gecikme: ağır mermi değdiği yerde bu kadar sn sonra patlar (0 = gecikme yok).</summary>
+        DelaySeconds,
+        /// <summary>Gecikme: patlamanın hasar artışı (0.4 = %40).</summary>
+        DelayDamage,
+        /// <summary>Gecikme 2-3: ağır mermi yerine bırakılan tuzak sayısı (0 = atılır).</summary>
+        DelayMines,
+        /// <summary>Gecikme 3: tuzaklar arasındaki yıldırım çizgisinin hasarı, büyü hasarının oranı.</summary>
+        DelayLinkDamage,
+        /// <summary>Ayna Rünü: Yankı hayaleti bu kadar sn uzun kalır.</summary>
+        MirrorSeconds,
+        /// <summary>Ayna Rünü 2: dolu barla ışınlanınca aynı anda en çok bu kadar hayalet (sonraki ışınlanmalar da bırakır).</summary>
+        MirrorGhosts,
+        /// <summary>Ayna Rünü 3: hayalet ölürken son büyüyü bu kat güçle atar (0 = atmaz).</summary>
+        MirrorFinale,
     }
 
     public enum StatOperation
@@ -146,6 +176,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.RhythmDamagePerStack:
                 case PlayerStat.RhythmAttackSpeedPerStack:
                 case PlayerStat.PerfectBlockDamage:
+                case PlayerStat.BounceDamage:
+                case PlayerStat.DelayDamage:
+                case PlayerStat.DelayLinkDamage:
                     return true;
                 default:
                     return false;

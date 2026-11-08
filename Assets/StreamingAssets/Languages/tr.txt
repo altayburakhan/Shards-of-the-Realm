@@ -81,6 +81,8 @@ subclass.fighter.name = Dövüşçü
 subclass.fighter.description = Saldırı ve hasar odaklı yol.
 subclass.sentinel.name = Sentinel
 subclass.sentinel.description = Savunma ve karşı saldırı odaklı yol.
+subclass.runesmith.name = Rünbilimci
+subclass.runesmith.description = Büyünün biçimini değiştiren yol: çatal, sekme, yörünge, gecikme ve ayna.
 
 # ------------------------------------------------------------
 # Karakter yaratma
@@ -301,6 +303,26 @@ upgrade.spell_power.name = Büyü Gücü
 upgrade.spell_power.description = Büyü hasarı +%{0}
 upgrade.quick_word.name = Hızlı Söz
 upgrade.quick_word.description = Atış hızı +%{0}
+upgrade.fork.name = Çatallanma
+upgrade.fork.tier1 = İleri atış +{0} çatal: ek mermi ya da ışın\nPüskürtme genişler
+upgrade.fork.tier2 = İleri atış +{0} çatal: ek mermi ya da ışın\nPüskürtme genişler
+upgrade.fork.tier3 = İleri atış +{0} çatal: ek mermi ya da ışın\nİsabet eden mermi {1} parçaya bölünür
+upgrade.ricochet.name = Sekme
+upgrade.ricochet.tier1 = Mermi ve ışın duvardan {0} kez seker
+upgrade.ricochet.tier2 = Mermi ve ışın duvardan {0} kez seker\nHer sekmede hasar +%{1}
+upgrade.ricochet.tier3 = Mermi ve ışın duvardan {0} kez seker\nHer sekmede hasar +%{1}\nMermi düşmandan da sıradaki düşmana seker
+upgrade.orbit.name = Yörünge
+upgrade.orbit.tier1 = Çevrene atış, etrafında {1} sn dönen {0} küre olur
+upgrade.orbit.tier2 = Çevrene atış, etrafında {1} sn dönen {0} küre olur
+upgrade.orbit.tier3 = Çevrene atış, etrafında {1} sn dönen {0} küre olur\nIşınlanınca küreler gittiğin yöne fırlar
+upgrade.delay_rune.name = Gecikme
+upgrade.delay_rune.tier1 = Ağır mermi değdiği yerde {0} sn sonra patlar, %{1} güçlü
+upgrade.delay_rune.tier2 = Ağır mermi önüne tuzak olarak bırakılır\nDüşman basınca %{0} güçlü patlar
+upgrade.delay_rune.tier3 = Ağır mermi yerine önüne {1} tuzak bırakılır, %{0} güçlü\nAralarındaki yıldırım çizgisi geçen düşmana büyü hasarının %{2} oranında vurur
+upgrade.mirror_rune.name = Ayna Rünü
+upgrade.mirror_rune.tier1 = Yankı hayaleti {0} sn uzun kalır
+upgrade.mirror_rune.tier2 = Yankı hayaleti {0} sn uzun kalır\nHayalet sürerken sonraki ışınlanma da hayalet bırakır (aynı anda {1} Yankı)
+upgrade.mirror_rune.tier3 = Yankı hayaleti {0} sn uzun kalır\nAynı anda {1} Yankı\nYankı ölürken son büyüyü {2} kat güçle atar
 upgrade.sturdy_shield.name = Sağlam Kalkan
 upgrade.sturdy_shield.tier1 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBloktan dolan Gerilim %{1} fazla
 upgrade.sturdy_shield.tier2 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBlok yaparken %{1} daha hızlı yürürsün\nBloktan dolan Gerilim %{2} fazla
