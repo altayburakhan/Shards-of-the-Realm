@@ -578,6 +578,8 @@ namespace ShardsOfTheRealm.EditorTools
         public static List<UpgradeDefinition> LoadUpgrades()
         {
             WarriorUpgradesBuilder.Apply();
+            // Güç ve Seri Kılıç'ın büyücü karşılıkları (Büyü Gücü, Hızlı Söz).
+            MageUpgradesBuilder.Apply();
             // Tablet ödülü (Fiziksel Direnç) ve boss parça sıraları.
             CrystalShardsBuilder.Apply();
             var upgrades = new List<UpgradeDefinition>();

@@ -328,6 +328,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static SandboxCheatPanel BuildCheatPanel(string root, GameObject player, GameObject[] enemies)
         {
             CrystalShardsBuilder.Apply();
+            MageUpgradesBuilder.Apply();
             var upgrades = AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { DungeonSceneBuilder.UpgradeFolder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(u => u != null)
