@@ -1350,3 +1350,11 @@ effect.crystal_field_seconds = Kristal Kayma: takla bittiği yerde {0} sn krista
 effect.crystal_field_slow = Alandaki düşmanlar %{0} yavaş
 effect.crystal_field_freeze = Alana ilk giren düşman {0} sn donar
 effect.wear_set_field_regrow = alanın içindeyken Kristal Parçaları %{0} hızlı büyür
+
+# Büyücü tepkimeleri (düşmanın tepesinde)
+reaction.steam = BUHAR!
+reaction.poison = ZEHİR!
+reaction.magma = MAGMA!
+reaction.storm = FIRTINA!
+reaction.thunder = GÖK GÜRÜLTÜSÜ!
+reaction.crystal = KRİSTAL!

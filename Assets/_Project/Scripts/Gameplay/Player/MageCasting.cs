@@ -124,7 +124,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                             // Gök Gürültüsü: kaya da sersemletir.
                             if (value.StunSeconds > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
                                 stagger.Apply(push, target.KnockbackSeconds, value.StunSeconds);
-                            ApplyEffects(value, target, source);
+                            Affect(value, target);
                         };
                         // Magma: lav topu söndüğü yerde yanan zemin bırakır.
                         if (value.GroundSeconds > 0f)
@@ -206,14 +206,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 MeleeHitScanner.FindTargets(at, Vector2.zero, ElementSpell.ChainRange * 2f, 360f, Faction.Enemy, chainCandidates);
                 chainCandidates.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
                     .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
-                foreach (var next in chainCandidates)
+                foreach (var next in chainCandidates.ToArray())
                 {
                     if (budget <= 0)
                         break;
                     if (struck.Contains(next))
                         continue;
                     Vector2 to = next.transform.position;
-                    var reach = Chill.IsSlowedNow(next) ? ElementSpell.ChainRange * 2f : ElementSpell.ChainRange;
+                    var reach = ElementMarks.HasMark(next, MagicElement.Water) || Chill.IsSlowedNow(next)
+                        ? ElementSpell.ChainRange * 2f : ElementSpell.ChainRange;
                     if ((to - at).sqrMagnitude > reach * reach || !LineOfSight.IsClear(at, to, next.transform))
                         continue;
                     budget--;
@@ -281,7 +282,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 DamageKind.Hit, spell.IgnoresArmor, spell.Type));
             if (stun > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
                 stagger.Apply(push * knockback, target.KnockbackSeconds, stun);
-            ApplyEffects(spell, target, gameObject);
+            Affect(spell, target);
         }
 
         /// <summary>Magma'nın yanan zemini: içindekiler her tıkta yanar (yanığı tazelenir).</summary>
@@ -369,6 +370,174 @@ namespace ShardsOfTheRealm.Gameplay.Player
             fade.Width = width;
             fade.Color = color;
         }
+
+        /// <summary>Tepkimenin hasarı (türetilmiş element kadar, Güç oranıyla).</summary>
+        public int ReactionDamage =>
+            Mathf.Max(1, Mathf.RoundToInt(ElementSpell.DerivedDamage * (Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f)));
+
+        // Tepkimenin kendi listesi (zincir/ışın döngüsünün içinden çağrılabilir).
+        private readonly System.Collections.Generic.List<Health> reactionTargets = new System.Collections.Generic.List<Health>();
+
+        // Tepkime ve güçlenen iz değerleri.
+        public const float ReactionCloudRadius = 1.3f;
+        public const float ReactionCloudSeconds = 3f;
+        public const float ReactionGroundRadius = 1.1f;
+        public const float ReactionGroundSeconds = 3f;
+        public const float ReactionStormRange = 4f;
+        public const float ReactionThunderRadius = 1.6f;
+        public const float ReactionThunderStun = 0.8f;
+        public const float ReactionThunderPush = 5f;
+        public const float WetFreezeSeconds = 1f;
+        public const int ChargedBonusDamage = 3;
+        public const float GroundedExtraBreak = 0.3f;
+        public const string GroundedKey = "mage_earth_mark";
+
+        /// <summary>Büyünün etkileri, ardından iz: aynı element izi güçlendirir, başkası tepkimeye sokar.</summary>
+        private void Affect(ElementSpell spell, Health target)
+        {
+            ApplyEffects(spell, target, gameObject);
+            if (target == null || target.IsDead || target.Faction != Faction.Enemy)
+                return;
+            var marks = ElementMarks.On(target);
+            var outcome = marks.Receive(spell.Dominant, out var reaction);
+            if (outcome == MarkOutcome.Strengthened)
+                Strengthen(ElementMarks.MarkOf(spell.Dominant) ?? spell.Dominant, target, spell);
+            else if (outcome == MarkOutcome.Reacted)
+                React(reaction, target);
+        }
+
+        /// <summary>
+        /// Aynı element ikinci kez: Yanık iki kat yanar, Islak 1 sn donar, Yüklü ek yıldırım çarpar, Toprakta zırh daha
+        /// çok kırılır, Zehirli zehir uzar.
+        /// </summary>
+        private void Strengthen(MagicElement mark, Health target, ElementSpell spell)
+        {
+            switch (mark)
+            {
+                case MagicElement.Fire:
+                    Burn.Ignite(target, ElementSpell.BurnBaseSeconds + 1f, 2 * Mathf.Max(1, spell.BurnDamagePerSecond), gameObject);
+                    break;
+                case MagicElement.Water:
+                    Chill.On(target).Freeze(WetFreezeSeconds);
+                    break;
+                case MagicElement.Lightning:
+                    target.TakeDamageOverTime(ChargedBonusDamage, gameObject, DamageKind.Hit, DamageType.Lightning);
+                    break;
+                case MagicElement.Earth:
+                    DamageResistances.On(target.gameObject).ShredFor(GroundedKey, DamageType.Physical, GroundedExtraBreak,
+                        ElementSpell.ArmorBreakSeconds);
+                    break;
+                case MagicElement.Poison:
+                    target.BlockHealing(ElementSpell.HealBlockSeconds * 2f);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Tepkime (iz + başka element, türetme tablosuyla): düşmanın üstünde türetilen elementin etkisi ve tepkime hasarı.
+        /// Buhar bulutu, Zehir (güçlü, iyileşme yok), Magma yanan zemini, Fırtına bütün ıslak düşmanlara zincir, Gök
+        /// Gürültüsü çevresini sersemletip iter, Kristal zırhı yok sayan ağır vuruş.
+        /// </summary>
+        public void React(MagicElement reaction, Health target)
+        {
+            if (target == null)
+                return;
+            Vector2 at = target.transform.position;
+            var damage = ReactionDamage;
+            var source = gameObject;
+            switch (reaction)
+            {
+                case MagicElement.Steam:
+                    MageZone.Spawn(at, ReactionCloudRadius, ReactionCloudSeconds, ElementColor(MagicElement.Steam), glowMaterial,
+                        sortingOrder, t => Blind.Apply(t, ElementSpell.MissChance, 1f));
+                    target.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Water);
+                    break;
+                case MagicElement.Poison:
+                    var poison = target.TryGetComponent(out Poison existing) ? existing : target.gameObject.AddComponent<Poison>();
+                    poison.Extend(ElementSpell.PoisonBaseSeconds + 2f, 2 * ElementSpell.PoisonDamagePerPoison, 1f, source);
+                    target.BlockHealing(ElementSpell.HealBlockSeconds * 1.5f);
+                    target.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Poison);
+                    break;
+                case MagicElement.Magma:
+                    MageZone.Spawn(at, ReactionGroundRadius, ReactionGroundSeconds, ElementColor(MagicElement.Magma), glowMaterial,
+                        sortingOrder, t => Burn.Ignite(t, ElementSpell.BurnBaseSeconds, ElementSpell.BurnDamagePerMagma, source));
+                    target.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Fire);
+                    break;
+                case MagicElement.Storm:
+                    StormChain(target, damage);
+                    break;
+                case MagicElement.Thunder:
+                    MeleeHitScanner.FindTargets(at, Vector2.zero, ReactionThunderRadius, 360f, Faction.Enemy, reactionTargets);
+                    foreach (var other in reactionTargets.ToArray())
+                    {
+                        if (other == null || other.IsDead)
+                            continue;
+                        Vector2 to = other.transform.position;
+                        var away = (to - at).sqrMagnitude > 0.0001f ? (to - at).normalized : Vector2.zero;
+                        other.TakeDamageOverTime(damage, source, DamageKind.Hit, DamageType.Sound);
+                        if (!other.IsDead && other.TryGetComponent(out Stagger stagger))
+                            stagger.Apply(away * ReactionThunderPush, other.KnockbackSeconds, ReactionThunderStun);
+                    }
+                    Burst(at, ReactionThunderRadius, MagicElement.Thunder);
+                    break;
+                default:
+                    target.TakeDamageOverTime(Mathf.RoundToInt(damage * 1.5f), source, DamageKind.Hit, DamageType.Physical);
+                    DamageResistances.On(target.gameObject).ShredFor(GroundedKey, DamageType.Physical, GroundedExtraBreak,
+                        ElementSpell.ArmorBreakSeconds);
+                    break;
+            }
+            Spark(at + Vector2.up * 0.4f, ElementSprite(reaction), 2.2f);
+            SfxPlayer.Play(ReactionSound(reaction), at);
+        }
+
+        /// <summary>Fırtına tepkimesi: bu düşmandan başlayıp ReactionStormRange içindeki bütün ıslak düşmanlara sıçrar (ıslaklık harcanır).</summary>
+        private void StormChain(Health first, int damage)
+        {
+            var visited = new System.Collections.Generic.List<Health> { first };
+            first.TakeDamageOverTime(damage, gameObject, DamageKind.Hit, DamageType.Lightning);
+            for (var i = 0; i < visited.Count; i++)
+            {
+                var from = visited[i];
+                if (from == null)
+                    continue;
+                Vector2 at = from.transform.position;
+                MeleeHitScanner.FindTargets(at, Vector2.zero, ReactionStormRange, 360f, Faction.Enemy, reactionTargets);
+                foreach (var next in reactionTargets.ToArray())
+                {
+                    if (visited.Contains(next) || !next.TryGetComponent(out ElementMarks marks) || !marks.Has(MagicElement.Water))
+                        continue;
+                    Vector2 to = next.transform.position;
+                    if (!LineOfSight.IsClear(at, to, next.transform))
+                        continue;
+                    visited.Add(next);
+                    marks.Consume();
+                    next.TakeDamageOverTime(damage, gameObject, DamageKind.Hit, DamageType.Lightning);
+                    Line(at, to, SpellShape.BeamWidth * 0.7f, ElementColor(MagicElement.Storm));
+                }
+            }
+        }
+
+        /// <summary>Geçici görsel: noktadan dışa saçılan element kürecikleri.</summary>
+        private void Burst(Vector2 center, float radius, MagicElement element)
+        {
+            var sprite = ElementSprite(element);
+            const int motes = 12;
+            for (var i = 0; i < motes; i++)
+            {
+                var dir = (Vector2)(Quaternion.Euler(0f, 0f, i * 360f / motes) * Vector2.right);
+                Mote(center, dir * radius, sprite, 0.22f, 1f, 1.5f);
+            }
+        }
+
+        private static SfxId ReactionSound(MagicElement reaction) => reaction switch
+        {
+            MagicElement.Steam => SfxId.WaterJet,
+            MagicElement.Poison => SfxId.VineLash,
+            MagicElement.Magma => SfxId.EmberBurst,
+            MagicElement.Storm => SfxId.LightningChain,
+            MagicElement.Thunder => SfxId.SoundWave,
+            _ => SfxId.StarBurst,
+        };
 
         /// <summary>
         /// Elementlerin düşmana etkisi: Ateş/Magma yakar, Su yavaşlatır, Toprak zırhı (fiziksel direnci) kırar, Buhar kör

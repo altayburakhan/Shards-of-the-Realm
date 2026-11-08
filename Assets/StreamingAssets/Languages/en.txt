@@ -1348,3 +1348,11 @@ effect.crystal_field_seconds = Crystal Glide: a crystal field grows where your d
 effect.crystal_field_slow = Enemies in the field are {0}% slower
 effect.crystal_field_freeze = The first time an enemy enters the field it freezes for {0} s
 effect.wear_set_field_regrow = inside the field Crystal Shards regrow {0}% faster
+
+# Mage reactions (above the enemy)
+reaction.steam = STEAM!
+reaction.poison = POISON!
+reaction.magma = MAGMA!
+reaction.storm = STORM!
+reaction.thunder = THUNDER!
+reaction.crystal = CRYSTAL!
