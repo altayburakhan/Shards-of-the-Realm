@@ -131,7 +131,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreatePotionAction() =>
             CreateButton("Potion", "<Keyboard>/q", "<Gamepad>/dpad/up");
 
-        /// <summary>Kalkanın yeteneği (ör. duvar dikmek); varsayılan R.</summary>
+        /// <summary>Kalkanın yeteneği (ör. duvar dikmek); varsayılan R. Büyücüde Z ve R tarif tuşudur.</summary>
         public static InputAction CreateShieldSpecialAction() =>
             CreateButton("ShieldSpecial", "<Keyboard>/r", "<Gamepad>/leftShoulder");
 
@@ -312,10 +312,46 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
             if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
                 dodge.TryDodge(move);
+            if (mage)
+            {
+                // Büyücüde Z / R tarif tuşu: basılı tut = çubuğu kaydet, kısa bas = tarifi at.
+                HandleRecipe(0, specialAction);
+                HandleRecipe(1, shieldSpecialAction);
+                return;
+            }
             if (specialAction.WasPressedThisFrame())
                 SpecialPressed?.Invoke();
             if (shieldSpecialAction.WasPressedThisFrame())
                 ShieldSpecialPressed?.Invoke();
+        }
+
+        /// <summary>Tarif tuşu bu kadar basılı tutulunca çubuktaki dizilim kaydedilir (bırakınca atılmaz).</summary>
+        public const float RecipeHoldSeconds = 0.4f;
+
+        private readonly float[] recipeHeldSince = { -1f, -1f };
+        private readonly bool[] recipeSaved = new bool[2];
+
+        private void HandleRecipe(int slot, InputAction action)
+        {
+            if (action.WasPressedThisFrame())
+            {
+                recipeHeldSince[slot] = Time.time;
+                recipeSaved[slot] = false;
+            }
+            if (recipeHeldSince[slot] < 0f)
+                return;
+            if (action.IsPressed() && !recipeSaved[slot] && Time.time - recipeHeldSince[slot] >= RecipeHoldSeconds)
+            {
+                // Çubuk boşsa kaydedilmez ama bırakınca da atılmaz.
+                caster.SaveRecipe(slot);
+                recipeSaved[slot] = true;
+            }
+            if (!action.IsPressed())
+            {
+                if (!recipeSaved[slot])
+                    caster.TryCastRecipe(slot);
+                recipeHeldSince[slot] = -1f;
+            }
         }
 
         /// <summary>İmlecin dünyadaki yeri (fare yoksa null; ör. Yıldız Kılıcı'nın yıldız düşürmesi).</summary>

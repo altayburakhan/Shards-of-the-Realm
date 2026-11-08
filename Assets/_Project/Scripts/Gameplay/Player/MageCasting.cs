@@ -120,11 +120,51 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Atar: çubuktaki elementlerin büyüsü (çubuk boşalır, bekleme element sayısıyla uzar) ya da temel ok. Bekleme
         /// dolmadıysa ya da atılacak bir şey yoksa atmaz.
         /// </summary>
-        public bool TryCast(bool around)
+        public bool TryCast(bool around) => Cast(queue.Build(), around, true, 1f);
+
+        /// <summary>Tarif yuvası sayısı (Z, R).</summary>
+        public const int RecipeSlots = 2;
+        /// <summary>Tarif atışı elle dizmekten bu kadar uzun bekler (bekleme çarpanı).</summary>
+        public const float RecipeCooldownMultiplier = 1.3f;
+
+        private readonly MagicElement[][] recipes = new MagicElement[RecipeSlots][];
+
+        /// <summary>Tarif kaydedildi ya da atıldı (yuva): HUD.</summary>
+        public event System.Action<int> RecipeChanged;
+        public event System.Action<int> RecipeCast;
+
+        /// <summary>Yuvadaki tarif (boşsa null).</summary>
+        public System.Collections.Generic.IReadOnlyList<MagicElement> Recipe(int slot) =>
+            slot >= 0 && slot < RecipeSlots ? recipes[slot] : null;
+
+        /// <summary>Çubuktaki dizilimi yuvaya kaydeder (çubuk boşsa kaydetmez). Çubuk bozulmaz.</summary>
+        public bool SaveRecipe(int slot)
+        {
+            if (slot < 0 || slot >= RecipeSlots || queue.IsEmpty)
+                return false;
+            recipes[slot] = new System.Collections.Generic.List<MagicElement>(queue.Elements).ToArray();
+            RecipeChanged?.Invoke(slot);
+            if (Application.isPlaying)
+                SfxPlayer.Play(SfxId.ScrollPickup, transform.position);
+            return true;
+        }
+
+        /// <summary>Yuvadaki tarifi ileri atar; çubuktaki elementlere dokunmaz, biraz daha uzun bekletir.</summary>
+        public bool TryCastRecipe(int slot)
+        {
+            var recipe = Recipe(slot);
+            if (recipe == null || recipe.Count == 0)
+                return false;
+            if (!Cast(new ElementSpell(recipe), false, false, RecipeCooldownMultiplier))
+                return false;
+            RecipeCast?.Invoke(slot);
+            return true;
+        }
+
+        private bool Cast(ElementSpell? spell, bool around, bool fromQueue, float cooldownMultiplier)
         {
             if (!isActiveAndEnabled)
                 return false;
-            var spell = queue.Build();
             var form = SpellShape.For(spell, around);
             if (!form.HasValue || !Combat.TryUseAttackTimer())
                 return false;
@@ -136,10 +176,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             int damage;
             if (spell.HasValue)
             {
-                queue.Clear();
+                if (fromQueue)
+                    queue.Clear();
                 var power = Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f;
                 damage = Mathf.RoundToInt(spell.Value.Damage(power) * crit);
-                Combat.DelayAttack(Combat.AttackCooldownSeconds * (spell.Value.CooldownFactor - 1f));
+                Combat.DelayAttack(Combat.AttackCooldownSeconds * (spell.Value.CooldownFactor * cooldownMultiplier - 1f));
             }
             else
                 damage = Mathf.RoundToInt(Combat.AttackDamage * crit);

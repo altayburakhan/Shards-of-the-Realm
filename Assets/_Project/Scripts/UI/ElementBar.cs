@@ -9,7 +9,8 @@ namespace ShardsOfTheRealm.UI
     /// Büyücünün element çubuğu (HUD): can küresinin üstünde, Kırık Hilal yuvalarıyla aynı çerçevede üç büyük yuva. Dolu
     /// yuvada elementin renkli küresi parlar, boş yuva sönük; iki element birleşince türeyen yuvanın küresi bir an büyür. Doluyken bir sonraki element en eskisini (soldakini)
     /// düşürür: o yuva hafifçe solar. Sahne yüklenince oyuncu büyücüyse kendini HUD panelinin içine kurar (sahne
-    /// kurulumuna dokunmaz; Dungeon da Sandbox da aynı).
+    /// kurulumuna dokunmaz; Dungeon da Sandbox da aynı). İki yanında Z ve R tarif yuvaları kayıtlı dizilimi küçük
+    /// kürelerle gösterir; kaydedilince ve atılınca yuva bir an büyür.
     /// </summary>
     public class ElementBar : MonoBehaviour
     {
@@ -60,7 +61,8 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(3f * SlotSize + 2f * Gap, SlotSize));
             root.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var bar = root.gameObject.AddComponent<ElementBar>();
-            bar.Bind(caster, SocketSprite(panel));
+            var label = panel.GetComponentInChildren<Text>(true);
+            bar.Bind(caster, SocketSprite(panel), label != null ? label.font : null);
             return bar;
         }
 
@@ -73,13 +75,95 @@ namespace ShardsOfTheRealm.UI
             return frame != null && frame.TryGetComponent(out Image image) ? image.sprite : null;
         }
 
-        public void Bind(MageCasting mage, Sprite socket)
+        /// <summary>Tarif yuvası (Z, R): çubuğun iki yanında, kayıtlı dizilimin küçük küreleri ve tuş harfi.</summary>
+        public const float RecipeSize = 38f;
+        public const float RecipeOrbSize = 12f;
+        public static readonly string[] RecipeKeys = { "Z", "R" };
+
+        private RectTransform[] recipeSlots;
+        private Image[] recipeFrames;
+        private Image[][] recipeOrbs;
+        private float[] recipePops;
+
+        /// <summary>Yuvada gösterilen tarifin element sayısı (testler).</summary>
+        public int RecipeShown(int slot) => recipeOrbs == null ? 0 : System.Array.FindAll(recipeOrbs[slot], o => o.enabled).Length;
+
+        private void Unsubscribe()
         {
-            if (caster != null)
+            if (caster == null)
+                return;
+            caster.Queue.Changed -= MarkDirty;
+            caster.Queue.Combined -= OnCombined;
+            caster.RecipeChanged -= OnRecipe;
+            caster.RecipeCast -= OnRecipe;
+        }
+
+        private void OnRecipe(int slot)
+        {
+            dirty = true;
+            if (recipePops != null && slot >= 0 && slot < recipePops.Length)
+                recipePops[slot] = PopSeconds;
+        }
+
+        private void BuildRecipes(Sprite socket, Font font)
+        {
+            var count = MageCasting.RecipeSlots;
+            recipeSlots = new RectTransform[count];
+            recipeFrames = new Image[count];
+            recipeOrbs = new Image[count][];
+            recipePops = new float[count];
+            var width = 3f * SlotSize + 2f * Gap;
+            for (var i = 0; i < count; i++)
             {
-                caster.Queue.Changed -= MarkDirty;
-                caster.Queue.Combined -= OnCombined;
+                var x = i == 0 ? -(RecipeSize / 2f + 2f * Gap) : width + RecipeSize / 2f + 2f * Gap;
+                var slot = HudFactory.Rect(transform, "Recipe_" + RecipeKeys[i], new Vector2(0f, 0.5f), new Vector2(x, 0f),
+                    Vector2.one * RecipeSize);
+                slot.pivot = new Vector2(0.5f, 0.5f);
+                recipeSlots[i] = slot;
+                recipeFrames[i] = HudFactory.Fill(slot, "Frame", socket != null ? Color.white : HudFactory.Panel);
+                recipeFrames[i].sprite = socket;
+                recipeOrbs[i] = new Image[ElementQueue.Capacity];
+                for (var j = 0; j < ElementQueue.Capacity; j++)
+                {
+                    recipeOrbs[i][j] = HudFactory.Icon(slot, "Orb_" + j, null, Vector2.one * RecipeOrbSize);
+                    recipeOrbs[i][j].enabled = false;
+                }
+                if (font != null)
+                {
+                    var key = HudFactory.Label(slot, "Key", font, 9, TextAnchor.MiddleCenter, HudFactory.KeyText);
+                    var rect = key.rectTransform;
+                    rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+                    rect.sizeDelta = new Vector2(RecipeSize, 12f);
+                    rect.anchoredPosition = new Vector2(0f, -4f);
+                    key.text = RecipeKeys[i];
+                }
             }
+        }
+
+        private void RefreshRecipes()
+        {
+            if (recipeOrbs == null)
+                return;
+            for (var i = 0; i < recipeOrbs.Length; i++)
+            {
+                var recipe = caster.Recipe(i);
+                var n = recipe != null ? recipe.Count : 0;
+                recipeFrames[i].color = n > 0 ? Color.white : EmptyTint;
+                for (var j = 0; j < recipeOrbs[i].Length; j++)
+                {
+                    var orb = recipeOrbs[i][j];
+                    orb.enabled = j < n;
+                    if (!orb.enabled)
+                        continue;
+                    orb.sprite = MageCasting.ElementSprite(recipe[j]);
+                    orb.rectTransform.anchoredPosition = new Vector2((j - (n - 1) / 2f) * (RecipeOrbSize - 1f), 2f);
+                }
+            }
+        }
+
+        public void Bind(MageCasting mage, Sprite socket, Font font = null)
+        {
+            Unsubscribe();
             caster = mage;
             pops = new float[ElementQueue.Capacity];
             if (frames == null)
@@ -95,11 +179,14 @@ namespace ShardsOfTheRealm.UI
                     frames[i].sprite = socket;
                     orbs[i] = HudFactory.Icon(slot, "Orb", null, Vector2.one * OrbSize);
                 }
+                BuildRecipes(socket, font);
             }
             if (caster != null)
             {
                 caster.Queue.Changed += MarkDirty;
                 caster.Queue.Combined += OnCombined;
+                caster.RecipeChanged += OnRecipe;
+                caster.RecipeCast += OnRecipe;
             }
             dirty = true;
         }
@@ -112,25 +199,26 @@ namespace ShardsOfTheRealm.UI
                 pops[slot] = PopSeconds;
         }
 
-        private void OnDestroy()
-        {
-            if (caster != null)
-            {
-                caster.Queue.Changed -= MarkDirty;
-                caster.Queue.Combined -= OnCombined;
-            }
-        }
+        private void OnDestroy() => Unsubscribe();
 
         private void LateUpdate()
         {
             var active = caster != null && caster.isActiveAndEnabled;
             for (var i = 0; frames != null && i < frames.Length; i++)
                 frames[i].enabled = active;
+            for (var i = 0; recipeSlots != null && i < recipeSlots.Length; i++)
+                if (recipeSlots[i].gameObject.activeSelf != active)
+                    recipeSlots[i].gameObject.SetActive(active);
             if (!active)
             {
                 foreach (var orb in orbs)
                     orb.enabled = false;
                 return;
+            }
+            for (var i = 0; recipePops != null && i < recipePops.Length; i++)
+            {
+                recipePops[i] = Mathf.Max(0f, recipePops[i] - Time.unscaledDeltaTime);
+                recipeSlots[i].localScale = Vector3.one * (1f + 0.25f * (recipePops[i] / PopSeconds));
             }
             if (dirty)
                 Refresh();
@@ -145,6 +233,7 @@ namespace ShardsOfTheRealm.UI
         public void Refresh()
         {
             dirty = false;
+            RefreshRecipes();
             var queue = caster.Queue;
             ShownCount = queue.Count;
             var full = queue.Count >= ElementQueue.Capacity;
