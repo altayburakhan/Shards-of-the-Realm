@@ -1,0 +1,941 @@
+#!/usr/bin/env python3
+"""
+Shards of the Realm - denge analizi.
+
+Oyunun değerlerini doğrudan Unity asset'lerinden ve C# sabitlerinden okur (Data/Upgrades, Data/Enemies,
+Data/Bosses, Data/Equipment, Data/MetaUpgrades, Resources/EnemyBalance, Resources/EnemyDamageTypes, Player.prefab).
+Sonra senaryoları Monte Carlo ile koşar: her senaryo yüzlerce rastgele run'dır (sandık teklifleri, ekipman düşüşleri
+oyundaki olasılıklarla). Her seferinde farklı sonuç çıkar; aynı sonucu görmek için --seed ver.
+
+Çalıştırma (proje kökünden):
+    python3 Tools/balance/denge_analizi.py
+    python3 Tools/balance/denge_analizi.py --runs 600 --kamp 1 --katlar 1,8,16,24
+    python3 Tools/balance/denge_analizi.py --senaryo guc5        # yalnız bir senaryo
+    python3 Tools/balance/denge_analizi.py --liste               # senaryoları ve yükseltme id'lerini yaz
+
+Rapor ekrana yazılır ve Tools/balance/raporlar/<tarih>_seed<seed>.txt dosyasına kaydedilir (--kaydetme ile kaydedilmez).
+
+Senaryo eklemek için aşağıdaki SCENARIOS listesine bir sözlük ekle.
+
+Modelin sınırları (sonuçları okurken akılda tut):
+  * Yükseltmelerin değer (stat) etkileri tam oyundaki formülle hesaplanır (eklemeler + yüzdeler; yetenek yüzdeleri
+    0.85 katıyla azalarak). Sınıf yeteneklerinin özel etkileri (Savaş Ritmi, Kan Tutkusu, Yüzyüze...) kaba ortalamayla
+    yaklaşıklanır; Karşı Saldırı, Kusursuz Blok gibi zamanlamaya bağlı etkiler hesaba katılmaz.
+  * Ekipmanın yalnız değerleri (hasar, zırh, direnç, hız...) sayılır; giysi/kılıç özel etkileri (Gölge, Rakip...) sayılmaz.
+  * Oyuncu becerisi tek sayıyla temsil edilir: düşman saldırılarının ne kadarı isabet eder (--isabet, varsayılan 0.30).
+    Blok, takla ve hareket bu sayının içindedir.
+"""
+
+import argparse
+import contextlib
+import datetime
+import io
+import math
+import random
+import re
+import statistics
+import struct
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover
+    sys.exit("PyYAML gerekli: pip install pyyaml")
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT = ROOT / "Assets" / "_Project"
+DATA = PROJECT / "Data"
+SCRIPTS = PROJECT / "Scripts"
+
+# PlayerStat sırası (PlayerStats.cs ile aynı; asset'ler int saklar).
+STATS = [
+    "MaxHealth", "MoveSpeed", "AttackDamage", "AttackSpeed", "CritChance", "BlockReduction", "Knockback", "AttackArc",
+    "AttackRange", "BlockMoveMultiplier", "KillShieldSeconds", "KillShieldReduction", "BlockArc", "BlockStunSeconds",
+    "BlockReflectDamage", "BlockReflectMaxHealth", "CounterMultiplier", "CounterExecute", "CounterKillSeconds",
+    "CounterKillMoveSpeed", "CounterKillAttackSpeed", "CleaveFalloff", "WallSlamDamage", "BleedSeconds",
+    "BleedMaxStacks", "BleedLifesteal", "ComboDash", "DodgeCooldown", "PhysicalResistance", "BleedDamage",
+    "RhythmMaxStacks", "RhythmDamagePerStack", "RhythmAttackSpeedPerStack", "RhythmMaxCrit", "PerfectBlockKnockback",
+    "PerfectBlockStunSeconds", "PerfectBlockDamage", "PerfectBlockDodgeReset", "GritCapBonus", "Armor",
+    "FireResistance", "WaterResistance", "LightningResistance", "SoundResistance", "RotResistance",
+    "PoisonResistance", "BloodResistance", "GritGainBonus",
+]
+S = {name: i for i, name in enumerate(STATS)}
+DAMAGE_TYPES = ["physical", "fire", "water", "lightning", "sound", "rot", "poison", "blood"]
+TYPE_TR = ["Fiziksel", "Ateş", "Su", "Yıldırım", "Ses", "Çürüme", "Zehir", "Kan"]
+SLOTS = ["weapon", "shield", "armor", "boots", "gloves"]
+SLOT_TR = {"weapon": "Kılıç", "shield": "Kalkan", "armor": "Zırh", "boots": "Ayakkabı", "gloves": "Eldiven"}
+TIER_TR = ["Beyaz", "Yeşil", "Mavi", "Mor", "Turuncu"]
+FRACTION_STATS = {S[n] for n in ("CritChance", "PhysicalResistance", "BlockReduction")}
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Okuma
+# ----------------------------------------------------------------------------------------------------------------------
+
+def load_asset(path):
+    """Unity YAML'ından ilk MonoBehaviour sözlüğü."""
+    text = path.read_text(encoding="utf-8")
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("%"):
+            continue
+        if line.startswith("--- !u!"):
+            line = "---"
+        lines.append(line)
+    for doc in yaml.safe_load_all("\n".join(lines)):
+        if isinstance(doc, dict) and "MonoBehaviour" in doc:
+            return doc["MonoBehaviour"]
+    return {}
+
+
+def hex_ints(value):
+    """Unity'nin int dizisi yazımı ("2800000073000000...i" gibi küçük endian onaltılık)."""
+    if not isinstance(value, str):
+        return []
+    raw = value.rstrip("i")
+    try:
+        data = bytes.fromhex(raw)
+    except ValueError:
+        return []
+    return [v[0] for v in struct.iter_unpack("<i", data[: len(data) // 4 * 4])]
+
+
+def cs_const(relative, name, default):
+    """C# dosyasındaki 'name = 1.5f' sabitini okur; bulamazsa varsayılan."""
+    path = SCRIPTS / relative
+    if path.exists():
+        match = re.search(rf"\b{name}\s*=\s*(-?[\d.]+)f?\s*;", path.read_text(encoding="utf-8"))
+        if match:
+            return float(match.group(1))
+    return default
+
+
+def prefab_value(text, component, field, default):
+    """Player.prefab'da bileşenin (EditorClassIdentifier'ı ile) alanı."""
+    block = re.search(rf"{component}\n(.*?)(?=\n--- |\Z)", text, re.S)
+    if block:
+        match = re.search(rf"^  {field}: (-?[\d.]+)", block.group(1), re.M)
+        if match:
+            return float(match.group(1))
+    return default
+
+
+def modifiers(raw):
+    result = []
+    for m in raw or []:
+        if isinstance(m, dict) and "stat" in m:
+            result.append((int(m["stat"]), int(m.get("operation", 0)), float(m.get("value", 0))))
+    return result
+
+
+class Game:
+    """Oyundan okunan bütün değerler."""
+
+    def __init__(self):
+        prefab = (PROJECT / "Prefabs" / "Player.prefab").read_text(encoding="utf-8")
+        self.base_health = prefab_value(prefab, "Combat.Health", "maxHealth", 100)
+        self.base_damage = prefab_value(prefab, "Player.PlayerCombat", "attackDamage", 10)
+        self.attack_cooldown = prefab_value(prefab, "Player.PlayerCombat", "attackCooldown", 0.7)
+        self.cleave_falloff = prefab_value(prefab, "Player.PlayerCombat", "cleaveFalloff", 0.3)
+        self.block_reduction = prefab_value(prefab, "Player.PlayerCombat", "blockReduction", 0.75)
+        self.move_speed = prefab_value(prefab, "Player.PlayerMovement", "moveSpeed", 4)
+
+        self.crit_multiplier = cs_const("Gameplay/Player/PlayerCombat.cs", "CritMultiplier", 2.0)
+        self.stack_falloff = cs_const("Gameplay/Upgrades/PlayerStats.cs", "StackFalloff", 0.85)
+        self.armor_scale = cs_const("Gameplay/Upgrades/PlayerUpgrades.cs", "ArmorScale", 100.0)
+        self.repeat_weight = cs_const("Gameplay/Upgrades/UpgradeRoller.cs", "RepeatWeight", 0.75)
+        self.class_weight = cs_const("Gameplay/Upgrades/UpgradeRoller.cs", "ClassWeight", 0.6)
+        self.final_tier_weight = cs_const("Gameplay/Upgrades/UpgradeRoller.cs", "FinalTierWeight", 0.5)
+        self.offer_size = int(cs_const("Gameplay/Upgrades/UpgradeRoller.cs", "DefaultOfferSize", 3))
+        self.normal_drop = cs_const("Generation/LootRoller.cs", "NormalDropChance", 0.06)
+        self.elite_drop = cs_const("Generation/LootRoller.cs", "EliteDropChance", 0.5)
+        self.elite_orb = cs_const("Generation/LootRoller.cs", "EliteUpgradeOrbChance", 0.05)
+        self.density_growth = cs_const("Generation/EnemyRoster.cs", "DensityGrowthPerRoom", 0.07)
+        self.item_level_full = cs_const("Gameplay/Equipment/ItemLevel.cs", "Full", 16)
+        self.item_level_floor = cs_const("Gameplay/Equipment/ItemLevel.cs", "Floor", 0.4)
+        self.room_count = int(cs_const("World/DungeonRun.cs", "DefaultRoomCount", 24))
+        self.blood_moon = (cs_const("Generation/RuleValues.cs", "BloodMoonHealth", 1.5),
+                           cs_const("Generation/RuleValues.cs", "BloodMoonDamage", 1.6))
+        mid = re.search(r"DefaultMidBossRooms\s*=\s*\{([^}]*)\}", (SCRIPTS / "World/DungeonRun.cs").read_text("utf-8"))
+        self.boss_rooms = [int(x) for x in mid.group(1).split(",")] if mid else [8, 16]
+        self.boss_rooms.append(self.room_count)
+        self.tier_brackets = self._tier_brackets()
+
+        balance = load_asset(PROJECT / "Resources" / "EnemyBalance.asset")
+        self.health_growth = float(balance.get("healthGrowthPerRoom", 0.2))
+        self.damage_growth = float(balance.get("damageGrowthPerRoom", 0.05))
+        self.elite_chance = float(balance.get("eliteChance", 0.03))
+        self.elite_health = float(balance.get("eliteHealthMultiplier", 2))
+
+        self.upgrades = {}
+        for path in sorted((DATA / "Upgrades").glob("*.asset")):
+            a = load_asset(path)
+            tiers = [modifiers(t.get("modifiers")) for t in (a.get("tiers") or []) if isinstance(t, dict)]
+            self.upgrades[a["id"]] = {
+                "id": a["id"],
+                "name": a.get("displayName", a["id"]),
+                "category": int(a.get("category", 0)),
+                "subclass": a.get("subclass") or "",
+                "modifiers": modifiers(a.get("modifiers")),
+                "tiers": tiers,
+                "max": len(tiers) if tiers else int(a.get("maxStacks", 1)),
+                "heal": float(a.get("healPercent", 0)),
+            }
+
+        self.enemies = []
+        resist = {e["id"]: e for e in (load_asset(PROJECT / "Resources" / "EnemyDamageTypes.asset").get("entries") or [])}
+        for path in sorted((DATA / "Enemies").glob("*.asset")):
+            a = load_asset(path)
+            if int(a.get("firstRoom", 1)) >= 99:  # mimik ve küçük balçık havuzda değil
+                continue
+            entry = resist.get(a["id"], {})
+            cycle = float(a.get("attackWindup", 0.3)) + float(a.get("attackRecovery", 0.5)) + float(a.get("attackCooldown", 1))
+            self.enemies.append({
+                "id": a["id"],
+                "name": a.get("displayName", a["id"]),
+                "first": int(a.get("firstRoom", 1)),
+                "health": float(a.get("maxHealth", 30)),
+                "damage": float(a.get("attackDamage", 10)),
+                "cycle": max(0.3, cycle),
+                "resist": [float(entry.get(t, 0)) for t in DAMAGE_TYPES],
+            })
+        firsts = sorted(range(len(self.enemies)), key=lambda i: (self.enemies[i]["first"], i))
+        self._order = firsts
+
+        self.bosses = []
+        for path in sorted((DATA / "Bosses").glob("*.asset")):
+            a = load_asset(path)
+            hits = [float(a.get(k, 0)) for k in ("slashDamage", "slamDamage", "chargeDamage", "spinDamage") if a.get(k)]
+            entry = resist.get(path.stem, {})
+            self.bosses.append({
+                "key": path.stem,
+                "name": a.get("displayName", path.stem),
+                "health": float(a.get("maxHealth", 500)),
+                "hit": statistics.mean(hits) if hits else 30,
+                "resist": [float(entry.get(t, 0)) for t in DAMAGE_TYPES],
+            })
+        order = {"MadSoldier": 0, "Minotaur": 1, "CursedKnight": 2}
+        self.bosses.sort(key=lambda b: order.get(b["key"], 9))
+
+        self.items = {slot: [] for slot in SLOTS}
+        for path in sorted((DATA / "Equipment").glob("*.asset")):
+            a = load_asset(path)
+            slot = int(a.get("slot", 0))
+            if slot >= len(SLOTS):
+                continue
+            tiers = [modifiers(t.get("modifiers")) for t in (a.get("tiers") or []) if isinstance(t, dict)]
+            self.items[SLOTS[slot]].append({
+                "id": a["id"],
+                "name": a.get("displayName", a["id"]),
+                "slot": SLOTS[slot],
+                "type": int(a.get("damageType", 0)),
+                "base": modifiers(a.get("modifiers")),
+                "tiers": tiers if int(a.get("hasTiers", 1)) else [],
+                "starter": a["id"] in ("wooden_sword", "wooden_shield"),
+            })
+
+        self.meta = []
+        for path in sorted((DATA / "MetaUpgrades").glob("Meta_*.asset")):
+            a = load_asset(path)
+            self.meta.append({
+                "id": a.get("id", path.stem),
+                "name": a.get("displayName", path.stem),
+                "effect": int(a.get("effect", -1)),
+                "per": float(a.get("valuePerLevel", 0)),
+                "levels": len(hex_ints(a.get("costs"))) or 1,
+                "cost": sum(hex_ints(a.get("costs"))),
+            })
+
+    def _tier_brackets(self):
+        text = (SCRIPTS / "World/EquipmentTierOdds.cs").read_text(encoding="utf-8")
+        result = []
+        for last, weights in re.findall(r"\((\d+|int\.MaxValue),\s*new\[\]\s*\{([^}]*)\}\)", text):
+            result.append((10 ** 9 if last == "int.MaxValue" else int(last),
+                           [float(w.strip().rstrip("f")) for w in weights.split(",")]))
+        return result or [(10 ** 9, [20, 30, 28, 16, 6])]
+
+    # Düşman tarafı ---------------------------------------------------------------------------------------------------
+
+    def roster(self, floor):
+        """Bölümdeki türlerin ağırlıkları (EnemyRoster.Weights: önce açılan daha sık)."""
+        unlocked = [i for i in self._order if self.enemies[i]["first"] <= floor]
+        if not unlocked:
+            unlocked = [self._order[0]]
+        n = len(unlocked)
+        return [(self.enemies[i], n - rank) for rank, i in enumerate(unlocked)]
+
+    def enemy_at(self, enemy, floor, blood_moon=False):
+        since = max(0, floor - max(1, enemy["first"]))
+        hp = enemy["health"] * (1 + self.health_growth * since)
+        dmg = enemy["damage"] * (1 + self.damage_growth * since)
+        if blood_moon:
+            hp *= self.blood_moon[0]
+            dmg *= self.blood_moon[1]
+        return hp, dmg
+
+    def enemies_per_floor(self, floor, base=18):
+        return base * (1 + self.density_growth * max(0, floor - 1))
+
+    def tier_weights(self, floor):
+        for last, weights in self.tier_brackets:
+            if floor <= last:
+                return weights
+        return self.tier_brackets[-1][1]
+
+    def item_scale(self, level):
+        return self.item_level_floor + (1 - self.item_level_floor) * min(1.0, max(0.0, level / self.item_level_full))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Oyuncu
+# ----------------------------------------------------------------------------------------------------------------------
+
+class Build:
+    def __init__(self, game, meta_fraction=0.0):
+        self.game = game
+        self.stacks = {}
+        self.gear = {}  # slot -> (item, tier, level)
+        self.meta_fraction = meta_fraction
+
+    def copy(self):
+        other = Build(self.game, self.meta_fraction)
+        other.stacks = dict(self.stacks)
+        other.gear = dict(self.gear)
+        return other
+
+    def can_take(self, upgrade):
+        return self.stacks.get(upgrade["id"], 0) < upgrade["max"]
+
+    def take(self, upgrade):
+        self.stacks[upgrade["id"]] = self.stacks.get(upgrade["id"], 0) + 1
+
+    def upgrade_count(self):
+        return sum(self.stacks.values())
+
+    # PlayerStats.Get ile aynı formül.
+    def _mods(self):
+        """(stat, op, value, yetenek_mi) listesi."""
+        out = []
+        for uid, count in self.stacks.items():
+            up = self.game.upgrades[uid]
+            if up["tiers"]:
+                for m in up["tiers"][min(count, len(up["tiers"])) - 1]:
+                    out.append((*m, True))
+            else:
+                for _ in range(count):
+                    for m in up["modifiers"]:
+                        out.append((*m, True))
+        for item, tier, level in self.gear.values():
+            for m in item["base"]:
+                out.append((*m, False))
+            if item["tiers"] and tier < len(item["tiers"]):
+                scale = self.game.item_scale(level)
+                for stat, op, value in item["tiers"][tier]:
+                    if op == 1:
+                        value = 1 + (value - 1) * scale
+                    elif stat in FRACTION_STATS or value != round(value):
+                        value *= scale
+                    else:
+                        value = math.copysign(max(1, round(abs(value * scale))), value)
+                    out.append((stat, op, value, False))
+        for meta in self.game.meta:
+            level = round(meta["levels"] * self.meta_fraction)
+            value = meta["per"] * level
+            if level <= 0:
+                continue
+            effect = meta["effect"]
+            if effect == 0:
+                out.append((S["MaxHealth"], 0, value, False))
+            elif effect == 1:
+                out.append((S["AttackDamage"], 0, value, False))
+            elif effect == 21:
+                out.append((S["CritChance"], 0, value, False))
+            elif effect == 23:
+                out.append((S["AttackSpeed"], 0, value, False))
+        return out
+
+    def stats(self):
+        base = [0.0] * len(STATS)
+        base[S["MaxHealth"]] = self.game.base_health
+        base[S["AttackDamage"]] = self.game.base_damage
+        base[S["AttackSpeed"]] = 1.0
+        base[S["CleaveFalloff"]] = self.game.cleave_falloff
+        add = [0.0] * len(STATS)
+        pct = [0.0] * len(STATS)
+        stacked = [[] for _ in STATS]
+        for stat, op, value, from_upgrade in self._mods():
+            if stat >= len(STATS):
+                continue
+            if op == 0:
+                add[stat] += value
+            elif from_upgrade and value - 1 > 0:
+                stacked[stat].append(value - 1)
+            else:
+                pct[stat] += value - 1
+        result = []
+        for i in range(len(STATS)):
+            bonus = sorted(stacked[i], reverse=True)
+            weight = 1.0
+            for b in bonus:
+                pct[i] += b * weight
+                weight *= self.game.stack_falloff
+            result.append((base[i] + add[i]) * max(0.0, 1 + pct[i]))
+        result[S["CritChance"]] = min(1.0, max(0.0, result[S["CritChance"]]))
+        result[S["PhysicalResistance"]] = min(0.9, max(0.0, result[S["PhysicalResistance"]]))
+        result[S["CleaveFalloff"]] = min(1.0, max(0.0, result[S["CleaveFalloff"]]))
+        result[S["AttackSpeed"]] = max(0.1, result[S["AttackSpeed"]])
+        return result
+
+    def damage_reduction_meta(self):
+        total = 0.0
+        for meta in self.game.meta:
+            if meta["effect"] == 4:
+                total += meta["per"] * round(meta["levels"] * self.meta_fraction)
+        return min(0.9, total)
+
+    def weapon_type(self):
+        gear = self.gear.get("weapon")
+        return gear[0]["type"] if gear else 0
+
+
+def evaluate(build, floor, hit_rate, blood_moon=False):
+    """Bölümde oyuncunun gücü: tek hedef DPS, etkin can, ortalama düşmana karşı ölçüler ve 4'lü sürü sonucu."""
+    g = build.game
+    st = build.stats()
+    hit = st[S["AttackDamage"]]
+    speed = st[S["AttackSpeed"]]
+    # Savaş Ritmi: savaşta ortalama yüklerin ~%60'ı dolu.
+    rhythm = st[S["RhythmMaxStacks"]] * 0.6
+    hit *= 1 + rhythm * st[S["RhythmDamagePerStack"]]
+    speed *= 1 + rhythm * st[S["RhythmAttackSpeedPerStack"]]
+    crit = st[S["CritChance"]]
+    if st[S["RhythmMaxCrit"]] > 0 and st[S["RhythmMaxStacks"]] > 0:
+        crit = min(1.0, crit + 1 / (st[S["RhythmMaxStacks"]] + 1))
+    hit_avg = hit * (1 + crit * (g.crit_multiplier - 1))
+    swings = speed / g.attack_cooldown
+    hit_dps = hit_avg * swings
+    # Kan Tutkusu: kanama Kan tipidir (iskeletler bağışık); savaşta ortalama yarı yüklü sayılır.
+    bleed_dps = st[S["BleedDamage"]] * max(1, st[S["BleedMaxStacks"]]) * 0.5 if st[S["BleedSeconds"]] > 0 else 0.0
+    dps = hit_dps + bleed_dps
+    armor = st[S["Armor"]]
+    armor_frac = armor / (armor + g.armor_scale) if armor > 0 else 0
+    phys = 1 - (1 - armor_frac) * (1 - st[S["PhysicalResistance"]])
+    taken = (1 - phys) * (1 - build.damage_reduction_meta())
+    if st[S["KillShieldSeconds"]] > 0:
+        taken *= 1 - st[S["KillShieldReduction"]] * 0.35
+    ehp = st[S["MaxHealth"]] / max(0.05, taken)
+
+    wtype = build.weapon_type()
+    roster = g.roster(floor)
+    total_w = sum(w for _, w in roster)
+    avg_hp = avg_dmg = avg_mult = avg_cycle = avg_blood = 0.0
+    immune = 0.0
+    for enemy, w in roster:
+        hp, dmg = g.enemy_at(enemy, floor, blood_moon)
+        mult = 1 - enemy["resist"][wtype]
+        if mult <= 0.001:
+            immune += w
+            mult = 0.0
+        avg_hp += hp * w
+        avg_dmg += dmg * w
+        avg_mult += mult * w
+        avg_blood += max(0.0, 1 - enemy["resist"][7]) * w
+        avg_cycle += enemy["cycle"] * w
+    avg_hp /= total_w
+    avg_dmg /= total_w
+    avg_mult /= total_w
+    avg_cycle /= total_w
+    avg_blood /= total_w
+    eff_dps = max(0.01, hit_dps * max(0.05, avg_mult) + bleed_dps * avg_blood)
+    eff_hit = hit * max(0.05, avg_mult)
+    ttk = avg_hp / eff_dps
+    htk = math.ceil(avg_hp / max(0.01, eff_hit))
+    hits_survived = st[S["MaxHealth"]] / max(0.01, avg_dmg * taken)
+
+    # 4'lü sürü: savurma birkaç düşmana birden değer (Usta Savaşçı azalmayı düşürür).
+    pack = 4
+    cleave = 1 + (1 - st[S["CleaveFalloff"]]) * 0.6
+    alive_time = sum(ttk / cleave * k for k in range(1, pack + 1))  # her düşmanın hayatta kaldığı sürelerin toplamı
+    incoming = alive_time / avg_cycle * avg_dmg * taken * hit_rate
+    pack_left = 1 - incoming / st[S["MaxHealth"]]
+
+    return {
+        "hp": st[S["MaxHealth"]], "hit": hit, "dps": dps, "crit": crit, "speed": speed, "armor": armor,
+        "phys": phys, "ehp": ehp, "ttk": ttk, "htk": htk, "survive": hits_survived, "pack_left": pack_left,
+        "enemy_hp": avg_hp, "enemy_dmg": avg_dmg, "immune": immune / total_w, "power": eff_dps * ehp,
+    }
+
+
+def boss_fight(build, boss, hit_rate):
+    m = evaluate(build, 1, hit_rate)
+    st = build.stats()
+    mult = max(0.0, 1 - boss["resist"][build.weapon_type()])
+    seconds = boss["health"] / max(0.01, m["dps"] * mult) if mult > 0 else float("inf")
+    taken = 1 - m["phys"]
+    taken *= 1 - build.damage_reduction_meta()
+    hits = st[S["MaxHealth"]] / max(0.01, boss["hit"] * taken)
+    return seconds, hits
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Run benzetimi
+# ----------------------------------------------------------------------------------------------------------------------
+
+def offer(game, build, rng, size):
+    pool = []
+    for up in game.upgrades.values():
+        if not build.can_take(up):
+            continue
+        stacks = build.stacks.get(up["id"], 0)
+        w = game.repeat_weight ** stacks
+        if up["category"] == 2:
+            w *= game.class_weight
+        if up["tiers"] and stacks == len(up["tiers"]) - 1:
+            w *= game.final_tier_weight
+        pool.append((up, w))
+    picked = []
+    while pool and len(picked) < size:
+        total = sum(w for _, w in pool)
+        roll = rng.random() * total
+        for i, (up, w) in enumerate(pool):
+            roll -= w
+            if roll <= 0 or i == len(pool) - 1:
+                picked.append(up)
+                pool.pop(i)
+                break
+    return picked
+
+
+def choose(build, options, floor, hit_rate, rng, smart):
+    if not options:
+        return None
+    if rng.random() > smart:
+        return rng.choice(options)
+    best, best_score = None, -1
+    for up in options:
+        trial = build.copy()
+        trial.take(up)
+        m = evaluate(trial, floor, hit_rate)
+        score = m["power"] * (1 + max(-1, m["pack_left"]) * 0.2)
+        if score > best_score:
+            best, best_score = up, score
+    return best
+
+
+def roll_tier(game, floor, rng, luck=0.0):
+    weights = list(game.tier_weights(floor))
+    for i in range(len(weights) - 1):
+        frac = min(1.0, max(0.0, luck - i))
+        if frac <= 0:
+            break
+        moved = weights[i] * frac
+        weights[i] -= moved
+        weights[i + 1] += moved
+    roll = rng.random() * sum(weights)
+    for i, w in enumerate(weights):
+        roll -= w
+        if roll < 0:
+            return i
+    return 0
+
+
+def gear_value(build, floor, hit_rate):
+    m = evaluate(build, floor, hit_rate)
+    return m["power"]
+
+
+def simulate(game, scenario, floors, args, rng):
+    """Bir run; istenen katlardaki ölçüler."""
+    build = Build(game, scenario.get("kamp", args.kamp))
+    starter = {s: next((i for i in game.items[s] if i["starter"]), None) for s in ("weapon", "shield")}
+    for slot, item in starter.items():
+        if item:
+            build.gear[slot] = (item, 0, 1)
+    forced = dict(scenario.get("zorla", {}))
+    only_forced = scenario.get("yalniz_zorla", False)
+    no_gear = scenario.get("ekipmansiz", False)
+    blood = scenario.get("kan_ayi", False)
+    for slot, (item_id, tier) in scenario.get("ekipman", {}).items():
+        item = next(i for i in game.items[slot] if i["id"] == item_id)
+        build.gear[slot] = (item, tier, int(game.item_level_full))
+    fixed_slots = set(scenario.get("ekipman", {}))
+
+    out = {}
+    last = max(floors)
+    for floor in range(1, last + 1):
+        # Yükseltme teklifleri: kesin 1 sandık, bosstan sonra küre, nadiren elit küresi.
+        offers = 1
+        if floor - 1 in game.boss_rooms:
+            offers += 1
+        elites = game.enemies_per_floor(floor) * game.elite_chance
+        if rng.random() < elites * game.elite_orb:
+            offers += 1
+        for _ in range(offers):
+            pending = [uid for uid, n in forced.items() if n > 0 and build.can_take(game.upgrades[uid])]
+            if pending:
+                uid = pending[0]
+                build.take(game.upgrades[uid])
+                forced[uid] -= 1
+                continue
+            if only_forced:
+                continue
+            options = offer(game, build, rng, game.offer_size)
+            pick = choose(build, options, floor, args.isabet, rng, args.akil)
+            if pick:
+                build.take(pick)
+
+        # Ekipman: normal düşmanlardan %6, elitlerden %50; düşen eşya rastgele yuva ve tier.
+        if not no_gear:
+            count = game.enemies_per_floor(floor)
+            drops = sum(1 for _ in range(int(count)) if rng.random() < game.normal_drop)
+            drops += sum(1 for _ in range(max(1, round(elites))) if rng.random() < elites / max(1, round(elites)) * game.elite_drop)
+            if floor in game.boss_rooms:
+                drops += 1
+            for _ in range(drops):
+                slot = rng.choice(SLOTS)
+                if slot in fixed_slots:
+                    continue
+                pool = [i for i in game.items[slot] if not i["starter"]]
+                if not pool:
+                    continue
+                item = rng.choice(pool)
+                tier = roll_tier(game, floor, rng, 0.0 if floor not in game.boss_rooms else 1.0)
+                trial = build.copy()
+                trial.gear[slot] = (item, tier, floor)
+                if gear_value(trial, floor, args.isabet) > gear_value(build, floor, args.isabet) * 1.01:
+                    build.gear[slot] = (item, tier, floor)
+
+        if floor in floors:
+            m = evaluate(build, floor, args.isabet, blood)
+            m["upgrades"] = build.upgrade_count()
+            m["build"] = build.copy()
+            out[floor] = m
+    return out
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Senaryolar
+# ----------------------------------------------------------------------------------------------------------------------
+# Anahtarlar:
+#   ad            : rapordaki ad
+#   zorla         : {yükseltme_id: kaç kez}  bu yükseltmeler ilk tekliflerde kesin alınır (geri kalanı normal oyun)
+#   yalniz_zorla  : True ise zorlananlardan başka yükseltme alınmaz
+#   ekipman       : {yuva: (eşya_id, tier 0-4)}  baştan takılı (yuva: weapon, shield, armor, boots, gloves)
+#   ekipmansiz    : True ise hiç ekipman düşmez (tahta kılıç ve kalkan)
+#   kamp          : 0..1 Kamp gelişimlerinin doluluk oranı (verilmezse --kamp)
+#   kan_ayi       : True ise ölçüler Kan Ayı düşmanlarına göre
+#   not           : raporda senaryonun altına yazılan açıklama
+#   ozet_kat      : özetteki uyarıda yalnız bu bölümden sonrası sayılır (baştan verilen ekipman erken bölümde doğal olarak güçlü)
+SCENARIOS = [
+    {"key": "tipik", "ad": "Tipik run (referans)"},
+    {"key": "ciplak", "ad": "Hiç yükseltme, hiç ekipman", "yalniz_zorla": True, "ekipmansiz": True},
+    {"key": "ekipmansiz", "ad": "Yükseltmeler var, ekipman yok", "ekipmansiz": True},
+    {"key": "guc5", "ad": "5x Güç (kılıç hasarı)", "zorla": {"strength": 5}},
+    {"key": "hiz5", "ad": "5x Çevik Kılıç (saldırı hızı)", "zorla": {"quick_blade": 5}},
+    {"key": "goz5", "ad": "5x Keskin Göz (kritik)", "zorla": {"keen_eye": 5}},
+    {"key": "can5", "ad": "5x Dirilik (azami can)", "zorla": {"vitality": 5}},
+    {"key": "direnc5", "ad": "5x Fiziksel Direnç", "zorla": {"physical_resistance": 5}},
+    {"key": "camtop", "ad": "Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz",
+     "zorla": {"strength": 5, "quick_blade": 5, "keen_eye": 5}},
+    {"key": "tank", "ad": "Tank: 5x Dirilik + 5x Fiziksel Direnç",
+     "zorla": {"vitality": 5, "physical_resistance": 5}},
+    {"key": "savasci", "ad": "Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)",
+     "zorla": {"sword_master": 3, "battle_rhythm": 3, "blood_passion": 3, "heavy_blow": 3, "wide_range": 3},
+     "not": "Savaş Ritmi ve Kan Tutkusu ortalamayla yaklaşıklanır; Ağır Darbe ve Geniş Yelpaze'nin itme/açı etkisi sayılmaz."},
+    {"key": "nobetci", "ad": "Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplumbağa)",
+     "zorla": {"sturdy_shield": 3, "perfect_block": 3, "counter_attack": 3, "face_to_face": 3, "turtle": 3},
+     "not": "Nöbetçi'nin gücü çoğunlukla blok, kusursuz blok ve karşı vuruş zamanlamasında; model bunları sayamaz, "
+            "sonuç gerçeğinden zayıf çıkar."},
+    {"key": "kamp0", "ad": "Kamp boş", "kamp": 0.0},
+    {"key": "kamp1", "ad": "Kamp tamamen dolu", "kamp": 1.0},
+    {"key": "kamp1guc", "ad": "Kamp dolu + 5x Güç", "kamp": 1.0, "zorla": {"strength": 5}},
+    {"key": "turuncukilic", "ad": "Baştan Turuncu Kristal Kılıç", "ekipman": {"weapon": ("crystal_sword", 4)},
+     "ozet_kat": 16},
+    {"key": "turuncutakim", "ad": "Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı", "ozet_kat": 16,
+     "ekipman": {"armor": ("dragonscale_armor", 4), "gloves": ("dragonscale_gauntlets", 4),
+                 "boots": ("dragonscale_boots", 4)}},
+    {"key": "demirkilic", "ad": "Baştan Mor Demir Kılıç (fiziksel)", "ekipman": {"weapon": ("iron_sword", 3)}, "ozet_kat": 16},
+    {"key": "kankilic", "ad": "Baştan Mor Kan Kılıcı (iskeletler bağışık)", "ekipman": {"weapon": ("blood_sword", 3)}, "ozet_kat": 16,
+     "not": "Mor Demir Kılıç satırıyla karşılaştır: aradaki fark hasar tipinden (bağışıklık/zayıflık) gelir."},
+    {"key": "tanri", "ad": "Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kılıç/zırh", "kamp": 1.0,
+     "zorla": {"strength": 5, "quick_blade": 5, "keen_eye": 5, "vitality": 5, "physical_resistance": 5,
+               "sword_master": 3, "battle_rhythm": 3, "blood_passion": 3},
+     "ekipman": {"weapon": ("crystal_sword", 4), "armor": ("crystal_armor", 4)}},
+    {"key": "kanayi", "ad": "Tipik run, Kan Ayı bölümünde", "kan_ayi": True},
+]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Rapor
+# ----------------------------------------------------------------------------------------------------------------------
+
+def pct(values, q):
+    values = sorted(values)
+    if not values:
+        return 0
+    k = (len(values) - 1) * q
+    lo, hi = math.floor(k), math.ceil(k)
+    return values[lo] + (values[hi] - values[lo]) * (k - lo)
+
+
+def percentile_of(values, x):
+    values = sorted(values)
+    below = sum(1 for v in values if v < x)
+    return 100 * below / max(1, len(values))
+
+
+def verdict(p, ratio):
+    if p >= 97 or ratio >= 2.5:
+        return "ÇOK GÜÇLÜ"
+    if p >= 80 or ratio >= 1.6:
+        return "güçlü"
+    if p <= 3 or ratio <= 0.4:
+        return "ÇOK ZAYIF"
+    if p <= 20 or ratio <= 0.65:
+        return "zayıf"
+    return "dengeli"
+
+
+def fmt(x, digits=1):
+    if x == float("inf"):
+        return "∞"
+    return f"{x:.{digits}f}"
+
+
+def run_scenarios(game, scenarios, floors, args, rng):
+    results = {}
+    for sc in scenarios:
+        runs = [simulate(game, sc, floors, args, rng) for _ in range(args.runs)]
+        results[sc["key"]] = runs
+    return results
+
+
+def describe_build(game, build):
+    parts = []
+    for uid, n in sorted(build.stacks.items(), key=lambda kv: -kv[1]):
+        parts.append(f"{game.upgrades[uid]['name']} x{n}")
+    gear = [f"{SLOT_TR[s]}: {item['name']} ({TIER_TR[t]})" for s, (item, t, _) in build.gear.items()]
+    return ", ".join(parts[:8]) + (" ..." if len(parts) > 8 else ""), ", ".join(gear)
+
+
+def report(game, results, scenarios, floors, args):
+    ref = results["tipik"]
+    print("=" * 100)
+    print("SHARDS OF THE REALM - DENGE ANALİZİ")
+    print(f"{args.runs} run/senaryo · Kamp doluluğu {args.kamp:.0%} · düşman isabeti {args.isabet:.0%} · "
+          f"akıllı seçim {args.akil:.0%} · seed {args.seed}")
+    print(f"Oyuncu: {game.base_health:.0f} can, {game.base_damage:.0f} hasar, {game.attack_cooldown}s saldırı · "
+          f"Düşman büyümesi: can +%{game.health_growth * 100:.0f}/bölüm, hasar +%{game.damage_growth * 100:.0f}/bölüm")
+    camp = Build(game, args.kamp).stats()
+    full = Build(game, 1.0).stats()
+    print(f"Kamp %{args.kamp * 100:.0f}: +{camp[S['MaxHealth']] - game.base_health:.0f} can, "
+          f"+{camp[S['AttackDamage']] - game.base_damage:.0f} hasar, +%{camp[S['CritChance']] * 100:.0f} kritik, "
+          f"+%{(camp[S['AttackSpeed']] - 1) * 100:.0f} saldırı hızı, %{Build(game, args.kamp).damage_reduction_meta() * 100:.0f} hasar azaltma"
+          f"   (tam Kamp: +{full[S['MaxHealth']] - game.base_health:.0f} can, +{full[S['AttackDamage']] - game.base_damage:.0f} hasar)")
+    print("=" * 100)
+
+    # 1) Tipik run eğrisi
+    print("\n[1] TİPİK RUN - BÖLÜM BÖLÜM (medyan, parantezde %10-%90 aralığı)")
+    print(f"{'Bölüm':>5} {'Yüks.':>5} {'Can':>6} {'Vuruş':>6} {'DPS':>7} {'Fiz.Dir':>7} {'DüşmanCan':>9} "
+          f"{'DüşmanVur':>9} {'Öldürme':>12} {'Kaç vuruş':>9} {'Dayanma':>8} {'Sürüden sonra can':>22}")
+    curve = []
+    for f in floors:
+        ms = [r[f] for r in ref]
+        med = lambda k: statistics.median(m[k] for m in ms)
+        left = [m["pack_left"] for m in ms]
+        curve.append((f, med("ttk"), statistics.median(left), sum(1 for x in left if x <= 0) / len(left)))
+        print(f"{f:>5} {med('upgrades'):>5.0f} {med('hp'):>6.0f} {med('hit'):>6.1f} {med('dps'):>7.1f} "
+              f"{med('phys') * 100:>6.0f}% {med('enemy_hp'):>9.0f} {med('enemy_dmg'):>9.1f} "
+              f"{fmt(med('ttk'), 2):>6}s ({fmt(pct([m['ttk'] for m in ms], .1), 1)}-{fmt(pct([m['ttk'] for m in ms], .9), 1)}) "
+              f"{med('htk'):>9.0f} {med('survive'):>7.1f}v "
+              f"{statistics.median(left) * 100:>6.0f}% ({pct(left, .1) * 100:.0f}..{pct(left, .9) * 100:.0f}%)")
+
+    print("\n  Yorum:")
+    notes = []
+    for i, (f, ttk, left, dead) in enumerate(curve):
+        if dead >= 0.5:
+            notes.append(f"  ! Bölüm {f}: tipik oyuncu 4'lü sürüden sağ çıkamıyor (%{dead * 100:.0f} run). Çok zor.")
+        elif dead >= 0.2:
+            notes.append(f"  ~ Bölüm {f}: run'ların %{dead * 100:.0f}'ı 4'lü sürüde ölüyor. Zorlayıcı.")
+        if ttk < 0.5 and f > 3:
+            notes.append(f"  ! Bölüm {f}: ortalama düşman {ttk:.2f} sn'de ölüyor. Çok kolay, düşman canı az kalmış.")
+        elif ttk > 5:
+            notes.append(f"  ! Bölüm {f}: ortalama düşmanı öldürmek {ttk:.1f} sn sürüyor. Süngerimsi, sıkıcı olabilir.")
+        if i > 0:
+            prev = curve[i - 1]
+            if prev[1] > 0 and ttk / prev[1] > 1.8:
+                notes.append(f"  ~ Bölüm {prev[0]} -> {f}: öldürme süresi {ttk / prev[1]:.1f} katına çıkıyor (zorluk sıçraması).")
+    first, final = curve[0], curve[-1]
+    trend = final[1] / max(0.01, first[1])
+    if trend > 3:
+        notes.append(f"  ~ Düşmanlar oyuncudan hızlı güçleniyor: öldürme süresi baştan sona {trend:.1f} kat uzuyor.")
+    elif trend < 0.6:
+        notes.append(f"  ~ Oyuncu düşmanlardan hızlı güçleniyor: öldürme süresi baştan sona {trend:.1f} katına iniyor.")
+    else:
+        notes.append(f"  = Öldürme süresi baştan sona {trend:.1f} kat değişiyor: güç eğrisi dengeli.")
+    print("\n".join(notes) if notes else "  = Belirgin sorun yok.")
+
+    # 2) Senaryolar
+    print("\n[2] SENARYOLAR (tipik run'a göre; 'yüzdelik' = senaryonun medyanı tipik run'ların yüzde kaçından güçlü)")
+    for f in floors:
+        ref_power = [r[f]["power"] for r in ref]
+        ref_med = statistics.median(ref_power)
+        print(f"\n  --- Bölüm {f} --- (tipik güç = {ref_med:,.0f})")
+        print(f"  {'Senaryo':<62} {'Güç':>6} {'Yüzd.':>6} {'Öldürme':>8} {'Dayanma':>8} {'Sürü sonrası':>12}  Karar")
+        for sc in scenarios:
+            if sc["key"] == "tipik":
+                continue
+            ms = [r[f] for r in results[sc["key"]]]
+            power = statistics.median(m["power"] for m in ms)
+            ratio = power / max(1, ref_med)
+            p = percentile_of(ref_power, power)
+            left = statistics.median(m["pack_left"] for m in ms)
+            v = verdict(p, ratio)
+            extra = ""
+            immune = statistics.median(m["immune"] for m in ms)
+            if immune > 0:
+                extra = f"  (düşmanların %{immune * 100:.0f}'ı bağışık)"
+            if sc.get("not") and f == floors[0]:
+                extra += "\n      not: " + sc["not"]
+            print(f"  {sc['ad'][:62]:<62} {ratio:>5.2f}x {p:>5.0f}% {statistics.median(m['ttk'] for m in ms):>7.2f}s "
+                  f"{statistics.median(m['survive'] for m in ms):>7.1f}v {left * 100:>11.0f}%  {v}{extra}")
+
+    # 3) Bosslar
+    print("\n[3] BOSSLAR (medyan: kaç saniyede ölür / boss'un ortalama vuruşundan kaçını kaldırırsın)")
+    for i, room in enumerate(game.boss_rooms):
+        if i >= len(game.bosses):
+            break
+        boss = game.bosses[i]
+        f = min(floors, key=lambda x: abs(x - room))
+        line = f"  Bölüm {room} {boss['name']} ({boss['health']:.0f} can, vuruş ~{boss['hit']:.0f}) [bölüm {f} build'iyle]: "
+        cells = []
+        for key in ("tipik", "ekipmansiz", "guc5", "tank", "tanri"):
+            if key not in results:
+                continue
+            fights = [boss_fight(r[f]["build"], boss, args.isabet) for r in results[key]]
+            sec = statistics.median(x[0] for x in fights)
+            hits = statistics.median(x[1] for x in fights)
+            cells.append(f"{key} {fmt(sec)}s/{hits:.1f}v")
+        print(line + " · ".join(cells))
+
+    # 4) Örnek build
+    print("\n[4] ÖRNEK TİPİK BUILD (son bölüm)")
+    sample = ref[len(ref) // 2][floors[-1]]["build"]
+    ups, gear = describe_build(game, sample)
+    print(f"  Yükseltmeler: {ups}\n  Ekipman: {gear}")
+
+    # 5) Yükseltme başına değer
+    print("\n[5] BİR YÜKSELTME DAHA ALINCA (tipik build'e eklenince güç artışı, medyan; büyükten küçüğe)")
+    for f in sorted({floors[len(floors) // 3], floors[-1]}):
+        gains = {}
+        for r in ref[: min(len(ref), 60)]:
+            build = r[f]["build"]
+            base = evaluate(build, f, args.isabet)["power"]
+            for up in game.upgrades.values():
+                if not build.can_take(up):
+                    continue
+                trial = build.copy()
+                trial.take(up)
+                gains.setdefault(up["id"], []).append(evaluate(trial, f, args.isabet)["power"] / base - 1)
+        ranked = sorted(((statistics.median(v), uid) for uid, v in gains.items()), reverse=True)
+        cells = [f"{game.upgrades[uid]['name']} +%{g * 100:.1f}" for g, uid in ranked]
+        print(f"  Bölüm {f}: " + " · ".join(cells))
+        top = [g for g, _ in ranked if g > 0]
+        if len(top) >= 2 and top[0] > 2.5 * top[1]:
+            print(f"    ! {game.upgrades[ranked[0][1]]['name']} ötekilerden çok daha değerli; her teklifte o seçilir.")
+        dead = [game.upgrades[uid]["name"] for g, uid in ranked if g <= 0.005 and uid != "healing"]
+        if dead:
+            print(f"    ~ Modelin değer göremedikleri (etkileri hareket, blok, itme ya da zamanlamada): {', '.join(dead)}")
+
+    # 6) Uyarılar özeti
+    print("\n[6] ÖZET")
+    flagged = []
+    for sc in scenarios:
+        if sc["key"] in ("tipik", "ciplak", "tanri", "ekipmansiz") or "kamp" in sc:
+            continue
+        ratios = []
+        for f in [x for x in floors if x >= sc.get("ozet_kat", 0)] or floors[-1:]:
+            ref_med = statistics.median(r[f]["power"] for r in ref)
+            ratios.append(statistics.median(r[f]["power"] for r in results[sc["key"]]) / max(1, ref_med))
+        peak = max(ratios)
+        low = min(ratios)
+        if peak >= 1.6:
+            flagged.append(f"  ! {sc['ad']}: tipik run'ın {peak:.2f} katına çıkıyor -> güçlü, kısmayı düşün.")
+        elif low <= 0.65:
+            flagged.append(f"  ! {sc['ad']}: tipik run'ın {low:.2f} katına düşüyor -> zayıf, seçen oyuncu cezalanıyor.")
+    print("\n".join(flagged) if flagged else "  = Hiçbir senaryo tipik run'dan belirgin sapmıyor.")
+    if "kamp0" in results and "kamp1" in results:
+        f = floors[-1]
+        gap = statistics.median(r[f]["power"] for r in results["kamp1"]) / max(
+            1, statistics.median(r[f]["power"] for r in results["kamp0"]))
+        f1 = floors[0]
+        gap1 = statistics.median(r[f1]["power"] for r in results["kamp1"]) / max(
+            1, statistics.median(r[f1]["power"] for r in results["kamp0"]))
+        print(f"  Kamp etkisi: tam Kamp, boş Kamp'tan bölüm {f1}'de {gap1:.1f} kat, bölüm {f}'te {gap:.1f} kat güçlü"
+              + (" -> kalıcı gelişim run içi gelişimi gölgeliyor." if gap1 >= 4 else "."))
+    print("\n  Not: 'Güç' = (ortalama düşmana etkin DPS) x (etkin can). 1.00x = tipik run. Dayanma = ortalama düşman vuruşundan")
+    print("  kaç tanesini kaldırırsın. Sürü sonrası = 4'lü sürüyü temizleyince kalan can (0 ve altı = ölüm).")
+
+
+def list_content(game):
+    print("Senaryolar:")
+    for sc in SCENARIOS:
+        print(f"  {sc['key']:<14} {sc['ad']}")
+    print("\nYükseltmeler (zorla anahtarı):")
+    for up in game.upgrades.values():
+        kind = ["genel", "silah", "sınıf"][up["category"]]
+        print(f"  {up['id']:<22} {up['name']:<22} en çok {up['max']} ({kind}{' ' + up['subclass'] if up['subclass'] else ''})")
+    print("\nEkipman id'leri (ekipman anahtarı):")
+    for slot in SLOTS:
+        print(f"  {slot}: " + ", ".join(i["id"] for i in game.items[slot]))
+    print("\nDüşmanlar:")
+    for e in game.enemies:
+        print(f"  {e['name']:<20} bölüm {e['first']:>2}+  can {e['health']:>5.0f}  vuruş {e['damage']:>4.0f}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Shards of the Realm denge analizi")
+    parser.add_argument("--runs", type=int, default=200, help="senaryo başına run sayısı (varsayılan 200)")
+    parser.add_argument("--katlar", default="1,4,8,12,16,20,24", help="raporlanacak bölümler")
+    parser.add_argument("--kamp", type=float, default=0.5, help="Kamp gelişimlerinin doluluğu 0..1 (varsayılan 0.5)")
+    parser.add_argument("--isabet", type=float, default=0.30, help="düşman saldırılarının isabet oranı (oyuncu becerisi)")
+    parser.add_argument("--akil", type=float, default=0.75, help="oyuncunun en iyi teklifi seçme olasılığı")
+    parser.add_argument("--senaryo", default="", help="yalnız bu senaryolar (virgülle; tipik hep eklenir)")
+    parser.add_argument("--seed", type=int, default=None, help="aynı sonuç için sabit seed")
+    parser.add_argument("--liste", action="store_true", help="senaryo, yükseltme, ekipman ve düşmanları listele")
+    parser.add_argument("--kaydetme", action="store_true", help="raporu dosyaya kaydetme, yalnız ekrana yaz")
+    args = parser.parse_args()
+
+    game = Game()
+    if args.liste:
+        list_content(game)
+        return
+    if args.seed is None:
+        args.seed = random.randrange(1_000_000)
+    rng = random.Random(args.seed)
+    floors = sorted({int(x) for x in args.katlar.split(",") if x.strip()})
+    scenarios = SCENARIOS
+    if args.senaryo:
+        wanted = {"tipik", *[s.strip() for s in args.senaryo.split(",")]}
+        scenarios = [s for s in SCENARIOS if s["key"] in wanted]
+    results = run_scenarios(game, scenarios, floors, args, rng)
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        report(game, results, scenarios, floors, args)
+    text = buffer.getvalue()
+    print(text, end="")
+    if not args.kaydetme:
+        folder = Path(__file__).resolve().parent / "raporlar"
+        folder.mkdir(exist_ok=True)
+        name = f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}_seed{args.seed}"
+        if args.senaryo:
+            name += "_" + args.senaryo.replace(",", "-")
+        path = folder / f"{name}.txt"
+        command = "python3 Tools/balance/denge_analizi.py " + " ".join(sys.argv[1:])
+        path.write_text(f"Komut: {command}\n\n{text}", encoding="utf-8")
+        print(f"\nRapor kaydedildi: {path.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

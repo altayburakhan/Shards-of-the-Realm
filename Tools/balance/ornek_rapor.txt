@@ -1,0 +1,209 @@
+Komut: python3 Tools/balance/denge_analizi.py 
+
+====================================================================================================
+SHARDS OF THE REALM - DENGE ANALİZİ
+200 run/senaryo · Kamp doluluğu 50% · düşman isabeti 30% · akıllı seçim 75% · seed 924517
+Oyuncu: 100 can, 10 hasar, 0.7s saldırı · Düşman büyümesi: can +%20/bölüm, hasar +%5/bölüm
+Kamp %50: +100 can, +11 hasar, +%6 kritik, +%10 saldırı hızı, %16 hasar azaltma   (tam Kamp: +250 can, +23 hasar)
+====================================================================================================
+
+[1] TİPİK RUN - BÖLÜM BÖLÜM (medyan, parantezde %10-%90 aralığı)
+Bölüm Yüks.    Can  Vuruş     DPS Fiz.Dir DüşmanCan DüşmanVur      Öldürme Kaç vuruş  Dayanma      Sürüden sonra can
+    1     1    200   21.0    38.3      0%        35       8.0   0.91s (0.8-1.0)         2    31.0v     96% (95..97%)
+    4     4    205   24.4    50.1     29%        63      12.2   1.28s (1.0-1.5)         3    30.3v     95% (92..96%)
+    8     8    226   30.8    71.9     38%        84      16.5   1.19s (0.9-1.5)         3    29.0v     95% (94..96%)
+   12    13    246   38.7   106.7     40%        97      17.4   0.89s (0.7-1.3)         3    32.9v     97% (97..98%)
+   16    17    260   48.7   149.0     43%       120      19.2   0.78s (0.6-1.1)         3    34.0v     98% (97..99%)
+   20    23    288   63.7   223.3     45%       146      21.5   0.66s (0.5-1.0)         3    35.4v     99% (98..99%)
+   24    27    308   77.6   290.3     47%       175      23.9   0.61s (0.5-0.9)         3    36.0v     99% (98..99%)
+
+  Yorum:
+  = Öldürme süresi baştan sona 0.7 kat değişiyor: güç eğrisi dengeli.
+
+[2] SENARYOLAR (tipik run'a göre; 'yüzdelik' = senaryonun medyanı tipik run'ların yüzde kaçından güçlü)
+
+  --- Bölüm 1 --- (tipik güç = 9,754)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.85x     0%    1.00s    29.8v          95%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.94x    25%    0.94s    29.8v          96%  dengeli
+  5x Güç (%20 kılıç hasarı)                                       0.94x    25%    0.91s    29.8v          96%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   1.02x    56%    0.87s    29.8v          96%  dengeli
+  5x Keskin Göz (kritik)                                          0.98x    32%    0.91s    29.8v          96%  dengeli
+  5x Dirilik (azami can)                                          1.00x    50%    1.00s    32.7v          96%  dengeli
+  5x Fiziksel Direnç                                              0.91x    15%    1.00s    31.0v          96%  zayıf
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.96x    29%    0.91s    29.8v          96%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.94x    20%    1.00s    32.7v          96%  zayıf
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          0.85x     0%    1.00s    29.8v          96%  ÇOK ZAYIF
+      not: Savaş Ritmi ve Kan Tutkusu ortalamayla yaklaşıklanır; Ağır Darbe ve Geniş Yelpaze'nin itme/açı etkisi sayılmaz.
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.85x     0%    1.00s    29.8v          95%  ÇOK ZAYIF
+      not: Nöbetçi'nin gücü çoğunlukla blok, kusursuz blok ve karşı vuruş zamanlamasında; model bunları sayamaz, sonuç gerçeğinden zayıf çıkar.
+  Kamp boş                                                        0.18x     0%    2.23s    13.0v          77%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               4.04x   100%    0.47s    65.1v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              4.01x   100%    0.47s    62.5v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    2.34x   100%    0.37s    29.8v          98%  ÇOK GÜÇLÜ
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.98x   100%    0.79s    53.6v          98%  ÇOK GÜÇLÜ
+  Baştan Mor Demir Kılıç (fiziksel)                               2.15x   100%    0.42s    29.8v          98%  ÇOK GÜÇLÜ
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      1.84x   100%    0.49s    31.0v          98%  ÇOK GÜÇLÜ
+      not: Mor Demir Kılıç satırıyla karşılaştır: aradaki fark hasar tipinden (bağışıklık/zayıflık) gelir.
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl 13.13x   100%    0.25s   112.5v         100%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.99x    44%    1.36s    19.0v          90%  dengeli
+
+  --- Bölüm 4 --- (tipik güç = 18,274)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.44x     0%    1.87s    19.5v          88%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.64x     7%    1.48s    22.3v          92%  zayıf
+  5x Güç (%20 kılıç hasarı)                                       0.87x    34%    1.26s    26.3v          94%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   1.00x    50%    1.17s    27.7v          95%  dengeli
+  5x Keskin Göz (kritik)                                          0.95x    42%    1.21s    26.3v          94%  dengeli
+  5x Dirilik (azami can)                                          0.95x    42%    1.67s    37.5v          94%  dengeli
+  5x Fiziksel Direnç                                              0.83x    26%    1.66s    32.5v          94%  dengeli
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.90x    38%    1.25s    26.7v          94%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.96x    44%    1.67s    37.8v          94%  dengeli
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          0.74x    17%    1.56s    27.5v          94%  zayıf
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.69x    11%    1.68s    27.3v          92%  zayıf
+  Kamp boş                                                        0.18x     0%    3.18s    13.5v          71%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               3.90x   100%    0.69s    63.0v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              3.69x   100%    0.65s    56.3v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    2.17x   100%    0.56s    29.2v          98%  ÇOK GÜÇLÜ
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.41x    90%    1.20s    40.5v          96%  güçlü
+  Baştan Mor Demir Kılıç (fiziksel)                               1.98x   100%    0.63s    30.2v          97%  ÇOK GÜÇLÜ
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      1.21x    78%    1.06s    31.1v          96%  dengeli  (düşmanların %33'ı bağışık)
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl  8.78x   100%    0.35s    73.7v          99%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.94x    41%    1.95s    18.4v          86%  dengeli
+
+  --- Bölüm 8 --- (tipik güç = 33,822)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.23x     0%    2.57s    14.5v          79%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.46x     0%    1.62s    18.5v          90%  ÇOK ZAYIF
+  5x Güç (%20 kılıç hasarı)                                       0.84x    23%    1.22s    24.9v          94%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   0.92x    36%    1.09s    25.2v          95%  dengeli
+  5x Keskin Göz (kritik)                                          0.94x    40%    1.11s    25.8v          95%  dengeli
+  5x Dirilik (azami can)                                          0.97x    44%    1.54s    36.6v          95%  dengeli
+  5x Fiziksel Direnç                                              0.84x    24%    1.56s    31.6v          94%  dengeli
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.93x    37%    1.02s    23.8v          95%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.84x    22%    1.92s    40.1v          94%  dengeli
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          1.03x    58%    0.93s    23.2v          96%  dengeli
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.48x     0%    1.91s    23.6v          90%  ÇOK ZAYIF
+  Kamp boş                                                        0.22x     0%    2.50s    14.2v          79%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               3.57x   100%    0.64s    55.5v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              3.21x   100%    0.65s    51.9v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    1.95x    99%    0.61s    28.7v          98%  ÇOK GÜÇLÜ
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.21x    82%    1.17s    34.1v          96%  güçlü
+  Baştan Mor Demir Kılıç (fiziksel)                               1.72x    98%    0.68s    28.5v          97%  ÇOK GÜÇLÜ
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      1.18x    78%    1.02s    29.1v          96%  dengeli  (düşmanların %27'ı bağışık)
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl  6.83x   100%    0.33s    56.2v          99%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.94x    40%    1.82s    17.7v          88%  dengeli
+
+  --- Bölüm 12 --- (tipik güç = 59,942)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.13x     0%    2.97s    13.7v          80%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.38x     0%    1.42s    19.1v          94%  ÇOK ZAYIF
+  5x Güç (%20 kılıç hasarı)                                       0.87x    32%    0.96s    29.6v          97%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   0.98x    48%    0.86s    29.7v          97%  dengeli
+  5x Keskin Göz (kritik)                                          1.01x    50%    0.83s    29.7v          98%  dengeli
+  5x Dirilik (azami can)                                          0.98x    50%    1.10s    40.0v          97%  dengeli
+  5x Fiziksel Direnç                                              0.89x    34%    1.16s    36.4v          97%  dengeli
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.95x    42%    0.69s    23.4v          97%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.86x    28%    1.48s    45.0v          97%  dengeli
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          0.96x    48%    0.69s    23.6v          98%  dengeli
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.48x     0%    1.94s    32.8v          95%  ÇOK ZAYIF
+  Kamp boş                                                        0.26x     0%    1.81s    16.9v          91%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               3.34x   100%    0.51s    62.3v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              3.05x   100%    0.54s    58.5v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    1.73x    96%    0.53s    31.9v          99%  güçlü
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.12x    70%    0.93s    36.7v          98%  dengeli
+  Baştan Mor Demir Kılıç (fiziksel)                               1.53x    92%    0.60s    32.5v          98%  güçlü
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      1.12x    66%    0.83s    32.9v          98%  dengeli  (düşmanların %19'ı bağışık)
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl  5.59x   100%    0.27s    54.1v         100%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.97x    48%    1.40s    20.5v          94%  dengeli
+
+  --- Bölüm 16 --- (tipik güç = 101,128)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.08x     0%    3.67s    12.4v          74%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.29x     0%    1.46s    18.8v          94%  ÇOK ZAYIF
+  5x Güç (%20 kılıç hasarı)                                       0.85x    30%    0.84s    31.6v          98%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   0.95x    44%    0.77s    31.5v          98%  dengeli
+  5x Keskin Göz (kritik)                                          0.95x    44%    0.75s    31.5v          98%  dengeli
+  5x Dirilik (azami can)                                          0.98x    46%    0.94s    40.0v          98%  dengeli
+  5x Fiziksel Direnç                                              0.87x    33%    1.01s    37.9v          98%  dengeli
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.89x    38%    0.66s    25.8v          98%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.91x    42%    1.18s    47.0v          98%  dengeli
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          0.91x    42%    0.65s    25.4v          98%  dengeli
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.44x     0%    1.68s    32.4v          96%  ÇOK ZAYIF
+  Kamp boş                                                        0.29x     0%    1.48s    18.4v          93%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               3.03x   100%    0.45s    62.4v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              2.75x   100%    0.49s    60.8v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    1.41x    88%    0.55s    33.4v          99%  güçlü
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.09x    64%    0.76s    36.8v          98%  dengeli
+  Baştan Mor Demir Kılıç (fiziksel)                               1.29x    78%    0.61s    34.0v          99%  dengeli
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      0.92x    42%    0.85s    33.9v          98%  dengeli  (düşmanların %20'ı bağışık)
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl  4.37x   100%    0.30s    56.8v         100%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.94x    44%    1.24s    21.4v          95%  dengeli
+
+  --- Bölüm 20 --- (tipik güç = 170,893)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.05x     0%    4.46s    11.1v          66%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.24x     0%    1.42s    18.8v          94%  ÇOK ZAYIF
+  5x Güç (%20 kılıç hasarı)                                       0.80x    25%    0.76s    33.0v          98%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   0.92x    42%    0.67s    33.5v          98%  dengeli
+  5x Keskin Göz (kritik)                                          0.95x    45%    0.66s    33.2v          98%  dengeli
+  5x Dirilik (azami can)                                          0.99x    49%    0.74s    39.5v          98%  dengeli
+  5x Fiziksel Direnç                                              0.85x    30%    0.83s    39.0v          98%  dengeli
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.90x    38%    0.61s    29.4v          98%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.90x    40%    0.92s    45.2v          98%  dengeli
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          0.92x    42%    0.58s    28.5v          99%  dengeli
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.51x     2%    1.21s    33.5v          97%  ÇOK ZAYIF
+  Kamp boş                                                        0.30x     0%    1.15s    19.9v          95%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               2.72x   100%    0.41s    61.4v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              2.56x   100%    0.44s    61.0v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    1.22x    78%    0.53s    34.5v          99%  dengeli
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.03x    54%    0.67s    37.5v          99%  dengeli
+  Baştan Mor Demir Kılıç (fiziksel)                               1.10x    66%    0.60s    35.0v          99%  dengeli
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      0.76x    23%    0.84s    34.7v          98%  dengeli  (düşmanların %22'ı bağışık)
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl  3.33x   100%    0.36s    65.3v         100%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.94x    45%    1.04s    21.6v          96%  dengeli
+
+  --- Bölüm 24 --- (tipik güç = 242,815)
+  Senaryo                                                           Güç  Yüzd.  Öldürme  Dayanma Sürü sonrası  Karar
+  Hiç yükseltme, hiç ekipman                                      0.03x     0%    5.37s     9.9v          54%  ÇOK ZAYIF
+  Yükseltmeler var, ekipman yok                                   0.21x     0%    1.45s    18.0v          94%  ÇOK ZAYIF
+  5x Güç (%20 kılıç hasarı)                                       0.87x    28%    0.66s    34.0v          98%  dengeli
+  5x Çevik Kılıç (saldırı hızı)                                   0.95x    40%    0.62s    33.5v          99%  dengeli
+  5x Keskin Göz (kritik)                                          0.95x    38%    0.62s    34.3v          99%  dengeli
+  5x Dirilik (azami can)                                          0.99x    48%    0.70s    38.8v          99%  dengeli
+  5x Fiziksel Direnç                                              0.92x    34%    0.73s    38.9v          98%  dengeli
+  Cam top: 5x Güç + 5x Çevik Kılıç + 5x Keskin Göz                0.93x    35%    0.59s    30.9v          98%  dengeli
+  Tank: 5x Dirilik + 5x Fiziksel Direnç                           0.90x    32%    0.83s    43.1v          98%  dengeli
+  Dövüşçü dalı tam (Usta, Ritim, Kan, Ağır Darbe, Geniş)          0.95x    40%    0.55s    29.7v          99%  dengeli
+  Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplu  0.57x     4%    1.05s    33.9v          97%  zayıf
+  Kamp boş                                                        0.34x     0%    1.07s    20.8v          96%  ÇOK ZAYIF
+  Kamp tamamen dolu                                               2.69x   100%    0.40s    60.8v          99%  ÇOK GÜÇLÜ
+  Kamp dolu + 5x Güç                                              2.51x    99%    0.41s    59.6v          99%  ÇOK GÜÇLÜ
+  Baştan Turuncu Kristal Kılıç                                    1.13x    66%    0.54s    34.9v          99%  dengeli
+  Baştan Turuncu Ejder Pulu zırh+eldiven+ayakkabı                 1.00x    50%    0.64s    37.3v          99%  dengeli
+  Baştan Mor Demir Kılıç (fiziksel)                               1.00x    50%    0.61s    34.7v          99%  dengeli
+  Baştan Mor Kan Kılıcı (iskeletler bağışık)                      0.71x    12%    0.85s    34.2v          98%  zayıf  (düşmanların %22'ı bağışık)
+  Her şey: tüm genel yükseltmeler + Dövüşçü + Kamp + turuncu kıl  2.65x   100%    0.43s    64.8v         100%  ÇOK GÜÇLÜ
+  Tipik run, Kan Ayı bölümünde                                    0.96x    42%    0.95s    22.3v          97%  dengeli
+
+[3] BOSSLAR (medyan: kaç saniyede ölür / boss'un ortalama vuruşundan kaçını kaldırırsın)
+  Bölüm 8 Deli Asker (600 can, vuruş ~32) [bölüm 8 build'iyle]: tipik 9.2s/13.1v · ekipmansiz 12.7s/8.1v · guc5 9.3s/12.2v · tank 15.1s/20.3v · tanri 2.6s/28.5v
+  Bölüm 16 Dev Minotor (1200 can, vuruş ~40) [bölüm 16 build'iyle]: tipik 8.5s/13.7v · ekipmansiz 16.9s/7.7v · guc5 9.2s/13.1v · tank 12.6s/19.6v · tanri 3.5s/27.3v
+  Bölüm 24 Lanetli Şövalye (2000 can, vuruş ~22) [bölüm 24 build'iyle]: tipik 8.0s/31.0v · ekipmansiz 19.2s/15.6v · guc5 8.6s/30.0v · tank 10.7s/37.8v · tanri 5.8s/69.0v
+
+[4] ÖRNEK TİPİK BUILD (son bölüm)
+  Yükseltmeler: Keskin Göz x5, Fiziksel Direnç x5, Dayanıklılık x4, Seri Kılıç x2, Kan Tutkusu x2, Ağır Darbe x2, Savaş Ritmi x2, Usta Savaşçı x2 ...
+  Ekipman: Kılıç: Buz Kılıcı (Turuncu), Kalkan: Demir Kalkan (Mavi), Zırh: Kristal Zırh (Turuncu), Eldiven: Kristal Eldiven (Turuncu)
+
+[5] BİR YÜKSELTME DAHA ALINCA (tipik build'e eklenince güç artışı, medyan; büyükten küçüğe)
+  Bölüm 8: Kan Tutkusu +%17.7 · Seri Kılıç +%9.7 · Dayanıklılık +%8.8 · Keskin Göz +%8.6 · Savaş Ritmi +%6.0 · Güç +%5.9 · Yüzyüze +%4.2 · Fiziksel Direnç +%4.2 · Ağır Darbe +%3.5 · Geniş Yelpaze +%0.0 · Kaplumbağa Kalkanı +%0.0 · Usta Savaşçı +%0.0 · Sağlam Kalkan +%0.0 · Kusursuz Blok +%0.0 · İyileşme +%0.0 · Karşı Saldırı +%0.0 · Çeviklik +%0.0
+    ~ Modelin değer göremedikleri (etkileri hareket, blok, itme ya da zamanlamada): Geniş Yelpaze, Kaplumbağa Kalkanı, Usta Savaşçı, Sağlam Kalkan, Kusursuz Blok, Karşı Saldırı, Çeviklik
+  Bölüm 24: Kan Tutkusu +%25.0 · Yüzyüze +%14.6 · Savaş Ritmi +%12.2 · Keskin Göz +%7.2 · Dayanıklılık +%6.7 · Seri Kılıç +%5.2 · Fiziksel Direnç +%4.5 · Ağır Darbe +%3.5 · Güç +%3.0 · Geniş Yelpaze +%0.0 · Kaplumbağa Kalkanı +%0.0 · Usta Savaşçı +%0.0 · Sağlam Kalkan +%0.0 · Kusursuz Blok +%0.0 · İyileşme +%0.0 · Karşı Saldırı +%0.0 · Çeviklik +%0.0
+    ~ Modelin değer göremedikleri (etkileri hareket, blok, itme ya da zamanlamada): Geniş Yelpaze, Kaplumbağa Kalkanı, Usta Savaşçı, Sağlam Kalkan, Kusursuz Blok, Karşı Saldırı, Çeviklik
+
+[6] ÖZET
+  ! Nöbetçi dalı tam (Kalkan, Kusursuz Blok, Karşı, Yüzyüze, Kaplumbağa): tipik run'ın 0.44 katına düşüyor -> zayıf, seçen oyuncu cezalanıyor.
+  Kamp etkisi: tam Kamp, boş Kamp'tan bölüm 1'de 23.0 kat, bölüm 24'te 7.8 kat güçlü -> kalıcı gelişim run içi gelişimi gölgeliyor.
+
+  Not: 'Güç' = (ortalama düşmana etkin DPS) x (etkin can). 1.00x = tipik run. Dayanma = ortalama düşman vuruşundan
+  kaç tanesini kaldırırsın. Sürü sonrası = 4'lü sürüyü temizleyince kalan can (0 ve altı = ölüm).
