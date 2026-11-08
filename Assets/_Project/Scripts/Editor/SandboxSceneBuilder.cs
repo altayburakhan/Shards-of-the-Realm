@@ -892,6 +892,8 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<PlayerUpgrades>();
             // Seçili sınıfa göre kurulum (büyücüde kılıç/kalkan kapanır); diğer bileşenlerden önce çalışır.
             player.AddComponent<PlayerClassLoadout>().SetMageWeapon(EquipmentBuilder.StartingStaff());
+            // Büyücünün atışları (savaşçıda kapalı; PlayerClassLoadout açar). Ok ışıktan etkilenmez.
+            player.AddComponent<MageCasting>().SetGlowMaterial(LightingBuilder.UnlitMaterial());
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
             var animator = player.AddComponent<SpriteFrameAnimator>();
             animator.Configure(body, idle, BodyFrames("run"));

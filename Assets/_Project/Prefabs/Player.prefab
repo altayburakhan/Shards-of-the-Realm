@@ -223,6 +223,7 @@ GameObject:
   - component: {fileID: 4460758488915808415}
   - component: {fileID: 8777938596756549173}
   - component: {fileID: 6198689531702614181}
+  - component: {fileID: 6742392889725075663}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1726,7 +1727,27 @@ MonoBehaviour:
   classOverride: 
   mageMaxHealth: 75
   mageMoveSpeed: 4.2
+  mageBoltDamage: 4
+  mageCastCooldown: 0.4
   mageWeapon: {fileID: 11400000, guid: 6a7466e9eb62c234d9cb5f1991bf35cf, type: 2}
+--- !u!114 &6742392889725075663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2399169f57d5b684681c3a76b8fa04a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.MageCasting
+  boltSpeed: 10
+  boltRange: 7
+  boltKnockback: 1
+  spawnOffset: 0.45
+  glowMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  sortingOrder: 6
 --- !u!1 &3574950401101333302
 GameObject:
   m_ObjectHideFlags: 0

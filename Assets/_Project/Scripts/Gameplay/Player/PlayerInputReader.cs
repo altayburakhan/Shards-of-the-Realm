@@ -16,6 +16,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerDodge dodge;
         private Combat.Stagger stagger;
         private ShieldBash bash;
+        private MageCasting caster;
         private PlayerInteractor interactor;
         private IInteractFallback interactFallback;
         private InputAction moveAction;
@@ -171,6 +172,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodge = GetComponent<PlayerDodge>();
             stagger = GetComponent<Combat.Stagger>();
             bash = GetComponent<ShieldBash>();
+            caster = GetComponent<MageCasting>();
             interactor = GetComponent<PlayerInteractor>();
             interactFallback = GetComponent<IInteractFallback>();
             interactAction = CreateInteractAction();
@@ -266,7 +268,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var attack = TouchControls
                 ? (combat.IsBlocking ? touchAttackAction.WasPressedThisFrame() : touchAttackAction.IsPressed())
                 : attackAction.WasPressedThisFrame() && !ClickedOnUiButton();
-            if (attack)
+            // Büyücü (kılıç kapalı): sol tık büyü atar. Bileşen oyun başında eklenmiş olabilir.
+            if (!combat.MeleeEnabled && caster == null)
+                caster = GetComponent<MageCasting>();
+            if (attack && !combat.MeleeEnabled && caster != null && caster.enabled)
+                caster.TryCastForward();
+            else if (attack)
             {
                 if (combat.IsBlocking)
                 {

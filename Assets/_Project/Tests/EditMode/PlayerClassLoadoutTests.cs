@@ -40,6 +40,8 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(player.GetComponent<PlayerGrit>().enabled);
             Assert.AreEqual(loadout.MageMaxHealth, player.GetComponent<Health>().Max);
             Assert.AreEqual(PlayerUpgrades.MageClassId, player.GetComponent<PlayerUpgrades>().ClassId);
+            Assert.AreEqual(4, combat.BaseAttackDamage, "Temel büyü oku 4 hasar");
+            Assert.IsTrue(player.GetComponent<MageCasting>().enabled);
         }
 
         [Test]
@@ -48,6 +50,7 @@ namespace ShardsOfTheRealm.Tests
             var loadout = Spawn();
             loadout.Apply(PlayerClasses.Warrior);
             Assert.IsTrue(player.GetComponent<PlayerCombat>().MeleeEnabled);
+            Assert.IsFalse(player.GetComponent<MageCasting>().enabled, "Savaşçı büyü atmaz");
             Assert.AreEqual(PlayerUpgrades.WarriorClassId, player.GetComponent<PlayerUpgrades>().ClassId);
         }
     }

@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Savaşçı: prefab olduğu gibi. Büyücü: azami can ve hareket hızı büyücünün; kılıç savurma, kalkan, Gerilim,
     /// Kalkan Darbesi ve kalkana bağlı bileşenler kapanır; elinde kılıç yerine Tahta Asa, kalkan görünmez; görünüşü cübbe
     /// (CharacterLook, ClassArmor.For). Nişan, takla, iksir ve ekipman
-    /// değerleri çalışmaya devam eder. Büyücünün kendi saldırısı sonraki adımlarda (SHA-26) gelir.
+    /// değerleri çalışmaya devam eder. Sol tık büyücüde MageCasting'e gider (temel büyü oku: 4 hasar, 0,4 sn).
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class PlayerClassLoadout : MonoBehaviour
@@ -22,6 +22,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [Header("Büyücü")]
         [SerializeField] private int mageMaxHealth = 75;
         [SerializeField] private float mageMoveSpeed = 4.2f;
+        [Tooltip("Temel büyü okunun hasarı (Güç gibi yükseltmeler bunun üstüne işler).")]
+        [SerializeField] private int mageBoltDamage = 4;
+        [Tooltip("Temel büyü okunun beklemesi (sn; saldırı hızı yükseltmeleri kısaltır).")]
+        [SerializeField] private float mageCastCooldown = 0.4f;
         [Tooltip("Büyücünün başlangıç silahı (Tahta Asa); kalkan yuvası boş başlar.")]
         [SerializeField] private Equipment.EquipmentDefinition mageWeapon;
 
@@ -50,15 +54,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
             ClassId = string.IsNullOrEmpty(classId) ? PlayerClasses.Warrior : classId;
             if (TryGetComponent(out PlayerUpgrades upgrades))
                 upgrades.SetClassId(ClassId);
+            var casting = GetComponent<MageCasting>();
             if (!IsMage)
+            {
+                if (casting != null)
+                    casting.enabled = false;
                 return;
+            }
+            if (casting == null)
+                casting = gameObject.AddComponent<MageCasting>();
+            casting.enabled = true;
 
             if (TryGetComponent(out Health health))
                 health.SetMaxHealth(mageMaxHealth);
             if (TryGetComponent(out PlayerMovement movement))
                 movement.MoveSpeed = mageMoveSpeed;
             if (TryGetComponent(out PlayerCombat combat))
+            {
                 combat.MeleeEnabled = false;
+                combat.SetBaseAttack(mageBoltDamage, mageCastCooldown);
+            }
 
             // Kalkana ve Gerilim'e bağlı savaşçı bileşenleri.
             Disable<ShieldBash>();

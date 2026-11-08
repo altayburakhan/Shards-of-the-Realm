@@ -34,6 +34,22 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Vuruşun hasar tipi (atan ayarlar; varsayılan fiziksel).</summary>
         public DamageType Type { get; set; } = DamageType.Physical;
 
+        /// <summary>Kritik vuruş (hasar yazısı kırmızı ve büyük; büyücünün oku).</summary>
+        public bool Critical { get; set; }
+
+        /// <summary>Menzil (birim): bu kadar yol alınca söner.</summary>
+        public float MaxDistance
+        {
+            get => maxDistance;
+            set => maxDistance = Mathf.Max(0.1f, value);
+        }
+
+        /// <summary>Duvara çarpınca çalan ses (oyuncu büyüsünde ok sesi yerine başka ses verilebilir).</summary>
+        public SfxId ImpactSound { get; set; } = SfxId.ArrowImpact;
+
+        /// <summary>Söndüğü yer (isabet, duvar ya da menzil sonu): vuruş efekti için.</summary>
+        public event Action<Vector2> Vanished;
+
         public void Launch(Vector2 newDirection, float newSpeed, int newDamage, float newKnockback, Faction target, GameObject owner)
         {
             direction = newDirection.sqrMagnitude > 0f ? newDirection.normalized : Vector2.down;
@@ -80,7 +96,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             {
                 if (health.Faction != targetFaction || health.IsDead)
                     return false;
-                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source).WithType(Type));
+                var dealt = health.TakeDamage(new DamageInfo(damage, direction, knockback, source, Critical).WithType(Type));
                 Struck?.Invoke(health, dealt);
                 Vanish();
                 return true;
@@ -89,7 +105,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             // Canı olmayan katı şey: duvar, sütun, dikilmiş kalkan.
             if (other.isTrigger)
                 return false;
-            SfxPlayer.Play(SfxId.ArrowImpact, transform.position);
+            SfxPlayer.Play(ImpactSound, transform.position);
             Vanish();
             return true;
         }
@@ -97,6 +113,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private void Vanish()
         {
             IsLaunched = false;
+            Vanished?.Invoke(transform.position);
             if (Application.isPlaying)
                 Destroy(gameObject);
             else

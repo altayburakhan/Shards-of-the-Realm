@@ -281,6 +281,33 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         /// <summary>Saldırı yapıldıysa true (bekleme süresindeyse veya bloklarken false).</summary>
+        /// <summary>
+        /// Sınıfın temel saldırısı (PlayerClassLoadout, PlayerUpgrades değerleri okumadan önce): büyücüde temel okun
+        /// hasarı ve beklemesi. Saldırı hızı ve Güç gibi yükseltmeler bunların üstüne işler.
+        /// </summary>
+        public void SetBaseAttack(int damage, float cooldownSeconds)
+        {
+            attackDamage = Mathf.Max(0, damage);
+            attackCooldown = Mathf.Max(0.05f, cooldownSeconds);
+            attackTimer = null;
+        }
+
+        /// <summary>Saldırı beklemesi dolduysa kullanır (büyücünün atışı; kılıç savurması TryAttack'te).</summary>
+        public bool TryUseAttackTimer() => AttackTimer.TryUse(Time.time);
+
+        /// <summary>Kritik mi: Gölge Adım gibi zorunlu kritik ya da şans. Zorunlu kritik harcanır.</summary>
+        public bool RollCritical()
+        {
+            var critical = ForceNextCrit || Time.time <= CritWindowEnd || (critChance > 0f && Random.value < critChance);
+            ForceNextCrit = false;
+            CritWindowEnd = float.NegativeInfinity;
+            LastHitWasCritical = critical;
+            return critical;
+        }
+
+        /// <summary>Saldırı hareketini oynatır, vurmaz (büyü atarken asa savrulur).</summary>
+        public void PlayGesture() => ShowSwing();
+
         public bool TryAttack()
         {
             if (!MeleeEnabled || IsBlocking || !AttackTimer.TryUse(Time.time))
