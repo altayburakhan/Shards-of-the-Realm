@@ -51,3 +51,7 @@
        (degerler Dusman_Listesi.txt).  
 (+)25- Mimic oldurulrken oyuncu saldiriya spam atiyor, bu sebeple aniden olen mimicin cikarttigi yetenek secim ekraninda istemedigi bir seye tiklanabiliyor.
 (+)26- Kan sunagina can feda ederken olmeyelim. her zaman azami canin %25 i feda edilir o kadar canimiz yoksa feda edilemez.
+mimic oldurunce yetenek gelistirmesi hemen aciliyor, oynuncu mimici keserken sol click spamladigi icin istemedigi yetenegi secebiliyor. Ufak bir bekleme eklenebilir
+taklaya yuk gelince hud da gozuksun
+etrafi karartan parsomende cukur olmasin
+kirmizi parsomende dusmanlar daha guclu olmali odul yuksek
