@@ -340,8 +340,6 @@ namespace ShardsOfTheRealm.Generation
                 return;
 
             var deadEnds = new HashSet<Vector2Int>(map.DeadEnds);
-            var traps = new HashSet<Vector2Int>();
-            var reachable = -1;
             for (var y = 0; y < map.Height; y++)
             {
                 for (var x = 0; x < map.Width; x++)
@@ -351,51 +349,10 @@ namespace ShardsOfTheRealm.Generation
                         continue;
                     if (distance[y * map.Width + x] < TrapSafeDistance)
                         continue;
-                    if (!random.Chance(settings.trapChance) || occupied.Contains(cell))
-                        continue;
-                    // Tuzak yolu tamamen kesmesin: tuzağa basmadan ulaşılan hücre sayısı yalnız tuzağın kendi hücresi
-                    // kadar azalmalı (dar tünelin ağzını boydan boya kapatan diken olmasın).
-                    if (reachable < 0)
-                        reachable = CountReachableAvoiding(map, traps);
-                    traps.Add(cell);
-                    var after = CountReachableAvoiding(map, traps);
-                    if (after != reachable - 1)
-                    {
-                        traps.Remove(cell);
-                        continue;
-                    }
-                    reachable = after;
-                    TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Trap, Cell = cell });
+                    if (random.Chance(settings.trapChance))
+                        TryAdd(map, plan, occupied, new SpawnPoint { Kind = SpawnKind.Trap, Cell = cell });
                 }
             }
-        }
-
-        /// <summary>Başlangıçtan tuzaklara basmadan (4 yönlü) yürünerek ulaşılan hücre sayısı.</summary>
-        private static int CountReachableAvoiding(MapData map, HashSet<Vector2Int> traps)
-        {
-            if (!map.IsWalkable(map.Start) || traps.Contains(map.Start))
-                return 0;
-            var seen = new bool[map.Width * map.Height];
-            var queue = new Queue<Vector2Int>();
-            var neighbors = new List<Vector2Int>(4);
-            queue.Enqueue(map.Start);
-            seen[map.Start.y * map.Width + map.Start.x] = true;
-            var count = 0;
-            while (queue.Count > 0)
-            {
-                var cell = queue.Dequeue();
-                count++;
-                map.GetNeighbors4(cell, neighbors);
-                foreach (var next in neighbors)
-                {
-                    var index = next.y * map.Width + next.x;
-                    if (seen[index] || !map.IsWalkable(next) || traps.Contains(next))
-                        continue;
-                    seen[index] = true;
-                    queue.Enqueue(next);
-                }
-            }
-            return count;
         }
 
         /// <summary>Başlangıçtan uzak, boş yürünebilir hücrelere 1-2 parşömen.</summary>
