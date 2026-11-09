@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Combat;
+using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Player
 {
@@ -43,8 +44,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             (MagicElement.Earth, MagicElement.Lightning, MagicElement.Crystal),
         };
 
-        /// <summary>a ile b birleşirse sonucu (sıra fark etmez; aynı element birleşmez, üst üste biner).</summary>
-        public static MagicElement? Combine(MagicElement a, MagicElement b)
+        /// <summary>
+        /// a ile b birleşirse sonucu (sıra fark etmez; aynı element birleşmez, üst üste biner). allowTriples: Simya'yla
+        /// türetilmiş elementler de birleşir (üçlü türetme).
+        /// </summary>
+        public static MagicElement? Combine(MagicElement a, MagicElement b, bool allowTriples = false)
         {
             foreach (var (x, y, result) in Pairs)
                 if ((x == a && y == b) || (x == b && y == a))
@@ -53,18 +57,58 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         public static bool IsDerived(MagicElement element) => element > MagicElement.Earth;
+
+        /// <summary>Üçlü türetme (Simya): türetilmiş bir elementin başka bir elementle birleşmesi.</summary>
+        public static bool IsTriple(MagicElement element) => (int)element >= PairCount;
+
+        /// <summary>Temel ve ikili türetilmiş element sayısı (üçlüler bunlardan sonra).</summary>
+        public const int PairCount = 10;
     }
 
     /// <summary>
-    /// Büyücünün element çubuğu: en fazla Capacity element sırayla dizilir. Eklenen element, çubuktaki birleşebilen SON
+    /// Büyücünün element çubuğu: en fazla Capacity element sırayla dizilir (olağan 3; Geniş Çubuk 4-5, MaxCapacity). Eklenen element, çubuktaki birleşebilen SON
     /// elementle hemen birleşir (Ateş, Su → Buhar); birleşemiyorsa sona eklenir, çubuk doluysa en eskisi düşer. Atınca
     /// boşalır (MageCasting). Saf C#: kuralları sahnesiz sınanır.
     /// </summary>
     public class ElementQueue
     {
-        public const int Capacity = 3;
+        public const int DefaultCapacity = 3;
+        /// <summary>Geniş Çubuk'la en fazla yuva (HUD bu kadar yuva kurar).</summary>
+        public const int MaxCapacity = 5;
 
-        private readonly List<MagicElement> elements = new List<MagicElement>(Capacity);
+        private readonly List<MagicElement> elements = new List<MagicElement>(MaxCapacity);
+        private int capacity = DefaultCapacity;
+
+        /// <summary>Yuva sayısı (1..MaxCapacity). Azalırsa fazlası en eskiden düşer.</summary>
+        public int Capacity
+        {
+            get => capacity;
+            set
+            {
+                var next = Mathf.Clamp(value, 1, MaxCapacity);
+                if (next == capacity)
+                    return;
+                capacity = next;
+                var changed = false;
+                while (elements.Count > capacity)
+                {
+                    elements.RemoveAt(0);
+                    changed = true;
+                }
+                if (changed)
+                    Changed?.Invoke();
+                CapacityChanged?.Invoke();
+            }
+        }
+
+        /// <summary>Yuva sayısı değişti (HUD yeniden dizer).</summary>
+        public event Action CapacityChanged;
+
+        /// <summary>Çubuk dolu mu (Geniş Çubuk 3: dolu çubukla atış güçlü).</summary>
+        public bool IsFull => elements.Count >= capacity;
+
+        /// <summary>Üçlü türetme açık mı (Simya): türetilmiş elementler de birleşir.</summary>
+        public bool AllowTriples { get; set; }
 
         /// <summary>Çubuk değişti (eklendi, birleşti, düştü, boşaldı): HUD yenilenir.</summary>
         public event Action Changed;
@@ -82,7 +126,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             for (var i = elements.Count - 1; i >= 0; i--)
             {
-                var result = ElementRecipes.Combine(elements[i], element);
+                var result = ElementRecipes.Combine(elements[i], element, AllowTriples);
                 if (!result.HasValue)
                     continue;
                 elements[i] = result.Value;
@@ -90,7 +134,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 Changed?.Invoke();
                 return;
             }
-            if (elements.Count >= Capacity)
+            if (elements.Count >= capacity)
                 elements.RemoveAt(0);
             elements.Add(element);
             Changed?.Invoke();
@@ -130,6 +174,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
         public const int ElementDamage = 5;
         public const int DerivedDamage = 8;
+        /// <summary>Üçlü türetilmiş element (Simya) bu kadar hasar katar.</summary>
+        public const int TripleDamage = 12;
         /// <summary>Her ek element: büyü bu kadar büyür (oran) ve menzil bu kadar uzar (birim).</summary>
         public const float ScalePerElement = 0.3f;
         public const float RangePerElement = 1.5f;
@@ -204,6 +250,18 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool Has(MagicElement element) => CountOf(element) > 0;
 
+        /// <summary>Üçlü türetilmiş element (Simya) içeriyor mu?</summary>
+        public bool HasTriple
+        {
+            get
+            {
+                for (var i = ElementRecipes.PairCount; counts != null && i < counts.Length; i++)
+                    if (counts[i] > 0)
+                        return true;
+                return false;
+            }
+        }
+
         public DamageType Type => TypeOf(Dominant);
 
         /// <summary>Baskın element Kristal: zırhı (fiziksel direnci ve kalkanı) yok sayar.</summary>
@@ -234,12 +292,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return total;
         }
 
-        /// <summary>Hasar: temel element 5, türetilmiş 8; saldırı gücü oranıyla (Güç yükseltmeleri) çarpılır.</summary>
-        public int Damage(float powerRatio = 1f)
+        /// <summary>
+        /// Hasar: temel element 5, türetilmiş 8, üçlü 12; saldırı gücü oranıyla (Güç yükseltmeleri) çarpılır. Simya:
+        /// türetilmişlerin (üçlüler dahil) payı derivedBonus, üçlülerin payı ayrıca tripleBonus kadar artar.
+        /// </summary>
+        public int Damage(float powerRatio = 1f, float derivedBonus = 0f, float tripleBonus = 0f)
         {
-            var raw = 0;
+            var raw = 0f;
             for (var i = 0; counts != null && i < counts.Length; i++)
-                raw += counts[i] * (ElementRecipes.IsDerived((MagicElement)i) ? DerivedDamage : ElementDamage);
+            {
+                if (counts[i] == 0)
+                    continue;
+                var element = (MagicElement)i;
+                float each = ElementRecipes.IsTriple(element) ? TripleDamage * (1f + derivedBonus) * (1f + tripleBonus)
+                    : ElementRecipes.IsDerived(element) ? DerivedDamage * (1f + derivedBonus) : ElementDamage;
+                raw += counts[i] * each;
+            }
             return Math.Max(1, (int)Math.Round(raw * Math.Max(0f, powerRatio)));
         }
 

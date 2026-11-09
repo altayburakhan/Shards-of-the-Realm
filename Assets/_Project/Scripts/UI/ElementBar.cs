@@ -10,7 +10,8 @@ namespace ShardsOfTheRealm.UI
     /// yuvada elementin renkli küresi parlar, boş yuva sönük; iki element birleşince türeyen yuvanın küresi bir an büyür. Doluyken bir sonraki element en eskisini (soldakini)
     /// düşürür: o yuva hafifçe solar. Sahne yüklenince oyuncu büyücüyse kendini HUD panelinin içine kurar (sahne
     /// kurulumuna dokunmaz; Dungeon da Sandbox da aynı). İki yanında Z ve R tarif yuvaları kayıtlı dizilimi küçük
-    /// kürelerle gösterir; kaydedilince ve atılınca yuva bir an büyür.
+    /// kürelerle gösterir; kaydedilince ve atılınca yuva bir an büyür. Geniş Çubuk'la yuva sayısı 4-5'e çıkar: MaxCapacity
+    /// yuva baştan kurulur, fazlası gizlidir; yuva sayısı değişince çubuk ortalanarak yeniden dizilir.
     /// </summary>
     public class ElementBar : MonoBehaviour
     {
@@ -58,7 +59,7 @@ namespace ShardsOfTheRealm.UI
             if (existing != null)
                 return existing;
             var root = HudFactory.Rect(panel, "ElementBar", new Vector2(0.5f, 0f), new Vector2(0f, Height),
-                new Vector2(3f * SlotSize + 2f * Gap, SlotSize));
+                new Vector2(WidthFor(ElementQueue.DefaultCapacity), SlotSize));
             root.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var bar = root.gameObject.AddComponent<ElementBar>();
             var label = panel.GetComponentInChildren<Text>(true);
@@ -93,6 +94,7 @@ namespace ShardsOfTheRealm.UI
             if (caster == null)
                 return;
             caster.Queue.Changed -= MarkDirty;
+            caster.Queue.CapacityChanged -= Layout;
             caster.Queue.Combined -= OnCombined;
             caster.RecipeChanged -= OnRecipe;
             caster.RecipeCast -= OnRecipe;
@@ -112,7 +114,7 @@ namespace ShardsOfTheRealm.UI
             recipeFrames = new Image[count];
             recipeOrbs = new Image[count][];
             recipePops = new float[count];
-            var width = 3f * SlotSize + 2f * Gap;
+            var width = WidthFor(ElementQueue.DefaultCapacity);
             for (var i = 0; i < count; i++)
             {
                 var x = i == 0 ? -(RecipeSize / 2f + 2f * Gap) : width + RecipeSize / 2f + 2f * Gap;
@@ -122,8 +124,8 @@ namespace ShardsOfTheRealm.UI
                 recipeSlots[i] = slot;
                 recipeFrames[i] = HudFactory.Fill(slot, "Frame", socket != null ? Color.white : HudFactory.Panel);
                 recipeFrames[i].sprite = socket;
-                recipeOrbs[i] = new Image[ElementQueue.Capacity];
-                for (var j = 0; j < ElementQueue.Capacity; j++)
+                recipeOrbs[i] = new Image[ElementQueue.MaxCapacity];
+                for (var j = 0; j < ElementQueue.MaxCapacity; j++)
                 {
                     recipeOrbs[i][j] = HudFactory.Icon(slot, "Orb_" + j, null, Vector2.one * RecipeOrbSize);
                     recipeOrbs[i][j].enabled = false;
@@ -165,12 +167,12 @@ namespace ShardsOfTheRealm.UI
         {
             Unsubscribe();
             caster = mage;
-            pops = new float[ElementQueue.Capacity];
+            pops = new float[ElementQueue.MaxCapacity];
             if (frames == null)
             {
-                frames = new Image[ElementQueue.Capacity];
-                orbs = new Image[ElementQueue.Capacity];
-                for (var i = 0; i < ElementQueue.Capacity; i++)
+                frames = new Image[ElementQueue.MaxCapacity];
+                orbs = new Image[ElementQueue.MaxCapacity];
+                for (var i = 0; i < ElementQueue.MaxCapacity; i++)
                 {
                     var slot = HudFactory.Rect(transform, "Slot_" + i, new Vector2(0f, 0.5f),
                         new Vector2(i * (SlotSize + Gap) + SlotSize / 2f, 0f), Vector2.one * SlotSize);
@@ -184,10 +186,31 @@ namespace ShardsOfTheRealm.UI
             if (caster != null)
             {
                 caster.Queue.Changed += MarkDirty;
+                caster.Queue.CapacityChanged += Layout;
                 caster.Queue.Combined += OnCombined;
                 caster.RecipeChanged += OnRecipe;
                 caster.RecipeCast += OnRecipe;
             }
+            Layout();
+            dirty = true;
+        }
+
+        /// <summary>Gösterilen yuva sayısı (çubuğun yuva sayısı).</summary>
+        public int SlotCount { get; private set; } = ElementQueue.DefaultCapacity;
+
+        public static float WidthFor(int slots) => slots * SlotSize + (slots - 1) * Gap;
+
+        /// <summary>Yuva sayısına göre çubuğu genişletir (ortada kalır), fazla yuvaları gizler, R yuvasını sağa alır.</summary>
+        private void Layout()
+        {
+            SlotCount = caster != null ? caster.Queue.Capacity : ElementQueue.DefaultCapacity;
+            var width = WidthFor(SlotCount);
+            var rect = (RectTransform)transform;
+            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            for (var i = 0; frames != null && i < frames.Length; i++)
+                frames[i].transform.parent.gameObject.SetActive(i < SlotCount);
+            if (recipeSlots != null && recipeSlots.Length > 1)
+                recipeSlots[1].anchoredPosition = new Vector2(width + RecipeSize / 2f + 2f * Gap, 0f);
             dirty = true;
         }
 
@@ -236,7 +259,7 @@ namespace ShardsOfTheRealm.UI
             RefreshRecipes();
             var queue = caster.Queue;
             ShownCount = queue.Count;
-            var full = queue.Count >= ElementQueue.Capacity;
+            var full = queue.IsFull;
             for (var i = 0; i < orbs.Length; i++)
             {
                 var filled = i < queue.Count;

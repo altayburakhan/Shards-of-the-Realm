@@ -98,8 +98,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Çubuğa element ekler (doluysa en eskisi düşer). Kapalıyken eklemez.</summary>
         public void AddElement(MagicElement element)
         {
-            if (isActiveAndEnabled)
-                queue.Add(element);
+            if (!isActiveAndEnabled)
+                return;
+            SyncBar();
+            queue.Add(element);
         }
 
         /// <summary>Son atışın biçimi.</summary>
@@ -176,10 +178,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             int damage;
             if (spell.HasValue)
             {
+                // Geniş Çubuk 3: dolu çubukla atış güçlü (tarif atışı çubuğa bakmaz).
+                var fullBar = fromQueue && queue.IsFull ? 1f + Stat(Upgrades.PlayerStat.FullBarDamage) : 1f;
                 if (fromQueue)
                     queue.Clear();
                 var power = Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f;
-                damage = Mathf.RoundToInt(spell.Value.Damage(power) * crit);
+                damage = Mathf.RoundToInt(SpellDamage(spell.Value, power) * crit * fullBar);
+                OnElementalistCast(spell.Value);
                 Combat.DelayAttack(Combat.AttackCooldownSeconds * (spell.Value.CooldownFactor * cooldownMultiplier - 1f));
             }
             else
