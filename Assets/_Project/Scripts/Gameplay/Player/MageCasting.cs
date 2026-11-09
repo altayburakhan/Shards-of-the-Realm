@@ -255,6 +255,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     CastRing(value, damage, critical, center);
                     break;
             }
+            ReleaseTriples(value, form, center, aim);
             SfxPlayer.Play(CastSound(form, value), center);
         }
 
@@ -406,7 +407,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 case MagicElement.Poison: return form == SpellForm.Ring ? SfxId.IceWave : SfxId.WaterJet;
                 case MagicElement.Lightning:
                 case MagicElement.Storm: return SfxId.LightningStrike;
-                case MagicElement.Crystal: return SfxId.StarBurst;
+                case MagicElement.Crystal:
+                case MagicElement.Prism: return SfxId.StarBurst;
+                case MagicElement.RotFlame: return SfxId.MagmaSpray;
+                case MagicElement.StormCloud: return SfxId.LightningStrike;
                 default: return form == SpellForm.Ring ? SfxId.ArcaneWave : SfxId.DwarfSlam;
             }
         }
@@ -479,6 +483,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             ApplyEffects(spell, target, gameObject, BurnStackLimit);
             if (target == null || target.IsDead || target.Faction != Faction.Enemy)
                 return;
+            if (spell.Has(MagicElement.RotFlame))
+                RotCarrier.Mark(target, gameObject);
             var marks = ElementMarks.On(target);
             var outcome = marks.Receive(spell.Dominant, out var reaction, MarkSecondsFor(spell.Dominant));
             if (outcome == MarkOutcome.Strengthened)
@@ -708,6 +714,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MagicElement.Magma => new Color(1f, 0.38f, 0.1f),
             MagicElement.Storm => new Color(0.5f, 0.9f, 1f),
             MagicElement.Thunder => new Color(0.95f, 0.75f, 1f),
+            MagicElement.RotFlame => new Color(0.75f, 0.85f, 0.25f),
+            MagicElement.StormCloud => new Color(0.62f, 0.68f, 0.95f),
+            MagicElement.Obsidian => new Color(0.42f, 0.28f, 0.55f),
+            MagicElement.Prism => new Color(1f, 0.92f, 0.98f),
             _ => new Color(0.75f, 0.95f, 1f),
         };
 
@@ -722,6 +732,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MagicElement.Magma => new Color(0.45f, 0.12f, 0.08f, 0.95f),
             MagicElement.Storm => new Color(0.2f, 0.35f, 0.9f, 0.9f),
             MagicElement.Thunder => new Color(0.55f, 0.3f, 0.75f, 0.9f),
+            MagicElement.RotFlame => new Color(0.4f, 0.35f, 0.08f, 0.9f),
+            MagicElement.StormCloud => new Color(0.25f, 0.28f, 0.6f, 0.9f),
+            MagicElement.Obsidian => new Color(0.12f, 0.06f, 0.18f, 0.95f),
+            MagicElement.Prism => new Color(0.95f, 0.45f, 0.8f, 0.9f),
             _ => new Color(0.35f, 0.55f, 0.95f, 0.9f),
         };
 

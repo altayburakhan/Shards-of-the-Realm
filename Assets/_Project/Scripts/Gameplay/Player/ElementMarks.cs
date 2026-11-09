@@ -87,6 +87,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MagicElement.Storm => MagicElement.Lightning,
             MagicElement.Thunder => MagicElement.Lightning,
             MagicElement.Crystal => MagicElement.Earth,
+            MagicElement.RotFlame => MagicElement.Poison,
+            MagicElement.StormCloud => MagicElement.Lightning,
+            MagicElement.Obsidian => MagicElement.Earth,
+            MagicElement.Prism => MagicElement.Fire,
             _ => element,
         };
 

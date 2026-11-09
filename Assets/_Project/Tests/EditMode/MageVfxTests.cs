@@ -14,7 +14,8 @@ namespace ShardsOfTheRealm.Tests
                 var element = (MagicElement)i;
                 Assert.IsNotNull(MageVfx.Icon(element), element + " simgesi");
                 Assert.AreEqual(MageVfx.Icon(element), MageCasting.ElementIcon(element));
-                if (element != MagicElement.Fire)
+                // Üçlüler (Simya) kodla çizilen mermiyi kullanır.
+                if (element != MagicElement.Fire && !ElementRecipes.IsTriple(element))
                     Assert.IsNotNull(MageVfx.Bolt(element), element + " mermisi");
             }
         }

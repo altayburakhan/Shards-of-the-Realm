@@ -41,9 +41,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (around)
                 return SpellForm.Ring;
             var s = spell.Value;
-            if (s.Has(MagicElement.Earth) || s.Has(MagicElement.Crystal) || s.Has(MagicElement.Magma))
+            // Prizma: kristal mızrak ışına döner.
+            if (s.Has(MagicElement.Prism))
+                return SpellForm.Beam;
+            if (s.Has(MagicElement.Earth) || s.Has(MagicElement.Crystal) || s.Has(MagicElement.Magma) || s.Has(MagicElement.Obsidian))
                 return SpellForm.Boulder;
-            if (s.Has(MagicElement.Lightning) || s.Has(MagicElement.Storm))
+            if (s.Has(MagicElement.Lightning) || s.Has(MagicElement.Storm) || s.Has(MagicElement.StormCloud))
                 return SpellForm.Beam;
             return SpellForm.Spray;
         }
@@ -52,7 +55,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public static float SprayLength(ElementSpell spell) => SprayRange + SprayRangePerElement * Extra(spell);
         public static float SprayArcDegrees(ElementSpell spell) => SprayArc + SprayArcPerElement * Extra(spell);
-        public static float BeamReach(ElementSpell spell) => BeamLength + BeamLengthPerElement * Extra(spell);
+        public static float BeamReach(ElementSpell spell) => (BeamLength + BeamLengthPerElement * Extra(spell)) *
+            (spell.Has(MagicElement.Prism) ? 1f + ElementSpell.PrismReachBonus : 1f);
         public static float BeamThickness(ElementSpell spell) => BeamWidth + BeamWidthPerElement * Extra(spell);
         public static float RingReach(ElementSpell spell) => RingRadius + RingRadiusPerElement * Extra(spell);
     }

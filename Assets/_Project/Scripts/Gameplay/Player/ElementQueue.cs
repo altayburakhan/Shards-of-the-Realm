@@ -27,12 +27,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
         Thunder,
         /// <summary>Toprak + Yıldırım: delici mızrak, zırhı yok sayar.</summary>
         Crystal,
+        /// <summary>Zehir + Ateş (Simya): Çürük Alev, yakar ve zehirler; ölen düşman yanındakilere bulaştırır.</summary>
+        RotFlame,
+        /// <summary>Buhar + Yıldırım (Simya): Yıldırım Bulutu, içindekileri her saniye çarpar.</summary>
+        StormCloud,
+        /// <summary>Magma + Su (Simya): Obsidyen, soğuyan magma değdiği yerde duvar olur.</summary>
+        Obsidian,
+        /// <summary>Kristal + Ateş (Simya): Prizma, kristal mızrak ışına döner, her düşmanı deler.</summary>
+        Prism,
     }
 
-    /// <summary>Birleşme tablosu (tek yer): iki elementten ne türer. Üçlü türetmeler (Elementçi) buraya eklenecek.</summary>
+    /// <summary>Birleşme tablosu (tek yer): iki elementten ne türer; Simya açıkken türetilmişler de birleşir (üçlü).</summary>
     public static class ElementRecipes
     {
-        public const int ElementCount = 10;
+        public const int ElementCount = 14;
 
         private static readonly (MagicElement a, MagicElement b, MagicElement result)[] Pairs =
         {
@@ -44,6 +52,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
             (MagicElement.Earth, MagicElement.Lightning, MagicElement.Crystal),
         };
 
+        /// <summary>Üçlü türetmeler (Simya): türetilmiş bir element + bir element.</summary>
+        private static readonly (MagicElement a, MagicElement b, MagicElement result)[] Triples =
+        {
+            (MagicElement.Poison, MagicElement.Fire, MagicElement.RotFlame),
+            (MagicElement.Steam, MagicElement.Lightning, MagicElement.StormCloud),
+            (MagicElement.Magma, MagicElement.Water, MagicElement.Obsidian),
+            (MagicElement.Crystal, MagicElement.Fire, MagicElement.Prism),
+        };
+
         /// <summary>
         /// a ile b birleşirse sonucu (sıra fark etmez; aynı element birleşmez, üst üste biner). allowTriples: Simya'yla
         /// türetilmiş elementler de birleşir (üçlü türetme).
@@ -53,6 +70,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             foreach (var (x, y, result) in Pairs)
                 if ((x == a && y == b) || (x == b && y == a))
                     return result;
+            if (allowTriples)
+                foreach (var (x, y, result) in Triples)
+                    if ((x == a && y == b) || (x == b && y == a))
+                        return result;
             return null;
         }
 
@@ -217,9 +238,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public const float StunSecondsPerThunder = 0.25f;
 
         // Element başına: bekleme, hız ve itme katkısı (MagicElement sırasıyla).
-        private static readonly float[] CooldownWeight = { 0.5f, 0.5f, 0.25f, 0.75f, 0.6f, 0.6f, 0.9f, 0.5f, 0.6f, 0.8f };
-        private static readonly float[] SpeedWeight = { 1f, 0.9f, 1.8f, 0.7f, 1f, 0.9f, 0.6f, 1.6f, 1.2f, 1.3f };
-        private static readonly float[] KnockbackWeight = { 0f, 1.5f, 0f, 3f, 0.5f, 0f, 2f, 0.5f, 4f, 1f };
+        private static readonly float[] CooldownWeight = { 0.5f, 0.5f, 0.25f, 0.75f, 0.6f, 0.6f, 0.9f, 0.5f, 0.6f, 0.8f, 0.8f, 0.8f, 1f, 0.8f };
+        private static readonly float[] SpeedWeight = { 1f, 0.9f, 1.8f, 0.7f, 1f, 0.9f, 0.6f, 1.6f, 1.2f, 1.3f, 1f, 0.9f, 0.6f, 1.8f };
+        private static readonly float[] KnockbackWeight = { 0f, 1.5f, 0f, 3f, 0.5f, 0f, 2f, 0.5f, 4f, 1f, 0.5f, 0.5f, 4f, 1f };
 
         private readonly int[] counts;
 
@@ -264,8 +285,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public DamageType Type => TypeOf(Dominant);
 
-        /// <summary>Baskın element Kristal: zırhı (fiziksel direnci ve kalkanı) yok sayar.</summary>
-        public bool IgnoresArmor => Dominant == MagicElement.Crystal;
+        /// <summary>Baskın element Kristal ya da Prizma: zırhı (fiziksel direnci ve kalkanı) yok sayar.</summary>
+        public bool IgnoresArmor => Dominant == MagicElement.Crystal || Dominant == MagicElement.Prism;
 
         /// <summary>Kristal varsa mermi düşmanları delip geçer.</summary>
         public bool Pierces => Has(MagicElement.Crystal);
@@ -281,6 +302,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             MagicElement.Magma => DamageType.Fire,
             MagicElement.Storm => DamageType.Lightning,
             MagicElement.Thunder => DamageType.Sound,
+            MagicElement.RotFlame => DamageType.Rot,
+            MagicElement.StormCloud => DamageType.Lightning,
+            MagicElement.Obsidian => DamageType.Earth,
+            MagicElement.Prism => DamageType.Fire,
             _ => DamageType.Physical,
         };
 
@@ -325,9 +350,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private int Fire => CountOf(MagicElement.Fire);
         private int Magma => CountOf(MagicElement.Magma);
+        private int Rot => CountOf(MagicElement.RotFlame);
 
-        public float BurnSeconds => Fire + Magma > 0 ? BurnBaseSeconds + BurnSecondsPerFire * (Fire + Magma) : 0f;
-        public int BurnDamagePerSecond => BurnDamagePerFire * Fire + BurnDamagePerMagma * Magma;
+        // Çürük Alev hem Magma kadar yakar hem zehirler.
+        public float BurnSeconds => Fire + Magma + Rot > 0 ? BurnBaseSeconds + BurnSecondsPerFire * (Fire + Magma + Rot) : 0f;
+        public int BurnDamagePerSecond => BurnDamagePerFire * Fire + BurnDamagePerMagma * (Magma + Rot);
 
         public float Slow => Has(MagicElement.Water) ? SlowBase + SlowPerWater * CountOf(MagicElement.Water) : 0f;
         public float SlowSeconds => Has(MagicElement.Water) ? SlowBaseSeconds + SlowSecondsPerWater * CountOf(MagicElement.Water) : 0f;
@@ -337,15 +364,27 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float BlindSeconds => Has(MagicElement.Steam) ? BlindBaseSeconds + BlindSecondsPerSteam * CountOf(MagicElement.Steam) : 0f;
         public float CloudSeconds => Has(MagicElement.Steam) ? CloudBaseSeconds + CloudSecondsPerSteam * CountOf(MagicElement.Steam) : 0f;
 
-        public int PoisonDamagePerSecond => PoisonDamagePerPoison * CountOf(MagicElement.Poison);
-        public float PoisonSeconds => Has(MagicElement.Poison) ? PoisonBaseSeconds + PoisonSecondsPerPoison * CountOf(MagicElement.Poison) : 0f;
-        public float HealBlock => Has(MagicElement.Poison) ? HealBlockSeconds : 0f;
+        private int Toxic => CountOf(MagicElement.Poison) + Rot;
+        public int PoisonDamagePerSecond => PoisonDamagePerPoison * Toxic;
+        public float PoisonSeconds => Toxic > 0 ? PoisonBaseSeconds + PoisonSecondsPerPoison * Toxic : 0f;
+        public float HealBlock => Toxic > 0 ? HealBlockSeconds : 0f;
 
         public float GroundSeconds => Magma > 0 ? GroundBaseSeconds + GroundSecondsPerMagma * Magma : 0f;
         public float GroundRadius => Magma > 0 ? GroundBaseRadius + GroundRadiusPerMagma * Magma : 0f;
 
         /// <summary>Fırtına: vurulan her düşmandan bu kadar yakındaki düşmana sıçrar.</summary>
         public int ChainJumps => Has(MagicElement.Storm) ? 1 + CountOf(MagicElement.Storm) : 0;
+
+        // Simya'nın üçlüleri.
+        public const float StormCloudBaseRadius = 1.4f;
+        public const float StormCloudRadiusPer = 0.2f;
+        public const float StormCloudSeconds = 4f;
+        public const float ObsidianWallSeconds = 5f;
+        public const float PrismReachBonus = 0.5f;
+
+        /// <summary>Yıldırım Bulutu'nun yarıçapı (bulut yoksa 0).</summary>
+        public float StormCloudRadius => Has(MagicElement.StormCloud)
+            ? StormCloudBaseRadius + StormCloudRadiusPer * (Count - 1) : 0f;
 
         public float StunSeconds => Has(MagicElement.Thunder) ? StunBaseSeconds + StunSecondsPerThunder * CountOf(MagicElement.Thunder) : 0f;
     }

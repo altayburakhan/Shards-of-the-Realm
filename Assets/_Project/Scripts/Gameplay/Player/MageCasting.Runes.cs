@@ -107,6 +107,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     // Magma: lav topu söndüğü yerde yanan zemin bırakır.
                     if (value.GroundSeconds > 0f)
                         bolt.Vanished += point => Ground(point, value);
+                    // Obsidyen: soğuyan magma değdiği yerde duvar olur.
+                    if (value.Has(MagicElement.Obsidian))
+                        bolt.Vanished += point => ObsidianWall(point, bolt.Direction, value);
                 }
             }
             ApplyBounce(bolt, spell);
