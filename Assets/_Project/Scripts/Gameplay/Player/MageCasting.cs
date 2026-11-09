@@ -82,6 +82,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnBlinked(Vector2 from, Vector2 to)
         {
+            BlinkPathStrike(from, to);
             if (Application.isPlaying)
                 ShowBlink(from, to);
             LaunchOrbs(to - from);
@@ -368,7 +369,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 var target = hits[i];
                 Vector2 at = target.transform.position;
-                if (!LineOfSight.IsClear(from, at, target.transform))
+                // Kamp: Duvardan Geçen Büyü.
+                if (!Combat.AttackThroughWalls && !LineOfSight.IsClear(from, at, target.transform))
                 {
                     hits.RemoveAt(i);
                     continue;
@@ -584,6 +586,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                         ElementSpell.ArmorBreakSeconds);
                     break;
             }
+            CampReactionPerks(target, at, damage);
             ShowReaction(at, reaction);
             SfxPlayer.Play(ReactionSound(reaction), at);
             Echo?.Add(MageEcho.PerReaction);

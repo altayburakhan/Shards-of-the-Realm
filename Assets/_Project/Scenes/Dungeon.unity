@@ -39889,6 +39889,7 @@ MonoBehaviour:
   keeper: {fileID: 1061163626}
   catalogs:
   - {fileID: 11400000, guid: 34009fa46091143479d476e487cceb3f, type: 2}
+  - {fileID: 0}
 --- !u!114 &1061163626
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -46,8 +46,8 @@ namespace ShardsOfTheRealm.EditorTools
             screenGo.transform.SetParent(canvasGo.transform, false);
             SandboxSceneBuilder.Stretch((RectTransform)screenGo.transform);
             var screen = screenGo.AddComponent<CampScreen>();
-            // Her sınıfın ağacı ayrı; şimdilik yalnız Savaşçı'nınki var.
-            screen.Configure(new[] { MetaUpgradeBuilder.GetOrCreateCatalog(root) },
+            // Her sınıfın ağacı ayrı (ortak düğümler aynı kimlikle paylaşılır).
+            screen.Configure(new[] { MetaUpgradeBuilder.GetOrCreateCatalog(root), MetaUpgradeBuilder.GetOrCreateMageCatalog(root) },
                 AssetDatabase.LoadAssetAtPath<Sprite>(BackgroundPath) != null ? SandboxSceneBuilder.LoadSprite(BackgroundPath) : null,
                 HudBuilder.SlotSprite(), HudBuilder.HudSprite(DungeonSceneBuilder.GoldIconPath),
                 AssetDatabase.LoadAssetAtPath<AudioClip>(DungeonSceneBuilder.CoinSoundPath), HudBuilder.PixelFont());

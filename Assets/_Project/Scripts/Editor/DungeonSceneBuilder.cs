@@ -263,7 +263,8 @@ namespace ShardsOfTheRealm.EditorTools
                 exit.GetComponent<ExitPortal>(), equipmentPrefab);
             // Kalıcı gelişimler (Kamp) run başında oyuncuya ve kasaya uygulanır.
             run.gameObject.AddComponent<MetaProgression>().Bind(run, player.GetComponent<PlayerUpgrades>(),
-                run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root));
+                run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root),
+                MetaUpgradeBuilder.GetOrCreateMageCatalog(root));
             BuildLootToast(canvas, run);
             var pixelFont = HudBuilder.PixelFont();
             // Parşömenler HUD'da gösterilmez (ileride ayrı bir düğmeyle açılacak).

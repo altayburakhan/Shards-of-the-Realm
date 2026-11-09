@@ -73,6 +73,9 @@ namespace ShardsOfTheRealm.World
                     case MetaEffect.MoveSpeed:
                         modifiers.Add(new StatModifier(PlayerStat.MoveSpeed, StatOperation.Multiply, 1f + value));
                         break;
+                    case MetaEffect.EchoDuration:
+                        modifiers.Add(new StatModifier(PlayerStat.MirrorSeconds, StatOperation.Add, value));
+                        break;
                 }
             }
             return modifiers;
@@ -118,6 +121,14 @@ namespace ShardsOfTheRealm.World
                 {
                     combat.ComboBonusDamage = Mathf.RoundToInt(Total(catalog, MetaEffect.ThirdHitDamage, data.LevelOf));
                     combat.AttackThroughWalls = Total(catalog, MetaEffect.AttackThroughWalls, data.LevelOf) > 0f;
+                }
+                // Büyücü ağacı (SHA-39): Üçlü Dizilim, Ruh Emici, Tepkime Dalgası, ışınlanma yolu hasarı.
+                if (player.TryGetComponent(out MageCasting mage))
+                {
+                    mage.TripleCastBonus = Total(catalog, MetaEffect.TripleCastDamage, data.LevelOf);
+                    mage.ReactionLifesteal = Total(catalog, MetaEffect.ReactionLifesteal, data.LevelOf);
+                    mage.ReactionWave = Total(catalog, MetaEffect.ReactionWave, data.LevelOf);
+                    mage.BlinkPathDamage = Mathf.RoundToInt(Total(catalog, MetaEffect.BlinkPathDamage, data.LevelOf));
                 }
                 if (player.TryGetComponent(out PlayerDodge dodge))
                     dodge.InvulnerableBonus = Total(catalog, MetaEffect.DodgeInvulnerability, data.LevelOf);
