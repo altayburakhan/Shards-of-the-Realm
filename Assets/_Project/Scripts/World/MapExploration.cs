@@ -113,6 +113,16 @@ namespace ShardsOfTheRealm.World
 
         private bool IsHidden(Vector2Int cell) => painter != null && painter.IsHidden(cell);
 
+        /// <summary>Dünyadaki noktanın kesirli hücre koordinatı (hücre (3,4)'ün ortası = (3.5, 4.5)); küçük harita akıcı kaysın.</summary>
+        public Vector2 CellPositionOf(Vector3 world)
+        {
+            if (floor == null)
+                return world;
+            var local = floor.WorldToLocal(world);
+            var size = floor.layoutGrid != null ? (Vector2)floor.layoutGrid.cellSize : Vector2.one;
+            return new Vector2(local.x / size.x, local.y / size.y);
+        }
+
         public Vector2Int CellOf(Vector3 world) => (Vector2Int)(floor != null ? floor.WorldToCell(world) : Vector3Int.FloorToInt(world));
 
         /// <summary>

@@ -1624,21 +1624,19 @@ namespace ShardsOfTheRealm.UI
             barTip.text = string.Empty;
         }
 
-        /// <summary>Küçük haritanın kenarı (canvas birimi) ve şeridin üstündeki boşluk.</summary>
+        /// <summary>Küçük haritanın kenarı ve sol üst köşedeki yeri (canvas birimi): güç simgeleri ve lanet yazısının altı.</summary>
         public const float MinimapSize = 72f;
-        public const float MinimapGap = 2f;
+        public static readonly Vector2 MinimapOffset = new Vector2(8f, -52f);
 
         /// <summary>
-        /// Şeridin üstüne küçük harita (SHA-61; yalnız bilgisayarda, telefonda sağ alt çubuklara ayrıldı). Büyük haritanın
-        /// işaretlerini (MapMarkers) kullanır.
+        /// Sol üste küçük harita (SHA-61; yalnız bilgisayarda). Büyük haritanın işaretlerini (MapMarkers) kullanır.
         /// </summary>
         private void BuildMinimap(RectTransform root)
         {
             if (PlatformInfo.IsMobile)
                 return;
-            var area = HudFactory.Rect(root, "Minimap", new Vector2(1f, 0f),
-                barOffset + new Vector2(-4f, BarSize.y * BarScale + MinimapGap), Vector2.one * MinimapSize);
-            area.pivot = new Vector2(1f, 0f);
+            var area = HudFactory.Rect(root, "Minimap", new Vector2(0f, 1f), MinimapOffset, Vector2.one * MinimapSize);
+            area.pivot = new Vector2(0f, 1f);
             if (itemFrame != null)
                 HudFactory.Sliced(area, "Frame", itemFrame);
             else
