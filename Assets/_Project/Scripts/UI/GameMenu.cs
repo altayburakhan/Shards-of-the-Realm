@@ -783,6 +783,14 @@ namespace ShardsOfTheRealm.UI
             lastClickTime = now;
         }
 
+        /// <summary>Sağ tık: parçayı yere bırakır (SHA-53; sürükleyip dışarı bırakmanın kısa yolu, Tahta takım kalır).</summary>
+        internal void OnSlotRightClick(InventorySlot view)
+        {
+            lastClickId = -1;
+            if (DropToGround(view.Id))
+                ShowTip(-1);
+        }
+
         internal void OnSlotBeginDrag(InventorySlot view, PointerEventData eventData)
         {
             if (!CanDrag(view.Id))
