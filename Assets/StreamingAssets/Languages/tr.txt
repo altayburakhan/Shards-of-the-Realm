@@ -481,6 +481,7 @@ gamemenu.no_map = Harita yok
 gamemenu.map.you = Sen
 gamemenu.map.exit = Çıkış
 gamemenu.map.relic = Yadigâr
+gamemenu.map.angel = Melek
 gamemenu.map.close = M: kapat
 gamemenu.no_skills = Bu run'da henüz yükseltme almadın.
 upgrade_category.weapon = Silah

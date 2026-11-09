@@ -135,6 +135,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color ExitColor = new Color(0.45f, 0.85f, 1f, 1f);
         /// <summary>Kayıp Yadigârların işareti: altın baklava.</summary>
         public static readonly Color RelicColor = new Color(1f, 0.62f, 0.15f, 1f);
+        /// <summary>Altını saklayan Ölüm Meleği (soluk lila; SHA-62).</summary>
+        public static readonly Color AngelColor = new Color(0.86f, 0.74f, 1f, 1f);
 
         private static readonly Color CloseRed = new Color(0.95f, 0.26f, 0.2f);
         private static readonly Color LockedLabel = new Color(0.34f, 0.31f, 0.44f, 1f);
@@ -285,6 +287,7 @@ namespace ShardsOfTheRealm.UI
         private Texture2D mapTexture;
         private Image playerMarker;
         private Image exitMarker;
+        private Image angelMarker;
         private Text mapEmpty;
         private int drawnVersion = -1;
         private Slider masterSlider;
@@ -1041,6 +1044,8 @@ namespace ShardsOfTheRealm.UI
             {
                 mapEmpty.enabled = true;
                 mapImage.enabled = playerMarker.enabled = exitMarker.enabled = false;
+                if (angelMarker != null)
+                    angelMarker.enabled = false;
                 return;
             }
             mapEmpty.enabled = false;
@@ -1060,7 +1065,37 @@ namespace ShardsOfTheRealm.UI
                     exitCell = cell;
             }
             PlaceMarker(exitMarker, exitCell, bounds);
+            PlaceAngelMarker(bounds);
             PlaceRelicMarkers(bounds);
+        }
+
+        /// <summary>
+        /// Henüz konuşulmamış Ölüm Meleği görüldüyse (keşfedilmiş hücrede) haritada lila bir nokta: altını sonra bırakmaya
+        /// dönen oyuncu yerini hatırlasın (SHA-62). Konuşunca kaybolur.
+        /// </summary>
+        private void PlaceAngelMarker(BoundsInt bounds)
+        {
+            Vector2Int? cell = null;
+            foreach (var angel in FindObjectsByType<DeathAngel>(FindObjectsInactive.Exclude))
+            {
+                if (angel.HasTalked)
+                    continue;
+                var at = exploration.CellOf(angel.transform.position);
+                if (exploration.IsExplored(at))
+                {
+                    cell = at;
+                    break;
+                }
+            }
+            if (angelMarker == null)
+            {
+                if (cell == null)
+                    return;
+                angelMarker = HudFactory.Fill(mapImage.rectTransform, "Angel", AngelColor);
+                Place(angelMarker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(11f, 11f));
+                angelMarker.transform.SetSiblingIndex(0);
+            }
+            PlaceMarker(angelMarker, cell, bounds);
         }
 
         private readonly List<Image> relicMarkers = new List<Image>();
@@ -1913,6 +1948,7 @@ namespace ShardsOfTheRealm.UI
             $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColor)}>■</color> {Loc.Get("gamemenu.map.you")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> {Loc.Get("gamemenu.map.exit")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
+            $"<color=#{ColorUtility.ToHtmlStringRGB(AngelColor)}>■</color> {Loc.Get("gamemenu.map.angel")}   " +
             Loc.Get("gamemenu.map.close");
 
         /// <summary>Ses satırı, menünün renklerinde: mor kristal dolgu, gümüş tutamaç, çivit oluk (ana menüdeki altın kalır).</summary>
