@@ -91,7 +91,7 @@ namespace ShardsOfTheRealm.UI
                 lines.Add(Loc.Get("gamemenu.no_extras"));
             if (item.IsStarter)
                 lines.Add(Loc.Get("equipment.starter_locked"));
-            return HudTooltip.Format(item.Name, string.Join("\n", lines), EquipmentTiers.ColorOf(tier));
+            return HudTooltip.Format(item.Name, string.Join("\n", lines), EquipmentTiers.ColorOf(item, tier));
         }
 
         /// <summary>Giysinin takım ortakları ("Keten Ayakkabı + Keten Eldiven" ya da "Gambeson"); giysi değilse null.</summary>
@@ -119,7 +119,7 @@ namespace ShardsOfTheRealm.UI
         public static string TierLabel(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max) =>
             item.hasTiers
                 ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier)
-                : Loc.Get("equipment.legendary");
+                : $"<color=#{ColorUtility.ToHtmlStringRGB(EquipmentTiers.LegendaryColor)}>{Loc.Get("equipment.legendary")}</color>";
 
         public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max)
         {

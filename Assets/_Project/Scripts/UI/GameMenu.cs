@@ -913,7 +913,7 @@ namespace ShardsOfTheRealm.UI
                 var entry = worn ? new EquipmentBag.Entry(item, equipment.TierOf(slot), equipment.LevelOf(slot)) : Bag[id - BagIdStart];
                 var tier = item.TierFor(entry.tier);
                 var rarity = InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier));
-                TipHeader(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(tier),
+                TipHeader(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(item, tier),
                     Colored(Loc.Get(SlotNames[(int)slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
                 DescribeItem(tipBody, item, tier, worn, entry.level);
                 if (!worn)

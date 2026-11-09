@@ -100,9 +100,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>İlk efektli tier: beyaz parlamaz; yeşilden itibaren her tierin kendi efekti var.</summary>
         public const EquipmentTier FirstGlowingTier = EquipmentTier.Green;
 
-        /// <summary>Bu eşya bu tierde efekt taşır mı: yeşilden itibaren, tahta eşyalar hariç.</summary>
+        /// <summary>Bu eşya bu tierde efekt taşır mı: yeşilden itibaren, tahta eşyalar hariç; efsane eşya hep parlar.</summary>
         public static bool Shows(EquipmentDefinition item, EquipmentTier tier) =>
-            item != null && item.tierGlow && tier >= FirstGlowingTier;
+            item != null && item.tierGlow && (tier >= FirstGlowingTier || !item.hasTiers);
 
         /// <summary>Efektin malzemesi (Resources/TierAura; yoksa verilen yedek).</summary>
         public static Material LoadMaterial()
@@ -132,8 +132,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public void Show(EquipmentDefinition item, EquipmentTier equipmentTier)
         {
             shown = Shows(item, equipmentTier);
-            tier = equipmentTier;
-            color = EquipmentTiers.ColorOf(equipmentTier);
+            // Efsane eşya en gösterişli (turuncu) efekti kendi renginde taşır.
+            tier = item != null && !item.hasTiers ? EquipmentTier.Orange : equipmentTier;
+            color = EquipmentTiers.ColorOf(item, equipmentTier);
             ClearOverlays();
             Follow(0f);
         }

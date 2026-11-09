@@ -15,7 +15,9 @@ namespace ShardsOfTheRealm.Tests.EditMode
             Assert.Greater(gradient.GetPixel(0, 0).a, 0.9f, "Renk geçişi altta tam");
             Assert.Less(gradient.GetPixel(0, gradient.height - 1).a, 0.05f, "Üstte sönük");
             Assert.AreSame(InventoryStyle.Gradient, InventoryStyle.Gradient, "Bir kez üretilir");
-            Assert.AreEqual(InventoryStyle.RarityOf(false, Color.red), InventoryStyle.RarityOf(false, Color.green), "Tier'siz parça hep gümüş");
+            Assert.AreEqual(InventoryStyle.RarityOf(false, Color.red), InventoryStyle.RarityOf(false, Color.green), "Tier'siz parça hep efsane renginde");
+            Assert.AreNotEqual(InventoryStyle.RarityOf(true, EquipmentTiers.ColorOf(EquipmentTier.White)), InventoryStyle.RarityOf(false, Color.white),
+                "Efsane beyaz tierle karışmaz");
             var faded = InventoryStyle.RarityOf(true, Color.green);
             Assert.Less(faded.g - faded.r, 1f, "Tier rengi soluk (griye çekilir)");
 

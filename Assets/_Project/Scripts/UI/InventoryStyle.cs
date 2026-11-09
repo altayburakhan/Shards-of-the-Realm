@@ -23,8 +23,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color ButtonFill = new Color(0.22f, 0.14f, 0.43f, 1f);
         public static readonly Color ButtonEdge = new Color(0.54f, 0.5f, 0.68f, 1f);
         public static readonly Color Deny = new Color(1f, 0.3f, 0.22f, 1f);
-        /// <summary>Tier'siz parçaların zemin rengi (soğuk gümüş).</summary>
-        public static readonly Color Neutral = new Color(0.66f, 0.63f, 0.78f, 1f);
+        /// <summary>Tier'siz (efsane) parçaların zemin rengi: efsane kızılı (beyaz tierle karışmasın).</summary>
+        public static readonly Color Neutral = Gameplay.Equipment.EquipmentTiers.LegendaryColor;
         /// <summary>Kutunun alttan yükselen tier renginin en koyu yerindeki saydamlığı.</summary>
         public const float RarityAlpha = 0.2f;
         /// <summary>Tier renginin griye çekilme oranı (renkler soluk, göz yormasın).</summary>
@@ -56,7 +56,7 @@ namespace ShardsOfTheRealm.UI
             return sprite;
         }
 
-        /// <summary>Parçanın kutu rengi: tier'liyse tier'in, değilse gümüş; ikisi de griye çekilmiş (soluk).</summary>
+        /// <summary>Parçanın kutu rengi: tier'liyse tier'in, değilse efsane kızılı; ikisi de griye çekilmiş (soluk).</summary>
         public static Color RarityOf(bool hasTiers, Color tierColor) => Color.Lerp(hasTiers ? tierColor : Neutral, FadeGray, RarityFade);
 
         /// <summary>Kutunun kenarı: tier rengiyle koyu kenarın karışımı (boşsa koyu kenar).</summary>

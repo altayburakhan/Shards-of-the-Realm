@@ -52,6 +52,13 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public static Color ColorOf(EquipmentTier tier) => Colors[Index(tier)];
 
+        /// <summary>Efsane (tiersiz) eşyanın rengi: hiçbir tiere benzemeyen kızıl (beyazla karışmasın; SHA-60).</summary>
+        public static readonly Color LegendaryColor = new Color(0.96f, 0.3f, 0.4f);
+
+        /// <summary>Eşyanın rengi: efsaneyse efsane rengi, değilse tierinin rengi.</summary>
+        public static Color ColorOf(EquipmentDefinition item, EquipmentTier tier) =>
+            item != null && !item.hasTiers ? LegendaryColor : ColorOf(tier);
+
         /// <summary>Metni tier renginde yazar (zengin metin).</summary>
         public static string Colored(string text, EquipmentTier tier) =>
             $"<color=#{ColorUtility.ToHtmlStringRGB(ColorOf(tier))}>{text}</color>";
