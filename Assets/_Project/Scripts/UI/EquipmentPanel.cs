@@ -112,16 +112,14 @@ namespace ShardsOfTheRealm.UI
             public readonly List<string> SetBonus = new List<string>();
         }
 
-        /// <summary>Tier satırı ("Mor tier", kendi renginde) ya da tiersiz parçada "Efsane (tieri yok)".</summary>
+        /// <summary>
+        /// Tier satırı ("Mor tier", kendi renginde) ya da tiersiz parçada "Efsane (tieri yok)". Eşya seviyesi (ItemLevel)
+        /// yazılmaz: "Seviye n" tier gibi okunuyordu; seviye yalnız değerlere işler.
+        /// </summary>
         public static string TierLabel(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max) =>
             item.hasTiers
-                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier) +
-                  (ShowsLevel(item, tier) ? "  " + Loc.Format("equipment.item_level", Loc.Number(level)) : string.Empty)
+                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier)
                 : Loc.Get("equipment.legendary");
-
-        /// <summary>Eşya seviyesi yazılır mı: tierli parçada beyazdan yukarısı (beyazın tier eklemesi yok).</summary>
-        public static bool ShowsLevel(EquipmentDefinition item, EquipmentTier tier) =>
-            item != null && item.hasTiers && item.TierFor(tier) != EquipmentTier.White;
 
         public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max)
         {
