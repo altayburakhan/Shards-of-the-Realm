@@ -243,6 +243,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < classCards.Length; i++)
             {
                 var index = i;
+                SyncClassCard(index);
                 classCards[i].onClick.RemoveAllListeners();
                 classCards[i].onClick.AddListener(() => ChooseClassFaded(index));
                 // Fare geri çağrıları sahneye kaydedilmez: her açılışta bağlanır.
@@ -574,6 +575,38 @@ namespace ShardsOfTheRealm.UI
             if (card.TryGetComponent(out MenuButton hover))
                 hover.Configure(option.Unlocked ? name : null, null);
             return card;
+        }
+
+        /// <summary>
+        /// Sahnede kayıtlı kartı kataloğa uydurur: sahne bir sınıf kilitliyken kurulduysa (ör. büyücü açılmadan önce)
+        /// kart tıklanamaz ve kilitli kalırdı. Açık sınıfta kilit gizlenir, arma ve ad renklenir, kart tıklanır.
+        /// </summary>
+        private void SyncClassCard(int index)
+        {
+            var card = classCards[index];
+            if (card == null || index >= ClassCatalog.All.Length)
+                return;
+            var option = ClassCatalog.All[index];
+            card.interactable = option.Unlocked;
+            var rect = card.transform;
+            var padlock = rect.Find("Padlock");
+            if (padlock != null)
+                padlock.gameObject.SetActive(!option.Unlocked);
+            if (rect.Find("Band") is Transform band && band.TryGetComponent(out Image bandImage))
+                bandImage.color = Color.Lerp(CardShade, option.Accent, option.Unlocked ? 0.42f : 0.16f);
+            if (rect.Find("Crest") is Transform crestT && crestT.TryGetComponent(out Image crest))
+            {
+                if (crest.sprite == null && index < classCrests.Length && classCrests[index] != null)
+                    crest.sprite = classCrests[index];
+                crest.enabled = crest.sprite != null;
+                crest.color = option.Unlocked ? Color.white : LockedCrest;
+            }
+            if (rect.Find("Name") is Transform nameT && nameT.TryGetComponent(out Text name))
+            {
+                name.color = option.Unlocked ? CardGold : new Color(0.55f, 0.5f, 0.5f);
+                if (card.TryGetComponent(out MenuButton hover))
+                    hover.Configure(option.Unlocked ? name : null, null);
+            }
         }
 
         private static Color WithAlpha(Color color, float alpha)
