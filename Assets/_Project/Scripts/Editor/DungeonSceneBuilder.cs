@@ -69,7 +69,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>8. bölümün sonundaki ara boss Deli Asker.</summary>
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/MadSoldier.prefab";
         public const string MadSoldierName = BossController.DisplayName;
-        public const int MadSoldierMaxHealth = 600;
+        public const int MadSoldierMaxHealth = 850;
         /// <summary>Deli Asker kareleri: 128 px karakter, Enemies/MadSoldier/madsoldier_*.</summary>
         public const string MadSoldierFolder = "MadSoldier";
         public const string MadSoldierPrefix = "madsoldier";
@@ -113,7 +113,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string CursedChestSpritePath = "Assets/_Project/Art/Biomes/Dungeon/cursed_chest_closed.png";
         public const string CursedChestOpenSpritePath = "Assets/_Project/Art/Biomes/Dungeon/cursed_chest_open.png";
         /// <summary>Zindan setinin dikenleri: beklerken yerde küçük uçlar, tetiklenince tam boy.</summary>
-        public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_15_02.png";
+        /// <summary>Kurulu diken: taş plaka ve deliklerden görünen uçlar (SHA-50: koyu zeminde kaybolmasın; eskisi dt_15_02).</summary>
+        public const string TrapSpritePath = "Assets/_Project/Art/World/Traps/trap_armed.png";
         public const string TrapFiredSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_12_02.png";
         /// <summary>Çukur (32x32 biyom karosu, Tools/world_art/dungeon_pit.py): zemin paletinden, kırık taş kenarlı.</summary>
         public const string PitSpritePath = DungeonTilesBuilder.ArtFolder + "pit.png";

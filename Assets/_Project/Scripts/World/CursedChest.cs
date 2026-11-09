@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Lanetli sandık: bazı bölümlerde odanın kenarında durur, mor ışıkla. Yanına gelince hangi laneti taşıdığı yazar
-    /// ("[E] Aç" ve lanetin adı/etkisi): oyuncu bilerek seçer. Açınca lanet oyuncuya geçer (PlayerCurse, 3 bölüm) ve
+    /// ("[E] Aç" ve lanetin adı/etkisi): oyuncu bilerek seçer. Açınca lanet oyuncuya geçer (PlayerCurse, lanete göre 1-3 bölüm) ve
     /// yüksek tierli (en az mavi) bir silah düşer. Lanet havuzundan biri seed'le seçilir. Oyuncu zaten lanetliyse açılmaz.
     /// Silahı DropReward düşürür (SpawnDirector verir); yoksa (Sandbox) sandık kendi önüne koyar.
     /// </summary>
@@ -75,7 +75,8 @@ namespace ShardsOfTheRealm.World
 
         public static string FormatPrompt(CurseId curse) =>
             Core.Localization.Loc.Get("world.cursed_chest.prompt") +
-            $"\n<color={CurseColor}>{PlayerCurse.NameOf(curse)}: {PlayerCurse.DescriptionOf(curse)}</color>";
+            $"\n<color={CurseColor}>{PlayerCurse.NameOf(curse)}: {PlayerCurse.DescriptionOf(curse)} · " +
+            Core.Localization.Loc.Format("hud.curse_rooms", PlayerCurse.DurationOf(curse)) + "</color>";
 
         public void Configure(SpriteRenderer bodyRenderer, Sprite openedSprite, TextMeshPro promptText, Light2D light,
             EquipmentDefinition[] weaponPool, GameObject equipmentPickupPrefab)

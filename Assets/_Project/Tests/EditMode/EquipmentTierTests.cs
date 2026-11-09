@@ -29,15 +29,33 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0.85f, first[0] / rolls, 0.03f, "1-2: beyaz %85");
             Assert.AreEqual(0, first[3] + first[4], "1-2: mor ve turuncu yok");
             var second = Counts(3);
-            Assert.AreEqual(0.6f, second[0] / rolls, 0.03f, "3-6: beyaz %60");
-            Assert.Greater(second[4], 0, "3-6: turuncu düşebilir");
-            Assert.AreEqual(0.5f, Counts(9)[0] / rolls, 0.03f, "7-9: beyaz %50");
-            var last = Counts(10);
-            Assert.AreEqual(0.3f, last[0] / rolls, 0.03f, "10-16: beyaz %30");
-            Assert.AreEqual(0.12f, last[3] / rolls, 0.02f, "10-16: mor %12");
+            Assert.AreEqual(0.7f, second[0] / rolls, 0.03f, "3-4: beyaz %70");
+            Assert.AreEqual(0, second[3] + second[4], "3-4: mor ve turuncu yok");
+            var fifth = Counts(5);
+            Assert.AreEqual(0.55f, fifth[0] / rolls, 0.03f, "5-6: beyaz %55");
+            Assert.AreEqual(0, fifth[4], "5-6: turuncu yok");
+            Assert.AreEqual(0.35f, Counts(8)[0] / rolls, 0.03f, "7-8: beyaz %35");
+            var ninth = Counts(9);
+            Assert.AreEqual(0, ninth[0], "9. bölümden sonra beyaz yok");
+            Assert.AreEqual(0.1f, ninth[3] / rolls, 0.02f, "9-12: mor %10");
+            Assert.Greater(ninth[4], 0, "9-12: turuncu düşebilir");
             var deep = Counts(17);
-            Assert.AreEqual(0.2f, deep[0] / rolls, 0.03f, "17-24: beyaz %20");
-            Assert.AreEqual(0.06f, deep[4] / rolls, 0.02f, "17-24: turuncu %6");
+            Assert.AreEqual(0, deep[0], "17+: beyaz yok");
+            Assert.AreEqual(0.12f, deep[4] / rolls, 0.02f, "17+: turuncu %12");
+        }
+
+        [Test]
+        public void NoSource_GivesPurpleOrOrangeTooEarly()
+        {
+            for (var seed = 0UL; seed < 1000UL; seed++)
+            {
+                for (var room = 1; room < EquipmentTierOdds.FirstOrangeRoom; room++)
+                {
+                    var max = room < EquipmentTierOdds.FirstPurpleRoom ? EquipmentTier.Blue : EquipmentTier.Purple;
+                    Assert.LessOrEqual((int)EquipmentTierOdds.RollReward(room, seed, RewardGrade.Great, 5f), (int)max, "büyük ödül + Kamp şansı");
+                    Assert.LessOrEqual((int)EquipmentTierOdds.RollCursed(room, seed), (int)max, "lanetli sandık");
+                }
+            }
         }
 
         [Test]
@@ -47,7 +65,7 @@ namespace ShardsOfTheRealm.Tests
             {
                 var count = 0;
                 for (var seed = 0UL; seed < 2000UL; seed++)
-                    if (EquipmentTierOdds.Roll(10, seed, luck) != EquipmentTier.White)
+                    if (EquipmentTierOdds.Roll(5, seed, luck) != EquipmentTier.White)
                         count++;
                 return count;
             }
@@ -66,7 +84,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(0f, past[0], "1'den sonra beyaz yok");
             Assert.AreEqual((base3[0] + base3[1]) * 0.5f, past[1], 0.001f, "yeşilin yarısı maviye");
             Assert.AreEqual(base3[3], past[3], "mor 2'ye kadar değişmez");
-            Assert.AreEqual(60f, EquipmentTierOdds.WeightsFor(3)[0], "dilim tablosu bozulmaz");
+            Assert.AreEqual(70f, EquipmentTierOdds.WeightsFor(3)[0], "dilim tablosu bozulmaz");
         }
 
         [Test]

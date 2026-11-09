@@ -9,7 +9,8 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Zemindeki tuzak: oyuncu üstüne basınca hasar verir, üstünde kaldıkça rearmSeconds'ta bir tekrar vurur.
-    /// Düşmanlara zarar vermez. Tetiklenince dikenler kısa süre yukarı çıkar ve kırmızı yanar.
+    /// Canlı düşmanlara da vurur (SHA-54: düşmanı dikenin üstüne çekmek taktik); ölümsüzler, uçanlar ve bosslar etkilenmez.
+    /// Bekleme süresi her canlı için ayrı (düşman tetikleyince oyuncu arkasından bedava geçemez). Tetiklenince dikenler kısa süre yukarı çıkar ve kırmızı yanar.
     /// Meteorit Kılıç'ın savurması tuzağı kırar (yok olur).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -26,13 +27,16 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private float spikeSeconds = 0.5f;
 
         private readonly List<Collider2D> inside = new List<Collider2D>();
-        private Cooldown rearm;
+        private readonly Dictionary<Health, float> readyAt = new Dictionary<Health, float>();
         private Color baseColor = Color.white;
         private float flashUntil = float.NegativeInfinity;
         private float spikesUntil = float.NegativeInfinity;
 
         public event Action<Trap> Fired;
         public event Action<Trap> Broken;
+
+        /// <summary>Herhangi bir tuzak oyuncuya gerçekten hasar verdi (takla ve dokunulmazlıkta değil; ipuçları dinler).</summary>
+        public static event Action<Trap> PlayerHurt;
 
         public int Damage => damage;
         public float RearmSeconds => rearmSeconds;
@@ -63,18 +67,31 @@ namespace ShardsOfTheRealm.World
                 target.sprite = armed;
         }
 
-        private Cooldown Rearm => rearm ??= new Cooldown(rearmSeconds);
+        /// <summary>Tuzak bu canlıya vurur mu: oyuncu; ya da ölümsüz ve uçan olmayan sıradan düşman (boss değil).</summary>
+        public static bool Hurts(Health health)
+        {
+            if (health == null)
+                return false;
+            if (health.Faction == Faction.Player)
+                return true;
+            if (health.Faction != Faction.Enemy || !health.TryGetComponent(out Gameplay.Enemies.EnemyController enemy))
+                return false;
+            return !enemy.IsUndead && !enemy.IsFlying;
+        }
 
-        /// <summary>Çarpışan nesne canlı oyuncuysa ve tuzak kurulduysa vurur.</summary>
+        /// <summary>Çarpışan canlıya (Hurts) kendi bekleme süresi dolduysa vurur.</summary>
         public bool TryHit(Collider2D other)
         {
             var health = other.GetComponentInParent<Health>();
-            if (IsBroken || health == null || health.IsDead || health.Faction != Faction.Player || health.IsHazardImmune)
+            if (IsBroken || health == null || health.IsDead || health.IsHazardImmune || !Hurts(health))
                 return false;
-            if (!Rearm.TryUse(Time.time))
+            var now = Time.time;
+            if (readyAt.TryGetValue(health, out var ready) && now < ready)
                 return false;
+            readyAt[health] = now + rearmSeconds;
 
-            health.TakeDamage(new DamageInfo(damage, Vector2.zero, 0f, gameObject));
+            if (health.TakeDamage(new DamageInfo(damage, Vector2.zero, 0f, gameObject)) > 0 && health.Faction == Faction.Player)
+                PlayerHurt?.Invoke(this);
             TriggerCount++;
 
             if (spriteRenderer != null)

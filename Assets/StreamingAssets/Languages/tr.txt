@@ -511,11 +511,12 @@ gamemenu.max_tier = En üst kademeye ulaştın
 gamemenu.section.bag = Çanta
 gamemenu.section.scrolls = Parşömenler
 gamemenu.no_scrolls = Parşömen yok
-gamemenu.bag_hint = Çift tık: tak, çıkar   Sürükle: taşı\nDışarı bırak: yere at
+gamemenu.bag_hint = Çift tık: tak, çıkar   Sürükle: taşı\nSağ tık ya da dışarı bırak: yere at
 gamemenu.no_map = Harita yok
 gamemenu.map.you = Sen
 gamemenu.map.exit = Çıkış
 gamemenu.map.relic = Yadigâr
+gamemenu.map.angel = Melek
 gamemenu.map.close = M: kapat
 gamemenu.no_skills = Bu run'da henüz yükseltme almadın.
 upgrade_category.weapon = Silah
@@ -1020,6 +1021,8 @@ hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak b
 hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Sol Tık</color>: bütün Gerilimi harcar, önündekileri sersemletir.
 hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Saldırı</color> tuşu: bütün Gerilimi harcar, önündekileri sersemletir.
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
+hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Boşluk</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
+hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Takla</color> tuşuyla takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hud.curse = Lanet: {0}
 hud.curse_rooms = {0} bölüm
 mobile.attack = Saldırı

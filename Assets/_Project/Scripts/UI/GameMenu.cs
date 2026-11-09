@@ -135,6 +135,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color ExitColor = new Color(0.45f, 0.85f, 1f, 1f);
         /// <summary>Kayıp Yadigârların işareti: altın baklava.</summary>
         public static readonly Color RelicColor = new Color(1f, 0.62f, 0.15f, 1f);
+        /// <summary>Altını saklayan Ölüm Meleği (soluk lila; SHA-62).</summary>
+        public static readonly Color AngelColor = new Color(0.86f, 0.74f, 1f, 1f);
 
         private static readonly Color CloseRed = new Color(0.95f, 0.26f, 0.2f);
         private static readonly Color LockedLabel = new Color(0.34f, 0.31f, 0.44f, 1f);
@@ -285,6 +287,7 @@ namespace ShardsOfTheRealm.UI
         private Texture2D mapTexture;
         private Image playerMarker;
         private Image exitMarker;
+        private Image angelMarker;
         private Text mapEmpty;
         private int drawnVersion = -1;
         private Slider masterSlider;
@@ -783,6 +786,14 @@ namespace ShardsOfTheRealm.UI
             lastClickTime = now;
         }
 
+        /// <summary>Sağ tık: parçayı yere bırakır (SHA-53; sürükleyip dışarı bırakmanın kısa yolu, Tahta takım kalır).</summary>
+        internal void OnSlotRightClick(InventorySlot view)
+        {
+            lastClickId = -1;
+            if (DropToGround(view.Id))
+                ShowTip(-1);
+        }
+
         internal void OnSlotBeginDrag(InventorySlot view, PointerEventData eventData)
         {
             if (!CanDrag(view.Id))
@@ -913,7 +924,7 @@ namespace ShardsOfTheRealm.UI
                 var entry = worn ? new EquipmentBag.Entry(item, equipment.TierOf(slot), equipment.LevelOf(slot)) : Bag[id - BagIdStart];
                 var tier = item.TierFor(entry.tier);
                 var rarity = InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier));
-                TipHeader(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(tier),
+                TipHeader(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(item, tier),
                     Colored(Loc.Get(SlotNames[(int)slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
                 DescribeItem(tipBody, item, tier, worn, entry.level);
                 if (!worn)
@@ -1033,6 +1044,8 @@ namespace ShardsOfTheRealm.UI
             {
                 mapEmpty.enabled = true;
                 mapImage.enabled = playerMarker.enabled = exitMarker.enabled = false;
+                if (angelMarker != null)
+                    angelMarker.enabled = false;
                 return;
             }
             mapEmpty.enabled = false;
@@ -1052,7 +1065,37 @@ namespace ShardsOfTheRealm.UI
                     exitCell = cell;
             }
             PlaceMarker(exitMarker, exitCell, bounds);
+            PlaceAngelMarker(bounds);
             PlaceRelicMarkers(bounds);
+        }
+
+        /// <summary>
+        /// Henüz konuşulmamış Ölüm Meleği görüldüyse (keşfedilmiş hücrede) haritada lila bir nokta: altını sonra bırakmaya
+        /// dönen oyuncu yerini hatırlasın (SHA-62). Konuşunca kaybolur.
+        /// </summary>
+        private void PlaceAngelMarker(BoundsInt bounds)
+        {
+            Vector2Int? cell = null;
+            foreach (var angel in FindObjectsByType<DeathAngel>(FindObjectsInactive.Exclude))
+            {
+                if (angel.HasTalked)
+                    continue;
+                var at = exploration.CellOf(angel.transform.position);
+                if (exploration.IsExplored(at))
+                {
+                    cell = at;
+                    break;
+                }
+            }
+            if (angelMarker == null)
+            {
+                if (cell == null)
+                    return;
+                angelMarker = HudFactory.Fill(mapImage.rectTransform, "Angel", AngelColor);
+                Place(angelMarker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(11f, 11f));
+                angelMarker.transform.SetSiblingIndex(0);
+            }
+            PlaceMarker(angelMarker, cell, bounds);
         }
 
         private readonly List<Image> relicMarkers = new List<Image>();
@@ -1062,6 +1105,26 @@ namespace ShardsOfTheRealm.UI
         /// tamamlandıysa saklı sandık da.
         /// </summary>
         private void PlaceRelicMarkers(BoundsInt bounds)
+        {
+            var targets = RelicTargets();
+            for (var i = 0; i < Mathf.Max(targets.Count, relicMarkers.Count); i++)
+            {
+                if (i >= relicMarkers.Count)
+                {
+                    var marker = HudFactory.Fill(mapImage.rectTransform, "Relic", RelicColor);
+                    Place(marker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 9f));
+                    marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                    // Oyuncu işareti üstte kalsın.
+                    marker.transform.SetSiblingIndex(0);
+                    relicMarkers.Add(marker);
+                }
+                var cell = i < targets.Count ? exploration.CellOf(targets[i]) : (Vector2Int?)null;
+                PlaceMarker(relicMarkers[i], cell, bounds);
+            }
+        }
+
+        /// <summary>Altın baklava işaretlerinin yerleri: yadigârlar, işaretli saklı sandık, Gizli Bilgi'yle gizli duvarlar.</summary>
+        private static List<Vector3> RelicTargets()
         {
             var targets = new List<Vector3>();
             foreach (var relic in FindObjectsByType<RelicPickup>(FindObjectsInactive.Exclude))
@@ -1083,20 +1146,7 @@ namespace ShardsOfTheRealm.UI
                         targets.Add(wall.transform.position);
                 }
             }
-            for (var i = 0; i < Mathf.Max(targets.Count, relicMarkers.Count); i++)
-            {
-                if (i >= relicMarkers.Count)
-                {
-                    var marker = HudFactory.Fill(mapImage.rectTransform, "Relic", RelicColor);
-                    Place(marker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 9f));
-                    marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                    // Oyuncu işareti üstte kalsın.
-                    marker.transform.SetSiblingIndex(0);
-                    relicMarkers.Add(marker);
-                }
-                var cell = i < targets.Count ? exploration.CellOf(targets[i]) : (Vector2Int?)null;
-                PlaceMarker(relicMarkers[i], cell, bounds);
-            }
+            return targets;
         }
 
         private void DrawMap(BoundsInt bounds)
@@ -1416,6 +1466,7 @@ namespace ShardsOfTheRealm.UI
             var root = (RectTransform)transform;
 
             BuildBar(root);
+            BuildMinimap(root);
 
             var dim = HudFactory.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(dim);
@@ -1571,6 +1622,52 @@ namespace ShardsOfTheRealm.UI
             barTip.rectTransform.pivot = new Vector2(1f, 0f);
             barTip.transform.localScale = Vector3.one / BarScale;
             barTip.text = string.Empty;
+        }
+
+        /// <summary>Küçük haritanın kenarı ve sol üst köşedeki yeri (canvas birimi): güç simgeleri ve lanet yazısının altı.</summary>
+        public const float MinimapSize = 72f;
+        public static readonly Vector2 MinimapOffset = new Vector2(8f, -52f);
+
+        /// <summary>
+        /// Sol üste küçük harita (SHA-61; yalnız bilgisayarda). Büyük haritanın işaretlerini (MapMarkers) kullanır.
+        /// </summary>
+        private void BuildMinimap(RectTransform root)
+        {
+            if (PlatformInfo.IsMobile)
+                return;
+            var area = HudFactory.Rect(root, "Minimap", new Vector2(0f, 1f), MinimapOffset, Vector2.one * MinimapSize);
+            area.pivot = new Vector2(0f, 1f);
+            if (itemFrame != null)
+                HudFactory.Sliced(area, "Frame", itemFrame);
+            else
+                HudFactory.Frame(area);
+            var view = new GameObject("View", typeof(RectTransform), typeof(RawImage));
+            view.transform.SetParent(area, false);
+            var raw = view.GetComponent<RawImage>();
+            raw.raycastTarget = false;
+            UiFactory.Stretch(raw.rectTransform);
+            raw.rectTransform.offsetMin = new Vector2(5f, 5f);
+            raw.rectTransform.offsetMax = new Vector2(-5f, -5f);
+            area.gameObject.AddComponent<Minimap>().Bind(() => exploration, raw, MapMarkers);
+        }
+
+        /// <summary>
+        /// Haritadaki işaretler (konum, renk, yalnız keşfedilince mi): çıkış, konuşulmamış Ölüm Meleği, alınmamış
+        /// yadigârlar, işaretli saklı sandık ve Gizli Bilgi'yle gizli duvarlar.
+        /// </summary>
+        private List<(Vector3 position, Color color, bool needsExplored)> MapMarkers()
+        {
+            var list = new List<(Vector3 position, Color color, bool needsExplored)>();
+            if (exit != null && exit.gameObject.activeInHierarchy)
+                list.Add((exit.transform.position, ExitColor, true));
+            foreach (var angel in FindObjectsByType<DeathAngel>(FindObjectsInactive.Exclude))
+            {
+                if (!angel.HasTalked)
+                    list.Add((angel.transform.position, AngelColor, true));
+            }
+            foreach (var target in RelicTargets())
+                list.Add((target, RelicColor, false));
+            return list;
         }
 
         /// <summary>Şeridin üstündeki ad yazısı (index &lt; 0 gizler).</summary>
@@ -1905,6 +2002,7 @@ namespace ShardsOfTheRealm.UI
             $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColor)}>■</color> {Loc.Get("gamemenu.map.you")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> {Loc.Get("gamemenu.map.exit")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
+            $"<color=#{ColorUtility.ToHtmlStringRGB(AngelColor)}>■</color> {Loc.Get("gamemenu.map.angel")}   " +
             Loc.Get("gamemenu.map.close");
 
         /// <summary>Ses satırı, menünün renklerinde: mor kristal dolgu, gümüş tutamaç, çivit oluk (ana menüdeki altın kalır).</summary>

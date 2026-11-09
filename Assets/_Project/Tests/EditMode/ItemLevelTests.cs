@@ -69,9 +69,8 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(3, equipment.WeaponLevel, "seviyesiyle takılır");
 
                 var text = EquipmentPanel.Describe(item, EquipmentTier.Blue, 3);
-                StringAssert.Contains("Seviye 3", text);
+                StringAssert.DoesNotContain("Seviye", text, "seviye tier gibi okunmasın, yazılmaz");
                 StringAssert.Contains("Hasar +" + Mathf.Round(12f * ItemLevel.Scale(3)), text);
-                StringAssert.DoesNotContain("Seviye", EquipmentPanel.Describe(item, EquipmentTier.White, 3), "beyazda seviye yazmaz");
             }
             finally
             {

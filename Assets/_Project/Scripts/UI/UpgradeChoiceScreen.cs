@@ -35,6 +35,8 @@ namespace ShardsOfTheRealm.UI
         public const int CountShownUpTo = 10;
 
         private const int FontSize = 8;
+        /// <summary>Açıklama sığmazsa yazı en fazla bu boyuta kadar küçülür.</summary>
+        private const int MinFontSize = 6;
         private const int TitleSize = 16;
         private const float CardGap = 12f;
         private const float CardY = -12f;
@@ -396,14 +398,21 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        /// <summary>Metin kutusuna sığana kadar satır aralığını daraltır.</summary>
+        /// <summary>
+        /// Metin kutusuna sığana kadar önce satır aralığını daraltır, yetmezse yazıyı küçültür (uzun açıklamalar kartın
+        /// altından taşmasın).
+        /// </summary>
         private static void Fit(Text text, float maxHeight)
         {
-            foreach (var spacing in LineSpacings)
+            for (var size = FontSize; size >= MinFontSize; size--)
             {
-                text.lineSpacing = spacing;
-                if (text.preferredHeight <= maxHeight)
-                    return;
+                text.fontSize = size;
+                foreach (var spacing in LineSpacings)
+                {
+                    text.lineSpacing = spacing;
+                    if (text.preferredHeight <= maxHeight)
+                        return;
+                }
             }
         }
 

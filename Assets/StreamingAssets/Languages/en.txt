@@ -509,11 +509,12 @@ gamemenu.max_tier = You reached the highest tier
 gamemenu.section.bag = Bag
 gamemenu.section.scrolls = Scrolls
 gamemenu.no_scrolls = No scrolls
-gamemenu.bag_hint = Double-click: equip, unequip   Drag: move\nDrop outside: throw away
+gamemenu.bag_hint = Double-click: equip, unequip   Drag: move\nRight-click or drop outside: throw away
 gamemenu.no_map = No map
 gamemenu.map.you = You
 gamemenu.map.exit = Exit
 gamemenu.map.relic = Relic
+gamemenu.map.angel = Angel
 gamemenu.map.close = M: close
 gamemenu.no_skills = You haven't taken any upgrades this run.
 upgrade_category.weapon = Weapon
@@ -1018,6 +1019,8 @@ hint.warrior.grit = Damage you block builds up as <color=#c8b0ff>Grit</color> (t
 hint.warrior.bash_ready = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>Left Click</color> while holding your shield: spends all Grit, stuns enemies in front.
 hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>Attack</color> while holding your shield: spends all Grit, stuns enemies in front.
 hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.\nBlock enemy hits first.
+hint.trap_dodge = Stepping on spikes hurts.\nPress <color=#ffd966>Space</color> to dodge roll over them without taking damage.
+hint.trap_dodge.touch = Stepping on spikes hurts.\nTap <color=#ffd966>Dodge</color> to roll over them without taking damage.
 hud.curse = Curse: {0}
 hud.curse_rooms = {0} floors
 mobile.attack = Attack

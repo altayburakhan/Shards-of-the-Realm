@@ -4,9 +4,10 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşen eşyanın tieri (Dusman_Listesi.txt), bölüme göre beş dilim: 1-2 beyaz %85, yeşil %12, mavi %3; 3-6 beyaz %60,
-    /// yeşil %25, mavi %12, mor %2, turuncu %1; 7-9 beyaz %50, yeşil %30, mavi %17, mor %2, turuncu %1; 10-16 beyaz %30,
-    /// yeşil %30, mavi %25, mor %12, turuncu %3; 17-24 beyaz %20, yeşil %30, mavi %28, mor %16, turuncu %6.
+    /// Düşen eşyanın tieri, bölüme göre yedi dilim (SHA-69: tier bölüm bölüm artar): 1-2 beyaz %85, yeşil %12, mavi %3;
+    /// 3-4 beyaz %70, yeşil %25, mavi %5; 5-6 beyaz %55, yeşil %32, mavi %12, mor %1; 7-8 beyaz %35, yeşil %40, mavi %22,
+    /// mor %3; 9-12 beyaz yok, yeşil %55, mavi %33, mor %10, turuncu %2; 13-16 yeşil %35, mavi %40, mor %20, turuncu %5;
+    /// 17 ve sonrası yeşil %20, mavi %40, mor %28, turuncu %12. Mor 5., turuncu 9. bölümden önce düşmez.
     /// luck ("iyi tier şansı") basamak basamak yukarı iter: 0-1 arası beyazın luck kadarı yeşile geçer; 1-2 arası
     /// beyazın hepsi yeşil olur, yeşilin (luck - 1) kadarı maviye geçer; 2-3 arası maviden mora... Önce alttaki tier
     /// boşalır, böylece ödül yeşil görmeden maviye atlamaz.
@@ -27,6 +28,13 @@ namespace ShardsOfTheRealm.World
     /// <summary>Düşen eşyanın tieri: bölüm dilimleri ve bölümle büyüyen ödül formülü (yukarıdaki RewardGrade açıklaması).</summary>
     public static class EquipmentTierOdds
     {
+        /// <summary>
+        /// Bu bölümden önce hiçbir kaynaktan (ödül şansı, Kamp şansı, lanetli sandık) mor / turuncu çıkmaz: tier bölüm
+        /// bölüm açılır (SHA-69).
+        /// </summary>
+        public const int FirstPurpleRoom = 5;
+        public const int FirstOrangeRoom = 9;
+
         /// <summary>Lanetli sandıkta erken / geç ayrımı.</summary>
         public const int EarlyRooms = 9;
 
@@ -34,13 +42,19 @@ namespace ShardsOfTheRealm.World
         public static readonly (int lastRoom, float[] weights)[] Brackets =
         {
             (2, new[] { 85f, 12f, 3f, 0f, 0f }),
-            (6, new[] { 60f, 25f, 12f, 2f, 1f }),
-            (9, new[] { 50f, 30f, 17f, 2f, 1f }),
-            (16, new[] { 30f, 30f, 25f, 12f, 3f }),
-            (int.MaxValue, new[] { 20f, 30f, 28f, 16f, 6f }),
+            (4, new[] { 70f, 25f, 5f, 0f, 0f }),
+            (6, new[] { 55f, 32f, 12f, 1f, 0f }),
+            (8, new[] { 35f, 40f, 22f, 3f, 0f }),
+            (12, new[] { 0f, 55f, 33f, 10f, 2f }),
+            (16, new[] { 0f, 35f, 40f, 20f, 5f }),
+            (int.MaxValue, new[] { 0f, 20f, 40f, 28f, 12f }),
         };
 
-        /// <summary>Lanetli sandığın silahı: en az mavi. 1-9. bölüm mavi %70, mor %25, turuncu %5.</summary>
+        /// <summary>
+        /// Lanetli sandığın silahı: en az mavi, normal tablodan bir basamak iyi. 1-4. bölüm mavi (mor ve turuncu
+        /// FirstPurpleRoom / FirstOrangeRoom sınırıyla kesilir), 5-8. bölüm mavi %70, mor %30; 9. bölüm mavi %70, mor %25,
+        /// turuncu %5.
+        /// </summary>
         public static readonly float[] CursedEarlyWeights = { 0f, 0f, 70f, 25f, 5f };
         /// <summary>10. bölümden sonra: mavi %40, mor %40, turuncu %20.</summary>
         public static readonly float[] CursedLateWeights = { 0f, 0f, 40f, 40f, 20f };
@@ -71,11 +85,11 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Ödül eşyasının tieri (bonusLuck: Kamp'tan gelecek ek şans).</summary>
         public static EquipmentTier RollReward(int roomNumber, ulong seed, RewardGrade grade, float bonusLuck = 0f) =>
-            Roll(WeightsFor(roomNumber), seed, RewardLuck(roomNumber, grade) + bonusLuck);
+            Roll(WeightsFor(roomNumber), seed, RewardLuck(roomNumber, grade) + bonusLuck, roomNumber);
 
         /// <summary>roomNumber'ıncı bölümde bu derecedeki ödülün tier olasılıkları (yüzde; araç ve belge için).</summary>
         public static float[] RewardWeights(int roomNumber, RewardGrade grade) =>
-            Shift(WeightsFor(roomNumber), RewardLuck(roomNumber, grade));
+            Cap(Shift(WeightsFor(roomNumber), RewardLuck(roomNumber, grade)), roomNumber);
 
         public static readonly ulong TierStream = SeedHash.FromString("equip-tier");
 
@@ -92,15 +106,33 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>roomNumber'ıncı bölümde (1'den sayılır) düşen eşyanın tieri.</summary>
         public static EquipmentTier Roll(int roomNumber, ulong seed, float luck = 0f) =>
-            Roll(WeightsFor(roomNumber), seed, luck);
+            Roll(WeightsFor(roomNumber), seed, luck, roomNumber);
 
-        /// <summary>Lanetli sandıktan çıkan silahın tieri (en az mavi).</summary>
+        /// <summary>Lanetli sandıktan çıkan silahın tieri (en az mavi; bölüm sınırı aynen geçerli).</summary>
         public static EquipmentTier RollCursed(int roomNumber, ulong seed) =>
-            Roll(roomNumber <= EarlyRooms ? CursedEarlyWeights : CursedLateWeights, seed, 0f);
+            Roll(roomNumber <= EarlyRooms ? CursedEarlyWeights : CursedLateWeights, seed, 0f, roomNumber);
 
-        private static EquipmentTier Roll(float[] weights, ulong seed, float luck)
+        /// <summary>Bu bölümde çıkabilecek en iyi tier.</summary>
+        public static EquipmentTier MaxTierFor(int roomNumber) =>
+            roomNumber < FirstPurpleRoom ? EquipmentTier.Blue :
+            roomNumber < FirstOrangeRoom ? EquipmentTier.Purple : EquipmentTier.Orange;
+
+        /// <summary>Bölümün üst sınırının üstündeki ağırlıklar sınırdaki tiere iner (şans eşyayı sınırdan öteye taşımaz).</summary>
+        public static float[] Cap(float[] weights, int roomNumber)
         {
-            var shifted = Shift(weights, luck);
+            var max = (int)MaxTierFor(roomNumber);
+            var result = (float[])weights.Clone();
+            for (var i = max + 1; i < result.Length; i++)
+            {
+                result[max] += result[i];
+                result[i] = 0f;
+            }
+            return result;
+        }
+
+        private static EquipmentTier Roll(float[] weights, ulong seed, float luck, int roomNumber)
+        {
+            var shifted = Cap(Shift(weights, luck), roomNumber);
             var total = 0f;
             foreach (var weight in shifted)
                 total += weight;

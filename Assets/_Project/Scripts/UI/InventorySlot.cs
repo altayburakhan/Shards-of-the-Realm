@@ -105,6 +105,8 @@ namespace ShardsOfTheRealm.UI
         {
             if (eventData.button == PointerEventData.InputButton.Left)
                 Owner?.OnSlotClick(this);
+            else if (eventData.button == PointerEventData.InputButton.Right)
+                Owner?.OnSlotRightClick(this);
         }
 
         public void OnBeginDrag(PointerEventData eventData) => Owner?.OnSlotBeginDrag(this, eventData);

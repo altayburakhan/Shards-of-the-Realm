@@ -12,10 +12,14 @@ namespace ShardsOfTheRealm.UI
     /// geldiğinde HUD'un üstünde kısa bir kutuda çıkar: ilk bölümde blok, ilk blokta Gerilim, darbe ilk hazır olunca
     /// Kalkan Darbesi, Gerilim yetmeden darbe istenince ne gerektiği. İstenen davranış yapılınca (blok, darbe) erken kapanır.
     /// Görülenler PlayerPrefs'te tutulur; Sandbox'ta sıfırlanabilir.
+    /// Sınıftan bağımsız ipucu: ilk kez dikene basıp hasar alınca taklanın dikenlerden korumasını söyler (SHA-71).
     /// </summary>
     public class ClassHints : MonoBehaviour
     {
-        public enum Hint { Block, Grit, BashReady, NeedGrit }
+        public enum Hint { Block, Grit, BashReady, NeedGrit, TrapDodge }
+
+        /// <summary>Her sınıfta çıkan ipucu (savaşçı mekaniği gerektirmez).</summary>
+        public static bool IsGeneral(Hint hint) => hint == Hint.TrapDodge;
 
         public const string PrefPrefix = "hint.seen.";
         public const float FadeSeconds = 0.3f;
@@ -44,7 +48,7 @@ namespace ShardsOfTheRealm.UI
         public string Text => label != null ? label.text : string.Empty;
         public int Pending => queue.Count;
 
-        public static string PrefKey(Hint hint) => PrefPrefix + "warrior." + hint;
+        public static string PrefKey(Hint hint) => PrefPrefix + (IsGeneral(hint) ? "general." : "warrior.") + hint;
         public static bool Seen(Hint hint) => PlayerPrefs.GetInt(PrefKey(hint), 0) == 1;
 
         public static void ResetSeen()
@@ -61,6 +65,7 @@ namespace ShardsOfTheRealm.UI
                 Hint.Block => "hint.warrior.block",
                 Hint.Grit => "hint.warrior.grit",
                 Hint.BashReady => "hint.warrior.bash_ready",
+                Hint.TrapDodge => "hint.trap_dodge",
                 _ => "hint.warrior.need_grit",
             };
             return touch && hint != Hint.Grit && hint != Hint.NeedGrit ? key + ".touch" : key;
@@ -84,7 +89,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>İpucunu sıraya koyar (görüldüyse, sıradaysa ya da ekrandaysa koymaz).</summary>
         public bool Request(Hint hint)
         {
-            if (!Applies || Seen(hint) || (hasCurrent && current == hint) || queue.Contains(hint))
+            if ((!Applies && !IsGeneral(hint)) || Seen(hint) || (hasCurrent && current == hint) || queue.Contains(hint))
                 return false;
             queue.Enqueue(hint);
             return true;
@@ -105,9 +110,14 @@ namespace ShardsOfTheRealm.UI
         {
             if (subscribed || combat == null)
                 return;
+            // Genel ipucu (diken ve takla) her sınıfta çıkar.
+            World.Trap.PlayerHurt += OnTrapHurt;
             // Savaşçı ipuçları (blok, Gerilim, Kalkan Darbesi) büyücüde çıkmaz.
             if (combat.TryGetComponent(out PlayerClassLoadout loadout) && loadout.IsMage)
+            {
+                subscribed = true;
                 return;
+            }
             grit = combat.GetComponent<PlayerGrit>();
             bash = combat.GetComponent<ShieldBash>();
             combat.BlockAbsorbed += OnBlockAbsorbed;
@@ -123,6 +133,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (!subscribed)
                 return;
+            World.Trap.PlayerHurt -= OnTrapHurt;
             if (combat != null)
                 combat.BlockAbsorbed -= OnBlockAbsorbed;
             if (bash != null)
@@ -141,6 +152,7 @@ namespace ShardsOfTheRealm.UI
         }
 
         private void OnBashed(Vector2 direction) => Learned(Hint.BashReady);
+        private void OnTrapHurt(World.Trap trap) => Request(Hint.TrapDodge);
         private void OnNotEnoughGrit() => Request(Hint.NeedGrit);
 
         private void Update() => Tick(Time.time);
@@ -148,15 +160,16 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Zamanı ilerletir: tetikleri yoklar, sıradakini gösterir, soldurur (Update'ten; testlerde elle).</summary>
         public void Tick(float now)
         {
-            if (!Applies)
-                return;
             lastNow = now;
-            if (startedAt < 0f)
-                startedAt = now;
-            if (now - startedAt >= firstDelay)
-                Request(Hint.Block);
-            if (PlayerHud.BashReady(grit.Current, bash.MinGrit, bash.IsAvailable, bash.CooldownRemaining))
-                Request(Hint.BashReady);
+            if (Applies)
+            {
+                if (startedAt < 0f)
+                    startedAt = now;
+                if (now - startedAt >= firstDelay)
+                    Request(Hint.Block);
+                if (PlayerHud.BashReady(grit.Current, bash.MinGrit, bash.IsAvailable, bash.CooldownRemaining))
+                    Request(Hint.BashReady);
+            }
 
             if (hasCurrent && now >= hideAt + FadeSeconds)
                 hasCurrent = false;

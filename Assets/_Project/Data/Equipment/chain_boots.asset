@@ -23,7 +23,7 @@ MonoBehaviour:
   modifiers:
   - stat: 1
     operation: 1
-    value: 1.07
+    value: 1.06
   effects: []
   ability: 0
   chestChanceBonus: 0

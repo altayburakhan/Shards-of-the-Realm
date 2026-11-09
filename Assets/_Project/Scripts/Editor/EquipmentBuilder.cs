@@ -1166,10 +1166,10 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Wear("linen_shoes", "Keten Ayakkabı", EquipmentSlot.Boots, MoveSpeed(0.03f)),
             Wear("leather_boots", "Deri Çizme", EquipmentSlot.Boots, MoveSpeed(0.05f)),
-            Wear("chain_boots", "Zincir Çizme", EquipmentSlot.Boots, MoveSpeed(0.07f)),
+            Wear("chain_boots", "Zincir Çizme", EquipmentSlot.Boots, MoveSpeed(0.06f)),
             Wear("linen_gloves", "Keten Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.03f)),
             Wear("leather_gloves", "Deri Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.05f)),
-            Wear("chain_gloves", "Zincir Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.07f)),
+            Wear("chain_gloves", "Zincir Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.06f)),
             // Zırhlarla aynı sayıda: 10 yeni ayakkabı ve eldiven (PixelLab simgeleri; değerler yer tutucu).
             Wear("studded_boots", "Çivili Çizme", EquipmentSlot.Boots, MoveSpeed(0.06f)),
             Wear("ring_mail_boots", "Halkalı Çizme", EquipmentSlot.Boots, MoveSpeed(0.07f)),
