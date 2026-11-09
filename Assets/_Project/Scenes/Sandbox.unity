@@ -38497,30 +38497,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.SandboxCheatPanel
   player: {fileID: 265113193}
   upgrades:
-  - {fileID: 11400000, guid: e90744919469cf147855d7b74e6e7f0a, type: 2}
+  - {fileID: 11400000, guid: 8854978143accfd45bed4a6069ab9565, type: 2}
   - {fileID: 11400000, guid: 67e71311758707d409b10d1cc8204d7b, type: 2}
   - {fileID: 11400000, guid: 3b35f637ade3c1249acc831765b05f44, type: 2}
   - {fileID: 11400000, guid: 76e2668a7ec77634396c90b384199941, type: 2}
-  - {fileID: 11400000, guid: aa57d4ec68dd0364fa9c796b3d68245b, type: 2}
+  - {fileID: 11400000, guid: e7f11f6a175452243a24441b5c1f6e1c, type: 2}
   - {fileID: 11400000, guid: 9c80d25d42f358a42a5b6b077c4e5ab9, type: 2}
   - {fileID: 11400000, guid: d5ae6b50e1ba086449b421fcb2a31239, type: 2}
+  - {fileID: 11400000, guid: e90744919469cf147855d7b74e6e7f0a, type: 2}
+  - {fileID: 11400000, guid: aa57d4ec68dd0364fa9c796b3d68245b, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   - {fileID: 11400000, guid: 9627322dbc3049942815842cffed85f9, type: 2}
   - {fileID: 11400000, guid: e2da70d112c566c4d9b4b0503803b75a, type: 2}
   - {fileID: 11400000, guid: a9cfb9bb57c9d414db91b5c311f1150e, type: 2}
   - {fileID: 11400000, guid: fd6c8bdbed59b1c40ab8eb47a643ed5d, type: 2}
   - {fileID: 11400000, guid: ae250a291fd30fe4296466464b1e40f9, type: 2}
+  - {fileID: 11400000, guid: 07724d5fb90a84b46ae7e2346fbaa671, type: 2}
+  - {fileID: 11400000, guid: 33ee3a82f329fb44f8c74686a6d44d16, type: 2}
+  - {fileID: 11400000, guid: 8f716f3c1246a944bb03e235a59de607, type: 2}
+  - {fileID: 11400000, guid: c9200d7c13e7ea1489545282de34f4c9, type: 2}
+  - {fileID: 11400000, guid: 08fe7a72003739c4aa51c24817e55102, type: 2}
   - {fileID: 11400000, guid: 0d2e56c79720c1c4bae6da8d8601f6b6, type: 2}
   - {fileID: 11400000, guid: ad59292812ea40f4182780beb2c3b820, type: 2}
   - {fileID: 11400000, guid: 16b233f6177a7004888ee473fdce2644, type: 2}
   - {fileID: 11400000, guid: f579484e72c2c6344bf9ed481b33d6db, type: 2}
   - {fileID: 11400000, guid: 4540638a5f40f1c498b7fdcbdfd557d6, type: 2}
-  - {fileID: 11400000, guid: 8854978143accfd45bed4a6069ab9565, type: 2}
-  - {fileID: 11400000, guid: e7f11f6a175452243a24441b5c1f6e1c, type: 2}
-  - {fileID: 11400000, guid: 08fe7a72003739c4aa51c24817e55102, type: 2}
-  - {fileID: 11400000, guid: 8f716f3c1246a944bb03e235a59de607, type: 2}
-  - {fileID: 11400000, guid: c9200d7c13e7ea1489545282de34f4c9, type: 2}
-  - {fileID: 11400000, guid: 33ee3a82f329fb44f8c74686a6d44d16, type: 2}
-  - {fileID: 11400000, guid: 07724d5fb90a84b46ae7e2346fbaa671, type: 2}
   equipment:
   - {fileID: 11400000, guid: 77d87c1ff29d8ef4bb948760b78fff9b, type: 2}
   - {fileID: 11400000, guid: 367e5863e8939444a8ff69d391e56aca, type: 2}
