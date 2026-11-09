@@ -81,5 +81,31 @@ namespace ShardsOfTheRealm.Tests
                 Object.DestroyImmediate(grid);
             }
         }
+
+        [Test]
+        public void NearestSafePoint_MeasuresHowDeepIntoThePit()
+        {
+            var grid = new GameObject("Grid", typeof(Grid));
+            try
+            {
+                var tilemap = new GameObject("Pits", typeof(Tilemap)).GetComponent<Tilemap>();
+                tilemap.transform.SetParent(grid.transform, false);
+                // İki hücrelik çukur: (2,3) ve (3,3).
+                tilemap.SetTile(new Vector3Int(2, 3, 0), ScriptableObject.CreateInstance<Tile>());
+                tilemap.SetTile(new Vector3Int(3, 3, 0), ScriptableObject.CreateInstance<Tile>());
+
+                Assert.IsTrue(PitHazard.NearestSafePoint(tilemap, new Vector3(2.15f, 3.5f, 0f), out var edge, out var depth));
+                Assert.AreEqual(0.15f, depth, 1e-4f, "Sol kenardan 0.15 içeride");
+                Assert.AreEqual(2f, edge.x, 1e-4f);
+                Assert.LessOrEqual(depth, PitHazard.EdgeGrace, "Kenar yardımı kapsar");
+
+                PitHazard.NearestSafePoint(tilemap, new Vector3(3f, 3.5f, 0f), out _, out var middle);
+                Assert.Greater(middle, PitHazard.EdgeGrace, "Çukurun ortası kurtarılmaz");
+            }
+            finally
+            {
+                Object.DestroyImmediate(grid);
+            }
+        }
     }
 }
