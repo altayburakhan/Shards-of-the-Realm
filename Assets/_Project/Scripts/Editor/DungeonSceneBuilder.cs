@@ -113,7 +113,8 @@ namespace ShardsOfTheRealm.EditorTools
         public const string CursedChestSpritePath = "Assets/_Project/Art/Biomes/Dungeon/cursed_chest_closed.png";
         public const string CursedChestOpenSpritePath = "Assets/_Project/Art/Biomes/Dungeon/cursed_chest_open.png";
         /// <summary>Zindan setinin dikenleri: beklerken yerde küçük uçlar, tetiklenince tam boy.</summary>
-        public const string TrapSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_15_02.png";
+        /// <summary>Kurulu diken: taş plaka ve deliklerden görünen uçlar (SHA-50: koyu zeminde kaybolmasın; eskisi dt_15_02).</summary>
+        public const string TrapSpritePath = "Assets/_Project/Art/World/Traps/trap_armed.png";
         public const string TrapFiredSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_12_02.png";
         /// <summary>Çukur (32x32 biyom karosu, Tools/world_art/dungeon_pit.py): zemin paletinden, kırık taş kenarlı.</summary>
         public const string PitSpritePath = DungeonTilesBuilder.ArtFolder + "pit.png";
