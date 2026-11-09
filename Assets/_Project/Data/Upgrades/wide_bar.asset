@@ -15,7 +15,7 @@ MonoBehaviour:
   id: wide_bar
   displayName: "Geni\u015F \xC7ubuk"
   description: "Element \xE7ubu\u011Funa +{0} yuva"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4a3352204be125647b448e8141acc8f6, type: 3}
   category: 2
   classId: mage
   subclass: Elementalist

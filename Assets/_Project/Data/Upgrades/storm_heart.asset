@@ -15,7 +15,7 @@ MonoBehaviour:
   id: storm_heart
   displayName: "F\u0131rt\u0131na Kalbi"
   description: "F\u0131rt\u0131na zinciri +{0} s\u0131\xE7rama"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8dce591a1a7302845bcd165b22a8e1c2, type: 3}
   category: 2
   classId: mage
   subclass: Elementalist

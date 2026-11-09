@@ -15,7 +15,7 @@ MonoBehaviour:
   id: alchemy
   displayName: Simya
   description: "\xDC\xE7l\xFC t\xFCretme a\xE7\u0131l\u0131r:\nZehir + Ate\u015F, Buhar + Y\u0131ld\u0131r\u0131m, Magma + Su, Kristal + Ate\u015F"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ac7b583dc3d43014090dd3a9044ac95f, type: 3}
   category: 2
   classId: mage
   subclass: Elementalist

@@ -23711,10 +23711,12 @@ MonoBehaviour:
   - Fighter
   - Sentinel
   - Runesmith
+  - Elementalist
   subclassIcons:
   - {fileID: 21300000, guid: 94d152448f2eae14699b540ac03421b2, type: 3}
   - {fileID: 21300000, guid: 676582d8e5ef6fe41afd68a39b3b7091, type: 3}
   - {fileID: 21300000, guid: 687b93ed8c9918d49a262f4365d1c4f3, type: 3}
+  - {fileID: 21300000, guid: 49fccf7fa5985084495a1128aa787ff9, type: 3}
   tip: {fileID: 525264775}
   rerollButton: {fileID: 487868657}
   rerollLabel: {fileID: 336893242}
