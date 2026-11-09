@@ -78,6 +78,8 @@ namespace ShardsOfTheRealm.Tests
         {
             Assert.AreEqual("hint.warrior.block.touch", ClassHints.TextKey(ClassHints.Hint.Block, true));
             Assert.AreEqual("hint.warrior.grit", ClassHints.TextKey(ClassHints.Hint.Grit, true), "Tuş adı yok");
+            Assert.AreEqual("hint.trap_dodge.touch", ClassHints.TextKey(ClassHints.Hint.TrapDodge, true));
+            Assert.IsTrue(ClassHints.IsGeneral(ClassHints.Hint.TrapDodge), "diken ipucu her sınıfta çıkar");
             Assert.AreEqual(0f, ClassHints.Alpha(0f, 5f));
             Assert.AreEqual(1f, ClassHints.Alpha(2f, 5f));
             Assert.AreEqual(0f, ClassHints.Alpha(5f + ClassHints.FadeSeconds, 5f));

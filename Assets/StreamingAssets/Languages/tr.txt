@@ -985,6 +985,8 @@ hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak b
 hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Sol Tık</color>: bütün Gerilimi harcar, önündekileri sersemletir.
 hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Saldırı</color> tuşu: bütün Gerilimi harcar, önündekileri sersemletir.
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
+hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Boşluk</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
+hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Takla</color> tuşuyla takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hud.curse = Lanet: {0}
 hud.curse_rooms = {0} bölüm
 mobile.attack = Saldırı

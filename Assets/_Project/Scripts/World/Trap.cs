@@ -34,6 +34,9 @@ namespace ShardsOfTheRealm.World
         public event Action<Trap> Fired;
         public event Action<Trap> Broken;
 
+        /// <summary>Herhangi bir tuzak oyuncuya gerçekten hasar verdi (takla ve dokunulmazlıkta değil; ipuçları dinler).</summary>
+        public static event Action<Trap> PlayerHurt;
+
         public int Damage => damage;
         public float RearmSeconds => rearmSeconds;
         public int TriggerCount { get; private set; }
@@ -74,7 +77,8 @@ namespace ShardsOfTheRealm.World
             if (!Rearm.TryUse(Time.time))
                 return false;
 
-            health.TakeDamage(new DamageInfo(damage, Vector2.zero, 0f, gameObject));
+            if (health.TakeDamage(new DamageInfo(damage, Vector2.zero, 0f, gameObject)) > 0)
+                PlayerHurt?.Invoke(this);
             TriggerCount++;
 
             if (spriteRenderer != null)
