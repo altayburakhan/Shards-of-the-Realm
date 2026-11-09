@@ -83,7 +83,7 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void NearestSafePoint_MeasuresHowDeepIntoThePit()
+        public void OnlyTheMiddleOfThePit_MakesYouFall()
         {
             var grid = new GameObject("Grid", typeof(Grid));
             try
@@ -97,10 +97,10 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsTrue(PitHazard.NearestSafePoint(tilemap, new Vector3(2.15f, 3.5f, 0f), out var edge, out var depth));
                 Assert.AreEqual(0.15f, depth, 1e-4f, "Sol kenardan 0.15 içeride");
                 Assert.AreEqual(2f, edge.x, 1e-4f);
-                Assert.LessOrEqual(depth, PitHazard.EdgeGrace, "Kenar yardımı kapsar");
-
-                PitHazard.NearestSafePoint(tilemap, new Vector3(3f, 3.5f, 0f), out _, out var middle);
-                Assert.Greater(middle, PitHazard.EdgeGrace, "Çukurun ortası kurtarılmaz");
+                Assert.IsFalse(PitHazard.IsDeepInPit(tilemap, new Vector3(2.15f, 3.5f, 0f)), "Kenardaki şerit basılabilir");
+                Assert.IsTrue(PitHazard.IsDeepInPit(tilemap, new Vector3(3f, 3.5f, 0f)), "Çukurun ortası düşürür");
+                Assert.IsTrue(PitHazard.IsDeepInPit(tilemap, new Vector3(2.5f, 3.5f, 0f)));
+                Assert.IsFalse(PitHazard.IsDeepInPit(tilemap, new Vector3(2.5f, 3.9f, 0f)), "Üst kenar da şerit");
             }
             finally
             {

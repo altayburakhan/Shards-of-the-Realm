@@ -8,40 +8,36 @@ using UnityEngine.Tilemaps;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Çukur katmanı. Bir canlının ayağı (çarpışma merkezi) çukur hücresine girince içine düşer:
+    /// Çukur katmanı. Bir canlının ayağı (çarpışma merkezi) çukurun FallDepth kadar içine girince düşer (kenardaki şerit
+    /// basılabilir; SHA-64: kenarı sıyırmak, takla tam kenarda bitmek öldürmez):
     /// oyuncu düşerse ölür ve oyun biter, düşman düşerse ölür (Kalkan Darbesi ile itilebilir).
     /// Yuvarlanırken çukurun üstünden geçilebilir; yuvarlanma çukurun üstünde biterse düşülür. Uçan düşmanlar düşmez.
-    /// Kenar yardımı (SHA-64): oyuncunun ayağı çukura en yakın sağlam kenardan en çok EdgeGrace kadar girdiyse (hızlıyken
-    /// kenarı sıyırmak, takla tam kenarda bitmek) oyuncu o kenarın EdgeMargin kadar dışına itilir. Nereden gelindiğine
-    /// bakılmaz, yalnız ne kadar içeri girildiğine: takla ortasında başlayıp kenarda biten de kurtulur. Çukurun çevresi
-    /// hep zemindir (PitCarver), itilen yer yürünebilir. Yardım EdgeGraceCooldown'da bir işler: bilerek içeri yürüyen ya
-    /// da çukurun ortasına düşen yine düşer.
     /// </summary>
     [RequireComponent(typeof(Tilemap))]
     public class PitHazard : MonoBehaviour, IHazardZone
     {
         /// <summary>
-        /// Ayağın en yakın sağlam kenardan bu kadar (birim) içerisi kenar sayılır. Çukurlar tek hücre (PitCarver): ortadaki
-        /// 0.6 x 0.6 alan kesin düşürür, çevresindeki 0.2 birimlik şerit kurtarır.
+        /// Ayak çukura en yakın sağlam kenardan bu kadar (birim) girince düşülür. Çukurlar tek hücre (PitCarver): ortadaki
+        /// 0.6 x 0.6 alan düşürür, çevresindeki 0.2 birimlik şerit basılabilir.
         /// </summary>
-        public const float EdgeGrace = 0.2f;
-        /// <summary>İtilen ayak kenarın bu kadar dışında durur (hemen yeniden içeri kaymasın).</summary>
-        public const float EdgeMargin = 0.08f;
-        /// <summary>Kenar yardımı en sık bu kadar saniyede bir.</summary>
-        public const float EdgeGraceCooldown = 0.5f;
+        public const float FallDepth = 0.2f;
 
         private readonly List<Collider2D> inside = new List<Collider2D>();
-        private readonly Dictionary<Rigidbody2D, float> lastRescue = new Dictionary<Rigidbody2D, float>();
         private Tilemap tilemap;
-
-        /// <summary>Kenar yardımı oyuncuyu geri itti.</summary>
-        public event Action<Rigidbody2D> Rescued;
 
         public event Action<Health> Fell;
 
         /// <summary>Bu nokta bir çukur hücresinin içinde mi?</summary>
         public static bool IsOverPit(Tilemap pits, Vector3 worldPoint) =>
             pits != null && pits.HasTile(pits.WorldToCell(worldPoint));
+
+        /// <summary>Nokta çukurun düşürecek kadar içinde mi (kenardan FallDepth'ten derin)?</summary>
+        public static bool IsDeepInPit(Tilemap pits, Vector3 worldPoint)
+        {
+            if (!IsOverPit(pits, worldPoint))
+                return false;
+            return !NearestSafePoint(pits, worldPoint, out _, out var depth) || depth > FallDepth;
+        }
 
         /// <summary>Düşmeye uygunsa düşürür ve true döner.</summary>
         public bool TryFall(Collider2D other)
@@ -58,10 +54,7 @@ namespace ShardsOfTheRealm.World
                 return false;
 
             var feet = other.bounds.center;
-            var isPlayer = movement != null;
-            if (!IsOverPit(Tilemap, feet))
-                return false;
-            if (isPlayer && TryRescue(body, feet))
+            if (!IsDeepInPit(Tilemap, feet))
                 return false;
 
             PitFall.Begin(body.gameObject, Tilemap.GetCellCenterWorld(Tilemap.WorldToCell(feet)));
@@ -100,23 +93,6 @@ namespace ShardsOfTheRealm.World
                 }
             }
             return !float.IsPositiveInfinity(depth);
-        }
-
-        /// <summary>Ayak çukura kenardan az girdiyse oyuncuyu en yakın kenarın biraz dışına iter (bekleme süresi dolduysa).</summary>
-        private bool TryRescue(Rigidbody2D body, Vector3 feet)
-        {
-            var now = Time.time;
-            if (lastRescue.TryGetValue(body, out var last) && now - last < EdgeGraceCooldown)
-                return false;
-            if (!NearestSafePoint(Tilemap, feet, out var edge, out var depth) || depth > EdgeGrace)
-                return false;
-            var outward = depth > 1e-4f ? (edge - (Vector2)feet) / depth : Vector2.zero;
-            var target = edge + outward * EdgeMargin;
-            lastRescue[body] = now;
-            body.position += target - (Vector2)feet;
-            body.linearVelocity = Vector2.zero;
-            Rescued?.Invoke(body);
-            return true;
         }
 
         private Tilemap Tilemap => tilemap != null ? tilemap : tilemap = GetComponent<Tilemap>();
