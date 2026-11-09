@@ -135,14 +135,28 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreateShieldSpecialAction() =>
             CreateButton("ShieldSpecial", "<Keyboard>/r", "<Gamepad>/leftShoulder");
 
-        /// <summary>Büyücünün element tuşları: 1 Ateş, 2 Su, 3 Yıldırım, 4 Toprak (MagicElement sırasıyla).</summary>
-        public static InputAction[] CreateElementActions() => new[]
+        /// <summary>
+        /// Büyücünün element tuşları: 1 Ateş, 2 Su, 3 Yıldırım, 4 Toprak (MagicElement sırasıyla). Gamepad ve telefonun
+        /// element düğmeleri (MobileControls) boştaki kontrollere bağlı: D-pad sol, doğu düğmesi, D-pad sağ, D-pad aşağı.
+        /// </summary>
+        public static readonly string[] ElementGamepadPaths =
         {
-            CreateButton("ElementFire", "<Keyboard>/1", "<Keyboard>/numpad1"),
-            CreateButton("ElementWater", "<Keyboard>/2", "<Keyboard>/numpad2"),
-            CreateButton("ElementLightning", "<Keyboard>/3", "<Keyboard>/numpad3"),
-            CreateButton("ElementEarth", "<Keyboard>/4", "<Keyboard>/numpad4"),
+            "<Gamepad>/dpad/left", "<Gamepad>/buttonEast", "<Gamepad>/dpad/right", "<Gamepad>/dpad/down",
         };
+
+        public static InputAction[] CreateElementActions()
+        {
+            var actions = new[]
+            {
+                CreateButton("ElementFire", "<Keyboard>/1", "<Keyboard>/numpad1"),
+                CreateButton("ElementWater", "<Keyboard>/2", "<Keyboard>/numpad2"),
+                CreateButton("ElementLightning", "<Keyboard>/3", "<Keyboard>/numpad3"),
+                CreateButton("ElementEarth", "<Keyboard>/4", "<Keyboard>/numpad4"),
+            };
+            for (var i = 0; i < actions.Length; i++)
+                actions[i].AddBinding(ElementGamepadPaths[i]);
+            return actions;
+        }
 
         public static InputAction CreateAimStickAction()
         {
@@ -295,6 +309,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     if (elementActions[i].WasPressedThisFrame())
                         caster.AddElement((MagicElement)i);
             var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
+            // Telefonda büyücü: ileri atış, büyü tuşundan (nişan) parmak kalkınca nişan yönüne.
+            if (mage && TouchControls)
+                attack = touchAttackAction.WasReleasedThisFrame();
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
             if (mage && blockAction.WasPressedThisFrame())
                 caster.TryCastAround();

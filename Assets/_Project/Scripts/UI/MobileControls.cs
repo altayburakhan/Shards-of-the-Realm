@@ -89,6 +89,22 @@ namespace ShardsOfTheRealm.UI
             new ButtonSpec("Interact", Core.Localization.Loc.Key("mobile.interact"), "<Gamepad>/buttonNorth", BottomLeft, new Vector2(198f, 94f), 25f),
         };
 
+        /// <summary>
+        /// Büyücünün element düğmeleri (SHA-41): sağdaki tuş kümesinin solunda yay biçiminde Ateş, Su, Yıldırım, Toprak;
+        /// PlayerInputReader.ElementGamepadPaths'e basar. Yalnızca büyücüde kurulur.
+        /// </summary>
+        public static readonly ButtonSpec[] ElementButtons =
+        {
+            new ButtonSpec("ElementFire", Core.Localization.Loc.Key("mobile.element_fire"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[0],
+                BottomRight, new Vector2(-232f, 36f), ButtonRadius),
+            new ButtonSpec("ElementWater", Core.Localization.Loc.Key("mobile.element_water"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[1],
+                BottomRight, new Vector2(-252f, 88f), ButtonRadius),
+            new ButtonSpec("ElementLightning", Core.Localization.Loc.Key("mobile.element_lightning"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[2],
+                BottomRight, new Vector2(-236f, 140f), ButtonRadius),
+            new ButtonSpec("ElementEarth", Core.Localization.Loc.Key("mobile.element_earth"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[3],
+                BottomRight, new Vector2(-198f, 178f), ButtonRadius),
+        };
+
         [SerializeField] private Font font;
 
         private static Sprite circleSprite;
@@ -140,6 +156,8 @@ namespace ShardsOfTheRealm.UI
             MoveStick = BuildMoveStick(root);
             foreach (var spec in Buttons)
                 views.Add(BuildButton(root, spec));
+            if (IsMage)
+                BuildMageButtons(root);
             PauseButton(root);
             ApplyLayout();
 
@@ -156,6 +174,39 @@ namespace ShardsOfTheRealm.UI
                 return;
             foreach (var view in views)
                 Mirror(view);
+        }
+
+        /// <summary>Oyuncu büyücü mü (büyü bileşeni açık)?</summary>
+        private static bool IsMage
+        {
+            get
+            {
+                var caster = FindFirstObjectByType<Gameplay.Player.MageCasting>();
+                return caster != null && caster.enabled;
+            }
+        }
+
+        /// <summary>
+        /// Büyücü düzeni: element düğmeleri (simgeleriyle), Saldırı tuşu "Büyü" (bırakınca nişan yönüne atar), Blok tuşu
+        /// "Çevre" (çevrene atar). Işınlanma, Z / R tarif tuşları ve iksir savaşçınınkiyle aynı yerde.
+        /// </summary>
+        private void BuildMageButtons(RectTransform root)
+        {
+            for (var i = 0; i < ElementButtons.Length; i++)
+            {
+                var view = BuildButton(root, ElementButtons[i]);
+                view.Icon.sprite = Gameplay.Player.MageCasting.ElementIcon((Gameplay.Player.MagicElement)i);
+                view.Icon.enabled = view.Icon.sprite != null;
+                view.Label.enabled = !view.Icon.enabled;
+                views.Add(view);
+            }
+            foreach (var view in views)
+            {
+                if (view.Spec.Name == "Attack")
+                    LocalizedText.Set(view.Label, Core.Localization.Loc.Key("mobile.cast"));
+                else if (view.Spec.Name == "Block")
+                    LocalizedText.Set(view.Label, Core.Localization.Loc.Key("mobile.around"));
+            }
         }
 
         /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, iksir sayısı, basılıyken parlama.</summary>
