@@ -106,10 +106,38 @@ namespace ShardsOfTheRealm.World
         public bool HasEquipmentPickupPrefab => equipmentPickupPrefab != null;
         public IReadOnlyList<EquipmentDefinition> EquipmentPool => equipmentPool;
 
+        private List<EquipmentDefinition> classPool;
+        private string classPoolFor;
+
+        /// <summary>Oyuncunun sınıfı (sahnede sınıf yoksa savaşçı).</summary>
+        public static string PlayerClass()
+        {
+            var loadout = FindAnyObjectByType<Gameplay.Player.PlayerClassLoadout>();
+            return loadout != null ? loadout.ClassId : Core.PlayerClasses.Warrior;
+        }
+
+        /// <summary>
+        /// Oyuncunun sınıfına düşebilen parçalar (SHA-38): büyücüye asa/odak, savaşçıya kılıç/kalkan; giysiler ikisine.
+        /// Savaşçının havuzu eskisiyle aynı kalır (asa/odak zaten yoktu), düşmelerin rastgele akışı değişmez.
+        /// </summary>
+        private List<EquipmentDefinition> ClassPool
+        {
+            get
+            {
+                var playerClass = PlayerClass();
+                if (classPool != null && classPoolFor == playerClass && classPool.Count <= equipmentPool.Count)
+                    return classPool;
+                classPoolFor = playerClass;
+                classPool = equipmentPool.FindAll(item => item != null && item.FitsClass(playerClass));
+                return classPool;
+            }
+        }
+
         public void SetEquipmentDrops(GameObject pickupPrefab, IEnumerable<EquipmentDefinition> pool)
         {
             equipmentPickupPrefab = pickupPrefab;
             equipmentPool = new List<EquipmentDefinition>(pool);
+            classPool = null;
         }
 
         public void SetScrollPickupPrefab(GameObject prefab) => scrollPickupPrefab = prefab;
@@ -163,7 +191,7 @@ namespace ShardsOfTheRealm.World
                 // Meydan okuma: garanti parça; Lanetli Arena: büyük ödül, daha çok altın.
                 var tier = EquipmentTierOdds.RollReward(RoomNumber, seed,
                     done.Cursed ? RewardGrade.Great : RewardGrade.Guaranteed, TierLuck);
-                DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, SeedHash.Combine(seed, TossStream), tier);
+                DropEquipment(EquipmentDrops.RollBoss(ClassPool, seed), at, SeedHash.Combine(seed, TossStream), tier);
                 DropGold(done.Cursed ? ChallengeShrine.CursedRewardGold : ChallengeShrine.RewardGold, at,
                     SeedHash.Combine(seed, GoldDrops.GoldStream), GoldSource.Chest);
             };
@@ -439,7 +467,7 @@ namespace ShardsOfTheRealm.World
             {
                 case MysteryOutcome.Treasure:
                     var tier = EquipmentTierOdds.RollReward(RoomNumber, seed, RewardGrade.Great, TierLuck);
-                    DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss, tier);
+                    DropEquipment(EquipmentDrops.RollBoss(ClassPool, seed), at, toss, tier);
                     break;
                 case MysteryOutcome.GoldRain:
                     DropGold(MysteryChest.GoldRainGold, at, toss, GoldSource.Chest);
@@ -451,7 +479,7 @@ namespace ShardsOfTheRealm.World
                     var curse = FindFirstObjectByType<Gameplay.Upgrades.PlayerCurse>();
                     if (curse != null)
                         curse.Apply(new SeededRandom(seed).Pick(Gameplay.Upgrades.PlayerCurse.Pool));
-                    DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), at, toss,
+                    DropEquipment(EquipmentDrops.RollBoss(ClassPool, seed), at, toss,
                         EquipmentTierOdds.RollReward(RoomNumber, seed, RewardGrade.Great, TierLuck));
                     break;
             }
@@ -635,7 +663,7 @@ namespace ShardsOfTheRealm.World
             glow.color = GuardianGlow;
             glow.intensity = 0.9f;
             glow.pointLightOuterRadius = 1.6f;
-            chest.Opened += opened => DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), opened.transform.position,
+            chest.Opened += opened => DropEquipment(EquipmentDrops.RollBoss(ClassPool, seed), opened.transform.position,
                 SeedHash.Combine(seed, TossStream),
                 EquipmentTierOdds.RollReward(RoomNumber, seed, RewardGrade.Great, TierLuck));
             if (guardian == null)
@@ -861,7 +889,7 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Bölüm kuralının ödülü: garanti bir parça (bölümle büyüyen ödül tieriyle), oyuncunun yanına.</summary>
         public EquipmentPickup DropRuleReward(Vector3 position, ulong seed, RewardGrade grade) =>
-            DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed), position, SeedHash.Combine(seed, TossStream),
+            DropEquipment(EquipmentDrops.RollBoss(ClassPool, seed), position, SeedHash.Combine(seed, TossStream),
                 EquipmentTierOdds.RollReward(RoomNumber, seed, grade, TierLuck));
 
         /// <summary>Eski nesneleri temizler, planı çıkarır ve nesneleri yerleştirir.</summary>
@@ -912,7 +940,7 @@ namespace ShardsOfTheRealm.World
                 if (instance.TryGetComponent(out Health health))
                 {
                     var drop = LootRoller.RollDrop(lootTable, mapSeed, enemyCount, point.Elite);
-                    var gear = EquipmentDrops.Roll(equipmentPool, mapSeed, enemyCount, point.Elite);
+                    var gear = EquipmentDrops.Roll(ClassPool, mapSeed, enemyCount, point.Elite);
                     var tossSeed = SeedHash.Combine(mapSeed, TossStream, (ulong)enemyCount);
                     var gold = GoldDrops.ForEnemy(point.Elite, tossSeed);
                     var orb = LootRoller.RollUpgradeOrb(mapSeed, enemyCount, point.Elite);
@@ -1095,7 +1123,7 @@ namespace ShardsOfTheRealm.World
             for (var i = 0; i < EquipmentDrops.BossDropCount; i++)
             {
                 var itemSeed = i == 0 ? seed : SeedHash.Combine(seed, (ulong)i);
-                var pickup = DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed, i), position,
+                var pickup = DropEquipment(EquipmentDrops.RollBoss(ClassPool, seed, i), position,
                     SeedHash.Combine(itemSeed, TossStream), EquipmentTierOdds.RollReward(RoomNumber, itemSeed, RewardGrade.Great, TierLuck));
                 if (first == null)
                     first = pickup;
