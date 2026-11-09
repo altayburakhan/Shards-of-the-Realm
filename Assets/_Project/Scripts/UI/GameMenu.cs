@@ -1106,6 +1106,26 @@ namespace ShardsOfTheRealm.UI
         /// </summary>
         private void PlaceRelicMarkers(BoundsInt bounds)
         {
+            var targets = RelicTargets();
+            for (var i = 0; i < Mathf.Max(targets.Count, relicMarkers.Count); i++)
+            {
+                if (i >= relicMarkers.Count)
+                {
+                    var marker = HudFactory.Fill(mapImage.rectTransform, "Relic", RelicColor);
+                    Place(marker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 9f));
+                    marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                    // Oyuncu işareti üstte kalsın.
+                    marker.transform.SetSiblingIndex(0);
+                    relicMarkers.Add(marker);
+                }
+                var cell = i < targets.Count ? exploration.CellOf(targets[i]) : (Vector2Int?)null;
+                PlaceMarker(relicMarkers[i], cell, bounds);
+            }
+        }
+
+        /// <summary>Altın baklava işaretlerinin yerleri: yadigârlar, işaretli saklı sandık, Gizli Bilgi'yle gizli duvarlar.</summary>
+        private static List<Vector3> RelicTargets()
+        {
             var targets = new List<Vector3>();
             foreach (var relic in FindObjectsByType<RelicPickup>(FindObjectsInactive.Exclude))
             {
@@ -1126,20 +1146,7 @@ namespace ShardsOfTheRealm.UI
                         targets.Add(wall.transform.position);
                 }
             }
-            for (var i = 0; i < Mathf.Max(targets.Count, relicMarkers.Count); i++)
-            {
-                if (i >= relicMarkers.Count)
-                {
-                    var marker = HudFactory.Fill(mapImage.rectTransform, "Relic", RelicColor);
-                    Place(marker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 9f));
-                    marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                    // Oyuncu işareti üstte kalsın.
-                    marker.transform.SetSiblingIndex(0);
-                    relicMarkers.Add(marker);
-                }
-                var cell = i < targets.Count ? exploration.CellOf(targets[i]) : (Vector2Int?)null;
-                PlaceMarker(relicMarkers[i], cell, bounds);
-            }
+            return targets;
         }
 
         private void DrawMap(BoundsInt bounds)
@@ -1459,6 +1466,7 @@ namespace ShardsOfTheRealm.UI
             var root = (RectTransform)transform;
 
             BuildBar(root);
+            BuildMinimap(root);
 
             var dim = HudFactory.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(dim);
@@ -1614,6 +1622,54 @@ namespace ShardsOfTheRealm.UI
             barTip.rectTransform.pivot = new Vector2(1f, 0f);
             barTip.transform.localScale = Vector3.one / BarScale;
             barTip.text = string.Empty;
+        }
+
+        /// <summary>Küçük haritanın kenarı (canvas birimi) ve şeridin üstündeki boşluk.</summary>
+        public const float MinimapSize = 72f;
+        public const float MinimapGap = 2f;
+
+        /// <summary>
+        /// Şeridin üstüne küçük harita (SHA-61; yalnız bilgisayarda, telefonda sağ alt çubuklara ayrıldı). Büyük haritanın
+        /// işaretlerini (MapMarkers) kullanır.
+        /// </summary>
+        private void BuildMinimap(RectTransform root)
+        {
+            if (PlatformInfo.IsMobile)
+                return;
+            var area = HudFactory.Rect(root, "Minimap", new Vector2(1f, 0f),
+                barOffset + new Vector2(-4f, BarSize.y * BarScale + MinimapGap), Vector2.one * MinimapSize);
+            area.pivot = new Vector2(1f, 0f);
+            if (itemFrame != null)
+                HudFactory.Sliced(area, "Frame", itemFrame);
+            else
+                HudFactory.Frame(area);
+            var view = new GameObject("View", typeof(RectTransform), typeof(RawImage));
+            view.transform.SetParent(area, false);
+            var raw = view.GetComponent<RawImage>();
+            raw.raycastTarget = false;
+            UiFactory.Stretch(raw.rectTransform);
+            raw.rectTransform.offsetMin = new Vector2(5f, 5f);
+            raw.rectTransform.offsetMax = new Vector2(-5f, -5f);
+            area.gameObject.AddComponent<Minimap>().Bind(() => exploration, raw, MapMarkers);
+        }
+
+        /// <summary>
+        /// Haritadaki işaretler (konum, renk, yalnız keşfedilince mi): çıkış, konuşulmamış Ölüm Meleği, alınmamış
+        /// yadigârlar, işaretli saklı sandık ve Gizli Bilgi'yle gizli duvarlar.
+        /// </summary>
+        private List<(Vector3 position, Color color, bool needsExplored)> MapMarkers()
+        {
+            var list = new List<(Vector3 position, Color color, bool needsExplored)>();
+            if (exit != null && exit.gameObject.activeInHierarchy)
+                list.Add((exit.transform.position, ExitColor, true));
+            foreach (var angel in FindObjectsByType<DeathAngel>(FindObjectsInactive.Exclude))
+            {
+                if (!angel.HasTalked)
+                    list.Add((angel.transform.position, AngelColor, true));
+            }
+            foreach (var target in RelicTargets())
+                list.Add((target, RelicColor, false));
+            return list;
         }
 
         /// <summary>Şeridin üstündeki ad yazısı (index &lt; 0 gizler).</summary>
