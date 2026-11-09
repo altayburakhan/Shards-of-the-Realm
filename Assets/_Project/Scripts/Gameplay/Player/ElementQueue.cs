@@ -61,6 +61,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             (MagicElement.Crystal, MagicElement.Fire, MagicElement.Prism),
         };
 
+        /// <summary>İkili birleşmeler (yardım ekranı için).</summary>
+        public static IReadOnlyList<(MagicElement a, MagicElement b, MagicElement result)> PairRecipes => Pairs;
+
+        /// <summary>Üçlü birleşmeler (Simya; yardım ekranı için).</summary>
+        public static IReadOnlyList<(MagicElement a, MagicElement b, MagicElement result)> TripleRecipes => Triples;
+
         /// <summary>
         /// a ile b birleşirse sonucu (sıra fark etmez; aynı element birleşmez, üst üste biner). allowTriples: Simya'yla
         /// türetilmiş elementler de birleşir (üçlü türetme).

@@ -1089,6 +1089,52 @@ hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nK
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
 hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Boşluk</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Takla</color> tuşuyla takla atarsan dikenlerin üstünden hasar almadan geçersin.
+hint.mage.element = Element çubuğa eklendi. <color=#ffd966>Sol Tık</color> ile ileri, <color=#ffd966>Sağ Tık</color> ile çevrene at.\nBirkaç element dizip birlikte atabilirsin.
+hint.mage.element.touch = Element çubuğa eklendi. <color=#ffd966>Büyü</color> ile ileri, <color=#ffd966>Çevre</color> ile çevrene at.\nBirkaç element dizip birlikte atabilirsin.
+hint.mage.combine = Elementler birleşti! Örneğin Ateş + Su = <color=#c8b0ff>Buhar</color>.\nİki farklı element yeni bir element olur; menüde Yetenekler'deki <color=#ffd966>Büyü Kitabı</color>'nda hepsi var.
+hint.mage.reaction = <color=#c8b0ff>Tepkime!</color> Büyün düşmanda iz bırakır (başındaki küçük simge).\nİzli düşmana başka element değince birleşip patlar: ıslak düşmana yıldırım zincirlenir.
+hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>Boşluk</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
+hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>Takla</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
+hint.mage.recipe = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>Z</color> ya da <color=#ffd966>R</color> tuşuna basılı tut;\nsonra kısa basınca aynı büyüyü çubuğu bozmadan atarsın.
+hint.mage.recipe.touch = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>Z</color> ya da <color=#ffd966>R</color> düğmesine basılı tut;\nsonra dokununca aynı büyüyü çubuğu bozmadan atarsın.
+spellbook.section = Büyüler
+spellbook.title = Büyü Kitabı
+spellbook.row_hint = Elementler ve birleşmeler
+spellbook.subtitle = Elementleri çubuğa diz, birleşsin, at
+spellbook.base = Temel elementler (1 2 3 4)
+spellbook.pairs = Birleşmeler: iki farklı element yeni bir element olur
+spellbook.triples = Üçlü birleşmeler (Simya)
+spellbook.triples_locked = Üçlü birleşmeler (Simya ile açılır)
+spellbook.reactions = Tepkimeler
+spellbook.reactions_text = Büyün vurduğu düşmanda kendi elementinin izini bırakır. İzli düşmana başka bir element değince ikisi yukarıdaki tabloya göre düşmanın üstünde birleşir ve patlar (ıslak düşmana yıldırım: zincir). Aynı element izi güçlendirir. Tepkimeler ve birleşmeler Yankı barını doldurur.
+element.fire = Ateş
+element.water = Su
+element.lightning = Yıldırım
+element.earth = Toprak
+element.steam = Buhar
+element.poison = Zehir
+element.magma = Magma
+element.storm = Fırtına
+element.thunder = Gök Gürültüsü
+element.crystal = Kristal
+element.rotflame = Çürük Alev
+element.stormcloud = Yıldırım Bulutu
+element.obsidian = Obsidyen
+element.prism = Prizma
+element.fire.effect = yakar
+element.water.effect = yavaşlatır ve iter
+element.lightning.effect = hızlıdır, ışın olur
+element.earth.effect = ağır mermi, zırhı kırar
+element.steam.effect = kör eder, çevrende bulut olur
+element.poison.effect = birikir, iyileşmeyi durdurur
+element.magma.effect = çok yakar, yanan zemin bırakır
+element.storm.effect = düşmanlar arasında zincirlenir
+element.thunder.effect = sersemletir ve iter
+element.crystal.effect = delip geçer, zırhı yok sayar
+element.rotflame.effect = yakar ve zehirler, ölen düşman çevresine bulaştırır
+element.stormcloud.effect = içindekileri saniyede bir çarpan bulut
+element.obsidian.effect = değdiği yerde birkaç saniye duvar olur
+element.prism.effect = uzun ışın, zırhı yok sayar
 hud.curse = Lanet: {0}
 hud.curse_rooms = {0} bölüm
 mobile.attack = Saldırı

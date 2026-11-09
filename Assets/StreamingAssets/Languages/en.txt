@@ -1087,6 +1087,52 @@ hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\n<co
 hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.\nBlock enemy hits first.
 hint.trap_dodge = Stepping on spikes hurts.\nPress <color=#ffd966>Space</color> to dodge roll over them without taking damage.
 hint.trap_dodge.touch = Stepping on spikes hurts.\nTap <color=#ffd966>Dodge</color> to roll over them without taking damage.
+hint.mage.element = Element added to the bar. <color=#ffd966>Left Click</color> casts forward, <color=#ffd966>Right Click</color> casts around you.\nStack several elements and cast them together.
+hint.mage.element.touch = Element added to the bar. <color=#ffd966>Cast</color> fires forward, <color=#ffd966>Around</color> casts around you.\nStack several elements and cast them together.
+hint.mage.combine = Elements combined! For example Fire + Water = <color=#c8b0ff>Steam</color>.\nTwo different elements make a new one; the <color=#ffd966>Spellbook</color> under Skills in the menu lists them all.
+hint.mage.reaction = <color=#c8b0ff>Reaction!</color> Your spells leave a mark on enemies (the small icon above them).\nHit a marked enemy with another element and they combine: lightning chains through wet enemies.
+hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Space</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
+hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Dodge</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
+hint.mage.recipe = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na short press then casts it again without touching the bar.
+hint.mage.recipe.touch = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na tap then casts it again without touching the bar.
+spellbook.section = Spells
+spellbook.title = Spellbook
+spellbook.row_hint = Elements and combos
+spellbook.subtitle = Stack elements on the bar, let them combine, cast
+spellbook.base = Base elements (1 2 3 4)
+spellbook.pairs = Combos: two different elements make a new one
+spellbook.triples = Triple combos (Alchemy)
+spellbook.triples_locked = Triple combos (unlocked by Alchemy)
+spellbook.reactions = Reactions
+spellbook.reactions_text = Your spells leave their element's mark on enemies. Hit a marked enemy with another element and the two combine on it by the table above and burst (lightning on a wet enemy: chain). The same element strengthens the mark. Reactions and combos fill your Echo bar.
+element.fire = Fire
+element.water = Water
+element.lightning = Lightning
+element.earth = Earth
+element.steam = Steam
+element.poison = Poison
+element.magma = Magma
+element.storm = Storm
+element.thunder = Thunder
+element.crystal = Crystal
+element.rotflame = Rot Flame
+element.stormcloud = Storm Cloud
+element.obsidian = Obsidian
+element.prism = Prism
+element.fire.effect = burns
+element.water.effect = slows and pushes
+element.lightning.effect = fast, becomes a beam
+element.earth.effect = heavy bolt, breaks armor
+element.steam.effect = blinds, leaves a cloud around you
+element.poison.effect = stacks, stops healing
+element.magma.effect = burns hard, leaves burning ground
+element.storm.effect = chains between enemies
+element.thunder.effect = stuns and pushes
+element.crystal.effect = pierces, ignores armor
+element.rotflame.effect = burns and poisons, spreads when the enemy dies
+element.stormcloud.effect = a cloud that strikes everyone inside every second
+element.obsidian.effect = becomes a wall where it lands for a few seconds
+element.prism.effect = long beam, ignores armor
 hud.curse = Curse: {0}
 hud.curse_rooms = {0} floors
 mobile.attack = Attack
