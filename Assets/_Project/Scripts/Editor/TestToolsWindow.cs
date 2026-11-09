@@ -51,8 +51,23 @@ namespace ShardsOfTheRealm.EditorTools
             var chosen = EditorGUILayout.Popup("Play'de sınıf", index, ClassNames);
             if (chosen != index)
                 EditorPrefs.SetString(Core.PlayerClasses.EditorPlayClassKey, ClassIds[chosen]);
-            if (Application.isPlaying)
-                EditorGUILayout.HelpBox("Sınıf oyuncu kurulurken uygulanır: değişiklik bir sonraki Play'de geçerli.", MessageType.None);
+            if (!Application.isPlaying)
+                return;
+            // Play'de: sınıfı hemen değiştir (sahne yeniden yüklenir), büyücü araçları (SHA-43).
+            if (GUILayout.Button("Sınıfı şimdi değiştir (sahne yeniden yüklenir)"))
+            {
+                UI.SandboxCheatPanel.SwitchClass();
+                EditorPrefs.SetString(Core.PlayerClasses.EditorPlayClassKey, Core.PlayerClasses.Selected);
+            }
+            var echo = Object.FindFirstObjectByType<Gameplay.Player.MageEcho>();
+            if (echo != null && echo.isActiveAndEnabled)
+            {
+                EditorGUILayout.BeginHorizontal();
+                if (GUILayout.Button("Yankıyı doldur"))
+                    UI.SandboxCheatPanel.FillEcho();
+                UI.SandboxCheatPanel.ShowMarks = EditorGUILayout.ToggleLeft("İzleri göster", UI.SandboxCheatPanel.ShowMarks);
+                EditorGUILayout.EndHorizontal();
+            }
         }
 
         // --- Kasa ---

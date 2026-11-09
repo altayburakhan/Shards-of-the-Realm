@@ -1233,6 +1233,9 @@ camp.tablet_reward = Unlocks when all three shards are collected: {0}
 sandbox.give_shard = Give crystal shard
 sandbox.reset_shards = Reset shards
 sandbox.reset_hints = Reset class hints
+sandbox.switch_class = Switch class: {0} → {1}
+sandbox.fill_echo = Fill Echo
+sandbox.show_marks = Show marks
 
 # ------------------------------------------------------------
 # Story

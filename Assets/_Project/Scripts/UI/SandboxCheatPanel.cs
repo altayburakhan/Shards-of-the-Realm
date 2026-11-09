@@ -210,6 +210,8 @@ namespace ShardsOfTheRealm.UI
         {
             if (!IsEnabled)
                 return;
+            if (ShowMarks)
+                DrawMarks();
             var scale = Screen.height / ReferenceHeight;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             var screenHeight = ReferenceHeight;
@@ -247,12 +249,86 @@ namespace ShardsOfTheRealm.UI
                 FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
             if (GUILayout.Button(Loc.Get("sandbox.reset_hints")))
                 ClassHints.ResetSeen();
+            DrawMage();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Loc.Get("sandbox.give_shard")))
                 FindFirstObjectByType<ShardTabletScreen>()?.GrantNext();
             if (GUILayout.Button(Loc.Get("sandbox.reset_shards")))
                 ShardTabletScreen.ResetShards();
             GUILayout.EndHorizontal();
+        }
+
+        // ---- Büyücü (SHA-43) ----
+
+        /// <summary>"İzleri göster": düşmanların başında element izi ve kalan süresi yazıyla (Test Araçları da açar).</summary>
+        public static bool ShowMarks { get; set; }
+
+        private readonly List<ElementMarks> shownMarks = new List<ElementMarks>();
+        private float marksScannedAt = -1f;
+
+        /// <summary>Sınıf değiştirme, Yankı'yı doldurma ve izleri gösterme.</summary>
+        private void DrawMage()
+        {
+            var mage = Core.PlayerClasses.IsMage(Core.PlayerClasses.Selected);
+            var current = Loc.Get(mage ? "class.mage.name" : "class.warrior.name");
+            var other = Loc.Get(mage ? "class.warrior.name" : "class.mage.name");
+            if (GUILayout.Button(Loc.Format("sandbox.switch_class", current, other)))
+                SwitchClass();
+            var echo = FindFirstObjectByType<MageEcho>();
+            if (echo != null && echo.isActiveAndEnabled)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Loc.Get("sandbox.fill_echo")))
+                    FillEcho();
+                ShowMarks = GUILayout.Toggle(ShowMarks, Loc.Get("sandbox.show_marks"));
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        /// <summary>Öbür sınıfa geçer: seçili sınıfı değiştirir ve sahneyi yeniden yükler (sınıf Awake'te kurulur).</summary>
+        public static void SwitchClass()
+        {
+            var next = Core.PlayerClasses.IsMage(Core.PlayerClasses.Selected) ? Core.PlayerClasses.Warrior : Core.PlayerClasses.Mage;
+            Core.PlayerClasses.Selected = next;
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(scene.name);
+        }
+
+        /// <summary>Büyücünün Yankı barını doldurur.</summary>
+        public static void FillEcho()
+        {
+            var echo = FindFirstObjectByType<MageEcho>();
+            if (echo != null)
+                echo.Add(MageEcho.Max);
+        }
+
+        /// <summary>Düşmanların başında izin adı ve kalan süresi (ekran koordinatında, ölçeksiz).</summary>
+        private void DrawMarks()
+        {
+            var camera = Camera.main;
+            if (camera == null)
+                return;
+            if (Time.unscaledTime - marksScannedAt > 0.25f)
+            {
+                marksScannedAt = Time.unscaledTime;
+                shownMarks.Clear();
+                shownMarks.AddRange(FindObjectsByType<ElementMarks>(FindObjectsSortMode.None));
+            }
+            var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, richText = true, fontSize = 13 };
+            foreach (var marks in shownMarks)
+            {
+                if (marks == null || !marks.Mark.HasValue)
+                    continue;
+                var screen = camera.WorldToScreenPoint(marks.transform.position + Vector3.up * 1.1f);
+                if (screen.z < 0f)
+                    continue;
+                var element = marks.Mark.Value;
+                var left = marks.Remaining;
+                var time = float.IsPositiveInfinity(left) ? "∞" : left.ToString("0.0");
+                var color = ColorUtility.ToHtmlStringRGB(MageCasting.ElementColor(element));
+                var text = $"<color=#{color}>{Loc.Get("element." + element.ToString().ToLowerInvariant())} {time}</color>";
+                GUI.Label(new Rect(screen.x - 70f, Screen.height - screen.y - 10f, 140f, 20f), text, style);
+            }
         }
 
         private void DrawUpgrades()

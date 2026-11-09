@@ -1235,6 +1235,9 @@ camp.tablet_reward = Üç parça toplanınca açılır: {0}
 sandbox.give_shard = Kristal parçası ver
 sandbox.reset_shards = Parçaları sıfırla
 sandbox.reset_hints = Sınıf ipuçlarını sıfırla
+sandbox.switch_class = Sınıfı değiştir: {0} → {1}
+sandbox.fill_echo = Yankıyı doldur
+sandbox.show_marks = İzleri göster
 
 # ------------------------------------------------------------
 # Hikâye

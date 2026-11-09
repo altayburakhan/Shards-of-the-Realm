@@ -56,6 +56,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public bool Has(MagicElement element) => Mark == element;
 
+        /// <summary>İzin kalan süresi (sn); elitin kalıcı izinde sonsuz, iz yoksa 0 (Sandbox "İzleri göster").</summary>
+        public float Remaining
+        {
+            get
+            {
+                if (mark.HasValue && Clock() < until)
+                    return until - Clock();
+                return Mark.HasValue ? float.PositiveInfinity : 0f;
+            }
+        }
+
         private MagicElement? EliteMark
         {
             get
