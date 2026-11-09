@@ -173,9 +173,16 @@ namespace ShardsOfTheRealm.UI
             return string.Join("  ·  ", parts);
         }
 
+        /// <summary>Fiziksel tipin parşömen üstündeki rengi (koyu demir grisi).</summary>
+        private static readonly Color PhysicalInk = new Color(0.32f, 0.33f, 0.38f);
+        /// <summary>Tip renkleri karanlık zemin için açık; parşömende okunsun diye mürekkebe doğru bu kadar koyulaşır.</summary>
+        public const float TypeInkBlend = 0.45f;
+
+        /// <summary>Hasar tipinin adı, parşömen üstünde okunacak koyulukta kendi renginde.</summary>
         private static string TypeName(DamageType type)
         {
-            var color = DamageNumberStyle.TypeColor(type) ?? new Color(0.85f, 0.85f, 0.85f);
+            var typeColor = DamageNumberStyle.TypeColor(type);
+            var color = typeColor.HasValue ? Color.Lerp(typeColor.Value, Ink, TypeInkBlend) : PhysicalInk;
             return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{Loc.Get(DamageTypes.Key(type))}</color>";
         }
 
