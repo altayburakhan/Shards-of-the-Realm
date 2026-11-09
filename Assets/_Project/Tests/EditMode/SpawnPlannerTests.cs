@@ -184,6 +184,35 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
+        public void Traps_NeverBlockAPassage()
+        {
+            for (ulong seed = 0; seed < 10; seed++)
+            {
+                var (map, plan) = Plan(seed, new GenerationSettings { trapChance = 1f, enemyDensity = 0f });
+                var traps = new HashSet<Vector2Int>(plan.OfKind(SpawnKind.Trap).Select(t => t.Cell));
+                Assert.AreEqual(Reachable(map, new HashSet<Vector2Int>()) - traps.Count, Reachable(map, traps),
+                    "Tuzağa basmadan her yere gidilebilmeli (seed " + seed + ")");
+            }
+        }
+
+        private static int Reachable(MapData map, HashSet<Vector2Int> blocked)
+        {
+            var seen = new HashSet<Vector2Int> { map.Start };
+            var queue = new Queue<Vector2Int>(seen);
+            var neighbors = new List<Vector2Int>();
+            while (queue.Count > 0)
+            {
+                map.GetNeighbors4(queue.Dequeue(), neighbors);
+                foreach (var next in neighbors)
+                {
+                    if (map.IsWalkable(next) && !blocked.Contains(next) && seen.Add(next))
+                        queue.Enqueue(next);
+                }
+            }
+            return seen.Count;
+        }
+
+        [Test]
         public void Variants_StayInRangeAndBothAppear()
         {
             var seen = new HashSet<int>();
