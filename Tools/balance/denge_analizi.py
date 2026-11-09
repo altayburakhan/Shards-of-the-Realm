@@ -523,6 +523,12 @@ def choose(build, options, floor, hit_rate, rng, smart):
     return best
 
 
+def great_luck(floor):
+    """Büyük ödülün (boss eşyası, Gizem sandığı) şansı: EquipmentTierOdds.RewardLuck(Great)."""
+    t = min(1.0, max(0.0, (floor - 1) / 23))
+    return max(1.0, 0.5 + 1.3 * t + 0.3)
+
+
 def roll_tier(game, floor, rng, luck=0.0):
     weights = list(game.tier_weights(floor))
     for i in range(len(weights) - 1):
@@ -532,6 +538,11 @@ def roll_tier(game, floor, rng, luck=0.0):
         moved = weights[i] * frac
         weights[i] -= moved
         weights[i + 1] += moved
+    # Bölüm sınırı (EquipmentTierOdds.Cap): 5. bölümden önce mor, 9. bölümden önce turuncu yok.
+    top = 2 if floor < 5 else 3 if floor < 9 else 4
+    for i in range(top + 1, len(weights)):
+        weights[top] += weights[i]
+        weights[i] = 0.0
     roll = rng.random() * sum(weights)
     for i, w in enumerate(weights):
         roll -= w
@@ -600,7 +611,7 @@ def simulate(game, scenario, floors, args, rng):
                 if not pool:
                     continue
                 item = rng.choice(pool)
-                tier = roll_tier(game, floor, rng, 0.0 if floor not in game.boss_rooms else 1.0)
+                tier = roll_tier(game, floor, rng, 0.0 if floor not in game.boss_rooms else great_luck(floor))
                 trial = build.copy()
                 trial.gear[slot] = (item, tier, floor)
                 if gear_value(trial, floor, args.isabet) > gear_value(build, floor, args.isabet) * 1.01:

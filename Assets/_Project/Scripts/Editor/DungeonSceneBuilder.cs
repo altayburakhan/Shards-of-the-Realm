@@ -69,7 +69,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>8. bölümün sonundaki ara boss Deli Asker.</summary>
         public static string BossPrefabPath(string root) => root + "/Prefabs/Enemies/MadSoldier.prefab";
         public const string MadSoldierName = BossController.DisplayName;
-        public const int MadSoldierMaxHealth = 600;
+        public const int MadSoldierMaxHealth = 850;
         /// <summary>Deli Asker kareleri: 128 px karakter, Enemies/MadSoldier/madsoldier_*.</summary>
         public const string MadSoldierFolder = "MadSoldier";
         public const string MadSoldierPrefix = "madsoldier";

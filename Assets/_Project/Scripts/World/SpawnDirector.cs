@@ -1084,7 +1084,10 @@ namespace ShardsOfTheRealm.World
             return pickup;
         }
 
-        /// <summary>Boss EquipmentDrops.BossDropCount parça düşürür (boss arenası haritasında); ilki döner.</summary>
+        /// <summary>
+        /// Boss EquipmentDrops.BossDropCount parça düşürür (boss arenası haritasında); ilki döner. Tier büyük ödül gibi
+        /// atılır (en az yeşil, bölümle iyileşir; SHA-68).
+        /// </summary>
         public EquipmentPickup DropBossEquipment(MapData map, ulong seed, Vector3 position)
         {
             currentMap = map;
@@ -1093,7 +1096,7 @@ namespace ShardsOfTheRealm.World
             {
                 var itemSeed = i == 0 ? seed : SeedHash.Combine(seed, (ulong)i);
                 var pickup = DropEquipment(EquipmentDrops.RollBoss(equipmentPool, seed, i), position,
-                    SeedHash.Combine(itemSeed, TossStream), EquipmentTierOdds.Roll(RoomNumber, itemSeed, TierLuck));
+                    SeedHash.Combine(itemSeed, TossStream), EquipmentTierOdds.RollReward(RoomNumber, itemSeed, RewardGrade.Great, TierLuck));
                 if (first == null)
                     first = pickup;
             }
