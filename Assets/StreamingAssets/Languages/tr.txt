@@ -83,6 +83,8 @@ subclass.sentinel.name = Sentinel
 subclass.sentinel.description = Savunma ve karşı saldırı odaklı yol.
 subclass.runesmith.name = Rünbilimci
 subclass.runesmith.description = Büyünün biçimini değiştiren yol: çatal, sekme, yörünge, gecikme ve ayna.
+subclass.elementalist.name = Elementçi
+subclass.elementalist.description = Türetmeyi ve tepkimeleri derinleştiren yol: geniş çubuk, üçlü türetme, yanık, zehir ve zincir.
 
 # ------------------------------------------------------------
 # Karakter yaratma
@@ -323,6 +325,26 @@ upgrade.mirror_rune.name = Ayna Rünü
 upgrade.mirror_rune.tier1 = Yankı hayaleti {0} sn uzun kalır
 upgrade.mirror_rune.tier2 = Yankı hayaleti {0} sn uzun kalır\nHayalet sürerken sonraki ışınlanma da hayalet bırakır (aynı anda {1} Yankı)
 upgrade.mirror_rune.tier3 = Yankı hayaleti {0} sn uzun kalır\nAynı anda {1} Yankı\nYankı ölürken son büyüyü {2} kat güçle atar
+upgrade.wide_bar.name = Geniş Çubuk
+upgrade.wide_bar.tier1 = Element çubuğuna +{0} yuva
+upgrade.wide_bar.tier2 = Element çubuğuna +{0} yuva
+upgrade.wide_bar.tier3 = Element çubuğuna +{0} yuva\nDolu çubukla atış %{1} güçlü
+upgrade.alchemy.name = Simya
+upgrade.alchemy.tier1 = Üçlü türetme açılır:\nZehir + Ateş, Buhar + Yıldırım, Magma + Su, Kristal + Ateş
+upgrade.alchemy.tier2 = Üçlü türetme açık\nTüretilmiş elementler %{1} güçlü
+upgrade.alchemy.tier3 = Türetilmiş elementler %{1} güçlü\nÜçlüler %{2} güçlü, her üçlü atış Yankı doldurur
+upgrade.crimson_ember.name = Kızıl Kor
+upgrade.crimson_ember.tier1 = Yanık {0} kez birikir
+upgrade.crimson_ember.tier2 = Yanık {0} kez birikir\nYanan düşman ölünce Yanık yakındakine sıçrar
+upgrade.crimson_ember.tier3 = Yanık {0} kez birikir, ölünce sıçrar\nYanık'la ölen düşman küçük bir patlamayla çevresine vurur
+upgrade.swamp_spirit.name = Bataklık Ruhu
+upgrade.swamp_spirit.tier1 = Zehirli izi {0} sn sürer
+upgrade.swamp_spirit.tier2 = Zehirli izi {0} sn sürer\nZehirli düşman büyülerden %{1} fazla hasar alır
+upgrade.swamp_spirit.tier3 = Zehirli izi {0} sn, büyülerden %{1} fazla hasar\nZehirli ölen düşmanın yerinde zehir birikintisi kalır
+upgrade.storm_heart.name = Fırtına Kalbi
+upgrade.storm_heart.tier1 = Fırtına zinciri +{0} sıçrama
+upgrade.storm_heart.tier2 = Fırtına zinciri +{0} sıçrama\nZincirin değdiği düşman Yüklü izi alır
+upgrade.storm_heart.tier3 = Fırtına zinciri +{0} sıçrama, Yüklü izi bırakır\nZincir her sıçramada %{2} güçlenir
 upgrade.sturdy_shield.name = Sağlam Kalkan
 upgrade.sturdy_shield.tier1 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBloktan dolan Gerilim %{1} fazla
 upgrade.sturdy_shield.tier2 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBlok yaparken %{1} daha hızlı yürürsün\nBloktan dolan Gerilim %{2} fazla

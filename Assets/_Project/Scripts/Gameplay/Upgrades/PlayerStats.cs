@@ -124,6 +124,36 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         MirrorGhosts,
         /// <summary>Ayna Rünü 3: hayalet ölürken son büyüyü bu kat güçle atar (0 = atmaz).</summary>
         MirrorFinale,
+        /// <summary>Geniş Çubuk: element çubuğunun ek yuvası (3 + bu).</summary>
+        BarCapacity,
+        /// <summary>Geniş Çubuk 3: dolu çubukla atışın hasar artışı (0.25 = %25).</summary>
+        FullBarDamage,
+        /// <summary>Simya: 1 ise üçlü türetme açık (Çürük Alev, Yıldırım Bulutu, Obsidyen, Prizma).</summary>
+        TripleDerive,
+        /// <summary>Simya 2: türetilmiş elementlerin hasar artışı (0.2 = %20).</summary>
+        DerivedDamageBonus,
+        /// <summary>Simya 3: üçlü elementlerin hasar artışı (0.4 = %40).</summary>
+        TripleDamageBonus,
+        /// <summary>Simya 3: 1 ise üçlü element içeren her atış Yankı doldurur.</summary>
+        TripleEcho,
+        /// <summary>Kızıl Kor: Yanık bu kadar kez birikir (1 = birikmez).</summary>
+        BurnStacks,
+        /// <summary>Kızıl Kor 2: 1 ise yanan düşman ölünce Yanık yakındakine sıçrar.</summary>
+        BurnSpread,
+        /// <summary>Kızıl Kor 3: 1 ise Yanık'la ölen düşman küçük patlama yapar.</summary>
+        BurnBlast,
+        /// <summary>Bataklık Ruhu: Zehirli izinin süresi (sn; 0 = olağan iz süresi).</summary>
+        PoisonMarkSeconds,
+        /// <summary>Bataklık Ruhu 2: zehirli düşmanın büyülerden aldığı ek hasar (0.15 = %15).</summary>
+        PoisonVulnerability,
+        /// <summary>Bataklık Ruhu 3: 1 ise zehirli ölen düşmanın yerinde zehir birikintisi kalır.</summary>
+        PoisonPuddle,
+        /// <summary>Fırtına Kalbi: zincirin ek sıçrama sayısı.</summary>
+        ChainBonusJumps,
+        /// <summary>Fırtına Kalbi 2: 1 ise zincirin değdiği düşman Yüklü izi alır.</summary>
+        ChainCharge,
+        /// <summary>Fırtına Kalbi 3: zincir her sıçramada bu kadar güçlenir (0.1 = %10).</summary>
+        ChainGrowth,
     }
 
     public enum StatOperation
@@ -179,6 +209,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.BounceDamage:
                 case PlayerStat.DelayDamage:
                 case PlayerStat.DelayLinkDamage:
+                case PlayerStat.FullBarDamage:
+                case PlayerStat.DerivedDamageBonus:
+                case PlayerStat.TripleDamageBonus:
+                case PlayerStat.PoisonVulnerability:
+                case PlayerStat.ChainGrowth:
                     return true;
                 default:
                     return false;

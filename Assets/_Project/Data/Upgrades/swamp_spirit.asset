@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: swamp_spirit
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: swamp_spirit
+  displayName: "Batakl\u0131k Ruhu"
+  description: "Zehirli izi {0} sn s\xFCrer"
+  icon: {fileID: 0}
+  category: 2
+  classId: mage
+  subclass: Elementalist
+  tiers:
+  - description: "Zehirli izi {0} sn s\xFCrer"
+    modifiers:
+    - stat: 73
+      operation: 0
+      value: 8
+  - description: "Zehirli izi {0} sn s\xFCrer\nZehirli d\xFC\u015Fman b\xFCy\xFClerden %{1} fazla hasar al\u0131r"
+    modifiers:
+    - stat: 73
+      operation: 0
+      value: 8
+    - stat: 74
+      operation: 0
+      value: 0.15
+  - description: "Zehirli izi {0} sn, b\xFCy\xFClerden %{1} fazla hasar\nZehirli \xF6len d\xFC\u015Fman\u0131n yerinde zehir birikintisi kal\u0131r"
+    modifiers:
+    - stat: 73
+      operation: 0
+      value: 8
+    - stat: 74
+      operation: 0
+      value: 0.15
+    - stat: 75
+      operation: 0
+      value: 1
+  modifiers: []
+  healPercent: 0
+  effect: 0
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

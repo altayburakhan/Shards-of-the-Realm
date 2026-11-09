@@ -10,7 +10,7 @@ namespace ShardsOfTheRealm.EditorTools
     /// savaşçıya çıkar; büyücüye aynı değerlerle Büyü Gücü (büyü hasarı) ve Hızlı Söz (atış hızı) çıkar. Diğer genel
     /// yükseltmeler (Çeviklik, Dayanıklılık, Keskin Göz, İyileşme, Fiziksel Direnç) iki sınıfta da aynıdır.
     /// Büyücü karşılığı ilk kurulurken savaşçınınkinin o anki değerleri kopyalanır; sonra Unity'deki ayarlar korunur.
-    /// Büyücünün alt dalları: Rünbilimci (SHA-36: büyünün biçimi). Kademe değerleri yalnızca asset ilk kurulurken (ya da
+    /// Büyücünün alt dalları: Rünbilimci (SHA-36: büyünün biçimi), Elementçi (SHA-37: türetme ve tepkimeler). Kademe değerleri yalnızca asset ilk kurulurken (ya da
     /// resetValues ile) yazılır; açıklamalar tr.txt'den ({0}, {1}... kademenin değerleri, yazıldıkları sırayla).
     /// </summary>
     public static class MageUpgradesBuilder
@@ -23,6 +23,7 @@ namespace ShardsOfTheRealm.EditorTools
         };
 
         public const string Runesmith = "Runesmith";
+        public const string Elementalist = "Elementalist";
 
         private static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";
 
@@ -75,6 +76,35 @@ namespace ShardsOfTheRealm.EditorTools
                     Add(PlayerStat.MirrorFinale, 3f)));
         }
 
+        /// <summary>Elementçi'nin tier'lı yükseltmeleri (SHA-37).</summary>
+        private static void ApplyElementalist()
+        {
+            Tiered("wide_bar", "Geniş Çubuk", Elementalist,
+                Tier(T("wide_bar.tier1"), Add(PlayerStat.BarCapacity, 1f)),
+                Tier(T("wide_bar.tier2"), Add(PlayerStat.BarCapacity, 2f)),
+                Tier(T("wide_bar.tier3"), Add(PlayerStat.BarCapacity, 2f), Add(PlayerStat.FullBarDamage, 0.25f)));
+            Tiered("alchemy", "Simya", Elementalist,
+                Tier(T("alchemy.tier1"), Add(PlayerStat.TripleDerive, 1f)),
+                Tier(T("alchemy.tier2"), Add(PlayerStat.TripleDerive, 1f), Add(PlayerStat.DerivedDamageBonus, 0.2f)),
+                Tier(T("alchemy.tier3"), Add(PlayerStat.TripleDerive, 1f), Add(PlayerStat.DerivedDamageBonus, 0.2f),
+                    Add(PlayerStat.TripleDamageBonus, 0.4f), Add(PlayerStat.TripleEcho, 1f)));
+            Tiered("crimson_ember", "Kızıl Kor", Elementalist,
+                Tier(T("crimson_ember.tier1"), Add(PlayerStat.BurnStacks, 2f)),
+                Tier(T("crimson_ember.tier2"), Add(PlayerStat.BurnStacks, 3f), Add(PlayerStat.BurnSpread, 1f)),
+                Tier(T("crimson_ember.tier3"), Add(PlayerStat.BurnStacks, 3f), Add(PlayerStat.BurnSpread, 1f),
+                    Add(PlayerStat.BurnBlast, 1f)));
+            Tiered("swamp_spirit", "Bataklık Ruhu", Elementalist,
+                Tier(T("swamp_spirit.tier1"), Add(PlayerStat.PoisonMarkSeconds, 8f)),
+                Tier(T("swamp_spirit.tier2"), Add(PlayerStat.PoisonMarkSeconds, 8f), Add(PlayerStat.PoisonVulnerability, 0.15f)),
+                Tier(T("swamp_spirit.tier3"), Add(PlayerStat.PoisonMarkSeconds, 8f), Add(PlayerStat.PoisonVulnerability, 0.15f),
+                    Add(PlayerStat.PoisonPuddle, 1f)));
+            Tiered("storm_heart", "Fırtına Kalbi", Elementalist,
+                Tier(T("storm_heart.tier1"), Add(PlayerStat.ChainBonusJumps, 1f)),
+                Tier(T("storm_heart.tier2"), Add(PlayerStat.ChainBonusJumps, 2f), Add(PlayerStat.ChainCharge, 1f)),
+                Tier(T("storm_heart.tier3"), Add(PlayerStat.ChainBonusJumps, 2f), Add(PlayerStat.ChainCharge, 1f),
+                    Add(PlayerStat.ChainGrowth, 0.1f)));
+        }
+
         private static void Tiered(string id, string displayName, string subclass, params UpgradeTier[] tiers)
         {
             var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf(id));
@@ -105,6 +135,7 @@ namespace ShardsOfTheRealm.EditorTools
             overwrite = resetValues;
             turkish = null;
             ApplyRunesmith();
+            ApplyElementalist();
             foreach (var (warriorId, mageId, name, description) in Counterparts)
             {
                 var warrior = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf(warriorId));
