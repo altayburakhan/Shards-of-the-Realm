@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "B\xFCy\xFC G\xFCc\xFC"
   description: "+{0} b\xFCy\xFC hasar\u0131"
   effect: 1
-  valuePerLevel: 0.5
+  valuePerLevel: 0.4
   costs: 2800000073000000d200000040010000c2010000i
   branch: 1
   tier: 0
