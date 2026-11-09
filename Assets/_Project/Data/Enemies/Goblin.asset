@@ -26,7 +26,7 @@ MonoBehaviour:
   aggroRange: 6
   attackDamage: 8
   attackRange: 1
-  attackWindup: 0.1
+  attackWindup: 0.16
   attackRecovery: 0.8
   attackCooldown: 0.6
   attackKnockback: 3
