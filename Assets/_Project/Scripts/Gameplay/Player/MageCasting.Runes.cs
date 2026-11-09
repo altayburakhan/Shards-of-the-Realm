@@ -116,6 +116,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 }
             }
             ApplyBounce(bolt, spell);
+            AddRuneTrail(bolt);
             if (canSplit && !delayed)
                 ApplySplit(bolt, spell, heavy, damage, critical);
             return bolt;

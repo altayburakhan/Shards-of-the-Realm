@@ -261,10 +261,25 @@ def warrior_arms(px):
     paste(px, 'warrior_sword.png', -254, 0)
     paste(px, 'warrior_shield.png', 195, 0)
 
+def mage_arms(px):
+    # HUD'a yaslanmis buyucu takimi (PixelLab, HUD paletiyle; SHA-40): solda (kilic hatti yerine) kanadin ucuna dayali
+    # kristal asa, sagda (kalkan hatti yerine) kanadin kenarina dayali buyu kitabi.
+    paste(px, 'mage_staff.png', -254, 0)
+    paste(px, 'mage_tome.png', 195, 0)
+
 HUD_CLASS = 'warrior'
 # Govdenin arkasindaki sus ve onundeki sus (sinifa gore).
-HUD_DECOR = {'warrior': lambda px: None, 'crystal': shards}
-HUD_FRONT = {'warrior': warrior_arms}
+HUD_DECOR = {'warrior': lambda px: None, 'mage': lambda px: None, 'crystal': shards}
+HUD_FRONT = {'warrior': warrior_arms, 'mage': mage_arms}
+
+def class_wings(hud_class):
+    # Sinifin govdesi (buyucu: hud_wings_mage; oyunda ClassHudDecor savascininkinin yerine koyar).
+    global HUD_CLASS
+    previous, HUD_CLASS = HUD_CLASS, hud_class
+    try:
+        return wings()
+    finally:
+        HUD_CLASS = previous
 
 def wings():
     px = canvas(W, H)

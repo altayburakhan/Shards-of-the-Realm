@@ -22,6 +22,7 @@ namespace ShardsOfTheRealm.UI
         public const float Height = 150f;
 
         private static readonly Color EmptyTint = new Color(1f, 1f, 1f, 0.45f);
+        private static readonly Color MasteryGlow = new Color(0.78f, 0.62f, 1f, 1f);
         private const float OldestAlpha = 0.6f;
 
         private MageCasting caster;
@@ -245,6 +246,13 @@ namespace ShardsOfTheRealm.UI
             }
             if (dirty)
                 Refresh();
+            // Geniş Çubuk / Simya ustalığı: dolu yuvaların çerçevesi menekşe renkte nabız atar.
+            if (caster.BarMastery)
+            {
+                var glow = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f);
+                for (var i = 0; i < frames.Length && i < caster.Queue.Count; i++)
+                    frames[i].color = Color.Lerp(Color.white, MasteryGlow, glow);
+            }
             for (var i = 0; pops != null && i < pops.Length; i++)
             {
                 pops[i] = Mathf.Max(0f, pops[i] - Time.unscaledDeltaTime);

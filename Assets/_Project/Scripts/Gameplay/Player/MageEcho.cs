@@ -170,6 +170,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 {
                     var fade = Mathf.Clamp01(left / Mathf.Min(0.4f, ghost.Total));
                     var c = ghost.Casts ? new Color(0.6f, 0.75f, 1f) : new Color(0.7f, 0.6f, 1f);
+                    // Ayna Rünü ustalığı: Yankı'lar renk değiştiren siluet.
+                    if (ghost.Casts && Stat(PlayerStat.MirrorFinale) > 0f)
+                        c = Color.HSVToRGB(Mathf.Repeat(now * 0.4f + i * 0.17f, 1f), 0.55f, 1f);
                     c.a = (ghost.Casts ? 0.55f + 0.15f * Mathf.Sin(now * 8f) : 0.3f) * fade;
                     ghost.Renderer.color = c;
                 }

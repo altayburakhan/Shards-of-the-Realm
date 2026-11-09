@@ -15,7 +15,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// </summary>
     public partial class MageCasting
     {
-        private void Update() => SyncBar();
+        private void Update()
+        {
+            SyncBar();
+            MasteryTick();
+        }
 
         /// <summary>Çubuğun yuva sayısını ve üçlü türetmeyi yükseltmelere göre ayarlar.</summary>
         public void SyncBar()
