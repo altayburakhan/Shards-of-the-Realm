@@ -37,6 +37,9 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Düşmanları delip geçer (her birine bir kez vurur; büyücünün kristal mızrağı). Duvarda yine söner.</summary>
         public bool Pierces { get; set; }
 
+        /// <summary>Delmeyen mermi bu kadar düşmanı daha delip geçer (Kristal Odak; 0 = ilk düşmanda söner).</summary>
+        public int PierceRemaining { get; set; }
+
         /// <summary>Zırhı yok sayar (büyücünün Kristal'i).</summary>
         public bool IgnoresArmor { get; set; }
 
@@ -136,6 +139,11 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 Struck?.Invoke(health, dealt);
                 if (Pierces)
                     return false;
+                if (PierceRemaining > 0)
+                {
+                    PierceRemaining--;
+                    return false;
+                }
                 if (Bounces > 0 && Retarget != null && Retarget(health) is Vector2 next)
                 {
                     Redirect(next);

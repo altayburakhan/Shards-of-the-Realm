@@ -87,6 +87,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     boltSpeed * value.SpeedFactor, value.Range(boltRange), value.Scale, ElementSprite(value.Dominant),
                     value.Dominant);
                 bolt.Pierces = value.Pierces && !delayed;
+                // Kristal Odak: delmeyen ağır mermi birkaç düşman deler.
+                if (heavy && !bolt.Pierces && !delayed)
+                    bolt.PierceRemaining = Mathf.RoundToInt(GearEffect(Equipment.EquipmentEffect.FocusHeavyPierce));
                 bolt.IgnoresArmor = value.IgnoresArmor;
                 if (delayed)
                 {

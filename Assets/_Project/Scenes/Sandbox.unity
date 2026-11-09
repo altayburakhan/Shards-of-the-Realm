@@ -38632,6 +38632,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 60d07f1c2a8fc58429d08c5dfb9cef54, type: 2}
   - {fileID: 11400000, guid: bc85fe5ae7781414b9f8ebd1acd13b34, type: 2}
   - {fileID: 11400000, guid: c47c5b17564f4674ab9ae8ca577fb6a3, type: 2}
+  - {fileID: 11400000, guid: 6a7466e9eb62c234d9cb5f1991bf35cf, type: 2}
+  - {fileID: 11400000, guid: 34ff8af317b89ac4cbcae4f2a09e06ee, type: 2}
+  - {fileID: 11400000, guid: 348c59b3f3cb021499291606b57a72fd, type: 2}
+  - {fileID: 11400000, guid: 0e57eada29f5ec54186a963eeae3252f, type: 2}
+  - {fileID: 11400000, guid: 7ce193ad11587174c963c028c9d1b49c, type: 2}
+  - {fileID: 11400000, guid: 4f7fcd0dc7cc2104d9de07fb965a01ad, type: 2}
+  - {fileID: 0}
   enemyPrefabs:
   - {fileID: 1308636641092333715, guid: dc77320fb00cae3498a4f05b558e00de, type: 3}
   - {fileID: 4562813979588335193, guid: 93a85525d8a058143bac222c4225d583, type: 3}

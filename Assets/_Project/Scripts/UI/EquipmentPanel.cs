@@ -646,6 +646,15 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.AncientShieldSpeed: return Loc.Format("effect.ancient_shield_speed", Percent(value));
                 case EquipmentEffect.AncientShieldSpeedSeconds: return Loc.Format("effect.ancient_shield_speed_seconds", Number(value));
                 case EquipmentEffect.SetBurnMaxHealthDamage: return Loc.Format("effect.set_burn_max_health_damage", Percent(value));
+                case EquipmentEffect.StaffFire: return Loc.Format("effect.staff_fire", Percent(value));
+                case EquipmentEffect.StaffWater: return Loc.Format("effect.staff_water", Percent(value));
+                case EquipmentEffect.StaffLightning: return Loc.Format("effect.staff_lightning", Percent(value));
+                case EquipmentEffect.StaffEarth: return Loc.Format("effect.staff_earth", Percent(value));
+                case EquipmentEffect.FocusBurnDuration: return Loc.Format("effect.focus_burn_duration", Percent(value));
+                case EquipmentEffect.FocusRecipeHaste: return Loc.Get("effect.focus_recipe_haste");
+                case EquipmentEffect.FocusChainJumps: return Loc.Format("effect.focus_chain_jumps", Number(value));
+                case EquipmentEffect.FocusHeavyPierce: return Loc.Format("effect.focus_heavy_pierce", Number(value));
+                case EquipmentEffect.SetStaffDerivedEvery: return Loc.Format("effect.set_staff_derived_every", Number(value));
                 default: return null;
             }
         }

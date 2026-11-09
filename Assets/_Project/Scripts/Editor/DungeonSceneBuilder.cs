@@ -1201,7 +1201,8 @@ namespace ShardsOfTheRealm.EditorTools
             var chest = BuildShrine("CursedChest", CursedChestSpritePath, string.Empty, CursedGlowColor, root,
                 out var body, out var prompt, out var glow);
             prompt.transform.localPosition = new Vector3(0f, -0.95f, 0f);
-            var weapons = EquipmentBuilder.LootSets()
+            // Asalar da (büyücüye; CursedChest oyuncunun sınıfına göre seçer).
+            var weapons = EquipmentBuilder.LootSets().Concat(EquipmentBuilder.MageGear())
                 .Where(e => e != null && e.slot == Gameplay.Equipment.EquipmentSlot.Weapon).ToArray();
             chest.AddComponent<CursedChest>().Configure(body, SandboxSceneBuilder.LoadSprite(CursedChestOpenSpritePath), prompt, glow,
                 weapons, pickup);

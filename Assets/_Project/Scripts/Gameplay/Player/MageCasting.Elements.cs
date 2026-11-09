@@ -26,7 +26,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Büyünün hasarı: Simya'nın türetilmiş / üçlü bonuslarıyla.</summary>
         public int SpellDamage(ElementSpell spell, float power) =>
-            spell.Damage(power, Stat(PlayerStat.DerivedDamageBonus), Stat(PlayerStat.TripleDamageBonus));
+            Mathf.RoundToInt(spell.Damage(power, Stat(PlayerStat.DerivedDamageBonus), Stat(PlayerStat.TripleDamageBonus)) *
+                             StaffMultiplier(spell));
 
         // Kızıl Kor ve Bataklık Ruhu değerleri.
         public const float BurnSpreadRange = 3f;

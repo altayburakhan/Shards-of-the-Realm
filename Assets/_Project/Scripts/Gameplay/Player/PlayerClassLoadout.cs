@@ -30,6 +30,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private float mageBlinkCooldown = 2.5f;
         [Tooltip("Büyücünün başlangıç silahı (Tahta Asa); kalkan yuvası boş başlar.")]
         [SerializeField] private Equipment.EquipmentDefinition mageWeapon;
+        [Tooltip("Büyücünün başlangıç odağı (kalkan yuvası; boşsa savaşçının kalkanı görünmeden taşınır).")]
+        [SerializeField] private Equipment.EquipmentDefinition mageFocus;
 
         public string ClassId { get; private set; } = PlayerClasses.Warrior;
         public bool IsMage => PlayerClasses.IsMage(ClassId);
@@ -37,6 +39,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public float MageMoveSpeed => mageMoveSpeed;
 
         public void SetMageWeapon(Equipment.EquipmentDefinition weapon) => mageWeapon = weapon;
+        public void SetMageFocus(Equipment.EquipmentDefinition focus) => mageFocus = focus;
 
         public string ClassOverride
         {
@@ -107,7 +110,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Başlangıç silahı kılıç yerine asa (PlayerEquipment Start'ta takar). Tahta Kalkan yuvada kalır (kalkanı
             // varsayan kodlar bozulmasın) ama görünmez ve kullanılamaz; yerine Odak gelecek (SHA-38).
             if (mageWeapon != null && TryGetComponent(out Equipment.PlayerEquipment equipment))
-                equipment.Configure(mageWeapon, equipment.StartingShield);
+                equipment.Configure(mageWeapon, mageFocus != null ? mageFocus : equipment.StartingShield);
             if (TryGetComponent(out EquipmentRig rig))
             {
                 if (mageWeapon == null && rig.Weapon != null)

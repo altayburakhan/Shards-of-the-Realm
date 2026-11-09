@@ -337,7 +337,9 @@ namespace ShardsOfTheRealm.EditorTools
                 .ToArray();
             // Başlangıç takımı ve düşebilen bütün parçalar (yeni eşya eklenince kendiliğinden burada da görünür).
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
-            var equipment = new[] { startWeapon, startShield }.Concat(EquipmentBuilder.LootSets())
+            var equipment = new[] { startWeapon, startShield, EquipmentBuilder.StartingStaff(), EquipmentBuilder.StartingFocus() }
+                .Concat(EquipmentBuilder.LootSets())
+                .Concat(EquipmentBuilder.MageGear())
                 .Concat(EquipmentBuilder.Armors())
                 .Concat(EquipmentBuilder.Wears())
                 .Where(e => e != null)
@@ -892,7 +894,9 @@ namespace ShardsOfTheRealm.EditorTools
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
             // Seçili sınıfa göre kurulum (büyücüde kılıç/kalkan kapanır); diğer bileşenlerden önce çalışır.
-            player.AddComponent<PlayerClassLoadout>().SetMageWeapon(EquipmentBuilder.StartingStaff());
+            var loadout = player.AddComponent<PlayerClassLoadout>();
+            loadout.SetMageWeapon(EquipmentBuilder.StartingStaff());
+            loadout.SetMageFocus(EquipmentBuilder.StartingFocus());
             // Büyücünün atışları (savaşçıda kapalı; PlayerClassLoadout açar). Ok ışıktan etkilenmez.
             player.AddComponent<MageCasting>().SetGlowMaterial(LightingBuilder.UnlitMaterial());
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);

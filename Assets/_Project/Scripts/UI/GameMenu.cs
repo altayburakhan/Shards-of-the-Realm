@@ -149,6 +149,13 @@ namespace ShardsOfTheRealm.UI
         {
             Loc.Key("slot.weapon"), Loc.Key("slot.shield"), Loc.Key("slot.armor"), Loc.Key("slot.boots"), Loc.Key("slot.gloves"),
         };
+        /// <summary>Yuvanın adı: büyücüde silah yuvası Asa, kalkan yuvası Odak (SHA-38).</summary>
+        public static string SlotName(EquipmentSlot slot, bool mage) =>
+            mage && slot == EquipmentSlot.Weapon ? Loc.Get("slot.staff") :
+            mage && slot == EquipmentSlot.Shield ? Loc.Get("slot.focus") : Loc.Get(SlotNames[(int)slot]);
+
+        private static bool PlayerIsMage => Core.PlayerClasses.IsMage(SpawnDirector.PlayerClass());
+
         private static readonly EquipmentSlot[] Slots =
         {
             EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor, EquipmentSlot.Boots, EquipmentSlot.Gloves,
@@ -465,7 +472,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < Slots.Length; i++)
             {
                 var item = ItemIn(Slots[i]);
-                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i]), equipment.LevelOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", Loc.Get(SlotNames[i]));
+                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i]), equipment.LevelOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", SlotName(Slots[i], PlayerIsMage));
             }
             for (var i = 0; i < bagSlots.Length; i++)
             {
@@ -925,7 +932,7 @@ namespace ShardsOfTheRealm.UI
                 var tier = item.TierFor(entry.tier);
                 var rarity = InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier));
                 TipHeader(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(item, tier),
-                    Colored(Loc.Get(SlotNames[(int)slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
+                    Colored(SlotName(slot, item.classId == Core.PlayerClasses.Mage), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
                 DescribeItem(tipBody, item, tier, worn, entry.level);
                 if (!worn)
                 {

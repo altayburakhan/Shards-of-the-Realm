@@ -124,7 +124,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Atar: çubuktaki elementlerin büyüsü (çubuk boşalır, bekleme element sayısıyla uzar) ya da temel ok. Bekleme
         /// dolmadıysa ya da atılacak bir şey yoksa atmaz.
         /// </summary>
-        public bool TryCast(bool around) => Cast(queue.Build(), around, true, 1f);
+        public bool TryCast(bool around)
+        {
+            // Asa + Odak takımı: her n. atışın başında çubuğa takımın türetilmiş elementi gelir.
+            if (isActiveAndEnabled && Combat.AttackCooldownRemaining <= 0f)
+                ApplyStaffSet();
+            return Cast(queue.Build(), around, true, 1f);
+        }
 
         /// <summary>Tarif yuvası sayısı (Z, R).</summary>
         public const int RecipeSlots = 2;
@@ -159,7 +165,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var recipe = Recipe(slot);
             if (recipe == null || recipe.Count == 0)
                 return false;
-            if (!Cast(new ElementSpell(recipe), false, false, RecipeCooldownMultiplier))
+            if (!Cast(new ElementSpell(recipe), false, false, RecipeMultiplier))
                 return false;
             RecipeCast?.Invoke(slot);
             return true;
@@ -187,6 +193,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 var power = Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f;
                 damage = Mathf.RoundToInt(SpellDamage(spell.Value, power) * crit * fullBar);
                 OnElementalistCast(spell.Value);
+                // Asa: atıştan sonra çubuğa elementinden bedava bir tane.
+                if (fromQueue)
+                    AddStaffElement();
                 Combat.DelayAttack(Combat.AttackCooldownSeconds * (spell.Value.CooldownFactor * cooldownMultiplier - 1f));
             }
             else
@@ -291,7 +300,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var queueIndex = 0;
             var jumps = 0;
             // Fırtına Kalbi: ek sıçrama, her sıçramada güçlenme, değdiğine Yüklü izi.
-            var perTarget = spell.ChainJumps + StatInt(Upgrades.PlayerStat.ChainBonusJumps);
+            var perTarget = spell.ChainJumps + StatInt(Upgrades.PlayerStat.ChainBonusJumps) +
+                Mathf.RoundToInt(GearEffect(Equipment.EquipmentEffect.FocusChainJumps));
             var growth = Stat(Upgrades.PlayerStat.ChainGrowth);
             var charge = Stat(Upgrades.PlayerStat.ChainCharge) > 0f;
             var depth = new System.Collections.Generic.Dictionary<Health, int>();
@@ -480,7 +490,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Büyünün etkileri, ardından iz: aynı element izi güçlendirir, başkası tepkimeye sokar.</summary>
         private void Affect(ElementSpell spell, Health target)
         {
-            ApplyEffects(spell, target, gameObject, BurnStackLimit);
+            ApplyEffects(spell, target, gameObject, BurnStackLimit, BurnDurationMultiplier);
             if (target == null || target.IsDead || target.Faction != Faction.Enemy)
                 return;
             if (spell.Has(MagicElement.RotFlame))
@@ -633,12 +643,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Elementlerin düşmana etkisi: Ateş/Magma yakar, Su yavaşlatır, Toprak zırhı (fiziksel direnci) kırar, Buhar kör
         /// eder, Zehir birikir ve iyileşmeyi durdurur.
         /// </summary>
-        public static void ApplyEffects(ElementSpell spell, Health target, GameObject source, int burnStacks = 1)
+        public static void ApplyEffects(ElementSpell spell, Health target, GameObject source, int burnStacks = 1,
+            float burnDuration = 1f)
         {
             if (target == null || target.IsDead)
                 return;
             if (spell.BurnDamagePerSecond > 0)
-                Burn.IgniteStacking(target, spell.BurnSeconds, spell.BurnDamagePerSecond, source, burnStacks);
+                Burn.IgniteStacking(target, spell.BurnSeconds * burnDuration, spell.BurnDamagePerSecond, source, burnStacks);
             if (spell.Slow > 0f)
                 Chill.Apply(target, spell.Slow, spell.SlowSeconds);
             if (spell.ArmorBreak > 0f)

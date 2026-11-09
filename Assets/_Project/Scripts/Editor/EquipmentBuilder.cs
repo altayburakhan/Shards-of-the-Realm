@@ -36,8 +36,12 @@ namespace ShardsOfTheRealm.EditorTools
              WithoutTierGlow(Shield(StartingShieldId, "Tahta Kalkan")));
 
         /// <summary>Büyücünün Tahta Asası: başlangıç silahı, değer vermez (görsel: Weapons/wooden_staff.png).</summary>
-        public static EquipmentDefinition StartingStaff() =>
-            WithoutTierGlow(Weapon(EquipmentDefinition.StarterStaffId, "Tahta Asa", new Vector2(3f, 27f)));
+        public static EquipmentDefinition StartingStaff()
+        {
+            var staff = WithoutTierGlow(Weapon(EquipmentDefinition.StarterStaffId, "Tahta Asa", new Vector2(3f, 27f)));
+            staff.classId = Core.PlayerClasses.Mage;
+            return Save(staff);
+        }
 
         public static EquipmentDefinition WithoutTierGlow(EquipmentDefinition item)
         {
@@ -1201,7 +1205,73 @@ namespace ShardsOfTheRealm.EditorTools
         }
 
         /// <summary>Düşmanlardan düşen bütün parçalar: kılıç ve kalkan takımları, zırhlar, ayakkabı ve eldivenler.</summary>
-        public static EquipmentDefinition[] Drops() => LootSets().Concat(Armors()).Concat(Wears()).Select(WithWearDesign).ToArray();
+        public static EquipmentDefinition[] Drops() => LootSets().Concat(Armors()).Concat(Wears()).Select(WithWearDesign)
+            .Concat(MageGear()).ToArray();
+
+        // ---- Büyücü: Asa ve Odak (SHA-38) ----
+
+        public const string FocusArtFolder = "Assets/_Project/Art/Characters/Foci/";
+
+        /// <summary>Büyücünün başlangıç odağı (kalkan yuvası): değer vermez, düşmez, atılamaz.</summary>
+        public static EquipmentDefinition StartingFocus() => WithoutTierGlow(Focus(EquipmentDefinition.StarterFocusId, "Çırak Odağı"));
+
+        /// <summary>
+        /// Asalar ve odaklar: dört temel element için birer takım (Magma, Deniz, Fırtına, Kristal). Asa elementini %20
+        /// güçlendirir ve her atıştan sonra çubuğa bedava koyar; tierler gücü (%25/%30/%35/%45) ve büyü hasarını büyütür.
+        /// Odaklar kendi etkisini ve azami canı büyütür. Aynı takımdan asa + odak: her 4. atış takımın türetilmiş elementi.
+        /// Değerler ilk kurulumda yazılır; sonra Unity'deki ayarlar korunur.
+        /// </summary>
+        public static EquipmentDefinition[] MageGear() => new[]
+        {
+            Staff("magma_staff", "Magma Asa", new Vector2(5.5f, 34f), EquipmentEffect.StaffFire),
+            Staff("sea_staff", "Deniz Asa", new Vector2(6f, 32f), EquipmentEffect.StaffWater),
+            Staff("storm_staff", "Fırtına Asa", new Vector2(3.5f, 33f), EquipmentEffect.StaffLightning),
+            Staff("crystal_staff", "Kristal Asa", new Vector2(5.5f, 33f), EquipmentEffect.StaffEarth),
+            MageFocus("magma_focus", "Magma Kitabı", EquipmentEffect.FocusBurnDuration, 0.5f, 0.1f, 0.2f, 0.3f, 0.5f),
+            MageFocus("sea_focus", "Deniz Küresi", EquipmentEffect.FocusRecipeHaste, 1f, 0f, 0f, 0f, 0f),
+            MageFocus("storm_focus", "Fırtına Tılsımı", EquipmentEffect.FocusChainJumps, 1f, 0f, 0f, 0f, 1f),
+            MageFocus("crystal_focus", "Kristal Odak", EquipmentEffect.FocusHeavyPierce, 2f, 0f, 0f, 1f, 2f),
+        };
+
+        /// <summary>Asa ve odak takım bonusu: her bu kadarıncı atış.</summary>
+        public const float StaffSetEvery = 4f;
+
+        private static EquipmentDefinition Staff(string id, string displayName, Vector2 grip, EquipmentEffect effect)
+        {
+            var item = Weapon(id, displayName, grip);
+            item.classId = Core.PlayerClasses.Mage;
+            item.damageType = Gameplay.Combat.DamageType.Physical;
+            WithEffects(item, Effect(effect, 0.2f), Effect(EquipmentEffect.SetStaffDerivedEvery, StaffSetEvery));
+            return WithTiers(item, new[]
+            {
+                Tier(Mods(Damage(1f)), Effect(effect, 0.05f)),
+                Tier(Mods(Damage(2f)), Effect(effect, 0.1f)),
+                Tier(Mods(Damage(4f)), Effect(effect, 0.15f)),
+                Tier(Mods(Damage(6f)), Effect(effect, 0.25f)),
+            });
+        }
+
+        private static EquipmentDefinition MageFocus(string id, string displayName, EquipmentEffect effect, float baseValue,
+            float green, float blue, float purple, float orange)
+        {
+            var item = Focus(id, displayName);
+            item.classId = Core.PlayerClasses.Mage;
+            WithEffects(item, Effect(effect, baseValue), Effect(EquipmentEffect.SetStaffDerivedEvery, StaffSetEvery));
+            TierValues T(float health, float extra) => extra > 0f ? Tier(Mods(MaxHealth(health)), Effect(effect, extra)) : Tier(Mods(MaxHealth(health)));
+            return WithTiers(item, new[] { T(5f, green), T(10f, blue), T(20f, purple), T(30f, orange) });
+        }
+
+        /// <summary>Odak: kalkan yuvasında; karakterde görünmez, beş görünüşü de aynı resim (yerde ve menüde).</summary>
+        public static EquipmentDefinition Focus(string id, string displayName, params StatModifier[] defaults)
+        {
+            var item = GetOrCreate(id, displayName, EquipmentSlot.Shield, defaults);
+            var sprite = SandboxSceneBuilder.LoadSprite($"{FocusArtFolder}{id}.png");
+            item.shieldViews = new Sprite[EquipmentDefinition.ShieldViewCount];
+            for (var i = 0; i < item.shieldViews.Length; i++)
+                item.shieldViews[i] = sprite;
+            item.classId = Core.PlayerClasses.Mage;
+            return Save(item);
+        }
 
         private static StatModifier DodgeCooldown(float shorter) => StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - shorter);
         private static EquipmentEffectValue E(EquipmentEffect effect, float value) => Effect(effect, value);

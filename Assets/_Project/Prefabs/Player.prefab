@@ -403,6 +403,9 @@ MonoBehaviour:
   duration: 0.2
   invulnerableSeconds: 0.25
   cooldown: 3
+  blink: 0
+  blinkDistance: 3
+  blinkSeconds: 0.12
 --- !u!114 &1711300988182534135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1729,7 +1732,9 @@ MonoBehaviour:
   mageMoveSpeed: 4.2
   mageBoltDamage: 4
   mageCastCooldown: 0.4
+  mageBlinkCooldown: 2.5
   mageWeapon: {fileID: 11400000, guid: 6a7466e9eb62c234d9cb5f1991bf35cf, type: 2}
+  mageFocus: {fileID: 11400000, guid: 34ff8af317b89ac4cbcae4f2a09e06ee, type: 2}
 --- !u!114 &6742392889725075663
 MonoBehaviour:
   m_ObjectHideFlags: 0
