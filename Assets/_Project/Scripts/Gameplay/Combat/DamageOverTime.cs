@@ -17,6 +17,16 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private float tickSeconds;
 
         public int DamagePerTick { get; private set; }
+
+        /// <summary>Etkiyi veren (oyuncu, eşya...).</summary>
+        public GameObject Source => source;
+
+        /// <summary>Tık hasarını doğrudan yükseltir (birikme: Kızıl Kor). Etkin değilse bir şey yapmaz.</summary>
+        protected void RaiseDamagePerTick(int damagePerTick)
+        {
+            if (IsActive)
+                DamagePerTick = Mathf.Max(DamagePerTick, damagePerTick);
+        }
         public bool IsActive => remaining > 0f && DamagePerTick > 0;
         public float Remaining => IsActive ? remaining : 0f;
 

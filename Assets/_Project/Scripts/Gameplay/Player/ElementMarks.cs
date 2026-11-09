@@ -94,7 +94,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Düşmana element değdi. Tepkime olursa reaction türetilen elementtir ve iz harcanır; aynı elementse iz güçlenir;
         /// değilse iz bırakılır (eski iz yeni elementle değişir).
         /// </summary>
-        public MarkOutcome Receive(MagicElement element, out MagicElement reaction)
+        public MarkOutcome Receive(MagicElement element, out MagicElement reaction, float seconds = MarkSeconds)
         {
             reaction = default;
             var incoming = MarkOf(element);
@@ -103,7 +103,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var current = Mark;
             if (current == incoming)
             {
-                Set(incoming.Value);
+                Set(incoming.Value, seconds);
                 return MarkOutcome.Strengthened;
             }
             var result = current.HasValue ? ElementRecipes.Combine(current.Value, incoming.Value) : null;
@@ -114,8 +114,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 AnyReacted?.Invoke(GetComponent<Health>(), reaction);
                 return MarkOutcome.Reacted;
             }
-            Set(incoming.Value);
+            Set(incoming.Value, seconds);
             return MarkOutcome.Marked;
+        }
+
+        /// <summary>
+        /// İzsiz düşmana tepkime başlatmadan iz bırakır (Fırtına Kalbi: zincir Yüklü yapar). İz varsa dokunmaz; bırakıldıysa true.
+        /// </summary>
+        public bool Paint(MagicElement element, float seconds = MarkSeconds)
+        {
+            if (Mark.HasValue)
+                return false;
+            Set(element, seconds);
+            return true;
         }
 
         /// <summary>İzi harcar (elitin kalıcı izi bir süre gelmez).</summary>
@@ -127,10 +138,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 eliteReadyAt = Clock() + EliteRechargeSeconds;
         }
 
-        private void Set(MagicElement element)
+        private void Set(MagicElement element, float seconds = MarkSeconds)
         {
             mark = element;
-            until = Clock() + MarkSeconds;
+            until = Clock() + Mathf.Max(0.1f, seconds);
         }
 
         private void LateUpdate()

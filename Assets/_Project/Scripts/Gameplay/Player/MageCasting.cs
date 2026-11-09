@@ -54,6 +54,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnEnable()
         {
+            Health.AnyDamaged += OnAnyDamaged;
             queue.Combined += OnCombined;
             if (dodge == null)
                 dodge = GetComponent<PlayerDodge>();
@@ -68,6 +69,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnDisable()
         {
+            Health.AnyDamaged -= OnAnyDamaged;
             queue.Combined -= OnCombined;
             if (dodge != null)
                 dodge.Blinked -= OnBlinked;
@@ -287,12 +289,18 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var struck = new System.Collections.Generic.List<Health>(hits);
             var queueIndex = 0;
             var jumps = 0;
-            while (queueIndex < struck.Count && jumps < spell.ChainJumps * Mathf.Max(1, hits.Count))
+            // Fırtına Kalbi: ek sıçrama, her sıçramada güçlenme, değdiğine Yüklü izi.
+            var perTarget = spell.ChainJumps + StatInt(Upgrades.PlayerStat.ChainBonusJumps);
+            var growth = Stat(Upgrades.PlayerStat.ChainGrowth);
+            var charge = Stat(Upgrades.PlayerStat.ChainCharge) > 0f;
+            var depth = new System.Collections.Generic.Dictionary<Health, int>();
+            while (queueIndex < struck.Count && jumps < perTarget * Mathf.Max(1, hits.Count))
             {
                 var from = struck[queueIndex++];
                 if (from == null)
                     continue;
-                var budget = spell.ChainJumps;
+                var budget = perTarget;
+                depth.TryGetValue(from, out var fromDepth);
                 Vector2 at = from.transform.position;
                 MeleeHitScanner.FindTargets(at, Vector2.zero, ElementSpell.ChainRange * 2f, 360f, Faction.Enemy, chainCandidates);
                 chainCandidates.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
@@ -311,7 +319,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     budget--;
                     jumps++;
                     struck.Add(next);
-                    Hit(spell, next, damage, critical, (to - at).normalized);
+                    depth[next] = fromDepth + 1;
+                    var jumpDamage = Mathf.RoundToInt(damage * Mathf.Pow(1f + growth, fromDepth + 1));
+                    Hit(spell, next, jumpDamage, critical, (to - at).normalized);
+                    if (charge && !next.IsDead)
+                        ElementMarks.On(next).Paint(MagicElement.Lightning);
                     ShowBolt(at, to, SpellShape.BeamWidth * 0.7f, spell.Dominant);
                 }
             }
@@ -363,6 +375,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var knockback = spell.Knockback(boltKnockback);
             var stun = spell.StunSeconds;
+            damage = PoisonScaled(target, damage);
             target.TakeDamage(new DamageInfo(damage, push, stun > 0f ? 0f : knockback, gameObject, critical,
                 DamageKind.Hit, spell.IgnoresArmor, spell.Type));
             if (stun > 0f && !target.IsDead && target.TryGetComponent(out Stagger stagger))
@@ -463,11 +476,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Büyünün etkileri, ardından iz: aynı element izi güçlendirir, başkası tepkimeye sokar.</summary>
         private void Affect(ElementSpell spell, Health target)
         {
-            ApplyEffects(spell, target, gameObject);
+            ApplyEffects(spell, target, gameObject, BurnStackLimit);
             if (target == null || target.IsDead || target.Faction != Faction.Enemy)
                 return;
             var marks = ElementMarks.On(target);
-            var outcome = marks.Receive(spell.Dominant, out var reaction);
+            var outcome = marks.Receive(spell.Dominant, out var reaction, MarkSecondsFor(spell.Dominant));
             if (outcome == MarkOutcome.Strengthened)
                 Strengthen(ElementMarks.MarkOf(spell.Dominant) ?? spell.Dominant, target, spell);
             else if (outcome == MarkOutcome.Reacted)
@@ -483,7 +496,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             switch (mark)
             {
                 case MagicElement.Fire:
-                    Burn.Ignite(target, ElementSpell.BurnBaseSeconds + 1f, 2 * Mathf.Max(1, spell.BurnDamagePerSecond), gameObject);
+                    Burn.IgniteStacking(target, ElementSpell.BurnBaseSeconds + 1f, 2 * Mathf.Max(1, spell.BurnDamagePerSecond),
+                        gameObject, BurnStackLimit);
                     break;
                 case MagicElement.Water:
                     Chill.On(target).Freeze(WetFreezeSeconds);
@@ -613,12 +627,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Elementlerin düşmana etkisi: Ateş/Magma yakar, Su yavaşlatır, Toprak zırhı (fiziksel direnci) kırar, Buhar kör
         /// eder, Zehir birikir ve iyileşmeyi durdurur.
         /// </summary>
-        public static void ApplyEffects(ElementSpell spell, Health target, GameObject source)
+        public static void ApplyEffects(ElementSpell spell, Health target, GameObject source, int burnStacks = 1)
         {
             if (target == null || target.IsDead)
                 return;
             if (spell.BurnDamagePerSecond > 0)
-                Burn.Ignite(target, spell.BurnSeconds, spell.BurnDamagePerSecond, source);
+                Burn.IgniteStacking(target, spell.BurnSeconds, spell.BurnDamagePerSecond, source, burnStacks);
             if (spell.Slow > 0f)
                 Chill.Apply(target, spell.Slow, spell.SlowSeconds);
             if (spell.ArmorBreak > 0f)

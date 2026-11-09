@@ -40,6 +40,33 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             return burn;
         }
 
+        /// <summary>Birikmiş Yanık sayısı (Kızıl Kor; yanma bitince sıfırlanır).</summary>
+        public int Stacks { get; private set; }
+        private int stackBase;
+
+        /// <summary>
+        /// Biriken yanık (Kızıl Kor): yanmıyorsa olağan yakar; yanıyorsa en fazla maxStacks kata kadar bir kat daha
+        /// birikir (tık hasarı = tek katın hasarı × kat) ve süre tazelenir. maxStacks 1 ise Ignite gibi.
+        /// </summary>
+        public static Burn IgniteStacking(Health target, float seconds, int damagePerSecond, GameObject from, int maxStacks)
+        {
+            if (maxStacks <= 1)
+                return Ignite(target, seconds, damagePerSecond, from);
+            if (target == null || target.IsDead || seconds <= 0f || damagePerSecond <= 0)
+                return null;
+            var burn = target.TryGetComponent(out Burn existing) ? existing : target.gameObject.AddComponent<Burn>();
+            if (!burn.IsBurning)
+            {
+                burn.Stacks = 0;
+                burn.stackBase = 0;
+            }
+            burn.stackBase = Mathf.Max(burn.stackBase, damagePerSecond);
+            burn.Stacks = Mathf.Min(maxStacks, burn.Stacks + 1);
+            burn.Apply(seconds, burn.stackBase, 1f, from);
+            burn.RaiseDamagePerTick(burn.stackBase * burn.Stacks);
+            return burn;
+        }
+
         protected override int TickDamage(Health target) => Mathf.RoundToInt(FireMultiplier(target) *
             (DamagePerTick + (target.Faction == Faction.Enemy ? MaxHealthBonus(target.Max, EnemyMaxHealthBonus) : 0)));
 
