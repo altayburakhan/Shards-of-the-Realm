@@ -22,14 +22,28 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     }
 
     /// <summary>
-    /// Oyuncunun laneti: lanetli sandık açılınca (CursedChest) bir lanet alır; o bölüm ve sonraki DurationRooms - 1 bölüm
-    /// sürer (DungeonRun her bölüm geçişinde AdvanceRoom). Aynı anda tek lanet: lanetliyken yeni lanetli sandık açılmaz.
+    /// Oyuncunun laneti: lanetli sandık açılınca (CursedChest) bir lanet alır; o bölüm ve sonraki DurationOf(lanet) - 1 bölüm
+    /// sürer (SHA-56: ağır lanet kısa, hafif lanet uzun) (DungeonRun her bölüm geçişinde AdvanceRoom). Aynı anda tek lanet: lanetliyken yeni lanetli sandık açılmaz.
     /// Değer lanetleri PlayerUpgrades'in geçici grubuna yazılır; Kırılganlık gelen hasarı büyütür (zırhı aşan vuruşlarda da),
     /// Kalabalık'ı SpawnDirector düşman yoğunluğuna katar.
     /// </summary>
     public class PlayerCurse : MonoBehaviour, IIncomingDamageFilter
     {
+        /// <summary>En uzun lanet süresi (Kalabalık).</summary>
         public const int DurationRooms = 3;
+
+        /// <summary>Lanetin süresi (bölüm): Ağır Adımlar 1; Kırılganlık, Zayıflık, Solgunluk 2; Kalabalık 3.</summary>
+        public static int DurationOf(CurseId curse)
+        {
+            switch (curse)
+            {
+                case CurseId.Sluggish: return 1;
+                case CurseId.Frailty:
+                case CurseId.Weakness:
+                case CurseId.Withering: return 2;
+                default: return DurationRooms;
+            }
+        }
         public const float FrailtyMultiplier = 1.3f;
         public const float WeaknessMultiplier = 0.75f;
         public const float SluggishMultiplier = 0.8f;
@@ -112,13 +126,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             return list;
         }
 
-        /// <summary>Lanetli değilse laneti alır (DurationRooms bölüm) ve true döner.</summary>
+        /// <summary>Lanetli değilse laneti alır (DurationOf bölüm) ve true döner.</summary>
         public bool Apply(CurseId curse)
         {
             if (IsCursed)
                 return false;
             Current = curse;
-            RoomsLeft = DurationRooms;
+            RoomsLeft = DurationOf(curse);
             Push();
             return true;
         }

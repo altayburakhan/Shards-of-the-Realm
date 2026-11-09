@@ -13,7 +13,7 @@ namespace ShardsOfTheRealm.Tests
     public class CurseTests
     {
         [Test]
-        public void Curse_LastsThreeRooms_OneAtATime_FrailtyAndHordeApply()
+        public void Curse_LastsByCurse_OneAtATime_FrailtyAndHordeApply()
         {
             var go = new GameObject("Player");
             try
@@ -27,11 +27,13 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(13, curse.Filter(new DamageInfo(10, Vector2.right)).Amount, "Kırılganlık: +%30");
                 Assert.AreEqual(1f, curse.EnemyDensityMultiplier);
 
+                Assert.AreEqual(2, curse.RoomsLeft, "Kırılganlık 2 bölüm");
                 curse.AdvanceRoom();
-                curse.AdvanceRoom();
-                Assert.IsTrue(curse.IsCursed, "Alındığı bölüm ve sonraki iki bölüm");
+                Assert.IsTrue(curse.IsCursed, "Alındığı bölüm ve sonraki bölüm");
                 curse.AdvanceRoom();
                 Assert.IsFalse(curse.IsCursed);
+                Assert.AreEqual(1, PlayerCurse.DurationOf(CurseId.Sluggish), "ağır lanet kısa");
+                Assert.AreEqual(3, PlayerCurse.DurationOf(CurseId.Horde), "hafif lanet uzun");
                 Assert.AreEqual(10, curse.Filter(new DamageInfo(10, Vector2.right)).Amount);
 
                 Assert.IsTrue(curse.Apply(CurseId.Horde));
