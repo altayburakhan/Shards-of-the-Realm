@@ -33,7 +33,11 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private float spawnDistance = 2f;
         [SerializeField] private bool open;
 
-        private const float Width = 300f;
+        /// <summary>Panelin genişliği (540 yükseklikli referans ölçüde); dar ekranda ekranın bu oranından geniş olmaz.</summary>
+        private const float Width = 380f;
+        private const float MaxScreenShare = 0.45f;
+        /// <summary>GUILayout düğmelerinin arasındaki boşluk (varsayılan kaplamada kenar boşluğu 4).</summary>
+        private const float Gap = 4f;
         /// <summary>Bir satırdaki düğme sayısı: panel taşmasın (bosslarla 6 düşman tek satıra sığmıyordu).</summary>
         public const int EnemyColumns = 3;
         /// <summary>Kılıç ve kalkan düğmeleri (her birinden 30'dan fazla var) üç sütunda.</summary>
@@ -43,6 +47,8 @@ namespace ShardsOfTheRealm.UI
         private Vector2 scroll;
         private Rect panelRect;
         private PlayerInputReader input;
+        /// <summary>Kaydırma alanının içindeki kullanılabilir genişlik: hiçbir satır bundan geniş olmaz (yana taşıp kesilmesin).</summary>
+        private float contentWidth;
 
         public bool IsOpen => open;
         public bool GodMode { get; set; }
@@ -206,6 +212,42 @@ namespace ShardsOfTheRealm.UI
             return panelRect.Contains(guiPoint);
         }
 
+        /// <summary>Oyun arayüzünün kök paneli (HudBuilder.HudPanelName): alt kenarda, panelin üstüne çizilir.</summary>
+        private const string HudPanelName = "HudPanel";
+        private const float HudScanSeconds = 0.5f;
+        private RectTransform hudPanel;
+        private float hudTopPixels;
+        private float hudScannedAt = -1f;
+        private readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>
+        /// HUD'un (can küresi, menü kanadı) panelin altına düşen kısmının ekranın altından yüksekliği (piksel). Tuval
+        /// panelin üstüne çizildiği için panel bunun üstünde biter; HUD ölçeği değişirse yeniden ölçülür.
+        /// </summary>
+        private float HudTopUnder(float leftPixels)
+        {
+            if (Time.unscaledTime - hudScannedAt < HudScanSeconds)
+                return hudTopPixels;
+            hudScannedAt = Time.unscaledTime;
+            if (hudPanel == null)
+            {
+                var found = GameObject.Find(HudPanelName);
+                hudPanel = found != null ? found.transform as RectTransform : null;
+            }
+            hudTopPixels = 0f;
+            if (hudPanel == null || !hudPanel.gameObject.activeInHierarchy)
+                return hudTopPixels;
+            foreach (var graphic in hudPanel.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+            {
+                if (!graphic.enabled || graphic.color.a <= 0f)
+                    continue;
+                graphic.rectTransform.GetWorldCorners(corners);
+                if (corners[2].x > leftPixels)
+                    hudTopPixels = Mathf.Max(hudTopPixels, corners[1].y);
+            }
+            return hudTopPixels;
+        }
+
         private void OnGUI()
         {
             if (!IsEnabled)
@@ -218,17 +260,25 @@ namespace ShardsOfTheRealm.UI
 
             if (!open)
             {
-                GUI.Label(new Rect(8f, screenHeight - 22f, 200f, 20f), Loc.Get("sandbox.open_hint"));
+                GUI.Label(new Rect(8f, screenHeight - 22f, 400f, 20f), Loc.Get("sandbox.open_hint"));
                 return;
             }
 
-            panelRect = new Rect(Screen.width / scale - Width - 8f, 8f, Width, screenHeight - 16f);
+            var screenWidth = Screen.width / scale;
+            var width = Mathf.Min(Width, screenWidth * MaxScreenShare);
+            var left = screenWidth - width - 8f;
+            var hudTop = HudTopUnder(left * scale) / scale;
+            panelRect = new Rect(left, 8f, width, Mathf.Max(120f, screenHeight - 16f - hudTop));
+            var bar = GUI.skin.verticalScrollbar;
+            contentWidth = width - GUI.skin.box.padding.horizontal - bar.fixedWidth - bar.margin.horizontal - Gap;
             GUILayout.BeginArea(panelRect, GUI.skin.box);
-            scroll = GUILayout.BeginScrollView(scroll, GUIStyle.none, GUI.skin.verticalScrollbar);
+            scroll = GUILayout.BeginScrollView(scroll, false, true, GUIStyle.none, bar);
+            GUILayout.BeginVertical(GUILayout.Width(contentWidth));
             DrawPlayer();
             DrawUpgrades();
             DrawEquipment();
             DrawWorld();
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
@@ -237,23 +287,23 @@ namespace ShardsOfTheRealm.UI
         {
             GUILayout.Label(Loc.Get("sandbox.player"), Rich());
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Loc.Get("sandbox.heal")))
+            if (GUILayout.Button(Loc.Get("sandbox.heal"), Cell(2)))
                 Heal();
-            GodMode = GUILayout.Toggle(GodMode, Loc.Get("sandbox.god_mode"));
+            GodMode = GUILayout.Toggle(GodMode, Loc.Get("sandbox.god_mode"), Cell(2));
             GUILayout.EndHorizontal();
-            if (GUILayout.Button(Loc.Get("sandbox.clear_upgrades")))
+            if (GUILayout.Button(Loc.Get("sandbox.clear_upgrades"), Cell(1)))
                 ClearUpgrades();
-            if (GUILayout.Button(Loc.Get("sandbox.give_potion")))
+            if (GUILayout.Button(Loc.Get("sandbox.give_potion"), Cell(1)))
                 GivePotion();
-            if (GUILayout.Button(Loc.Get("sandbox.reset_encounters")))
+            if (GUILayout.Button(Loc.Get("sandbox.reset_encounters"), Cell(1)))
                 FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
-            if (GUILayout.Button(Loc.Get("sandbox.reset_hints")))
+            if (GUILayout.Button(Loc.Get("sandbox.reset_hints"), Cell(1)))
                 ClassHints.ResetSeen();
             DrawMage();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Loc.Get("sandbox.give_shard")))
+            if (GUILayout.Button(Loc.Get("sandbox.give_shard"), Cell(2)))
                 FindFirstObjectByType<ShardTabletScreen>()?.GrantNext();
-            if (GUILayout.Button(Loc.Get("sandbox.reset_shards")))
+            if (GUILayout.Button(Loc.Get("sandbox.reset_shards"), Cell(2)))
                 ShardTabletScreen.ResetShards();
             GUILayout.EndHorizontal();
         }
@@ -272,15 +322,15 @@ namespace ShardsOfTheRealm.UI
             var mage = Core.PlayerClasses.IsMage(Core.PlayerClasses.Selected);
             var current = Loc.Get(mage ? "class.mage.name" : "class.warrior.name");
             var other = Loc.Get(mage ? "class.warrior.name" : "class.mage.name");
-            if (GUILayout.Button(Loc.Format("sandbox.switch_class", current, other)))
+            if (GUILayout.Button(Loc.Format("sandbox.switch_class", current, other), Cell(1)))
                 SwitchClass();
             var echo = FindFirstObjectByType<MageEcho>();
             if (echo != null && echo.isActiveAndEnabled)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(Loc.Get("sandbox.fill_echo")))
+                if (GUILayout.Button(Loc.Get("sandbox.fill_echo"), Cell(2)))
                     FillEcho();
-                ShowMarks = GUILayout.Toggle(ShowMarks, Loc.Get("sandbox.show_marks"));
+                ShowMarks = GUILayout.Toggle(ShowMarks, Loc.Get("sandbox.show_marks"), Cell(2));
                 GUILayout.EndHorizontal();
             }
         }
@@ -344,12 +394,12 @@ namespace ShardsOfTheRealm.UI
                 if (group != section)
                 {
                     section = group;
-                    GUILayout.Label("— " + group);
+                    GUILayout.Label("— " + group, Rich());
                 }
                 var level = player != null ? player.LevelOf(upgrade) : 0;
                 GUILayout.BeginHorizontal();
                 GUI.enabled = player != null && player.CanTake(upgrade);
-                if (GUILayout.Button($"{upgrade.Name}  {level}/{upgrade.MaxLevel}"))
+                if (GUILayout.Button($"{upgrade.Name}  {level}/{upgrade.MaxLevel}", GUILayout.Width(contentWidth - 44f - Gap * 3f)))
                     TakeNext(upgrade);
                 if (GUILayout.Button(Loc.Get("sandbox.last_tier"), GUILayout.Width(44f)))
                     TakeAll(upgrade);
@@ -364,14 +414,14 @@ namespace ShardsOfTheRealm.UI
             var playerEquipment = player != null ? player.GetComponent<PlayerEquipment>() : null;
             var bonus = playerEquipment != null ? playerEquipment.ChestChanceBonus : 0f;
             GUILayout.Label(Loc.Format("sandbox.equipment", Mathf.RoundToInt(bonus * 100f)), Rich());
-            GUILayout.Label("— " + Loc.Get("sandbox.tier_to_equip"));
+            GUILayout.Label("— " + Loc.Get("sandbox.tier_to_equip"), Rich());
             GUILayout.BeginHorizontal();
             for (var t = 0; t < EquipmentTiers.Count; t++)
             {
                 var tier = (EquipmentTier)t;
                 var name = EquipmentTiers.NameOf(tier);
                 var label = EquipmentTiers.Colored(tier == selectedTier ? "[" + name + "]" : name, tier);
-                if (GUILayout.Button(label, RichButton()))
+                if (GUILayout.Button(label, RichButton(), Cell(EquipmentTiers.Count)))
                     selectedTier = tier;
             }
             GUILayout.EndHorizontal();
@@ -379,13 +429,13 @@ namespace ShardsOfTheRealm.UI
             if (GUILayout.Button("-", GUILayout.Width(28f)))
                 SelectedLevel = selectedLevel - 1;
             GUILayout.Label(Loc.Format("equipment.item_level", Loc.Number(selectedLevel)) + "  " +
-                Loc.PercentText(ItemLevel.Scale(selectedLevel)));
+                Loc.PercentText(ItemLevel.Scale(selectedLevel)), GUILayout.Width(contentWidth - 56f - Gap * 4f));
             if (GUILayout.Button("+", GUILayout.Width(28f)))
                 SelectedLevel = selectedLevel + 1;
             GUILayout.EndHorizontal();
             foreach (var slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor, EquipmentSlot.Boots, EquipmentSlot.Gloves })
             {
-                GUILayout.Label("— " + Loc.Get(SlotKey(slot)));
+                GUILayout.Label("— " + Loc.Get(SlotKey(slot)), Rich());
                 var items = new List<EquipmentDefinition>();
                 foreach (var item in equipment)
                 {
@@ -401,11 +451,11 @@ namespace ShardsOfTheRealm.UI
                     var label = worn
                         ? EquipmentTiers.Colored("[" + Short(item) + "]", playerEquipment.TierOf(item.slot))
                         : Short(item);
-                    if (GUILayout.Button(label, RichButton()))
+                    if (GUILayout.Button(label, RichButton(), Cell(EquipmentColumns)))
                         Equip(item);
                 });
                 if (slot == EquipmentSlot.Armor && playerEquipment != null && playerEquipment.Armor != null &&
-                    GUILayout.Button(Loc.Get("sandbox.remove_armor")))
+                    GUILayout.Button(Loc.Get("sandbox.remove_armor"), Cell(1)))
                     playerEquipment.UnequipArmor();
             }
         }
@@ -431,7 +481,7 @@ namespace ShardsOfTheRealm.UI
             }
             ButtonGrid(prefabs.Count, EnemyColumns, i =>
             {
-                if (GUILayout.Button(prefabs[i].name))
+                if (GUILayout.Button(prefabs[i].name, Cell(EnemyColumns)))
                     Spawn(prefabs[i]);
             });
             var props = new List<GameObject>();
@@ -441,33 +491,33 @@ namespace ShardsOfTheRealm.UI
                     props.Add(prefab);
             }
             if (props.Count > 0)
-                GUILayout.Label("— " + Loc.Get("sandbox.breakables"));
+                GUILayout.Label("— " + Loc.Get("sandbox.breakables"), Rich());
             ButtonGrid(props.Count, EnemyColumns, i =>
             {
-                if (GUILayout.Button(props[i].name.Replace("Breakable_", "")))
+                if (GUILayout.Button(props[i].name.Replace("Breakable_", ""), Cell(EnemyColumns)))
                     Spawn(props[i]);
             });
             if (scrollPickupPrefab != null && scrollTypes.Length > 0)
             {
-                GUILayout.Label("— " + Loc.Get("gamemenu.scroll"));
+                GUILayout.Label("— " + Loc.Get("gamemenu.scroll"), Rich());
                 ButtonGrid(scrollTypes.Length, EnemyColumns, i =>
                 {
-                    if (scrollTypes[i] != null && GUILayout.Button(scrollTypes[i].Name))
+                    if (scrollTypes[i] != null && GUILayout.Button(scrollTypes[i].Name, Cell(EnemyColumns)))
                         DropScroll(scrollTypes[i]);
                 });
             }
             GUILayout.BeginHorizontal();
             GUI.enabled = trapPrefab != null;
-            if (GUILayout.Button(Loc.Get("sandbox.place_trap")))
+            if (GUILayout.Button(Loc.Get("sandbox.place_trap"), Cell(2)))
                 Spawn(trapPrefab);
             GUI.enabled = true;
-            if (GUILayout.Button(Loc.Get("sandbox.clear_world")))
+            if (GUILayout.Button(Loc.Get("sandbox.clear_world"), Cell(2)))
                 ClearWorld();
             GUILayout.EndHorizontal();
         }
 
         /// <summary>Düğmeleri satır başına columns tane olacak şekilde dizer (son satır boş hücrelerle doldurulur).</summary>
-        private static void ButtonGrid(int count, int columns, System.Action<int> drawButton)
+        private void ButtonGrid(int count, int columns, System.Action<int> drawButton)
         {
             for (var start = 0; start < count; start += columns)
             {
@@ -477,7 +527,7 @@ namespace ShardsOfTheRealm.UI
                     if (i < count)
                         drawButton(i);
                     else
-                        GUILayout.Label(GUIContent.none);
+                        GUILayout.Label(GUIContent.none, Cell(columns));
                 }
                 GUILayout.EndHorizontal();
             }
@@ -491,7 +541,11 @@ namespace ShardsOfTheRealm.UI
             return space > 0 ? name.Substring(0, space) : name;
         }
 
-        private static GUIStyle Rich() => new GUIStyle(GUI.skin.label) { richText = true };
+        /// <summary>Satırda columns hücreden birinin genişliği: hücreler ve aralarındaki boşluklar contentWidth'e sığar.</summary>
+        private GUILayoutOption Cell(int columns) =>
+            GUILayout.Width(Mathf.Max(8f, (contentWidth - Gap * (columns + 1)) / columns));
+
+        private static GUIStyle Rich() => new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true };
 
         private static GUIStyle RichButton() => new GUIStyle(GUI.skin.button) { richText = true };
 
