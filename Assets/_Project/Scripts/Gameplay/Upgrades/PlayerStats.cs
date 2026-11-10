@@ -92,6 +92,68 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         BloodResistance,
         /// <summary>Sağlam Kalkan: bloktan dolan Gerilim bu oran kadar fazla (0.2 = %20).</summary>
         GritGainBonus,
+        /// <summary>Toprak hasarına direnç (diğer tip dirençleri gibi).</summary>
+        EarthResistance,
+        /// <summary>Çatallanma: ileri atışın ek mermi/ışın sayısı.</summary>
+        ForkCount,
+        /// <summary>Çatallanma 3: isabet eden mermi bu kadar parçaya bölünür (0 = bölünmez).</summary>
+        ForkSplit,
+        /// <summary>Sekme: mermi ve ışının duvardan sekme sayısı.</summary>
+        BounceCount,
+        /// <summary>Sekme: her sekmede hasar artışı (0.15 = %15).</summary>
+        BounceDamage,
+        /// <summary>Sekme 3: 1 ise mermi düşmandan da sıradaki düşmana seker.</summary>
+        BounceEnemies,
+        /// <summary>Yörünge: çevrene atış bu kadar dönen küre olur (0 = halka).</summary>
+        OrbitOrbs,
+        /// <summary>Yörünge: kürelerin dönme süresi (sn).</summary>
+        OrbitSeconds,
+        /// <summary>Yörünge 3: 1 ise ışınlanınca küreler gidilen yöne fırlar.</summary>
+        OrbitLaunch,
+        /// <summary>Gecikme: ağır mermi değdiği yerde bu kadar sn sonra patlar (0 = gecikme yok).</summary>
+        DelaySeconds,
+        /// <summary>Gecikme: patlamanın hasar artışı (0.4 = %40).</summary>
+        DelayDamage,
+        /// <summary>Gecikme 2-3: ağır mermi yerine bırakılan tuzak sayısı (0 = atılır).</summary>
+        DelayMines,
+        /// <summary>Gecikme 3: tuzaklar arasındaki yıldırım çizgisinin hasarı, büyü hasarının oranı.</summary>
+        DelayLinkDamage,
+        /// <summary>Ayna Rünü: Yankı hayaleti bu kadar sn uzun kalır.</summary>
+        MirrorSeconds,
+        /// <summary>Ayna Rünü 2: dolu barla ışınlanınca aynı anda en çok bu kadar hayalet (sonraki ışınlanmalar da bırakır).</summary>
+        MirrorGhosts,
+        /// <summary>Ayna Rünü 3: hayalet ölürken son büyüyü bu kat güçle atar (0 = atmaz).</summary>
+        MirrorFinale,
+        /// <summary>Geniş Çubuk: element çubuğunun ek yuvası (3 + bu).</summary>
+        BarCapacity,
+        /// <summary>Geniş Çubuk 3: dolu çubukla atışın hasar artışı (0.25 = %25).</summary>
+        FullBarDamage,
+        /// <summary>Simya: 1 ise üçlü türetme açık (Çürük Alev, Yıldırım Bulutu, Obsidyen, Prizma).</summary>
+        TripleDerive,
+        /// <summary>Simya 2: türetilmiş elementlerin hasar artışı (0.2 = %20).</summary>
+        DerivedDamageBonus,
+        /// <summary>Simya 3: üçlü elementlerin hasar artışı (0.4 = %40).</summary>
+        TripleDamageBonus,
+        /// <summary>Simya 3: 1 ise üçlü element içeren her atış Yankı doldurur.</summary>
+        TripleEcho,
+        /// <summary>Kızıl Kor: Yanık bu kadar kez birikir (1 = birikmez).</summary>
+        BurnStacks,
+        /// <summary>Kızıl Kor 2: 1 ise yanan düşman ölünce Yanık yakındakine sıçrar.</summary>
+        BurnSpread,
+        /// <summary>Kızıl Kor 3: 1 ise Yanık'la ölen düşman küçük patlama yapar.</summary>
+        BurnBlast,
+        /// <summary>Bataklık Ruhu: Zehirli izinin süresi (sn; 0 = olağan iz süresi).</summary>
+        PoisonMarkSeconds,
+        /// <summary>Bataklık Ruhu 2: zehirli düşmanın büyülerden aldığı ek hasar (0.15 = %15).</summary>
+        PoisonVulnerability,
+        /// <summary>Bataklık Ruhu 3: 1 ise zehirli ölen düşmanın yerinde zehir birikintisi kalır.</summary>
+        PoisonPuddle,
+        /// <summary>Fırtına Kalbi: zincirin ek sıçrama sayısı.</summary>
+        ChainBonusJumps,
+        /// <summary>Fırtına Kalbi 2: 1 ise zincirin değdiği düşman Yüklü izi alır.</summary>
+        ChainCharge,
+        /// <summary>Fırtına Kalbi 3: zincir her sıçramada bu kadar güçlenir (0.1 = %10).</summary>
+        ChainGrowth,
     }
 
     public enum StatOperation
@@ -140,9 +202,18 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.RotResistance:
                 case PlayerStat.PoisonResistance:
                 case PlayerStat.BloodResistance:
+                case PlayerStat.EarthResistance:
                 case PlayerStat.RhythmDamagePerStack:
                 case PlayerStat.RhythmAttackSpeedPerStack:
                 case PlayerStat.PerfectBlockDamage:
+                case PlayerStat.BounceDamage:
+                case PlayerStat.DelayDamage:
+                case PlayerStat.DelayLinkDamage:
+                case PlayerStat.FullBarDamage:
+                case PlayerStat.DerivedDamageBonus:
+                case PlayerStat.TripleDamageBonus:
+                case PlayerStat.PoisonVulnerability:
+                case PlayerStat.ChainGrowth:
                     return true;
                 default:
                     return false;
@@ -305,6 +376,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.RotResistance:
                 case PlayerStat.PoisonResistance:
                 case PlayerStat.BloodResistance:
+                case PlayerStat.EarthResistance:
                     return Mathf.Clamp(value, -1f, 1f);
                 case PlayerStat.BleedLifesteal: return Mathf.Clamp01(value);
                 case PlayerStat.AttackSpeed: return Mathf.Max(0.1f, value);

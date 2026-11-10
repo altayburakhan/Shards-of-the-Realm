@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_wall_spell
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: wall_spell
+  displayName: "Duvardan Ge\xE7en B\xFCy\xFC"
+  description: "P\xFCsk\xFCrtme, \u0131\u015F\u0131n ve halka duvar\u0131n arkas\u0131ndakilere de vurur"
+  effect: 7
+  valuePerLevel: 1
+  costs: c2010000i
+  branch: 1
+  tier: 1
+  requires: {fileID: 11400000, guid: b9b6429afc701f14eb5ea11bbf40b74e, type: 2}
+  requiresLevel: 3
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 1
+  icon: {fileID: 21300000, guid: e5b371fb6292a5d49a955571ce0f3f3a, type: 3}

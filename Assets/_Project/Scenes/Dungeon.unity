@@ -1264,6 +1264,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 60d07f1c2a8fc58429d08c5dfb9cef54, type: 2}
   - {fileID: 11400000, guid: bc85fe5ae7781414b9f8ebd1acd13b34, type: 2}
   - {fileID: 11400000, guid: c47c5b17564f4674ab9ae8ca577fb6a3, type: 2}
+  - {fileID: 11400000, guid: 348c59b3f3cb021499291606b57a72fd, type: 2}
+  - {fileID: 11400000, guid: 0e57eada29f5ec54186a963eeae3252f, type: 2}
+  - {fileID: 11400000, guid: 7ce193ad11587174c963c028c9d1b49c, type: 2}
+  - {fileID: 11400000, guid: 4f7fcd0dc7cc2104d9de07fb965a01ad, type: 2}
+  - {fileID: 0}
   goldPickupPrefab: {fileID: 3657949785769357152, guid: 7a85d4b1ea7e403438921b7c0e1bf843, type: 3}
   deathAngelPrefab: {fileID: 8586457501995604802, guid: 720db5a97f012af4995b6e294fbe8a9e, type: 3}
   altarPrefab: {fileID: 5356302713746885592, guid: 1027dcd7a20a84b40bc5521f8c8e7905, type: 3}
@@ -2302,7 +2307,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -3234,7 +3239,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -3704,7 +3709,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -4901,7 +4906,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -5793,7 +5798,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -18652,7 +18657,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -19939,7 +19944,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -23409,7 +23414,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 5
     m_AlignByGeometry: 0
@@ -23546,7 +23551,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 8
     m_AlignByGeometry: 0
@@ -23710,9 +23715,13 @@ MonoBehaviour:
   subclassIds:
   - Fighter
   - Sentinel
+  - Runesmith
+  - Elementalist
   subclassIcons:
   - {fileID: 21300000, guid: 94d152448f2eae14699b540ac03421b2, type: 3}
   - {fileID: 21300000, guid: 676582d8e5ef6fe41afd68a39b3b7091, type: 3}
+  - {fileID: 21300000, guid: 687b93ed8c9918d49a262f4365d1c4f3, type: 3}
+  - {fileID: 21300000, guid: 49fccf7fa5985084495a1128aa787ff9, type: 3}
   tip: {fileID: 525264775}
   rerollButton: {fileID: 487868657}
   rerollLabel: {fileID: 336893242}
@@ -23809,7 +23818,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -24171,7 +24180,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -24266,7 +24275,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -25668,7 +25677,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -28695,7 +28704,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -30281,7 +30290,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 8
     m_AlignByGeometry: 0
@@ -36074,7 +36083,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 0
     m_AlignByGeometry: 0
@@ -37209,7 +37218,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -37680,7 +37689,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -37836,7 +37845,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -39796,21 +39805,33 @@ MonoBehaviour:
   spawnDirector: {fileID: 50041681}
   upgradePool:
   - {fileID: 11400000, guid: e90744919469cf147855d7b74e6e7f0a, type: 2}
+  - {fileID: 11400000, guid: 19ecfb00fbc035c41abb94613c1fbe2a, type: 2}
   - {fileID: 11400000, guid: fd6c8bdbed59b1c40ab8eb47a643ed5d, type: 2}
   - {fileID: 11400000, guid: a9cfb9bb57c9d414db91b5c311f1150e, type: 2}
   - {fileID: 11400000, guid: ad59292812ea40f4182780beb2c3b820, type: 2}
+  - {fileID: 11400000, guid: 85b2936179a07be4ea0a50cc7e796fb7, type: 2}
+  - {fileID: 11400000, guid: 33ee3a82f329fb44f8c74686a6d44d16, type: 2}
   - {fileID: 11400000, guid: 4540638a5f40f1c498b7fdcbdfd557d6, type: 2}
+  - {fileID: 11400000, guid: 08fe7a72003739c4aa51c24817e55102, type: 2}
   - {fileID: 11400000, guid: aa57d4ec68dd0364fa9c796b3d68245b, type: 2}
   - {fileID: 11400000, guid: 9627322dbc3049942815842cffed85f9, type: 2}
   - {fileID: 11400000, guid: 9c80d25d42f358a42a5b6b077c4e5ab9, type: 2}
+  - {fileID: 11400000, guid: 07724d5fb90a84b46ae7e2346fbaa671, type: 2}
+  - {fileID: 11400000, guid: c9200d7c13e7ea1489545282de34f4c9, type: 2}
   - {fileID: 11400000, guid: 16b233f6177a7004888ee473fdce2644, type: 2}
   - {fileID: 11400000, guid: 3b35f637ade3c1249acc831765b05f44, type: 2}
   - {fileID: 11400000, guid: d5ae6b50e1ba086449b421fcb2a31239, type: 2}
+  - {fileID: 11400000, guid: e7f11f6a175452243a24441b5c1f6e1c, type: 2}
+  - {fileID: 11400000, guid: 8f716f3c1246a944bb03e235a59de607, type: 2}
+  - {fileID: 11400000, guid: 8854978143accfd45bed4a6069ab9565, type: 2}
+  - {fileID: 11400000, guid: 8bf616ae46528c442af9b1eeeef63f22, type: 2}
   - {fileID: 11400000, guid: 76e2668a7ec77634396c90b384199941, type: 2}
   - {fileID: 11400000, guid: f579484e72c2c6344bf9ed481b33d6db, type: 2}
+  - {fileID: 11400000, guid: 683f162a45484284fb3c9549dc930430, type: 2}
   - {fileID: 11400000, guid: ae250a291fd30fe4296466464b1e40f9, type: 2}
   - {fileID: 11400000, guid: 0d2e56c79720c1c4bae6da8d8601f6b6, type: 2}
   - {fileID: 11400000, guid: 67e71311758707d409b10d1cc8204d7b, type: 2}
+  - {fileID: 11400000, guid: c3dbb42fc442bb0438ca22cfcfba2a1d, type: 2}
   - {fileID: 11400000, guid: e2da70d112c566c4d9b4b0503803b75a, type: 2}
   playerUpgrades: {fileID: 1965530363}
   bossRoom: 1
@@ -39868,6 +39889,7 @@ MonoBehaviour:
   keeper: {fileID: 1061163626}
   catalogs:
   - {fileID: 11400000, guid: 34009fa46091143479d476e487cceb3f, type: 2}
+  - {fileID: 0}
 --- !u!114 &1061163626
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42779,7 +42801,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -43042,7 +43064,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -43946,7 +43968,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -44055,7 +44077,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -45951,7 +45973,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -46060,7 +46082,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -46940,7 +46962,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -48214,7 +48236,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -49340,7 +49362,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 8
     m_AlignByGeometry: 0
@@ -49449,7 +49471,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 6
     m_AlignByGeometry: 0
@@ -52620,7 +52642,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -53554,7 +53576,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -56221,7 +56243,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -60096,7 +60118,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -61217,7 +61239,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -61326,7 +61348,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -61859,7 +61881,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -62266,7 +62288,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -62715,7 +62737,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -62996,7 +63018,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 8
     m_AlignByGeometry: 0
@@ -65852,7 +65874,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -67667,7 +67689,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -140836,7 +140858,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0

@@ -10,7 +10,7 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Düşmanlar hasar alınca tepelerinde piksel fontlu, konturlu, zıplayan hasar yazısı çıkarır. Yanma ve zehir hasarı
     /// kimde olursa (oyuncu dahil) kendi renginde ve yanında simgesiyle çıkar. Su eliti can yeniledikçe yeşil "+N" ve su
-    /// damlası çıkar.
+    /// damlası çıkar. Büyücünün tepkimesinde (ElementMarks) tepkimenin adı büyük çıkar ("BUHAR!").
     /// Yazılar havuzdan kullanılır (her vuruşta yeni nesne yaratılmaz).
     /// </summary>
     public class DamageNumbers : MonoBehaviour
@@ -67,13 +67,27 @@ namespace ShardsOfTheRealm.UI
         {
             Health.AnyDamaged += OnAnyDamaged;
             EnemyElite.AnyRegenerated += OnAnyRegenerated;
+            Gameplay.Player.ElementMarks.AnyReacted += OnAnyReacted;
         }
 
         private void OnDisable()
         {
             Health.AnyDamaged -= OnAnyDamaged;
             EnemyElite.AnyRegenerated -= OnAnyRegenerated;
+            Gameplay.Player.ElementMarks.AnyReacted -= OnAnyReacted;
         }
+
+        /// <summary>Büyücünün tepkimesi: düşmanın tepesinde büyük, elementin renginde "BUHAR!".</summary>
+        private void OnAnyReacted(Health target, Gameplay.Player.MagicElement reaction)
+        {
+            if (target == null)
+                return;
+            Show(HeadOf(target) + Vector3.up * 0.35f, ReactionText(reaction),
+                Gameplay.Player.MageCasting.ElementColor(reaction), true, null);
+        }
+
+        public static string ReactionText(Gameplay.Player.MagicElement reaction) =>
+            Core.Localization.Loc.Get("reaction." + reaction.ToString().ToLowerInvariant());
 
         private void OnAnyRegenerated(Health target, int healed) => ShowHeal(HeadOf(target), healed);
 

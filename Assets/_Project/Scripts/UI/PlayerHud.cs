@@ -21,6 +21,10 @@ namespace ShardsOfTheRealm.UI
         private Gameplay.Equipment.EquipmentEffects effects;
         private int shownShield = -1;
         private Gameplay.Player.PlayerGrit grit;
+        private Gameplay.Player.MageEcho echo;
+        /// <summary>Yankı hilalleri: dolarken açık mavi, doluyken nabız gibi parlar.</summary>
+        public static readonly Color EchoLow = new Color(0.4f, 0.55f, 0.9f, 1f);
+        public static readonly Color EchoFull = new Color(0.62f, 0.85f, 1f, 1f);
         private Gameplay.Player.ShieldBash bash;
         [Tooltip("Gerilim kristalinin dolan maskesi (Filled; boşsa can çubuğunun altında ince şerit kurulur).")]
         [SerializeField] private Image gritFill;
@@ -96,6 +100,14 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Hilallerin açıklaması: Gerilim nasıl dolar, nasıl harcanır ve şu anki değerler.</summary>
         public string TipFor(int index)
         {
+            if (Echo != null)
+            {
+                var echoBody = "<color=#9fd0ff>" + Core.Localization.Loc.Get("hud.echo.class") + "</color>\n" +
+                    Core.Localization.Loc.Format("hud.echo.tip", Core.Localization.Loc.Number(Gameplay.Player.MageEcho.GhostSeconds)) +
+                    "\n" + Core.Localization.Loc.Format("hud.echo.values", Core.Localization.Loc.Number(Mathf.Floor(echo.Current)),
+                        Core.Localization.Loc.Number(Gameplay.Player.MageEcho.Max));
+                return HudTooltip.Format(Core.Localization.Loc.Get("hud.echo.name"), echoBody);
+            }
             if (grit == null)
                 return string.Empty;
             var body = "<color=#c8b0ff>" + Core.Localization.Loc.Get("hud.grit.class") + "</color>\n" +
@@ -113,6 +125,20 @@ namespace ShardsOfTheRealm.UI
             gritFill = crystalFill;
             glyphLayer = glyphs;
         }
+
+        /// <summary>
+        /// Büyücü HUD'u (MageHud): Yankı hilaller yerine usturlabın halkasında dolar. Halkanın kendi renkleri var, boyanmaz;
+        /// doluyken parlar ve hale nabız atar. Glif katmanı yok.
+        /// </summary>
+        public void BindEchoArt(Image ringFill, Image ringGlow)
+        {
+            gritFill = ringFill;
+            gritGlow = ringGlow;
+            glyphLayer = null;
+            echoRing = true;
+        }
+
+        private bool echoRing;
 
         public void Bind(Health health, Text label, RectTransform barFill = null)
         {
@@ -193,8 +219,59 @@ namespace ShardsOfTheRealm.UI
         private void OnNotEnoughGrit() => gritFlash = 1f;
 
         /// <summary>Gerilim çubuğunu günceller (Update'ten; testlerde elle).</summary>
+        /// <summary>Oyuncu büyücüyse Yankı (Gerilim kapalı); yoksa null.</summary>
+        private Gameplay.Player.MageEcho Echo
+        {
+            get
+            {
+                if ((echo == null || !echo.enabled) && target != null && (grit == null || !grit.enabled))
+                    echo = target.GetComponent<Gameplay.Player.MageEcho>();
+                return echo != null && echo.enabled ? echo : null;
+            }
+        }
+
+        /// <summary>Büyücüde hilaller Yankı'yı gösterir: dolu oranı, doluyken parlama ve dış hale.</summary>
+        private void RefreshEcho(Gameplay.Player.MageEcho mage)
+        {
+            var fraction = mage.Fraction;
+            if (gritFill.type == Image.Type.Filled)
+                gritFill.fillAmount = fraction;
+            else
+            {
+                gritFill.rectTransform.anchorMax = new Vector2(fraction, 0f);
+                gritFill.enabled = fraction > 0.02f;
+            }
+            var pulse = Pulse(Time.unscaledTime);
+            if (echoRing)
+                gritFill.color = mage.IsFull ? Color.Lerp(Color.white, EchoFull, 0.4f * pulse) : new Color(1f, 1f, 1f, 0.85f);
+            else
+                gritFill.color = mage.IsFull ? Color.Lerp(EchoFull, Color.white, 0.35f * pulse) : EchoLow;
+            if (gritGlow != null)
+            {
+                gritGlow.enabled = mage.IsFull;
+                var glow = echoRing ? Color.white : EchoFull;
+                glow.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, pulse);
+                gritGlow.color = glow;
+            }
+            if (bashGlow != null)
+                bashGlow.enabled = false;
+            if (bashCue != null && bashCue.gameObject.activeSelf)
+                bashCue.gameObject.SetActive(false);
+            if (glyphLayer != null)
+            {
+                var c = Color.Lerp(Color.white, EchoFull, 0.5f);
+                c.a = GlyphAlpha(fraction, Time.unscaledTime);
+                glyphLayer.color = c;
+            }
+        }
+
         public void RefreshGrit(float deltaTime)
         {
+            if (gritFill != null && Echo != null)
+            {
+                RefreshEcho(echo);
+                return;
+            }
             if (gritFill == null || grit == null)
                 return;
             gritFlash = Mathf.MoveTowards(gritFlash, 0f, deltaTime * 3f);

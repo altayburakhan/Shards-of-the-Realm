@@ -35,6 +35,9 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Kalan bekleme süresini seconds kadar kısaltır.</summary>
         public void Shorten(float seconds) => readyAt -= Mathf.Max(0f, seconds);
 
+        /// <summary>Kalan bekleme süresini seconds kadar uzatır (ör. büyücünün çok elementli büyüsü).</summary>
+        public void Delay(float seconds) => readyAt += Mathf.Max(0f, seconds);
+
         /// <summary>Bekleme süresi değişirken kalan süreyi taşır (yeni süreden uzun olamaz).</summary>
         public void CarryRemaining(Cooldown previous, float now)
         {

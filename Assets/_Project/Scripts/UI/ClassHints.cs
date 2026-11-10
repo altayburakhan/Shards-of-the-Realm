@@ -16,10 +16,20 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class ClassHints : MonoBehaviour
     {
-        public enum Hint { Block, Grit, BashReady, NeedGrit, TrapDodge }
+        public enum Hint
+        {
+            Block, Grit, BashReady, NeedGrit, TrapDodge,
+            // Büyücü (SHA-42): ilk element, ilk türetme, ilk tepkime, Yankı dolu, ilk dolu çubuk (tarif).
+            MageElement, MageCombine, MageReaction, MageEcho, MageRecipe,
+            // Büyücü rehberi (baştan, sırayla): element tuşları, sonra birleştirmeyi denemek.
+            MageStart, MageTryCombine,
+        }
 
         /// <summary>Her sınıfta çıkan ipucu (savaşçı mekaniği gerektirmez).</summary>
         public static bool IsGeneral(Hint hint) => hint == Hint.TrapDodge;
+
+        /// <summary>Büyücünün ipucu mu?</summary>
+        public static bool IsMageHint(Hint hint) => hint >= Hint.MageElement;
 
         public const string PrefPrefix = "hint.seen.";
         public const float FadeSeconds = 0.3f;
@@ -48,7 +58,8 @@ namespace ShardsOfTheRealm.UI
         public string Text => label != null ? label.text : string.Empty;
         public int Pending => queue.Count;
 
-        public static string PrefKey(Hint hint) => PrefPrefix + (IsGeneral(hint) ? "general." : "warrior.") + hint;
+        public static string PrefKey(Hint hint) =>
+            PrefPrefix + (IsGeneral(hint) ? "general." : IsMageHint(hint) ? "mage." : "warrior.") + hint;
         public static bool Seen(Hint hint) => PlayerPrefs.GetInt(PrefKey(hint), 0) == 1;
 
         public static void ResetSeen()
@@ -66,9 +77,17 @@ namespace ShardsOfTheRealm.UI
                 Hint.Grit => "hint.warrior.grit",
                 Hint.BashReady => "hint.warrior.bash_ready",
                 Hint.TrapDodge => "hint.trap_dodge",
+                Hint.MageElement => "hint.mage.element",
+                Hint.MageCombine => "hint.mage.combine",
+                Hint.MageReaction => "hint.mage.reaction",
+                Hint.MageEcho => "hint.mage.echo",
+                Hint.MageRecipe => "hint.mage.recipe",
+                Hint.MageStart => "hint.mage.start",
+                Hint.MageTryCombine => "hint.mage.try_combine",
                 _ => "hint.warrior.need_grit",
             };
-            return touch && hint != Hint.Grit && hint != Hint.NeedGrit ? key + ".touch" : key;
+            var hasTouchText = hint != Hint.Grit && hint != Hint.NeedGrit && hint != Hint.MageCombine && hint != Hint.MageReaction;
+            return touch && hasTouchText ? key + ".touch" : key;
         }
 
         /// <summary>Sınıfın mekaniği oyuncuda var mı (Gerilim ve Kalkan Darbesi: savaşçı).</summary>
@@ -89,7 +108,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>İpucunu sıraya koyar (görüldüyse, sıradaysa ya da ekrandaysa koymaz).</summary>
         public bool Request(Hint hint)
         {
-            if ((!Applies && !IsGeneral(hint)) || Seen(hint) || (hasCurrent && current == hint) || queue.Contains(hint))
+            var allowed = IsGeneral(hint) || (IsMageHint(hint) ? caster != null : Applies);
+            if (!allowed || Seen(hint) || (hasCurrent && current == hint) || queue.Contains(hint))
                 return false;
             queue.Enqueue(hint);
             return true;
@@ -110,7 +130,15 @@ namespace ShardsOfTheRealm.UI
         {
             if (subscribed || combat == null)
                 return;
+            // Genel ipucu (diken ve takla) her sınıfta çıkar.
             World.Trap.PlayerHurt += OnTrapHurt;
+            // Savaşçı ipuçları (blok, Gerilim, Kalkan Darbesi) büyücüde çıkmaz.
+            if (combat.TryGetComponent(out PlayerClassLoadout loadout) && loadout.IsMage)
+            {
+                SubscribeMage();
+                subscribed = true;
+                return;
+            }
             grit = combat.GetComponent<PlayerGrit>();
             bash = combat.GetComponent<ShieldBash>();
             combat.BlockAbsorbed += OnBlockAbsorbed;
@@ -127,6 +155,7 @@ namespace ShardsOfTheRealm.UI
             if (!subscribed)
                 return;
             World.Trap.PlayerHurt -= OnTrapHurt;
+            UnsubscribeMage();
             if (combat != null)
                 combat.BlockAbsorbed -= OnBlockAbsorbed;
             if (bash != null)
@@ -148,12 +177,77 @@ namespace ShardsOfTheRealm.UI
         private void OnTrapHurt(World.Trap trap) => Request(Hint.TrapDodge);
         private void OnNotEnoughGrit() => Request(Hint.NeedGrit);
 
+        // ---- Büyücü ----
+
+        private MageCasting caster;
+        private MageEcho echo;
+
+        private void SubscribeMage()
+        {
+            caster = combat.GetComponent<MageCasting>();
+            echo = combat.GetComponent<MageEcho>();
+            if (caster == null)
+                return;
+            caster.Queue.Changed += OnQueueChanged;
+            caster.Queue.Combined += OnCombined;
+            caster.SpellCast += OnSpellCast;
+            ElementMarks.AnyReacted += OnReacted;
+        }
+
+        private void UnsubscribeMage()
+        {
+            if (caster == null)
+                return;
+            caster.Queue.Changed -= OnQueueChanged;
+            caster.Queue.Combined -= OnCombined;
+            caster.SpellCast -= OnSpellCast;
+            ElementMarks.AnyReacted -= OnReacted;
+        }
+
+        private void OnQueueChanged()
+        {
+            if (caster == null || caster.Queue.IsEmpty)
+                return;
+            Learned(Hint.MageStart);
+            Request(Hint.MageElement);
+            if (caster.Queue.IsFull)
+                Request(Hint.MageRecipe);
+        }
+
+        private void OnCombined(int slot, MagicElement result)
+        {
+            Learned(Hint.MageTryCombine);
+            Request(Hint.MageCombine);
+        }
+
+        /// <summary>Elementli ilk büyü atıldı: atmayı öğrendi; birleştirmeyi henüz görmediyse onu denemesi istenir.</summary>
+        private void OnSpellCast(ElementSpell? spell, bool around)
+        {
+            if (!spell.HasValue)
+                return;
+            Learned(Hint.MageElement);
+            if (!Seen(Hint.MageCombine))
+                Request(Hint.MageTryCombine);
+        }
+
+        private void OnReacted(Gameplay.Combat.Health target, MagicElement reaction) => Request(Hint.MageReaction);
+
         private void Update() => Tick(Time.time);
 
         /// <summary>Zamanı ilerletir: tetikleri yoklar, sıradakini gösterir, soldurur (Update'ten; testlerde elle).</summary>
         public void Tick(float now)
         {
             lastNow = now;
+            if (echo != null && echo.IsFull)
+                Request(Hint.MageEcho);
+            // Büyücü rehberi: bölüm başlayınca element tuşları (bir element koyana dek ekranda kalır).
+            if (caster != null)
+            {
+                if (startedAt < 0f)
+                    startedAt = now;
+                if (now - startedAt >= firstDelay)
+                    Request(Hint.MageStart);
+            }
             if (Applies)
             {
                 if (startedAt < 0f)
@@ -193,7 +287,7 @@ namespace ShardsOfTheRealm.UI
             current = hint;
             hasCurrent = true;
             shownAt = now;
-            hideAt = now + (hint == Hint.Block ? 2f * holdSeconds : holdSeconds);
+            hideAt = now + (hint == Hint.Block || hint == Hint.MageStart ? 2f * holdSeconds : holdSeconds);
             PlayerPrefs.SetInt(PrefKey(hint), 1);
             if (label != null)
                 label.text = TextFor(hint);

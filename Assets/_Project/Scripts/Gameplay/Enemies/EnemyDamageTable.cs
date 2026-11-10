@@ -29,6 +29,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             [Range(-1f, 1f)] public float rot;
             [Range(-1f, 1f)] public float poison;
             [Range(-1f, 1f)] public float blood;
+            [Range(-1f, 1f)] public float earth;
 
             public float Resistance(DamageType type) => type switch
             {
@@ -39,7 +40,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 DamageType.Sound => sound,
                 DamageType.Rot => rot,
                 DamageType.Poison => poison,
-                _ => blood,
+                DamageType.Blood => blood,
+                DamageType.Earth => earth,
+                _ => 0f,
             };
 
             public void SetResistance(DamageType type, float value)
@@ -53,7 +56,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                     case DamageType.Sound: sound = value; break;
                     case DamageType.Rot: rot = value; break;
                     case DamageType.Poison: poison = value; break;
-                    default: blood = value; break;
+                    case DamageType.Blood: blood = value; break;
+                    case DamageType.Earth: earth = value; break;
                 }
             }
         }
@@ -114,7 +118,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             }
         }
 
-        /// <summary>Elit elementinin direnç bonusu: ateş eliti Ateş'e, su eliti Su'ya, toprak eliti Fiziksel'e dirençli.</summary>
+        /// <summary>Elit elementinin direnç bonusu: ateş eliti Ateş'e, su eliti Su'ya, toprak eliti Toprak'a ve Fiziksel'e dirençli.</summary>
         public const float EliteResistance = 0.5f;
         public const float EarthEliteResistance = 0.25f;
 
@@ -123,6 +127,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             (Core.EliteElement.Fire, DamageType.Fire) => EliteResistance,
             (Core.EliteElement.Water, DamageType.Water) => EliteResistance,
             (Core.EliteElement.Earth, DamageType.Physical) => EarthEliteResistance,
+            (Core.EliteElement.Earth, DamageType.Earth) => EliteResistance,
             _ => 0f,
         };
     }

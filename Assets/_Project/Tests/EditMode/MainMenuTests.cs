@@ -19,14 +19,16 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void ClassCatalog_OnlyUnlockedClassCanBeSelected()
         {
-            Assert.IsFalse(ClassCatalog.Select("mage"));
+            Assert.IsFalse(ClassCatalog.Select("ranger"), "Okçu henüz kilitli");
             Assert.IsFalse(ClassCatalog.Select("yok"));
+            Assert.IsTrue(ClassCatalog.Select(PlayerUpgrades.MageClassId));
+            Assert.AreEqual(PlayerUpgrades.MageClassId, Core.PlayerClasses.Selected, "Oyuncu kurulumu da seçimi görür");
             Assert.IsTrue(ClassCatalog.Select(PlayerUpgrades.WarriorClassId));
             Assert.AreEqual(PlayerUpgrades.WarriorClassId, ClassCatalog.SelectedClassId);
         }
 
         [Test]
-        public void BuiltMenu_StartOpensClassSelect_OnlyWarriorPlayable()
+        public void BuiltMenu_StartOpensClassSelect_LockedClassNotPlayable()
         {
             MainMenuSceneBuilder.Build(TestRoot);
             var menu = Object.FindAnyObjectByType<MainMenuScreen>(FindObjectsInactive.Include);
@@ -59,7 +61,7 @@ namespace ShardsOfTheRealm.Tests
             StringAssert.Contains("Yakında", menu.ClassDescriptionText);
             StringAssert.DoesNotContain(Core.Localization.Loc.Get("class.controls_title"), menu.ClassDescriptionText,
                 "Kilitli sınıfta ayrıntı sütunları gizli");
-            Assert.IsFalse(menu.ChooseClass(1), "Kilitli sınıf oyunu başlatmamalı");
+            Assert.IsFalse(menu.ChooseClass(2), "Kilitli sınıf (Okçu) oyunu başlatmamalı");
             Assert.IsTrue(menu.ChooseClass(0));
         }
 

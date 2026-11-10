@@ -122,6 +122,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public void SetTierGlowMaterial(Material material) => tierGlowMaterial = material;
 
+        /// <summary>Run başında takılacak kalkan (büyücü de taşır ama görünmez; Odak gelene kadar, SHA-38).</summary>
+        public EquipmentDefinition StartingShield => startingShield;
+
         public void Configure(EquipmentDefinition weapon, EquipmentDefinition shield)
         {
             startingWeapon = weapon;

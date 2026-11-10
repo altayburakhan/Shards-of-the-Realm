@@ -16,6 +16,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private PlayerDodge dodge;
         private Combat.Stagger stagger;
         private ShieldBash bash;
+        private MageCasting caster;
         private PlayerInteractor interactor;
         private IInteractFallback interactFallback;
         private InputAction moveAction;
@@ -28,6 +29,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private InputAction specialAction;
         private InputAction shieldSpecialAction;
         private InputAction potionAction;
+        private InputAction[] elementActions;
         private PotionBelt potions;
         private Camera cachedCamera;
 
@@ -129,9 +131,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static InputAction CreatePotionAction() =>
             CreateButton("Potion", "<Keyboard>/q", "<Gamepad>/dpad/up");
 
-        /// <summary>Kalkanın yeteneği (ör. duvar dikmek); varsayılan R.</summary>
+        /// <summary>Kalkanın yeteneği (ör. duvar dikmek); varsayılan R. Büyücüde Z ve R tarif tuşudur.</summary>
         public static InputAction CreateShieldSpecialAction() =>
             CreateButton("ShieldSpecial", "<Keyboard>/r", "<Gamepad>/leftShoulder");
+
+        /// <summary>
+        /// Büyücünün element tuşları: 1 Ateş, 2 Su, 3 Yıldırım, 4 Toprak (MagicElement sırasıyla). Gamepad ve telefonun
+        /// element düğmeleri (MobileControls) boştaki kontrollere bağlı: D-pad sol, doğu düğmesi, D-pad sağ, D-pad aşağı.
+        /// </summary>
+        public static readonly string[] ElementGamepadPaths =
+        {
+            "<Gamepad>/dpad/left", "<Gamepad>/buttonEast", "<Gamepad>/dpad/right", "<Gamepad>/dpad/down",
+        };
+
+        public static InputAction[] CreateElementActions()
+        {
+            var actions = new[]
+            {
+                CreateButton("ElementFire", "<Keyboard>/1", "<Keyboard>/numpad1"),
+                CreateButton("ElementWater", "<Keyboard>/2", "<Keyboard>/numpad2"),
+                CreateButton("ElementLightning", "<Keyboard>/3", "<Keyboard>/numpad3"),
+                CreateButton("ElementEarth", "<Keyboard>/4", "<Keyboard>/numpad4"),
+            };
+            for (var i = 0; i < actions.Length; i++)
+                actions[i].AddBinding(ElementGamepadPaths[i]);
+            return actions;
+        }
 
         public static InputAction CreateAimStickAction()
         {
@@ -171,6 +196,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             dodge = GetComponent<PlayerDodge>();
             stagger = GetComponent<Combat.Stagger>();
             bash = GetComponent<ShieldBash>();
+            caster = GetComponent<MageCasting>();
             interactor = GetComponent<PlayerInteractor>();
             interactFallback = GetComponent<IInteractFallback>();
             interactAction = CreateInteractAction();
@@ -183,6 +209,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction = CreateSpecialAction();
             shieldSpecialAction = CreateShieldSpecialAction();
             potionAction = CreatePotionAction();
+            elementActions = CreateElementActions();
         }
 
         private void OnEnable()
@@ -197,6 +224,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction.Enable();
             shieldSpecialAction.Enable();
             potionAction.Enable();
+            foreach (var action in elementActions)
+                action.Enable();
         }
 
         private void OnDisable()
@@ -211,6 +240,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction.Disable();
             shieldSpecialAction.Disable();
             potionAction.Disable();
+            foreach (var action in elementActions)
+                action.Disable();
             // Girdi kapanınca (geçiş, parşömen seçimi) son yön basılı kalmasın: karakter yürümeye devam ediyordu.
             if (movement != null)
                 movement.SetMoveInput(Vector2.zero);
@@ -230,6 +261,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             specialAction.Dispose();
             shieldSpecialAction.Dispose();
             potionAction?.Dispose();
+            if (elementActions != null)
+                foreach (var action in elementActions)
+                    action.Dispose();
         }
 
         private void Update()
@@ -266,7 +300,24 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var attack = TouchControls
                 ? (combat.IsBlocking ? touchAttackAction.WasPressedThisFrame() : touchAttackAction.IsPressed())
                 : attackAction.WasPressedThisFrame() && !ClickedOnUiButton();
-            if (attack)
+            // Büyücü (kılıç kapalı): sol tık büyü atar. Bileşen oyun başında eklenmiş olabilir.
+            if (!combat.MeleeEnabled && caster == null)
+                caster = GetComponent<MageCasting>();
+            // Element tuşları (yalnızca büyücü): atıştan önce, aynı karede basılan element de büyüye girsin.
+            if (caster != null && caster.enabled)
+                for (var i = 0; i < elementActions.Length; i++)
+                    if (elementActions[i].WasPressedThisFrame())
+                        caster.AddElement((MagicElement)i);
+            var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
+            // Telefonda büyücü: ileri atış, büyü tuşundan (nişan) parmak kalkınca nişan yönüne.
+            if (mage && TouchControls)
+                attack = touchAttackAction.WasReleasedThisFrame();
+            // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
+            if (mage && blockAction.WasPressedThisFrame())
+                caster.TryCastAround();
+            if (attack && mage)
+                caster.TryCastForward();
+            else if (attack)
             {
                 if (combat.IsBlocking)
                 {
@@ -278,10 +329,46 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
             if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
                 dodge.TryDodge(move);
+            if (mage)
+            {
+                // Büyücüde Z / R tarif tuşu: basılı tut = çubuğu kaydet, kısa bas = tarifi at.
+                HandleRecipe(0, specialAction);
+                HandleRecipe(1, shieldSpecialAction);
+                return;
+            }
             if (specialAction.WasPressedThisFrame())
                 SpecialPressed?.Invoke();
             if (shieldSpecialAction.WasPressedThisFrame())
                 ShieldSpecialPressed?.Invoke();
+        }
+
+        /// <summary>Tarif tuşu bu kadar basılı tutulunca çubuktaki dizilim kaydedilir (bırakınca atılmaz).</summary>
+        public const float RecipeHoldSeconds = 0.4f;
+
+        private readonly float[] recipeHeldSince = { -1f, -1f };
+        private readonly bool[] recipeSaved = new bool[2];
+
+        private void HandleRecipe(int slot, InputAction action)
+        {
+            if (action.WasPressedThisFrame())
+            {
+                recipeHeldSince[slot] = Time.time;
+                recipeSaved[slot] = false;
+            }
+            if (recipeHeldSince[slot] < 0f)
+                return;
+            if (action.IsPressed() && !recipeSaved[slot] && Time.time - recipeHeldSince[slot] >= RecipeHoldSeconds)
+            {
+                // Çubuk boşsa kaydedilmez ama bırakınca da atılmaz.
+                caster.SaveRecipe(slot);
+                recipeSaved[slot] = true;
+            }
+            if (!action.IsPressed())
+            {
+                if (!recipeSaved[slot])
+                    caster.TryCastRecipe(slot);
+                recipeHeldSince[slot] = -1f;
+            }
         }
 
         /// <summary>İmlecin dünyadaki yeri (fare yoksa null; ör. Yıldız Kılıcı'nın yıldız düşürmesi).</summary>

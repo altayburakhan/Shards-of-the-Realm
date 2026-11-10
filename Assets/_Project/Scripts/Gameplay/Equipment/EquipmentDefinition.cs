@@ -40,11 +40,27 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public const string StarterWeaponId = "wooden_sword";
         public const string StarterShieldId = "wooden_shield";
+        /// <summary>Büyücünün başlangıç asası (düşmez, atılamaz).</summary>
+        public const string StarterStaffId = "wooden_staff";
+        /// <summary>Büyücünün başlangıç odağı (kalkan yuvası; düşmez, atılamaz).</summary>
+        public const string StarterFocusId = "apprentice_focus";
 
         public string id = "equipment";
 
         /// <summary>Başlangıç takımı (Tahta Kılıç ve Kalkan): yere atılamaz, hep envanterde kalır.</summary>
-        public bool IsStarter => id == StarterWeaponId || id == StarterShieldId;
+        public bool IsStarter => id == StarterWeaponId || id == StarterShieldId || id == StarterStaffId || id == StarterFocusId;
+
+        [Tooltip("Hangi sınıfa düşer: boş = silah/kalkan savaşçıya, giysi herkese; \"mage\" = asa / odak (büyücü).")]
+        public string classId = string.Empty;
+
+        /// <summary>Bu sınıfın oyuncusuna düşer mi (SHA-38: büyücüye kılıç/kalkan, savaşçıya asa/odak düşmez)?</summary>
+        public bool FitsClass(string playerClass)
+        {
+            if (!string.IsNullOrEmpty(classId))
+                return classId == playerClass;
+            var wearable = slot == EquipmentSlot.Armor || slot == EquipmentSlot.Boots || slot == EquipmentSlot.Gloves;
+            return wearable || playerClass != Core.PlayerClasses.Mage;
+        }
         public string displayName = "Equipment";
 
         /// <summary>Oyunda görünen ad: tr.txt'den (equipment.&lt;id&gt;.name), yoksa displayName.</summary>
@@ -138,7 +154,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             {
                 if (string.IsNullOrEmpty(id))
                     return string.Empty;
-                foreach (var suffix in new[] { "_sword", "_shield" })
+                foreach (var suffix in new[] { "_sword", "_shield", "_staff", "_focus" })
                 {
                     if (id.EndsWith(suffix, System.StringComparison.Ordinal))
                         return id.Substring(0, id.Length - suffix.Length);

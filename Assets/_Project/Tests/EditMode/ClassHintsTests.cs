@@ -84,5 +84,18 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(1f, ClassHints.Alpha(2f, 5f));
             Assert.AreEqual(0f, ClassHints.Alpha(5f + ClassHints.FadeSeconds, 5f));
         }
+
+        [Test]
+        public void EveryHint_HasItsTexts_MageHintsAreSeparate()
+        {
+            foreach (ClassHints.Hint hint in System.Enum.GetValues(typeof(ClassHints.Hint)))
+            {
+                Assert.IsTrue(Core.Localization.Loc.Has(ClassHints.TextKey(hint, false)), hint + " metni");
+                Assert.IsTrue(Core.Localization.Loc.Has(ClassHints.TextKey(hint, true)), hint + " telefon metni");
+            }
+            Assert.IsTrue(ClassHints.IsMageHint(ClassHints.Hint.MageReaction));
+            Assert.IsFalse(ClassHints.IsMageHint(ClassHints.Hint.Block));
+            StringAssert.Contains(".mage.", ClassHints.PrefKey(ClassHints.Hint.MageEcho));
+        }
     }
 }

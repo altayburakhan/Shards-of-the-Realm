@@ -64,5 +64,22 @@ namespace ShardsOfTheRealm.Tests
                 Object.DestroyImmediate(player);
             }
         }
+
+        [Test]
+        public void MageElementButtons_DoNotOverlapOtherButtons()
+        {
+            Assert.AreEqual(4, MobileControls.ElementButtons.Length);
+            foreach (var element in MobileControls.ElementButtons)
+            {
+                foreach (var other in MobileControls.Buttons)
+                {
+                    if (other.Anchor != element.Anchor)
+                        continue;
+                    var gap = Vector2.Distance(element.Position, other.Position) - element.Radius - other.Radius;
+                    Assert.Greater(gap, 4f, element.Name + " ile " + other.Name + " çakışıyor");
+                }
+            }
+            Assert.AreEqual(PlayerInputReader.ElementGamepadPaths.Length, MobileControls.ElementButtons.Length);
+        }
     }
 }

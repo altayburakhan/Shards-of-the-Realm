@@ -14,7 +14,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     [RequireComponent(typeof(Health), typeof(PlayerMovement), typeof(PlayerCombat))]
     public class PlayerUpgrades : MonoBehaviour
     {
-        public const string WarriorClassId = "warrior";
+        public const string WarriorClassId = Core.PlayerClasses.Warrior;
+        public const string MageClassId = Core.PlayerClasses.Mage;
 
         [SerializeField] private string classId = WarriorClassId;
 
@@ -30,6 +31,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public event Action UpgradesCleared;
 
         public string ClassId => classId;
+
+        /// <summary>Sınıfı değiştirir (PlayerClassLoadout, run başında): teklifler bu sınıfa göre gelir.</summary>
+        public void SetClassId(string id) => classId = string.IsNullOrEmpty(id) ? WarriorClassId : id;
         public IReadOnlyList<UpgradeDefinition> Owned => owned;
         public PlayerStats Stats => stats;
 
@@ -237,6 +241,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             DamageType.Rot => PlayerStat.RotResistance,
             DamageType.Poison => PlayerStat.PoisonResistance,
             DamageType.Blood => PlayerStat.BloodResistance,
+            DamageType.Earth => PlayerStat.EarthResistance,
             _ => PlayerStat.PhysicalResistance,
         };
 

@@ -58,15 +58,26 @@ STATS = [
     "RhythmMaxStacks", "RhythmDamagePerStack", "RhythmAttackSpeedPerStack", "RhythmMaxCrit", "PerfectBlockKnockback",
     "PerfectBlockStunSeconds", "PerfectBlockDamage", "PerfectBlockDodgeReset", "GritCapBonus", "Armor",
     "FireResistance", "WaterResistance", "LightningResistance", "SoundResistance", "RotResistance",
-    "PoisonResistance", "BloodResistance", "GritGainBonus",
+    "PoisonResistance", "BloodResistance", "GritGainBonus", "EarthResistance",
+    # Büyücü: Rünbilimci (SHA-36) ve Elementçi (SHA-37).
+    "ForkCount", "ForkSplit", "BounceCount", "BounceDamage", "BounceEnemies", "OrbitOrbs", "OrbitSeconds", "OrbitLaunch",
+    "DelaySeconds", "DelayDamage", "DelayMines", "DelayLinkDamage", "MirrorSeconds", "MirrorGhosts", "MirrorFinale",
+    "BarCapacity", "FullBarDamage", "TripleDerive", "DerivedDamageBonus", "TripleDamageBonus", "TripleEcho",
+    "BurnStacks", "BurnSpread", "BurnBlast", "PoisonMarkSeconds", "PoisonVulnerability", "PoisonPuddle",
+    "ChainBonusJumps", "ChainCharge", "ChainGrowth",
 ]
 S = {name: i for i, name in enumerate(STATS)}
-DAMAGE_TYPES = ["physical", "fire", "water", "lightning", "sound", "rot", "poison", "blood"]
-TYPE_TR = ["Fiziksel", "Ateş", "Su", "Yıldırım", "Ses", "Çürüme", "Zehir", "Kan"]
+DAMAGE_TYPES = ["physical", "fire", "water", "lightning", "sound", "rot", "poison", "blood", "earth"]
+TYPE_TR = ["Fiziksel", "Ateş", "Su", "Yıldırım", "Ses", "Çürüme", "Zehir", "Kan", "Toprak"]
 SLOTS = ["weapon", "shield", "armor", "boots", "gloves"]
 SLOT_TR = {"weapon": "Kılıç", "shield": "Kalkan", "armor": "Zırh", "boots": "Ayakkabı", "gloves": "Eldiven"}
 TIER_TR = ["Beyaz", "Yeşil", "Mavi", "Mor", "Turuncu"]
-FRACTION_STATS = {S[n] for n in ("CritChance", "PhysicalResistance", "BlockReduction")}
+FRACTION_STATS = {S[n] for n in ("CritChance", "PhysicalResistance", "BlockReduction", "BounceDamage", "DelayDamage",
+                                  "DelayLinkDamage", "FullBarDamage", "DerivedDamageBonus", "TripleDamageBonus",
+                                  "PoisonVulnerability", "ChainGrowth")}
+CLASSES = {"savasci": "warrior", "buyucu": "mage"}
+# Kamp etkileri (MetaEffect sırası): büyücüye özel olanlar.
+META_TRIPLE_CAST, META_REACTION_LEECH, META_REACTION_WAVE, META_ECHO_DURATION, META_BLINK_PATH = 24, 25, 26, 27, 28
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -121,6 +132,21 @@ def prefab_value(text, component, field, default):
     return default
 
 
+def effects_of(asset):
+    """Eşyanın etkileri: temel + tier eklemeleri (EquipmentEffect sıra numarası -> [beyaz..turuncu] toplam)."""
+    base = {}
+    for e in asset.get("effects") or []:
+        if isinstance(e, dict):
+            base[int(e.get("effect", -1))] = base.get(int(e.get("effect", -1)), 0.0) + float(e.get("value", 0))
+    tiers = []
+    for t in asset.get("tiers") or []:
+        extra = dict(base)
+        for e in (t.get("effects") or []) if isinstance(t, dict) else []:
+            extra[int(e.get("effect", -1))] = extra.get(int(e.get("effect", -1)), 0.0) + float(e.get("value", 0))
+        tiers.append(extra)
+    return tiers or [base]
+
+
 def modifiers(raw):
     result = []
     for m in raw or []:
@@ -132,11 +158,19 @@ def modifiers(raw):
 class Game:
     """Oyundan okunan bütün değerler."""
 
-    def __init__(self):
+    def __init__(self, cls="warrior"):
+        self.cls = cls
+        self.mage = cls == "mage"
         prefab = (PROJECT / "Prefabs" / "Player.prefab").read_text(encoding="utf-8")
         self.base_health = prefab_value(prefab, "Combat.Health", "maxHealth", 100)
         self.base_damage = prefab_value(prefab, "Player.PlayerCombat", "attackDamage", 10)
         self.attack_cooldown = prefab_value(prefab, "Player.PlayerCombat", "attackCooldown", 0.7)
+        if self.mage:
+            # Büyücünün temeli PlayerClassLoadout'tan (can, ok hasarı, atış beklemesi).
+            self.base_health = prefab_value(prefab, "Player.PlayerClassLoadout", "mageMaxHealth", 75)
+            self.base_damage = prefab_value(prefab, "Player.PlayerClassLoadout", "mageBoltDamage", 4)
+            self.attack_cooldown = prefab_value(prefab, "Player.PlayerClassLoadout", "mageCastCooldown", 0.4)
+        self.blink_cooldown = prefab_value(prefab, "Player.PlayerClassLoadout", "mageBlinkCooldown", 2.5)
         self.cleave_falloff = prefab_value(prefab, "Player.PlayerCombat", "cleaveFalloff", 0.3)
         self.block_reduction = prefab_value(prefab, "Player.PlayerCombat", "blockReduction", 0.75)
         self.move_speed = prefab_value(prefab, "Player.PlayerMovement", "moveSpeed", 4)
@@ -172,6 +206,9 @@ class Game:
         for path in sorted((DATA / "Upgrades").glob("*.asset")):
             a = load_asset(path)
             tiers = [modifiers(t.get("modifiers")) for t in (a.get("tiers") or []) if isinstance(t, dict)]
+            # Sınıfa göre: boş ya da oyuncunun sınıfı (savaşçıya büyücü yükseltmesi çıkmaz, tersi de).
+            if (a.get("classId") or "") not in ("", cls):
+                continue
             self.upgrades[a["id"]] = {
                 "id": a["id"],
                 "name": a.get("displayName", a["id"]),
@@ -225,6 +262,13 @@ class Game:
             if slot >= len(SLOTS):
                 continue
             tiers = [modifiers(t.get("modifiers")) for t in (a.get("tiers") or []) if isinstance(t, dict)]
+            # EquipmentDefinition.FitsClass: asa/odak büyücüye, kılıç/kalkan savaşçıya; giysiler ikisine.
+            item_class = a.get("classId") or ""
+            wearable = slot >= 2
+            if item_class and item_class != cls:
+                continue
+            if not item_class and not wearable and self.mage:
+                continue
             self.items[SLOTS[slot]].append({
                 "id": a["id"],
                 "name": a.get("displayName", a["id"]),
@@ -232,11 +276,13 @@ class Game:
                 "type": int(a.get("damageType", 0)),
                 "base": modifiers(a.get("modifiers")),
                 "tiers": tiers if int(a.get("hasTiers", 1)) else [],
-                "starter": a["id"] in ("wooden_sword", "wooden_shield"),
+                "starter": a["id"] in ("wooden_sword", "wooden_shield", "wooden_staff", "apprentice_focus"),
+                "effects": effects_of(a),
             })
 
         self.meta = []
-        for path in sorted((DATA / "MetaUpgrades").glob("Meta_*.asset")):
+        meta_folder = DATA / "MetaUpgrades" / ("Mage" if self.mage else "")
+        for path in sorted(meta_folder.glob("Meta_*.asset")):
             a = load_asset(path)
             self.meta.append({
                 "id": a.get("id", path.stem),
@@ -297,12 +343,18 @@ class Build:
         self.stacks = {}
         self.gear = {}  # slot -> (item, tier, level)
         self.meta_fraction = meta_fraction
+        self.earth_only = False  # büyücü: yalnız Toprak atar, Toprağa dirençli düşmanlara karşı
 
     def copy(self):
         other = Build(self.game, self.meta_fraction)
         other.stacks = dict(self.stacks)
         other.gear = dict(self.gear)
+        other.earth_only = self.earth_only
         return other
+
+    def meta_total(self, effect):
+        """Kamp etkisinin toplam değeri (doluluk oranına göre)."""
+        return sum(m["per"] * round(m["levels"] * self.meta_fraction) for m in self.game.meta if m["effect"] == effect)
 
     def can_take(self, upgrade):
         return self.stacks.get(upgrade["id"], 0) < upgrade["max"]
@@ -399,8 +451,174 @@ class Build:
         return gear[0]["type"] if gear else 0
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Büyücü modeli (SHA-44). Oyun dinamiği yaklaşıklanır; sayılar oyundaki sabitlerden (ElementSpell, MageCasting, MageEcho).
+# ----------------------------------------------------------------------------------------------------------------------
+# Yuva başına ortalama element (oyuncu çubuğu çoğunlukla türetilmiş elementlerle doldurur):
+#   temel 5 hasar / bekleme ağırlığı ~0.5, türetilmiş 8 / ~0.7, üçlü (Simya) 12 / ~0.85.
+ELEMENT_DAMAGE, DERIVED_DAMAGE, TRIPLE_DAMAGE = 5, 8, 12
+MIX_PLAIN = {"base": 0.4, "derived": 0.6, "triple": 0.0}
+MIX_ALCHEMY = {"base": 0.25, "derived": 0.4, "triple": 0.35}
+WEIGHT = {"base": 0.5, "derived": 0.7, "triple": 0.85}
+# Atışların yaklaşık hasar tipi dağılımı (baskın element): Ateş/Magma, Su/Buhar, Yıldırım/Fırtına, Toprak/Obsidyen, Zehir, Ses.
+MAGE_TYPES = {1: 0.3, 2: 0.2, 3: 0.25, 8: 0.15, 6: 0.05, 4: 0.05}
+STAFF_TYPE = {427: 1, 428: 2, 429: 3, 430: 8}  # asa etkisi -> desteklediği hasar tipi
+REACTIONS_PER_CAST = 0.35   # izli düşmana farklı element değme olasılığı
+REACTION_DAMAGE = 8         # MageCasting.ReactionDamage (türetilmiş kadar, Güç oranıyla)
+ECHO_MAX, ECHO_PER_COMBINE, ECHO_PER_REACTION, GHOST_SECONDS = 100, 15, 20, 3
+ECHO_USE = 0.5              # Yankı dolunca oyuncunun hemen ışınlanıp hayaleti kullanma payı
+MAGE_RANGE_HIT = 0.7        # uzaktan atan büyücüye gelen isabet (savaşçıya göre); takla ve ışınlanma
+# Rünlerin tek hedefe katkısı küçük (çatallar açılır, sekme duvardan nadiren döner, gecikmede düşman kaçar);
+# asıl değerleri sürüde.
+FORK_SINGLE, FORK_PACK = 0.1, 0.7
+BOUNCE_SINGLE, ORBIT_SINGLE, DELAY_SINGLE = 0.05, 0.08, 0.75
+BLINK_USE = 0.3            # ışınlanmaların düşmana değen payı (bekleme başına)
+BAR_FILL = 0.65             # atışta çubuğun ortalama doluluğu (türetmek iki tuş ister; oyuncu çoğu kez yarım atar)
+ACCURACY = 0.75             # merminin hareketli düşmana isabeti (kılıç yakın dövüşte hep değer)
+
+
+def mage_gear(build):
+    """Takılı asa/odak etkilerinin toplamı (EquipmentEffect sırası -> değer)."""
+    total = {}
+    for item, tier, level in build.gear.values():
+        effects = item.get("effects") or []
+        if not effects:
+            continue
+        chosen = effects[min(tier, len(effects) - 1)]
+        scale = build.game.item_scale(level)
+        for effect, value in chosen.items():
+            if effect in (433, 434, 435):  # zincir sıçraması, delme, takım: tam sayı, ölçeklenmez
+                total[effect] = total.get(effect, 0.0) + value
+            else:
+                total[effect] = total.get(effect, 0.0) + value * scale
+    # Takım (asa + odak aynı malzeme): SetStaffDerivedEvery yalnız ikisi birlikteyse.
+    keys = {build.gear[s][0]["id"].rsplit("_", 1)[0] for s in ("weapon", "shield") if s in build.gear}
+    if len(keys) != 1 or "weapon" not in build.gear or "shield" not in build.gear:
+        total.pop(435, None)
+    return total
+
+
+def evaluate_mage(build, floor, hit_rate, blood_moon=False, earth_only=False):
+    g = build.game
+    st = build.stats()
+    v = lambda name: st[S[name]]
+    power = v("AttackDamage") / max(0.01, g.base_damage)
+    gear = mage_gear(build)
+    meta = build.meta_total
+
+    # Çubuk: kapasite ve dolu çubuk; Simya üçlüler.
+    capacity = min(5, 3 + round(v("BarCapacity")))
+    mix = MIX_ALCHEMY if v("TripleDerive") > 0 else MIX_PLAIN
+    per_slot = (mix["base"] * ELEMENT_DAMAGE + mix["derived"] * DERIVED_DAMAGE * (1 + v("DerivedDamageBonus"))
+                + mix["triple"] * TRIPLE_DAMAGE * (1 + v("DerivedDamageBonus")) * (1 + v("TripleDamageBonus")))
+    weight = sum(mix[k] * WEIGHT[k] for k in mix)
+    # Oyuncu çubuğu her atışta tam doldurmaz: ortalama dolu yuva.
+    slots = capacity * BAR_FILL
+    cast = per_slot * slots * power
+    cast *= 1 + 0.5 * v("FullBarDamage")              # dolu çubukla atışların yarısı
+    if capacity >= 3:
+        cast *= 1 + meta(META_TRIPLE_CAST) * 0.8
+    # Asa: elementini taşıyan büyüler güçlü (atışların ~%55'i); her çubuk atışından sonra bedava element (~%6 hız).
+    staff = sum(gear.get(e, 0.0) for e in STAFF_TYPE)
+    cast *= 1 + staff * 0.55
+    staff_free = 1.06 if staff > 0 else 1.0
+    every = gear.get(435, 0.0)
+    if every > 0:
+        cast += DERIVED_DAMAGE * power / every
+    cooldown = g.attack_cooldown / max(0.1, v("AttackSpeed")) * (1 + slots * weight)
+    recipe = 1.03 if gear.get(432, 0.0) > 0 else 1.0
+    casts = 1 / cooldown * staff_free * recipe
+    crit = v("CritChance")
+    crit_mult = 1 + crit * (g.crit_multiplier - 1)
+
+    # Tepkime: türetilmiş kadar hasar, çevresine (Tepkime Dalgası kampı yayar).
+    reaction = REACTIONS_PER_CAST * REACTION_DAMAGE * power
+    # Süren hasar: Kızıl Kor yanığı biriktirir, Magma Odak uzatır; Bataklık Ruhu zehirliye fazla hasar.
+    burn = 0.3 * 1.5 * max(1, round(v("BurnStacks"))) * power * (1 + gear.get(431, 0.0))
+    vuln = 1 + v("PoisonVulnerability") * 0.6
+    # Rünbilimci: Çatallanma, Sekme, Gecikme (ağır atış), Yörünge.
+    forks = v("ForkCount")
+    bounce = v("BounceCount") * (1 + v("BounceDamage"))
+    delay = (1 + v("DelayDamage")) * DELAY_SINGLE if v("DelaySeconds") > 0 else 1.0
+    orbit = v("OrbitOrbs") * ORBIT_SINGLE
+    single = (1 + forks * FORK_SINGLE) * (1 + bounce * BOUNCE_SINGLE) * delay * (1 + orbit)
+    pack_mult = 1.3 + forks * FORK_PACK + v("ForkSplit") * 0.3 + bounce * (0.35 if v("BounceEnemies") > 0 else 0.15)
+    pack_mult += (0.6 if v("DelaySeconds") > 0 else 0) + v("DelayLinkDamage") + v("OrbitOrbs") * 0.2
+    pack_mult += (v("ChainBonusJumps") + gear.get(433, 0.0)) * 0.25 * (1 + v("ChainGrowth") * 3)
+    pack_mult += gear.get(434, 0.0) * 0.25 + v("BurnSpread") * 0.3 + v("BurnBlast") * 0.3 + v("PoisonPuddle") * 0.3
+    pack_mult += meta(META_REACTION_WAVE) * 0.3
+
+    # Yankı: birleşme ve tepkime doldurur; dolunca ışınlanınca hayalet aynı büyüleri atar.
+    combines = slots * (mix["derived"] + 2 * mix["triple"])
+    fill_seconds = ECHO_MAX / max(0.1, (combines * ECHO_PER_COMBINE + REACTIONS_PER_CAST * ECHO_PER_REACTION) * casts)
+    ghost_seconds = GHOST_SECONDS + v("MirrorSeconds") + meta(META_ECHO_DURATION)
+    ghosts = max(1, round(v("MirrorGhosts")) or 1)
+    echo = 1 + ghosts * ghost_seconds / (fill_seconds + ghost_seconds) * ECHO_USE
+    if v("TripleEcho") > 0:
+        echo += 0.1
+    # Işınlanma Darbesi (kamp): ışınlanma yolundakilere hasar; oyuncu her beklemede ışınlanmaz, yol hep dolu değil.
+    blink_dps = meta(META_BLINK_PATH) * power / max(1.0, g.blink_cooldown) * BLINK_USE
+
+    base_dps = (cast * crit_mult * casts + reaction * casts) * vuln * echo * ACCURACY
+    dps = base_dps * single + burn + blink_dps
+
+    hp = v("MaxHealth")
+    armor = v("Armor")
+    armor_frac = armor / (armor + g.armor_scale) if armor > 0 else 0
+    phys = 1 - (1 - armor_frac) * (1 - v("PhysicalResistance"))
+    taken = (1 - phys) * (1 - build.damage_reduction_meta()) * MAGE_RANGE_HIT
+    if v("KillShieldSeconds") > 0:
+        taken *= 1 - v("KillShieldReduction") * 0.35
+    # Ruh Emici (kamp): tepkimeden can; etkin cana yaklaşık katkı.
+    leech = meta(META_REACTION_LEECH) * reaction * casts * 10
+    ehp = (hp + leech) / max(0.05, taken)
+
+    types = {8: 1.0} if earth_only else dict(MAGE_TYPES)
+    if staff > 0 and not earth_only:
+        for e, t in STAFF_TYPE.items():
+            if gear.get(e, 0.0) > 0:
+                types = {k: w * 0.5 for k, w in types.items()}
+                types[t] = types.get(t, 0) + 0.5
+    roster = g.roster(floor)
+    if earth_only:
+        roster = [(e, w) for e, w in roster if e["resist"][8] > 0] or roster
+    total_w = sum(w for _, w in roster)
+    avg_hp = avg_dmg = avg_mult = avg_cycle = 0.0
+    immune = 0.0
+    for enemy, w in roster:
+        hp_e, dmg_e = g.enemy_at(enemy, floor, blood_moon)
+        mult = sum(tw * max(0.0, 1 - enemy["resist"][t]) for t, tw in types.items()) / sum(types.values())
+        if mult <= 0.001:
+            immune += w
+        avg_hp += hp_e * w
+        avg_dmg += dmg_e * w
+        avg_mult += mult * w
+        avg_cycle += enemy["cycle"] * w
+    avg_hp /= total_w
+    avg_dmg /= total_w
+    avg_mult /= total_w
+    avg_cycle /= total_w
+    eff_dps = max(0.01, dps * max(0.05, avg_mult))
+    hit = cast * crit_mult * single
+    ttk = avg_hp / eff_dps
+    htk = math.ceil(avg_hp / max(0.01, hit * max(0.05, avg_mult)))
+    hits_survived = hp / max(0.01, avg_dmg * taken)
+    pack = 4
+    alive_time = sum(ttk / pack_mult * k for k in range(1, pack + 1))
+    incoming = alive_time / avg_cycle * avg_dmg * taken * hit_rate
+    pack_left = 1 - incoming / hp
+    return {
+        "hp": hp, "hit": hit, "dps": dps, "crit": crit, "speed": casts, "armor": armor, "phys": phys, "ehp": ehp,
+        "ttk": ttk, "htk": htk, "survive": hits_survived, "pack_left": pack_left, "enemy_hp": avg_hp,
+        "enemy_dmg": avg_dmg, "immune": immune / total_w, "power": eff_dps * ehp, "type_mult": avg_mult,
+        "pack_mult": pack_mult,
+    }
+
+
 def evaluate(build, floor, hit_rate, blood_moon=False):
     """Bölümde oyuncunun gücü: tek hedef DPS, etkin can, ortalama düşmana karşı ölçüler ve 4'lü sürü sonucu."""
+    if build.game.mage:
+        return evaluate_mage(build, floor, hit_rate, blood_moon, build.earth_only)
     g = build.game
     st = build.stats()
     hit = st[S["AttackDamage"]]
@@ -470,6 +688,12 @@ def evaluate(build, floor, hit_rate, blood_moon=False):
 def boss_fight(build, boss, hit_rate):
     m = evaluate(build, 1, hit_rate)
     st = build.stats()
+    if build.game.mage:
+        types = {8: 1.0} if build.earth_only else MAGE_TYPES
+        mult = sum(w * max(0.0, 1 - boss["resist"][t]) for t, w in types.items()) / sum(types.values())
+        seconds = boss["health"] / max(0.01, m["dps"] * mult)
+        hits = st[S["MaxHealth"]] / max(0.01, boss["hit"] * (1 - m["phys"]) * (1 - build.damage_reduction_meta()) * MAGE_RANGE_HIT)
+        return seconds, hits
     mult = max(0.0, 1 - boss["resist"][build.weapon_type()])
     seconds = boss["health"] / max(0.01, m["dps"] * mult) if mult > 0 else float("inf")
     taken = 1 - m["phys"]
@@ -567,6 +791,7 @@ def simulate(game, scenario, floors, args, rng):
     only_forced = scenario.get("yalniz_zorla", False)
     no_gear = scenario.get("ekipmansiz", False)
     blood = scenario.get("kan_ayi", False)
+    build.earth_only = scenario.get("toprak", False)
     for slot, (item_id, tier) in scenario.get("ekipman", {}).items():
         item = next(i for i in game.items[slot] if i["id"] == item_id)
         build.gear[slot] = (item, tier, int(game.item_level_full))
@@ -673,6 +898,39 @@ SCENARIOS = [
      "zorla": {"strength": 5, "quick_blade": 5, "keen_eye": 5, "vitality": 5, "physical_resistance": 5,
                "sword_master": 3, "battle_rhythm": 3, "blood_passion": 3},
      "ekipman": {"weapon": ("crystal_sword", 4), "armor": ("crystal_armor", 4)}},
+    {"key": "kanayi", "ad": "Tipik run, Kan Ayı bölümünde", "kan_ayi": True},
+]
+
+# Büyücü senaryoları (--sinif buyucu). Rün ve element etkileri evaluate_mage'de yaklaşıklanır.
+MAGE_RUNESMITH = {"fork": 3, "ricochet": 3, "orbit": 3, "delay_rune": 3, "mirror_rune": 3}
+MAGE_ELEMENTALIST = {"wide_bar": 3, "alchemy": 3, "crimson_ember": 3, "swamp_spirit": 3, "storm_heart": 3}
+MAGE_SCENARIOS = [
+    {"key": "tipik", "ad": "Tipik run (referans)"},
+    {"key": "ciplak", "ad": "Hiç yükseltme, hiç ekipman", "yalniz_zorla": True, "ekipmansiz": True},
+    {"key": "ekipmansiz", "ad": "Yükseltmeler var, asa/odak/giysi yok", "ekipmansiz": True},
+    {"key": "guc5", "ad": "5x Büyü Gücü", "zorla": {"spell_power": 5}},
+    {"key": "hiz5", "ad": "5x Hızlı Söz (atış hızı)", "zorla": {"quick_word": 5}},
+    {"key": "goz5", "ad": "5x Keskin Göz (kritik)", "zorla": {"keen_eye": 5}},
+    {"key": "can5", "ad": "5x Dirilik (azami can)", "zorla": {"vitality": 5}},
+    {"key": "runbilimci", "ad": "Rünbilimci tam (Çatallanma, Sekme, Yörünge, Gecikme, Ayna)", "zorla": MAGE_RUNESMITH,
+     "not": "Rünlerin gücü çoğunlukla sürüde: 'Sürü çarpanı' sütununa da bak."},
+    {"key": "elementci", "ad": "Elementçi tam (Geniş Çubuk, Simya, Kızıl Kor, Bataklık, Fırtına)", "zorla": MAGE_ELEMENTALIST},
+    {"key": "karma", "ad": "Karma: Çatallanma, Sekme, Geniş Çubuk, Simya, Fırtına Kalbi",
+     "zorla": {"fork": 3, "ricochet": 3, "wide_bar": 3, "alchemy": 3, "storm_heart": 3}},
+    {"key": "kalabalik", "ad": "Risk: Çatallanma x Sekme x Fırtına Kalbi (kalabalıkta)",
+     "zorla": {"fork": 3, "ricochet": 3, "storm_heart": 3}},
+    {"key": "camtop", "ad": "Cam top: 5x Büyü Gücü + 5x Hızlı Söz + 5x Keskin Göz",
+     "zorla": {"spell_power": 5, "quick_word": 5, "keen_eye": 5}},
+    {"key": "toprak", "ad": "Yalnız Toprak, Toprağa dirençli düşmanlara (yarasa, balçık)", "toprak": True,
+     "not": "Kötü durum: element seçimi düşmana uymuyorsa ne kadar düşüyor."},
+    {"key": "kamp0", "ad": "Kamp boş", "kamp": 0.0},
+    {"key": "kamp1", "ad": "Kamp tamamen dolu", "kamp": 1.0},
+    {"key": "turuncuasa", "ad": "Baştan Turuncu Kristal Asa", "ekipman": {"weapon": ("crystal_staff", 4)}, "ozet_kat": 16},
+    {"key": "magmatakim", "ad": "Baştan Mor Magma Asa + Magma Odak (takım)", "ozet_kat": 16,
+     "ekipman": {"weapon": ("magma_staff", 3), "shield": ("magma_focus", 3)}},
+    {"key": "tanri", "ad": "Her şey: tüm genel + Elementçi + Rünbilimci + Kamp + turuncu asa", "kamp": 1.0,
+     "zorla": {"spell_power": 5, "quick_word": 5, "keen_eye": 5, "vitality": 5, **MAGE_ELEMENTALIST, **MAGE_RUNESMITH},
+     "ekipman": {"weapon": ("storm_staff", 4), "shield": ("storm_focus", 4)}},
     {"key": "kanayi", "ad": "Tipik run, Kan Ayı bölümünde", "kan_ayi": True},
 ]
 
@@ -821,7 +1079,7 @@ def report(game, results, scenarios, floors, args):
         f = min(floors, key=lambda x: abs(x - room))
         line = f"  Bölüm {room} {boss['name']} ({boss['health']:.0f} can, vuruş ~{boss['hit']:.0f}) [bölüm {f} build'iyle]: "
         cells = []
-        for key in ("tipik", "ekipmansiz", "guc5", "tank", "tanri"):
+        for key in ("tipik", "ekipmansiz", "guc5", "tank", "runbilimci", "elementci", "tanri"):
             if key not in results:
                 continue
             fights = [boss_fight(r[f]["build"], boss, args.isabet) for r in results[key]]
@@ -885,13 +1143,29 @@ def report(game, results, scenarios, floors, args):
             1, statistics.median(r[f1]["power"] for r in results["kamp0"]))
         print(f"  Kamp etkisi: tam Kamp, boş Kamp'tan bölüm {f1}'de {gap1:.1f} kat, bölüm {f}'te {gap:.1f} kat güçlü"
               + (" -> kalıcı gelişim run içi gelişimi gölgeliyor." if gap1 >= 4 else "."))
+    if game.mage and "savasci_ref" in results:
+        print("\n[7] BÜYÜCÜ - SAVAŞÇI KARŞILAŞTIRMASI (tipik run'lar, medyan)")
+        print(f"  {'Bölüm':>5} {'Güç oranı':>9} {'Öldürme (B/S)':>16} {'Dayanma (B/S)':>15} {'Sürü sonrası (B/S)':>20} {'Sürü çarpanı':>12}")
+        for f in floors:
+            b = [r[f] for r in ref]
+            w = [r[f] for r in results["savasci_ref"]]
+            med = lambda ms, k: statistics.median(m[k] for m in ms)
+            ratio = med(b, "power") / max(1, med(w, "power"))
+            print(f"  {f:>5} {ratio:>8.2f}x {med(b, 'ttk'):>7.2f}s/{med(w, 'ttk'):.2f}s {med(b, 'survive'):>7.1f}v/{med(w, 'survive'):.1f}v "
+                  f"{med(b, 'pack_left') * 100:>10.0f}%/{med(w, 'pack_left') * 100:.0f}% {med(b, 'pack_mult'):>11.2f}x")
+        print("  Güç oranı 1.00x = savaşçıyla eşit. 0.75-1.35 arası 'denk' sayılır (uzaktan atış ve ışınlanma modelde")
+        print(f"  kabaca: büyücüye gelen isabet x{MAGE_RANGE_HIT}). Sürü çarpanı: 4'lü sürüde bir atışın kaç düşmana değdiği.")
+        print("\n  Senaryoların sürü çarpanı (son bölüm, medyan):")
+        f = floors[-1]
+        for sc in scenarios:
+            print(f"    {sc['ad'][:62]:<62} {statistics.median(r[f]['pack_mult'] for r in results[sc['key']]):>5.2f}x")
     print("\n  Not: 'Güç' = (ortalama düşmana etkin DPS) x (etkin can). 1.00x = tipik run. Dayanma = ortalama düşman vuruşundan")
     print("  kaç tanesini kaldırırsın. Sürü sonrası = 4'lü sürüyü temizleyince kalan can (0 ve altı = ölüm).")
 
 
 def list_content(game):
     print("Senaryolar:")
-    for sc in SCENARIOS:
+    for sc in MAGE_SCENARIOS if game.mage else SCENARIOS:
         print(f"  {sc['key']:<14} {sc['ad']}")
     print("\nYükseltmeler (zorla anahtarı):")
     for up in game.upgrades.values():
@@ -915,10 +1189,13 @@ def main():
     parser.add_argument("--senaryo", default="", help="yalnız bu senaryolar (virgülle; tipik hep eklenir)")
     parser.add_argument("--seed", type=int, default=None, help="aynı sonuç için sabit seed")
     parser.add_argument("--liste", action="store_true", help="senaryo, yükseltme, ekipman ve düşmanları listele")
+    parser.add_argument("--sinif", default="savasci", choices=sorted(CLASSES),
+                        help="hangi sınıf (savasci ya da buyucu; büyücüde savaşçıyla karşılaştırma da yazılır)")
     parser.add_argument("--kaydetme", action="store_true", help="raporu dosyaya kaydetme, yalnız ekrana yaz")
     args = parser.parse_args()
 
-    game = Game()
+    game = Game(CLASSES[args.sinif])
+    all_scenarios = MAGE_SCENARIOS if game.mage else SCENARIOS
     if args.liste:
         list_content(game)
         return
@@ -926,11 +1203,15 @@ def main():
         args.seed = random.randrange(1_000_000)
     rng = random.Random(args.seed)
     floors = sorted({int(x) for x in args.katlar.split(",") if x.strip()})
-    scenarios = SCENARIOS
+    scenarios = all_scenarios
     if args.senaryo:
         wanted = {"tipik", *[s.strip() for s in args.senaryo.split(",")]}
-        scenarios = [s for s in SCENARIOS if s["key"] in wanted]
+        scenarios = [s for s in all_scenarios if s["key"] in wanted]
     results = run_scenarios(game, scenarios, floors, args, rng)
+    if game.mage:
+        # Karşılaştırma için aynı ayarlarla savaşçının tipik run'ları.
+        warrior = Game("warrior")
+        results["savasci_ref"] = run_scenarios(warrior, [SCENARIOS[0]], floors, args, rng)["tipik"]
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
         report(game, results, scenarios, floors, args)
@@ -942,6 +1223,8 @@ def main():
         name = f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}_seed{args.seed}"
         if args.senaryo:
             name += "_" + args.senaryo.replace(",", "-")
+        if game.mage:
+            name += "_buyucu"
         path = folder / f"{name}.txt"
         command = "python3 Tools/balance/denge_analizi.py " + " ".join(sys.argv[1:])
         path.write_text(f"Komut: {command}\n\n{text}", encoding="utf-8")

@@ -49,6 +49,17 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         MoveSpeed,
         /// <summary>Saldırı hızı (+oran; 0.05 = %5).</summary>
         AttackSpeed,
+        // Büyücü ağacı (SHA-39).
+        /// <summary>Üçlü Dizilim: 3 ya da daha çok elementli atış bu oranda güçlü.</summary>
+        TripleCastDamage,
+        /// <summary>Ruh Emici: tepkime hasarının bu oranı kadar can.</summary>
+        ReactionLifesteal,
+        /// <summary>Tepkime Dalgası: tepkime çevresine tepkime hasarının bu oranında dalga yollar.</summary>
+        ReactionWave,
+        /// <summary>Yankı hayaleti bu kadar sn uzun kalır.</summary>
+        EchoDuration,
+        /// <summary>Işınlanmanın yolundaki düşmanlar bu kadar hasar alır.</summary>
+        BlinkPathDamage,
     }
 
     /// <summary>

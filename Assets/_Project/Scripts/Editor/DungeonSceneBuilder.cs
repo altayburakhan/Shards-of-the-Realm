@@ -263,7 +263,8 @@ namespace ShardsOfTheRealm.EditorTools
                 exit.GetComponent<ExitPortal>(), equipmentPrefab);
             // Kalıcı gelişimler (Kamp) run başında oyuncuya ve kasaya uygulanır.
             run.gameObject.AddComponent<MetaProgression>().Bind(run, player.GetComponent<PlayerUpgrades>(),
-                run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root));
+                run.GetComponent<RunGoldKeeper>(), MetaUpgradeBuilder.GetOrCreateCatalog(root),
+                MetaUpgradeBuilder.GetOrCreateMageCatalog(root));
             BuildLootToast(canvas, run);
             var pixelFont = HudBuilder.PixelFont();
             // Parşömenler HUD'da gösterilmez (ileride ayrı bir düğmeyle açılacak).
@@ -579,6 +580,8 @@ namespace ShardsOfTheRealm.EditorTools
         public static List<UpgradeDefinition> LoadUpgrades()
         {
             WarriorUpgradesBuilder.Apply();
+            // Güç ve Seri Kılıç'ın büyücü karşılıkları (Büyü Gücü, Hızlı Söz).
+            MageUpgradesBuilder.Apply();
             // Tablet ödülü (Fiziksel Direnç) ve boss parça sıraları.
             CrystalShardsBuilder.Apply();
             var upgrades = new List<UpgradeDefinition>();
@@ -1199,7 +1202,8 @@ namespace ShardsOfTheRealm.EditorTools
             var chest = BuildShrine("CursedChest", CursedChestSpritePath, string.Empty, CursedGlowColor, root,
                 out var body, out var prompt, out var glow);
             prompt.transform.localPosition = new Vector3(0f, -0.95f, 0f);
-            var weapons = EquipmentBuilder.LootSets()
+            // Asalar da (büyücüye; CursedChest oyuncunun sınıfına göre seçer).
+            var weapons = EquipmentBuilder.LootSets().Concat(EquipmentBuilder.MageGear())
                 .Where(e => e != null && e.slot == Gameplay.Equipment.EquipmentSlot.Weapon).ToArray();
             chest.AddComponent<CursedChest>().Configure(body, SandboxSceneBuilder.LoadSprite(CursedChestOpenSpritePath), prompt, glow,
                 weapons, pickup);

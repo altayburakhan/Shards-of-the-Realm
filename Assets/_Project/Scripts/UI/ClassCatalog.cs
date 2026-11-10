@@ -46,7 +46,7 @@ namespace ShardsOfTheRealm.UI
     }
 
     /// <summary>
-    /// Menüde gösterilen sınıflar ve seçilen sınıf. Şimdilik yalnızca Warrior açık.
+    /// Menüde gösterilen sınıflar ve seçilen sınıf: Savaşçı ve Büyücü açık, Okçu kilitli.
     /// Seçim sahne değişse de korunur (statik).
     /// </summary>
     public static class ClassCatalog
@@ -55,11 +55,17 @@ namespace ShardsOfTheRealm.UI
         {
             new ClassOption(PlayerUpgrades.WarriorClassId, Loc.Key("class.warrior.name"), Loc.Key("class.warrior.description"),
                 true, new Color(0.85f, 0.3f, 0.2f), "class.warrior"),
-            new ClassOption("mage", Loc.Key("class.mage.name"), Loc.Key("class.locked"), false, new Color(0.3f, 0.5f, 1f)),
+            new ClassOption(PlayerUpgrades.MageClassId, Loc.Key("class.mage.name"), Loc.Key("class.mage.description"),
+                true, new Color(0.3f, 0.5f, 1f), "class.mage"),
             new ClassOption("ranger", Loc.Key("class.ranger.name"), Loc.Key("class.locked"), false, new Color(0.35f, 0.75f, 0.3f)),
         };
 
-        public static string SelectedClassId { get; private set; } = PlayerUpgrades.WarriorClassId;
+        /// <summary>Seçili sınıf (Core.PlayerClasses.Selected: oyuncu kurulumu da okur).</summary>
+        public static string SelectedClassId
+        {
+            get => Core.PlayerClasses.Selected;
+            private set => Core.PlayerClasses.Selected = value;
+        }
 
         /// <summary>Kilitli ya da bilinmeyen sınıf seçilemez.</summary>
         public static bool Select(string id)

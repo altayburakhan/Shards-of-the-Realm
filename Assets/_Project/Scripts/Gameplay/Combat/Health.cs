@@ -134,7 +134,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         {
             if (IsDead)
                 return 0;
-            if (IsInvulnerable)
+            if (IsInvulnerable || Blind.Misses(hit))
             {
                 if (hit.Amount > 0)
                     Evaded?.Invoke(hit);
@@ -259,9 +259,14 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Canlının iyileşmesi engelli mi (ör. Kutsal Kılıç yakınındaki ölümsüzler; oyuncunun eşyası ayarlar)?</summary>
         public static Func<Health, bool> HealBlocked;
 
+        /// <summary>Bu ana kadar iyileşemez (büyücünün Zehir'i; su elitinin can yenilemesi dahil).</summary>
+        public float HealBlockedUntil { get; private set; } = float.NegativeInfinity;
+
+        public void BlockHealing(float seconds) => HealBlockedUntil = Mathf.Max(HealBlockedUntil, Time.time + Mathf.Max(0f, seconds));
+
         public int Heal(int amount)
         {
-            if (HealBlocked != null && HealBlocked(this))
+            if (Time.time < HealBlockedUntil || (HealBlocked != null && HealBlocked(this)))
                 return 0;
             var healed = Pool.Heal(amount);
             if (healed > 0)

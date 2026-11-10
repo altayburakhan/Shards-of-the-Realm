@@ -56,6 +56,7 @@ python3 Tools/balance/denge_analizi.py --senaryo guc5,tank     # yalnız bu sena
 python3 Tools/balance/denge_analizi.py --kamp 1 --isabet 0.5   # tam Kamp, daha az becerikli oyuncu
 python3 Tools/balance/denge_analizi.py --seed 42               # aynı sonucu tekrar üret
 python3 Tools/balance/denge_analizi.py --liste                 # senaryolar, yükseltme/eşya id'leri, düşmanlar
+python3 Tools/balance/denge_analizi.py --sinif buyucu          # büyücü (+ savaşçıyla karşılaştırma)
 ```
 
 | Seçenek | Anlamı |
@@ -65,6 +66,7 @@ python3 Tools/balance/denge_analizi.py --liste                 # senaryolar, yü
 | `--kamp` | Kamp gelişimlerinin doluluğu, 0..1 |
 | `--isabet` | Düşman saldırılarının isabet oranı; oyuncu becerisini temsil eder |
 | `--akil` | Oyuncunun en iyi teklifi seçme olasılığı |
+| `--sinif` | `savasci` (varsayılan) ya da `buyucu` |
 | `--kaydetme` | Raporu dosyaya yazma |
 
 Her rapor `raporlar/<tarih>_seed<seed>.txt` dosyasına, ilk satırında komutla birlikte kaydedilir. Böylece bir denge
@@ -82,9 +84,33 @@ değişikliğinden önceki ve sonraki raporlar yan yana konup karşılaştırıl
 5. **Marjinal değer:** Tipik build'e bir yükseltme daha eklenince güç ne kadar artar. Baskın ve değersiz teklifleri
    işaretler.
 6. **Özet uyarılar.**
+7. **Büyücü - savaşçı** (yalnız `--sinif buyucu`): aynı ayarlarla savaşçının tipik run'larıyla bölüm bölüm güç oranı,
+   öldürme süresi, dayanma ve sürü sonrası can; senaryoların sürü çarpanı.
 
 Yeni senaryo eklemek için dosyadaki `SCENARIOS` listesine bir sözlük eklemek yeter. Kesin alınan yükseltmeler,
 baştan takılı ekipman, Kamp doluluğu ve Kan Ayı gibi ayarlar verilebilir.
+
+## Sınıflar
+
+Yükseltmeler asset'teki `classId`'ye, ekipman `EquipmentDefinition.FitsClass` kuralına göre süzülür: savaşçıya asa,
+odak ve büyücü yükseltmesi çıkmaz; büyücüye kılıç ve kalkan düşmez, giysiler ortaktır. Büyücüde başlangıç değerleri
+`PlayerClassLoadout`'tan (can, ok hasarı, atış beklemesi), Kamp ağacı `MetaUpgrades/Mage/` klasöründen okunur.
+
+Büyücünün hasarı (`evaluate_mage`) oyundaki sabitlerle yaklaşıklanır:
+
+- **Atış:** çubuk kapasitesi (3, Geniş Çubuk'la 5'e kadar) × ortalama doluluk `BAR_FILL`; yuva başına temel 5,
+  türetilmiş 8, üçlü 12 hasar (Simya'yla daha çok türetilmiş ve üçlü). Bekleme `0,4 sn × (1 + Σ element ağırlığı)`.
+  Güç oranı = Saldırı / temel ok hasarı (oyundaki gibi).
+- **Tepkime:** atış başına `REACTIONS_PER_CAST` olasılıkla türetilmiş kadar hasar.
+- **Yankı:** birleşme (+15) ve tepkime (+20) doldurur; dolunca hayaletler `ECHO_USE` payıyla atışları tekrarlar.
+- **Rünler:** tek hedefe küçük katkı (`FORK_SINGLE`, `BOUNCE_SINGLE`, ...), asıl değerleri **sürü çarpanında**.
+- **Asa / odak:** asanın elementi atışların ~%55'inde güçlendirir; odaklar yanık, zincir, delme ve tarif atışına katkı.
+- **İsabet:** mermi hareketli düşmana `ACCURACY` oranında değer; uzaktan atan büyücüye gelen isabet
+  `MAGE_RANGE_HIT` ile çarpılır.
+- **Toprak senaryosu:** yalnız Toprak atan büyücü, Toprağa dirençli düşmanlara (yarasa, balçık) karşı.
+
+Bu sabitler dosyanın başında, açıklamalarıyla durur; oyun testinden sonra gerçeğe göre ayarlanabilir. Büyücü
+sayıları savaşçıdakinden daha çok varsayıma dayanır, en güvenilir kısım senaryoların birbirine göre durumudur.
 
 ## Modelin sınırları
 

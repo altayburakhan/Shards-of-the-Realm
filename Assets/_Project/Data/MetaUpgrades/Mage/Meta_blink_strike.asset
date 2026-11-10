@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_blink_strike
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: blink_strike
+  displayName: "I\u015F\u0131nlanma Darbesi"
+  description: "I\u015F\u0131nland\u0131\u011F\u0131n yoldaki d\xFC\u015Fmanlara {0} hasar"
+  effect: 28
+  valuePerLevel: 5
+  costs: 96000000fa0000005e010000i
+  branch: 3
+  tier: 1
+  requires: {fileID: 11400000, guid: 93ce3013f16bc3a4faddd44727b9df37, type: 2}
+  requiresLevel: 3
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 1
+  icon: {fileID: 21300000, guid: 34f8a8166bf0a0146a6f65bc2817fc92, type: 3}

@@ -124,3 +124,4 @@ InitTestScene*.unity*
 
 # Yerel tasarim notlari (commit edilmez)
 /*.txt
+__pycache__/

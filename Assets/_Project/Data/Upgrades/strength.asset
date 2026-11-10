@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "K\u0131l\u0131\xE7 hasar\u0131 +%{0}"
   icon: {fileID: 21300000, guid: 6ae4471defd4ca342bc14c1554237df9, type: 3}
   category: 0
-  classId: 
+  classId: warrior
   subclass: 
   tiers: []
   modifiers:

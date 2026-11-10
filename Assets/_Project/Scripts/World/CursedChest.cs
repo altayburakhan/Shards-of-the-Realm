@@ -58,15 +58,15 @@ namespace ShardsOfTheRealm.World
         public static CurseId PickCurse(ulong seed) =>
             new SeededRandom(SeedHash.Combine(seed, CurseStream)).Pick(PlayerCurse.Pool);
 
-        /// <summary>Havuzdaki silahlardan (kalkanlar atlanır) seed'le biri; yoksa null.</summary>
-        public static EquipmentDefinition PickWeapon(IReadOnlyList<EquipmentDefinition> pool, ulong seed)
+        /// <summary>Havuzdaki silahlardan (kalkanlar atlanır; playerClass verilirse o sınıfa düşenler) seed'le biri; yoksa null.</summary>
+        public static EquipmentDefinition PickWeapon(IReadOnlyList<EquipmentDefinition> pool, ulong seed, string playerClass = null)
         {
             var valid = new List<EquipmentDefinition>();
             if (pool != null)
             {
                 foreach (var item in pool)
                 {
-                    if (item != null && item.slot == EquipmentSlot.Weapon)
+                    if (item != null && item.slot == EquipmentSlot.Weapon && (playerClass == null || item.FitsClass(playerClass)))
                         valid.Add(item);
                 }
             }
@@ -142,7 +142,7 @@ namespace ShardsOfTheRealm.World
 
         private EquipmentPickup DropWeapon()
         {
-            var weapon = PickWeapon(weapons, Seed);
+            var weapon = PickWeapon(weapons, Seed, SpawnDirector.PlayerClass());
             if (weapon == null)
                 return null;
             var tier = EquipmentTierOdds.RollCursed(RoomNumber, Seed);

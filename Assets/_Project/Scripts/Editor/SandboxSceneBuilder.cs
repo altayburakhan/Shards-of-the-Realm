@@ -328,6 +328,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static SandboxCheatPanel BuildCheatPanel(string root, GameObject player, GameObject[] enemies)
         {
             CrystalShardsBuilder.Apply();
+            MageUpgradesBuilder.Apply();
             var upgrades = AssetDatabase.FindAssets("t:UpgradeDefinition", new[] { DungeonSceneBuilder.UpgradeFolder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(u => u != null)
@@ -336,7 +337,9 @@ namespace ShardsOfTheRealm.EditorTools
                 .ToArray();
             // Başlangıç takımı ve düşebilen bütün parçalar (yeni eşya eklenince kendiliğinden burada da görünür).
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
-            var equipment = new[] { startWeapon, startShield }.Concat(EquipmentBuilder.LootSets())
+            var equipment = new[] { startWeapon, startShield, EquipmentBuilder.StartingStaff(), EquipmentBuilder.StartingFocus() }
+                .Concat(EquipmentBuilder.LootSets())
+                .Concat(EquipmentBuilder.MageGear())
                 .Concat(EquipmentBuilder.Armors())
                 .Concat(EquipmentBuilder.Wears())
                 .Where(e => e != null)
@@ -780,6 +783,7 @@ namespace ShardsOfTheRealm.EditorTools
             var (startWeapon, startShield) = EquipmentBuilder.StartingSet();
             EquipmentBuilder.LootSets();
             EquipmentBuilder.WarriorArmor();
+            EquipmentBuilder.MageRobe();
 
             var weaponPivot = new GameObject("WeaponPivot").transform;
             weaponPivot.SetParent(player.transform, false);
@@ -889,6 +893,12 @@ namespace ShardsOfTheRealm.EditorTools
             var input = player.AddComponent<PlayerInputReader>();
             player.AddComponent<HitFlash>();
             player.AddComponent<PlayerUpgrades>();
+            // Seçili sınıfa göre kurulum (büyücüde kılıç/kalkan kapanır); diğer bileşenlerden önce çalışır.
+            var loadout = player.AddComponent<PlayerClassLoadout>();
+            loadout.SetMageWeapon(EquipmentBuilder.StartingStaff());
+            loadout.SetMageFocus(EquipmentBuilder.StartingFocus());
+            // Büyücünün atışları (savaşçıda kapalı; PlayerClassLoadout açar). Ok ışıktan etkilenmez.
+            player.AddComponent<MageCasting>().SetGlowMaterial(LightingBuilder.UnlitMaterial());
             player.AddComponent<DeathHandler>().Configure(-1f, input, combat, movement, dodge);
             var animator = player.AddComponent<SpriteFrameAnimator>();
             animator.Configure(body, idle, BodyFrames("run"));

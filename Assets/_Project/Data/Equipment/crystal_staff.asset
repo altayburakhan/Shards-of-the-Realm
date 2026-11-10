@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: crystal_staff
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: crystal_staff
+  classId: mage
+  displayName: Kristal Asa
+  slot: 0
+  weaponSprite: {fileID: 21300000, guid: 6da2c73d05c011d49939a5cf07fd5c49, type: 3}
+  gripPixel: {x: 5.5, y: 33}
+  shieldViews: []
+  armorIcon: {fileID: 0}
+  damageType: 0
+  modifiers: []
+  effects:
+  - effect: 430
+    value: 0.2
+  - effect: 435
+    value: 4
+  ability: 0
+  chestChanceBonus: 0
+  tierGlow: 1
+  tiers:
+  - modifiers: []
+    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 1
+    effects:
+    - effect: 430
+      value: 0.05
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 2
+    effects:
+    - effect: 430
+      value: 0.1
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 4
+    effects:
+    - effect: 430
+      value: 0.15
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 6
+    effects:
+    - effect: 430
+      value: 0.25
+  hasTiers: 1

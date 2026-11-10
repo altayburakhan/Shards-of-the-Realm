@@ -867,6 +867,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         CrystalFieldFreeze,
         /// <summary>Giysi takımı: alanın içindeyken parçalar bu kat hızlı büyür (1.5 = %50 hızlı).</summary>
         WearSetFieldRegrow,
+        /// <summary>Magma Asa: Ateş ve Magma büyüleri bu oranda güçlü; her atıştan sonra çubuğa bedava Ateş.</summary>
+        StaffFire,
+        /// <summary>Deniz Asa: Su ve Buhar büyüleri bu oranda güçlü; her atıştan sonra çubuğa bedava Su.</summary>
+        StaffWater,
+        /// <summary>Fırtına Asa: Yıldırım ve Fırtına büyüleri bu oranda güçlü; her atıştan sonra çubuğa bedava Yıldırım.</summary>
+        StaffLightning,
+        /// <summary>Kristal Asa: Toprak ve Kristal büyüleri bu oranda güçlü; her atıştan sonra çubuğa bedava Toprak.</summary>
+        StaffEarth,
+        /// <summary>Magma Odak: büyülerin yanık süresi bu oranda uzun.</summary>
+        FocusBurnDuration,
+        /// <summary>Deniz Odak: 1 ise tarif atışı (Z / R) ek beklemesiz.</summary>
+        FocusRecipeHaste,
+        /// <summary>Fırtına Odak: Fırtına zinciri bu kadar ek sıçrama.</summary>
+        FocusChainJumps,
+        /// <summary>Kristal Odak: delmeyen ağır mermi bu kadar düşman deler.</summary>
+        FocusHeavyPierce,
+        /// <summary>Asa + Odak takımı: her bu kadarıncı atışın başında çubuğa takımın türetilmiş elementi gelir.</summary>
+        SetStaffDerivedEvery,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

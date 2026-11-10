@@ -225,9 +225,103 @@ namespace ShardsOfTheRealm.EditorTools
             return catalog;
         }
 
-        private static MetaUpgradeDefinition GetOrCreate(string root, Spec spec)
+        // ---- Büyücü ağacı (SHA-39) ----
+
+        public static string MageFolder(string root) => Folder(root) + "/Mage";
+        public static string MageCatalogPath(string root) => MageFolder(root) + "/MetaUpgradeCatalog_Mage.asset";
+
+        /// <summary>
+        /// Savaşçıya özel düğümlerin büyücü karşılıkları (savaşçı kimliği → büyücü düğümü). Diğer düğümler aynı kimlikle
+        /// kopyalanır: ilerleme kimliğe göre kaydedildiği için ortak düğümler iki sınıfta paylaşılır.
+        /// </summary>
+        private static readonly Dictionary<string, Spec> MageSwaps = new Dictionary<string, Spec>
         {
-            var path = $"{Folder(root)}/Meta_{spec.Id}.asset";
+            [Attack] = new Spec { Id = "spell_power", Name = "Büyü Gücü", Description = "+{0} büyü hasarı", Effect = MetaEffect.AttackDamage, Value = 0.4f },
+            [ThirdHit] = new Spec { Id = "triple_array", Name = "Üçlü Dizilim", Description = "3 ya da daha çok elementli atış %{0} güçlü", Effect = MetaEffect.TripleCastDamage, Value = 0.1f },
+            [WallStrike] = new Spec { Id = "wall_spell", Name = "Duvardan Geçen Büyü", Description = "Püskürtme, ışın ve halka duvarın arkasındakilere de vurur", Effect = MetaEffect.AttackThroughWalls, Value = 1f },
+            [BloodLeech] = new Spec { Id = "soul_leech", Name = "Ruh Emici", Description = "Tepkime hasarının %{0} kadarı can yenilersin", Effect = MetaEffect.ReactionLifesteal, Value = 0.1f },
+            [Shockwave] = new Spec { Id = "reaction_wave", Name = "Tepkime Dalgası", Description = "Tepkime çevresine hasarının %{0} kadarıyla dalga yollar", Effect = MetaEffect.ReactionWave, Value = 0.5f },
+            [MasterBlade] = new Spec { Id = "master_staff", Name = "Usta Asa", Description = "+{0} büyü hasarı", Effect = MetaEffect.AttackDamage, Value = 1.2f },
+            [Roll] = new Spec { Id = "blink_master", Name = "Işınlanma Ustası", Description = "Işınlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown, Value = -0.2f },
+            [RollGuard] = new Spec { Id = "echo_time", Name = "Uzun Yankı", Description = "Yankı hayaleti +{0} sn kalır", Effect = MetaEffect.EchoDuration, Value = 0.5f },
+            [RollTackle] = new Spec { Id = "blink_strike", Name = "Işınlanma Darbesi", Description = "Işınlandığın yoldaki düşmanlara {0} hasar", Effect = MetaEffect.BlinkPathDamage, Value = 5f },
+            [BlastRoll] = new Spec { Id = "blink_blast", Name = "Patlayan Varış", Description = "Işınlanınca vardığın yerde {0} hasarlık patlama", Effect = MetaEffect.DodgeBlast, Value = 10f },
+            [ShadowStep] = new Spec { Id = "shadow_blink", Name = "Gölge Geçiş", Description = "Işınlandıktan sonra {0} sn içindeki ilk büyü kesin kritik", Effect = MetaEffect.DodgeCrit, Value = 1f },
+            [NimbleBody] = new Spec { Id = "swift_blink", Name = "Çevik Ruh", Description = "Işınlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown, Value = -0.1f },
+        };
+
+        /// <summary>
+        /// Büyücünün temel canı savaşçınınkinden az (75/100): ortak can düğümleri büyücü ağacında bu oranda verir ki Kamp
+        /// canı büyücüyü oransal olarak fazla büyütmesin (SHA-44 denge analizi). Hasar düğümleri de temel hasara göre
+        /// (4/10): Büyü Gücü 0,4, Usta Asa 1,2.
+        /// </summary>
+        public const float MageHealthScale = 0.75f;
+
+        /// <summary>Büyücünün ağacı: savaşçınınkiyle aynı yapı; 12 düğüm büyücüye özel, kalanlar aynı kimlikle (ortak).</summary>
+        public static MetaUpgradeCatalog GetOrCreateMageCatalog(string root)
+        {
+            SandboxSceneBuilder.EnsureFolder(MageFolder(root));
+            var catalog = AssetDatabase.LoadAssetAtPath<MetaUpgradeCatalog>(MageCatalogPath(root));
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<MetaUpgradeCatalog>();
+                AssetDatabase.CreateAsset(catalog, MageCatalogPath(root));
+            }
+            catalog.classId = PlayerUpgrades.MageClassId;
+
+            var specs = new List<Spec>();
+            var idOf = new Dictionary<string, string>();
+            foreach (var warrior in Specs)
+            {
+                var spec = warrior;
+                if (MageSwaps.TryGetValue(warrior.Id, out var swap))
+                {
+                    spec.Id = swap.Id;
+                    spec.Name = swap.Name;
+                    spec.Description = swap.Description;
+                    spec.Effect = swap.Effect;
+                    spec.Value = swap.Value;
+                    spec.Icon = IconFolder + "meta_" + swap.Id + ".png";
+                }
+                else if (spec.Effect == MetaEffect.MaxHealth)
+                    spec.Value *= MageHealthScale;
+                idOf[warrior.Id] = spec.Id;
+                specs.Add(spec);
+            }
+            var byId = new Dictionary<string, MetaUpgradeDefinition>();
+            foreach (var spec in specs)
+                byId[spec.Id] = GetOrCreate(root, spec, MageFolder(root));
+            foreach (var spec in specs)
+            {
+                var upgrade = byId[spec.Id];
+                if (!string.IsNullOrEmpty(spec.Requires) && upgrade.requires == null)
+                {
+                    upgrade.requires = byId[idOf[spec.Requires]];
+                    upgrade.requiresLevel = spec.RequiresLevel;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (!string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso == null)
+                {
+                    upgrade.requiresAlso = byId[idOf[spec.RequiresAlso]];
+                    upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (upgrade.icon == null && !string.IsNullOrEmpty(spec.Icon))
+                {
+                    upgrade.icon = AssetDatabase.LoadAssetAtPath<Sprite>(spec.Icon);
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (!catalog.upgrades.Contains(upgrade))
+                    catalog.upgrades.Add(upgrade);
+            }
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+            return catalog;
+        }
+
+        private static MetaUpgradeDefinition GetOrCreate(string root, Spec spec, string folder = null)
+        {
+            var path = $"{folder ?? Folder(root)}/Meta_{spec.Id}.asset";
             var upgrade = AssetDatabase.LoadAssetAtPath<MetaUpgradeDefinition>(path);
             if (upgrade != null)
                 return upgrade;

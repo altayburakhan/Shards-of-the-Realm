@@ -149,6 +149,13 @@ namespace ShardsOfTheRealm.UI
         {
             Loc.Key("slot.weapon"), Loc.Key("slot.shield"), Loc.Key("slot.armor"), Loc.Key("slot.boots"), Loc.Key("slot.gloves"),
         };
+        /// <summary>Yuvanın adı: büyücüde silah yuvası Asa, kalkan yuvası Odak (SHA-38).</summary>
+        public static string SlotName(EquipmentSlot slot, bool mage) =>
+            mage && slot == EquipmentSlot.Weapon ? Loc.Get("slot.staff") :
+            mage && slot == EquipmentSlot.Shield ? Loc.Get("slot.focus") : Loc.Get(SlotNames[(int)slot]);
+
+        private static bool PlayerIsMage => Core.PlayerClasses.IsMage(SpawnDirector.PlayerClass());
+
         private static readonly EquipmentSlot[] Slots =
         {
             EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor, EquipmentSlot.Boots, EquipmentSlot.Gloves,
@@ -465,7 +472,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < Slots.Length; i++)
             {
                 var item = ItemIn(Slots[i]);
-                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i]), equipment.LevelOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", Loc.Get(SlotNames[i]));
+                slotDetails[i] = item != null ? EquipmentPanel.Describe(item, equipment.TierOf(Slots[i]), equipment.LevelOf(Slots[i])) : Loc.Format("gamemenu.slot_empty", SlotName(Slots[i], PlayerIsMage));
             }
             for (var i = 0; i < bagSlots.Length; i++)
             {
@@ -925,7 +932,7 @@ namespace ShardsOfTheRealm.UI
                 var tier = item.TierFor(entry.tier);
                 var rarity = InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier));
                 TipHeader(EquipmentPickup.IconOf(item), item, rarity, item.Name, EquipmentTiers.ColorOf(item, tier),
-                    Colored(Loc.Get(SlotNames[(int)slot]), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
+                    Colored(SlotName(slot, item.classId == Core.PlayerClasses.Mage), DimText) + "  " + EquipmentPanel.TierLabel(item, tier, entry.level));
                 DescribeItem(tipBody, item, tier, worn, entry.level);
                 if (!worn)
                 {
@@ -1223,12 +1230,25 @@ namespace ShardsOfTheRealm.UI
             }
 
             var hasSkills = shownSkills.Count > 0;
-            skillsEmpty.enabled = !hasSkills;
-            skillList.Scroll.gameObject.SetActive(hasSkills);
-            skillDetail.Scroll.gameObject.SetActive(hasSkills);
+            // Büyücüde listenin başında hep Büyü Kitabı (türetme tablosu, SHA-42).
+            var spellbook = PlayerIsMage;
+            skillsEmpty.enabled = !hasSkills && !spellbook;
+            skillList.Scroll.gameObject.SetActive(hasSkills || spellbook);
+            skillDetail.Scroll.gameObject.SetActive(hasSkills || spellbook);
+            spellbookBackground = null;
+            if (spellbook)
+            {
+                Section(skillList.Content, Loc.Get("spellbook.section"), SectionColor);
+                SpellbookRow(skillList.Content);
+            }
             if (!hasSkills)
             {
-                skillsSummary = skillsEmpty.text;
+                skillsSummary = spellbook ? Loc.Get("spellbook.title") : skillsEmpty.text;
+                if (spellbook)
+                {
+                    Rebuild(skillList);
+                    ShowSpellbook();
+                }
                 return;
             }
 
@@ -1259,6 +1279,8 @@ namespace ShardsOfTheRealm.UI
             selectedSkill = Mathf.Clamp(index, 0, shownSkills.Count - 1);
             for (var i = 0; i < skillBackgrounds.Count; i++)
                 Highlight(skillBackgrounds[i], i == selectedSkill);
+            if (spellbookBackground != null)
+                Highlight(spellbookBackground, false);
 
             var upgrade = shownSkills[selectedSkill];
             var level = upgrades.LevelOf(upgrade);
@@ -1292,6 +1314,65 @@ namespace ShardsOfTheRealm.UI
             }
             else
                 Paragraph(content, Loc.Get("gamemenu.max_tier"), TitleColor);
+            Rebuild(skillDetail);
+        }
+
+        private Image spellbookBackground;
+
+        /// <summary>Büyü Kitabı satırı: tıklanınca sağda türetme tablosu.</summary>
+        private void SpellbookRow(RectTransform list)
+        {
+            var row = HudFactory.Rect(list, "Spellbook", new Vector2(0f, 1f), Vector2.zero, new Vector2(ListWidth, SkillRowHeight));
+            Fixed(row, SkillRowHeight);
+            spellbookBackground = Card(row, ShowSpellbook);
+            var box = HudFactory.Rect(row, "IconBox", new Vector2(0f, 0.5f), new Vector2(4f, 0f), Vector2.one * 30f);
+            HudFactory.Fill(box, "Background", new Color(0f, 0f, 0f, 0.5f), 2f);
+            var icon = MageCasting.ElementIcon(MagicElement.Steam);
+            HudFactory.Icon(box, "Icon", icon, Vector2.one * 24f).enabled = icon != null;
+            var name = HudFactory.Label(row, "Name", font, BodySize, TextAnchor.UpperLeft, BodyColor);
+            name.text = Loc.Get("spellbook.title");
+            Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -8f), new Vector2(200f, 10f));
+            var hint = HudFactory.Label(row, "Hint", font, BodySize, TextAnchor.UpperLeft, DimText);
+            hint.text = Loc.Get("spellbook.row_hint");
+            Place(hint.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -21f), new Vector2(220f, 10f));
+        }
+
+        private static string ElementName(MagicElement element) => Loc.Get("element." + element.ToString().ToLowerInvariant());
+
+        private static string ElementColored(MagicElement element) =>
+            Colored(ElementName(element), MageCasting.ElementColor(element));
+
+        /// <summary>Türetme tablosu: temel elementler, ikili birleşmeler, Simya'nın üçlüleri ve tepkime kuralı.</summary>
+        public void ShowSpellbook()
+        {
+            for (var i = 0; i < skillBackgrounds.Count; i++)
+                Highlight(skillBackgrounds[i], false);
+            if (spellbookBackground != null)
+                Highlight(spellbookBackground, true);
+            var content = skillDetail.Content;
+            Clear(content);
+            Header(content, MageCasting.ElementIcon(MagicElement.Steam), Loc.Get("spellbook.title"), TitleColor,
+                Colored(Loc.Get("spellbook.subtitle"), DimText));
+            Divider(content);
+            Section(content, Loc.Get("spellbook.base"), SectionColor);
+            for (var i = 0; i < 4; i++)
+            {
+                var element = (MagicElement)i;
+                Bullet(content, ElementColored(element) + ": " + Loc.Get("element." + element.ToString().ToLowerInvariant() + ".effect"),
+                    BodyColor, MageCasting.ElementColor(element));
+            }
+            Section(content, Loc.Get("spellbook.pairs"), SectionColor);
+            foreach (var (a, b, result) in ElementRecipes.PairRecipes)
+                Bullet(content, ElementColored(a) + " + " + ElementColored(b) + " = " + ElementColored(result) + ": " +
+                    Loc.Get("element." + result.ToString().ToLowerInvariant() + ".effect"), BodyColor, MageCasting.ElementColor(result));
+            var alchemy = upgrades != null && upgrades.Stats != null && upgrades.Stats.Get(PlayerStat.TripleDerive) > 0f;
+            Section(content, Loc.Get(alchemy ? "spellbook.triples" : "spellbook.triples_locked"), alchemy ? SectionColor : DimText);
+            foreach (var (a, b, result) in ElementRecipes.TripleRecipes)
+                Bullet(content, ElementColored(a) + " + " + ElementColored(b) + " = " + ElementColored(result) + ": " +
+                    Loc.Get("element." + result.ToString().ToLowerInvariant() + ".effect"), alchemy ? BodyColor : DimText,
+                    MageCasting.ElementColor(result));
+            Section(content, Loc.Get("spellbook.reactions"), SectionColor);
+            Paragraph(content, Loc.Get("spellbook.reactions_text"), BodyColor);
             Rebuild(skillDetail);
         }
 

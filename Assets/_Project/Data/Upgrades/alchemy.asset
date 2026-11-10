@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: alchemy
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: alchemy
+  displayName: Simya
+  description: "\xDC\xE7l\xFC t\xFCretme a\xE7\u0131l\u0131r:\nZehir + Ate\u015F, Buhar + Y\u0131ld\u0131r\u0131m, Magma + Su, Kristal + Ate\u015F"
+  icon: {fileID: 21300000, guid: ac7b583dc3d43014090dd3a9044ac95f, type: 3}
+  category: 2
+  classId: mage
+  subclass: Elementalist
+  tiers:
+  - description: "\xDC\xE7l\xFC t\xFCretme a\xE7\u0131l\u0131r:\nZehir + Ate\u015F, Buhar + Y\u0131ld\u0131r\u0131m, Magma + Su, Kristal + Ate\u015F"
+    modifiers:
+    - stat: 66
+      operation: 0
+      value: 1
+  - description: "\xDC\xE7l\xFC t\xFCretme a\xE7\u0131k\nT\xFCretilmi\u015F elementler %{1} g\xFC\xE7l\xFC"
+    modifiers:
+    - stat: 66
+      operation: 0
+      value: 1
+    - stat: 67
+      operation: 0
+      value: 0.2
+  - description: "T\xFCretilmi\u015F elementler %{1} g\xFC\xE7l\xFC\n\xDC\xE7l\xFCler %{2} g\xFC\xE7l\xFC, her \xFC\xE7l\xFC at\u0131\u015F Yank\u0131 doldurur"
+    modifiers:
+    - stat: 66
+      operation: 0
+      value: 1
+    - stat: 67
+      operation: 0
+      value: 0.2
+    - stat: 68
+      operation: 0
+      value: 0.4
+    - stat: 69
+      operation: 0
+      value: 1
+  modifiers: []
+  healPercent: 0
+  effect: 0
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

@@ -66,6 +66,14 @@ class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar 
 class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>Saldırı</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
 class.controls_title = Kontroller
 class.mage.name = Büyücü
+class.mage.description = Elementleri dizip birleştirerek büyü kurar. Uzaktan vurur, düşmanları birbirine düşürür.
+class.mage.role = Uzak menzil · Element türetme ve tepkimeler
+class.mage.overview = Büyüleri hazır gelmez: Ateş, Su, Yıldırım ve Toprak'ı dizer, birleştirir ve atar. İki element yeni bir element olur (Su + Toprak = Zehir); düşmanın üstündeki elementle buluşan büyü tepkimeye girer. Canı azdır, ışınlanarak kaçar.
+class.mage.controls = <color=#ffd966>1 2 3 4</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>Sol Tık</color>  İleri at\n<color=#ffd966>Sağ Tık</color>  Çevrene at\n<color=#ffd966>Boşluk</color>  Işınlan\n<color=#ffd966>Z / R</color>  Tarifi at (basılı tut: çubuğu kaydet)
+class.mage.controls.touch = <color=#ffd966>Element düğmeleri</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>Büyü</color>  Sürükleyip nişan al, bırakınca ileri at\n<color=#ffd966>Çevre</color>  Çevrene at\n<color=#ffd966>Takla</color>  Işınlan\n<color=#ffd966>Z / R</color>  Tarifi at (basılı tut: çubuğu kaydet)
+class.mage.feature_title = Sınıf özelliği: Yankı
+class.mage.feature = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin çevresindeki halkada dolar.
+class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin çevresindeki halkada dolar.
 class.ranger.name = Okçu
 class.locked = Yakında.
 class.unknown = Sınıf
@@ -73,6 +81,10 @@ subclass.fighter.name = Dövüşçü
 subclass.fighter.description = Saldırı ve hasar odaklı yol.
 subclass.sentinel.name = Sentinel
 subclass.sentinel.description = Savunma ve karşı saldırı odaklı yol.
+subclass.runesmith.name = Rünbilimci
+subclass.runesmith.description = Büyünün biçimini değiştiren yol: çatal, sekme, yörünge, gecikme ve ayna.
+subclass.elementalist.name = Elementçi
+subclass.elementalist.description = Türetmeyi ve tepkimeleri derinleştiren yol: geniş çubuk, üçlü türetme, yanık, zehir ve zincir.
 
 # ------------------------------------------------------------
 # Karakter yaratma
@@ -250,6 +262,16 @@ equipment.void_shield.name = Hiçlik Kalkanı
 equipment.void_sword.name = Hiçlik Kılıcı
 equipment.wooden_shield.name = Tahta Kalkan
 equipment.wooden_sword.name = Tahta Kılıç
+equipment.wooden_staff.name = Tahta Asa
+equipment.apprentice_focus.name = Çırak Odağı
+equipment.magma_staff.name = Magma Asa
+equipment.sea_staff.name = Deniz Asa
+equipment.storm_staff.name = Fırtına Asa
+equipment.crystal_staff.name = Kristal Asa
+equipment.magma_focus.name = Magma Kitabı
+equipment.sea_focus.name = Deniz Küresi
+equipment.storm_focus.name = Fırtına Tılsımı
+equipment.crystal_focus.name = Kristal Odak
 
 # ------------------------------------------------------------
 # Özellikler
@@ -288,6 +310,50 @@ upgrade.quick_blade.name = Seri Kılıç
 upgrade.quick_blade.description = Saldırı hızı +%{0}
 upgrade.strength.name = Güç
 upgrade.strength.description = Kılıç hasarı +%{0}
+upgrade.spell_power.name = Büyü Gücü
+upgrade.spell_power.description = Büyü hasarı +%{0}
+upgrade.quick_word.name = Hızlı Söz
+upgrade.quick_word.description = Atış hızı +%{0}
+upgrade.fork.name = Çatallanma
+upgrade.fork.tier1 = İleri atış +{0} çatal: ek mermi ya da ışın\nPüskürtme genişler
+upgrade.fork.tier2 = İleri atış +{0} çatal: ek mermi ya da ışın\nPüskürtme genişler
+upgrade.fork.tier3 = İleri atış +{0} çatal: ek mermi ya da ışın\nİsabet eden mermi {1} parçaya bölünür
+upgrade.ricochet.name = Sekme
+upgrade.ricochet.tier1 = Mermi ve ışın duvardan {0} kez seker
+upgrade.ricochet.tier2 = Mermi ve ışın duvardan {0} kez seker\nHer sekmede hasar +%{1}
+upgrade.ricochet.tier3 = Mermi ve ışın duvardan {0} kez seker\nHer sekmede hasar +%{1}\nMermi düşmandan da sıradaki düşmana seker
+upgrade.orbit.name = Yörünge
+upgrade.orbit.tier1 = Çevrene atış, etrafında {1} sn dönen {0} küre olur
+upgrade.orbit.tier2 = Çevrene atış, etrafında {1} sn dönen {0} küre olur
+upgrade.orbit.tier3 = Çevrene atış, etrafında {1} sn dönen {0} küre olur\nIşınlanınca küreler gittiğin yöne fırlar
+upgrade.delay_rune.name = Gecikme
+upgrade.delay_rune.tier1 = Ağır mermi değdiği yerde {0} sn sonra patlar, %{1} güçlü
+upgrade.delay_rune.tier2 = Ağır mermi önüne tuzak olarak bırakılır\nDüşman basınca %{0} güçlü patlar
+upgrade.delay_rune.tier3 = Ağır mermi yerine önüne {1} tuzak bırakılır, %{0} güçlü\nAralarındaki yıldırım çizgisi geçen düşmana büyü hasarının %{2} oranında vurur
+upgrade.mirror_rune.name = Ayna Rünü
+upgrade.mirror_rune.tier1 = Yankı hayaleti {0} sn uzun kalır
+upgrade.mirror_rune.tier2 = Yankı hayaleti {0} sn uzun kalır\nHayalet sürerken sonraki ışınlanma da hayalet bırakır (aynı anda {1} Yankı)
+upgrade.mirror_rune.tier3 = Yankı hayaleti {0} sn uzun kalır\nAynı anda {1} Yankı\nYankı ölürken son büyüyü {2} kat güçle atar
+upgrade.wide_bar.name = Geniş Çubuk
+upgrade.wide_bar.tier1 = Element çubuğuna +{0} yuva
+upgrade.wide_bar.tier2 = Element çubuğuna +{0} yuva
+upgrade.wide_bar.tier3 = Element çubuğuna +{0} yuva\nDolu çubukla atış %{1} güçlü
+upgrade.alchemy.name = Simya
+upgrade.alchemy.tier1 = Üçlü türetme açılır:\nZehir + Ateş, Buhar + Yıldırım, Magma + Su, Kristal + Ateş
+upgrade.alchemy.tier2 = Üçlü türetme açık\nTüretilmiş elementler %{1} güçlü
+upgrade.alchemy.tier3 = Türetilmiş elementler %{1} güçlü\nÜçlüler %{2} güçlü, her üçlü atış Yankı doldurur
+upgrade.crimson_ember.name = Kızıl Kor
+upgrade.crimson_ember.tier1 = Yanık {0} kez birikir
+upgrade.crimson_ember.tier2 = Yanık {0} kez birikir\nYanan düşman ölünce Yanık yakındakine sıçrar
+upgrade.crimson_ember.tier3 = Yanık {0} kez birikir, ölünce sıçrar\nYanık'la ölen düşman küçük bir patlamayla çevresine vurur
+upgrade.swamp_spirit.name = Bataklık Ruhu
+upgrade.swamp_spirit.tier1 = Zehirli izi {0} sn sürer
+upgrade.swamp_spirit.tier2 = Zehirli izi {0} sn sürer\nZehirli düşman büyülerden %{1} fazla hasar alır
+upgrade.swamp_spirit.tier3 = Zehirli izi {0} sn, büyülerden %{1} fazla hasar\nZehirli ölen düşmanın yerinde zehir birikintisi kalır
+upgrade.storm_heart.name = Fırtına Kalbi
+upgrade.storm_heart.tier1 = Fırtına zinciri +{0} sıçrama
+upgrade.storm_heart.tier2 = Fırtına zinciri +{0} sıçrama\nZincirin değdiği düşman Yüklü izi alır
+upgrade.storm_heart.tier3 = Fırtına zinciri +{0} sıçrama, Yüklü izi bırakır\nZincir her sıçramada %{2} güçlenir
 upgrade.sturdy_shield.name = Sağlam Kalkan
 upgrade.sturdy_shield.tier1 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBloktan dolan Gerilim %{1} fazla
 upgrade.sturdy_shield.tier2 = Blok, önden gelen hasardan %{0} daha fazlasını keser\nBlok yaparken %{1} daha hızlı yürürsün\nBloktan dolan Gerilim %{2} fazla
@@ -338,6 +404,30 @@ meta.master_blade.name = Usta Kılıç
 meta.master_blade.description = +{0} kılıç hasarı
 meta.nimble_body.name = Çevik Beden
 meta.nimble_body.description = Yuvarlanma bekleme -{0} sn
+meta.spell_power.name = Büyü Gücü
+meta.spell_power.description = +{0} büyü hasarı
+meta.triple_array.name = Üçlü Dizilim
+meta.triple_array.description = 3 ya da daha çok elementli atış %{0} güçlü
+meta.wall_spell.name = Duvardan Geçen Büyü
+meta.wall_spell.description = Püskürtme, ışın ve halka duvarın arkasındakilere de vurur
+meta.soul_leech.name = Ruh Emici
+meta.soul_leech.description = Tepkime hasarının %{0} kadarı can yenilersin
+meta.reaction_wave.name = Tepkime Dalgası
+meta.reaction_wave.description = Tepkime çevresine hasarının %{0} kadarıyla dalga yollar
+meta.master_staff.name = Usta Asa
+meta.master_staff.description = +{0} büyü hasarı
+meta.blink_master.name = Işınlanma Ustası
+meta.blink_master.description = Işınlanma bekleme -{0} sn
+meta.echo_time.name = Uzun Yankı
+meta.echo_time.description = Yankı hayaleti +{0} sn kalır
+meta.blink_strike.name = Işınlanma Darbesi
+meta.blink_strike.description = Işınlandığın yoldaki düşmanlara {0} hasar
+meta.blink_blast.name = Patlayan Varış
+meta.blink_blast.description = Işınlanınca vardığın yerde {0} hasarlık patlama
+meta.shadow_blink.name = Gölge Geçiş
+meta.shadow_blink.description = Işınlandıktan sonra {0} sn içindeki ilk büyü kesin kritik
+meta.swift_blink.name = Çevik Ruh
+meta.swift_blink.description = Işınlanma bekleme -{0} sn
 meta.oracle.name = Kâhin
 meta.oracle.description = Sandık seçimini bölümde {0} kez yeniden at
 meta.prepared.name = Hazırlıklı
@@ -434,6 +524,8 @@ slot.shield = Kalkan
 slot.armor = Zırh
 slot.boots = Ayakkabı
 slot.gloves = Eldiven
+slot.staff = Asa
+slot.focus = Odak
 slot.head = Kask
 slot.necklace = Kolye
 slot.ring = Yüzük
@@ -713,6 +805,15 @@ effect.ancient_shield_heal = Hasar sıfırlanınca {0} can
 effect.ancient_shield_speed = Hasar sıfırlanınca hareket hızı +%{0}
 effect.ancient_shield_speed_seconds = Hızlanma {0} sn sürer
 effect.set_burn_max_health_damage = yanan düşmanlar her saniye azami canlarının %{0} kadarı ek hasar alır
+effect.staff_fire = Ateş ve Magma büyüleri %{0} güçlü; her atıştan sonra çubuğa bedava Ateş
+effect.staff_water = Su ve Buhar büyüleri %{0} güçlü; her atıştan sonra çubuğa bedava Su
+effect.staff_lightning = Yıldırım ve Fırtına büyüleri %{0} güçlü; her atıştan sonra çubuğa bedava Yıldırım
+effect.staff_earth = Toprak ve Kristal büyüleri %{0} güçlü; her atıştan sonra çubuğa bedava Toprak
+effect.focus_burn_duration = Büyülerin yanığı %{0} uzun sürer
+effect.focus_recipe_haste = Tarif atışları (Z / R) ek beklemesiz
+effect.focus_chain_jumps = Fırtına zinciri +{0} sıçrama
+effect.focus_heavy_pierce = Ağır mermiler {0} düşman deler
+effect.set_staff_derived_every = her {0}. atışın başında çubuğa takımın türetilmiş elementi gelir
 ability.shield_bash = Kalkan vuruşu: sağ tık basılıyken sol tık
 ability.break_traps = Kılıcın değdiği tuzakları kırar
 ability.placeable_wall = R: yere duvar olarak dikilir, R ile geri alınır
@@ -926,6 +1027,15 @@ skillbar.shield_special.none = R: kalkanın özel yeteneği\n(takılı eşyada y
 skillbar.potion.tip = Q: iç, azami canın %{0} kadarını yeniler\nKemerde {1}/{2}\nDüşmanlardan ve sandıklardan düşer
 skillbar.wall.take_back = R: dikili duvarı geri alır\n(kalkan ele döner)
 skillbar.wall.place = R: kalkanı önüne duvar olarak diker\nGenişlik {0} birim
+skillbar.mage.cast = Büyü
+skillbar.mage.cast.tip = Sol tık: çubuktaki elementlerle büyüyü nişana atar\nÇubuk boşsa temel ok atar
+skillbar.mage.around = Çevre
+skillbar.mage.around.tip = Sağ tık: büyüyü çevrene atar
+skillbar.mage.blink = Işınlanma
+skillbar.mage.blink.tip = Boşluk: hareket yönüne ışınlanır\nYankı doluysa geride hayalet kalır
+skillbar.mage.recipe = Tarif ({0})
+skillbar.mage.recipe.tip = {0}: kayıtlı tarifi atar, çubuğa dokunmaz\nÇubuğu doldurup {0} tuşunu basılı tut: dizilimi kaydeder
+skillbar.mage.recipe.saved = Kayıtlı: {0}
 
 # ------------------------------------------------------------
 # Duraklatma
@@ -988,6 +1098,56 @@ hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nK
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
 hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Boşluk</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Takla</color> tuşuyla takla atarsan dikenlerin üstünden hasar almadan geçersin.
+hint.mage.element = Element çubuğa eklendi. <color=#ffd966>Sol Tık</color> ile ileri, <color=#ffd966>Sağ Tık</color> ile çevrene at.\nBirkaç element dizip birlikte atabilirsin.
+hint.mage.element.touch = Element çubuğa eklendi. <color=#ffd966>Büyü</color> ile ileri, <color=#ffd966>Çevre</color> ile çevrene at.\nBirkaç element dizip birlikte atabilirsin.
+hint.mage.combine = Elementler birleşti! Örneğin Ateş + Su = <color=#c8b0ff>Buhar</color>.\nİki farklı element yeni bir element olur; menüde Yetenekler'deki <color=#ffd966>Büyü Kitabı</color>'nda hepsi var.
+hint.mage.reaction = <color=#c8b0ff>Tepkime!</color> Büyün düşmanda iz bırakır (başındaki küçük simge).\nİzli düşmana başka element değince birleşip patlar: ıslak düşmana yıldırım zincirlenir.
+hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>Boşluk</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
+hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>Takla</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
+hint.mage.recipe = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>Z</color> ya da <color=#ffd966>R</color> tuşuna basılı tut;\nsonra kısa basınca aynı büyüyü çubuğu bozmadan atarsın.
+hint.mage.recipe.touch = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>Z</color> ya da <color=#ffd966>R</color> düğmesine basılı tut;\nsonra dokununca aynı büyüyü çubuğu bozmadan atarsın.
+hint.mage.start = Büyücü elementlerle savaşır: <color=#ffd966>1</color> Ateş, <color=#ffd966>2</color> Su, <color=#ffd966>3</color> Yıldırım, <color=#ffd966>4</color> Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>Sol Tık</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
+hint.mage.start.touch = Büyücü elementlerle savaşır: sağdaki dört <color=#ffd966>element düğmesi</color> Ateş, Su, Yıldırım, Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>Büyü</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
+hint.mage.try_combine = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>1</color> sonra <color=#ffd966>2</color>: Ateş + Su = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Sol Tık</color>.
+hint.mage.try_combine.touch = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>Ateş</color> sonra <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Büyü</color>.
+spellbook.section = Büyüler
+spellbook.title = Büyü Kitabı
+spellbook.row_hint = Elementler ve birleşmeler
+spellbook.subtitle = Elementleri çubuğa diz, birleşsin, at
+spellbook.base = Temel elementler (1 2 3 4)
+spellbook.pairs = Birleşmeler: iki farklı element yeni bir element olur
+spellbook.triples = Üçlü birleşmeler (Simya)
+spellbook.triples_locked = Üçlü birleşmeler (Simya ile açılır)
+spellbook.reactions = Tepkimeler
+spellbook.reactions_text = Büyün vurduğu düşmanda kendi elementinin izini bırakır. İzli düşmana başka bir element değince ikisi yukarıdaki tabloya göre düşmanın üstünde birleşir ve patlar (ıslak düşmana yıldırım: zincir). Aynı element izi güçlendirir. Tepkimeler ve birleşmeler Yankı barını doldurur.
+element.fire = Ateş
+element.water = Su
+element.lightning = Yıldırım
+element.earth = Toprak
+element.steam = Buhar
+element.poison = Zehir
+element.magma = Magma
+element.storm = Fırtına
+element.thunder = Gök Gürültüsü
+element.crystal = Kristal
+element.rotflame = Çürük Alev
+element.stormcloud = Yıldırım Bulutu
+element.obsidian = Obsidyen
+element.prism = Prizma
+element.fire.effect = yakar
+element.water.effect = yavaşlatır ve iter
+element.lightning.effect = hızlıdır, ışın olur
+element.earth.effect = ağır mermi, zırhı kırar
+element.steam.effect = kör eder, çevrende bulut olur
+element.poison.effect = birikir, iyileşmeyi durdurur
+element.magma.effect = çok yakar, yanan zemin bırakır
+element.storm.effect = düşmanlar arasında zincirlenir
+element.thunder.effect = sersemletir ve iter
+element.crystal.effect = delip geçer, zırhı yok sayar
+element.rotflame.effect = yakar ve zehirler, ölen düşman çevresine bulaştırır
+element.stormcloud.effect = içindekileri saniyede bir çarpan bulut
+element.obsidian.effect = değdiği yerde birkaç saniye duvar olur
+element.prism.effect = uzun ışın, zırhı yok sayar
 hud.curse = Lanet: {0}
 hud.curse_rooms = {0} bölüm
 mobile.attack = Saldırı
@@ -995,6 +1155,12 @@ mobile.block = Blok
 mobile.dodge = Takla
 mobile.potion = İksir
 mobile.interact = Kullan
+mobile.cast = Büyü
+mobile.around = Çevre
+mobile.element_fire = Ateş
+mobile.element_water = Su
+mobile.element_lightning = Yıldırım
+mobile.element_earth = Toprak
 
 # ------------------------------------------------------------
 # Yadigârlar ve kurallar
@@ -1082,6 +1248,9 @@ camp.tablet_reward = Üç parça toplanınca açılır: {0}
 sandbox.give_shard = Kristal parçası ver
 sandbox.reset_shards = Parçaları sıfırla
 sandbox.reset_hints = Sınıf ipuçlarını sıfırla
+sandbox.switch_class = Sınıfı değiştir: {0} → {1}
+sandbox.fill_echo = Yankıyı doldur
+sandbox.show_marks = İzleri göster
 
 # ------------------------------------------------------------
 # Hikâye
@@ -1128,6 +1297,7 @@ damage_type.sound = Ses
 damage_type.rot = Çürüme
 damage_type.poison = Zehir
 damage_type.blood = Kan
+damage_type.earth = Toprak
 
 # Giysi etkileri (SHA-21)
 effect.padding_seconds = Kapitone Dolgu: {0} sn hasar almazsan dolgu dolar
@@ -1343,3 +1513,17 @@ effect.crystal_field_seconds = Kristal Kayma: takla bittiği yerde {0} sn krista
 effect.crystal_field_slow = Alandaki düşmanlar %{0} yavaş
 effect.crystal_field_freeze = Alana ilk giren düşman {0} sn donar
 effect.wear_set_field_regrow = alanın içindeyken Kristal Parçaları %{0} hızlı büyür
+
+# Büyücü tepkimeleri (düşmanın tepesinde)
+reaction.steam = BUHAR!
+reaction.poison = ZEHİR!
+reaction.magma = MAGMA!
+reaction.storm = FIRTINA!
+reaction.thunder = GÖK GÜRÜLTÜSÜ!
+reaction.crystal = KRİSTAL!
+
+# Yankı (büyücünün sınıf özelliği, HUD halkası)
+hud.echo.name = Yankı
+hud.echo.class = Büyücünün sınıf özelliği
+hud.echo.tip = Elementleri birleştirdikçe ve düşmanlarda tepkime yarattıkça dolar; aynı elementi tekrar tekrar atmak doldurmaz.\nHer ışınlanma çıktığın yerde soluk bir Yankı bırakır.\nDoluyken ışınlanırsan Yankı hayalete döner: {0} sn boyunca attığın her büyüyü kendi yerinden tekrar atar.
+hud.echo.values = Yankı {0}/{1}

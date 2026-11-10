@@ -9,7 +9,8 @@ using UnityEngine;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Test kısayolları (Tools/Shards/Test Araçları). Kasaya altın: Play dışında progress.json'a yazar, Play'de açık
+    /// Test kısayolları (Tools/Shards/Test Araçları). Play'de hangi sınıfla başlanacağı (Sandbox/Dungeon'dan doğrudan
+    /// Play). Kasaya altın: Play dışında progress.json'a yazar, Play'de açık
     /// Kamp ekranına ya da run'ın kasasına yazar (ekran hemen güncellenir, sonra üstüne yazılmaz). Run altını,
     /// güvenceye alma, boss odası ve elit yapma Play'de zindanda çalışır. Hile paneli (F1) hangi sahnede olursa olsun
     /// sahneye eklenebilir: yükseltmeler, ekipman, düşman/boss, kırılabilirler, parşömenler, tuzak.
@@ -27,11 +28,46 @@ namespace ShardsOfTheRealm.EditorTools
 
         private void OnGUI()
         {
+            DrawClass();
+            EditorGUILayout.Space();
             DrawBank();
             EditorGUILayout.Space();
             DrawRun();
             EditorGUILayout.Space();
             DrawCheatPanel();
+        }
+
+        // --- Sınıf ---
+
+        private static readonly string[] ClassIds = { Core.PlayerClasses.Warrior, Core.PlayerClasses.Mage };
+        private static readonly string[] ClassNames = { "Savaşçı", "Büyücü" };
+
+        /// <summary>Play'e Sandbox/Dungeon'dan doğrudan basınca hangi sınıfla başlanır (ana menüden girince menü seçer).</summary>
+        private void DrawClass()
+        {
+            EditorGUILayout.LabelField("Sınıf", EditorStyles.boldLabel);
+            var current = EditorPrefs.GetString(Core.PlayerClasses.EditorPlayClassKey, Core.PlayerClasses.Warrior);
+            var index = Mathf.Max(0, System.Array.IndexOf(ClassIds, current));
+            var chosen = EditorGUILayout.Popup("Play'de sınıf", index, ClassNames);
+            if (chosen != index)
+                EditorPrefs.SetString(Core.PlayerClasses.EditorPlayClassKey, ClassIds[chosen]);
+            if (!Application.isPlaying)
+                return;
+            // Play'de: sınıfı hemen değiştir (sahne yeniden yüklenir), büyücü araçları (SHA-43).
+            if (GUILayout.Button("Sınıfı şimdi değiştir (sahne yeniden yüklenir)"))
+            {
+                UI.SandboxCheatPanel.SwitchClass();
+                EditorPrefs.SetString(Core.PlayerClasses.EditorPlayClassKey, Core.PlayerClasses.Selected);
+            }
+            var echo = Object.FindFirstObjectByType<Gameplay.Player.MageEcho>();
+            if (echo != null && echo.isActiveAndEnabled)
+            {
+                EditorGUILayout.BeginHorizontal();
+                if (GUILayout.Button("Yankıyı doldur"))
+                    UI.SandboxCheatPanel.FillEcho();
+                UI.SandboxCheatPanel.ShowMarks = EditorGUILayout.ToggleLeft("İzleri göster", UI.SandboxCheatPanel.ShowMarks);
+                EditorGUILayout.EndHorizontal();
+            }
         }
 
         // --- Kasa ---

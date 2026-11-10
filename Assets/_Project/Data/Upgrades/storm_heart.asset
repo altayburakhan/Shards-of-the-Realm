@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: storm_heart
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: storm_heart
+  displayName: "F\u0131rt\u0131na Kalbi"
+  description: "F\u0131rt\u0131na zinciri +{0} s\u0131\xE7rama"
+  icon: {fileID: 21300000, guid: 8dce591a1a7302845bcd165b22a8e1c2, type: 3}
+  category: 2
+  classId: mage
+  subclass: Elementalist
+  tiers:
+  - description: "F\u0131rt\u0131na zinciri +{0} s\u0131\xE7rama"
+    modifiers:
+    - stat: 76
+      operation: 0
+      value: 1
+  - description: "F\u0131rt\u0131na zinciri +{0} s\u0131\xE7rama\nZincirin de\u011Fdi\u011Fi d\xFC\u015Fman Y\xFCkl\xFC izi al\u0131r"
+    modifiers:
+    - stat: 76
+      operation: 0
+      value: 2
+    - stat: 77
+      operation: 0
+      value: 1
+  - description: "F\u0131rt\u0131na zinciri +{0} s\u0131\xE7rama, Y\xFCkl\xFC izi b\u0131rak\u0131r\nZincir her s\u0131\xE7ramada %{2} g\xFC\xE7lenir"
+    modifiers:
+    - stat: 76
+      operation: 0
+      value: 2
+    - stat: 77
+      operation: 0
+      value: 1
+    - stat: 78
+      operation: 0
+      value: 0.1
+  modifiers: []
+  healPercent: 0
+  effect: 0
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

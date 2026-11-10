@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: ricochet
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: ricochet
+  displayName: Sekme
+  description: "Mermi ve \u0131\u015F\u0131n duvardan {0} kez seker"
+  icon: {fileID: 21300000, guid: cd83e2c5f326b13429854468caa1d6c3, type: 3}
+  category: 2
+  classId: mage
+  subclass: Runesmith
+  tiers:
+  - description: "Mermi ve \u0131\u015F\u0131n duvardan {0} kez seker"
+    modifiers:
+    - stat: 51
+      operation: 0
+      value: 1
+  - description: "Mermi ve \u0131\u015F\u0131n duvardan {0} kez seker\nHer sekmede hasar +%{1}"
+    modifiers:
+    - stat: 51
+      operation: 0
+      value: 2
+    - stat: 52
+      operation: 0
+      value: 0.15
+  - description: "Mermi ve \u0131\u015F\u0131n duvardan {0} kez seker\nHer sekmede hasar +%{1}\nMermi d\xFC\u015Fmandan da s\u0131radaki d\xFC\u015Fmana seker"
+    modifiers:
+    - stat: 51
+      operation: 0
+      value: 3
+    - stat: 52
+      operation: 0
+      value: 0.15
+    - stat: 53
+      operation: 0
+      value: 1
+  modifiers: []
+  healPercent: 0
+  effect: 0
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

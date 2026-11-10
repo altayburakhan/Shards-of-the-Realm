@@ -64,6 +64,14 @@ class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops b
 class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit.\n<color=#c8b0ff>Time it:</color> raising the shield right before a hit (perfect block) fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>Attack</color> while holding the shield for a Shield Strike. Spends all Grit; hits and stuns enemies in front and gives a brief shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
 class.controls_title = Controls
 class.mage.name = Mage
+class.mage.description = Builds spells by queuing and combining elements. Strikes from afar and turns enemies against each other.
+class.mage.role = Ranged · Element fusion and reactions
+class.mage.overview = Spells are not handed to you: queue Fire, Water, Lightning and Earth, combine them and cast. Two elements fuse into a new one (Water + Earth = Poison); a spell that meets the element already on an enemy reacts. Low health, escapes by teleporting.
+class.mage.controls = <color=#ffd966>1 2 3 4</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Left Click</color>  Cast forward\n<color=#ffd966>Right Click</color>  Cast around you\n<color=#ffd966>Space</color>  Teleport\n<color=#ffd966>Z / R</color>  Cast recipe (hold: save the bar)
+class.mage.controls.touch = <color=#ffd966>Element buttons</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Cast</color>  Drag to aim, release to cast forward\n<color=#ffd966>Around</color>  Cast around you\n<color=#ffd966>Dodge</color>  Teleport\n<color=#ffd966>Z / R</color>  Cast recipe (hold: save the bar)
+class.mage.feature_title = Class feature: Echo
+class.mage.feature = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
+class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
 class.ranger.name = Ranger
 class.locked = Coming soon.
 class.unknown = Class
@@ -71,6 +79,10 @@ subclass.fighter.name = Fighter
 subclass.fighter.description = A path focused on attack and damage.
 subclass.sentinel.name = Sentinel
 subclass.sentinel.description = A path focused on defense and counterattacks.
+subclass.runesmith.name = Runesmith
+subclass.runesmith.description = A path that reshapes spells: fork, ricochet, orbit, delay and mirror.
+subclass.elementalist.name = Elementalist
+subclass.elementalist.description = A path that deepens combining and reactions: wider bar, triple combos, burn, poison and chains.
 
 # ------------------------------------------------------------
 # Character creation
@@ -248,6 +260,16 @@ equipment.void_shield.name = Void Shield
 equipment.void_sword.name = Void Sword
 equipment.wooden_shield.name = Wooden Shield
 equipment.wooden_sword.name = Wooden Sword
+equipment.wooden_staff.name = Wooden Staff
+equipment.apprentice_focus.name = Apprentice Focus
+equipment.magma_staff.name = Magma Staff
+equipment.sea_staff.name = Sea Staff
+equipment.storm_staff.name = Storm Staff
+equipment.crystal_staff.name = Crystal Staff
+equipment.magma_focus.name = Magma Tome
+equipment.sea_focus.name = Sea Orb
+equipment.storm_focus.name = Storm Talisman
+equipment.crystal_focus.name = Crystal Focus
 
 # ------------------------------------------------------------
 # Traits
@@ -288,6 +310,50 @@ upgrade.quick_blade.name = Quick Blade
 upgrade.quick_blade.description = Attack speed +{0}%
 upgrade.strength.name = Strength
 upgrade.strength.description = Sword damage +{0}%
+upgrade.spell_power.name = Spell Power
+upgrade.spell_power.description = Spell damage +{0}%
+upgrade.quick_word.name = Quick Word
+upgrade.quick_word.description = Casting speed +{0}%
+upgrade.fork.name = Fork
+upgrade.fork.tier1 = Forward cast +{0} fork: extra bolt or beam\nSprays get wider
+upgrade.fork.tier2 = Forward cast +{0} fork: extra bolt or beam\nSprays get wider
+upgrade.fork.tier3 = Forward cast +{0} fork: extra bolt or beam\nBolts split into {1} on hit
+upgrade.ricochet.name = Ricochet
+upgrade.ricochet.tier1 = Bolts and beams bounce off walls {0} time(s)
+upgrade.ricochet.tier2 = Bolts and beams bounce off walls {0} times\nEach bounce +{1}% damage
+upgrade.ricochet.tier3 = Bolts and beams bounce off walls {0} times\nEach bounce +{1}% damage\nBolts also bounce from enemy to enemy
+upgrade.orbit.name = Orbit
+upgrade.orbit.tier1 = Your area cast becomes {0} orb(s) circling you for {1} s
+upgrade.orbit.tier2 = Your area cast becomes {0} orbs circling you for {1} s
+upgrade.orbit.tier3 = Your area cast becomes {0} orbs circling you for {1} s\nBlinking hurls the orbs where you go
+upgrade.delay_rune.name = Delay
+upgrade.delay_rune.tier1 = Heavy bolts explode {0} s after landing, {1}% stronger
+upgrade.delay_rune.tier2 = Heavy bolts are laid as a trap in front of you\nExplodes {0}% stronger when stepped on
+upgrade.delay_rune.tier3 = Heavy bolts lay {1} traps instead, {0}% stronger\nLightning between them strikes crossing enemies for {2}% of spell damage
+upgrade.mirror_rune.name = Mirror Rune
+upgrade.mirror_rune.tier1 = Echo ghosts last {0} s longer
+upgrade.mirror_rune.tier2 = Echo ghosts last {0} s longer\nWhile a ghost lives, your next blink leaves one too ({1} Echoes at once)
+upgrade.mirror_rune.tier3 = Echo ghosts last {0} s longer\n{1} Echoes at once\nA fading Echo casts your last spell at {2}x power
+upgrade.wide_bar.name = Wide Bar
+upgrade.wide_bar.tier1 = Element bar +{0} slot
+upgrade.wide_bar.tier2 = Element bar +{0} slots
+upgrade.wide_bar.tier3 = Element bar +{0} slots\nCasting with a full bar deals {1}% more
+upgrade.alchemy.name = Alchemy
+upgrade.alchemy.tier1 = Unlocks triple combos:\nPoison + Fire, Steam + Lightning, Magma + Water, Crystal + Fire
+upgrade.alchemy.tier2 = Triple combos unlocked\nCombined elements deal {1}% more
+upgrade.alchemy.tier3 = Combined elements deal {1}% more\nTriples deal {2}% more, every triple cast fills Echo
+upgrade.crimson_ember.name = Crimson Ember
+upgrade.crimson_ember.tier1 = Burn stacks {0} times
+upgrade.crimson_ember.tier2 = Burn stacks {0} times\nA burning enemy spreads its Burn to a neighbour on death
+upgrade.crimson_ember.tier3 = Burn stacks {0} times and spreads on death\nEnemies killed by Burn explode, hitting those around
+upgrade.swamp_spirit.name = Swamp Spirit
+upgrade.swamp_spirit.tier1 = Poisoned mark lasts {0} s
+upgrade.swamp_spirit.tier2 = Poisoned mark lasts {0} s\nPoisoned enemies take {1}% more spell damage
+upgrade.swamp_spirit.tier3 = Poisoned mark lasts {0} s, {1}% more spell damage\nPoisoned enemies leave a toxic puddle when they die
+upgrade.storm_heart.name = Storm Heart
+upgrade.storm_heart.tier1 = Storm chain +{0} jump
+upgrade.storm_heart.tier2 = Storm chain +{0} jumps\nChained enemies become Charged
+upgrade.storm_heart.tier3 = Storm chain +{0} jumps and Charges\nThe chain grows {2}% stronger with every jump
 upgrade.sturdy_shield.name = Sturdy Shield
 upgrade.sturdy_shield.tier1 = Blocking stops {0}% more of frontal damage\nBlocking builds {1}% more Grit
 upgrade.sturdy_shield.tier2 = Blocking stops {0}% more of frontal damage\nYou move {1}% faster while blocking\nBlocking builds {2}% more Grit
@@ -336,6 +402,30 @@ meta.master_blade.name = Master Blade
 meta.master_blade.description = +{0} sword damage
 meta.nimble_body.name = Nimble Body
 meta.nimble_body.description = Roll cooldown -{0} s
+meta.spell_power.name = Spell Power
+meta.spell_power.description = +{0} spell damage
+meta.triple_array.name = Triple Array
+meta.triple_array.description = Casts with 3 or more elements deal {0}% more
+meta.wall_spell.name = Wall-Piercing Magic
+meta.wall_spell.description = Sprays, beams and rings also hit enemies behind walls
+meta.soul_leech.name = Soul Leech
+meta.soul_leech.description = Heal {0}% of reaction damage
+meta.reaction_wave.name = Reaction Wave
+meta.reaction_wave.description = Reactions send out a wave dealing {0}% of their damage
+meta.master_staff.name = Master Staff
+meta.master_staff.description = +{0} spell damage
+meta.blink_master.name = Blink Master
+meta.blink_master.description = Blink cooldown -{0} s
+meta.echo_time.name = Lasting Echo
+meta.echo_time.description = Echo ghosts last +{0} s
+meta.blink_strike.name = Blink Strike
+meta.blink_strike.description = Enemies along your blink path take {0} damage
+meta.blink_blast.name = Blast Arrival
+meta.blink_blast.description = Blinking makes a {0} damage blast where you land
+meta.shadow_blink.name = Shadow Blink
+meta.shadow_blink.description = After a blink, your first spell within {0} s is a guaranteed crit
+meta.swift_blink.name = Swift Soul
+meta.swift_blink.description = Blink cooldown -{0} s
 meta.oracle.name = Oracle
 meta.oracle.description = Reroll chest choices {0} time(s) per floor
 meta.prepared.name = Prepared
@@ -432,6 +522,8 @@ slot.shield = Shield
 slot.armor = Armor
 slot.boots = Boots
 slot.gloves = Gloves
+slot.staff = Staff
+slot.focus = Focus
 slot.head = Helmet
 slot.necklace = Necklace
 slot.ring = Ring
@@ -711,6 +803,15 @@ effect.ancient_shield_heal = {0} health when damage is negated
 effect.ancient_shield_speed = Movement speed +{0}% when damage is negated
 effect.ancient_shield_speed_seconds = The speed boost lasts {0} s
 effect.set_burn_max_health_damage = burning enemies take {0}% of their max health as extra damage every second
+effect.staff_fire = Fire and Magma spells deal {0}% more; a free Fire joins the bar after every cast
+effect.staff_water = Water and Steam spells deal {0}% more; a free Water joins the bar after every cast
+effect.staff_lightning = Lightning and Storm spells deal {0}% more; a free Lightning joins the bar after every cast
+effect.staff_earth = Earth and Crystal spells deal {0}% more; a free Earth joins the bar after every cast
+effect.focus_burn_duration = Spell burns last {0}% longer
+effect.focus_recipe_haste = Recipe casts (Z / R) have no extra delay
+effect.focus_chain_jumps = Storm chain +{0} jump
+effect.focus_heavy_pierce = Heavy bolts pierce {0} enemies
+effect.set_staff_derived_every = every {0}th cast starts with the set's combined element on the bar
 ability.shield_bash = Shield bash: left click while holding right click
 ability.break_traps = Breaks the traps your sword touches
 ability.placeable_wall = R: plant it as a wall, take it back with R
@@ -924,6 +1025,15 @@ skillbar.shield_special.none = R: the shield's special ability\n(none on the equ
 skillbar.potion.tip = Q: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests
 skillbar.wall.take_back = R: takes back the planted wall\n(the shield returns to your hand)
 skillbar.wall.place = R: plants the shield as a wall in front of you\nWidth {0} units
+skillbar.mage.cast = Spell
+skillbar.mage.cast.tip = Left click: casts the spell on your bar at the cursor\nWith an empty bar, fires a basic bolt
+skillbar.mage.around = Nova
+skillbar.mage.around.tip = Right click: casts the spell around you
+skillbar.mage.blink = Blink
+skillbar.mage.blink.tip = Space: blinks in your move direction\nWith a full Echo, leaves a ghost behind
+skillbar.mage.recipe = Recipe ({0})
+skillbar.mage.recipe.tip = {0}: casts the saved recipe, leaves your bar alone\nFill the bar and hold {0}: saves the sequence
+skillbar.mage.recipe.saved = Saved: {0}
 
 # ------------------------------------------------------------
 # Pause
@@ -986,6 +1096,56 @@ hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\n<co
 hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.\nBlock enemy hits first.
 hint.trap_dodge = Stepping on spikes hurts.\nPress <color=#ffd966>Space</color> to dodge roll over them without taking damage.
 hint.trap_dodge.touch = Stepping on spikes hurts.\nTap <color=#ffd966>Dodge</color> to roll over them without taking damage.
+hint.mage.element = Element added to the bar. <color=#ffd966>Left Click</color> casts forward, <color=#ffd966>Right Click</color> casts around you.\nStack several elements and cast them together.
+hint.mage.element.touch = Element added to the bar. <color=#ffd966>Cast</color> fires forward, <color=#ffd966>Around</color> casts around you.\nStack several elements and cast them together.
+hint.mage.combine = Elements combined! For example Fire + Water = <color=#c8b0ff>Steam</color>.\nTwo different elements make a new one; the <color=#ffd966>Spellbook</color> under Skills in the menu lists them all.
+hint.mage.reaction = <color=#c8b0ff>Reaction!</color> Your spells leave a mark on enemies (the small icon above them).\nHit a marked enemy with another element and they combine: lightning chains through wet enemies.
+hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Space</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
+hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Dodge</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
+hint.mage.recipe = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na short press then casts it again without touching the bar.
+hint.mage.recipe.touch = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na tap then casts it again without touching the bar.
+hint.mage.start = The mage fights with elements: <color=#ffd966>1</color> Fire, <color=#ffd966>2</color> Water, <color=#ffd966>3</color> Lightning, <color=#ffd966>4</color> Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Left Click</color> casts it. With an empty bar you only fire a weak bolt.
+hint.mage.start.touch = The mage fights with elements: the four <color=#ffd966>element buttons</color> on the right are Fire, Water, Lightning, Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Spell</color> casts it. With an empty bar you only fire a weak bolt.
+hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>1</color> then <color=#ffd966>2</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Left Click</color>.
+hint.mage.try_combine.touch = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>Fire</color> then <color=#ffd966>Water</color> = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Spell</color>.
+spellbook.section = Spells
+spellbook.title = Spellbook
+spellbook.row_hint = Elements and combos
+spellbook.subtitle = Stack elements on the bar, let them combine, cast
+spellbook.base = Base elements (1 2 3 4)
+spellbook.pairs = Combos: two different elements make a new one
+spellbook.triples = Triple combos (Alchemy)
+spellbook.triples_locked = Triple combos (unlocked by Alchemy)
+spellbook.reactions = Reactions
+spellbook.reactions_text = Your spells leave their element's mark on enemies. Hit a marked enemy with another element and the two combine on it by the table above and burst (lightning on a wet enemy: chain). The same element strengthens the mark. Reactions and combos fill your Echo bar.
+element.fire = Fire
+element.water = Water
+element.lightning = Lightning
+element.earth = Earth
+element.steam = Steam
+element.poison = Poison
+element.magma = Magma
+element.storm = Storm
+element.thunder = Thunder
+element.crystal = Crystal
+element.rotflame = Rot Flame
+element.stormcloud = Storm Cloud
+element.obsidian = Obsidian
+element.prism = Prism
+element.fire.effect = burns
+element.water.effect = slows and pushes
+element.lightning.effect = fast, becomes a beam
+element.earth.effect = heavy bolt, breaks armor
+element.steam.effect = blinds, leaves a cloud around you
+element.poison.effect = stacks, stops healing
+element.magma.effect = burns hard, leaves burning ground
+element.storm.effect = chains between enemies
+element.thunder.effect = stuns and pushes
+element.crystal.effect = pierces, ignores armor
+element.rotflame.effect = burns and poisons, spreads when the enemy dies
+element.stormcloud.effect = a cloud that strikes everyone inside every second
+element.obsidian.effect = becomes a wall where it lands for a few seconds
+element.prism.effect = long beam, ignores armor
 hud.curse = Curse: {0}
 hud.curse_rooms = {0} floors
 mobile.attack = Attack
@@ -993,6 +1153,12 @@ mobile.block = Block
 mobile.dodge = Roll
 mobile.potion = Potion
 mobile.interact = Use
+mobile.cast = Cast
+mobile.around = Around
+mobile.element_fire = Fire
+mobile.element_water = Water
+mobile.element_lightning = Lightning
+mobile.element_earth = Earth
 
 # ------------------------------------------------------------
 # Relics and rules
@@ -1080,6 +1246,9 @@ camp.tablet_reward = Unlocks when all three shards are collected: {0}
 sandbox.give_shard = Give crystal shard
 sandbox.reset_shards = Reset shards
 sandbox.reset_hints = Reset class hints
+sandbox.switch_class = Switch class: {0} → {1}
+sandbox.fill_echo = Fill Echo
+sandbox.show_marks = Show marks
 
 # ------------------------------------------------------------
 # Story
@@ -1126,6 +1295,7 @@ damage_type.sound = Sound
 damage_type.rot = Rot
 damage_type.poison = Poison
 damage_type.blood = Blood
+damage_type.earth = Earth
 
 # Giysi etkileri (SHA-21)
 effect.padding_seconds = Quilted Padding: fills after {0} s without taking damage
@@ -1341,3 +1511,17 @@ effect.crystal_field_seconds = Crystal Glide: a crystal field grows where your d
 effect.crystal_field_slow = Enemies in the field are {0}% slower
 effect.crystal_field_freeze = The first time an enemy enters the field it freezes for {0} s
 effect.wear_set_field_regrow = inside the field Crystal Shards regrow {0}% faster
+
+# Mage reactions (above the enemy)
+reaction.steam = STEAM!
+reaction.poison = POISON!
+reaction.magma = MAGMA!
+reaction.storm = STORM!
+reaction.thunder = THUNDER!
+reaction.crystal = CRYSTAL!
+
+# Echo (mage class feature, HUD ring)
+hud.echo.name = Echo
+hud.echo.class = Mage class feature
+hud.echo.tip = Fills as you fuse elements and trigger reactions on enemies; casting the same element over and over does not.\nEvery teleport leaves a faint Echo where you left.\nTeleport while it is full and the Echo becomes a ghost: for {0} s it recasts every spell you cast from where it stands.
+hud.echo.values = Echo {0}/{1}
