@@ -118,7 +118,7 @@ namespace ShardsOfTheRealm.UI
         /// </summary>
         public static string TierLabel(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max) =>
             item.hasTiers
-                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier)), tier)
+                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier), EquipmentTiers.RomanOf(tier)), tier)
                 : $"<color=#{ColorUtility.ToHtmlStringRGB(EquipmentTiers.LegendaryColor)}>{Loc.Get("equipment.legendary")}</color>";
 
         public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max)

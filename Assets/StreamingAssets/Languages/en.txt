@@ -820,7 +820,7 @@ ability.placeable_wall = R: plant it as a wall, take it back with R
 # Item descriptions
 # ------------------------------------------------------------
 equipment.set_bonus_line = Set bonus: {0}
-equipment.tier_label = {0} tier
+equipment.tier_label = {0} tier ({1})
 equipment.item_level = Level {0}
 equipment.legendary = Legendary (no tier)
 equipment.second_chest = Second chest chance +{0}%

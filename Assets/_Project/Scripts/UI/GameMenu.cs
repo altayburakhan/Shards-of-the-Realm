@@ -552,6 +552,15 @@ namespace ShardsOfTheRealm.UI
             }
             if (view.Glyph != null)
                 view.Glyph.enabled = item == null;
+            if (view.TierMark != null)
+            {
+                view.TierMark.enabled = item != null && item.hasTiers;
+                if (view.TierMark.enabled)
+                {
+                    view.TierMark.text = EquipmentTiers.RomanOf(tier);
+                    view.TierMark.color = EquipmentTiers.ColorOf(tier);
+                }
+            }
         }
 
         /// <summary>Simgenin boyu ve açısı: kılıç çapraz durur ve kutunun köşegenine sığdığı için biraz daha büyük.</summary>
@@ -1842,6 +1851,9 @@ namespace ShardsOfTheRealm.UI
             Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(16f, y - 10f), new Vector2(200f, 16f));
         }
 
+        /// <summary>Kutunun köşesindeki tier rakamının boyu.</summary>
+        private const int TierMarkSize = 8;
+
         /// <summary>
         /// Envanter kutusu: ince kenar (dolu kutuda soluk tier rengine çalar; üstüne gelince açılır),
         /// koyu zemin, alttan yükselen soluk tier rengi, simge ve takınca yanan katman; label (tr.txt anahtarı) varsa
@@ -1874,6 +1886,16 @@ namespace ShardsOfTheRealm.UI
             }
             view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * size * IconScale);
             view.Icon.enabled = false;
+            // Tierin Roma rakamı: sağ üst köşede, simgenin üstünde (SHA-78).
+            view.TierMark = HudFactory.Label(rect, "Tier", font, TierMarkSize, TextAnchor.UpperRight, Color.white);
+            view.TierMark.horizontalOverflow = HorizontalWrapMode.Overflow;
+            view.TierMark.raycastTarget = false;
+            view.TierMark.gameObject.AddComponent<Outline>().effectColor = new Color(0.03f, 0.02f, 0.05f, 1f);
+            var mark = view.TierMark.rectTransform;
+            mark.anchorMin = mark.anchorMax = mark.pivot = Vector2.one;
+            mark.anchoredPosition = round ? new Vector2(-size * 0.12f, -size * 0.1f) : new Vector2(-3f, -2f);
+            mark.sizeDelta = new Vector2(size, 12f);
+            view.TierMark.enabled = false;
             view.Flash = InventoryStyle.SlotFlash(rect, round, size);
             view.Flash.enabled = false;
             return view;

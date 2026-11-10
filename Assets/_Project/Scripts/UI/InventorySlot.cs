@@ -30,6 +30,8 @@ namespace ShardsOfTheRealm.UI
         public Text Label;
         /// <summary>Boş küçük yuvada ortadaki çizim (yazı sığmayan kolye ve yüzük).</summary>
         public Image Glyph;
+        /// <summary>Sağ üst köşede tierin Roma rakamı (tier renginde; boş kutuda ve efsanede yok).</summary>
+        public Text TierMark;
 
         /// <summary>Kenarın durgun rengi.</summary>
         public Color EdgeColor = InventoryStyle.SlotEdge;
