@@ -56,6 +56,12 @@ namespace ShardsOfTheRealm.World
             return true;
         }
 
+        public bool TryGetSteps(Vector2 worldPosition, out int steps)
+        {
+            steps = field != null && field.HasTarget ? field.DistanceAt(ToCell(worldPosition)) : -1;
+            return steps >= 0;
+        }
+
         private void OnEnable()
         {
             if (level != null)
