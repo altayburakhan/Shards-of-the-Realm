@@ -33,6 +33,16 @@ settings.music = Music
 settings.effects = Effects
 settings.enemies = Enemy Sounds
 settings.language = Language
+settings.section.sound = Sound
+settings.section.display = Display
+settings.hud_scale = HUD scale
+settings.minimap = Minimap
+settings.on = On
+settings.off = Off
+settings.screen_mode = Screen
+settings.fullscreen = Fullscreen
+settings.windowed = Windowed
+settings.resolution = Resolution
 
 # ------------------------------------------------------------
 # Game

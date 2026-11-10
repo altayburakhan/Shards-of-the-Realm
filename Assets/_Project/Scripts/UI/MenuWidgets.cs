@@ -115,6 +115,27 @@ namespace ShardsOfTheRealm.UI
             return button;
         }
 
+        /// <summary>
+        /// Ayar satırı (dil satırı gibi): solda adı (tr.txt anahtarı), sağda değerini gösteren küçük çerçeveli düğme
+        /// (tıklayınca değişir). Düğmenin yazısını sahibi doldurur.
+        /// </summary>
+        public static Button ButtonRow(RectTransform window, string name, string labelKey, Font font, float y, float scale,
+            Sprite frame)
+        {
+            var fontSize = Mathf.RoundToInt(8f * scale);
+            var row = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(170f, 18f) * scale);
+            var text = HudFactory.Label(row, "Label", font, fontSize, TextAnchor.MiddleLeft, new Color(0.9f, 0.88f, 0.84f));
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(text.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(70f, 10f) * scale);
+            LocalizedText.Set(text, labelKey);
+            var button = FramedButton(row, name + "Button", string.Empty, font, fontSize, frame, null, scale,
+                new Vector2(1f, 0.5f), Vector2.zero, new Vector2(96f, 18f) * scale, false);
+            var label = button.GetComponentInChildren<Text>(true);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.color = CampScreen.GoldText;
+            return button;
+        }
+
         /// <summary>VolumeSlider; adı tr.txt anahtarından (labelKey) ve dil değişince yenilenir.</summary>
         public static Slider LocalizedVolumeSlider(RectTransform window, string name, string labelKey, Font font, float y,
             float scale = 1f)

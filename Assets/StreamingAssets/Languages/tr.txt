@@ -35,6 +35,16 @@ settings.music = Müzik
 settings.effects = Efekt Sesi
 settings.enemies = Düşman Sesi
 settings.language = Dil
+settings.section.sound = Ses
+settings.section.display = Görüntü
+settings.hud_scale = HUD ölçeği
+settings.minimap = Küçük harita
+settings.on = Açık
+settings.off = Kapalı
+settings.screen_mode = Ekran
+settings.fullscreen = Tam ekran
+settings.windowed = Pencere
+settings.resolution = Çözünürlük
 
 # ------------------------------------------------------------
 # Oyun

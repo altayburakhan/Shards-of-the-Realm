@@ -1523,6 +1523,7 @@ namespace ShardsOfTheRealm.UI
             MenuWidgets.ShowPercent(effectsSlider);
             MenuWidgets.ShowPercent(enemiesSlider);
             MenuWidgets.ShowPercent(musicSlider);
+            RefreshDisplaySettings();
         }
 
         // ---- Kurulum ----
@@ -2049,16 +2050,108 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(skillsEmpty.rectTransform);
         }
 
+        /// <summary>Ayarlar iki sütun: solda ses, sağda görüntü (HUD ölçeği, küçük harita, bilgisayarda ekran; SHA-73).</summary>
+        private const float SettingsColumnX = 256f;
+
+        private Slider hudScaleSlider;
+        private Button minimapButton;
+        private Button screenModeButton;
+        private Button resolutionButton;
+
         private void BuildSettings(RectTransform page)
         {
-            masterSlider = VolumeRow(page, "Master", "settings.master", -40f);
-            effectsSlider = VolumeRow(page, "Effects", "settings.effects", -104f);
-            enemiesSlider = VolumeRow(page, "Enemies", "settings.enemies", -168f);
-            musicSlider = VolumeRow(page, "Music", "settings.music", -232f);
+            Heading(page, "SoundTitle", "settings.section.sound", -SettingsColumnX);
+            masterSlider = VolumeRow(page, "Master", "settings.master", -56f);
+            effectsSlider = VolumeRow(page, "Effects", "settings.effects", -120f);
+            enemiesSlider = VolumeRow(page, "Enemies", "settings.enemies", -184f);
+            musicSlider = VolumeRow(page, "Music", "settings.music", -248f);
+            foreach (var slider in new[] { masterSlider, effectsSlider, enemiesSlider, musicSlider })
+                Column(slider.transform.parent, -SettingsColumnX);
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
             Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
             Listen(musicSlider, v => AudioPrefs.Music = v);
+
+            Heading(page, "DisplayTitle", "settings.section.display", SettingsColumnX);
+            hudScaleSlider = VolumeRow(page, "HudScale", "settings.hud_scale", -56f);
+            Column(hudScaleSlider.transform.parent, SettingsColumnX);
+            hudScaleSlider.onValueChanged.AddListener(v =>
+            {
+                DisplaySettings.HudScale = Mathf.Lerp(DisplaySettings.HudScaleMin, DisplaySettings.HudScaleMax, v);
+                ShowHudScale();
+            });
+            var y = -128f;
+            if (!PlatformInfo.IsMobile)
+            {
+                minimapButton = MenuWidgets.ButtonRow(page, "Minimap", "settings.minimap", font, y, Fine, null);
+                Column(minimapButton.transform.parent, SettingsColumnX);
+                minimapButton.onClick.AddListener(() =>
+                {
+                    DisplaySettings.ShowMinimap = !DisplaySettings.ShowMinimap;
+                    RefreshDisplaySettings();
+                });
+                y -= 52f;
+                screenModeButton = MenuWidgets.ButtonRow(page, "ScreenMode", "settings.screen_mode", font, y, Fine, null);
+                Column(screenModeButton.transform.parent, SettingsColumnX);
+                screenModeButton.onClick.AddListener(() =>
+                {
+                    DisplaySettings.ToggleFullscreen();
+                    RefreshDisplaySettings();
+                });
+                y -= 52f;
+                resolutionButton = MenuWidgets.ButtonRow(page, "Resolution", "settings.resolution", font, y, Fine, null);
+                Column(resolutionButton.transform.parent, SettingsColumnX);
+                resolutionButton.onClick.AddListener(() =>
+                {
+                    DisplaySettings.NextResolution();
+                    RefreshDisplaySettings();
+                });
+            }
+            RefreshDisplaySettings();
+        }
+
+        private void Heading(RectTransform page, string name, string key, float x)
+        {
+            var title = HudFactory.Label(page, name, font, HeadingSize, TextAnchor.MiddleLeft, SectionColor);
+            LocalizedText.Set(title, key);
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, -18f), new Vector2(340f, 24f));
+        }
+
+        private static void Column(Transform row, float x)
+        {
+            var rect = (RectTransform)row;
+            rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
+        }
+
+        /// <summary>Görüntü ayarlarının değerlerini yazar (sekme açılınca ve değişince).</summary>
+        public void RefreshDisplaySettings()
+        {
+            if (hudScaleSlider != null)
+            {
+                hudScaleSlider.SetValueWithoutNotify(Mathf.InverseLerp(DisplaySettings.HudScaleMin, DisplaySettings.HudScaleMax,
+                    DisplaySettings.HudScale));
+                ShowHudScale();
+            }
+            SetButtonText(minimapButton, Loc.Get(DisplaySettings.ShowMinimap ? "settings.on" : "settings.off"));
+            SetButtonText(screenModeButton, Loc.Get(DisplaySettings.Fullscreen ? "settings.fullscreen" : "settings.windowed"));
+            SetButtonText(resolutionButton, DisplaySettings.ResolutionText(DisplaySettings.CurrentResolution));
+        }
+
+        /// <summary>HUD ölçeği kaydırıcısının yanında gerçek ölçek ("%100").</summary>
+        private void ShowHudScale()
+        {
+            var percent = hudScaleSlider != null ? hudScaleSlider.transform.parent.Find("Percent") : null;
+            if (percent != null && percent.TryGetComponent(out Text text))
+                text.text = Loc.PercentText(Mathf.Round(DisplaySettings.HudScale * 100f) / 100f);
+        }
+
+        private static void SetButtonText(Button button, string value)
+        {
+            if (button == null)
+                return;
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+                label.text = value;
         }
 
         private static void Listen(Slider slider, System.Action<float> save)
