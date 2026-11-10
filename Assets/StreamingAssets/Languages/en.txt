@@ -572,6 +572,7 @@ gamemenu.map.you = You
 gamemenu.map.exit = Exit
 gamemenu.map.relic = Relic
 gamemenu.map.angel = Angel
+gamemenu.map.zoom = Wheel: zoom, drag: pan
 gamemenu.map.close = M: close
 gamemenu.no_skills = You haven't taken any upgrades this run.
 upgrade_category.weapon = Weapon

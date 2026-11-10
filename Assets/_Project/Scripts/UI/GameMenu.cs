@@ -291,6 +291,19 @@ namespace ShardsOfTheRealm.UI
         private int selectedSkill;
         private string skillsSummary = string.Empty;
         private RawImage mapImage;
+        // Büyük harita (SHA-62): gezilen alana sığar; tekerlekle yakınlaşır (oyuncuya), sürükleyince kayar.
+        public const float MapMinZoom = 1f;
+        public const float MapMaxZoom = 6f;
+        public const float MapZoomStep = 1.25f;
+        /// <summary>Gezilen alanın çevresinde bırakılan boşluk (hücre).</summary>
+        public const int MapMargin = 3;
+        /// <summary>Az yer gezilmişken bir hücre en fazla bu kadar büyür (pencere birimi).</summary>
+        public const float MapMaxCell = 24f;
+        private RectInt mapExplored;
+        private float mapZoom = MapMinZoom;
+        private Vector2 mapPan;
+        private Vector2? mapDragFrom;
+        public float MapZoom => mapZoom;
         private Texture2D mapTexture;
         private Image playerMarker;
         private Image exitMarker;
@@ -439,6 +452,9 @@ namespace ShardsOfTheRealm.UI
                     RefreshInventory();
                     break;
                 case Tab.Map:
+                    // Her açılışta gezilen alana sığmış hâlde başlar.
+                    mapZoom = MapMinZoom;
+                    mapPan = Vector2.zero;
                     RefreshMap(true);
                     break;
                 case Tab.Skills:
@@ -1181,10 +1197,18 @@ namespace ShardsOfTheRealm.UI
                 mapImage.texture = mapTexture;
             }
             var pixels = new Color32[bounds.size.x * bounds.size.y];
+            int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
             for (var y = 0; y < bounds.size.y; y++)
             for (var x = 0; x < bounds.size.x; x++)
             {
                 var type = exploration.VisibleTypeOf(new Vector2Int(bounds.xMin + x, bounds.yMin + y));
+                if (type == MapExploration.MapCell.Floor || type == MapExploration.MapCell.Wall || type == MapExploration.MapCell.Pit)
+                {
+                    minX = Mathf.Min(minX, x);
+                    minY = Mathf.Min(minY, y);
+                    maxX = Mathf.Max(maxX, x);
+                    maxY = Mathf.Max(maxY, y);
+                }
                 pixels[y * bounds.size.x + x] = type switch
                 {
                     MapExploration.MapCell.Floor => FloorColor,
@@ -1195,16 +1219,73 @@ namespace ShardsOfTheRealm.UI
             }
             mapTexture.SetPixels32(pixels);
             mapTexture.Apply();
+            mapExplored = maxX < minX ? new RectInt(0, 0, bounds.size.x, bounds.size.y)
+                : new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1);
         }
 
-        /// <summary>Harita alanına en-boy oranını koruyarak sığdırır.</summary>
+        /// <summary>
+        /// Haritayı gezilen alana (çevresinde MapMargin hücre) en-boy oranını koruyarak sığdırır; yakınlaştırınca oyuncuyu
+        /// ortalar, sürükleme kaydırır. Pencerenin dışında kalan kısım kesilir (RectMask2D).
+        /// </summary>
         private void FitMap(BoundsInt bounds)
         {
             var area = ((RectTransform)mapImage.transform.parent).rect.size;
             if (area.x <= 0f || area.y <= 0f)
                 area = new Vector2(WindowWidth * Fine - 2f * ContentInset, WindowHeight * Fine - ContentTop - ContentBottom);
-            var scale = Mathf.Min(area.x / bounds.size.x, area.y / bounds.size.y);
+            var view = mapExplored.width > 0 ? mapExplored : new RectInt(0, 0, bounds.size.x, bounds.size.y);
+            var w = Mathf.Min(bounds.size.x, view.width + 2 * MapMargin);
+            var h = Mathf.Min(bounds.size.y, view.height + 2 * MapMargin);
+            var fit = Mathf.Min(MapMaxCell, Mathf.Min(area.x / w, area.y / h));
+            var scale = fit * mapZoom;
             mapImage.rectTransform.sizeDelta = new Vector2(bounds.size.x, bounds.size.y) * scale;
+            // Odak (hücre, dokunun sol altından): yakınken oyuncu, değilse gezilen alanın ortası; üstüne kaydırma.
+            var focus = view.center;
+            if (mapZoom > MapMinZoom + 0.01f && exploration.Player != null)
+            {
+                var cell = exploration.CellOf(exploration.Player.position);
+                focus = new Vector2(cell.x - bounds.xMin + 0.5f, cell.y - bounds.yMin + 0.5f);
+            }
+            focus += mapPan;
+            mapImage.rectTransform.anchoredPosition = -(focus - new Vector2(bounds.size.x, bounds.size.y) * 0.5f) * scale;
+            mapScale = scale;
+        }
+
+        private float mapScale = 1f;
+
+        /// <summary>Haritada tekerlek (yakınlaştır / uzaklaştır) ve sürükleme (kaydır); harita sekmesi açıkken her kare.</summary>
+        private void MapInput()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || mapImage == null)
+                return;
+            var page = (RectTransform)mapImage.transform.parent;
+            var screen = mouse.position.ReadValue();
+            var camera = page.GetComponentInParent<Canvas>()?.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null : page.GetComponentInParent<Canvas>()?.worldCamera;
+            var inside = RectTransformUtility.RectangleContainsScreenPoint(page, screen, camera);
+            var scroll = mouse.scroll.ReadValue().y;
+            if (inside && Mathf.Abs(scroll) > 0.01f)
+            {
+                mapZoom = Mathf.Clamp(scroll > 0f ? mapZoom * MapZoomStep : mapZoom / MapZoomStep, MapMinZoom, MapMaxZoom);
+                if (mapZoom <= MapMinZoom + 0.01f)
+                    mapPan = Vector2.zero;
+            }
+            if (mouse.leftButton.wasPressedThisFrame && inside)
+                mapDragFrom = Local(page, screen, camera);
+            else if (!mouse.leftButton.isPressed)
+                mapDragFrom = null;
+            if (mapDragFrom.HasValue && mapScale > 0f)
+            {
+                var now = Local(page, screen, camera);
+                mapPan -= (now - mapDragFrom.Value) / mapScale;
+                mapDragFrom = now;
+            }
+        }
+
+        private static Vector2 Local(RectTransform rect, Vector2 screen, Camera camera)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, camera, out var local);
+            return local;
         }
 
         private void PlaceMarker(Image marker, Vector2Int? cell, BoundsInt bounds)
@@ -1475,7 +1556,10 @@ namespace ShardsOfTheRealm.UI
                     Close();
             }
             if (IsOpen && CurrentTab == Tab.Map)
+            {
+                MapInput();
                 RefreshMap();
+            }
             Animate();
         }
 
@@ -1928,6 +2012,8 @@ namespace ShardsOfTheRealm.UI
         private void BuildMap(RectTransform page)
         {
             InventoryStyle.Panel(page);
+            // Yakınlaşınca pencerenin dışına taşan harita kesilir.
+            page.gameObject.AddComponent<RectMask2D>();
             var image = new GameObject("Map", typeof(RectTransform), typeof(RawImage));
             image.transform.SetParent(page, false);
             mapImage = image.GetComponent<RawImage>();
@@ -2106,6 +2192,7 @@ namespace ShardsOfTheRealm.UI
             $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> {Loc.Get("gamemenu.map.exit")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(AngelColor)}>■</color> {Loc.Get("gamemenu.map.angel")}   " +
+            (PlatformInfo.IsMobile ? string.Empty : Loc.Get("gamemenu.map.zoom") + "   ") +
             Loc.Get("gamemenu.map.close");
 
         /// <summary>Ses satırı, menünün renklerinde: mor kristal dolgu, gümüş tutamaç, çivit oluk (ana menüdeki altın kalır).</summary>
