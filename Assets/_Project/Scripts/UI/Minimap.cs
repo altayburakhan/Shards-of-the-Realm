@@ -24,7 +24,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Ortadaki oyuncu noktasının kenarı (canvas birimi; bir hücreden biraz büyük).</summary>
         public const float PlayerDotSize = 4f;
 
-        private static readonly Color32 Empty = new Color32(10, 8, 16, 210);
+        /// <summary>Görülmemiş yer saydam: harita arka plansız durur.</summary>
+        private static readonly Color32 Empty = new Color32(0, 0, 0, 0);
 
         private Func<MapExploration> explorationSource;
         private MapExploration exploration;

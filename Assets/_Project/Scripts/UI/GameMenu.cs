@@ -1706,12 +1706,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Küçük haritanın kenarı ve sol üst köşedeki yeri (canvas birimi): güç simgeleri ve lanet yazısının altı.</summary>
-        public const float MinimapSize = 88f;
-        /// <summary>
-        /// Çerçeve çiziminin (equipment_slot, 192 px, dilimsiz) ahşap kenarı ve iç gölgesi 34 piksel: harita her yandan bu
-        /// oranda içeride durur (eskiden 5 birimdi, ahşabın üstüne taşıyordu: SHA-61).
-        /// </summary>
-        public const float MinimapFrameFraction = 34f / 192f;
+        /// <summary>Çerçevesiz, arka plansız: yalnız görülen yerler ekranın üstünde kendi başına durur (SHA-61).</summary>
+        public const float MinimapSize = 64f;
         /// <summary>Küçük harita kendi tuvalinde, kök arayüzün altında: güç seçimi gibi ekranların üstüne çıkmasın.</summary>
         public const int MinimapSortingOrder = -1;
         public static readonly Vector2 MinimapOffset = new Vector2(8f, -52f);
@@ -1728,18 +1724,11 @@ namespace ShardsOfTheRealm.UI
             var layer = area.gameObject.AddComponent<Canvas>();
             layer.overrideSorting = true;
             layer.sortingOrder = MinimapSortingOrder;
-            if (itemFrame != null)
-                HudFactory.Sliced(area, "Frame", itemFrame);
-            else
-                HudFactory.Frame(area);
             var view = new GameObject("View", typeof(RectTransform), typeof(RawImage));
             view.transform.SetParent(area, false);
             var raw = view.GetComponent<RawImage>();
             raw.raycastTarget = false;
             UiFactory.Stretch(raw.rectTransform);
-            var inset = Mathf.Ceil(MinimapSize * MinimapFrameFraction);
-            raw.rectTransform.offsetMin = new Vector2(inset, inset);
-            raw.rectTransform.offsetMax = new Vector2(-inset, -inset);
             area.gameObject.AddComponent<Minimap>().Bind(() => exploration, raw, MapMarkers);
         }
 
