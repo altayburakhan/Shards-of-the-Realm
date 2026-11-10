@@ -44,8 +44,12 @@ namespace ShardsOfTheRealm.UI
         private const float IconSize = 64f;
         private const float TextWidth = 152f;
         private const float DescriptionTop = -14f;
-        /// <summary>En uzun kademe açıklaması (Karşı Saldırı 3) en sık satır aralığında 116 birim tutar.</summary>
-        private const float DescriptionHeight = 116f;
+        /// <summary>
+        /// Açıklama alanı: kademe kutucuklarının altından kartın alt çerçevesinin iç kenarına kadar (kart 270, çerçeve 20;
+        /// eskiden 116'ydı ve alt çerçeveye taşıyordu, uzun yazı "sığıyor" sayılıp küçülmüyordu: SHA-63).
+        /// </summary>
+        private const float DescriptionHeight = 96f;
+        private static Vector2 DescriptionCenter => new Vector2(0f, DescriptionTop - DescriptionHeight * 0.5f);
         private const float PipSize = 8f;
         private const float PipGap = 4f;
         private const float HoverLift = 4f;
@@ -374,6 +378,8 @@ namespace ShardsOfTheRealm.UI
 
             var next = upgrade.IsTiered ? Mathf.Min(owned + 1, upgrade.MaxLevel) : owned + 1;
             descriptions[index].text = upgrade.DescriptionAt(next);
+            // Sahnede eski (daha uzun) alanla kurulmuş olabilir: yeri ve boyu her seferinde düzeltilir.
+            Place(descriptions[index].rectTransform, DescriptionCenter, new Vector2(TextWidth, DescriptionHeight));
             Fit(descriptions[index], DescriptionHeight);
         }
 
@@ -561,7 +567,7 @@ namespace ShardsOfTheRealm.UI
 
             // Kısa açıklama kartın ortasında dursun (alt yarı boş kalmasın), uzunu alanı doldurur.
             descriptions[i] = Ink(rect, "Description", InkColor, TextAnchor.MiddleCenter,
-                new Vector2(0f, DescriptionTop - DescriptionHeight * 0.5f), new Vector2(TextWidth, DescriptionHeight));
+                DescriptionCenter, new Vector2(TextWidth, DescriptionHeight));
             descriptions[i].horizontalOverflow = HorizontalWrapMode.Wrap;
             descriptions[i].lineSpacing = LineSpacings[0];
 
