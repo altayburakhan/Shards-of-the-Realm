@@ -150,6 +150,123 @@ namespace ShardsOfTheRealm.UI
             Build(font, icons, art, tooltip);
         }
 
+        // ---- Büyücü modu (MageHud, "Yıldız Usturlabı") ----
+
+        private MageCasting mage;
+        /// <summary>Tuş harflerinin rengi (savaşçı altın; büyücü camgöbeği).</summary>
+        private Color KeyColor => MageMode ? MageKeyText : HudFactory.KeyText;
+        public static readonly Color MageKeyText = new Color(0.72f, 0.95f, 1f, 1f);
+        private Sprite[] mageIcons;
+        /// <summary>Büyücü HUD'u kuruldu: yuvalar baklava, simgeler büyü, açıklamalar büyücünün.</summary>
+        public bool MageMode => mage != null;
+
+        /// <summary>Yuvanın kutusu (büyücü element çubuğu Z / R tariflerini bunun içine koyar).</summary>
+        public RectTransform SlotRect(int slot) =>
+            slot >= 0 && slot < overlays.Length && overlays[slot] != null ? (RectTransform)overlays[slot].parent : null;
+
+        /// <summary>
+        /// Büyücü düzeni: yuvalar kitap sayfalarına taşınır, çerçeve ve bekleme maskesi baklava olur, simgeler büyününkü
+        /// (icons: ileri büyü, çevre büyü, ışınlanma, tarif). Glifler gizlenir, tuş taşları büyücü rengine boyanır.
+        /// </summary>
+        public void ApplyMageLayout(Vector2[] centers, Vector2 largeSize, Vector2 smallSize, Sprite large, Sprite small,
+            Sprite largeMask, Sprite smallMask, Sprite[] icons, Color keyTint, MageCasting caster)
+        {
+            mage = caster;
+            mageIcons = icons;
+            for (var i = 0; i < SlotCount && i < overlays.Length; i++)
+            {
+                var slot = SlotRect(i);
+                if (slot == null)
+                    continue;
+                var big = SizeOf(i) > SlotSize;
+                if (i < centers.Length)
+                    slot.anchoredPosition = centers[i];
+                slot.sizeDelta = big ? largeSize : smallSize;
+                if (borders[i] != null && (big ? large : small) != null)
+                    borders[i].sprite = big ? large : small;
+                if (overlays[i].TryGetComponent(out Image shade) && (big ? largeMask : smallMask) != null)
+                    shade.sprite = big ? largeMask : smallMask;
+                if (i < glyphs.Length && glyphs[i] != null)
+                {
+                    glyphs[i].gameObject.SetActive(false);
+                    glyphs[i] = null;
+                }
+                var key = slot.Find("Key");
+                if (key != null)
+                {
+                    var cap = key.Find("Cap");
+                    if (cap != null && cap.TryGetComponent(out Image capImage))
+                        capImage.color = keyTint;
+                    if (i < keys.Length && keys[i] != null)
+                        keys[i].color = MageKeyText;
+                }
+            }
+            SetMageIcon(Sword, 0);
+            SetMageIcon(Shield, 1);
+            SetMageIcon(Dodge, 2);
+            SetMageIcon(Special, 3);
+            SetMageIcon(ShieldSpecial, 3);
+        }
+
+        private void SetMageIcon(int slot, int icon)
+        {
+            if (slot >= this.icons.Length || this.icons[slot] == null || mageIcons == null || icon >= mageIcons.Length)
+                return;
+            this.icons[slot].sprite = mageIcons[icon];
+            this.icons[slot].enabled = mageIcons[icon] != null;
+        }
+
+        /// <summary>Büyücü yuvaları: tarif kayıtlıysa yuvada tarifin küreleri (ElementBar) görünür, simge söner; yoksa soluk rulo.</summary>
+        private void RefreshMage()
+        {
+            for (var i = 0; i < MageCasting.RecipeSlots; i++)
+            {
+                var slot = i == 0 ? Special : ShieldSpecial;
+                var recipe = mage.Recipe(i);
+                var saved = recipe != null && recipe.Count > 0;
+                SetAvailable(slot, saved);
+                if (slot < this.icons.Length && this.icons[slot] != null)
+                {
+                    this.icons[slot].enabled = !saved && mageIcons != null && mageIcons[3] != null;
+                    this.icons[slot].color = new Color(1f, 1f, 1f, 0.45f);
+                }
+            }
+            RefreshPotion();
+        }
+
+        private string MageTip(int index)
+        {
+            switch (index)
+            {
+                case Sword:
+                    return WithItem(EquipmentSlot.Weapon, Loc.Get("skillbar.mage.cast"), Loc.Get("skillbar.mage.cast.tip") +
+                        (combat == null ? string.Empty : "\n" + Loc.Format("skillbar.sword.values", Number(combat.AttackDamage),
+                            Number(combat.AttackCooldownSeconds))));
+                case Shield:
+                    return WithItem(EquipmentSlot.Shield, Loc.Get("skillbar.mage.around"), Loc.Get("skillbar.mage.around.tip"));
+                case Dodge:
+                    return HudTooltip.Format(Loc.Get("skillbar.mage.blink"), Loc.Get("skillbar.mage.blink.tip") +
+                        (dodge == null ? string.Empty : "\n" + Loc.Format("skill.cooldown", Number(dodge.CooldownSeconds))));
+                case Special:
+                case ShieldSpecial:
+                    var recipeSlot = index == Special ? 0 : 1;
+                    var key = Keys[index];
+                    var recipe = mage.Recipe(recipeSlot);
+                    var body = Loc.Format("skillbar.mage.recipe.tip", key);
+                    if (recipe != null && recipe.Count > 0)
+                    {
+                        var names = new System.Collections.Generic.List<string>();
+                        foreach (var element in recipe)
+                            names.Add("<color=#" + ColorUtility.ToHtmlStringRGB(MageCasting.ElementColor(element)) + ">" +
+                                      Loc.Get("element." + element.ToString().ToLowerInvariant()) + "</color>");
+                        body += "\n" + Loc.Format("skillbar.mage.recipe.saved", string.Join(" + ", names));
+                    }
+                    return HudTooltip.Format(Loc.Format("skillbar.mage.recipe", key), body);
+                default:
+                    return TipFor(index, false);
+            }
+        }
+
         /// <summary>Gerilim ve Kalkan Darbesi: şu anki ve en çok Gerilim, darbe için gereken (oyuncuda yoksa boş).</summary>
         private string GritText()
         {
@@ -163,7 +280,9 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Yeteneğin açıklaması: tuşu, ne yaptığı ve güncel değerleri.</summary>
-        public string TipFor(int index)
+        public string TipFor(int index) => MageMode ? MageTip(index) : TipFor(index, false);
+
+        private string TipFor(int index, bool unused)
         {
             switch (index)
             {
@@ -329,6 +448,14 @@ namespace ShardsOfTheRealm.UI
                 SetActive(Dodge, dodge.IsDodging);
                 RefreshDodgeCharges(Time.deltaTime);
             }
+            if (MageMode)
+            {
+                // Çevre ve tarifler de büyü bekleme sayacını kullanır.
+                if (combat != null)
+                    foreach (var slot in new[] { Shield, Special, ShieldSpecial })
+                        Show(slot, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
+                return;
+            }
             if (input != null)
                 SetActive(Special, input.IsSpecialPressed);
             if (Effects != null)
@@ -358,6 +485,11 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kılıç ve Kalkan kutularına eldeki parçaların simgesi (her kare; testlerde elle).</summary>
         public void RefreshItems()
         {
+            if (MageMode)
+            {
+                RefreshMage();
+                return;
+            }
             if (Equipment == null)
                 return;
             ShowItem(Sword, Equipment.Weapon);
@@ -393,7 +525,7 @@ namespace ShardsOfTheRealm.UI
                 return;
             available[slot] = value;
             if (slot < keys.Length && keys[slot] != null)
-                keys[slot].color = value ? HudFactory.KeyText : UnavailableKey;
+                keys[slot].color = value ? KeyColor : MageMode ? new Color(KeyColor.r, KeyColor.g, KeyColor.b, 0.4f) : UnavailableKey;
             SetActive(slot, false);
         }
 

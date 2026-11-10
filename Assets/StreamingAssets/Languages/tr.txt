@@ -1027,6 +1027,15 @@ skillbar.shield_special.none = R: kalkanın özel yeteneği\n(takılı eşyada y
 skillbar.potion.tip = Q: iç, azami canın %{0} kadarını yeniler\nKemerde {1}/{2}\nDüşmanlardan ve sandıklardan düşer
 skillbar.wall.take_back = R: dikili duvarı geri alır\n(kalkan ele döner)
 skillbar.wall.place = R: kalkanı önüne duvar olarak diker\nGenişlik {0} birim
+skillbar.mage.cast = Büyü
+skillbar.mage.cast.tip = Sol tık: çubuktaki elementlerle büyüyü nişana atar\nÇubuk boşsa temel ok atar
+skillbar.mage.around = Çevre
+skillbar.mage.around.tip = Sağ tık: büyüyü çevrene atar
+skillbar.mage.blink = Işınlanma
+skillbar.mage.blink.tip = Boşluk: hareket yönüne ışınlanır\nYankı doluysa geride hayalet kalır
+skillbar.mage.recipe = Tarif ({0})
+skillbar.mage.recipe.tip = {0}: kayıtlı tarifi atar, çubuğa dokunmaz\nÇubuğu doldurup {0} tuşunu basılı tut: dizilimi kaydeder
+skillbar.mage.recipe.saved = Kayıtlı: {0}
 
 # ------------------------------------------------------------
 # Duraklatma

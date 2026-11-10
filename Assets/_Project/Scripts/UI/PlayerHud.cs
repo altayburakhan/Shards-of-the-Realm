@@ -126,6 +126,20 @@ namespace ShardsOfTheRealm.UI
             glyphLayer = glyphs;
         }
 
+        /// <summary>
+        /// Büyücü HUD'u (MageHud): Yankı hilaller yerine usturlabın halkasında dolar. Halkanın kendi renkleri var, boyanmaz;
+        /// doluyken parlar ve hale nabız atar. Glif katmanı yok.
+        /// </summary>
+        public void BindEchoArt(Image ringFill, Image ringGlow)
+        {
+            gritFill = ringFill;
+            gritGlow = ringGlow;
+            glyphLayer = null;
+            echoRing = true;
+        }
+
+        private bool echoRing;
+
         public void Bind(Health health, Text label, RectTransform barFill = null)
         {
             fill = barFill;
@@ -228,11 +242,14 @@ namespace ShardsOfTheRealm.UI
                 gritFill.enabled = fraction > 0.02f;
             }
             var pulse = Pulse(Time.unscaledTime);
-            gritFill.color = mage.IsFull ? Color.Lerp(EchoFull, Color.white, 0.35f * pulse) : EchoLow;
+            if (echoRing)
+                gritFill.color = mage.IsFull ? Color.Lerp(Color.white, EchoFull, 0.4f * pulse) : new Color(1f, 1f, 1f, 0.85f);
+            else
+                gritFill.color = mage.IsFull ? Color.Lerp(EchoFull, Color.white, 0.35f * pulse) : EchoLow;
             if (gritGlow != null)
             {
                 gritGlow.enabled = mage.IsFull;
-                var glow = EchoFull;
+                var glow = echoRing ? Color.white : EchoFull;
                 glow.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, pulse);
                 gritGlow.color = glow;
             }

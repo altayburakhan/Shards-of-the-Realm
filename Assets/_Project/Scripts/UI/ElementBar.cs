@@ -53,7 +53,8 @@ namespace ShardsOfTheRealm.UI
             var hud = Object.FindAnyObjectByType<PlayerHud>(FindObjectsInactive.Include);
             if (caster == null || !caster.enabled || hud == null)
                 return null;
-            var panel = hud.transform.parent as RectTransform;
+            // PlayerHud HUD panelinin kendisinde durur (HudBuilder: HudPanel).
+            var panel = MageHud.HudPanelOf(hud);
             if (panel == null)
                 return null;
             var existing = panel.GetComponentInChildren<ElementBar>(true);
@@ -143,6 +144,18 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        /// <summary>Baklava yuvanın içinde tarif küreleri: 3'e kadar tek sıra, fazlası iki sıra.</summary>
+        private static Vector2 RecipeOrbPosition(int j, int n, float size)
+        {
+            if (n <= 3)
+                return new Vector2((j - (n - 1) / 2f) * (size - 1f), 0f);
+            var top = (n + 1) / 2;
+            var row = j < top ? 0 : 1;
+            var count = row == 0 ? top : n - top;
+            var k = row == 0 ? j : j - top;
+            return new Vector2((k - (count - 1) / 2f) * (size - 1f), row == 0 ? size / 2f : -size / 2f);
+        }
+
         private void RefreshRecipes()
         {
             if (recipeOrbs == null)
@@ -159,7 +172,10 @@ namespace ShardsOfTheRealm.UI
                     if (!orb.enabled)
                         continue;
                     orb.sprite = MageCasting.ElementIcon(recipe[j]);
-                    orb.rectTransform.anchoredPosition = new Vector2((j - (n - 1) / 2f) * (RecipeOrbSize - 1f), 2f);
+                    var size = arc ? ArcRecipeOrbSize : RecipeOrbSize;
+                    orb.rectTransform.anchoredPosition = arc
+                        ? RecipeOrbPosition(j, n, size)
+                        : new Vector2((j - (n - 1) / 2f) * (RecipeOrbSize - 1f), 2f);
                 }
             }
         }
@@ -196,6 +212,68 @@ namespace ShardsOfTheRealm.UI
             dirty = true;
         }
 
+        // ---- Büyücü HUD'u (MageHud): yay üstünde altıgen taşlar, tarifler Z / R yuvalarının içinde ----
+
+        private bool arc;
+        private float arcRadius;
+        private float arcStep;
+        public const float ArcOrbSize = 28f;
+        public const float ArcRecipeOrbSize = 15f;
+
+        /// <summary>Yay düzeninde mi (büyücü HUD'u)?</summary>
+        public bool IsArc => arc;
+
+        /// <summary>
+        /// Çubuğu usturlabın tepesine alır: yuvalar center'dan radius uzaklıkta, step derece arayla, tepe ortada yay
+        /// üstünde altıgen taşlar. Tarif yuvaları Z / R yetenek yuvalarının içine geçer (çerçevesiz, yalnız küreler).
+        /// </summary>
+        public void UseArc(Vector2 center, float radius, float step, Sprite gem, Vector2 gemSize, RectTransform recipeZ,
+            RectTransform recipeR)
+        {
+            arc = true;
+            arcRadius = radius;
+            arcStep = step;
+            var rect = (RectTransform)transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = center;
+            rect.sizeDelta = Vector2.zero;
+            for (var i = 0; frames != null && i < frames.Length; i++)
+            {
+                var slot = (RectTransform)frames[i].transform.parent;
+                slot.anchorMin = slot.anchorMax = new Vector2(0.5f, 0.5f);
+                slot.sizeDelta = gemSize;
+                if (gem != null)
+                    frames[i].sprite = gem;
+                orbs[i].rectTransform.sizeDelta = Vector2.one * ArcOrbSize;
+            }
+            var targets = new[] { recipeZ, recipeR };
+            for (var i = 0; recipeSlots != null && i < recipeSlots.Length; i++)
+            {
+                var slot = recipeSlots[i];
+                if (i < targets.Length && targets[i] != null)
+                {
+                    slot.SetParent(targets[i], false);
+                    slot.anchorMin = slot.anchorMax = new Vector2(0.5f, 0.5f);
+                    slot.anchoredPosition = Vector2.zero;
+                }
+                recipeFrames[i].enabled = false;
+                var key = slot.Find("Key");
+                if (key != null)
+                    key.gameObject.SetActive(false);
+                foreach (var orb in recipeOrbs[i])
+                    orb.rectTransform.sizeDelta = Vector2.one * ArcRecipeOrbSize;
+            }
+            Layout();
+        }
+
+        /// <summary>Yay düzeninde i. taşın yeri (n taş, tepe ortada; soldan sağa).</summary>
+        public static Vector2 ArcPosition(int i, int n, float radius, float step)
+        {
+            var angle = (i - (n - 1) / 2f) * step * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Sin(angle) * radius, Mathf.Cos(angle) * radius);
+        }
+
         /// <summary>Gösterilen yuva sayısı (çubuğun yuva sayısı).</summary>
         public int SlotCount { get; private set; } = ElementQueue.DefaultCapacity;
 
@@ -205,6 +283,17 @@ namespace ShardsOfTheRealm.UI
         private void Layout()
         {
             SlotCount = caster != null ? caster.Queue.Capacity : ElementQueue.DefaultCapacity;
+            if (arc)
+            {
+                for (var i = 0; frames != null && i < frames.Length; i++)
+                {
+                    var slot = (RectTransform)frames[i].transform.parent;
+                    slot.gameObject.SetActive(i < SlotCount);
+                    slot.anchoredPosition = ArcPosition(i, SlotCount, arcRadius, arcStep);
+                }
+                dirty = true;
+                return;
+            }
             var width = WidthFor(SlotCount);
             var rect = (RectTransform)transform;
             rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);

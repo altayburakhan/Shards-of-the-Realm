@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 991036dce800ef64ea57899fc56539dc
+guid: 1fde86f0986ce984f9fc7f826e52ee05
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1050210966706539818
-    second: hud_wings_mage_0
+      213: -4905752569297330370
+    second: mage_socket_s_mask_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -141,13 +141,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: hud_wings_mage_0
+      name: mage_socket_s_mask_0
       rect:
         serializedVersion: 2
-        x: 24
-        y: 1
-        width: 473
-        height: 111
+        x: 4
+        y: 0
+        width: 36
+        height: 40
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6d2bc36a0b6ec61f0800000000000000
-      internalID: -1050210966706539818
+      spriteID: e3f921fa7044bebb0800000000000000
+      internalID: -4905752569297330370
       vertices: []
       indices: 
       edges: []
@@ -176,7 +176,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hud_wings_mage_0: -1050210966706539818
+      mage_socket_s_mask_0: -4905752569297330370
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

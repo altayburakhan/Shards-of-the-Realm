@@ -273,7 +273,7 @@ HUD_DECOR = {'warrior': lambda px: None, 'mage': lambda px: None, 'crystal': sha
 HUD_FRONT = {'warrior': warrior_arms, 'mage': mage_arms}
 
 def class_wings(hud_class):
-    # Sinifin govdesi (buyucu: hud_wings_mage; oyunda ClassHudDecor savascininkinin yerine koyar).
+    # Sinifin govdesi. Not: buyucu artik kendi HUD'unu kullanir (MageHud, mage_hud_art.py); 'mage' kanadi kullanilmiyor.
     global HUD_CLASS
     previous, HUD_CLASS = HUD_CLASS, hud_class
     try:

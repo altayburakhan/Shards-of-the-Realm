@@ -1025,6 +1025,15 @@ skillbar.shield_special.none = R: the shield's special ability\n(none on the equ
 skillbar.potion.tip = Q: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests
 skillbar.wall.take_back = R: takes back the planted wall\n(the shield returns to your hand)
 skillbar.wall.place = R: plants the shield as a wall in front of you\nWidth {0} units
+skillbar.mage.cast = Spell
+skillbar.mage.cast.tip = Left click: casts the spell on your bar at the cursor\nWith an empty bar, fires a basic bolt
+skillbar.mage.around = Nova
+skillbar.mage.around.tip = Right click: casts the spell around you
+skillbar.mage.blink = Blink
+skillbar.mage.blink.tip = Space: blinks in your move direction\nWith a full Echo, leaves a ghost behind
+skillbar.mage.recipe = Recipe ({0})
+skillbar.mage.recipe.tip = {0}: casts the saved recipe, leaves your bar alone\nFill the bar and hold {0}: saves the sequence
+skillbar.mage.recipe.saved = Saved: {0}
 
 # ------------------------------------------------------------
 # Pause
