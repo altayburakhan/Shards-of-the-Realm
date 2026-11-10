@@ -985,6 +985,11 @@ scrolls.rule_line = {0}: {1}
 scrolls.synergy_short = Synergy: {0}
 scrolls.synergy_line = Synergy: {0} - {1}
 scrolls.change_line = {0}: {1} → {2}
+scrolls.guide_title = Synergies: combine these together for an extra effect
+scrolls.guide_line = {0}: {1}
+scrolls.near_line = + {0} more: {1}
+scrolls.near_missing = (you have none)
+scrolls.card_synergies = Synergies: {0}
 
 # ------------------------------------------------------------
 # Upgrade choice
@@ -1108,6 +1113,22 @@ hint.mage.start = The mage fights with elements: <color=#ffd966>1</color> Fire, 
 hint.mage.start.touch = The mage fights with elements: the four <color=#ffd966>element buttons</color> on the right are Fire, Water, Lightning, Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Spell</color> casts it. With an empty bar you only fire a weak bolt.
 hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>1</color> then <color=#ffd966>2</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Left Click</color>.
 hint.mage.try_combine.touch = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>Fire</color> then <color=#ffd966>Water</color> = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Spell</color>.
+hint.discover.secret_passage = <color=#c8b0ff>Secret passage found!</color> Some walls have a thin crack: it pulses and sheds dust when you are near.\nHit it to break through to a hidden room. The Mystery Scroll adds more of these.
+hint.discover.hidden_chest = <color=#c8b0ff>Hidden chest!</color> The Hidden Riches synergy (Treasure + Exploration) places an invisible chest.\nA faint rising light gives it away, and map fragments mark it on the map. Hit it to open.
+hint.discover.mimic = <color=#ff8a8a>Mimic!</color> That chest was a monster.\nKill it and the chest opens where it falls, with the usual chest reward.
+hint.discover.mystery_chest = <color=#c8b0ff>Mystery Chest</color> (purple ? above): you only learn what is inside when you open it.\nA higher-tier item, a shower of gold, an upgrade orb... or a mimic or a curse.
+hint.discover.cursed_chest = <color=#c8b0ff>Cursed chest</color>: walk up to it to read which curse it carries.\nOpen it and the curse stays with you for a few floors, but a strong weapon drops. Your call.
+hint.discover.oracle = <color=#c8b0ff>Oracle Stone</color>: touch it and a random rule hits the floor.\nClear the floor under that rule and your reward is multiplied.
+hint.discover.ruin_portal = <color=#7af0f0>Ruin portal</color> (Lost Ruins: Exploration + Mystery): step on it to teleport to its twin.\nPortals link the far ends of the map; the ruin chest waits by the farthest one.
+hint.discover.shadow_hunter = <color=#ff8a8a>Shadow Hunter!</color> (Dangerous Labyrinth) It cannot be killed and hunts you everywhere.\nHit it a few times to drive it off for gold; it returns later from somewhere else.
+hint.discover.shrine = <color=#ffd966>Challenge stone</color>: use it and waves of enemies pour in around it.\nBeat them all for a guaranteed item and gold.
+hint.discover.cursed_arena = <color=#ff8a8a>Cursed Arena</color> (Dangerous Mystery): once started, a crimson ring closes around it and you cannot leave until the waves end.\nFinish it for a weapon (green or better) and gold.
+hint.discover.blood_altar = <color=#ff8a8a>Blood altar</color>: sacrifice {0}% of your max health to pick an upgrade.\nOne use only; you cannot offer more than you have, and it never kills you.
+hint.discover.relic = <color=#ffd966>Lost relic</color> (Exploration Scroll): walk over it for a bonus that lasts the whole run.\nFind them all and a loot vault opens by the exit.
+hint.discover.map_fragment = <color=#ffd966>Map fragment</color> (Hidden Riches): gives gold.\nCollect them all and the hidden chest appears on the map.
+hint.discover.upgrade_orb = <color=#c8b0ff>Upgrade orb</color>: walk over it to pick a new upgrade.
+hint.discover.scroll = <color=#ffd966>Scroll</color>: pick it up. At the end of a floor you combine 2-3 of them to shape the next floor.\nSome combinations add an extra effect (a synergy).
+hint.discover.breakable = Barrels, crates and jars break in one hit: they hold gold, sometimes a scroll or a potion.
 spellbook.section = Spells
 spellbook.title = Spellbook
 spellbook.row_hint = Elements and combos
@@ -1146,6 +1167,7 @@ element.rotflame.effect = burns and poisons, spreads when the enemy dies
 element.stormcloud.effect = a cloud that strikes everyone inside every second
 element.obsidian.effect = becomes a wall where it lands for a few seconds
 element.prism.effect = long beam, ignores armor
+hud.synergy = Synergy: {0}
 hud.curse = Curse: {0}
 hud.curse_rooms = {0} floors
 mobile.attack = Attack

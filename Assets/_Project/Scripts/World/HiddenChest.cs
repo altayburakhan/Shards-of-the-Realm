@@ -23,6 +23,8 @@ namespace ShardsOfTheRealm.World
         private Chest chest;
 
         public event Action<HiddenChest> Revealed;
+        /// <summary>Herhangi bir saklı sandık bulundu (keşif ipucu).</summary>
+        public static event Action<HiddenChest> AnyRevealed;
 
         public bool IsRevealed { get; private set; }
         /// <summary>Hazine haritası tamamlandı: yeri haritada işaretli, üstünde altın ışık sütunu.</summary>
@@ -71,6 +73,7 @@ namespace ShardsOfTheRealm.World
                 sparkle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             SfxPlayer.Play(SfxId.SecretReveal, transform.position);
             Revealed?.Invoke(this);
+            AnyRevealed?.Invoke(this);
             chest.Open();
         }
 

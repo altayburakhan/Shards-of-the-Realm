@@ -16,6 +16,8 @@ namespace ShardsOfTheRealm.World
     public class SecretWall : MonoBehaviour
     {
         public event Action<SecretWall> Revealed;
+        /// <summary>Herhangi bir gizli duvar kırıldı (keşif ipucu).</summary>
+        public static event Action<SecretWall> AnyRevealed;
 
         public bool IsRevealed { get; private set; }
 
@@ -50,6 +52,7 @@ namespace ShardsOfTheRealm.World
             IsRevealed = true;
             SfxPlayer.Play(SfxId.SecretReveal, transform.position);
             Revealed?.Invoke(this);
+            AnyRevealed?.Invoke(this);
             Destroy(gameObject);
         }
 

@@ -23,6 +23,9 @@ namespace ShardsOfTheRealm.World
 
         public void Configure(GameObject prefab) => mimicPrefab = prefab;
 
+        /// <summary>Herhangi bir mimik canlandı (keşif ipucu).</summary>
+        public static event System.Action<MimicChest> AnyRevealed;
+
         /// <summary>İlk açılma isteğinde mimiği canlandırır ve true döner (sandık açılmaz); sonra false.</summary>
         public bool TryReveal()
         {
@@ -41,6 +44,7 @@ namespace ShardsOfTheRealm.World
                 health.Died += OnMimicDied;
             SfxPlayer.Play(SfxId.ChestOpen, transform.position);
             SetVisible(false);
+            AnyRevealed?.Invoke(this);
             return true;
         }
 

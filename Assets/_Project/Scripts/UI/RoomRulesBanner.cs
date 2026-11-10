@@ -18,6 +18,9 @@ namespace ShardsOfTheRealm.UI
         public const float FadeSeconds = 0.6f;
         public const float AnnounceSeconds = 3f;
         public const string RuleColor = "#FFC85A";
+        public const string SynergyColor = "#E0A0FF";
+        /// <summary>Sinerjili bölümde yazı daha uzun kalır (okunacak açıklama var).</summary>
+        public const float SynergyShowSeconds = 8f;
         public const string UrgentColor = "#FF5C4A";
 
         [SerializeField] private RoomRuleDirector rules;
@@ -28,6 +31,7 @@ namespace ShardsOfTheRealm.UI
         private string announcement = string.Empty;
         private float announcedAt = float.NegativeInfinity;
         private string rulesText = string.Empty;
+        private float showSeconds = ShowSeconds;
 
         public string TitleText => title != null ? title.text : string.Empty;
         public string TimerText => timer != null ? timer.text : string.Empty;
@@ -41,6 +45,25 @@ namespace ShardsOfTheRealm.UI
             text.Append($"<color={RuleColor}>{RoomRules.Names(active)}</color>");
             foreach (var rule in active)
                 text.Append('\n').Append(RoomRules.DescriptionOf(rule));
+            return text.ToString();
+        }
+
+        /// <summary>Bölümün sinerjileri: "Sinerji: Korunan Hazine" ve altında ne yaptığı.</summary>
+        public static string FormatSynergies(IReadOnlyList<ScrollSynergy> synergies)
+        {
+            if (synergies == null || synergies.Count == 0)
+                return string.Empty;
+            var text = new StringBuilder();
+            foreach (var synergy in synergies)
+            {
+                if (synergy == null)
+                    continue;
+                if (text.Length > 0)
+                    text.Append('\n');
+                text.Append($"<color={SynergyColor}>{Core.Localization.Loc.Format("hud.synergy", synergy.Name)}</color>");
+                if (!string.IsNullOrEmpty(synergy.Description))
+                    text.Append('\n').Append(synergy.Description);
+            }
             return text.ToString();
         }
 
@@ -91,6 +114,11 @@ namespace ShardsOfTheRealm.UI
         public void OnRulesStarted(IReadOnlyList<RoomRule> active)
         {
             rulesText = Format(active);
+            var run = FindAnyObjectByType<DungeonRun>();
+            var synergies = FormatSynergies(run != null ? run.CurrentSynergies : null);
+            if (synergies.Length > 0)
+                rulesText = rulesText.Length > 0 ? rulesText + "\n" + synergies : synergies;
+            showSeconds = synergies.Length > 0 ? SynergyShowSeconds : ShowSeconds;
             shownAt = Time.time;
             announcement = string.Empty;
             Refresh(Time.time);
@@ -113,7 +141,7 @@ namespace ShardsOfTheRealm.UI
                 var announcing = announcement.Length > 0 && now - announcedAt < AnnounceSeconds;
                 var text = announcing ? $"<color={RuleColor}>{announcement}</color>" : rulesText;
                 var since = announcing ? now - announcedAt : now - shownAt;
-                var duration = announcing ? AnnounceSeconds : ShowSeconds;
+                var duration = announcing ? AnnounceSeconds : showSeconds;
                 var alpha = text.Length == 0 ? 0f : Mathf.Clamp01((duration - since) / FadeSeconds);
                 title.text = text;
                 var color = title.color;

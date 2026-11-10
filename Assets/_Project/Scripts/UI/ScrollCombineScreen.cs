@@ -54,7 +54,9 @@ namespace ShardsOfTheRealm.UI
         // Metin kutusuna sığana kadar denenen satır aralıkları.
         private static readonly float[] LineSpacings = { 1.4f, 1.25f, 1.1f };
         private const float PreviewHeight = 132f;
-        private const float DescriptionHeight = 42f;
+        // Kartların altından düğme tahtasına kadar (açıklama ve parşömenin sinerjileri sığsın).
+        private const float DescriptionHeight = 66f;
+        private static readonly Vector2 DescriptionCenter = new Vector2(-ColumnX, -99f);
 
         private static readonly Color InkColor = new Color(0.23f, 0.13f, 0.08f, 1f);
         private static readonly Color Heading = new Color(0.45f, 0.15f, 0.09f, 1f);
@@ -153,6 +155,9 @@ namespace ShardsOfTheRealm.UI
             EnsureBuilt();
             WireButtons();
             selection = new ScrollSelection(run.Inventory);
+            // Sahnede kayıtlı eski kurulumda kutu daha küçüktü: yerini ve boyunu her açılışta düzeltir.
+            if (descriptionText != null)
+                Place(descriptionText.rectTransform, DescriptionCenter, new Vector2(ColumnWidth, DescriptionHeight));
             panel.SetActive(true);
             ShowDescription(null);
             Refresh();
@@ -211,11 +216,160 @@ namespace ShardsOfTheRealm.UI
         {
             if (descriptionText == null)
                 return;
-            // Küçük kartlarda ad kartın altında yazmaz: açıklamanın başında.
+            hovered = scroll;
+            // Küçük kartlarda ad kartın altında yazmaz: açıklamanın başında. Kart yokken seçimde sinerji varsa onu anlatır.
             descriptionText.text = scroll == null
-                ? HintHover
-                : types.Count > CompactAfter ? $"{scroll.Name}: {scroll.Description}" : scroll.Description;
+                ? ActiveSynergyText() ?? HintHover
+                : (types.Count > CompactAfter ? $"{scroll.Name}: {scroll.Description}" : scroll.Description) + CardSynergies(scroll);
             Fit(descriptionText, DescriptionHeight);
+        }
+
+        // ---- Sinerji rehberi ----
+
+        private ScrollDefinition hovered;
+
+        /// <summary>Seçimdeki etkin sinerjilerin adı ve tam açıklaması (yoksa null).</summary>
+        private string ActiveSynergyText()
+        {
+            if (run == null || selection == null || selection.Count == 0)
+                return null;
+            var text = new StringBuilder();
+            foreach (var synergy in ScrollCombiner.ActiveSynergies(selection.Items, run.Synergies))
+            {
+                if (text.Length > 0)
+                    text.Append('\n');
+                text.Append($"<color={SynergyColor}>{Loc.Format("scrolls.synergy_short", synergy.Name)}</color>");
+                if (!string.IsNullOrEmpty(synergy.Description))
+                    text.Append('\n').Append(synergy.Description);
+            }
+            return text.Length > 0 ? text.ToString() : null;
+        }
+
+        private int OwnedCount(string id)
+        {
+            var scroll = types.Find(s => s != null && s.id == id);
+            return scroll != null && run != null ? run.Inventory.CountOf(scroll) : 0;
+        }
+
+        private int RemainingCount(string id)
+        {
+            var scroll = types.Find(s => s != null && s.id == id);
+            return scroll != null && selection != null ? selection.RemainingOf(scroll) : 0;
+        }
+
+        private string NameOf(string id)
+        {
+            var scroll = types.Find(s => s != null && s.id == id);
+            return scroll != null ? ShortName(scroll) : id;
+        }
+
+        /// <summary>Kartın açıklamasının altına: bu parşömenin girdiği sinerjilerin adları.</summary>
+        private string CardSynergies(ScrollDefinition scroll)
+        {
+            if (run == null || run.Synergies == null)
+                return string.Empty;
+            var names = new List<string>();
+            foreach (var synergy in run.Synergies)
+                if (synergy != null && synergy.requiredScrollIds.Contains(scroll.id))
+                    names.Add(synergy.Name);
+            return names.Count == 0 ? string.Empty
+                : $"\n<color={SynergyColor}>{Loc.Format("scrolls.card_synergies", string.Join(", ", names))}</color>";
+        }
+
+        /// <summary>Bir sinerjinin tarifi: "Hazine + Savaş"; elinde yeterince olan parşömen yeşil, olmayan soluk.</summary>
+        public static string Recipe(ScrollSynergy synergy, System.Func<string, int> owned, System.Func<string, string> nameOf)
+        {
+            var needed = new Dictionary<string, int>();
+            var order = new List<string>();
+            foreach (var id in synergy.requiredScrollIds)
+            {
+                if (!needed.ContainsKey(id))
+                    order.Add(id);
+                needed.TryGetValue(id, out var n);
+                needed[id] = n + 1;
+            }
+            var parts = new List<string>();
+            foreach (var id in order)
+            {
+                var label = needed[id] > 1 ? $"{needed[id]}x {nameOf(id)}" : nameOf(id);
+                parts.Add($"<color={(owned(id) >= needed[id] ? AfterColor : BeforeColor)}>{label}</color>");
+            }
+            return string.Join(" + ", parts);
+        }
+
+        /// <summary>Bütün sinerjiler: başlık, her satırda adı ve tarifi.</summary>
+        public static string SynergyGuide(IReadOnlyList<ScrollSynergy> catalog, System.Func<string, int> owned,
+            System.Func<string, string> nameOf)
+        {
+            if (catalog == null || catalog.Count == 0)
+                return string.Empty;
+            var text = new StringBuilder($"<color={RuleColor}>{Loc.Get("scrolls.guide_title")}</color>");
+            foreach (var synergy in catalog)
+            {
+                if (synergy == null)
+                    continue;
+                text.Append('\n').Append(Loc.Format("scrolls.guide_line", $"<color={SynergyColor}>{synergy.Name}</color>",
+                    Recipe(synergy, owned, nameOf)));
+            }
+            return text.ToString();
+        }
+
+        /// <summary>Seçime bir parşömen daha eklenince tamamlanacak sinerjiler: "+ Gizem eklersen: Kayıp Harabeler".</summary>
+        public static string NearLines(IReadOnlyList<ScrollDefinition> chosen, IReadOnlyList<ScrollSynergy> catalog,
+            bool hasRoom, System.Func<string, int> remaining, System.Func<string, string> nameOf, bool ownedOnly = false)
+        {
+            if (!hasRoom || catalog == null || chosen == null || chosen.Count == 0)
+                return string.Empty;
+            var have = new Dictionary<string, int>();
+            foreach (var scroll in chosen)
+            {
+                if (scroll == null)
+                    continue;
+                have.TryGetValue(scroll.id, out var n);
+                have[scroll.id] = n + 1;
+            }
+            // Eksik parşömene göre gruplanır: "+ Keşif eklersen: Tehlikeli Labirent, Kayıp Harabeler".
+            var groups = new Dictionary<string, List<string>>();
+            var order = new List<string>();
+            foreach (var synergy in catalog)
+            {
+                if (synergy == null || synergy.Matches(chosen))
+                    continue;
+                var used = new Dictionary<string, int>(have);
+                string missing = null;
+                var missingCount = 0;
+                var shares = false;
+                foreach (var id in synergy.requiredScrollIds)
+                {
+                    if (used.TryGetValue(id, out var n) && n > 0)
+                    {
+                        used[id] = n - 1;
+                        shares = true;
+                        continue;
+                    }
+                    missing = id;
+                    missingCount++;
+                }
+                if (missingCount != 1 || !shares || (ownedOnly && remaining(missing) <= 0))
+                    continue;
+                if (!groups.TryGetValue(missing, out var names))
+                {
+                    groups[missing] = names = new List<string>();
+                    order.Add(missing);
+                }
+                names.Add($"<color={SynergyColor}>{synergy.Name}</color>");
+            }
+            var text = new StringBuilder();
+            foreach (var missing in order)
+            {
+                var line = Loc.Format("scrolls.near_line", nameOf(missing), string.Join(", ", groups[missing]));
+                if (remaining(missing) <= 0)
+                    line += " " + Loc.Get("scrolls.near_missing");
+                if (text.Length > 0)
+                    text.Append('\n');
+                text.Append($"<color={BeforeColor}>{line}</color>");
+            }
+            return text.ToString();
         }
 
         /// <summary>Metin kutusuna sığana kadar satır aralığını daraltır; sığarsa true.</summary>
@@ -325,28 +479,49 @@ namespace ShardsOfTheRealm.UI
 
             if (selection.Count == 0)
             {
-                previewText.text = HintNoSelection;
+                // Seçim yokken bütün sinerjilerin tarifi: hangi parşömenler birlikte ek etki verir (elindekiler yeşil).
+                previewText.text = HintNoSelection + "\n\n" + SynergyGuide(run.Synergies, OwnedCount, NameOf);
+                Fit(previewText, PreviewHeight);
             }
             else
             {
-                previewText.text = Effects(compact: false);
-                // Sığmazsa kısa biçim (sinerjinin adı, ayarın yeni değeri).
-                if (!Fit(previewText, PreviewHeight))
+                // Sığana kadar kısalır: önce tam biçim, sonra kısa biçim (sinerjinin adı, ayarın yeni değeri); "eklersen"
+                // satırlarından önce elinde olmayanlar, sonra hepsi düşer. Etkin sinerjinin tam açıklaması soldaki kutuda.
+                var fitted = false;
+                foreach (var near in new[] { NearMode.All, NearMode.Owned, NearMode.None })
                 {
-                    previewText.text = Effects(compact: true);
-                    Fit(previewText, PreviewHeight);
+                    foreach (var compact in new[] { false, true })
+                    {
+                        previewText.text = Effects(compact, near);
+                        if (Fit(previewText, PreviewHeight))
+                        {
+                            fitted = true;
+                            break;
+                        }
+                    }
+                    if (fitted)
+                        break;
                 }
             }
+            if (hovered == null)
+                ShowDescription(null);
 
             combineButton.interactable = selection.CanSubmit;
             combineButton.GetComponentInChildren<Text>().color = WithAlpha(Gold, selection.CanSubmit ? 1f : 0.4f);
         }
 
-        private string Effects(bool compact)
+        private enum NearMode { All, Owned, None }
+
+        private string Effects(bool compact, NearMode nearMode = NearMode.All)
         {
             var effects = DescribeEffects(run.BaseSettings, selection.Items, run.Synergies, compact);
             if (string.IsNullOrEmpty(effects))
                 effects = NoChange;
+            var near = nearMode == NearMode.None ? string.Empty
+                : NearLines(selection.Items, run.Synergies, selection.Count < ScrollInventory.MaxCombine, RemainingCount, NameOf,
+                    nearMode == NearMode.Owned);
+            if (near.Length > 0)
+                effects += "\n" + near;
             return selection.CanSubmit ? effects : effects + "\n\n" + HintOneMore;
         }
 
@@ -472,7 +647,7 @@ namespace ShardsOfTheRealm.UI
 
             // Kartların adının altından alt tahtaya kadar.
             descriptionText = Ink(window, "Description", HintHover, InkColor, TextAnchor.UpperLeft,
-                new Vector2(-ColumnX, -105f), new Vector2(ColumnWidth, DescriptionHeight));
+                DescriptionCenter, new Vector2(ColumnWidth, DescriptionHeight));
             descriptionText.horizontalOverflow = HorizontalWrapMode.Wrap;
             descriptionText.lineSpacing = LineSpacings[0];
         }

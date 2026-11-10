@@ -987,6 +987,11 @@ scrolls.rule_line = {0}: {1}
 scrolls.synergy_short = Sinerji: {0}
 scrolls.synergy_line = Sinerji: {0} - {1}
 scrolls.change_line = {0}: {1} → {2}
+scrolls.guide_title = Sinerjiler: birlikte birleştirince ek etki verirler
+scrolls.guide_line = {0}: {1}
+scrolls.near_line = + {0} eklersen: {1}
+scrolls.near_missing = (elinde yok)
+scrolls.card_synergies = Sinerjileri: {0}
 
 # ------------------------------------------------------------
 # Yükseltme seçimi
@@ -1110,6 +1115,22 @@ hint.mage.start = Büyücü elementlerle savaşır: <color=#ffd966>1</color> Ate
 hint.mage.start.touch = Büyücü elementlerle savaşır: sağdaki dört <color=#ffd966>element düğmesi</color> Ateş, Su, Yıldırım, Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>Büyü</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
 hint.mage.try_combine = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>1</color> sonra <color=#ffd966>2</color>: Ateş + Su = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Sol Tık</color>.
 hint.mage.try_combine.touch = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>Ateş</color> sonra <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Büyü</color>.
+hint.discover.secret_passage = <color=#c8b0ff>Gizli geçit buldun!</color> Bazı duvarlarda ince bir çatlak olur: yanına gelince nabız gibi atar, toz döker.\nVurunca kırılır, arkasında gizli bir oda vardır. Gizem Parşömeni bunları artırır.
+hint.discover.hidden_chest = <color=#c8b0ff>Saklı sandık!</color> Saklı Zenginlik sinerjisinde (Hazine + Keşif) görünmez bir sandık olur.\nYerini soluk, yükselen bir ışık belli eder; harita parçaları da haritada gösterir. Vurunca açılır.
+hint.discover.mimic = <color=#ff8a8a>Mimik!</color> Bu sandık bir canavarmış.\nÖldürürsen sandık yerinde açılır, ödülü normal sandık gibidir.
+hint.discover.mystery_chest = <color=#c8b0ff>Gizem Sandığı</color> (üstünde mor ?): ne çıkacağı açınca belli olur.\nYüksek bir parça, altın yağmuru, özellik küresi... ya da bir mimik veya lanet.
+hint.discover.cursed_chest = <color=#c8b0ff>Lanetli sandık</color>: yanına gelince hangi laneti taşıdığı yazar.\nAçarsan lanet birkaç bölüm sende kalır ama güçlü bir silah düşer. Seçim senin.
+hint.discover.oracle = <color=#c8b0ff>Kehanet Taşı</color>: dokunursan bölüme rastgele bir kural gelir.\nBölümü o kuralla temizlersen ödülün katlanır.
+hint.discover.ruin_portal = <color=#7af0f0>Harabe kapısı</color> (Kayıp Harabeler: Keşif + Gizem): üstüne basınca eşine ışınlanırsın.\nKapılar haritanın uçlarını birbirine bağlar; en uzak kapının yanında harabenin sandığı bekler.
+hint.discover.shadow_hunter = <color=#ff8a8a>Gölge Avcı!</color> (Tehlikeli Labirent) Öldürülemez ve seni her yerde kovalar.\nBirkaç kez vurursan püskürür, altın düşürür; bir süre sonra başka bir yerden döner.
+hint.discover.shrine = <color=#ffd966>Meydan okuma taşı</color>: kullanırsan çevresinden dalga dalga düşman gelir.\nHepsini yenersen garanti bir parça ve altın kazanırsın.
+hint.discover.cursed_arena = <color=#ff8a8a>Lanetli Arena</color> (Tehlikeli Gizem): başlatınca çevresinde kızıl bir halka kapanır, dalgalar bitmeden çıkamazsın.\nBitirirsen en az yeşil bir silah ve altın.
+hint.discover.blood_altar = <color=#ff8a8a>Kan sunağı</color>: azami canının %{0} kadarını feda edersen bir yükseltme seçersin.\nBir kez kullanılır; canın yetmezse sunamazsın, seni asla öldürmez.
+hint.discover.relic = <color=#ffd966>Kayıp yadigâr</color> (Keşif Parşömeni): üstünden geç, run boyunca güç verir.\nHepsini bulursan çıkışın yanında ganimet kasası açılır.
+hint.discover.map_fragment = <color=#ffd966>Harita parçası</color> (Saklı Zenginlik): altın verir.\nHepsini toplayınca saklı sandığın yeri haritada belirir.
+hint.discover.upgrade_orb = <color=#c8b0ff>Özellik küresi</color>: üstünden geç, yeni bir yükseltme seçersin.
+hint.discover.scroll = <color=#ffd966>Parşömen</color>: topla. Bölüm sonunda 2-3 tanesini birleştirip sonraki bölümü sen şekillendirirsin.\nBazı birleşimler ek etki (sinerji) verir.
+hint.discover.breakable = Fıçı, küp ve testiler tek vuruşta kırılır: içinden altın, bazen parşömen ya da iksir çıkar.
 spellbook.section = Büyüler
 spellbook.title = Büyü Kitabı
 spellbook.row_hint = Elementler ve birleşmeler
@@ -1148,6 +1169,7 @@ element.rotflame.effect = yakar ve zehirler, ölen düşman çevresine bulaştı
 element.stormcloud.effect = içindekileri saniyede bir çarpan bulut
 element.obsidian.effect = değdiği yerde birkaç saniye duvar olur
 element.prism.effect = uzun ışın, zırhı yok sayar
+hud.synergy = Sinerji: {0}
 hud.curse = Lanet: {0}
 hud.curse_rooms = {0} bölüm
 mobile.attack = Saldırı
