@@ -74,6 +74,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Hak kaldıysa 0; yoksa ilk hakkın dolmasına kalan süre.</summary>
         public float CooldownRemaining => Charges > 0 ? 0f : Mathf.Max(0f, refills[0] - Time.time);
         public bool IsDodging => Time.time < startedAt + Duration;
+        /// <summary>Son taklanın bittiği (ya da biteceği) an.</summary>
+        public float EndsAt => startedAt + Duration;
         public float Duration => blink ? blinkSeconds : duration;
 
         /// <summary>Işınlanma kipi (büyücü).</summary>

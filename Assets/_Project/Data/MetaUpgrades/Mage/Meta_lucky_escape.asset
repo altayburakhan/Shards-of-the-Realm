@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: lucky_escape
   displayName: "\u015Eansl\u0131 Ka\xE7\u0131\u015F"
-  description: "Taklayla atlatt\u0131\u011F\u0131n vuru\u015F {0} alt\u0131n d\xFC\u015F\xFCr\xFCr"
+  description: "D\xFC\u015Fman vuru\u015Funu taklayla atlat\u0131nca {1} sn i\xE7indeki \xF6ld\xFCrmeler +{0} alt\u0131n"
   effect: 18
   valuePerLevel: 1
   costs: fa000000c2010000i

@@ -133,7 +133,7 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect = MetaEffect.OfferReroll, Value = 1f, Costs = new[] { 500 }, Branch = 2, Tier = 2,
                 Requires = Prepared, RequiresLevel = 1, RequiresAlso = LuckyChest, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_oracle.png" },
-            new Spec { Id = LuckyEscape, Name = "Şanslı Kaçış", Description = "Taklayla atlattığın vuruş {0} altın düşürür",
+            new Spec { Id = LuckyEscape, Name = "Şanslı Kaçış", Description = "Düşman vuruşunu taklayla atlatınca {1} sn içindeki öldürmeler +{0} altın",
                 Effect = MetaEffect.DodgeGold, Value = 1f, Costs = new[] { 250, 450 }, Branch = 3, Tier = 2,
                 Requires = LuckyChest, RequiresLevel = 1, RequiresAlso = RollGuard, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_lucky_escape.png" },

@@ -123,9 +123,12 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public const float SecondWindThreshold = 0.25f;
         public const float SecondWindSeconds = 3f;
 
+        /// <summary>Şanslı Kaçış: taklayla düşman vuruşu atlatılınca, takla bittikten sonra bu kadar saniye öldürmeler altın düşürür.</summary>
+        public const float LuckyEscapeSeconds = 1f;
+
         /// <summary>
         /// Açıklama, {0} = verilen değer; bazı gelişimlerde ek değerler de gelir (İkinci Rüzgâr: {1} can eşiği yüzdesi,
-        /// {2} süre).
+        /// {2} süre; Şanslı Kaçış: {1} süre).
         /// </summary>
         public string DescribeValue(float shown) =>
             Core.Localization.Loc.Fill(DescriptionFormat, DescriptionArgs(shown));
@@ -138,6 +141,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     FormatValue(shown), Core.Localization.Loc.Percent(SecondWindThreshold),
                     Core.Localization.Loc.Number(SecondWindSeconds),
                 };
+            if (effect == MetaEffect.DodgeGold)
+                return new object[] { FormatValue(shown), Core.Localization.Loc.Number(LuckyEscapeSeconds) };
             return new object[] { FormatValue(shown) };
         }
 

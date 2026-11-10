@@ -12,7 +12,8 @@ namespace ShardsOfTheRealm.World
     /// Kamp ağacının kesişim gelişimleri (üçüncü sıra), oyuncunun üstünde; değerleri MetaProgression yazar, 0 kapalıdır.
     /// Son Nefes: bölüm başına bir ölümcül vuruşu savuşturur. İkinci Rüzgâr: can %25'in altına inince bölüm başına bir kez
     /// 3 sn'de azami canın SecondWind oranı kadar iyileşir. Kan Emici: kombo vuruşu hasarının oranı kadar can. Şok Dalgası:
-    /// kombo ileri, duvardan geçen bir dalga yollar. Şanslı Kaçış: taklada atlatılan vuruş altın düşürür. Gölge Adım: takla
+    /// kombo ileri, duvardan geçen bir dalga yollar. Şanslı Kaçış: taklayla düşman vuruşu
+    /// atlatılınca, takla bitiminden LuckyEscapeSeconds sonrasına dek öldürülen düşman altın düşürür (tuzaklar açmaz). Gölge Adım: takla
     /// bitince kısa süre ilk vuruş kesin kritik. Patlayan Takla: takla bitince çevreye hasar. (Gizli Bilgi ve Kâhin harita
     /// ve run'da.) DungeonRun her bölüm başında ResetRoom çağırır.
     /// </summary>
@@ -54,7 +55,8 @@ namespace ShardsOfTheRealm.World
         private float nextHealAt = -1f;
         private float critAt = -1f;
         private float blastAt = -1f;
-        private int evadedCount;
+        private float luckyUntil = -1f;
+        private int luckyKills;
 
         private void Awake()
         {
@@ -72,6 +74,7 @@ namespace ShardsOfTheRealm.World
                 health.Changed += OnHealthChanged;
                 health.Evaded += OnEvaded;
             }
+            Health.AnyDamaged += OnAnyDamaged;
             if (combat != null)
             {
                 combat.HitLanded += OnHitLanded;
@@ -88,6 +91,7 @@ namespace ShardsOfTheRealm.World
                 health.Changed -= OnHealthChanged;
                 health.Evaded -= OnEvaded;
             }
+            Health.AnyDamaged -= OnAnyDamaged;
             if (combat != null)
             {
                 combat.HitLanded -= OnHitLanded;
@@ -227,14 +231,27 @@ namespace ShardsOfTheRealm.World
         }
 
         // ---- Şanslı Kaçış ----
+        // Altını vuruşu atlatmak değil, ardından gelen öldürme verir: düşman sayısı sınırlı olduğu için kasılamaz.
         private void OnEvaded(DamageInfo hit)
         {
-            if (DodgeGold <= 0 || dodge == null || !dodge.IsDodging)
+            if (DodgeGold <= 0 || dodge == null || !dodge.IsDodging || !IsEnemyHit(hit))
+                return;
+            luckyUntil = Mathf.Max(luckyUntil, dodge.EndsAt + MetaUpgradeDefinition.LuckyEscapeSeconds);
+        }
+
+        /// <summary>Vuruş bir düşmandan mı (tuzak, diken ve çukur gibi tehlikeler sayılmaz)?</summary>
+        public static bool IsEnemyHit(DamageInfo hit) =>
+            hit.Source != null && hit.Source.GetComponentInParent<IHazardZone>() == null;
+
+        private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
+        {
+            if (DodgeGold <= 0 || Time.time > luckyUntil || dealt <= 0 || !target.IsDead ||
+                target.Faction != Faction.Enemy || !target.CountsAsKill)
                 return;
             var director = FindFirstObjectByType<SpawnDirector>();
             if (director != null)
-                director.DropGold(DodgeGold, transform.position,
-                    SeedHash.Combine(PerkStream, (ulong)++evadedCount), GoldSource.Chest);
+                director.DropGold(DodgeGold, target.transform.position,
+                    SeedHash.Combine(PerkStream, (ulong)++luckyKills), GoldSource.Enemy);
         }
 
         // ---- Gölge Adım ve Patlayan Takla ----
