@@ -50,10 +50,6 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         public static string NameOf(EquipmentTier tier) => Core.Localization.Loc.Get(Names[Index(tier)]);
 
-        /// <summary>Tierin Roma rakamı (beyaz I ... turuncu V): renkler birbirine yakın, sıra ilk bakışta okunsun (SHA-78).</summary>
-        public static string RomanOf(EquipmentTier tier) => Romans[Index(tier)];
-        private static readonly string[] Romans = { "I", "II", "III", "IV", "V" };
-
         public static Color ColorOf(EquipmentTier tier) => Colors[Index(tier)];
 
         /// <summary>Efsane (tiersiz) eşyanın rengi: hiçbir tiere benzemeyen kızıl (beyazla karışmasın; SHA-60).</summary>

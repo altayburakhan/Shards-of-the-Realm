@@ -128,7 +128,7 @@ namespace ShardsOfTheRealm.Tests
                 Assert.AreEqual(2, item.ModifiersFor(EquipmentTier.Blue).Count, "Mavi tierin eklemesi de işlenir");
 
                 var text = EquipmentPanel.Describe(item, EquipmentTier.Blue);
-                StringAssert.Contains("Mavi tier", text);
+                StringAssert.DoesNotContain("Mavi tier", text, "Tier yazılmaz, renginden anlaşılır");
                 StringAssert.Contains("Hasar +3", text);
                 StringAssert.Contains(ColorUtility.ToHtmlStringRGB(EquipmentTiers.ColorOf(EquipmentTier.Blue)), text);
             }

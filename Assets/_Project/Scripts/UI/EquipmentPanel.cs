@@ -70,7 +70,7 @@ namespace ShardsOfTheRealm.UI
             equipment == null ? null : equipment.ItemIn(slot);
 
         /// <summary>
-        /// Parçanın açıklaması: adı (tier renginde), tieri (kendi renginde), değer eklemeleri (tierinkiler dahil), yeteneği ve
+        /// Parçanın açıklaması: adı (tier renginde), efsanedeyse "Efsane" satırı, değer eklemeleri (tierinkiler dahil), yeteneği ve
         /// sandık bonusu; yoksa "Ek özelliği yok".
         /// </summary>
         public static string Describe(EquipmentDefinition item, EquipmentTier tier = EquipmentTier.White,
@@ -80,14 +80,18 @@ namespace ShardsOfTheRealm.UI
                 return string.Empty;
             tier = item.TierFor(tier);
             var sections = Sections(item, tier, level);
-            var lines = new List<string> { TierLabel(item, tier, level) };
+            var lines = new List<string>();
+            var label = TierLabel(item);
+            if (!string.IsNullOrEmpty(label))
+                lines.Add(label);
+            var header = lines.Count;
             lines.AddRange(sections.Stats);
             lines.AddRange(sections.Abilities);
             // Takım bonusları en sonda.
             var partners = WearPartners(item);
             foreach (var line in sections.SetBonus)
                 lines.Add(partners != null ? Loc.Format("equipment.wear_set_line", partners, line) : Loc.Format("equipment.set_bonus_line", line));
-            if (lines.Count == 1)
+            if (lines.Count == header)
                 lines.Add(Loc.Get("gamemenu.no_extras"));
             if (item.IsStarter)
                 lines.Add(Loc.Get("equipment.starter_locked"));
@@ -113,12 +117,12 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Tier satırı ("Mor tier", kendi renginde) ya da tiersiz parçada "Efsane (tieri yok)". Eşya seviyesi (ItemLevel)
-        /// yazılmaz: "Seviye n" tier gibi okunuyordu; seviye yalnız değerlere işler.
+        /// Tiersiz parçada "Efsane (tieri yok)" (kendi renginde); tierli parçada boş: tier yazılmaz, adın ve kutunun
+        /// renginden anlaşılır (SHA-82). Eşya seviyesi (ItemLevel) de yazılmaz: "Seviye n" tier gibi okunuyordu.
         /// </summary>
-        public static string TierLabel(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max) =>
+        public static string TierLabel(EquipmentDefinition item) =>
             item.hasTiers
-                ? EquipmentTiers.Colored(Loc.Format("equipment.tier_label", EquipmentTiers.NameOf(tier), EquipmentTiers.RomanOf(tier)), tier)
+                ? string.Empty
                 : $"<color=#{ColorUtility.ToHtmlStringRGB(EquipmentTiers.LegendaryColor)}>{Loc.Get("equipment.legendary")}</color>";
 
         public static ItemSections Sections(EquipmentDefinition item, EquipmentTier tier, int level = ItemLevel.Max)
