@@ -109,10 +109,14 @@ namespace ShardsOfTheRealm.UI
         public const float DoubleClickSeconds = 0.35f;
         /// <summary>Menü açılırken pencerenin belirme süresi.</summary>
         private const float OpenSeconds = 0.14f;
-        private const float SkillRowHeight = 38f;
+        /// <summary>Yetenek listesinin satırı: ad ve altında kademe kutucukları / alt yazı (12 punto yazıya göre).</summary>
+        private const float SkillRowHeight = 46f;
         private const int MaxPips = 10;
-        private const int BodySize = 8;
-        private const int HeadingSize = 16;
+        /// <summary>Gövde yazısı (Fine birimi): 8 ekranda yarı boyda kalıyordu, telefonda ve dizüstünde okunmuyordu (SHA-75).</summary>
+        private const int BodySize = 12;
+        private const int HeadingSize = 20;
+        /// <summary>Boş yuvanın adı ("Ayakkabı"): yuvarlak yuvaya sığsın diye gövdeden küçük.</summary>
+        private const int SlotLabelSize = 10;
 
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
         private static readonly Color BodyColor = new Color(0.88f, 0.86f, 0.95f);
@@ -1421,10 +1425,10 @@ namespace ShardsOfTheRealm.UI
             HudFactory.Icon(box, "Icon", icon, Vector2.one * 24f).enabled = icon != null;
             var name = HudFactory.Label(row, "Name", font, BodySize, TextAnchor.UpperLeft, BodyColor);
             name.text = Loc.Get("spellbook.title");
-            Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -8f), new Vector2(200f, 10f));
+            Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -8f), new Vector2(200f, 12f));
             var hint = HudFactory.Label(row, "Hint", font, BodySize, TextAnchor.UpperLeft, DimText);
             hint.text = Loc.Get("spellbook.row_hint");
-            Place(hint.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -21f), new Vector2(220f, 10f));
+            Place(hint.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -26f), new Vector2(240f, 12f));
         }
 
         private static string ElementName(MagicElement element) => Loc.Get("element." + element.ToString().ToLowerInvariant());
@@ -1477,18 +1481,18 @@ namespace ShardsOfTheRealm.UI
 
             var name = HudFactory.Label(row, "Name", font, BodySize, TextAnchor.UpperLeft, BodyColor);
             name.text = upgrade.Name;
-            Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -8f), new Vector2(200f, 10f));
+            Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(42f, -8f), new Vector2(200f, 12f));
 
             var level = upgrades.LevelOf(upgrade);
             var max = upgrade.MaxLevel;
             var levelText = HudFactory.Label(row, "Level", font, BodySize, TextAnchor.UpperRight,
                 level >= max ? TitleColor : DimText);
             levelText.text = $"{level}/{max}";
-            Place(levelText.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(60f, 10f));
+            Place(levelText.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(60f, 12f));
 
             if (max <= MaxPips)
             {
-                var pips = HudFactory.Rect(row, "Pips", new Vector2(0f, 1f), new Vector2(42f, -23f), new Vector2(200f, 6f));
+                var pips = HudFactory.Rect(row, "Pips", new Vector2(0f, 1f), new Vector2(42f, -28f), new Vector2(200f, 6f));
                 for (var i = 0; i < max; i++)
                 {
                     var pip = HudFactory.Fill(pips, "Pip" + i, i < level ? UpgradeIcons.ColorFor(upgrade.category) : PipEmpty);
@@ -1958,7 +1962,7 @@ namespace ShardsOfTheRealm.UI
             view.Frame.raycastTarget = true;
             if (label != null)
             {
-                view.Label = HudFactory.Label(rect, "Label", font, BodySize, TextAnchor.MiddleCenter, SlotLabel);
+                view.Label = HudFactory.Label(rect, "Label", font, SlotLabelSize, TextAnchor.MiddleCenter, SlotLabel);
                 LocalizedText.Set(view.Label, label);
                 view.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 UiFactory.Stretch(view.Label.rectTransform);
