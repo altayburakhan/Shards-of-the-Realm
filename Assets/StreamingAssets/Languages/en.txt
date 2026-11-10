@@ -1104,6 +1104,10 @@ hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>
 hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Dodge</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
 hint.mage.recipe = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na short press then casts it again without touching the bar.
 hint.mage.recipe.touch = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na tap then casts it again without touching the bar.
+hint.mage.start = The mage fights with elements: <color=#ffd966>1</color> Fire, <color=#ffd966>2</color> Water, <color=#ffd966>3</color> Lightning, <color=#ffd966>4</color> Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Left Click</color> casts it. With an empty bar you only fire a weak bolt.
+hint.mage.start.touch = The mage fights with elements: the four <color=#ffd966>element buttons</color> on the right are Fire, Water, Lightning, Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Spell</color> casts it. With an empty bar you only fire a weak bolt.
+hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>1</color> then <color=#ffd966>2</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Left Click</color>.
+hint.mage.try_combine.touch = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>Fire</color> then <color=#ffd966>Water</color> = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Spell</color>.
 spellbook.section = Spells
 spellbook.title = Spellbook
 spellbook.row_hint = Elements and combos

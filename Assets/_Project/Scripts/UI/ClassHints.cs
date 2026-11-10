@@ -21,6 +21,8 @@ namespace ShardsOfTheRealm.UI
             Block, Grit, BashReady, NeedGrit, TrapDodge,
             // Büyücü (SHA-42): ilk element, ilk türetme, ilk tepkime, Yankı dolu, ilk dolu çubuk (tarif).
             MageElement, MageCombine, MageReaction, MageEcho, MageRecipe,
+            // Büyücü rehberi (baştan, sırayla): element tuşları, sonra birleştirmeyi denemek.
+            MageStart, MageTryCombine,
         }
 
         /// <summary>Her sınıfta çıkan ipucu (savaşçı mekaniği gerektirmez).</summary>
@@ -80,6 +82,8 @@ namespace ShardsOfTheRealm.UI
                 Hint.MageReaction => "hint.mage.reaction",
                 Hint.MageEcho => "hint.mage.echo",
                 Hint.MageRecipe => "hint.mage.recipe",
+                Hint.MageStart => "hint.mage.start",
+                Hint.MageTryCombine => "hint.mage.try_combine",
                 _ => "hint.warrior.need_grit",
             };
             var hasTouchText = hint != Hint.Grit && hint != Hint.NeedGrit && hint != Hint.MageCombine && hint != Hint.MageReaction;
@@ -186,6 +190,7 @@ namespace ShardsOfTheRealm.UI
                 return;
             caster.Queue.Changed += OnQueueChanged;
             caster.Queue.Combined += OnCombined;
+            caster.SpellCast += OnSpellCast;
             ElementMarks.AnyReacted += OnReacted;
         }
 
@@ -195,6 +200,7 @@ namespace ShardsOfTheRealm.UI
                 return;
             caster.Queue.Changed -= OnQueueChanged;
             caster.Queue.Combined -= OnCombined;
+            caster.SpellCast -= OnSpellCast;
             ElementMarks.AnyReacted -= OnReacted;
         }
 
@@ -202,12 +208,27 @@ namespace ShardsOfTheRealm.UI
         {
             if (caster == null || caster.Queue.IsEmpty)
                 return;
+            Learned(Hint.MageStart);
             Request(Hint.MageElement);
             if (caster.Queue.IsFull)
                 Request(Hint.MageRecipe);
         }
 
-        private void OnCombined(int slot, MagicElement result) => Request(Hint.MageCombine);
+        private void OnCombined(int slot, MagicElement result)
+        {
+            Learned(Hint.MageTryCombine);
+            Request(Hint.MageCombine);
+        }
+
+        /// <summary>Elementli ilk büyü atıldı: atmayı öğrendi; birleştirmeyi henüz görmediyse onu denemesi istenir.</summary>
+        private void OnSpellCast(ElementSpell? spell, bool around)
+        {
+            if (!spell.HasValue)
+                return;
+            Learned(Hint.MageElement);
+            if (!Seen(Hint.MageCombine))
+                Request(Hint.MageTryCombine);
+        }
 
         private void OnReacted(Gameplay.Combat.Health target, MagicElement reaction) => Request(Hint.MageReaction);
 
@@ -219,6 +240,14 @@ namespace ShardsOfTheRealm.UI
             lastNow = now;
             if (echo != null && echo.IsFull)
                 Request(Hint.MageEcho);
+            // Büyücü rehberi: bölüm başlayınca element tuşları (bir element koyana dek ekranda kalır).
+            if (caster != null)
+            {
+                if (startedAt < 0f)
+                    startedAt = now;
+                if (now - startedAt >= firstDelay)
+                    Request(Hint.MageStart);
+            }
             if (Applies)
             {
                 if (startedAt < 0f)
@@ -258,7 +287,7 @@ namespace ShardsOfTheRealm.UI
             current = hint;
             hasCurrent = true;
             shownAt = now;
-            hideAt = now + (hint == Hint.Block ? 2f * holdSeconds : holdSeconds);
+            hideAt = now + (hint == Hint.Block || hint == Hint.MageStart ? 2f * holdSeconds : holdSeconds);
             PlayerPrefs.SetInt(PrefKey(hint), 1);
             if (label != null)
                 label.text = TextFor(hint);

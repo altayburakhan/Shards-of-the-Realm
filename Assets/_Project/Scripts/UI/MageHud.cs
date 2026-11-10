@@ -110,6 +110,14 @@ namespace ShardsOfTheRealm.UI
             var fill = Ring("EchoFill", Art("mage_echo_fill"), center, true);
             hud.BindEchoArt(fill, glow);
 
+            // Element tuşları her zaman görünür (onboarding): taş yayının iki yanında 1-4 mühürleri. Telefonda element
+            // düğmeleri zaten var.
+            if (!Core.PlatformInfo.IsMobile)
+            {
+                var label = panel.GetComponentInChildren<Text>(true);
+                BuildElementKeys(label != null ? label.font : null);
+            }
+
             var skills = panel.GetComponentInChildren<SkillBar>(true);
             if (skills != null)
             {
@@ -125,6 +133,43 @@ namespace ShardsOfTheRealm.UI
             if (bar != null && skills != null)
                 bar.UseArc(new Vector2(0f, MageHudLayout.OrbY), GemRadius, GemStep, Art("mage_gem"), GemSize,
                     skills.SlotRect(SkillBar.Special), skills.SlotRect(SkillBar.ShieldSpecial));
+        }
+
+        /// <summary>Element mühürleri: tuş numarası ve elementi (panel birimi, panelin alt ortasından).</summary>
+        public static readonly (MagicElement element, string key, Vector2 position)[] ElementKeys =
+        {
+            (MagicElement.Fire, "1", new Vector2(-84f, 92f)), (MagicElement.Water, "2", new Vector2(-62f, 106f)),
+            (MagicElement.Lightning, "3", new Vector2(62f, 106f)), (MagicElement.Earth, "4", new Vector2(84f, 92f)),
+        };
+        public const float ElementKeySize = 20f;
+
+        private void BuildElementKeys(Font font)
+        {
+            var root = HudFactory.Rect(transform, "ElementKeys", new Vector2(0.5f, 0f), new Vector2(0f, -BodyBottom), Vector2.zero);
+            foreach (var (element, key, position) in ElementKeys)
+            {
+                var seal = HudFactory.Rect(root, "Key_" + element, new Vector2(0.5f, 0.5f), position, Vector2.one * ElementKeySize);
+                seal.pivot = new Vector2(0.5f, 0.5f);
+                var gem = Art("mage_gem");
+                if (gem != null)
+                {
+                    var back = HudFactory.Fill(seal, "Back", Color.white);
+                    back.sprite = gem;
+                    back.raycastTarget = false;
+                }
+                var icon = HudFactory.Icon(seal, "Icon", MageCasting.ElementIcon(element), Vector2.one * (ElementKeySize - 2f));
+                icon.raycastTarget = false;
+                if (font == null)
+                    continue;
+                var text = HudFactory.Label(seal, "Number", font, 8, TextAnchor.MiddleCenter, SkillBar.MageKeyText);
+                text.gameObject.AddComponent<Outline>().effectColor = new Color(0.02f, 0.03f, 0.08f, 1f);
+                var rect = text.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+                rect.sizeDelta = new Vector2(12f, 10f);
+                rect.anchoredPosition = new Vector2(0f, -4f);
+                text.text = key;
+                text.raycastTarget = false;
+            }
         }
 
         /// <summary>Sağ alttaki menü kanadı ve düğmeleri büyücü renklerinde (mage_hud_art.py menu: mor tonlar laciverte).</summary>

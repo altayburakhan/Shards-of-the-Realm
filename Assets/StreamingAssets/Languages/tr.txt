@@ -1106,6 +1106,10 @@ hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>Boşl
 hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>Takla</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
 hint.mage.recipe = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>Z</color> ya da <color=#ffd966>R</color> tuşuna basılı tut;\nsonra kısa basınca aynı büyüyü çubuğu bozmadan atarsın.
 hint.mage.recipe.touch = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>Z</color> ya da <color=#ffd966>R</color> düğmesine basılı tut;\nsonra dokununca aynı büyüyü çubuğu bozmadan atarsın.
+hint.mage.start = Büyücü elementlerle savaşır: <color=#ffd966>1</color> Ateş, <color=#ffd966>2</color> Su, <color=#ffd966>3</color> Yıldırım, <color=#ffd966>4</color> Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>Sol Tık</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
+hint.mage.start.touch = Büyücü elementlerle savaşır: sağdaki dört <color=#ffd966>element düğmesi</color> Ateş, Su, Yıldırım, Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>Büyü</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
+hint.mage.try_combine = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>1</color> sonra <color=#ffd966>2</color>: Ateş + Su = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Sol Tık</color>.
+hint.mage.try_combine.touch = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>Ateş</color> sonra <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Büyü</color>.
 spellbook.section = Büyüler
 spellbook.title = Büyü Kitabı
 spellbook.row_hint = Elementler ve birleşmeler

@@ -143,6 +143,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Tarif kaydedildi ya da atıldı (yuva): HUD.</summary>
         public event System.Action<int> RecipeChanged;
         public event System.Action<int> RecipeCast;
+        /// <summary>Büyü atıldı: çubuktan/tariften gelen büyü (boş çubukta null: temel ok) ve çevreye mi atıldığı (ipuçları).</summary>
+        public event System.Action<ElementSpell?, bool> SpellCast;
 
         /// <summary>Yuvadaki tarif (boşsa null).</summary>
         public System.Collections.Generic.IReadOnlyList<MagicElement> Recipe(int slot) =>
@@ -217,6 +219,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 }
             }
             Combat.PlayGesture();
+            SpellCast?.Invoke(spell, around);
             return true;
         }
 
