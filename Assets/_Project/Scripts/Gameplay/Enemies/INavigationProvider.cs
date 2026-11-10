@@ -10,5 +10,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     {
         /// <summary>Dünya konumundan oyuncuya giden yolun yönü (birim vektör). Yol yoksa false.</summary>
         bool TryGetDirection(Vector2 worldPosition, out Vector2 direction);
+
+        /// <summary>Dünya konumundan oyuncuya kaç hücre yürünür (duvarları dolanarak). Yol yoksa false.</summary>
+        bool TryGetSteps(Vector2 worldPosition, out int steps);
     }
 }

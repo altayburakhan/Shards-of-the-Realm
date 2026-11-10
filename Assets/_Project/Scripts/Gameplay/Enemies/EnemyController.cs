@@ -305,6 +305,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void FixedUpdate()
         {
+            advancing = false;
             if (brain == null || brain.State == EnemyState.Dead)
                 return;
 
@@ -356,9 +357,11 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 wander?.Restart(body.position, Time.time);
 
             if (brain.WantsToMove)
-                body.linearVelocity = toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance))
-                    ? ChaseDirection(toTarget) * MoveSpeed
-                    : Vector2.zero;
+            {
+                advancing = toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance));
+                var direction = advancing ? ChaseDirection(toTarget) : Vector2.zero;
+                body.linearVelocity = advancing && !WaitsInLine(direction) ? direction * MoveSpeed : Vector2.zero;
+            }
             else if (brain.State == EnemyState.Idle && wander != null)
                 body.linearVelocity = wander.Tick(Time.time, body.position, CanWander) *
                                       (MoveSpeed * EnemyWander.SpeedFraction);
@@ -536,6 +539,87 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 return direction;
 
             return toTarget.normalized;
+        }
+
+        /// <summary>Sıra beklerken önündeki yoldaşına bu kadar yakınsa durur (birim).</summary>
+        private const float QueueProbe = 0.2f;
+        /// <summary>Bu kadar sn bekleyip öndeki ilerlemezse (ör. tünele sığmayan iri düşman) kısa süre ittirir.</summary>
+        public const float MaxQueueSeconds = 1f;
+        private const float QueuePushSeconds = 0.5f;
+
+        private static readonly RaycastHit2D[] QueueHits = new RaycastHit2D[8];
+        private static readonly ContactFilter2D QueueFilter = new ContactFilter2D { useTriggers = false };
+        private bool advancing;
+        private static int queueCounter;
+        /// <summary>Oyuncuya eşit uzaklıktaki iki düşmandan önce doğan önde sayılır (ikisi birden beklemesin).</summary>
+        private readonly int queueOrder = ++queueCounter;
+        private float queuedSince = -1f;
+        private float queuePushUntil = float.NegativeInfinity;
+        private CircleCollider2D bodyCircle;
+
+        /// <summary>
+        /// Sıra bekleme (SHA-6): aynı taraftan bir düşman tam önündeyse ve oyuncuya ondan daha uzaksa durur, onu ittirmez.
+        /// Yoksa iki düşman dar tünel ağzına aynı anda yüklenip birbirini duvar köşelerine sıkıştırıyor, ikisi de giremiyordu.
+        /// Öndeki 1 sn içinde ilerlemezse kısa süre ittirir (öndeki tünele sığmayan iri bir düşmansa sonsuza dek beklemesin).
+        /// </summary>
+        private bool WaitsInLine(Vector2 direction)
+        {
+            if (Time.time < queuePushUntil || !BehindAlly(direction))
+            {
+                queuedSince = -1f;
+                return false;
+            }
+            if (queuedSince < 0f)
+                queuedSince = Time.time;
+            else if (Time.time - queuedSince > MaxQueueSeconds)
+            {
+                queuedSince = -1f;
+                queuePushUntil = Time.time + QueuePushSeconds;
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Yürüdüğü yönde, ona değecek kadar yakında, oyuncuya daha yakın ve ilerlemek isteyen bir yoldaşı var mı?</summary>
+        private bool BehindAlly(Vector2 direction)
+        {
+            if (direction.sqrMagnitude < 0.0001f)
+                return false;
+            var count = Physics2D.CircleCast(BodyCenter, BodyRadius * 0.95f, direction, QueueFilter, QueueHits, QueueProbe);
+            var myRank = float.NaN;
+            for (var i = 0; i < count; i++)
+            {
+                var other = QueueHits[i].rigidbody != null ? QueueHits[i].rigidbody.GetComponent<EnemyController>() : null;
+                if (other == null || other == this || !other.advancing || other.hostile != hostile ||
+                    Vector2.Dot(other.body.position - body.position, direction) <= 0f)
+                    continue;
+                if (float.IsNaN(myRank))
+                    myRank = QueueRank(body.position);
+                var theirRank = QueueRank(other.body.position);
+                if (theirRank < myRank || (Mathf.Approximately(theirRank, myRank) && other.queueOrder < queueOrder))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Sıradaki yeri: oyuncuya yürüme adımı (yol bulucu varsa), eşitse düz mesafe; küçük olan öndedir.</summary>
+        private float QueueRank(Vector2 position)
+        {
+            var straight = Target != null ? Vector2.Distance(position, Target.position) : 0f;
+            return Navigation != null && Navigation.TryGetSteps(position, out var steps)
+                ? steps + Mathf.Min(straight, 999f) * 0.001f
+                : straight;
+        }
+
+        /// <summary>Çarpışma çemberinin dünyadaki merkezi (kök konumdan biraz aşağıda olabilir).</summary>
+        private Vector2 BodyCenter
+        {
+            get
+            {
+                if (bodyCircle == null && !TryGetComponent(out bodyCircle))
+                    return body.position;
+                return body.position + (Vector2)Vector3.Scale(bodyCircle.offset, transform.lossyScale);
+            }
         }
 
         private float bodyRadius = -1f;
