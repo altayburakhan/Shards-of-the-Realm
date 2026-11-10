@@ -70,8 +70,8 @@ class.mage.overview = Spells are not handed to you: queue Fire, Water, Lightning
 class.mage.controls = <color=#ffd966>1 2 3 4</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Left Click</color>  Cast forward\n<color=#ffd966>Right Click</color>  Cast around you\n<color=#ffd966>Space</color>  Teleport\n<color=#ffd966>Z / R</color>  Cast recipe (hold: save the bar)
 class.mage.controls.touch = <color=#ffd966>Element buttons</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Cast</color>  Drag to aim, release to cast forward\n<color=#ffd966>Around</color>  Cast around you\n<color=#ffd966>Dodge</color>  Teleport\n<color=#ffd966>Z / R</color>  Cast recipe (hold: save the bar)
 class.mage.feature_title = Class feature: Echo
-class.mage.feature = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the crescents beside the health orb.
-class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the crescents beside the health orb.
+class.mage.feature = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
+class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
 class.ranger.name = Ranger
 class.locked = Coming soon.
 class.unknown = Class
@@ -1516,7 +1516,7 @@ reaction.storm = STORM!
 reaction.thunder = THUNDER!
 reaction.crystal = CRYSTAL!
 
-# Echo (mage class feature, HUD crescents)
+# Echo (mage class feature, HUD ring)
 hud.echo.name = Echo
 hud.echo.class = Mage class feature
 hud.echo.tip = Fills as you fuse elements and trigger reactions on enemies; casting the same element over and over does not.\nEvery teleport leaves a faint Echo where you left.\nTeleport while it is full and the Echo becomes a ghost: for {0} s it recasts every spell you cast from where it stands.
