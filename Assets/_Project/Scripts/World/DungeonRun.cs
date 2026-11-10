@@ -206,8 +206,17 @@ namespace ShardsOfTheRealm.World
         /// <summary>Seçim bekleyen yükseltme teklifi (yoksa boş).</summary>
         public IReadOnlyList<UpgradeDefinition> PendingUpgradeOffer { get; private set; } = new UpgradeDefinition[0];
         public bool IsAwaitingUpgradeChoice => PendingUpgradeOffer.Count > 0;
-        /// <summary>Bekleyen teklifin başlığı (ChestOfferTitle ya da OrbOfferTitle).</summary>
-        public string PendingUpgradeTitle { get; private set; } = ChestOfferTitle;
+        /// <summary>
+        /// Bekleyen teklifin başlığı (ChestOfferTitle ya da OrbOfferTitle). Alan başlatıcısında Loc okunmaz: dil ilk kez
+        /// yüklenirken PlayerPrefs okur, Unity bunu nesne kurulurken yasaklar ("GetString is not allowed to be called from a
+        /// MonoBehaviour constructor"). Başlık ilk okunduğunda çözülür.
+        /// </summary>
+        public string PendingUpgradeTitle
+        {
+            get => pendingUpgradeTitle ?? ChestOfferTitle;
+            private set => pendingUpgradeTitle = value;
+        }
+        private string pendingUpgradeTitle;
         public int UpgradeOrbsCollected { get; private set; }
         public int ChestsOpened { get; private set; }
         public int EnemiesRemaining => spawnDirector != null ? spawnDirector.Enemies.Remaining : 0;
