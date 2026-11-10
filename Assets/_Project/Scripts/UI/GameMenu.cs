@@ -1706,7 +1706,14 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Küçük haritanın kenarı ve sol üst köşedeki yeri (canvas birimi): güç simgeleri ve lanet yazısının altı.</summary>
-        public const float MinimapSize = 72f;
+        public const float MinimapSize = 88f;
+        /// <summary>
+        /// Çerçeve çiziminin (equipment_slot, 192 px, dilimsiz) ahşap kenarı ve iç gölgesi 34 piksel: harita her yandan bu
+        /// oranda içeride durur (eskiden 5 birimdi, ahşabın üstüne taşıyordu: SHA-61).
+        /// </summary>
+        public const float MinimapFrameFraction = 34f / 192f;
+        /// <summary>Küçük harita kendi tuvalinde, kök arayüzün altında: güç seçimi gibi ekranların üstüne çıkmasın.</summary>
+        public const int MinimapSortingOrder = -1;
         public static readonly Vector2 MinimapOffset = new Vector2(8f, -52f);
 
         /// <summary>
@@ -1718,6 +1725,9 @@ namespace ShardsOfTheRealm.UI
                 return;
             var area = HudFactory.Rect(root, "Minimap", new Vector2(0f, 1f), MinimapOffset, Vector2.one * MinimapSize);
             area.pivot = new Vector2(0f, 1f);
+            var layer = area.gameObject.AddComponent<Canvas>();
+            layer.overrideSorting = true;
+            layer.sortingOrder = MinimapSortingOrder;
             if (itemFrame != null)
                 HudFactory.Sliced(area, "Frame", itemFrame);
             else
@@ -1727,8 +1737,9 @@ namespace ShardsOfTheRealm.UI
             var raw = view.GetComponent<RawImage>();
             raw.raycastTarget = false;
             UiFactory.Stretch(raw.rectTransform);
-            raw.rectTransform.offsetMin = new Vector2(5f, 5f);
-            raw.rectTransform.offsetMax = new Vector2(-5f, -5f);
+            var inset = Mathf.Ceil(MinimapSize * MinimapFrameFraction);
+            raw.rectTransform.offsetMin = new Vector2(inset, inset);
+            raw.rectTransform.offsetMax = new Vector2(-inset, -inset);
             area.gameObject.AddComponent<Minimap>().Bind(() => exploration, raw, MapMarkers);
         }
 

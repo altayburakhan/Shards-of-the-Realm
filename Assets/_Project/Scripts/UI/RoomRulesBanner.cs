@@ -136,6 +136,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Yazıları ve saydamlığı zamana göre günceller (testlerde elle).</summary>
         public void Refresh(float now)
         {
+            // Oyun duraklatılmışken (güç seçimi, parşömen ekranı) yazılar o ekranların başlığına binmesin.
+            var paused = Application.isPlaying && Time.timeScale <= 0f;
             if (title != null)
             {
                 var announcing = announcement.Length > 0 && now - announcedAt < AnnounceSeconds;
@@ -147,13 +149,13 @@ namespace ShardsOfTheRealm.UI
                 var color = title.color;
                 color.a = alpha;
                 title.color = color;
-                title.enabled = alpha > 0f;
+                title.enabled = alpha > 0f && !paused;
             }
             if (timer != null)
             {
                 var running = rules != null && rules.IsTimerRunning;
                 var hunting = rules != null && rules.IsRelicHuntActive;
-                timer.enabled = running || hunting;
+                timer.enabled = (running || hunting) && !paused;
                 if (running)
                     timer.text = FormatTimer(rules.TimeLeft);
                 else if (hunting)
