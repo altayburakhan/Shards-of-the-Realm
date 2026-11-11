@@ -217,6 +217,7 @@ namespace ShardsOfTheRealm.UI
         private bool arc;
         private float arcRadius;
         private float arcStep;
+        private float arcBase;
         public const float ArcOrbSize = 28f;
         public const float ArcRecipeOrbSize = 15f;
 
@@ -228,11 +229,12 @@ namespace ShardsOfTheRealm.UI
         /// üstünde altıgen taşlar. Tarif yuvaları Z / R yetenek yuvalarının içine geçer (çerçevesiz, yalnız küreler).
         /// </summary>
         public void UseArc(Vector2 center, float radius, float step, Sprite gem, Vector2 gemSize, RectTransform recipeZ,
-            RectTransform recipeR)
+            RectTransform recipeR, float baseAngle = 0f)
         {
             arc = true;
             arcRadius = radius;
             arcStep = step;
+            arcBase = baseAngle;
             var rect = (RectTransform)transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0.5f);
@@ -267,10 +269,12 @@ namespace ShardsOfTheRealm.UI
             Layout();
         }
 
-        /// <summary>Yay düzeninde i. taşın yeri (n taş, tepe ortada; soldan sağa).</summary>
-        public static Vector2 ArcPosition(int i, int n, float radius, float step)
+        /// <summary>
+        /// Yay düzeninde i. taşın yeri (n taş, yayın ortası baseAngle'da: 0 tepe, 90 sağ; saat yönünde sıralanır).
+        /// </summary>
+        public static Vector2 ArcPosition(int i, int n, float radius, float step, float baseAngle = 0f)
         {
-            var angle = (i - (n - 1) / 2f) * step * Mathf.Deg2Rad;
+            var angle = (baseAngle + (i - (n - 1) / 2f) * step) * Mathf.Deg2Rad;
             return new Vector2(Mathf.Sin(angle) * radius, Mathf.Cos(angle) * radius);
         }
 
@@ -289,7 +293,7 @@ namespace ShardsOfTheRealm.UI
                 {
                     var slot = (RectTransform)frames[i].transform.parent;
                     slot.gameObject.SetActive(i < SlotCount);
-                    slot.anchoredPosition = ArcPosition(i, SlotCount, arcRadius, arcStep);
+                    slot.anchoredPosition = ArcPosition(i, SlotCount, arcRadius, arcStep, arcBase);
                 }
                 dirty = true;
                 return;

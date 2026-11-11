@@ -21,6 +21,12 @@ namespace ShardsOfTheRealm.UI
         public static readonly Vector2 BodySize = new Vector2(560f, 128f);
         public const float BodyBottom = -6f;
         public const float AstrolabeSize = 128f;
+        /// <summary>
+        /// Telefonda HUD sol üst köşede ve kanatlar gizli: büyü kitabı sayfaları yerine yalnız usturlap (gövdenin ortasındaki
+        /// kare) ve element taşları kürenin üstünde ekrandan taşmasın diye sağında (SHA-84).
+        /// </summary>
+        public const string MobileBodyArt = "mage_hud_astrolabe";
+        public const float MobileGemAngle = 90f;
 
         /// <summary>Yetenek yuvalarının merkezleri (SkillBar sırasıyla: Büyü, Çevre, Işınlanma, Z, R, İksir).</summary>
         public static readonly Vector2[] SlotCenters =
@@ -72,10 +78,12 @@ namespace ShardsOfTheRealm.UI
             var existing = panel.GetComponentInChildren<MageHud>(true);
             if (existing != null)
                 return existing;
-            var body = Art("mage_hud_body");
+            var mobile = Core.PlatformInfo.IsMobile;
+            var body = (mobile ? Art(MobileBodyArt) : null) ?? Art("mage_hud_body");
             if (body == null)
                 return null;
-            var root = HudFactory.Rect(panel, BodyName, new Vector2(0.5f, 0f), new Vector2(0f, BodyBottom), BodySize);
+            var size = mobile && body.name.StartsWith(MobileBodyArt) ? Vector2.one * AstrolabeSize : BodySize;
+            var root = HudFactory.Rect(panel, BodyName, new Vector2(0.5f, 0f), new Vector2(0f, BodyBottom), size);
             root.pivot = new Vector2(0.5f, 0f);
             root.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             root.SetAsFirstSibling();
@@ -132,7 +140,8 @@ namespace ShardsOfTheRealm.UI
             var bar = ElementBar.TryAttach();
             if (bar != null && skills != null)
                 bar.UseArc(new Vector2(0f, MageHudLayout.OrbY), GemRadius, GemStep, Art("mage_gem"), GemSize,
-                    skills.SlotRect(SkillBar.Special), skills.SlotRect(SkillBar.ShieldSpecial));
+                    skills.SlotRect(SkillBar.Special), skills.SlotRect(SkillBar.ShieldSpecial),
+                    Core.PlatformInfo.IsMobile ? MobileGemAngle : 0f);
         }
 
         /// <summary>Element mühürleri: tuş numarası ve elementi (panel birimi, panelin alt ortasından).</summary>

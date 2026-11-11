@@ -250,6 +250,8 @@ def cmd_build(src_dir, out_dir):
     paste(body, astro, BODY_W // 2 - ASTRO // 2, BODY_H + BODY_BOTTOM - ORB_Y - ASTRO // 2)
     def save(name, px): write_png(os.path.join(out_dir, name + '.png'), len(px[0]), len(px), px)
     save('mage_hud_body', body)
+    # Telefonda sayfalar gizli: yalniz usturlap (govdenin ortasindaki kareyle ayni, SHA-84).
+    save('mage_hud_astrolabe', astro)
     save('mage_echo_fill', echo_ring())
     save('mage_echo_glow', echo_ring(True))
     for key, (x, y, w, h) in CROPS.items():
