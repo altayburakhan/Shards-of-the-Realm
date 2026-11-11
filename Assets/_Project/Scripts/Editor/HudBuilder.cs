@@ -317,7 +317,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string ClassHintsName = "ClassHints";
         // İpucu kutusu HUD gövdesinin ve durum şeridinin üstünde, ortada; yazı HUD'dan iri (okunsun diye ölçeksiz).
         private const float HintBottom = 96f;
-        private const float HintWidth = 300f;
+        private const float HintWidth = ClassHints.BoxWidth;
 
         /// <summary>Sınıf mekaniğini öğreten ipucu kutusu (ClassHints): koyu cam, ortalı yazı; saydam başlar.</summary>
         public static ClassHints BuildClassHints(GameObject canvas, PlayerCombat combat, Font font)

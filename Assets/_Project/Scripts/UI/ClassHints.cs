@@ -146,6 +146,60 @@ namespace ShardsOfTheRealm.UI
                 hideAt = Mathf.Min(hideAt, lastNow);
         }
 
+        /// <summary>Oyuncu kutuya tıkladı / dokundu: ipucu hemen söner (görülmüş sayılır, bir daha çıkmaz).</summary>
+        public void Dismiss()
+        {
+            if (hasCurrent)
+                hideAt = Mathf.Min(hideAt, lastNow);
+        }
+
+        /// <summary>Kutu HUD'dan küçük çizilir (yazı okunur kalır) ve bu genişlikte satır kaydırır.</summary>
+        public const float BoxScale = 0.8f;
+        public const float BoxWidth = 240f;
+        /// <summary>Kutu üst ortada: ortada oyuncu, altta HUD (telefonda dokunmatik tuşlar) var.</summary>
+        public static readonly Vector2 TopPosition = new Vector2(0f, -6f);
+
+        private void Start() => ApplyLayout();
+
+        /// <summary>
+        /// Kutunun boyu ve yeri (sahnede kurulu kutuyu da çalışırken düzeltir): küçültülür, oyuncunun üstüne binmesin
+        /// diye üst ortaya taşınır; tıklanınca / dokununca kapansın diye düğme ve köşede küçük bir çarpı eklenir.
+        /// </summary>
+        public void ApplyLayout()
+        {
+            var rect = (RectTransform)transform;
+            rect.localScale = Vector3.one * BoxScale;
+            rect.sizeDelta = new Vector2(BoxWidth, rect.sizeDelta.y);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = TopPosition;
+            var frame = transform.Find("Frame");
+            if (frame != null && frame.TryGetComponent(out Image image))
+                image.raycastTarget = true;
+            if (!TryGetComponent(out Button button))
+            {
+                button = gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(Dismiss);
+            }
+            if (label != null && transform.Find("Close") == null)
+            {
+                var close = new GameObject("Close", typeof(RectTransform), typeof(Text), typeof(LayoutElement));
+                close.GetComponent<LayoutElement>().ignoreLayout = true;
+                var closeRect = (RectTransform)close.transform;
+                closeRect.SetParent(transform, false);
+                closeRect.anchorMin = closeRect.anchorMax = closeRect.pivot = Vector2.one;
+                closeRect.anchoredPosition = new Vector2(-3f, -1f);
+                closeRect.sizeDelta = new Vector2(10f, 10f);
+                var text = close.GetComponent<Text>();
+                text.font = label.font;
+                text.fontSize = label.fontSize;
+                text.alignment = TextAnchor.UpperRight;
+                text.color = new Color(1f, 1f, 1f, 0.55f);
+                text.raycastTarget = false;
+                text.text = "x";
+            }
+        }
+
         private void OnEnable() => Subscribe();
         private void OnDisable() => Unsubscribe();
 
@@ -345,7 +399,11 @@ namespace ShardsOfTheRealm.UI
                     Show(next, now);
             }
             if (group != null)
+            {
                 group.alpha = hasCurrent ? Alpha(now - shownAt, hideAt - shownAt) : 0f;
+                // Yalnızca görünürken tıklanır; sönerken ve kapalıyken altındakine dokunulur.
+                group.blocksRaycasts = group.interactable = hasCurrent && now < hideAt;
+            }
         }
 
         /// <summary>Saydamlık: önce belirir, bekler, sonra solar.</summary>
