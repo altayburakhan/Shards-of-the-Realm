@@ -2273,8 +2273,8 @@ namespace ShardsOfTheRealm.UI
             $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> {Loc.Get("gamemenu.map.exit")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(AngelColor)}>■</color> {Loc.Get("gamemenu.map.angel")}   " +
-            (PlatformInfo.IsMobile ? string.Empty : Loc.Get("gamemenu.map.zoom") + "   ") +
-            Loc.Get("gamemenu.map.close");
+            // Telefonda tekerlek ve M tuşu yok (kapatmak için köşedeki çarpı).
+            (PlatformInfo.IsMobile ? string.Empty : Loc.Get("gamemenu.map.zoom") + "   " + Loc.Get("gamemenu.map.close"));
 
         /// <summary>Ses satırı, menünün renklerinde: mor kristal dolgu, gümüş tutamaç, çivit oluk (ana menüdeki altın kalır).</summary>
         private Slider VolumeRow(RectTransform page, string name, string labelKey, float y)

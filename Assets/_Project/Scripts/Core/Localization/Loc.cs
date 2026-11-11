@@ -80,10 +80,38 @@ namespace ShardsOfTheRealm.Core.Localization
         public static string Capitalize(string text) =>
             string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0], Culture) + text.Substring(1);
 
-        /// <summary>Anahtarın metni (seçili dil, yoksa Türkçe, o da yoksa "#anahtar").</summary>
+        /// <summary>
+        /// Telefon metni: telefonda "anahtar.touch" varsa "anahtar" yerine o gelir (klavye / fare yazıları yerine dokunma;
+        /// ör. "Esc: Atla" yerine "Geçmek için dokun"). Yalnız dil dosyasına satır eklemek yeter.
+        /// </summary>
+        public const string TouchSuffix = ".touch";
+
+        private static bool OnTouch
+        {
+            get
+            {
+                try
+                {
+                    return PlatformInfo.IsMobile;
+                }
+                catch (UnityException)
+                {
+                    // Editörde EditorPrefs her yerden okunamaz (ör. serileştirme sırasında): bilgisayar metni.
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>Anahtarın metni (seçili dil, yoksa Türkçe, o da yoksa "#anahtar"); telefonda varsa ".touch" sürümü.</summary>
         public static string Get(string key)
         {
             EnsureLoaded();
+            if (key != null && OnTouch && !key.EndsWith(TouchSuffix, StringComparison.Ordinal))
+            {
+                var touchKey = key + TouchSuffix;
+                if (current.TryGetValue(touchKey, out var touch) || fallback.TryGetValue(touchKey, out touch))
+                    return touch;
+            }
             if (key != null && current.TryGetValue(key, out var value))
                 return value;
             if (key != null && fallback.TryGetValue(key, out value))

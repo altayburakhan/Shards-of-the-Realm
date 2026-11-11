@@ -61,6 +61,7 @@ menu.quit = Çıkış
 menu.class_select = Sınıf seç
 menu.class_select_camp = Kamp için sınıf seç
 menu.class_hint = Bir sınıfın üstüne gel.
+menu.class_hint.touch = Bir sınıfa dokun.
 
 # ------------------------------------------------------------
 # Sınıflar
@@ -512,6 +513,7 @@ synergy.lost_ruins.description = Haritada birbirine bağlı ışınlanma kapıla
 # ------------------------------------------------------------
 camp.title = Kamp · {0}
 camp.hint = Bir gelişimin üstüne gel · Sürükleyerek kaydır.
+camp.hint.touch = Bir gelişime dokun · Sürükleyerek kaydır.
 camp.requirement = {0} seviye {1}
 camp.requirement_and = {0} ve {1}
 camp.locked = Kilitli: {0} gerekir
@@ -556,6 +558,7 @@ gamemenu.slot_empty = {0} yok
 gamemenu.worn = Takılı:
 gamemenu.slot_soon = Bu yuvaya takılacak eşyalar yakında.
 gamemenu.slot_drag = Boş: çantadan bir {0} sürükle ya da çift tıkla.
+gamemenu.slot_drag.touch = Boş: çantadan bir {0} sürükle ya da ona çift dokun.
 gamemenu.weapon_locked = Kılıç elden boşa çıkarılamaz; başka bir kılıçla değiştir.
 gamemenu.section.equipment = Ekipman
 gamemenu.section.character = Karakter
@@ -579,6 +582,7 @@ gamemenu.section.bag = Çanta
 gamemenu.section.scrolls = Parşömenler
 gamemenu.no_scrolls = Parşömen yok
 gamemenu.bag_hint = Çift tık: tak, çıkar   Sürükle: taşı\nSağ tık ya da dışarı bırak: yere at
+gamemenu.bag_hint.touch = Çift dokun: tak, çıkar   Sürükle: taşı\nDışarı bırak: yere at
 gamemenu.no_map = Harita yok
 gamemenu.map.you = Sen
 gamemenu.map.exit = Çıkış
@@ -826,6 +830,7 @@ effect.focus_chain_jumps = Fırtına zinciri +{0} sıçrama
 effect.focus_heavy_pierce = Ağır mermiler {0} düşman deler
 effect.set_staff_derived_every = her {0}. atışın başında çubuğa takımın türetilmiş elementi gelir
 ability.shield_bash = Kalkan vuruşu: sağ tık basılıyken sol tık
+ability.shield_bash.touch = Kalkan vuruşu: Blok basılıyken Saldırı
 ability.break_traps = Kılıcın değdiği tuzakları kırar
 ability.placeable_wall = R: yere duvar olarak dikilir, R ile geri alınır
 
@@ -991,6 +996,7 @@ scrolls.effects = Etkiler
 scrolls.hint_no_selection = Birleştirmek için {0} ile {1} arası parşömen seç.
 scrolls.hint_one_more = En az bir parşömen daha seç.
 scrolls.hint_hover = Bir parşömenin üstüne gel: ne yaptığını gör. Tıkla: seç.
+scrolls.hint_hover.touch = Bir parşömene dokun: ne yaptığını görür ve seçersin.
 scrolls.no_change = (ayarlarda değişiklik yok)
 scrolls.rule_short = Kural: {0}
 scrolls.rule_line = {0}: {1}
@@ -1105,6 +1111,7 @@ hud.health_shield = Can {0}/{1} +{2}
 hud.grit.name = Gerilim
 hud.grit.class = Savaşçının sınıf özelliği
 hud.grit.tip = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Sol Tık: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
+hud.grit.tip.touch = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Saldırı: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
 hint.warrior.block = <color=#ffd966>Sağ Tık</color> basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
 hint.warrior.block.touch = <color=#ffd966>Blok</color> tuşuna basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
 hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak birikir (kürenin yanındaki hilaller).\nVuruştan hemen önce kalkanı kaldırırsan {0} katı dolar.
@@ -1225,24 +1232,31 @@ rules.reward.orb_many = {0} özellik küresi
 # Dünya
 # ------------------------------------------------------------
 world.altar.prompt = [E] Kan sun: bir güç
+world.altar.prompt.touch = Kan sun: bir güç
 world.altar.too_weak = Canın yetmez
 world.angel.prompt = [E] Konuş
+world.angel.prompt.touch = Konuş
 world.angel.line1 = Altının artık bende güvende... yolcu.
 world.angel.line2 = Ölüm seni bulsa da bu altın kaybolmaz.
 world.angel.line3 = Yükünü bana bırak... Yolun açık olsun.
 world.angel.line4 = Her ruh bir gün bana gelir. Altının şimdiden...
 world.angel.secured = +{0} güvende
 world.shrine.prompt = [E] Meydan oku
+world.shrine.prompt.touch = Meydan oku
 world.shrine.cursed_prompt = [E] Lanetli Arenaya gir
+world.shrine.cursed_prompt.touch = Lanetli Arenaya gir
 world.shrine.wave = Dalga {0}/{1}
 world.wave = {0}. Dalga
 world.wave_last = {0}. Dalga (son)
 world.oracle.prompt = [E] Kehanete dokun
+world.oracle.prompt.touch = Kehanete dokun
 world.oracle.silent = Kehanet susuyor
 world.oracle.silent_clean = Kehanet susuyor (bölüm temiz)
 world.pickup.prompt = [E] Al: {0}
+world.pickup.prompt.touch = Al: {0}
 world.pickup.bag_full = Çanta dolu
 world.cursed_chest.prompt = [E] Lanetli sandığı aç
+world.cursed_chest.prompt.touch = Lanetli sandığı aç
 
 # ------------------------------------------------------------
 # Sandbox hile paneli
@@ -1276,6 +1290,7 @@ shard.complete = Kristal tamamlandı!
 shard.unlocked = Yeni güç açıldı: {0}
 shard.unlocked_hint = Sonraki run'larda sandıklardan çıkabilir.
 shard.continue = Devam (E / Boşluk)
+shard.continue.touch = Devam etmek için dokun
 camp.tablet_reward = Üç parça toplanınca açılır: {0}
 sandbox.give_shard = Kristal parçası ver
 sandbox.reset_shards = Parçaları sıfırla
@@ -1292,6 +1307,7 @@ story.2 = Bir gece kristal çatladı ve gökte paramparça oldu. Parçaları ate
 story.3 = Parçaların düştüğü yerler çarpıklaştı. Zindanlar canavarlarla doldu; oraya girenler aklını ve insanlığını yitirdi.
 story.4 = Sen, o karanlığa girmeye cesaret eden tek kişisin. Her parçayı geri al, kristali yeniden birleştir ve diyarı kurtar.
 story.skip_hint = Esc: Atla
+story.skip_hint.touch = Geçmek için dokun
 menu.story = Hikâye
 
 # Durum şeridi (can barının üstündeki yük simgeleri)

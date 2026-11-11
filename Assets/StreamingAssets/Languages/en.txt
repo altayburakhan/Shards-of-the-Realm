@@ -59,6 +59,7 @@ menu.quit = Quit
 menu.class_select = Choose a class
 menu.class_select_camp = Choose a class for the Camp
 menu.class_hint = Hover over a class.
+menu.class_hint.touch = Tap a class.
 
 # ------------------------------------------------------------
 # Classes
@@ -510,6 +511,7 @@ synergy.lost_ruins.description = Linked teleport gates on the map: they connect 
 # ------------------------------------------------------------
 camp.title = Camp · {0}
 camp.hint = Hover over an upgrade · Drag to pan, scroll to zoom.
+camp.hint.touch = Tap an upgrade · Drag to pan.
 camp.requirement = {0} level {1}
 camp.requirement_and = {0} and {1}
 camp.locked = Locked: requires {0}
@@ -554,6 +556,7 @@ gamemenu.slot_empty = No {0}
 gamemenu.worn = Equipped:
 gamemenu.slot_soon = Items for this slot are coming soon.
 gamemenu.slot_drag = Empty: drag a {0} from the bag or double-click it.
+gamemenu.slot_drag.touch = Empty: drag a {0} from the bag or double-tap it.
 gamemenu.weapon_locked = The sword can't be unequipped; swap it with another sword.
 gamemenu.section.equipment = Equipment
 gamemenu.section.character = Character
@@ -577,6 +580,7 @@ gamemenu.section.bag = Bag
 gamemenu.section.scrolls = Scrolls
 gamemenu.no_scrolls = No scrolls
 gamemenu.bag_hint = Double-click: equip, unequip   Drag: move\nRight-click or drop outside: throw away
+gamemenu.bag_hint.touch = Double-tap: equip, unequip   Drag: move\nDrop outside: throw away
 gamemenu.no_map = No map
 gamemenu.map.you = You
 gamemenu.map.exit = Exit
@@ -824,6 +828,7 @@ effect.focus_chain_jumps = Storm chain +{0} jump
 effect.focus_heavy_pierce = Heavy bolts pierce {0} enemies
 effect.set_staff_derived_every = every {0}th cast starts with the set's combined element on the bar
 ability.shield_bash = Shield bash: left click while holding right click
+ability.shield_bash.touch = Shield bash: Attack while holding Block
 ability.break_traps = Breaks the traps your sword touches
 ability.placeable_wall = R: plant it as a wall, take it back with R
 
@@ -989,6 +994,7 @@ scrolls.effects = Effects
 scrolls.hint_no_selection = Select {0} to {1} scrolls to combine.
 scrolls.hint_one_more = Select at least one more scroll.
 scrolls.hint_hover = Hover over a scroll to see what it does. Click to select.
+scrolls.hint_hover.touch = Tap a scroll to see what it does and select it.
 scrolls.no_change = (no change to the settings)
 scrolls.rule_short = Rule: {0}
 scrolls.rule_line = {0}: {1}
@@ -1103,6 +1109,7 @@ hud.health_shield = HP {0}/{1} +{2}
 hud.grit.name = Grit
 hud.grit.class = Warrior class feature
 hud.grit.tip = Damage you block with your shield builds up here.\nRaise the shield right before a hit (perfect block) to gain {0}x as much.\nWith at least {1} Grit, left click while holding your shield: Shield Strike.\nIt slowly fades if you stop blocking.
+hud.grit.tip.touch = Damage you block with your shield builds up here.\nRaise the shield right before a hit (perfect block) to gain {0}x as much.\nWith at least {1} Grit, press Attack while holding your shield: Shield Strike.\nIt slowly fades if you stop blocking.
 hint.warrior.block = Hold <color=#ffd966>Right Click</color> to raise your shield.\nIt cuts the damage of hits coming from the front.
 hint.warrior.block.touch = Hold the <color=#ffd966>Block</color> button to raise your shield.\nIt cuts the damage of hits coming from the front.
 hint.warrior.grit = Damage you block builds up as <color=#c8b0ff>Grit</color> (the crescents beside the orb).\nRaise the shield right before a hit to gain {0}x as much.
@@ -1223,24 +1230,31 @@ rules.reward.orb_many = {0} trait orbs
 # World
 # ------------------------------------------------------------
 world.altar.prompt = [E] Offer blood: a power
+world.altar.prompt.touch = Offer blood: a power
 world.altar.too_weak = Not enough health
 world.angel.prompt = [E] Talk
+world.angel.prompt.touch = Talk
 world.angel.line1 = Your gold is safe with me now, traveler.
 world.angel.line2 = Even if death finds you, this gold will not be lost.
 world.angel.line3 = Leave your burden with me. May your path be clear.
 world.angel.line4 = Every soul comes to me one day. Your gold already has.
 world.angel.secured = +{0} secured
 world.shrine.prompt = [E] Take the challenge
+world.shrine.prompt.touch = Take the challenge
 world.shrine.cursed_prompt = [E] Enter the Cursed Arena
+world.shrine.cursed_prompt.touch = Enter the Cursed Arena
 world.shrine.wave = Wave {0}/{1}
 world.wave = Wave {0}
 world.wave_last = Wave {0} (final)
 world.oracle.prompt = [E] Touch the prophecy
+world.oracle.prompt.touch = Touch the prophecy
 world.oracle.silent = The oracle is silent
 world.oracle.silent_clean = The oracle is silent (floor cleared)
 world.pickup.prompt = [E] Take: {0}
+world.pickup.prompt.touch = Take: {0}
 world.pickup.bag_full = Bag full
 world.cursed_chest.prompt = [E] Open the cursed chest
+world.cursed_chest.prompt.touch = Open the cursed chest
 
 # ------------------------------------------------------------
 # Sandbox cheat panel
@@ -1274,6 +1288,7 @@ shard.complete = The crystal is whole!
 shard.unlocked = New power unlocked: {0}
 shard.unlocked_hint = It can now appear in chests in future runs.
 shard.continue = Continue (E / Space)
+shard.continue.touch = Tap to continue
 camp.tablet_reward = Unlocks when all three shards are collected: {0}
 sandbox.give_shard = Give crystal shard
 sandbox.reset_shards = Reset shards
@@ -1290,6 +1305,7 @@ story.2 = One night the crystal cracked and shattered across the sky. Its shards
 story.3 = Wherever a shard fell, the land was warped. Dungeons filled with monsters; those who entered lost their minds and their humanity.
 story.4 = You are the only one who dares to enter that darkness. Reclaim every shard, make the crystal whole again, and save the realm.
 story.skip_hint = Esc: Skip
+story.skip_hint.touch = Tap to continue
 menu.story = Story
 
 # Status strip (stack icons above the health bar)
