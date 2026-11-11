@@ -309,9 +309,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     if (elementActions[i].WasPressedThisFrame())
                         caster.AddElement((MagicElement)i);
             var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
-            // Telefonda büyücü: ileri atış, büyü tuşundan (nişan) parmak kalkınca nişan yönüne.
+            // Telefonda büyücü: büyü tuşundan parmak bir yöne çekildikçe o yöne art arda atar (basılı tutmak gibi; bekleme
+            // süresini TryCast tutar). Çekmeden dokunup bırakınca bir kez atar.
             if (mage && TouchControls)
-                attack = touchAttackAction.WasReleasedThisFrame();
+                attack = TouchCastNow(touchAttackAction.IsPressed(), touchAttackAction.WasReleasedThisFrame(),
+                    aimStick.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone);
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
             if (mage && blockAction.WasPressedThisFrame())
                 caster.TryCastAround();
@@ -340,6 +342,30 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 SpecialPressed?.Invoke();
             if (shieldSpecialAction.WasPressedThisFrame())
                 ShieldSpecialPressed?.Invoke();
+        }
+
+        private bool castWhileHeld;
+
+        /// <summary>
+        /// Telefonda büyücünün ileri atışı bu karede istenir mi: tuş basılı ve nişan çekiliyse her kare (atış hızını
+        /// TryCast sınırlar); hiç çekilmeden bırakılırsa bırakınca bir kez.
+        /// </summary>
+        private bool TouchCastNow(bool held, bool released, bool aiming)
+        {
+            if (held && aiming)
+            {
+                castWhileHeld = true;
+                return true;
+            }
+            if (released)
+            {
+                var tap = !castWhileHeld;
+                castWhileHeld = false;
+                return tap;
+            }
+            if (!held)
+                castWhileHeld = false;
+            return false;
         }
 
         /// <summary>Tarif tuşu bu kadar basılı tutulunca çubuktaki dizilim kaydedilir (bırakınca atılmaz).</summary>
