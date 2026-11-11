@@ -24,6 +24,11 @@ namespace ShardsOfTheRealm.UI
         public const float BlockRadius = 26f;
         public const float ButtonRadius = 21f;
         public const float SmallButtonRadius = 16f;
+        /// <summary>
+        /// Dövüş tuşları ve yürüme çubuğu bu oranda küçük çizilir (yerleri de aynı köşeye doğru yaklaşır): telefonda
+        /// ekranın daha azını kaplasınlar. Sol üstteki menü tuşu ölçeksizdir.
+        /// </summary>
+        public const float ControlScale = 0.75f;
         /// <summary>Saldırı / Blok tuşundan bu kadar sürükleyince nişan tam o yöne döner.</summary>
         public const float AimDragRange = 30f;
         public static readonly Vector2 StickRest = new Vector2(84f, 80f);
@@ -158,7 +163,7 @@ namespace ShardsOfTheRealm.UI
                 views.Add(BuildButton(root, spec));
             if (IsMage)
                 BuildMageButtons(root);
-            PauseButton(root);
+            MenuButton(root);
             ApplyLayout();
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
@@ -243,27 +248,28 @@ namespace ShardsOfTheRealm.UI
             var hit = zone.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
 
-            var visual = HudFactory.Rect(zone, "Stick", BottomLeft, StickRest, Vector2.one * StickRadius * 2f);
+            var visual = HudFactory.Rect(zone, "Stick", BottomLeft, StickRest * ControlScale, Vector2.one * StickRadius * 2f * ControlScale);
             visual.pivot = new Vector2(0.5f, 0.5f);
-            Circle(visual, "Base", StickRadius, FillColor);
-            Circle(visual, "Rim", StickRadius, RimColor, ring: true);
-            var knob = Circle(visual, "Knob", KnobRadius, KnobColor).rectTransform;
+            Circle(visual, "Base", StickRadius * ControlScale, FillColor);
+            Circle(visual, "Rim", StickRadius * ControlScale, RimColor, ring: true);
+            var knob = Circle(visual, "Knob", KnobRadius * ControlScale, KnobColor).rectTransform;
 
             var go = zone.gameObject;
             go.SetActive(false);
             var stick = go.AddComponent<TouchStick>();
-            stick.Configure("<Gamepad>/leftStick", visual, knob, StickRange, isFloating: true);
+            stick.Configure("<Gamepad>/leftStick", visual, knob, StickRange * ControlScale, isFloating: true);
             go.SetActive(true);
             return stick;
         }
 
         private ButtonView BuildButton(RectTransform root, ButtonSpec spec)
         {
-            var rect = HudFactory.Rect(root, spec.Name, spec.Anchor, spec.Position, Vector2.one * spec.Radius * 2f);
+            var radius = spec.Radius * ControlScale;
+            var rect = HudFactory.Rect(root, spec.Name, spec.Anchor, spec.Position * ControlScale, Vector2.one * radius * 2f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             built.Add(rect.gameObject);
             var view = new ButtonView { Spec = spec };
-            view.Fill = Circle(rect, "Fill", spec.Radius, FillColor);
+            view.Fill = Circle(rect, "Fill", radius, FillColor);
             view.Fill.raycastTarget = true;
 
             // Simge 16 px'lik pikseller tam kat büyüsün: tuşun yarıçapına göre 16 ya da 32.
@@ -273,13 +279,13 @@ namespace ShardsOfTheRealm.UI
             view.Icon.enabled = false;
             Center(view.Icon.rectTransform);
 
-            view.Cooldown = Circle(rect, "Cooldown", spec.Radius, CooldownColor);
+            view.Cooldown = Circle(rect, "Cooldown", radius, CooldownColor);
             view.Cooldown.type = Image.Type.Filled;
             view.Cooldown.fillMethod = Image.FillMethod.Radial360;
             view.Cooldown.fillOrigin = (int)Image.Origin360.Top;
             view.Cooldown.fillClockwise = false;
             view.Cooldown.fillAmount = 0f;
-            view.Rim = Circle(rect, "Rim", spec.Radius, RimColor, ring: true);
+            view.Rim = Circle(rect, "Rim", radius, RimColor, ring: true);
 
             view.Label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
             LocalizedText.Set(view.Label, spec.Label);
@@ -291,6 +297,9 @@ namespace ShardsOfTheRealm.UI
                 view.Count = HudFactory.Label(rect, "Count", font, 8, TextAnchor.LowerRight, HudFactory.KeyText);
                 UiFactory.Stretch(view.Count.rectTransform);
             }
+            // Yazılar da tuşla birlikte küçülür (yoksa "Kullan" gibi uzun adlar küçük tuştan taşar).
+            foreach (var text in rect.GetComponentsInChildren<Text>(true))
+                Shrink(text.rectTransform);
 
             var go = view.Fill.gameObject;
             go.SetActive(false);
@@ -308,25 +317,92 @@ namespace ShardsOfTheRealm.UI
             return view;
         }
 
-        private void PauseButton(RectTransform root)
+        /// <summary>Sol üstteki menü tuşunun altında açılan düğmeler: envanter, harita, yetenek ağacı, ayarlar, duraklat.</summary>
+        public const string MenuItemsName = "MenuItems";
+        private const float MenuItemGap = 4f;
+        private RectTransform menuItems;
+
+        /// <summary>Menü açık mı (sol üstteki tuşa basınca açılır, bir düğmeye basınca ya da tuşa yeniden basınca kapanır)?</summary>
+        public bool IsMenuOpen => menuItems != null && menuItems.gameObject.activeSelf;
+
+        public void ToggleMenu() => SetMenuOpen(!IsMenuOpen);
+
+        public void SetMenuOpen(bool open)
         {
-            var rect = HudFactory.Rect(root, "Pause", new Vector2(0f, 1f), PausePosition, Vector2.one * SmallButtonRadius * 2f);
+            if (menuItems != null)
+                menuItems.gameObject.SetActive(open);
+        }
+
+        /// <summary>
+        /// Sol üstte menü tuşu (üç çizgi). Basınca altında bir sütun açılır: GameMenu'nün sekmeleri (envanter, harita,
+        /// yetenek ağacı, ayarlar; simgeleri menü kanadınınki) ve duraklatma. Telefonda sağ üstteki menü kanadının yerini alır.
+        /// </summary>
+        private void MenuButton(RectTransform root)
+        {
+            var rect = SmallButton(root, "Menu", PausePosition, out var fill);
+            for (var i = -1; i <= 1; i++)
+            {
+                var line = HudFactory.Fill(rect, "Line" + (i + 2), Color.white);
+                Center(line.rectTransform);
+                line.rectTransform.sizeDelta = new Vector2(12f, 2f);
+                line.rectTransform.anchoredPosition = new Vector2(0f, 4f * i);
+            }
+            rect.gameObject.AddComponent<Button>().targetGraphic = fill;
+            rect.GetComponent<Button>().onClick.AddListener(ToggleMenu);
+
+            menuItems = HudFactory.Rect(root, MenuItemsName, new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            built.Add(menuItems.gameObject);
+            var gameMenu = FindFirstObjectByType<GameMenu>(FindObjectsInactive.Include);
+            var count = System.Enum.GetValues(typeof(GameMenu.Tab)).Length;
+            for (var i = 0; i <= count; i++)
+            {
+                var position = PausePosition + Vector2.down * (i + 1) * (SmallButtonRadius * 2f + MenuItemGap);
+                var isPause = i == count;
+                var item = SmallButton(menuItems, isPause ? "Pause" : "Tab" + (GameMenu.Tab)i, position, out var itemFill);
+                var icon = isPause || gameMenu == null ? null : gameMenu.BarIcon(i);
+                if (icon != null)
+                {
+                    var image = HudFactory.Icon(item, "Icon", icon, Vector2.one * 16f);
+                    image.preserveAspect = true;
+                    image.raycastTarget = false;
+                    Center(image.rectTransform);
+                }
+                else
+                {
+                    var label = HudFactory.Label(item, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
+                    label.text = isPause ? "II" : Core.Localization.Loc.Get(GameMenu.BarTips[i]).Substring(0, 1);
+                    UiFactory.Stretch(label.rectTransform);
+                }
+                var button = item.gameObject.AddComponent<Button>();
+                button.targetGraphic = itemFill;
+                var tab = (GameMenu.Tab)i;
+                button.onClick.AddListener(() =>
+                {
+                    SetMenuOpen(false);
+                    if (isPause)
+                    {
+                        var pause = FindFirstObjectByType<PauseMenu>();
+                        if (pause != null && !pause.IsOpen)
+                            pause.Open();
+                    }
+                    else if (gameMenu != null)
+                        gameMenu.Toggle(tab);
+                });
+            }
+            menuItems.gameObject.SetActive(false);
+        }
+
+        /// <summary>Sol üstteki küçük yuvarlak tuş (ölçeksiz): dolgu ve kenar.</summary>
+        private RectTransform SmallButton(RectTransform parent, string name, Vector2 position, out Image fill)
+        {
+            var rect = HudFactory.Rect(parent, name, new Vector2(0f, 1f), position, Vector2.one * SmallButtonRadius * 2f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            built.Add(rect.gameObject);
-            var fill = Circle(rect, "Fill", SmallButtonRadius, FillColor);
+            if (parent == transform)
+                built.Add(rect.gameObject);
+            fill = Circle(rect, "Fill", SmallButtonRadius, FillColor);
             fill.raycastTarget = true;
             Circle(rect, "Rim", SmallButtonRadius, RimColor, ring: true);
-            var label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
-            label.text = "II";
-            UiFactory.Stretch(label.rectTransform);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = fill;
-            button.onClick.AddListener(() =>
-            {
-                var pause = FindFirstObjectByType<PauseMenu>();
-                if (pause != null && !pause.IsOpen)
-                    pause.Open();
-            });
+            return rect;
         }
 
         public static readonly Vector2 PausePosition = new Vector2(22f, -22f);
@@ -335,7 +411,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Şerit (ölçeksiz birimde) en az bu kadar geniş ve yüksek: içinde yalnızca can çubuğu olsa da okunsun.</summary>
         /// <summary>Telefonda kanatlar gizli: panel yalnızca küreyi ve hilalleri çevreler.</summary>
         public static readonly Vector2 PanelSize = new Vector2(116f, 116f);
-        public const float MenuBarTopY = -40f;
         public const float RulesBannerY = -96f;
         private const float BelowPanelGap = 4f;
         private const float CurseBelowIcons = 18f;
@@ -375,7 +450,8 @@ namespace ShardsOfTheRealm.UI
                         rect.gameObject.SetActive(false);
                         break;
                     case "MenuBar":
-                        MoveTo(rect, Vector2.one, new Vector2(-8f, MenuBarTopY));
+                        // Telefonda envanter / harita / yetenek / ayarlar sol üstteki menü tuşunun altında açılır.
+                        rect.gameObject.SetActive(false);
                         break;
                     case "RoomRules":
                         rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, RulesBannerY);
@@ -406,6 +482,15 @@ namespace ShardsOfTheRealm.UI
             rect.anchorMin = rect.anchorMax = anchor;
             rect.pivot = new Vector2(rect.pivot.x, anchor.y);
             rect.anchoredPosition = position;
+        }
+
+        /// <summary>Ebeveynini dolduran yazıyı ControlScale oranında küçültür (yine ebeveynini doldurur).</summary>
+        private static void Shrink(RectTransform rect)
+        {
+            rect.localScale = Vector3.one * ControlScale;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = ((RectTransform)rect.parent).sizeDelta / ControlScale;
         }
 
         private static void Center(RectTransform rect)

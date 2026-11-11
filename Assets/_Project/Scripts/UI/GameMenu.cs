@@ -324,6 +324,8 @@ namespace ShardsOfTheRealm.UI
         public Tab CurrentTab { get; private set; }
         /// <summary>Şeritteki düğmeler (sekme sırasıyla).</summary>
         public IReadOnlyList<Button> BarButtons => barButtons;
+        /// <summary>Menü kanadındaki sekme simgesi (yoksa null); telefondaki açılır menü de kullanır.</summary>
+        public Sprite BarIcon(int index) => index >= 0 && index < barIcons.Length ? barIcons[index] : null;
         public Texture2D MapTexture => mapTexture;
         public string InventoryText(int slot) => slotDetails[slot] ?? string.Empty;
         /// <summary>Ayrıntı kutusu açık mı, başlığı (kapalıysa boş), boyu ve kutuya göre yeri.</summary>
