@@ -5,33 +5,6 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Bütün eşyaların listesi (Resources/EquipmentIndex; kampta kayıttaki kimlikten eşyayı bulmak için). Editörde
-    /// CraftingBuilder.RefreshEquipmentIndex doldurur.
-    /// </summary>
-    public class EquipmentIndex : ScriptableObject
-    {
-        public const string ResourcePath = "EquipmentIndex";
-        public List<EquipmentDefinition> items = new List<EquipmentDefinition>();
-
-        private static EquipmentIndex loaded;
-        private static Dictionary<string, EquipmentDefinition> byId;
-
-        public static EquipmentDefinition Find(string id)
-        {
-            if (byId == null)
-            {
-                loaded = Resources.Load<EquipmentIndex>(ResourcePath);
-                byId = new Dictionary<string, EquipmentDefinition>();
-                if (loaded != null)
-                    foreach (var item in loaded.items)
-                        if (item != null)
-                            byId[item.id] = item;
-            }
-            return id != null && byId.TryGetValue(id, out var found) ? found : null;
-        }
-    }
-
-    /// <summary>
     /// Ortak envanterin eşya tarafı (crafting 3. adım, SHA-97): koşu bitince (ölünce de) çantadaki ve takılı eşyalar
     /// saklanır (başlangıç takımı hariç); kampta eritilince malzeme verir. Eritme: eşyanın grubunun malzemesi (ör. Magma,
     /// Kor, Anka, Kül → Ateş Tozu; Kemik → Kemik Tozu; keten / deri / kapitone → Deri ve Kumaş; büyücü eşyası → Gizem

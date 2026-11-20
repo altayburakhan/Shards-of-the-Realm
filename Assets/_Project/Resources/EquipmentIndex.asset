@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 90b7867fac05a764aaddffec2790acc7, type: 3}
   m_Name: EquipmentIndex
-  m_EditorClassIdentifier: ShardsOfTheRealm.World:ShardsOfTheRealm.World:EquipmentIndex
+  m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.EquipmentIndex
   items:
   - {fileID: 11400000, guid: 4991154c2273378478ac05a3a25c61cf, type: 2}
   - {fileID: 11400000, guid: cca1d37d71b74cd44b87ca1288d5cd2c, type: 2}
