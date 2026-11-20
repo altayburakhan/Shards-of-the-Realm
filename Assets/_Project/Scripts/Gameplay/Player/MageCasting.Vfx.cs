@@ -80,12 +80,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     played = PlayFx(FxFrames(e => e.ArcaneEchoFrames), point, 0f, 0.6f * scale, Color.white, ImpactSeconds);
                     break;
                 case MagicElement.Fire:
-                case MagicElement.Magma:
                     played = PlayFx(FxFrames(e => e.EmberBurstFrames), point, 0f, 0.45f * scale, Color.white, ImpactSeconds);
                     break;
+                case MagicElement.Magma:
+                    played = PlayFx(MageVfx.Frames(MageVfx.MagmaBurst), point, 0f, 0.9f * scale, Color.white, ImpactSeconds);
+                    break;
                 case MagicElement.Lightning:
-                case MagicElement.Storm:
                     played = PlayFx(FxFrames(e => e.SurgeFrames), point, 0f, 0.9f * scale, Color.white, ImpactSeconds);
+                    break;
+                case MagicElement.Storm:
+                    played = PlayFx(MageVfx.Frames(MageVfx.StormHit), point, 0f, 0.9f * scale, Color.white, ImpactSeconds);
+                    break;
+                case MagicElement.StormCloud:
+                    played = PlayFx(MageVfx.Frames(MageVfx.StormCloudStrike), point, 0f, 0.8f * scale, Color.white, ImpactSeconds);
+                    break;
+                case MagicElement.Obsidian:
+                    played = PlayFx(MageVfx.Frames(MageVfx.ObsidianShatter), point, 0f, 0.8f * scale, Color.white, ImpactSeconds);
                     break;
                 case MagicElement.Earth:
                     played = PlayFx(FxFrames(e => e.DwarfSlamFrames), point, 0f, 0.6f * scale, Color.white, ImpactSeconds);
@@ -121,6 +131,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     frames = MageVfx.SoundFrames;
                     tint = ElementColor(element);
                     break;
+                case MagicElement.Steam:
+                    frames = MageVfx.Frames(MageVfx.SteamSpray);
+                    break;
+                case MagicElement.Poison:
+                    frames = MageVfx.Frames(MageVfx.PoisonSpray);
+                    break;
+                case MagicElement.RotFlame:
+                    frames = MageVfx.Frames(MageVfx.RotFlameSpray);
+                    break;
                 default:
                     frames = MageVfx.WaveFrames;
                     tint = ElementColor(element);
@@ -134,10 +153,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 SpraySeconds, FxMaterial) != null;
         }
 
-        /// <summary>İki nokta arasında yıldırım (ışın, Fırtına zinciri); elementin rengine boyanır.</summary>
+        /// <summary>
+        /// İki nokta arasında ışın: Fırtına (ve Yıldırım Bulutu) elektrikli su akımı, Prizma gökkuşağı huzmesi; ötekiler
+        /// elementin rengine boyanan yıldırım (ışın, zincir).
+        /// </summary>
         private void ShowBolt(Vector2 from, Vector2 to, float width, MagicElement element)
         {
             if (!Application.isPlaying)
+                return;
+            if (ShowBeamArt(from, to, width, element))
                 return;
             var frames = FxFrames(e => e.ChainFrames);
             var delta = to - from;
@@ -147,6 +171,43 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     Mathf.Clamp(width / BeamArtWidth, 0.8f, 2f)), tint, ImpactSeconds, FxMaterial);
             // Işının çekirdeği: kareler olsa da ince parlak çizgi (okunurluk); yoksa tam genişlik.
             Line(from, to, played != null ? width * 0.4f : width, ElementColor(element));
+        }
+
+        /// <summary>Türetilmiş elementin kendi ışını (çapa başlangıçta, sağa uzanır). Gösterildiyse true.</summary>
+        private bool ShowBeamArt(Vector2 from, Vector2 to, float width, MagicElement element)
+        {
+            Sprite[] frames;
+            var tint = Color.white;
+            switch (element)
+            {
+                case MagicElement.Storm:
+                    frames = MageVfx.Frames(MageVfx.StormBeam);
+                    break;
+                case MagicElement.StormCloud:
+                    frames = MageVfx.Frames(MageVfx.StormBeam);
+                    tint = Color.Lerp(Color.white, ElementColor(element), 0.6f);
+                    break;
+                case MagicElement.Prism:
+                    frames = MageVfx.Frames(MageVfx.PrismBeam);
+                    break;
+                default:
+                    return false;
+            }
+            var delta = to - from;
+            if (frames.Length == 0 || delta.sqrMagnitude < 0.0001f)
+                return false;
+            var scale = delta.magnitude / MageVfx.HalfWidth(frames);
+            return MageVfx.Play(frames, from, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg,
+                new Vector2(scale, Mathf.Clamp(width / BeamArtWidth, 0.8f, 2f)), tint, ImpactSeconds, FxMaterial) != null;
+        }
+
+        /// <summary>Yıldırım Bulutu'nun çarpması: hedefin üstünde kara bulut, inen şimşek (kare yoksa yukarıdan yıldırım).</summary>
+        private void ShowCloudStrike(Vector2 at)
+        {
+            if (!Application.isPlaying)
+                return;
+            if (PlayFx(MageVfx.Frames(MageVfx.StormCloudStrike), at, 0f, 1f, Color.white, ImpactSeconds) == null)
+                ShowBolt(at + Vector2.up * 1.6f, at, 0.12f, MagicElement.Lightning);
         }
 
         /// <summary>Halka: elementin renginde genişleyen kalkan halkası ve üstüne elementin efekti.</summary>
@@ -159,9 +220,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
             switch (element)
             {
                 case MagicElement.Fire:
-                case MagicElement.Magma:
                     var aura = FxFrames(e => e.FireAuraBehind);
                     shown |= PlayFx(aura, center, 0f, radius / MageVfx.HalfWidth(aura), Color.white, RingSeconds + 0.1f) != null;
+                    break;
+                case MagicElement.Magma:
+                    var lava = MageVfx.Frames(MageVfx.MagmaBurst);
+                    shown |= PlayFx(lava, center, 0f, radius / MageVfx.HalfWidth(lava), Color.white, RingSeconds + 0.1f) != null;
+                    break;
+                case MagicElement.Storm:
+                    var splash = MageVfx.Frames(MageVfx.StormHit);
+                    shown |= PlayFx(splash, center, 0f, radius / MageVfx.HalfWidth(splash), Color.white, RingSeconds) != null;
+                    break;
+                case MagicElement.Obsidian:
+                    var glass = MageVfx.Frames(MageVfx.ObsidianShatter);
+                    shown |= PlayFx(glass, center, 0f, radius / MageVfx.HalfWidth(glass), Color.white, RingSeconds) != null;
                     break;
                 case MagicElement.Earth:
                     shown |= PlayFx(FxFrames(e => e.DwarfSlamFrames), center, 0f, radius * 0.8f, Color.white, RingSeconds) != null;
@@ -170,7 +242,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     shown |= PlayFx(FxFrames(e => e.StarBurstFrames), center, 0f, radius * 0.7f, ElementColor(element), RingSeconds) != null;
                     break;
                 case MagicElement.Lightning:
-                case MagicElement.Storm:
                     shown |= PlayFx(FxFrames(e => e.SurgeFrames), center, 0f, radius * 1.2f, Color.white, RingSeconds) != null;
                     break;
                 default:
@@ -223,10 +294,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     PlayFx(FxFrames(e => e.GhostPuffFrames), at, 0f, 0.9f, ElementColor(reaction), ImpactSeconds);
                     break;
                 case MagicElement.Magma:
-                    PlayFx(FxFrames(e => e.EmberBurstFrames), at, 0f, 0.8f, Color.white, ImpactSeconds + 0.1f);
+                    PlayFx(MageVfx.Frames(MageVfx.MagmaBurst), at, 0f, 1.3f, Color.white, ImpactSeconds + 0.1f);
                     break;
                 case MagicElement.Storm:
-                    PlayFx(FxFrames(e => e.SurgeFrames), at, 0f, 1.4f, Color.white, ImpactSeconds);
+                    PlayFx(MageVfx.Frames(MageVfx.StormHit), at, 0f, 1.3f, Color.white, ImpactSeconds);
                     break;
                 case MagicElement.Thunder:
                     var ring = FxFrames(e => e.ShieldSlamFrames);

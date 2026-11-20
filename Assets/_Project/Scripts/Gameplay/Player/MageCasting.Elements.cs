@@ -126,7 +126,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     if (Application.isPlaying)
                     {
                         Vector2 to = t.transform.position;
-                        ShowBolt(to + Vector2.up * 1.6f, to, 0.12f, MagicElement.StormCloud);
+                        ShowCloudStrike(to);
                     }
                 }), MagicElement.Steam);
             SfxPlayer.Play(SfxId.LightningChain, at);

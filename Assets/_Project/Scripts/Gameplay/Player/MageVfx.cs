@@ -20,6 +20,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private static Dictionary<string, Sprite> loaded;
         private static Sprite[] waveFrames;
         private static Sprite[] soundFrames;
+        private static readonly Dictionary<string, Sprite[]> sequences = new Dictionary<string, Sprite[]>();
 
         private static string FileName(MagicElement element) => element.ToString().ToLowerInvariant();
 
@@ -53,6 +54,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Renksiz ses dalgası (boyanır).</summary>
         public static Sprite[] SoundFrames => soundFrames ??= Sequence("sound");
+
+        // Türetilmiş elementlerin kendi efektleri (SHA-92, PixelLab VFX; Tools/equipment_fx/import_vfx.py ile ayrılır).
+        // Konilerde ve ışınlarda çapa (başlangıç) tuval ortasında, efekt sağa uzanır; ötekilerde çapa vuruş noktası.
+        public const string SteamSpray = "steam_spray";
+        public const string PoisonSpray = "poison_spray";
+        public const string RotFlameSpray = "rotflame_spray";
+        public const string StormBeam = "storm_beam";
+        public const string PrismBeam = "prism_beam";
+        public const string StormCloudStrike = "stormcloud_strike";
+        public const string StormHit = "storm_hit";
+        public const string MagmaBurst = "magma_burst";
+        public const string ObsidianShatter = "obsidian_shatter";
+
+        /// <summary>Adı verilen kare dizisi (prefix_0, prefix_1 ...; yoksa boş).</summary>
+        public static Sprite[] Frames(string prefix)
+        {
+            if (!sequences.TryGetValue(prefix, out var frames))
+                sequences[prefix] = frames = Sequence(prefix);
+            return frames;
+        }
 
         private static Sprite[] Sequence(string prefix)
         {
