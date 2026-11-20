@@ -47,6 +47,8 @@ namespace ShardsOfTheRealm.EditorTools
             SandboxSceneBuilder.Stretch((RectTransform)screenGo.transform);
             var screen = screenGo.AddComponent<CampScreen>();
             // Her sınıfın ağacı ayrı (ortak düğümler aynı kimlikle paylaşılır).
+            // Kampta saklanan eşyaları kimlikten bulmak için eşya dizini (crafting).
+            CraftingBuilder.RefreshEquipmentIndex();
             screen.Configure(new[] { MetaUpgradeBuilder.GetOrCreateCatalog(root), MetaUpgradeBuilder.GetOrCreateMageCatalog(root) },
                 AssetDatabase.LoadAssetAtPath<Sprite>(BackgroundPath) != null ? SandboxSceneBuilder.LoadSprite(BackgroundPath) : null,
                 HudBuilder.SlotSprite(), HudBuilder.HudSprite(DungeonSceneBuilder.GoldIconPath),

@@ -49,6 +49,9 @@ namespace ShardsOfTheRealm.World
 
         private ProgressData Data => data ??= ProgressStore.LoadSettled();
 
+        /// <summary>Son biten koşuda ortak envantere giden eşya sayısı.</summary>
+        public int LastStoredItems { get; private set; }
+
         public void Bind(DungeonRun dungeonRun, Health playerHealth)
         {
             if (isActiveAndEnabled)
@@ -192,6 +195,8 @@ namespace ShardsOfTheRealm.World
                 return;
             runActive = false;
             Data.bank += banked;
+            // Crafting (SHA-97): çantadaki ve takılı eşyalar ortak envantere (ölünce de).
+            LastStoredItems = ItemStash.StoreRunItems(player != null ? player.gameObject : null, Data);
             Data.ClearPendingRun();
             ProgressStore.Save(Data);
             BankChanged?.Invoke(Data.bank);

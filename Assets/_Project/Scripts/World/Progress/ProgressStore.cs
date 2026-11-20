@@ -13,6 +13,15 @@ namespace ShardsOfTheRealm.World
         public int level;
     }
 
+    /// <summary>Ortak kalıcı envanterde saklanan bir eşya (koşu sonunda gelir, kampta eritilir; SHA-97).</summary>
+    [Serializable]
+    public class StoredItem
+    {
+        public string id;
+        public int tier;
+        public int level;
+    }
+
     /// <summary>Ortak kalıcı envanterde bir malzemenin bir tierdeki miktarı (crafting, SHA-95).</summary>
     [Serializable]
     public class MaterialStack
@@ -61,6 +70,9 @@ namespace ShardsOfTheRealm.World
                         total += stack.count;
             return total;
         }
+
+        /// <summary>Ortak kalıcı envanterdeki eşyalar (koşu sonunda çantadakiler ve takılılar; başlangıç takımı hariç).</summary>
+        public List<StoredItem> storedItems = new List<StoredItem>();
 
         public void AddMaterial(string id, int tier, int count)
         {

@@ -497,6 +497,7 @@ namespace ShardsOfTheRealm.UI
             reset.onClick.AddListener(AskReset);
             BuildTablet(root);
             BuildMaterials(root);
+            BuildItems(root);
             BuildTooltip(root);
             BuildConfirm(root);
 
