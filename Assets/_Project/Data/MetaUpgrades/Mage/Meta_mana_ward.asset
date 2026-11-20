@@ -10,18 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
-  m_Name: Meta_damage_reduction
+  m_Name: Meta_mana_ward
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
-  id: damage_reduction
-  displayName: Hasar Azaltma
-  description: '%{0} az hasar al'
-  effect: 4
-  valuePerLevel: 0.05
-  costs: 82000000fa0000005e010000i
+  id: mana_ward
+  textId: 
+  displayName: "Mana Kalkan\u0131"
+  description: "{1} sn hasar almazsan {0} puanl\u0131k kalkan dolar"
+  effect: 29
+  valuePerLevel: 3
+  costs: 1e000000550000009b000000f00000004f010000i
   branch: 0
-  tier: 1
-  requires: {fileID: 11400000, guid: df9f78ad38cb4394196409934d61f7ba, type: 2}
+  tier: 0
+  requires: {fileID: 0}
   requiresLevel: 3
   requiresAlso: {fileID: 0}
   requiresAlsoLevel: 1
-  icon: {fileID: 21300000, guid: 0216fbaa4693a744f93164d04b8d0645, type: 3}
+  icon: {fileID: 0}

@@ -60,6 +60,15 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         EchoDuration,
         /// <summary>Işınlanmanın yolundaki düşmanlar bu kadar hasar alır.</summary>
         BlinkPathDamage,
+        // Büyücü ağacının ikinci elden geçirilişi (SHA-90).
+        /// <summary>Mana Kalkanı / Kristal Kalkan: hasar almadan WardRechargeSeconds geçince bu kadar puanlık kalkan dolar.</summary>
+        ManaWard,
+        /// <summary>Toprak Zırhı: Toprak içeren atıştan sonra EarthArmorSeconds boyunca bu oranda az hasar.</summary>
+        EarthArmor,
+        /// <summary>Su Şifası: Su içeren her atış bu kadar can yeniler.</summary>
+        WaterMend,
+        /// <summary>Yankı Kaçışı: bölüm başına bir ölümcül vuruşu savuşturur, yerinde büyü tekrarlayan Yankı hayaleti kalır.</summary>
+        EchoEscape,
     }
 
     /// <summary>
@@ -70,6 +79,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     public class MetaUpgradeDefinition : ScriptableObject
     {
         public string id = "meta";
+        [Tooltip("Yazıların anahtarı (meta.<textId>.name); boşsa id. Ortak ilerlemeli düğüm sınıfa göre başka adla görünsün diye (SHA-90).")]
+        public string textId = "";
         public string displayName = "Meta Upgrade";
         [Tooltip("Kısa açıklama; {0} seviye başına değer (ör. \"+{0} azami can\").")]
         public string description = "";
@@ -102,19 +113,21 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                                  effect == MetaEffect.BossHeal || effect == MetaEffect.ExtraChestOption ||
                                  effect == MetaEffect.SecondWind || effect == MetaEffect.ComboLifesteal ||
                                  effect == MetaEffect.ComboShockwave || effect == MetaEffect.CritChance ||
-                                 effect == MetaEffect.MoveSpeed || effect == MetaEffect.AttackSpeed;
+                                 effect == MetaEffect.MoveSpeed || effect == MetaEffect.AttackSpeed ||
+                                 effect == MetaEffect.EarthArmor;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);
 
         // Oyunda görünen yazılar tr.txt'den (meta.<id>.name, meta.<id>.description; {0} seviye başına değer).
-        public string Name => Core.Localization.Loc.GetOr($"meta.{id}.name", displayName);
-        public string DescriptionFormat => Core.Localization.Loc.GetOr($"meta.{id}.description", description);
+        public string TextId => string.IsNullOrEmpty(textId) ? id : textId;
+        public string Name => Core.Localization.Loc.GetOr($"meta.{TextId}.name", displayName);
+        public string DescriptionFormat => Core.Localization.Loc.GetOr($"meta.{TextId}.description", description);
 
         public IEnumerable<(string key, string text)> LocalizableTexts()
         {
-            yield return ($"meta.{id}.name", displayName);
-            yield return ($"meta.{id}.description", description);
+            yield return ($"meta.{TextId}.name", displayName);
+            yield return ($"meta.{TextId}.description", description);
         }
 
         public string Describe() => DescribeValue(ShownValue);
@@ -125,6 +138,12 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         /// <summary>Şanslı Kaçış: taklayla düşman vuruşu atlatılınca, takla bittikten sonra bu kadar saniye öldürmeler altın düşürür.</summary>
         public const float LuckyEscapeSeconds = 1f;
+
+        /// <summary>Mana Kalkanı: hasar almadan bu kadar saniye geçince kalkan tam dolar.</summary>
+        public const float WardRechargeSeconds = 3f;
+
+        /// <summary>Toprak Zırhı: Toprak içeren atıştan sonra bu kadar saniye az hasar.</summary>
+        public const float EarthArmorSeconds = 3f;
 
         /// <summary>
         /// Açıklama, {0} = verilen değer; bazı gelişimlerde ek değerler de gelir (İkinci Rüzgâr: {1} can eşiği yüzdesi,
@@ -143,6 +162,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 };
             if (effect == MetaEffect.DodgeGold)
                 return new object[] { FormatValue(shown), Core.Localization.Loc.Number(LuckyEscapeSeconds) };
+            if (effect == MetaEffect.ManaWard)
+                return new object[] { FormatValue(shown), Core.Localization.Loc.Number(WardRechargeSeconds) };
+            if (effect == MetaEffect.EarthArmor)
+                return new object[] { FormatValue(shown), Core.Localization.Loc.Number(EarthArmorSeconds) };
             return new object[] { FormatValue(shown) };
         }
 

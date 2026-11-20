@@ -10,18 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
-  m_Name: Meta_second_wind
+  m_Name: Meta_crystal_cocoon
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
-  id: second_wind
-  displayName: "\u0130kinci R\xFCzg\xE2r"
-  description: "Can %{1} alt\u0131na inince {2} sn i\xE7inde %{0} iyile\u015F"
+  id: crystal_cocoon
+  textId: 
+  displayName: Kristal Koza
+  description: "Can %{1} alt\u0131na inince Mana Kalkan\u0131 dolar ve {2} sn i\xE7inde %{0} iyile\u015Firsin"
   effect: 13
   valuePerLevel: 0.15
   costs: 2c01000026020000i
   branch: 0
   tier: 2
-  requires: {fileID: 11400000, guid: b372c4806f0ccff4686cd81276edd953, type: 2}
+  requires: {fileID: 11400000, guid: dcd78b7c9d173f34281a72adabe4bba8, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: b8efc395bf10953428be140cbeb1cc0c, type: 2}
+  requiresAlso: {fileID: 11400000, guid: 15f4f11e39c1907409056e4e37c5110d, type: 2}
   requiresAlsoLevel: 1
-  icon: {fileID: 21300000, guid: 9431d69e7a5e281489af246501a94457, type: 3}
+  icon: {fileID: 0}

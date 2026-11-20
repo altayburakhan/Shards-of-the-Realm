@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_gold_scent
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: gold_scent
-  displayName: "Alt\u0131n Kokusu"
+  textId: gold_alchemy
+  displayName: "Alt\u0131n Simya"
   description: "+%{0} alt\u0131n"
   effect: 2
   valuePerLevel: 0.15

@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_wind_stride
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: wind_stride
-  displayName: "R\xFCzg\xE2r Ad\u0131m\u0131"
+  textId: breeze
+  displayName: Esinti
   description: "+%{0} hareket h\u0131z\u0131"
   effect: 22
   valuePerLevel: 0.04
@@ -22,6 +23,6 @@ MonoBehaviour:
   tier: 3
   requires: {fileID: 11400000, guid: 6be7e788dc8a0d345b5e2d344daa1588, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: 647f445e0854f734985f3b604973dd8e, type: 2}
+  requiresAlso: {fileID: 11400000, guid: 0b2c94727d9a50d48aa28ff612f34254, type: 2}
   requiresAlsoLevel: 1
   icon: {fileID: 21300000, guid: 63686bbf38956004f90b06cb26c53715, type: 3}

@@ -37,6 +37,8 @@ namespace ShardsOfTheRealm.World
         public static bool SecretSenseActive { get; set; }
 
         public bool LastBreath { get; set; }
+        /// <summary>Büyücü (SHA-90): Son Nefes savuşturunca yerinde büyü tekrarlayan Yankı hayaleti kalır.</summary>
+        public bool EchoEscape { get; set; }
         public float SecondWind { get; set; }
         public float ComboLifesteal { get; set; }
         public float ComboShockwave { get; set; }
@@ -115,6 +117,8 @@ namespace ShardsOfTheRealm.World
                 return false;
             LastBreathUsed = true;
             SfxPlayer.Play(SfxId.SecretReveal, transform.position);
+            if (EchoEscape && TryGetComponent(out MageEcho echo))
+                echo.SpawnGhost(transform.position);
             return true;
         }
 
@@ -124,6 +128,9 @@ namespace ShardsOfTheRealm.World
             if (SecondWind <= 0f || SecondWindUsed || current <= 0 || current >= max * SecondWindThreshold)
                 return;
             SecondWindUsed = true;
+            // Büyücü (Kristal Koza): Mana Kalkanı da hemen dolar.
+            if (TryGetComponent(out MageWard ward))
+                ward.Refill();
             healLeft = max * SecondWind;
             healPerTick = healLeft / (SecondWindSeconds / SecondWindTick);
             nextHealAt = Time.time;

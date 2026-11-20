@@ -10,18 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
-  m_Name: Meta_last_breath
+  m_Name: Meta_earth_armor
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
-  id: last_breath
-  displayName: Son Nefes
-  description: "B\xF6l\xFCm ba\u015F\u0131na bir \xF6l\xFCmc\xFCl vuru\u015Fu savu\u015Fturur"
-  effect: 12
-  valuePerLevel: 1
-  costs: f4010000i
+  id: earth_armor
+  textId: 
+  displayName: "Toprak Z\u0131rh\u0131"
+  description: "Toprak elementli at\u0131\u015Ftan sonra {1} sn %{0} az hasar al"
+  effect: 30
+  valuePerLevel: 0.07
+  costs: 82000000fa0000005e010000i
   branch: 0
-  tier: 2
-  requires: {fileID: 11400000, guid: b372c4806f0ccff4686cd81276edd953, type: 2}
-  requiresLevel: 1
+  tier: 1
+  requires: {fileID: 11400000, guid: 646c81c6fc7c3f34a91437034b290d9e, type: 2}
+  requiresLevel: 3
   requiresAlso: {fileID: 0}
   requiresAlsoLevel: 1
-  icon: {fileID: 21300000, guid: afa8c68562757ed4eb4d86977669908d, type: 3}
+  icon: {fileID: 0}

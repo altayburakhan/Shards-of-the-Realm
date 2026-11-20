@@ -130,6 +130,7 @@ namespace ShardsOfTheRealm.World
                     mage.ReactionWave = Total(catalog, MetaEffect.ReactionWave, data.LevelOf);
                     mage.BlinkPathDamage = Mathf.RoundToInt(Total(catalog, MetaEffect.BlinkPathDamage, data.LevelOf));
                 }
+                ApplyWard(data);
                 if (player.TryGetComponent(out PlayerDodge dodge))
                     dodge.InvulnerableBonus = Total(catalog, MetaEffect.DodgeInvulnerability, data.LevelOf);
                 var tackle = Mathf.RoundToInt(Total(catalog, MetaEffect.DodgeDamage, data.LevelOf));
@@ -150,19 +151,37 @@ namespace ShardsOfTheRealm.World
             }
         }
 
+        /// <summary>Büyücü korumaları (SHA-90): Mana Kalkanı (+ Kristal Kalkan), Toprak Zırhı, Su Şifası; kalkan dolu başlar.</summary>
+        private void ApplyWard(ProgressData data)
+        {
+            var capacity = Mathf.RoundToInt(Total(catalog, MetaEffect.ManaWard, data.LevelOf));
+            var earth = Total(catalog, MetaEffect.EarthArmor, data.LevelOf);
+            var water = Mathf.RoundToInt(Total(catalog, MetaEffect.WaterMend, data.LevelOf));
+            var ward = player.GetComponent<MageWard>();
+            if (ward == null && (capacity > 0 || earth > 0f || water > 0))
+                ward = player.gameObject.AddComponent<MageWard>();
+            if (ward == null)
+                return;
+            ward.Capacity = capacity;
+            ward.EarthArmor = earth;
+            ward.WaterMend = water;
+            ward.Refill();
+        }
+
         /// <summary>Kesişim gelişimleri: oyuncudaki MetaPerks (gerekirse eklenir), Gizli Bilgi ve Kâhin.</summary>
         private void ApplyPerks(ProgressData data)
         {
             var perks = player.GetComponent<MetaPerks>();
             float Of(MetaEffect effect) => Total(catalog, effect, data.LevelOf);
-            var any = Of(MetaEffect.LastBreath) > 0f || Of(MetaEffect.SecondWind) > 0f || Of(MetaEffect.ComboLifesteal) > 0f ||
+            var any = Of(MetaEffect.LastBreath) > 0f || Of(MetaEffect.EchoEscape) > 0f || Of(MetaEffect.SecondWind) > 0f || Of(MetaEffect.ComboLifesteal) > 0f ||
                       Of(MetaEffect.ComboShockwave) > 0f || Of(MetaEffect.DodgeGold) > 0f || Of(MetaEffect.DodgeCrit) > 0f ||
                       Of(MetaEffect.DodgeBlast) > 0f;
             if (any && perks == null)
                 perks = player.gameObject.AddComponent<MetaPerks>();
             if (perks != null)
             {
-                perks.LastBreath = Of(MetaEffect.LastBreath) > 0f;
+                perks.LastBreath = Of(MetaEffect.LastBreath) > 0f || Of(MetaEffect.EchoEscape) > 0f;
+                perks.EchoEscape = Of(MetaEffect.EchoEscape) > 0f;
                 perks.SecondWind = Of(MetaEffect.SecondWind);
                 perks.ComboLifesteal = Of(MetaEffect.ComboLifesteal);
                 perks.ComboShockwave = Of(MetaEffect.ComboShockwave);

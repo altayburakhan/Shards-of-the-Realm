@@ -10,18 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
-  m_Name: Meta_recovery
+  m_Name: Meta_echo_escape
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
-  id: recovery
-  displayName: Toparlanma
-  description: "Boss sonras\u0131 +%{0} iyile\u015Fme"
-  effect: 5
-  valuePerLevel: 0.1
-  costs: 3c000000aa00000036010000i
+  id: echo_escape
+  textId: 
+  displayName: "Yank\u0131 Ka\xE7\u0131\u015F\u0131"
+  description: "B\xF6l\xFCm ba\u015F\u0131na bir \xF6l\xFCmc\xFCl vuru\u015Fu savu\u015Fturur; yerinde Yank\u0131 hayaleti kal\u0131r"
+  effect: 32
+  valuePerLevel: 1
+  costs: f4010000i
   branch: 0
-  tier: 1
-  requires: {fileID: 11400000, guid: df9f78ad38cb4394196409934d61f7ba, type: 2}
-  requiresLevel: 3
+  tier: 2
+  requires: {fileID: 11400000, guid: dcd78b7c9d173f34281a72adabe4bba8, type: 2}
+  requiresLevel: 1
   requiresAlso: {fileID: 0}
   requiresAlsoLevel: 1
-  icon: {fileID: 21300000, guid: 6dc4d9a54ff96274c93f42c697a70a8d, type: 3}
+  icon: {fileID: 0}

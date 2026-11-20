@@ -13,14 +13,15 @@ MonoBehaviour:
   m_Name: Meta_swift_hand
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: swift_hand
-  displayName: Seri El
+  textId: quick_word
+  displayName: "H\u0131zl\u0131 S\xF6z"
   description: "+%{0} sald\u0131r\u0131 h\u0131z\u0131"
   effect: 23
   valuePerLevel: 0.05
   costs: 96000000fa000000770100000d020000bc020000i
   branch: 3
   tier: 3
-  requires: {fileID: 11400000, guid: 647f445e0854f734985f3b604973dd8e, type: 2}
+  requires: {fileID: 11400000, guid: 0b2c94727d9a50d48aa28ff612f34254, type: 2}
   requiresLevel: 1
   requiresAlso: {fileID: 11400000, guid: 6f4cb6b2d1aa8d6439a30c1e58e9b611, type: 2}
   requiresAlsoLevel: 1

@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_treasure
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: treasure
-  displayName: "Hazine Avc\u0131s\u0131"
+  textId: alchemist
+  displayName: "Simyac\u0131"
   description: "+%{0} alt\u0131n"
   effect: 2
   valuePerLevel: 0.1

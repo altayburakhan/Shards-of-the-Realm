@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Meta_soul_leech
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: soul_leech
+  textId: 
   displayName: Ruh Emici
   description: "Tepkime hasar\u0131n\u0131n %{0} kadar\u0131 can yenilersin"
   effect: 25
@@ -20,7 +21,7 @@ MonoBehaviour:
   costs: 5e01000058020000i
   branch: 1
   tier: 2
-  requires: {fileID: 11400000, guid: b8efc395bf10953428be140cbeb1cc0c, type: 2}
+  requires: {fileID: 11400000, guid: 15f4f11e39c1907409056e4e37c5110d, type: 2}
   requiresLevel: 1
   requiresAlso: {fileID: 11400000, guid: 77f022a5dbf3bbb48a59032e0e8ec902, type: 2}
   requiresAlsoLevel: 1

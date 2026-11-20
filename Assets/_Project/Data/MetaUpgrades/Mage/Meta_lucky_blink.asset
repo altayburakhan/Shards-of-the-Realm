@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
-  m_Name: Meta_lucky_escape
+  m_Name: Meta_lucky_blink
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
-  id: lucky_escape
-  displayName: "\u015Eansl\u0131 Ka\xE7\u0131\u015F"
-  description: "D\xFC\u015Fman vuru\u015Funu taklayla atlat\u0131nca {1} sn i\xE7indeki \xF6ld\xFCrmeler +{0} alt\u0131n"
+  id: lucky_blink
+  textId: 
+  displayName: "\u015Eansl\u0131 I\u015F\u0131nlanma"
+  description: "D\xFC\u015Fman vuru\u015Funu \u0131\u015F\u0131nlanarak atlat\u0131nca {1} sn i\xE7indeki \xF6ld\xFCrmeler +{0} alt\u0131n"
   effect: 18
   valuePerLevel: 1
   costs: fa000000c2010000i
@@ -24,4 +25,4 @@ MonoBehaviour:
   requiresLevel: 1
   requiresAlso: {fileID: 11400000, guid: 5d227e07080b6f24c9b3c4d48f26a1ca, type: 2}
   requiresAlsoLevel: 1
-  icon: {fileID: 21300000, guid: 614b57d15d8f9c64fa3eac206a044e47, type: 3}
+  icon: {fileID: 0}

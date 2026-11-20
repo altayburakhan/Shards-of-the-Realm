@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_prepared
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: prepared
-  displayName: "Haz\u0131rl\u0131kl\u0131"
+  textId: prepared_apprentice
+  displayName: "Haz\u0131rl\u0131kl\u0131 \xC7\u0131rak"
   description: "Run'a +{0} rastgele par\u015F\xF6menle ba\u015Fla"
   effect: 8
   valuePerLevel: 1

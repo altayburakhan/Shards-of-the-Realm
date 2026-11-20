@@ -85,6 +85,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public static bool IsDerived(MagicElement element) => element > MagicElement.Earth;
 
+        /// <summary>Element, verilen temel elementi içeriyor mu (kendisi ya da türetildiği elementlerden biri; ör. Zehir Su içerir)?</summary>
+        public static bool Contains(MagicElement element, MagicElement baseElement)
+        {
+            if (element == baseElement)
+                return true;
+            foreach (var (x, y, result) in Pairs)
+                if (result == element)
+                    return Contains(x, baseElement) || Contains(y, baseElement);
+            foreach (var (x, y, result) in Triples)
+                if (result == element)
+                    return Contains(x, baseElement) || Contains(y, baseElement);
+            return false;
+        }
+
         /// <summary>Üçlü türetme (Simya): türetilmiş bir elementin başka bir elementle birleşmesi.</summary>
         public static bool IsTriple(MagicElement element) => (int)element >= PairCount;
 

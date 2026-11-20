@@ -105,6 +105,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 Changed?.Invoke();
         }
 
+        /// <summary>Barı harcamadan büyü tekrarlayan bir hayalet bırakır (Kamp: Yankı Kaçışı).</summary>
+        public void SpawnGhost(Vector2 position)
+        {
+            var now = Clock();
+            SfxPlayer.Play(SfxId.ArcaneEcho, position);
+            GhostSpawned?.Invoke(position);
+            ghosts.Add(new Ghost
+            {
+                Position = position,
+                Until = now + GhostDuration,
+                Total = GhostDuration,
+                Casts = true,
+                Renderer = Application.isPlaying ? CreateImage(position, true) : null,
+            });
+        }
+
         /// <summary>Işınlanma çıkışı: bar doluysa hayalet (büyü tekrarlar, bar boşalır), değilse soluk Yankı.</summary>
         public void LeaveEcho(Vector2 position)
         {

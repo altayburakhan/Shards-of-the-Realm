@@ -61,6 +61,8 @@ namespace ShardsOfTheRealm.EditorTools
             public string RequiresAlso;
             public int RequiresAlsoLevel;
             public string Icon;
+            /// <summary>Yazı anahtarı (meta.&lt;TextId&gt;.name); boşsa Id.</summary>
+            public string TextId;
         }
 
         public const string IconFolder = "Assets/_Project/Art/UI/MetaUpgrades/";
@@ -248,6 +250,32 @@ namespace ShardsOfTheRealm.EditorTools
             [BlastRoll] = new Spec { Id = "blink_blast", Name = "Patlayan Varış", Description = "Işınlanınca vardığın yerde {0} hasarlık patlama", Effect = MetaEffect.DodgeBlast, Value = 10f },
             [ShadowStep] = new Spec { Id = "shadow_blink", Name = "Gölge Geçiş", Description = "Işınlandıktan sonra {0} sn içindeki ilk büyü kesin kritik", Effect = MetaEffect.DodgeCrit, Value = 1f },
             [NimbleBody] = new Spec { Id = "swift_blink", Name = "Çevik Ruh", Description = "Işınlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown, Value = -0.1f },
+            // SHA-90: savaşçının can, zırh ve takla düğümlerinin büyücü mekanikleri.
+            [Health] = new Spec { Id = "mana_ward", Name = "Mana Kalkanı", Description = "{1} sn hasar almazsan {0} puanlık kalkan dolar", Effect = MetaEffect.ManaWard, Value = 3f },
+            [DamageReduction] = new Spec { Id = "earth_armor", Name = "Toprak Zırhı", Description = "Toprak elementli atıştan sonra {1} sn %{0} az hasar al", Effect = MetaEffect.EarthArmor, Value = 0.07f },
+            [Recovery] = new Spec { Id = "water_mend", Name = "Su Şifası", Description = "Su elementli her atış {0} can yeniler", Effect = MetaEffect.WaterMend, Value = 1f },
+            [LastBreath] = new Spec { Id = "echo_escape", Name = "Yankı Kaçışı", Description = "Bölüm başına bir ölümcül vuruşu savuşturur; yerinde Yankı hayaleti kalır", Effect = MetaEffect.EchoEscape, Value = 1f },
+            [SecondWind] = new Spec { Id = "crystal_cocoon", Name = "Kristal Koza", Description = "Can %{1} altına inince Mana Kalkanı dolar ve {2} sn içinde %{0} iyileşirsin", Effect = MetaEffect.SecondWind, Value = 0.15f },
+            [StoneSkin] = new Spec { Id = "crystal_ward", Name = "Kristal Kalkan", Description = "Mana Kalkanı +{0} puan", Effect = MetaEffect.ManaWard, Value = 2f },
+            [LuckyEscape] = new Spec { Id = "lucky_blink", Name = "Şanslı Işınlanma", Description = "Düşman vuruşunu ışınlanarak atlatınca {1} sn içindeki öldürmeler +{0} altın", Effect = MetaEffect.DodgeGold, Value = 1f },
+        };
+
+        /// <summary>
+        /// Sınıftan bağımsız düğümlerin büyücüdeki adı (SHA-90): etki ve kimlik aynı kalır (ilerleme savaşçıyla ortak), yalnızca
+        /// yazılar (meta.&lt;TextId&gt;) ve simge (meta_&lt;TextId&gt;.png) büyücüye özel.
+        /// </summary>
+        private static readonly Dictionary<string, Spec> MageRenames = new Dictionary<string, Spec>
+        {
+            [Treasure] = new Spec { TextId = "alchemist", Name = "Simyacı", Description = "+%{0} altın" },
+            [Prepared] = new Spec { TextId = "prepared_apprentice", Name = "Hazırlıklı Çırak", Description = "Run'a +{0} rastgele parşömenle başla" },
+            [LuckyChest] = new Spec { TextId = "star_fortune", Name = "Yıldız Falı", Description = "Sandıkta %{0} şansla fazladan bir seçenek" },
+            [SecretSense] = new Spec { TextId = "secret_rune", Name = "Gizli Rün", Description = "Gizli duvarlar haritada görünür" },
+            [Oracle] = new Spec { TextId = "oracle_crystal", Name = "Kâhin Kristali", Description = "Sandık seçimini bölümde {0} kez yeniden at" },
+            [GoldScent] = new Spec { TextId = "gold_alchemy", Name = "Altın Simya", Description = "+%{0} altın" },
+            [WindStride] = new Spec { TextId = "breeze", Name = "Esinti", Description = "+%{0} hareket hızı" },
+            [KeenEye] = new Spec { TextId = "star_eye", Name = "Yıldız Gözü", Description = "+%{0} kritik vuruş şansı" },
+            [SwiftHand] = new Spec { TextId = "quick_word", Name = "Hızlı Söz", Description = "+%{0} atış hızı" },
+            [GiantHeart] = new Spec { TextId = "star_heart", Name = "Yıldız Yürek", Description = "+{0} azami can" },
         };
 
         /// <summary>
@@ -283,8 +311,18 @@ namespace ShardsOfTheRealm.EditorTools
                     spec.Value = swap.Value;
                     spec.Icon = IconFolder + "meta_" + swap.Id + ".png";
                 }
-                else if (spec.Effect == MetaEffect.MaxHealth)
-                    spec.Value *= MageHealthScale;
+                else
+                {
+                    if (MageRenames.TryGetValue(warrior.Id, out var rename))
+                    {
+                        spec.TextId = rename.TextId;
+                        spec.Name = rename.Name;
+                        spec.Description = rename.Description;
+                        spec.Icon = IconFolder + "meta_" + rename.TextId + ".png";
+                    }
+                    if (spec.Effect == MetaEffect.MaxHealth)
+                        spec.Value *= MageHealthScale;
+                }
                 idOf[warrior.Id] = spec.Id;
                 specs.Add(spec);
             }
@@ -294,26 +332,38 @@ namespace ShardsOfTheRealm.EditorTools
             foreach (var spec in specs)
             {
                 var upgrade = byId[spec.Id];
-                if (!string.IsNullOrEmpty(spec.Requires) && upgrade.requires == null)
+                // Ön koşul eksikse ya da büyücüye özel karşılığı gelen eski düğümü gösteriyorsa düzeltilir (seviye korunur).
+                if (!string.IsNullOrEmpty(spec.Requires) && upgrade.requires != byId[idOf[spec.Requires]])
                 {
+                    if (upgrade.requires == null)
+                        upgrade.requiresLevel = spec.RequiresLevel;
                     upgrade.requires = byId[idOf[spec.Requires]];
-                    upgrade.requiresLevel = spec.RequiresLevel;
                     EditorUtility.SetDirty(upgrade);
                 }
-                if (!string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso == null)
+                if (!string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso != byId[idOf[spec.RequiresAlso]])
                 {
+                    if (upgrade.requiresAlso == null)
+                        upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
                     upgrade.requiresAlso = byId[idOf[spec.RequiresAlso]];
-                    upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
                     EditorUtility.SetDirty(upgrade);
                 }
-                if (upgrade.icon == null && !string.IsNullOrEmpty(spec.Icon))
+                if (!string.IsNullOrEmpty(spec.TextId) && upgrade.textId != spec.TextId)
                 {
-                    upgrade.icon = AssetDatabase.LoadAssetAtPath<Sprite>(spec.Icon);
+                    upgrade.textId = spec.TextId;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                // Büyücü simgesi gelince (PixelLab) savaşçınınkinin yerini alır.
+                var icon = string.IsNullOrEmpty(spec.Icon) ? null : AssetDatabase.LoadAssetAtPath<Sprite>(spec.Icon);
+                if (icon != null && upgrade.icon != icon)
+                {
+                    upgrade.icon = icon;
                     EditorUtility.SetDirty(upgrade);
                 }
                 if (!catalog.upgrades.Contains(upgrade))
                     catalog.upgrades.Add(upgrade);
             }
+            // Büyücüye özel karşılığı gelen eski ortak düğümler ağaçtan çıkar.
+            catalog.upgrades.RemoveAll(u => u == null || !byId.ContainsKey(u.id) || byId[u.id] != u);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             return catalog;
@@ -328,6 +378,7 @@ namespace ShardsOfTheRealm.EditorTools
 
             upgrade = ScriptableObject.CreateInstance<MetaUpgradeDefinition>();
             upgrade.id = spec.Id;
+            upgrade.textId = spec.TextId ?? string.Empty;
             upgrade.displayName = spec.Name;
             upgrade.description = spec.Description;
             upgrade.effect = spec.Effect;

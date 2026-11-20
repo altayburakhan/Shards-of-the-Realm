@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_oracle
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: oracle
-  displayName: "K\xE2hin"
+  textId: oracle_crystal
+  displayName: "K\xE2hin Kristali"
   description: "Sand\u0131k se\xE7imini b\xF6l\xFCmde {0} kez yeniden at"
   effect: 17
   valuePerLevel: 1

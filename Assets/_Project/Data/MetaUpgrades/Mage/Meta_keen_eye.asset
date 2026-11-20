@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_keen_eye
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: keen_eye
-  displayName: "Keskin G\xF6z"
+  textId: star_eye
+  displayName: "Y\u0131ld\u0131z G\xF6z\xFC"
   description: "+%{0} kritik vuru\u015F \u015Fans\u0131"
   effect: 21
   valuePerLevel: 0.03

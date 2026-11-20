@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Meta_lucky_chest
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: lucky_chest
-  displayName: "\u015Eansl\u0131 Sand\u0131k"
+  textId: star_fortune
+  displayName: "Y\u0131ld\u0131z Fal\u0131"
   description: "Sand\u0131kta %{0} \u015Fansla fazladan bir se\xE7enek"
   effect: 9
   valuePerLevel: 0.25

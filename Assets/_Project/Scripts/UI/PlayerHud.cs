@@ -19,6 +19,10 @@ namespace ShardsOfTheRealm.UI
         [Tooltip("Can çubuğunun dolan kısmı (boşsa yalnızca yazı).")]
         [SerializeField] private RectTransform fill;
         private Gameplay.Equipment.EquipmentEffects effects;
+        // Mana Kalkanı bölüm başında eklenir (HUD bağlandıktan sonra olabilir): bulunana dek aranır.
+        private Gameplay.Player.MageWard wardCache;
+        private Gameplay.Player.MageWard ward =>
+            wardCache != null ? wardCache : target != null ? wardCache = target.GetComponent<Gameplay.Player.MageWard>() : null;
         private int shownShield = -1;
         private Gameplay.Player.PlayerGrit grit;
         private Gameplay.Player.MageEcho echo;
@@ -184,7 +188,8 @@ namespace ShardsOfTheRealm.UI
             OnChanged(target.Current, target.Max);
         }
 
-        private int Shield => effects != null ? effects.ShieldPoints : 0;
+        /// <summary>Geçici kalkan puanları ve büyücünün Mana Kalkanı (SHA-90).</summary>
+        private int Shield => (effects != null ? effects.ShieldPoints : 0) + (ward != null ? ward.Points : 0);
 
         // Geçici kalkan süreyle biter: değişince yazı yenilenir.
         private void Update()
