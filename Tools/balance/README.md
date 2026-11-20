@@ -51,12 +51,13 @@ yanıltıcıdır: tek bir run şansa bağlıdır. Bu araç aynı soruyu yüzlerc
 Proje kökünden (Python 3 ve PyYAML gerekir):
 
 ```
-python3 Tools/balance/denge_analizi.py                         # 20 senaryo, 200 run/senaryo
+python3 Tools/balance/denge_analizi.py                         # iki sınıf: savaşçı ve büyücü, 200 run/senaryo
 python3 Tools/balance/denge_analizi.py --senaryo guc5,tank     # yalnız bu senaryolar (+ tipik)
 python3 Tools/balance/denge_analizi.py --kamp 1 --isabet 0.5   # tam Kamp, daha az becerikli oyuncu
 python3 Tools/balance/denge_analizi.py --seed 42               # aynı sonucu tekrar üret
 python3 Tools/balance/denge_analizi.py --liste                 # senaryolar, yükseltme/eşya id'leri, düşmanlar
-python3 Tools/balance/denge_analizi.py --sinif buyucu          # büyücü (+ savaşçıyla karşılaştırma)
+python3 Tools/balance/denge_analizi.py --sinif savasci         # yalnız savaşçı
+python3 Tools/balance/denge_analizi.py --sinif buyucu          # yalnız büyücü (+ savaşçıyla karşılaştırma)
 ```
 
 | Seçenek | Anlamı |
@@ -66,10 +67,10 @@ python3 Tools/balance/denge_analizi.py --sinif buyucu          # büyücü (+ sa
 | `--kamp` | Kamp gelişimlerinin doluluğu, 0..1 |
 | `--isabet` | Düşman saldırılarının isabet oranı; oyuncu becerisini temsil eder |
 | `--akil` | Oyuncunun en iyi teklifi seçme olasılığı |
-| `--sinif` | `savasci` (varsayılan) ya da `buyucu` |
+| `--sinif` | `ikisi` (varsayılan: önce savaşçı, sonra büyücü raporu), `savasci` ya da `buyucu` |
 | `--kaydetme` | Raporu dosyaya yazma |
 
-Her rapor `raporlar/<tarih>_seed<seed>.txt` dosyasına, ilk satırında komutla birlikte kaydedilir. Böylece bir denge
+Her rapor `raporlar/<tarih>_seed<seed>[_buyucu|_ikisi].txt` dosyasına, ilk satırında komutla birlikte kaydedilir. Böylece bir denge
 değişikliğinden önceki ve sonraki raporlar yan yana konup karşılaştırılabilir. Örnek çıktı için
 [`ornek_rapor.txt`](ornek_rapor.txt) dosyasına bak.
 
@@ -84,7 +85,7 @@ değişikliğinden önceki ve sonraki raporlar yan yana konup karşılaştırıl
 5. **Marjinal değer:** Tipik build'e bir yükseltme daha eklenince güç ne kadar artar. Baskın ve değersiz teklifleri
    işaretler.
 6. **Özet uyarılar.**
-7. **Büyücü - savaşçı** (yalnız `--sinif buyucu`): aynı ayarlarla savaşçının tipik run'larıyla bölüm bölüm güç oranı,
+7. **Büyücü - savaşçı** (büyücü raporunda): aynı ayarlarla savaşçının tipik run'larıyla bölüm bölüm güç oranı,
    öldürme süresi, dayanma ve sürü sonrası can; senaryoların sürü çarpanı.
 
 Yeni senaryo eklemek için dosyadaki `SCENARIOS` listesine bir sözlük eklemek yeter. Kesin alınan yükseltmeler,
@@ -108,6 +109,20 @@ Büyücünün hasarı (`evaluate_mage`) oyundaki sabitlerle yaklaşıklanır:
 - **İsabet:** mermi hareketli düşmana `ACCURACY` oranında değer; uzaktan atan büyücüye gelen isabet
   `MAGE_RANGE_HIT` ile çarpılır.
 - **Toprak senaryosu:** yalnız Toprak atan büyücü, Toprağa dirençli düşmanlara (yarasa, balçık) karşı.
+- **Gecikme:** yalnız ağır mermiye (`HEAVY_SHARE`) işler; 2. seviyeden sonraki tuzaklar (`DelayMines`) da sayılır.
+- **Kamp ağacı (büyücü):** Büyü Gücü, Üçlü Dizilim, Ruh Emici, Tepkime Dalgası, Uzun Yankı, Işınlanma Darbesi ve
+  Patlayan Varış (ışınlanma beklemesi Kamp'la kısalır); korumalar Mana Kalkanı / Kristal Kalkan (dövüş başına
+  `WARD_REFILLS` kez dolan can), Toprak Zırhı (`EARTH_UPTIME` kadar açık) ve Su Şifası (atışların `WATER_SHARE`
+  kadarı Su içerir).
+
+## Güç endeksi ve Kamp kesişimleri (iki sınıf)
+
+- **Güç** = etkin DPS × sürü payı × etkin can. Sürü payı `CROWD_SHARE` (dövüşlerin bu kadarı 4'lü sürüye karşı):
+  büyücüde sürü çarpanı (bir atışın kaç düşmana değdiği), savaşçıda savurmanın yayılması. Böylece rünler, zincir ve
+  Usta Savaşçı gibi sürü yükseltmeleri değer görür.
+- **Son Nefes / Yankı Kaçışı** etkin cana azami canın `LAST_BREATH_VALUE` kadarını, **İkinci Rüzgâr / Kristal Koza**
+  iyileşme oranı kadarını ekler.
+- 2026-11-20 öncesi raporlar bu iki eklemeden önce alındı; güç sayıları onlarla birebir karşılaştırılmaz.
 
 Bu sabitler dosyanın başında, açıklamalarıyla durur; oyun testinden sonra gerçeğe göre ayarlanabilir. Büyücü
 sayıları savaşçıdakinden daha çok varsayıma dayanır, en güvenilir kısım senaryoların birbirine göre durumudur.

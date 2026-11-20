@@ -8,7 +8,8 @@ Sonra senaryoları Monte Carlo ile koşar: her senaryo yüzlerce rastgele run'd�
 oyundaki olasılıklarla). Her seferinde farklı sonuç çıkar; aynı sonucu görmek için --seed ver.
 
 Çalıştırma (proje kökünden):
-    python3 Tools/balance/denge_analizi.py
+    python3 Tools/balance/denge_analizi.py                       # savaşçı ve büyücü (varsayılan)
+    python3 Tools/balance/denge_analizi.py --sinif buyucu        # yalnız büyücü (+ savaşçıyla karşılaştırma)
     python3 Tools/balance/denge_analizi.py --runs 600 --kamp 1 --katlar 1,8,16,24
     python3 Tools/balance/denge_analizi.py --senaryo guc5        # yalnız bir senaryo
     python3 Tools/balance/denge_analizi.py --liste               # senaryoları ve yükseltme id'lerini yaz
@@ -83,6 +84,19 @@ META_MANA_WARD, META_EARTH_ARMOR, META_WATER_MEND = 29, 30, 31
 # Yaklaşık: Toprak / Su içeren atışların payı (temel + türetilmiş), Toprak Zırhı'nın açık kalma oranı, kalkanın dövüş
 # başına dolma sayısı (3 sn vurulmayınca dolar).
 EARTH_UPTIME, WATER_SHARE, WARD_REFILLS = 0.5, 0.45, 2.0
+# Kamp kesişimleri (MetaEffect sırası): Son Nefes, İkinci Rüzgâr / Kristal Koza, ışınlanma / takla beklemesi ve patlaması,
+# Yankı Kaçışı.
+META_DODGE_COOLDOWN, META_LAST_BREATH, META_SECOND_WIND, META_DODGE_BLAST, META_ECHO_ESCAPE = 3, 12, 13, 20, 32
+# Son Nefes bölüm başına bir ölümcül vuruşu savuşturur: etkin cana azami canın bu kadarı sayılır.
+LAST_BREATH_VALUE = 0.3
+# Güç endeksinde sürü payı: dövüşlerin bu kadarı 4'lü sürüye karşı sayılır (büyücüde atışın kaç düşmana değdiği,
+# savaşçıda savurmanın yayılması). Sürü etkisi olan yükseltmeler (rünler, zincir, Usta Savaşçı) böylece değer kazanır.
+CROWD_SHARE = 0.35
+
+
+def crowd_factor(pack_mult):
+    """Tek hedef gücünü sürü payıyla harmanlar: sürüde bir vuruş pack_mult düşmana değer (1 = yalnız tek hedef)."""
+    return (1 - CROWD_SHARE) + CROWD_SHARE * pack_mult
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -444,6 +458,15 @@ class Build:
         result[S["AttackSpeed"]] = max(0.1, result[S["AttackSpeed"]])
         return result
 
+    def camp_survival(self, hp):
+        """Kamp kesişimlerinin etkin cana katkısı: Son Nefes / Yankı Kaçışı ve İkinci Rüzgâr / Kristal Koza."""
+        meta = self.meta_total
+        extra = 0.0
+        if meta(META_LAST_BREATH) > 0 or meta(META_ECHO_ESCAPE) > 0:
+            extra += hp * LAST_BREATH_VALUE
+        extra += hp * meta(META_SECOND_WIND)
+        return extra
+
     def damage_reduction_meta(self):
         total = 0.0
         for meta in self.game.meta:
@@ -477,6 +500,7 @@ MAGE_RANGE_HIT = 0.7        # uzaktan atan büyücüye gelen isabet (savaşçıy
 # asıl değerleri sürüde.
 FORK_SINGLE, FORK_PACK = 0.1, 0.7
 BOUNCE_SINGLE, ORBIT_SINGLE, DELAY_SINGLE = 0.05, 0.08, 0.75
+HEAVY_SHARE = 0.3           # ileri atışların ağır mermi (kaya biçimi) olan payı; Gecikme yalnız bunlara işler
 BLINK_USE = 0.3            # ışınlanmaların düşmana değen payı (bekleme başına)
 BAR_FILL = 0.65             # atışta çubuğun ortalama doluluğu (türetmek iki tuş ister; oyuncu çoğu kez yarım atar)
 ACCURACY = 0.75             # merminin hareketli düşmana isabeti (kılıç yakın dövüşte hep değer)
@@ -539,16 +563,20 @@ def evaluate_mage(build, floor, hit_rate, blood_moon=False, earth_only=False):
     # Tepkime: türetilmiş kadar hasar, çevresine (Tepkime Dalgası kampı yayar).
     reaction = REACTIONS_PER_CAST * REACTION_DAMAGE * power
     # Süren hasar: Kızıl Kor yanığı biriktirir, Magma Odak uzatır; Bataklık Ruhu zehirliye fazla hasar.
-    burn = 0.3 * 1.5 * max(1, round(v("BurnStacks"))) * power * (1 + gear.get(431, 0.0))
+    burn = 0.3 * 1.5 * (1 + round(v("BurnStacks"))) * power * (1 + gear.get(431, 0.0))
     vuln = 1 + v("PoisonVulnerability") * 0.6
     # Rünbilimci: Çatallanma, Sekme, Gecikme (ağır atış), Yörünge.
     forks = v("ForkCount")
     bounce = v("BounceCount") * (1 + v("BounceDamage"))
-    delay = (1 + v("DelayDamage")) * DELAY_SINGLE if v("DelaySeconds") > 0 else 1.0
+    # Gecikme yalnız ağır mermiye (kaya biçimi) işler: o atışlarda güçlü ama geç patlar (DELAY_SINGLE isabet kaybı).
+    # 2. seviyeden sonra ağır mermi yerine tuzak bırakılır (DelayMines; DelaySeconds sıfırlanır): aynı güçlenme.
+    delayed = v("DelaySeconds") > 0 or v("DelayMines") > 0
+    delay = 1 + HEAVY_SHARE * ((1 + v("DelayDamage")) * DELAY_SINGLE - 1) if delayed else 1.0
     orbit = v("OrbitOrbs") * ORBIT_SINGLE
     single = (1 + forks * FORK_SINGLE) * (1 + bounce * BOUNCE_SINGLE) * delay * (1 + orbit)
     pack_mult = 1.3 + forks * FORK_PACK + v("ForkSplit") * 0.3 + bounce * (0.35 if v("BounceEnemies") > 0 else 0.15)
-    pack_mult += (0.6 if v("DelaySeconds") > 0 else 0) + v("DelayLinkDamage") + v("OrbitOrbs") * 0.2
+    pack_mult += (0.6 if delayed else 0) + max(0, round(v("DelayMines")) - 1) * 0.15
+    pack_mult += v("DelayLinkDamage") + v("OrbitOrbs") * 0.2
     pack_mult += (v("ChainBonusJumps") + gear.get(433, 0.0)) * 0.25 * (1 + v("ChainGrowth") * 3)
     pack_mult += gear.get(434, 0.0) * 0.25 + v("BurnSpread") * 0.3 + v("BurnBlast") * 0.3 + v("PoisonPuddle") * 0.3
     pack_mult += meta(META_REACTION_WAVE) * 0.3
@@ -562,7 +590,9 @@ def evaluate_mage(build, floor, hit_rate, blood_moon=False, earth_only=False):
     if v("TripleEcho") > 0:
         echo += 0.1
     # Işınlanma Darbesi (kamp): ışınlanma yolundakilere hasar; oyuncu her beklemede ışınlanmaz, yol hep dolu değil.
-    blink_dps = meta(META_BLINK_PATH) * power / max(1.0, g.blink_cooldown) * BLINK_USE
+    # Işınlanma beklemesi Kamp'la kısalır (Işınlanma Ustası, Çevik Ruh); Patlayan Varış vardığın yerde patlar.
+    blink_cooldown = max(0.5, g.blink_cooldown + meta(META_DODGE_COOLDOWN))
+    blink_dps = (meta(META_BLINK_PATH) + meta(META_DODGE_BLAST)) * power / blink_cooldown * BLINK_USE
 
     base_dps = (cast * crit_mult * casts + reaction * casts) * vuln * echo * ACCURACY
     dps = base_dps * single + burn + blink_dps
@@ -581,7 +611,7 @@ def evaluate_mage(build, floor, hit_rate, blood_moon=False, earth_only=False):
     leech += meta(META_WATER_MEND) * WATER_SHARE * casts * 10
     # Mana Kalkanı: vurulmadan 3 sn geçince dolan kalkan, dövüş başına birkaç kez.
     ward = meta(META_MANA_WARD) * WARD_REFILLS
-    ehp = (hp + leech + ward) / max(0.05, taken)
+    ehp = (hp + leech + ward + build.camp_survival(hp)) / max(0.05, taken)
 
     types = {8: 1.0} if earth_only else dict(MAGE_TYPES)
     if staff > 0 and not earth_only:
@@ -620,7 +650,8 @@ def evaluate_mage(build, floor, hit_rate, blood_moon=False, earth_only=False):
     return {
         "hp": hp, "hit": hit, "dps": dps, "crit": crit, "speed": casts, "armor": armor, "phys": phys, "ehp": ehp,
         "ttk": ttk, "htk": htk, "survive": hits_survived, "pack_left": pack_left, "enemy_hp": avg_hp,
-        "enemy_dmg": avg_dmg, "immune": immune / total_w, "power": eff_dps * ehp, "type_mult": avg_mult,
+        "enemy_dmg": avg_dmg, "immune": immune / total_w, "power": eff_dps * crowd_factor(pack_mult) * ehp,
+        "single_power": eff_dps * ehp, "type_mult": avg_mult,
         "pack_mult": pack_mult,
     }
 
@@ -652,7 +683,7 @@ def evaluate(build, floor, hit_rate, blood_moon=False):
     taken = (1 - phys) * (1 - build.damage_reduction_meta())
     if st[S["KillShieldSeconds"]] > 0:
         taken *= 1 - st[S["KillShieldReduction"]] * 0.35
-    ehp = st[S["MaxHealth"]] / max(0.05, taken)
+    ehp = (st[S["MaxHealth"]] + build.camp_survival(st[S["MaxHealth"]])) / max(0.05, taken)
 
     wtype = build.weapon_type()
     roster = g.roster(floor)
@@ -691,7 +722,8 @@ def evaluate(build, floor, hit_rate, blood_moon=False):
     return {
         "hp": st[S["MaxHealth"]], "hit": hit, "dps": dps, "crit": crit, "speed": speed, "armor": armor,
         "phys": phys, "ehp": ehp, "ttk": ttk, "htk": htk, "survive": hits_survived, "pack_left": pack_left,
-        "enemy_hp": avg_hp, "enemy_dmg": avg_dmg, "immune": immune / total_w, "power": eff_dps * ehp,
+        "enemy_hp": avg_hp, "enemy_dmg": avg_dmg, "immune": immune / total_w,
+        "power": eff_dps * crowd_factor(cleave) * ehp, "single_power": eff_dps * ehp, "pack_mult": cleave,
     }
 
 
@@ -1199,20 +1231,43 @@ def main():
     parser.add_argument("--senaryo", default="", help="yalnız bu senaryolar (virgülle; tipik hep eklenir)")
     parser.add_argument("--seed", type=int, default=None, help="aynı sonuç için sabit seed")
     parser.add_argument("--liste", action="store_true", help="senaryo, yükseltme, ekipman ve düşmanları listele")
-    parser.add_argument("--sinif", default="savasci", choices=sorted(CLASSES),
-                        help="hangi sınıf (savasci ya da buyucu; büyücüde savaşçıyla karşılaştırma da yazılır)")
+    parser.add_argument("--sinif", default="ikisi", choices=sorted([*CLASSES, "ikisi"]),
+                        help="hangi sınıf: savasci, buyucu ya da ikisi (varsayılan; büyücü raporunda savaşçıyla karşılaştırma)")
     parser.add_argument("--kaydetme", action="store_true", help="raporu dosyaya kaydetme, yalnız ekrana yaz")
     args = parser.parse_args()
 
-    game = Game(CLASSES[args.sinif])
-    all_scenarios = MAGE_SCENARIOS if game.mage else SCENARIOS
+    classes = ["savasci", "buyucu"] if args.sinif == "ikisi" else [args.sinif]
     if args.liste:
-        list_content(game)
+        for i, cls in enumerate(classes):
+            if len(classes) > 1:
+                print(("\n" if i else "") + f"===== {cls.upper()} =====")
+            list_content(Game(CLASSES[cls]))
         return
     if args.seed is None:
         args.seed = random.randrange(1_000_000)
-    rng = random.Random(args.seed)
     floors = sorted({int(x) for x in args.katlar.split(",") if x.strip()})
+    texts = []
+    for cls in classes:
+        texts.append(class_report(Game(CLASSES[cls]), args, floors, titled=len(classes) > 1))
+    text = "\n".join(texts)
+    print(text, end="")
+    if not args.kaydetme:
+        folder = Path(__file__).resolve().parent / "raporlar"
+        folder.mkdir(exist_ok=True)
+        name = f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}_seed{args.seed}"
+        if args.senaryo:
+            name += "_" + args.senaryo.replace(",", "-")
+        name += {"savasci": "", "buyucu": "_buyucu", "ikisi": "_ikisi"}[args.sinif]
+        path = folder / f"{name}.txt"
+        command = "python3 Tools/balance/denge_analizi.py " + " ".join(sys.argv[1:])
+        path.write_text(f"Komut: {command}\n\n{text}", encoding="utf-8")
+        print(f"\nRapor kaydedildi: {path.relative_to(ROOT)}")
+
+
+def class_report(game, args, floors, titled):
+    """Bir sınıfın bütün raporu (metin). Her sınıf aynı seed'le başlar: sonuçlar tek başına çalıştırmayla aynı."""
+    rng = random.Random(args.seed)
+    all_scenarios = MAGE_SCENARIOS if game.mage else SCENARIOS
     scenarios = all_scenarios
     if args.senaryo:
         wanted = {"tipik", *[s.strip() for s in args.senaryo.split(",")]}
@@ -1224,21 +1279,10 @@ def main():
         results["savasci_ref"] = run_scenarios(warrior, [SCENARIOS[0]], floors, args, rng)["tipik"]
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
+        if titled:
+            print(f"{'=' * 40} {'BÜYÜCÜ' if game.mage else 'SAVAŞÇI'} {'=' * 40}\n")
         report(game, results, scenarios, floors, args)
-    text = buffer.getvalue()
-    print(text, end="")
-    if not args.kaydetme:
-        folder = Path(__file__).resolve().parent / "raporlar"
-        folder.mkdir(exist_ok=True)
-        name = f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}_seed{args.seed}"
-        if args.senaryo:
-            name += "_" + args.senaryo.replace(",", "-")
-        if game.mage:
-            name += "_buyucu"
-        path = folder / f"{name}.txt"
-        command = "python3 Tools/balance/denge_analizi.py " + " ".join(sys.argv[1:])
-        path.write_text(f"Komut: {command}\n\n{text}", encoding="utf-8")
-        print(f"\nRapor kaydedildi: {path.relative_to(ROOT)}")
+    return buffer.getvalue()
 
 
 if __name__ == "__main__":
