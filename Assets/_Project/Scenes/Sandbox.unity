@@ -22073,7 +22073,7 @@ MonoBehaviour:
   barSprite: {fileID: 21300000, guid: 14f5c17d3caabaf40a711f44337569a5, type: 3}
   barSocket: {fileID: 21300000, guid: 0e651cce5fa144d4b8d8c034c21eac27, type: 3}
   barIcons:
-  - {fileID: 21300000, guid: bcff9cd9a7af1ea40bfc72a4c2917b86, type: 3}
+  - {fileID: 21300000, guid: 63dc0e4bfb244749952e4075030c7b19, type: 3}
   - {fileID: 21300000, guid: 3859f372ccece7b4e8041967f43c5482, type: 3}
   - {fileID: 21300000, guid: bab1e66eb7741a049a934a682294196d, type: 3}
   - {fileID: 21300000, guid: a000c067210bcab49b4dd2bc06fcd073, type: 3}

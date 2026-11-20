@@ -117,10 +117,10 @@ namespace ShardsOfTheRealm.EditorTools
         public static Sprite SlotSprite() => HudSprite(SlotSpritePath, SlotBorders);
         public static Sprite TipSprite() => HudSprite(TipSpritePath, TipBorders);
 
-        /// <summary>Ekstra menü şeridinin simgeleri (32x32, 16x16 çizimin iki katı; tek renk kemik tonu, koyu dış çizgi): çanta, harita, yetenek ağacı, çark.</summary>
+        /// <summary>Menü simgeleri (32x32, 16x16 çizimin iki katı; tek renk kemik tonu, koyu dış çizgi): karakter büstü (envanter, sol üstteki düğme), harita, yetenek ağacı, çark.</summary>
         public static readonly string[] MenuIconPaths =
         {
-            HudArtFolder + "menu_bag.png", HudArtFolder + "menu_map.png", HudArtFolder + "menu_skills.png",
+            HudArtFolder + "menu_character.png", HudArtFolder + "menu_map.png", HudArtFolder + "menu_skills.png",
             HudArtFolder + "menu_settings.png",
         };
 
