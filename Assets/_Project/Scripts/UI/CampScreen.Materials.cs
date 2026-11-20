@@ -58,10 +58,12 @@ namespace ShardsOfTheRealm.UI
                 Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(48f, 48f));
                 var name = HudFactory.Label(cell, "Name", font, DetailFontSize, TextAnchor.LowerLeft, new Color(0.92f, 0.9f, 0.86f));
                 name.text = CraftMaterials.Name(material);
-                Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(170f, 9f), new Vector2(220f, 20f));
+                Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(88f, 9f), new Vector2(206f, 20f));
+                name.rectTransform.pivot = new Vector2(0f, 0.5f);
                 var counts = HudFactory.Label(cell, "Counts", font, DetailFontSize, TextAnchor.UpperLeft, Color.white);
                 counts.supportRichText = true;
-                Place(counts.rectTransform, new Vector2(0f, 0.5f), new Vector2(170f, -11f), new Vector2(220f, 20f));
+                Place(counts.rectTransform, new Vector2(0f, 0.5f), new Vector2(88f, -11f), new Vector2(206f, 20f));
+                counts.rectTransform.pivot = new Vector2(0f, 0.5f);
                 materialCells.Add((material, icon, name, counts));
             }
 
