@@ -114,7 +114,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                                  effect == MetaEffect.SecondWind || effect == MetaEffect.ComboLifesteal ||
                                  effect == MetaEffect.ComboShockwave || effect == MetaEffect.CritChance ||
                                  effect == MetaEffect.MoveSpeed || effect == MetaEffect.AttackSpeed ||
-                                 effect == MetaEffect.EarthArmor;
+                                 effect == MetaEffect.EarthArmor || effect == MetaEffect.TripleCastDamage ||
+                                 effect == MetaEffect.ReactionLifesteal || effect == MetaEffect.ReactionWave;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);

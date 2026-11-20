@@ -502,7 +502,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.CampScreen
   catalogs:
   - {fileID: 11400000, guid: 34009fa46091143479d476e487cceb3f, type: 2}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: f321dd20b89612744b401d71fed1b00d, type: 2}
   background: {fileID: 21300000, guid: 5dea6f522bf08344ca9d40309f97c69c, type: 3}
   frame: {fileID: 21300000, guid: 07f2de22f64574e45ba76f4100ee2a4f, type: 3}
   coin: {fileID: 21300000, guid: ffd645ad43e081146a8a59773d1dac46, type: 3}
