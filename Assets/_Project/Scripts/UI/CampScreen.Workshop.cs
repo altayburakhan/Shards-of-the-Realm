@@ -80,8 +80,9 @@ namespace ShardsOfTheRealm.UI
             var card = HudFactory.Rect(window, "Card_" + piece.Id, new Vector2(0.5f, 1f), position, new Vector2(570f, 154f));
             card.pivot = new Vector2(0.5f, 1f);
             HudFactory.Fill(card, "Back", new Color(1f, 1f, 1f, 0.04f));
-            var template = EquipmentIndex.Find(piece.TemplateId);
-            var icon = HudFactory.Icon(card, "Icon", template != null ? EquipmentPickup.IconOf(template) : null, new Vector2(48f, 48f));
+            // Parçanın kendi (alt sınıf rengine boyanmış) görseli.
+            var preview = CraftedGear.CreateItem(piece, 1);
+            var icon = HudFactory.Icon(card, "Icon", preview != null ? EquipmentPickup.IconOf(preview) : null, new Vector2(48f, 48f));
             icon.preserveAspect = true;
             Place(icon.rectTransform, new Vector2(0f, 1f), new Vector2(38f, -44f), new Vector2(48f, 48f));
 

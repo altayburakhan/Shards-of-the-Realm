@@ -240,7 +240,38 @@ namespace ShardsOfTheRealm.World
             item.ability = EquipmentAbility.None;
             item.hasTiers = true;
             item.classId = piece.ClassId;
+            ApplyArt(item, piece);
             return item;
+        }
+
+        /// <summary>Kendi görseli (Resources/Crafted; şablonun alt sınıf rengine boyanmışı): yoksa şablonunki kalır.</summary>
+        public const string ArtFolder = "Crafted";
+        private static readonly string[] ShieldViewNames = { "south", "south-west", "west", "north-west", "north" };
+
+        private static void ApplyArt(EquipmentDefinition item, Piece piece)
+        {
+            var path = ArtFolder + "/" + piece.Id;
+            switch (piece.Slot)
+            {
+                case EquipmentSlot.Weapon:
+                    var weapon = Resources.Load<Sprite>(path);
+                    if (weapon != null)
+                        item.weaponSprite = weapon;
+                    break;
+                case EquipmentSlot.Shield:
+                    var single = Resources.Load<Sprite>(path);
+                    var views = new Sprite[EquipmentDefinition.ShieldViewCount];
+                    for (var i = 0; i < views.Length; i++)
+                        views[i] = single != null ? single : Resources.Load<Sprite>(path + "_" + ShieldViewNames[i]);
+                    if (System.Array.TrueForAll(views, v => v != null))
+                        item.shieldViews = views;
+                    break;
+                default:
+                    var icon = Resources.Load<Sprite>(path);
+                    if (icon != null)
+                        item.armorIcon = icon;
+                    break;
+            }
         }
 
         /// <summary>Sınıfın seçili alt sınıf takımı (kayıtta; yoksa ilk alt sınıf).</summary>
