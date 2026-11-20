@@ -25,4 +25,4 @@ MonoBehaviour:
   requiresLevel: 1
   requiresAlso: {fileID: 11400000, guid: 0b2c94727d9a50d48aa28ff612f34254, type: 2}
   requiresAlsoLevel: 1
-  icon: {fileID: 21300000, guid: 63686bbf38956004f90b06cb26c53715, type: 3}
+  icon: {fileID: 21300000, guid: 89e7518d5a001dc469b53ad17dbafb0a, type: 3}

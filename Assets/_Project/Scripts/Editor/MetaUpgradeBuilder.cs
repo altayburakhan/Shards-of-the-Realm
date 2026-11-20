@@ -251,7 +251,7 @@ namespace ShardsOfTheRealm.EditorTools
             [ShadowStep] = new Spec { Id = "shadow_blink", Name = "Gölge Geçiş", Description = "Işınlandıktan sonra {0} sn içindeki ilk büyü kesin kritik", Effect = MetaEffect.DodgeCrit, Value = 1f },
             [NimbleBody] = new Spec { Id = "swift_blink", Name = "Çevik Ruh", Description = "Işınlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown, Value = -0.1f },
             // SHA-90: savaşçının can, zırh ve takla düğümlerinin büyücü mekanikleri.
-            [Health] = new Spec { Id = "mana_ward", Name = "Mana Kalkanı", Description = "{1} sn hasar almazsan {0} puanlık kalkan dolar", Effect = MetaEffect.ManaWard, Value = 3f },
+            [Health] = new Spec { Id = "mana_ward", Name = "Mana Kalkanı", Description = "{1} sn hasar almazsan {0} puanlık kalkan dolar", Effect = MetaEffect.ManaWard, Value = 4f },
             [DamageReduction] = new Spec { Id = "earth_armor", Name = "Toprak Zırhı", Description = "Toprak elementli atıştan sonra {1} sn %{0} az hasar al", Effect = MetaEffect.EarthArmor, Value = 0.07f },
             [Recovery] = new Spec { Id = "water_mend", Name = "Su Şifası", Description = "Su elementli her atış {0} can yeniler", Effect = MetaEffect.WaterMend, Value = 1f },
             [LastBreath] = new Spec { Id = "echo_escape", Name = "Yankı Kaçışı", Description = "Bölüm başına bir ölümcül vuruşu savuşturur; yerinde Yankı hayaleti kalır", Effect = MetaEffect.EchoEscape, Value = 1f },

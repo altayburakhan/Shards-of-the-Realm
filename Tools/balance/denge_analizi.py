@@ -78,6 +78,11 @@ FRACTION_STATS = {S[n] for n in ("CritChance", "PhysicalResistance", "BlockReduc
 CLASSES = {"savasci": "warrior", "buyucu": "mage"}
 # Kamp etkileri (MetaEffect sırası): büyücüye özel olanlar.
 META_TRIPLE_CAST, META_REACTION_LEECH, META_REACTION_WAVE, META_ECHO_DURATION, META_BLINK_PATH = 24, 25, 26, 27, 28
+# SHA-90: Mana Kalkanı (+ Kristal Kalkan), Toprak Zırhı, Su Şifası.
+META_MANA_WARD, META_EARTH_ARMOR, META_WATER_MEND = 29, 30, 31
+# Yaklaşık: Toprak / Su içeren atışların payı (temel + türetilmiş), Toprak Zırhı'nın açık kalma oranı, kalkanın dövüş
+# başına dolma sayısı (3 sn vurulmayınca dolar).
+EARTH_UPTIME, WATER_SHARE, WARD_REFILLS = 0.5, 0.45, 2.0
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -571,7 +576,12 @@ def evaluate_mage(build, floor, hit_rate, blood_moon=False, earth_only=False):
         taken *= 1 - v("KillShieldReduction") * 0.35
     # Ruh Emici (kamp): tepkimeden can; etkin cana yaklaşık katkı.
     leech = meta(META_REACTION_LEECH) * reaction * casts * 10
-    ehp = (hp + leech) / max(0.05, taken)
+    # Toprak Zırhı: Toprak içeren atıştan sonra kısa süre az hasar. Su Şifası: Su içeren atış can (Ruh Emici gibi 10 sn).
+    taken *= 1 - meta(META_EARTH_ARMOR) * EARTH_UPTIME
+    leech += meta(META_WATER_MEND) * WATER_SHARE * casts * 10
+    # Mana Kalkanı: vurulmadan 3 sn geçince dolan kalkan, dövüş başına birkaç kez.
+    ward = meta(META_MANA_WARD) * WARD_REFILLS
+    ehp = (hp + leech + ward) / max(0.05, taken)
 
     types = {8: 1.0} if earth_only else dict(MAGE_TYPES)
     if staff > 0 and not earth_only:
