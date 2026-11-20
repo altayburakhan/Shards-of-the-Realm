@@ -60,6 +60,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         public event Action<DamageInfo> Evaded;
         /// <summary>Herhangi bir Health hasar aldı (hasar yazıları gibi genel dinleyiciler için).</summary>
         public static event Action<Health, DamageInfo, int> AnyDamaged;
+        /// <summary>Herhangi bir Health öldü (genel dinleyiciler için; ör. crafting malzemesi düşmesi).</summary>
+        public static event Action<Health> AnyDied;
 
         private HealthPool Pool => pool ??= new HealthPool(maxHealth);
 
@@ -223,7 +225,10 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             Changed?.Invoke(Current, Max);
 
             if (IsDead)
+            {
                 Died?.Invoke();
+                AnyDied?.Invoke(this);
+            }
 
             return dealt;
         }
@@ -254,6 +259,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
                 SfxPlayer.Play(VoiceFor(DamageKind.Hit, true), transform.position);
             Changed?.Invoke(Current, Max);
             Died?.Invoke();
+            AnyDied?.Invoke(this);
         }
 
         /// <summary>Canlının iyileşmesi engelli mi (ör. Kutsal Kılıç yakınındaki ölümsüzler; oyuncunun eşyası ayarlar)?</summary>

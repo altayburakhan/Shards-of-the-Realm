@@ -1609,3 +1609,23 @@ hud.echo.name = Yankı
 hud.echo.class = Büyücünün sınıf özelliği
 hud.echo.tip = Elementleri birleştirdikçe ve düşmanlarda tepkime yarattıkça dolar; aynı elementi tekrar tekrar atmak doldurmaz.\nHer ışınlanma çıktığın yerde soluk bir Yankı bırakır.\nDoluyken ışınlanırsan Yankı hayalete döner: {0} sn boyunca attığın her büyüyü kendi yerinden tekrar atar.
 hud.echo.values = Yankı {0}/{1}
+
+# Crafting malzemeleri (SHA-95)
+material.metal_scrap.name = Metal Hurdası
+material.bone_dust.name = Kemik Tozu
+material.soul_essence.name = Ruh Özü
+material.swamp_essence.name = Bataklık Özü
+material.crystal_shard.name = Kristal Kırığı
+material.leather_cloth.name = Deri ve Kumaş
+material.fire_dust.name = Ateş Tozu
+material.ice_crystal.name = Buz Kristali
+material.storm_essence.name = Fırtına Özü
+material.obsidian.name = Obsidyen
+material.blood_drop.name = Kan Damlası
+material.mystery_crystal.name = Gizem Kristali
+material.warrior_seal.name = Savaşçı Mührü
+material.mage_seal.name = Büyücü Mührü
+material.fighter_insignia.name = Dövüşçü Nişanı
+material.sentinel_insignia.name = Sentinel Nişanı
+material.elementalist_insignia.name = Elementçi Nişanı
+material.runesmith_insignia.name = Rünbilimci Nişanı

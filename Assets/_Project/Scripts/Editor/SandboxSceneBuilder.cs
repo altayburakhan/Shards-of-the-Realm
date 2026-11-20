@@ -30,6 +30,18 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string DefaultRoot = "Assets/_Project";
 
+        /// <summary>
+        /// Sandbox'ta da ganimet levhası (crafting malzemeleri düşünce "+ Kemik Tozu"; SHA-95). Yoksa ekler: kurulu sahneye
+        /// sahneyi baştan kurmadan da çağrılabilir.
+        /// </summary>
+        public static LootToast EnsureLootToast(GameObject canvas)
+        {
+            var existing = canvas.GetComponent<LootToast>();
+            if (existing != null)
+                return existing;
+            return HudBuilder.BuildLootToast(canvas, null, HudBuilder.PixelFont(), LoadSprite(DungeonSceneBuilder.ScrollSpritePath));
+        }
+
         private const string KenneyTiles = "Assets/_Project/Art/ThirdParty/KenneyTinyDungeon/Tiles/";
         /// <summary>Zindan setinin düz taş zemini ve dört yanı çizgili duvar üstü (tek başına taş blok).</summary>
         public const string FloorSpritePath = "Assets/_Project/Art/ThirdParty/DungeonTileset/Tiles/dt_01_00.png";
@@ -1010,6 +1022,7 @@ namespace ShardsOfTheRealm.EditorTools
             scaler.referenceResolution = new Vector2(ReferenceWidth * 2, ReferenceHeight * 2);
 
             HudBuilder.BuildHud(canvasGo, playerHealth, HudBuilder.PixelFont());
+            EnsureLootToast(canvasGo);
 
             if (!withGameOver)
                 return canvasGo;

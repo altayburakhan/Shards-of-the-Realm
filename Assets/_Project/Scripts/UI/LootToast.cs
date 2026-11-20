@@ -65,12 +65,44 @@ namespace ShardsOfTheRealm.UI
 
         public void Show(ScrollDefinition scroll)
         {
-            if (panel == null || label == null || scroll == null)
+            if (scroll == null)
                 return;
+            ShowText(Format(scroll), scroll.icon != null ? scroll.icon : fallbackIcon);
+        }
 
-            label.text = Format(scroll);
+        /// <summary>Crafting malzemesi (SHA-95): "+ Kemik Tozu" tierin renginde; aynısı üst üste gelirse sayı artar.</summary>
+        public void Show(World.MaterialDrop drop)
+        {
+            var name = World.CraftMaterials.ColoredName(drop.Material, drop.Tier);
+            var count = drop.Count;
+            if (IsShowing && lastMaterial.HasValue && lastMaterial.Value.Material == drop.Material &&
+                lastMaterial.Value.Tier == drop.Tier)
+                count += lastMaterialCount;
+            lastMaterial = drop;
+            lastMaterialCount = count;
+            ShowText(FormatMaterial(name, count), null, keepMaterial: true);
+        }
+
+        public static string FormatMaterial(string coloredName, int count) =>
+            "+ " + (count > 1 ? count + " " : string.Empty) + coloredName;
+
+        private World.MaterialDrop? lastMaterial;
+        private int lastMaterialCount;
+
+        /// <summary>Levhayı verilen yazı ve simgeyle (null: simgesiz) kaydırarak gösterir.</summary>
+        public void ShowText(string text, Sprite sprite, bool keepMaterial = false)
+        {
+            if (panel == null || label == null)
+                return;
+            if (!keepMaterial)
+                lastMaterial = null;
+
+            label.text = text;
             if (icon != null)
-                icon.sprite = scroll.icon != null ? scroll.icon : fallbackIcon;
+            {
+                icon.sprite = sprite;
+                icon.gameObject.SetActive(sprite != null);
+            }
             panel.gameObject.SetActive(true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
 
@@ -99,12 +131,14 @@ namespace ShardsOfTheRealm.UI
         {
             if (run != null)
                 run.LootGained += Show;
+            World.MaterialCollector.Gained += Show;
         }
 
         private void OnDisable()
         {
             if (run != null)
                 run.LootGained -= Show;
+            World.MaterialCollector.Gained -= Show;
         }
 
         private void Update()

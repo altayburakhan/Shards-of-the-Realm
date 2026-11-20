@@ -13,6 +13,15 @@ namespace ShardsOfTheRealm.World
         public int level;
     }
 
+    /// <summary>Ortak kalıcı envanterde bir malzemenin bir tierdeki miktarı (crafting, SHA-95).</summary>
+    [Serializable]
+    public class MaterialStack
+    {
+        public string id;
+        public int tier;
+        public int count;
+    }
+
     /// <summary>
     /// Run'lar arası kalan her şey: kasadaki altın, kalıcı gelişim seviyeleri, yarıda kalmış bir run'ın altını
     /// (oyun kapanırsa bir sonraki açılışta ölüm gibi sayılır) ve tanıtımı gösterilmiş düşmanlar.
@@ -29,6 +38,45 @@ namespace ShardsOfTheRealm.World
         public List<string> seenEncounters = new List<string>();
         /// <summary>Toplanan kristal parçaları: "tablet:sıra" (ör. "dungeon:0"); kalıcıdır (CrystalShards).</summary>
         public List<string> shards = new List<string>();
+        /// <summary>Bütün sınıfların ortak kalıcı malzeme envanteri (crafting; ölünce de kalır).</summary>
+        public List<MaterialStack> materials = new List<MaterialStack>();
+
+        public int MaterialCount(string id, int tier)
+        {
+            if (materials == null)
+                return 0;
+            foreach (var stack in materials)
+                if (stack.id == id && stack.tier == tier)
+                    return stack.count;
+            return 0;
+        }
+
+        /// <summary>Malzemenin bütün tierlerdeki toplamı.</summary>
+        public int MaterialTotal(string id)
+        {
+            var total = 0;
+            if (materials != null)
+                foreach (var stack in materials)
+                    if (stack.id == id)
+                        total += stack.count;
+            return total;
+        }
+
+        public void AddMaterial(string id, int tier, int count)
+        {
+            if (string.IsNullOrEmpty(id) || count <= 0)
+                return;
+            materials ??= new List<MaterialStack>();
+            foreach (var stack in materials)
+            {
+                if (stack.id == id && stack.tier == tier)
+                {
+                    stack.count += count;
+                    return;
+                }
+            }
+            materials.Add(new MaterialStack { id = id, tier = tier, count = count });
+        }
 
         public bool HasShard(string tablet, int index) => shards != null && shards.Contains(CrystalShards.Key(tablet, index));
 
