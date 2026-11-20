@@ -1749,55 +1749,76 @@ namespace ShardsOfTheRealm.UI
             button.onClick.AddListener(Close);
         }
 
-        /// <summary>Sağ altta alt HUD'la aynı dilde küçük kanat: zikzak dizili dört yuvarlak düğme, üstüne gelince adı üstünde yazar.</summary>
+        /// <summary>Sol üst köşedeki tek menü düğmesinin yeri (canvas birimi, düğmenin sol üstü).</summary>
+        public static readonly Vector2 MenuButtonOffset = new Vector2(8f, -8f);
+        /// <summary>Düğmeyle sağındaki güç simgeleri / lanet yazısı arası.</summary>
+        private const float MenuButtonGap = 6f;
+
+        /// <summary>
+        /// Sol üstte tek düğme (SHA-93): menüyü envanterde açar; harita, yetenek ağacı ve ayarlar pencerenin üstündeki
+        /// sekmelerden. Alt HUD'la aynı dilde yuvarlak yuva ve çanta simgesi; üstüne gelince adı yanında yazar. Güç simgeleri
+        /// ve lanet yazısı düğmenin sağına kayar. (Telefonda MobileControls gizler; orada sol üstteki menü tuşu var.)
+        /// </summary>
         private void BuildBar(RectTransform root)
         {
-            var bar = HudFactory.Rect(root, "MenuBar", new Vector2(1f, 0f), barOffset, BarSize);
-            bar.pivot = new Vector2(1f, 0f);
+            var bar = HudFactory.Rect(root, "MenuBar", new Vector2(0f, 1f), MenuButtonOffset, Vector2.one * BarSlotSize);
+            bar.pivot = new Vector2(0f, 1f);
             bar.localScale = Vector3.one * BarScale;
-            var wing = HudFactory.Fill(bar, "Background", barSprite != null ? Color.white : new Color(0.08f, 0.06f, 0.05f, 0.9f));
-            wing.sprite = barSprite;
 
-            for (var i = 0; i < TabLabels.Length; i++)
+            var slot = HudFactory.Rect(bar, "Button" + Tab.Inventory, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * BarSlotSize);
+            slot.pivot = new Vector2(0.5f, 0.5f);
+            var background = HudFactory.Fill(slot, "Background", barSocket != null ? Color.white : CardColor);
+            background.sprite = barSocket;
+            background.raycastTarget = true;
+            var index = (int)Tab.Inventory;
+            var icon = HudFactory.Icon(slot, "Icon", index < barIcons.Length ? barIcons[index] : null, Vector2.one * BarIconSize);
+            icon.preserveAspect = true;
+            if (icon.sprite == null)
             {
-                var tab = (Tab)i;
-                var slot = HudFactory.Rect(bar, "Button" + tab, Vector2.zero, Vector2.zero, Vector2.one * BarSlotSize);
-                slot.pivot = new Vector2(0.5f, 0.5f);
-                slot.anchoredPosition = BarSlots[i];
-                var background = HudFactory.Fill(slot, "Background", barSocket != null ? Color.white : CardColor);
-                background.sprite = barSocket;
-                background.raycastTarget = true;
-                var icon = HudFactory.Icon(slot, "Icon", i < barIcons.Length ? barIcons[i] : null, Vector2.one * BarIconSize);
-                icon.preserveAspect = true;
-                if (icon.sprite == null)
-                {
-                    var fallback = HudFactory.Label(slot, "Label", font, 8, TextAnchor.MiddleCenter, MenuWidgets.ButtonText);
-                    fallback.text = Loc.Get(TabLabels[i]).Substring(0, 1);
-                    UiFactory.Stretch(fallback.rectTransform);
-                }
-                var button = slot.gameObject.AddComponent<Button>();
-                button.targetGraphic = background;
-                var colors = button.colors;
-                colors.highlightedColor = new Color(1.6f, 1.4f, 1.1f, 1f);
-                colors.pressedColor = new Color(0.8f, 0.75f, 0.9f, 1f);
-                button.colors = colors;
-                button.onClick.AddListener(() => Toggle(tab));
-                var hover = slot.gameObject.AddComponent<HoverRelay>();
-                var index = i;
-                hover.Entered = () => ShowBarTip(index);
-                hover.Exited = () => ShowBarTip(-1);
-                barButtons.Add(button);
+                var fallback = HudFactory.Label(slot, "Label", font, 8, TextAnchor.MiddleCenter, MenuWidgets.ButtonText);
+                fallback.text = Loc.Get(TabLabels[index]).Substring(0, 1);
+                UiFactory.Stretch(fallback.rectTransform);
             }
+            var button = slot.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.6f, 1.4f, 1.1f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.9f, 1f);
+            button.colors = colors;
+            button.onClick.AddListener(() => Toggle(Tab.Inventory));
+            var hover = slot.gameObject.AddComponent<HoverRelay>();
+            hover.Entered = () => ShowBarTip(index);
+            hover.Exited = () => ShowBarTip(-1);
+            barButtons.Add(button);
 
-            barTip = HudFactory.Label(bar, "Tip", font, 8, TextAnchor.LowerRight, MenuWidgets.ButtonText);
+            barTip = HudFactory.Label(bar, "Tip", font, 8, TextAnchor.MiddleLeft, MenuWidgets.ButtonText);
             barTip.horizontalOverflow = HorizontalWrapMode.Overflow;
             var outline = barTip.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.05f, 0.03f, 0.02f);
             outline.effectDistance = new Vector2(1f, -1f);
-            Place(barTip.rectTransform, new Vector2(1f, 1f), new Vector2(-6f, 2f), new Vector2(120f, 12f));
-            barTip.rectTransform.pivot = new Vector2(1f, 0f);
+            Place(barTip.rectTransform, new Vector2(1f, 0.5f), new Vector2(4f, 0f), new Vector2(120f, 12f));
+            barTip.rectTransform.pivot = new Vector2(0f, 0.5f);
             barTip.transform.localScale = Vector3.one / BarScale;
             barTip.text = string.Empty;
+
+            if (!PlatformInfo.IsMobile)
+                MakeRoomForMenuButton();
+        }
+
+        /// <summary>Sol üstteki güç simgeleri ve lanet yazısı menü düğmesinin sağından başlar.</summary>
+        private void MakeRoomForMenuButton()
+        {
+            var canvas = transform.parent;
+            if (canvas == null)
+                return;
+            var left = MenuButtonOffset.x + BarSlotSize * BarScale + MenuButtonGap;
+            foreach (Transform child in canvas)
+            {
+                if (child.name != "UpgradeIcons" && child.name != "CurseLabel")
+                    continue;
+                var rect = (RectTransform)child;
+                rect.anchoredPosition = new Vector2(left, rect.anchoredPosition.y);
+            }
         }
 
         /// <summary>Küçük haritanın kenarı ve sol üst köşedeki yeri (canvas birimi): güç simgeleri ve lanet yazısının altı.</summary>
