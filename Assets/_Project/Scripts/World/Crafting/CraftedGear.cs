@@ -91,7 +91,7 @@ namespace ShardsOfTheRealm.World
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Weapon, TemplateId = "storm_staff",
                 Primary = CraftMaterial.StormEssence, Secondary = CraftMaterial.MysteryCrystal, PerLevel = A(PlayerStat.AttackDamage, 0.1f),
                 Features = new[] { F(A(PlayerStat.ForkCount, 1f)), F(A(PlayerStat.BounceCount, 1f)),
-                    F(A(PlayerStat.OrbitOrbs, 1f), A(PlayerStat.OrbitSeconds, 4f)), F(A(PlayerStat.MirrorSeconds, 1f)), F(A(PlayerStat.ForkCount, 1f)) } },
+                    F(A(PlayerStat.OrbitOrbs, 1f), A(PlayerStat.OrbitSeconds, 4f)), F(A(PlayerStat.MirrorSeconds, 1f)), F(A(PlayerStat.BounceDamage, 0.2f)) } },
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Shield, TemplateId = "storm_focus",
                 Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.Obsidian, PerLevel = A(PlayerStat.CritChance, 0.005f),
                 Features = new[] { F(A(PlayerStat.BounceDamage, 0.15f)), F(A(PlayerStat.DelaySeconds, 1f), A(PlayerStat.DelayDamage, 0.3f)),

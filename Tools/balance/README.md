@@ -58,6 +58,7 @@ python3 Tools/balance/denge_analizi.py --seed 42               # aynı sonucu te
 python3 Tools/balance/denge_analizi.py --liste                 # senaryolar, yükseltme/eşya id'leri, düşmanlar
 python3 Tools/balance/denge_analizi.py --sinif savasci         # yalnız savaşçı
 python3 Tools/balance/denge_analizi.py --sinif buyucu          # yalnız büyücü (+ savaşçıyla karşılaştırma)
+python3 Tools/balance/denge_analizi.py --atolye Fighter:15     # her run'a Atölye takımı (alt sınıf:seviye)
 ```
 
 | Seçenek | Anlamı |
@@ -68,6 +69,7 @@ python3 Tools/balance/denge_analizi.py --sinif buyucu          # yalnız büyüc
 | `--isabet` | Düşman saldırılarının isabet oranı; oyuncu becerisini temsil eder |
 | `--akil` | Oyuncunun en iyi teklifi seçme olasılığı |
 | `--sinif` | `ikisi` (varsayılan: önce savaşçı, sonra büyücü raporu), `savasci` ya da `buyucu` |
+| `--atolye` | Her run'a Atölye takımı ekler: `AltSınıf:seviye` (Fighter, Sentinel, Elementalist, Runesmith) |
 | `--kaydetme` | Raporu dosyaya yazma |
 
 Her rapor `raporlar/<tarih>_seed<seed>[_buyucu|_ikisi].txt` dosyasına, ilk satırında komutla birlikte kaydedilir. Böylece bir denge
@@ -135,3 +137,13 @@ sayıları savaşçıdakinden daha çok varsayıma dayanır, en güvenilir kıs�
 - Ekipmanın yalnız değerleri sayılır; özel etkileri (ör. giysi takımı yetenekleri) sayılmaz.
 - Oyuncu becerisi tek parametredir (`--isabet`). Mutlak sayılar bu varsayıma bağlıdır; senaryolar arasındaki göreli
   karşılaştırma daha güvenilirdir.
+
+## Atölye (alt sınıf ekipmanı)
+
+Parçalar `World/Crafting/CraftedGear.cs`'den okunur (her seviyenin değeri ve 5 seviyede bir açılan özellikler); kodda
+değer değişince analiz de değişir. Senaryolar: savaşçıda Dövüşçü takımı 5 / 15 / 25 ve Sentinel 25, büyücüde Elementçi
+5 / 15 / 25 ve Rünbilimci 25 (`atolye5`, `atolye15`, `atolye25`, `atolye25s` / `atolye25r`).
+
+Yaklaşım: zindanda bulunan eşya Atölye parçasıyla aynı ya da daha yüksek tierdeyse oyuncu onu takar, değilse Atölye
+parçasını taşır (parçanın tieri seviyesinden: 1-5 Beyaz ... 21-25 Turuncu). Aynı tierde hangisinin üstün olduğu ayrıca
+tartılmaz.
