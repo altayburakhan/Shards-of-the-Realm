@@ -104,7 +104,8 @@ namespace ShardsOfTheRealm.World
             var stored = 0;
             void Store(EquipmentDefinition item, EquipmentTier tier, int level)
             {
-                if (item == null || item.IsStarter)
+                // Başlangıç takımı ve üretilmiş ekipman saklanmaz (kalıcılar; eritilip malzeme kasılamasın).
+                if (item == null || item.IsStarter || CraftedGear.IsCrafted(item))
                     return;
                 data.storedItems.Add(new StoredItem { id = item.id, tier = (int)tier, level = level });
                 stored++;

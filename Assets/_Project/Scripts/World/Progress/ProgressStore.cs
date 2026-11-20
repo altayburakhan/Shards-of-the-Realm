@@ -74,6 +74,66 @@ namespace ShardsOfTheRealm.World
         /// <summary>Ortak kalıcı envanterdeki eşyalar (koşu sonunda çantadakiler ve takılılar; başlangıç takımı hariç).</summary>
         public List<StoredItem> storedItems = new List<StoredItem>();
 
+        /// <summary>Alt sınıf ekipmanının seviyeleri (crafting; Kamp sıfırlamasından etkilenmez).</summary>
+        public List<UpgradeLevel> craftLevels = new List<UpgradeLevel>();
+        /// <summary>Sınıfların seçili başlangıç takımı: "warrior=Fighter" gibi.</summary>
+        public List<string> craftKits = new List<string>();
+
+        public int CraftLevelOf(string id)
+        {
+            if (craftLevels != null)
+                foreach (var entry in craftLevels)
+                    if (entry.id == id)
+                        return entry.level;
+            return 0;
+        }
+
+        public void SetCraftLevel(string id, int level)
+        {
+            craftLevels ??= new List<UpgradeLevel>();
+            foreach (var entry in craftLevels)
+            {
+                if (entry.id == id)
+                {
+                    entry.level = level;
+                    return;
+                }
+            }
+            craftLevels.Add(new UpgradeLevel { id = id, level = level });
+        }
+
+        public string KitOf(string classId)
+        {
+            if (craftKits != null)
+                foreach (var entry in craftKits)
+                    if (entry.StartsWith(classId + "="))
+                        return entry.Substring(classId.Length + 1);
+            return null;
+        }
+
+        public void SetKit(string classId, string subclass)
+        {
+            craftKits ??= new List<string>();
+            craftKits.RemoveAll(e => e.StartsWith(classId + "="));
+            craftKits.Add(classId + "=" + subclass);
+        }
+
+        /// <summary>Malzemeyi düşer (en çok olan kadar); boşalan yığın silinir.</summary>
+        public void RemoveMaterial(string id, int tier, int count)
+        {
+            if (materials == null || count <= 0)
+                return;
+            for (var i = 0; i < materials.Count; i++)
+            {
+                if (materials[i].id != id || materials[i].tier != tier)
+                    continue;
+                materials[i].count -= Math.Min(count, materials[i].count);
+                if (materials[i].count <= 0)
+                    materials.RemoveAt(i);
+                return;
+            }
+        }
+
         public void AddMaterial(string id, int tier, int count)
         {
             if (string.IsNullOrEmpty(id) || count <= 0)

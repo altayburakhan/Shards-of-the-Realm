@@ -498,6 +498,7 @@ namespace ShardsOfTheRealm.UI
             BuildTablet(root);
             BuildMaterials(root);
             BuildItems(root);
+            BuildWorkshop(root);
             BuildTooltip(root);
             BuildConfirm(root);
 
