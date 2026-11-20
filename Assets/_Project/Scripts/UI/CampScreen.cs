@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.UI
     /// ve fiyatını ya da kilidini yazar; tıklayınca alınır (ses, kısa parıltı), kasa düşer, kaydedilir.
     /// [Maceraya Başla] karakter yaratma ekranını, [Geri] ana menüyü açar.
     /// </summary>
-    public class CampScreen : MonoBehaviour
+    public partial class CampScreen : MonoBehaviour
     {
         public enum NodeState
         {
@@ -496,6 +496,7 @@ namespace ShardsOfTheRealm.UI
             ((RectTransform)reset.transform).pivot = new Vector2(0f, 1f);
             reset.onClick.AddListener(AskReset);
             BuildTablet(root);
+            BuildMaterials(root);
             BuildTooltip(root);
             BuildConfirm(root);
 

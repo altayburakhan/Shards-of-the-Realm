@@ -1629,3 +1629,6 @@ material.fighter_insignia.name = Dövüşçü Nişanı
 material.sentinel_insignia.name = Sentinel Nişanı
 material.elementalist_insignia.name = Elementçi Nişanı
 material.runesmith_insignia.name = Rünbilimci Nişanı
+camp.materials = Malzemeler
+camp.materials_title = Ortak Envanter
+camp.materials_hint = Bütün sınıfların ortak malzemeleri; ölünce de kalır. Düşmanlar düşürür.

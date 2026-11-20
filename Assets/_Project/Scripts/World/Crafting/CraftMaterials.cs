@@ -80,6 +80,18 @@ namespace ShardsOfTheRealm.World
         public static string Name(CraftMaterial material) =>
             Core.Localization.Loc.Get("material." + Key(material) + ".name");
 
+        /// <summary>Simgelerin Resources altındaki klasörü (Materials/bone_dust.png ...; 32x32).</summary>
+        public const string IconFolder = "Materials";
+
+        private static readonly Sprite[] icons = new Sprite[Count];
+
+        /// <summary>Malzemenin simgesi (yoksa null).</summary>
+        public static Sprite Icon(CraftMaterial material)
+        {
+            var i = (int)material;
+            return icons[i] != null ? icons[i] : icons[i] = Resources.Load<Sprite>(IconFolder + "/" + Key(material));
+        }
+
         /// <summary>Tierin renginde ad (zengin metin).</summary>
         public static string ColoredName(CraftMaterial material, EquipmentTier tier) =>
             EquipmentTiers.Colored(Name(material), tier);

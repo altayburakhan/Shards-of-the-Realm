@@ -1627,3 +1627,6 @@ material.fighter_insignia.name = Fighter Insignia
 material.sentinel_insignia.name = Sentinel Insignia
 material.elementalist_insignia.name = Elementalist Insignia
 material.runesmith_insignia.name = Runesmith Insignia
+camp.materials = Materials
+camp.materials_title = Shared Inventory
+camp.materials_hint = Materials shared by every class; kept even when you die. Dropped by enemies.
