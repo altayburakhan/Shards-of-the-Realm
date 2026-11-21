@@ -36,6 +36,7 @@ namespace ShardsOfTheRealm.UI
         private float meltAt = -10f;
         private float yieldAt = -10f;
         private float crucibleBob;
+        private CanvasGroup yieldFade;
 
         public int StoredItemCount => data?.storedItems?.Count ?? 0;
 
@@ -54,6 +55,8 @@ namespace ShardsOfTheRealm.UI
             crucibleYield.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(crucibleYield.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 60f));
             crucibleYield.enabled = false;
+            yieldFade = crucibleYield.gameObject.AddComponent<CanvasGroup>();
+            yieldFade.blocksRaycasts = false;
 
             var panel = SmithyPanel(area, "ItemsPanel", new Vector2(1f, 0.5f), new Vector2(-24f, PanelCenterOffset.y),
                 new Vector2(CruciblePanelWidth, 532f));
@@ -291,8 +294,7 @@ namespace ShardsOfTheRealm.UI
             if (crucibleYield.enabled)
             {
                 crucibleYield.rectTransform.anchoredPosition = pot + new Vector2(0f, 70f + y * 70f);
-                var c = crucibleYield.color;
-                crucibleYield.color = new Color(c.r, c.g, c.b, y < 0.7f ? 1f : (1f - y) / 0.3f);
+                yieldFade.alpha = y < 0.7f ? 1f : (1f - y) / 0.3f;
             }
         }
     }

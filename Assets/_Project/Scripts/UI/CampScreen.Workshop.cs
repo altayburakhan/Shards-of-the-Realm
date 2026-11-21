@@ -52,7 +52,17 @@ namespace ShardsOfTheRealm.UI
         private float punchedAt = -10f;
         private Text floatText;
         private float floatTextAt = -10f;
+        private CanvasGroup floatFade;
         private float bobPhase;
+        private const float LevelUpSeconds = 0.9f;
+        private const float BeamHeight = 340f;
+        private float levelUpAt = -10f;
+        private int levelUpCell = -1;
+        private Color levelUpColor = Color.white;
+        private Image levelBeam;
+        private Image levelRingA;
+        private Image levelRingB;
+        private readonly List<Color> trackBase = new List<Color>();
 
         private readonly List<RackRow> rackRows = new List<RackRow>();
         private readonly List<(string subclass, Button button, Text label)> kitButtons = new List<(string, Button, Text)>();
@@ -92,6 +102,8 @@ namespace ShardsOfTheRealm.UI
             floatText = HudFactory.Label(parent, "FloatText", font, 26, TextAnchor.MiddleCenter, GoldText);
             Place(floatText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 40f));
             floatText.enabled = false;
+            floatFade = floatText.gameObject.AddComponent<CanvasGroup>();
+            floatFade.blocksRaycasts = false;
             workshopPanel.SetActive(false);
         }
 
@@ -238,8 +250,20 @@ namespace ShardsOfTheRealm.UI
 
             // Örsün üstündeki parça: yeri her karede arka planın kaymasına göre (UpdateWorkshopShowcase).
             showcase = HudFactory.Rect(area, "Showcase", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * ShowcaseIcon);
+            // Seviye atlayınca örsten yükselen ışık sütunu (parçanın arkasında) ve dışa açılan iki halka (önünde).
+            levelBeam = HudFactory.Fill(showcase, "Beam", Color.clear);
+            levelBeam.rectTransform.anchorMin = levelBeam.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            levelBeam.rectTransform.pivot = new Vector2(0.5f, 0f);
+            levelBeam.rectTransform.anchoredPosition = new Vector2(0f, -ShowcaseIcon * 0.5f);
+            levelBeam.rectTransform.sizeDelta = Vector2.zero;
             showcaseGlow = HudFactory.Icon(showcase, "Glow", glowSprite, Vector2.one * ShowcaseIcon * 2.4f);
             showcaseIcon = HudFactory.Icon(showcase, "Icon", null, Vector2.one * ShowcaseIcon);
+            var ring = PixelRing();
+            levelRingA = HudFactory.Icon(showcase, "RingA", ring, Vector2.one * ShowcaseIcon);
+            levelRingB = HudFactory.Icon(showcase, "RingB", ring, Vector2.one * ShowcaseIcon);
+            levelRingA.color = levelRingB.color = Color.clear;
+            // Yazıların ve izin arkasında: ışık sütunu onların altından geçsin.
+            showcase.SetAsFirstSibling();
         }
 
         public void OpenWorkshop()
@@ -315,6 +339,7 @@ namespace ShardsOfTheRealm.UI
                     CraftedGear.LevelsPerTier)
                 : Loc.Get("smithy.not_crafted");
 
+            trackBase.Clear();
             for (var i = 0; i < trackCells.Count; i++)
             {
                 var level = i + 1;
@@ -322,6 +347,7 @@ namespace ShardsOfTheRealm.UI
                 var gate = System.Array.Exists(piece.Stages, s => s.From == level);
                 trackCells[i].color = filled ? color : gate ? new Color(0.85f, 0.65f, 0.3f, 0.9f) : new Color(0.16f, 0.13f, 0.13f, 0.9f);
                 trackCells[i].rectTransform.sizeDelta = new Vector2(TrackCell, gate ? 18f : 10f);
+                trackBase.Add(trackCells[i].color);
             }
             var nextTier = Mathf.Min(tierIndex + 1, CraftedGear.TierCount - 1);
             var finalTier = tierIndex == CraftedGear.TierCount - 1;
@@ -397,26 +423,19 @@ namespace ShardsOfTheRealm.UI
             return stats.Count > 0 ? string.Join("\n", StatLines(stats)) : Loc.Get("smithy.nothing_yet");
         }
 
-        /// <summary>Beş özellik: açılanlar beyaz, kapalılar soluk ve açılacağı tierin renginde işaretli.</summary>
+        /// <summary>
+        /// Yalnızca açılmış özellikler (açıldığı tierin renginde işaretli). Kapalılar hiç yazılmaz: oyuncu tier atlatınca
+        /// görür, sürpriz kalır.
+        /// </summary>
         public static string FeaturesText(CraftedGear.Piece piece, int opened)
         {
             var text = new StringBuilder();
-            for (var i = 0; i < piece.Features.Length; i++)
+            for (var i = 0; i < opened && i < piece.Features.Length; i++)
             {
                 if (text.Length > 0)
                     text.Append('\n');
                 var unlockTier = (EquipmentTier)Mathf.Min(i + 1, CraftedGear.TierCount - 1);
-                var bullet = EquipmentTiers.Colored("■", unlockTier);
-                var body = StatsText(piece.Features[i]);
-                if (i < opened)
-                {
-                    text.Append(bullet).Append(' ').Append(body);
-                    continue;
-                }
-                var when = i < CraftedGear.TierCount - 1
-                    ? Loc.Format("smithy.feature_at", TierName(i + 1))
-                    : Loc.Format("smithy.feature_final", TierName(CraftedGear.TierCount - 1), CraftedGear.LevelsPerTier);
-                text.Append(bullet).Append(' ').Append($"<color=#8A8178>{when}: {body}</color>");
+                text.Append(EquipmentTiers.Colored("■", unlockTier)).Append(' ').Append(StatsText(piece.Features[i]));
             }
             return text.ToString();
         }
@@ -513,6 +532,9 @@ namespace ShardsOfTheRealm.UI
             punchedAt = Time.unscaledTime;
             Shake();
             SfxPlayer.Play(SfxId.Block);
+            var inTier = CraftedGear.LevelInTier(after);
+            StartLevelUp(inTier - 1, TierColor(tier));
+            var level = EquipmentTiers.Colored(Loc.Format("smithy.level_up", inTier), tier);
             if (before == 0 || CraftedGear.IsAscension(after))
             {
                 Burst(at, TierColor(tier), 70, 520f);
@@ -524,11 +546,74 @@ namespace ShardsOfTheRealm.UI
                 return;
             }
             Burst(at, EmberColor, 26);
-            if (System.Array.Exists(selectedPiece.Stages, s => s.From == CraftedGear.LevelInTier(after)))
+            SfxPlayer.Play(SfxId.Purchase, 0.6f);
+            if (System.Array.Exists(selectedPiece.Stages, s => s.From == inTier))
             {
                 Burst(at, new Color(1f, 0.85f, 0.4f), 20, 420f);
-                ShowFloatText(Loc.Get("smithy.stage_opened"));
+                ShowFloatText(level + "\n" + Loc.Get("smithy.stage_opened"));
+                return;
             }
+            ShowFloatText(level);
+        }
+
+        private void StartLevelUp(int cell, Color color)
+        {
+            levelUpAt = Time.unscaledTime;
+            levelUpCell = cell;
+            levelUpColor = color;
+        }
+
+        /// <summary>
+        /// Seviye atlama: örsten parçanın içinden tier renginde ışık sütunu yükselir, iki halka dışa açılır, izdeki yeni
+        /// çentik beyaz parlayıp büyük doğar ve yerine oturur, dolu çentiklerin üstünden bir parıltı geçer.
+        /// </summary>
+        private void UpdateLevelUp()
+        {
+            var lt = (Time.unscaledTime - levelUpAt) / LevelUpSeconds;
+            var active = lt >= 0f && lt < 1f;
+            if (!active)
+            {
+                levelBeam.color = levelRingA.color = levelRingB.color = Color.clear;
+                for (var i = 0; i < trackCells.Count && i < trackBase.Count; i++)
+                {
+                    trackCells[i].color = trackBase[i];
+                    trackCells[i].rectTransform.localScale = Vector3.one;
+                }
+                return;
+            }
+            var c = levelUpColor;
+            var rise = 1f - Mathf.Pow(1f - Mathf.Clamp01(lt * 2.5f), 3f);
+            levelBeam.rectTransform.sizeDelta = new Vector2(10f + 36f * (1f - lt), BeamHeight * rise);
+            levelBeam.color = new Color(Mathf.Lerp(1f, c.r, lt), Mathf.Lerp(1f, c.g, lt), Mathf.Lerp(1f, c.b, lt), 0.55f * (1f - lt));
+            Ring(levelRingA, lt / 0.6f, c);
+            Ring(levelRingB, (lt - 0.18f) / 0.6f, Color.white);
+
+            var sweep = lt * 1.4f * Mathf.Max(1, levelUpCell + 1);
+            for (var i = 0; i < trackCells.Count && i < trackBase.Count; i++)
+            {
+                var cell = trackCells[i];
+                if (i == levelUpCell)
+                {
+                    var k = Mathf.Clamp01(lt / 0.55f);
+                    cell.color = Color.Lerp(Color.white, trackBase[i], k);
+                    cell.rectTransform.localScale = new Vector3(1f + 1.2f * (1f - k), 1f + 1.6f * (1f - k), 1f);
+                    continue;
+                }
+                cell.rectTransform.localScale = Vector3.one;
+                var near = i < levelUpCell ? Mathf.Clamp01(1.5f - Mathf.Abs(i - sweep)) : 0f;
+                cell.color = Color.Lerp(trackBase[i], Color.white, near * 0.7f);
+            }
+        }
+
+        private static void Ring(Image ring, float s, Color color)
+        {
+            if (s < 0f || s >= 1f)
+            {
+                ring.color = Color.clear;
+                return;
+            }
+            ring.rectTransform.localScale = Vector3.one * (0.5f + 2.3f * (1f - (1f - s) * (1f - s)));
+            ring.color = new Color(color.r, color.g, color.b, 1f - s);
         }
 
         private void ShowFloatText(string text)
@@ -556,6 +641,7 @@ namespace ShardsOfTheRealm.UI
             showcaseIcon.rectTransform.localScale = Vector3.one * (1f + 0.22f * punch);
             var glow = 1f + 0.06f * Mathf.Sin(bobPhase * 3f) + 0.35f * punch;
             showcaseGlow.rectTransform.localScale = Vector3.one * glow;
+            UpdateLevelUp();
 
             if (floatText.enabled)
             {
@@ -565,9 +651,11 @@ namespace ShardsOfTheRealm.UI
                     floatText.enabled = false;
                     return;
                 }
-                floatText.rectTransform.anchoredPosition = showcase.anchoredPosition + new Vector2(0f, ShowcaseIcon * 0.7f + f * 50f);
-                var c = floatText.color;
-                floatText.color = new Color(c.r, c.g, c.b, f < 0.7f ? 1f : (1f - f) / 0.3f);
+                floatText.rectTransform.anchoredPosition = showcase.anchoredPosition + new Vector2(0f, ShowcaseIcon * 0.75f + f * 50f);
+                // Yazı büyük doğar ve yerine oturur.
+                floatText.rectTransform.localScale = Vector3.one * (1f + 0.6f * (1f - Mathf.Clamp01(f * 6f)));
+                // Renkli (zengin metin) yazıda Text.color'ın saydamlığı işlemez; CanvasGroup söndürür.
+                floatFade.alpha = f < 0.7f ? 1f : (1f - f) / 0.3f;
             }
         }
     }
