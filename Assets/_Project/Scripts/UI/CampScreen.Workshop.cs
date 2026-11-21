@@ -258,7 +258,7 @@ namespace ShardsOfTheRealm.UI
             levelBeam.rectTransform.sizeDelta = Vector2.zero;
             showcaseGlow = HudFactory.Icon(showcase, "Glow", glowSprite, Vector2.one * ShowcaseIcon * 2.4f);
             showcaseIcon = HudFactory.Icon(showcase, "Icon", null, Vector2.one * ShowcaseIcon);
-            var ring = PixelRing();
+            var ring = PixelSprites.Ring;
             levelRingA = HudFactory.Icon(showcase, "RingA", ring, Vector2.one * ShowcaseIcon);
             levelRingB = HudFactory.Icon(showcase, "RingB", ring, Vector2.one * ShowcaseIcon);
             levelRingA.color = levelRingB.color = Color.clear;

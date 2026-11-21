@@ -44,12 +44,31 @@ namespace ShardsOfTheRealm.UI
 
         private const float MenuLeft = 70f;
         private const float MenuWidth = 400f;
-        private const float ButtonWidth = 300f;
-        private const float ButtonHeight = 52f;
+        private const float ButtonWidth = 320f;
+        private const float ButtonHeight = 56f;
         private const int ButtonFontSize = 24;
         /// <summary>Ana menü düğmeleri (Başla, Kamp, Demirci, Hikâye, Çık): ilkinin üst kenarı ve düğmeler arası adım.</summary>
-        private const float MenuButtonsTop = -330f;
-        private const float MenuButtonStep = 62f;
+        private const float MenuButtonsTop = -320f;
+        private const float MenuButtonStep = 64f;
+        public const string ArtResources = "MainMenu/";
+        /// <summary>Sancakların sınıf sırası (ClassCatalog.All): Resources/MainMenu/banner_&lt;id&gt;.</summary>
+        public static readonly string[] BannerIds = { "warrior", "mage", "ranger" };
+        // Arka plandaki büyük kristalin çizimdeki yeri (0..1, sol alttan): düğmenin üstüne gelince nabız gibi atar.
+        private static readonly Vector2 CrystalSpot = new Vector2(0.648f, 0.667f);
+        private static readonly Color CrystalViolet = new Color(0.78f, 0.55f, 1f);
+
+        // Kodla kurulup sahneye kaydedilen görseller; kodla çizilen parıltı sahneye kaydedilmez, Awake'te yeniden takılır.
+        [SerializeField] private Sprite tabletSprite;
+        [SerializeField] private Sprite[] bannerSprites = new Sprite[0];
+        [SerializeField] private Sprite panelSprite;
+        [SerializeField] private Image crystalGlow;
+        [SerializeField] private Image emblemGlow;
+        [SerializeField] private Image[] sparkles = new Image[0];
+        [SerializeField] private RectTransform[] bannerCloths = new RectTransform[0];
+        [SerializeField] private List<Image> glowImages = new List<Image>();
+        private MenuButton[] menuHovers = new MenuButton[0];
+        private MenuButton[] bannerHovers = new MenuButton[0];
+        private float crystalHover;
         private const float EmblemSize = 176f;
         private const float TitleBob = 4f;
         /// <summary>Menü 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
@@ -230,6 +249,12 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            foreach (var glow in glowImages)
+                if (glow != null)
+                    glow.sprite = PixelSprites.Glow;
+            menuHovers = System.Array.ConvertAll(new[] { startButton, campButton, smithyButton, storyButton, quitButton },
+                b => b != null ? b.GetComponent<MenuButton>() : null);
+            bannerHovers = System.Array.ConvertAll(classCards, c => c != null ? c.GetComponent<MenuButton>() : null);
             startButton.onClick.RemoveAllListeners();
             startButton.onClick.AddListener(() => FadeTo(() => ShowClassSelect(ClassSelectFor.Adventure)));
             quitButton.onClick.RemoveAllListeners();
@@ -302,6 +327,57 @@ namespace ShardsOfTheRealm.UI
                 color.a = 0.35f + 0.25f * Mathf.Sin(time * 1.6f);
                 titleGlow.effectColor = color;
             }
+            UpdateCrystal(time);
+            UpdateLogo(time);
+            UpdateBanners(time);
+        }
+
+        // Bir menü düğmesinin üstüne gelince gökteki kristal nabız gibi atar; boşta yavaşça nefes alır.
+        private void UpdateCrystal(float time)
+        {
+            if (crystalGlow == null)
+                return;
+            var hovered = false;
+            foreach (var hover in menuHovers)
+                hovered |= hover != null && hover.IsHovered && hover.isActiveAndEnabled;
+            crystalHover = Mathf.MoveTowards(crystalHover, hovered ? 1f : 0f, Time.unscaledDeltaTime * 3f);
+            var alpha = 0.18f + 0.07f * Mathf.Sin(time * 1.1f) + crystalHover * (0.45f + 0.2f * Mathf.Sin(time * 5f));
+            crystalGlow.color = WithAlpha(CrystalViolet, alpha);
+            crystalGlow.rectTransform.localScale = Vector3.one * (1f + 0.12f * crystalHover + 0.03f * Mathf.Sin(time * 1.1f));
+        }
+
+        // Amblemin arkasındaki parıltı nefes alır; çevresinde yıldızcıklar sırayla pırıldar.
+        private void UpdateLogo(float time)
+        {
+            if (emblemGlow != null)
+            {
+                emblemGlow.color = WithAlpha(CrystalViolet, 0.32f + 0.14f * Mathf.Sin(time * 1.6f));
+                emblemGlow.rectTransform.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(time * 1.6f));
+            }
+            for (var i = 0; i < sparkles.Length; i++)
+            {
+                if (sparkles[i] == null)
+                    continue;
+                var phase = Mathf.Sin(time * (1.3f + i * 0.17f) + i * 2.1f);
+                var twinkle = Mathf.Pow(Mathf.Max(0f, phase), 6f);
+                sparkles[i].color = WithAlpha(Color.white, twinkle);
+                sparkles[i].rectTransform.localScale = Vector3.one * (0.5f + twinkle);
+            }
+        }
+
+        // Sancaklar rüzgârda üstten asılı salınır; üstüne gelinen daha çok dalgalanır.
+        private void UpdateBanners(float time)
+        {
+            for (var i = 0; i < bannerCloths.Length; i++)
+            {
+                if (bannerCloths[i] == null)
+                    continue;
+                var hovered = i < bannerHovers.Length && bannerHovers[i] != null && bannerHovers[i].IsHovered &&
+                    classCards[i].interactable;
+                var amplitude = hovered ? 3.2f : 1.2f;
+                var angle = Mathf.Sin(time * 1.3f + i * 1.9f) * amplitude + Mathf.Sin(time * 2.9f + i) * 0.4f;
+                bannerCloths[i].localRotation = Quaternion.Euler(0f, 0f, angle);
+            }
         }
 
         private void EnsureBuilt()
@@ -325,6 +401,10 @@ namespace ShardsOfTheRealm.UI
             if (font == null)
                 font = UiFactory.DefaultFont();
             var root = (RectTransform)transform;
+            tabletSprite = Resources.Load<Sprite>(ArtResources + "menu_tablet");
+            bannerSprites = System.Array.ConvertAll(BannerIds, id => Resources.Load<Sprite>(ArtResources + "banner_" + id));
+            panelSprite = Resources.Load<Sprite>(CampScreen.SmithyResources + "smithy_panel");
+            glowImages.Clear();
 
             BuildBackdrop(root);
             BuildMainPanel(root);
@@ -345,6 +425,10 @@ namespace ShardsOfTheRealm.UI
                 image.sprite = backgroundSprite;
                 image.color = Color.white;
             }
+            // Kristalin üstünde nabız gibi atan mor ışık (manzarayla birlikte kayar).
+            crystalGlow = Glow(backdrop, "CrystalGlow", new Vector2(540f, 540f));
+            crystalGlow.rectTransform.anchorMin = crystalGlow.rectTransform.anchorMax = CrystalSpot;
+            crystalGlow.rectTransform.anchoredPosition = Vector2.zero;
 
             // Solda okunurluk için karartma: sol kenarda koyu, sağa doğru yumuşakça kaybolur (keskin kenar yok).
             var shade = HudFactory.Fill(root, "LeftShade", shadeSprite != null ? Color.white : new Color(0.02f, 0.01f, 0.04f, 0.45f));
@@ -365,10 +449,28 @@ namespace ShardsOfTheRealm.UI
             titleGroup = HudFactory.Rect(panel, "Title", new Vector2(0.5f, 1f), new Vector2(0f, 10f), new Vector2(MenuWidth, 300f));
             titleRest = titleGroup.anchoredPosition;
             // Logo: kristal amblem, hemen altında büyük "Shards", onun altında küçük "of the Realm" (tek bir bütün).
+            emblemGlow = Glow(titleGroup, "EmblemGlow", Vector2.one * EmblemSize * 1.7f);
+            Place(emblemGlow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, EmblemSize * 0.35f), Vector2.one * EmblemSize * 1.7f);
             if (emblemSprite != null)
             {
                 var emblem = HudFactory.Icon(titleGroup, "Emblem", emblemSprite, Vector2.one * EmblemSize);
                 Place(emblem.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 0f), Vector2.one * EmblemSize);
+            }
+            // Amblemin ve yazının çevresinde sırayla pırıldayan yıldızcıklar (45° döndürülmüş küçük kareler).
+            var sparkleSpots = new[]
+            {
+                new Vector2(-70f, -30f), new Vector2(66f, -52f), new Vector2(-52f, -128f), new Vector2(80f, -150f),
+                new Vector2(-150f, -200f), new Vector2(150f, -222f), new Vector2(-8f, -14f),
+            };
+            sparkles = new Image[sparkleSpots.Length];
+            for (var i = 0; i < sparkleSpots.Length; i++)
+            {
+                var sparkle = HudFactory.Fill(titleGroup, "Sparkle" + i, Color.clear);
+                Place(sparkle.rectTransform, new Vector2(0.5f, 1f), sparkleSpots[i], Vector2.one * (i % 3 == 0 ? 8f : 6f));
+                sparkle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                sparkle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                sparkle.raycastTarget = false;
+                sparkles[i] = sparkle;
             }
             var title = LogoLine(titleGroup, "Name", "game.title_1", 48, -EmblemSize - 6f, 52f);
             titleGlow = title.gameObject.AddComponent<Shadow>();
@@ -396,27 +498,33 @@ namespace ShardsOfTheRealm.UI
 
         private static Vector2 MenuButtonPosition(int index) => new Vector2(0f, MenuButtonsTop - index * MenuButtonStep);
 
-        private const float CardWidth = 280f;
-        private const float CardHeight = 196f;
-        private const float CardGap = 24f;
-        private const float CrestSize = 128f;
-        // Pencere ve ayrıntı kutusu (1280x720 tuval): kartlar üstte, altında iki sütunlu ayrıntı, en altta Geri.
-        private static readonly Vector2 ClassPanelSize = new Vector2(1120f, 700f);
-        private const float CardsCenterY = 184f;
-        private static readonly Vector2 DetailBoxSize = new Vector2(1040f, 356f);
-        private const float DetailBoxCenterY = -106f;
-        private const float DetailPad = 24f;
-        private const float LeftColumnWidth = 420f;
-        private const float ColumnGap = 40f;
-        private const float ColumnsTop = 92f;
+        // Sınıf seçimi (1280x720 tuval): üstte başlık, üç sancak (çizim 80x128, 2,5 kat), altında ayrıntı kutusu.
+        private static readonly Vector2 BannerSize = new Vector2(200f, 320f);
+        private const float BannerGap = 24f;
+        private const float BannerTop = -164f;
+        private const float BannerCrestSize = 96f;
+        private const float BannerCrestTop = 62f;
+        private const float BannerNameTop = 182f;
+        // Ayrıntı paneli sağda, uzun; sancaklar solda kalan alanın ortasında.
+        private static readonly Vector2 DetailBoxSize = new Vector2(560f, 620f);
+        private const float DetailBoxRight = -24f;
+        private const float DetailBoxY = -30f;
+        private const float DetailPad = 38f;
+        private const float ColumnsTop = 118f;
+        private const float SectionGap = 12f;
+        /// <summary>Sancak grubunun merkezi (x): ekranın ayrıntı panelinden kalan sol kısmının ortası.</summary>
+        private static float BannersCenterX => -(DetailBoxSize.x - DetailBoxRight) * 0.5f;
+        /// <summary>Ayrıntı kutusunun demir çerçevesi: çizimin 1 pikseli 1 birim (Demirci panelleriyle aynı).</summary>
+        private const float PanelPixelScale = 1f;
         public static string DescriptionHint => Loc.Get("menu.class_hint");
         private static readonly Color CardGold = new Color(1f, 0.85f, 0.4f);
         private static readonly Color DescriptionColor = new Color(0.9f, 0.86f, 0.78f);
         private static readonly Color RoleColor = new Color(0.66f, 0.61f, 0.58f);
         private static readonly Color FeatureColor = new Color(0.78f, 0.69f, 1f);
         private static readonly Color LockedCrest = new Color(0.16f, 0.13f, 0.2f, 1f);
-        /// <summary>Kartın koyu zemini: şeridin rengi buna doğru koyulaşır.</summary>
+        /// <summary>Sancak çizimi yoksa kumaşın koyu zemini: sınıf rengi buna doğru koyulaşır.</summary>
         private static readonly Color CardShade = new Color(0.08f, 0.06f, 0.1f, 1f);
+        private static readonly Color LockedBanner = new Color(0.4f, 0.38f, 0.45f, 1f);
 
         // Ayrıntı kutusu: başlık (ad ya da "üstüne gel"), rol, solda genel bakış ve kontroller, sağda sınıf özelliği.
         [SerializeField] private Text classDescription;
@@ -473,6 +581,27 @@ namespace ShardsOfTheRealm.UI
             classControls.text = option.Detail("controls", touch);
             classFeatureTitle.text = option.Detail("feature_title");
             classFeature.text = option.Detail("feature", touch);
+            LayoutDetails();
+        }
+
+        /// <summary>Bölümleri yazılarının boyuna göre alt alta dizer (sınıftan sınıfa uzunluk değişir).</summary>
+        private void LayoutDetails()
+        {
+            var y = -ColumnsTop;
+            foreach (var (text, gapAfter) in new[]
+            {
+                (classOverview, SectionGap * 1.5f), (classControlsTitle, 4f), (classControls, SectionGap * 1.5f),
+                (classFeatureTitle, 4f), (classFeature, 0f),
+            })
+            {
+                if (text == null)
+                    continue;
+                var rect = text.rectTransform;
+                var height = Mathf.Ceil(text.preferredHeight);
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+                y -= height + gapAfter;
+            }
         }
 
         private void SetDetails(string role, bool columns)
@@ -483,51 +612,64 @@ namespace ShardsOfTheRealm.UI
                 classColumns.SetActive(columns);
         }
 
-        /// <summary>Ortada çerçeveli pencere: sınıf kartları, altında iki sütunlu ayrıntı kutusu ve Geri.</summary>
+        /// <summary>
+        /// Sınıf seçimi: manzara kararır, üstte başlık, ortada rüzgârda salınan üç sınıf sancağı (armalı, adı kumaşta),
+        /// altında demir çerçeveli ayrıntı kutusu; sol üstte Geri.
+        /// </summary>
         private void BuildClassPanel(RectTransform root)
         {
-            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, ClassPanelSize);
+            var panel = HudFactory.Rect(root, "ClassPanel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(panel);
             classPanel = panel.gameObject;
-            if (frameSprite != null)
-                HudFactory.Sliced(panel, "Frame", frameSprite, false, PixelScale);
-            else
-                HudFactory.Frame(panel);
-            var dim = HudFactory.Fill(panel, "Dim", new Color(0.03f, 0.02f, 0.05f, 0.75f), 6f);
-            dim.raycastTarget = false;
+            var veil = HudFactory.Fill(panel, "Veil", new Color(0.02f, 0.01f, 0.05f, 0.55f));
+            veil.raycastTarget = true;
 
-            var title = HudFactory.Label(panel, "Title", font, 24, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            var title = HudFactory.Label(panel, "Title", font, 30, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
             title.text = AdventureTitle;
             classTitle = title;
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(600f, 30f));
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(BannersCenterX, -96f), new Vector2(700f, 38f));
+            var titleOutline = title.gameObject.AddComponent<Outline>();
+            titleOutline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
+            titleOutline.effectDistance = new Vector2(2f, -2f);
 
             classCards = new Button[ClassCatalog.All.Length];
+            bannerCloths = new RectTransform[classCards.Length];
             for (var i = 0; i < classCards.Length; i++)
             {
-                var x = (i - (classCards.Length - 1) / 2f) * (CardWidth + CardGap);
-                classCards[i] = BuildClassCard(panel, i, new Vector2(x, CardsCenterY));
+                var x = BannersCenterX + (i - (classCards.Length - 1) / 2f) * (BannerSize.x + BannerGap);
+                classCards[i] = BuildClassCard(panel, i, new Vector2(x, BannerTop));
             }
 
             BuildDetailBox(panel);
 
-            backButton = CreateFramedButton(panel, "Back", "common.back", 16, new Vector2(0.5f, 0f), new Vector2(0f, 16f),
-                new Vector2(160f, 40f));
+            backButton = CreateTabletButton(panel, "Back", "common.back", 18, new Vector2(0f, 1f), new Vector2(24f, -20f),
+                new Vector2(190f, 48f));
+            ((RectTransform)backButton.transform).pivot = new Vector2(0f, 1f);
         }
 
         /// <summary>Kartların altındaki ayrıntı kutusu: fare bir kartın üstündeyken onun ayrıntıları.</summary>
         private void BuildDetailBox(RectTransform panel)
         {
-            var box = HudFactory.Rect(panel, "Description", new Vector2(0.5f, 0.5f), new Vector2(0f, DetailBoxCenterY), DetailBoxSize);
-            var boxFill = HudFactory.Fill(box, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f);
-            boxFill.raycastTarget = false;
-            if (frameSprite != null)
-                HudFactory.Sliced(box, "Frame", frameSprite, false, PixelScale);
+            var box = HudFactory.Rect(panel, "Description", new Vector2(1f, 0.5f), new Vector2(DetailBoxRight, DetailBoxY), DetailBoxSize);
+            if (panelSprite != null)
+            {
+                HudFactory.Sliced(box, "Frame", panelSprite, false, PanelPixelScale).raycastTarget = false;
+            }
+            else
+            {
+                HudFactory.Fill(box, "Background", new Color(0.06f, 0.04f, 0.09f, 0.82f), 2f).raycastTarget = false;
+                if (frameSprite != null)
+                    HudFactory.Sliced(box, "Frame", frameSprite, false, PixelScale);
+            }
 
             var inner = DetailBoxSize.x - 2f * DetailPad;
-            classDescription = DetailLabel(box, "Header", 24, TextAnchor.MiddleCenter, DescriptionColor,
-                new Vector2(0f, -14f), new Vector2(inner, 30f));
+            classDescription = DetailLabel(box, "Header", 26, TextAnchor.MiddleCenter, DescriptionColor,
+                new Vector2(0f, -28f), new Vector2(inner, 32f));
             classDescription.supportRichText = true;
-            classRole = DetailLabel(box, "Role", 16, TextAnchor.MiddleCenter, RoleColor, new Vector2(0f, -48f), new Vector2(inner, 22f));
+            // Rol iki satıra kırılabilir.
+            classRole = DetailLabel(box, "Role", 14, TextAnchor.MiddleCenter, RoleColor, new Vector2(0f, -60f), new Vector2(inner, 40f));
 
+            // Tek sütun: genel bakış, kontroller, sınıf özelliği; yükseklikleri yazıya göre (LayoutDetails).
             var columns = HudFactory.Rect(box, "Columns", new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
             columns.anchorMin = Vector2.zero;
             columns.anchorMax = Vector2.one;
@@ -535,29 +677,21 @@ namespace ShardsOfTheRealm.UI
             classColumns = columns.gameObject;
             var rule = HudFactory.Fill(columns, "Rule", new Color(1f, 0.85f, 0.4f, 0.3f));
             rule.raycastTarget = false;
-            Place(rule.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(inner, 2f));
-            var split = HudFactory.Fill(columns, "Split", new Color(1f, 0.85f, 0.4f, 0.18f));
-            split.raycastTarget = false;
-            var splitX = -DetailBoxSize.x / 2f + DetailPad + LeftColumnWidth + ColumnGap / 2f;
-            var columnHeight = DetailBoxSize.y - ColumnsTop - 14f;
-            Place(split.rectTransform, new Vector2(0.5f, 1f), new Vector2(splitX, -ColumnsTop), new Vector2(2f, columnHeight));
+            Place(rule.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -106f), new Vector2(inner, 2f));
 
-            // Sol sütun: genel bakış, altında kontroller.
-            var leftX = -DetailBoxSize.x / 2f + DetailPad + LeftColumnWidth / 2f;
-            classOverview = DetailLabel(columns, "Overview", 14, TextAnchor.UpperLeft, DescriptionColor,
-                new Vector2(leftX, -ColumnsTop), new Vector2(LeftColumnWidth, 120f));
-            classControlsTitle = DetailLabel(columns, "ControlsTitle", 16, TextAnchor.UpperLeft, CardGold,
-                new Vector2(leftX, -ColumnsTop - 124f), new Vector2(LeftColumnWidth, 22f));
-            classControls = DetailLabel(columns, "Controls", 14, TextAnchor.UpperLeft, DescriptionColor,
-                new Vector2(leftX, -ColumnsTop - 150f), new Vector2(LeftColumnWidth, 80f));
-
-            // Sağ sütun: sınıf özelliği.
-            var rightWidth = inner - LeftColumnWidth - ColumnGap;
-            var rightX = DetailBoxSize.x / 2f - DetailPad - rightWidth / 2f;
-            classFeatureTitle = DetailLabel(columns, "FeatureTitle", 16, TextAnchor.UpperLeft, FeatureColor,
-                new Vector2(rightX, -ColumnsTop), new Vector2(rightWidth, 22f));
-            classFeature = DetailLabel(columns, "Feature", 14, TextAnchor.UpperLeft, DescriptionColor,
-                new Vector2(rightX, -ColumnsTop - 28f), new Vector2(rightWidth, columnHeight - 28f));
+            classOverview = DetailLabel(columns, "Overview", 13, TextAnchor.UpperLeft, DescriptionColor,
+                new Vector2(0f, -ColumnsTop), new Vector2(inner, 100f));
+            classControlsTitle = DetailLabel(columns, "ControlsTitle", 15, TextAnchor.UpperLeft, CardGold,
+                Vector2.zero, new Vector2(inner, 22f));
+            classControls = DetailLabel(columns, "Controls", 13, TextAnchor.UpperLeft, DescriptionColor,
+                Vector2.zero, new Vector2(inner, 74f));
+            classFeatureTitle = DetailLabel(columns, "FeatureTitle", 15, TextAnchor.UpperLeft, FeatureColor,
+                Vector2.zero, new Vector2(inner, 22f));
+            classFeature = DetailLabel(columns, "Feature", 13, TextAnchor.UpperLeft, DescriptionColor,
+                Vector2.zero, new Vector2(inner, 100f));
+            // Uzun panelde sıkı satır aralığı: en uzun sınıf da sığsın.
+            foreach (var body in new[] { classOverview, classControls, classFeature })
+                body.lineSpacing = 1.18f;
             ShowClassDescription(-1);
         }
 
@@ -574,83 +708,113 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Sınıf kartı: sınıf renginde şeritte arma, altında adı. Kilitli sınıfta arma kararır, üstünde kilit.
-        /// Üstüne gelince kart büyür, adı parlar ve açıklaması alttaki kutuda yazar.
+        /// Sınıf sancağı: üstten asılı kumaş (sınıf renginde çizim), ortasında arma, altında adı. Kilitli sınıfta sancak
+        /// kararır, armanın üstünde kilit. Üstüne gelince sancak öne çıkar, arkasında sınıf renginde parıltı yanar, daha çok
+        /// dalgalanır (UpdateBanners) ve açıklaması alttaki kutuda yazar.
         /// </summary>
         private Button BuildClassCard(RectTransform panel, int index, Vector2 position)
         {
             var option = ClassCatalog.All[index];
-            var card = CreateFramedButton(panel, "Class_" + option.Id, string.Empty, 16, new Vector2(0.5f, 0.5f), position,
-                new Vector2(CardWidth, CardHeight));
-            card.interactable = option.Unlocked;
-            var rect = (RectTransform)card.transform;
-            // Kilitli kart da fareyi yakalasın (açıklaması görünsün).
-            card.gameObject.AddComponent<HoverRelay>();
+            var rect = HudFactory.Rect(panel, "Class_" + option.Id, new Vector2(0.5f, 1f), position, BannerSize);
+            var glow = Glow(rect, "Glow", new Vector2(BannerSize.x * 1.9f, BannerSize.y * 1.35f));
+            // Sınıf renginin açığı: koyu gökte de görünsün.
+            glow.color = WithAlpha(Color.Lerp(option.Accent, Color.white, 0.45f), 0f);
+            Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, glow.rectTransform.sizeDelta);
 
-            var band = HudFactory.Fill(rect, "Band", Color.Lerp(CardShade, option.Accent, option.Unlocked ? 0.42f : 0.16f));
-            band.raycastTarget = false;
-            Place(band.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(CardWidth - 16f, CrestSize + 12f));
+            // Kumaş üstten asılı: salınım üst kenarın ortası etrafında.
+            var cloth = HudFactory.Rect(rect, "Cloth", new Vector2(0.5f, 1f), Vector2.zero, BannerSize);
+            bannerCloths[index] = cloth;
+            var bannerSprite = index < bannerSprites.Length ? bannerSprites[index] : null;
+            Image band;
+            if (bannerSprite != null)
+            {
+                band = HudFactory.Icon(cloth, "Band", bannerSprite, BannerSize);
+                band.preserveAspect = false;
+            }
+            else
+            {
+                band = HudFactory.Fill(cloth, "Band", Color.Lerp(CardShade, option.Accent, 0.42f));
+            }
+            Place(band.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, BannerSize);
+            band.raycastTarget = true;
 
             var crestSprite = index < classCrests.Length ? classCrests[index] : null;
-            var crest = HudFactory.Icon(rect, "Crest", crestSprite, Vector2.one * CrestSize);
+            var crest = HudFactory.Icon(cloth, "Crest", crestSprite, Vector2.one * BannerCrestSize);
             crest.enabled = crestSprite != null;
-            Place(crest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), Vector2.one * CrestSize);
-            if (!option.Unlocked)
+            Place(crest.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -BannerCrestTop), Vector2.one * BannerCrestSize);
+            if (padlockSprite != null)
             {
-                crest.color = LockedCrest;
-                if (padlockSprite != null)
-                {
-                    var padlock = HudFactory.Icon(rect, "Padlock", padlockSprite, Vector2.one * 64f);
-                    Place(padlock.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f - (CrestSize - 64f) / 2f),
-                        Vector2.one * 64f);
-                }
+                var padlock = HudFactory.Icon(cloth, "Padlock", padlockSprite, Vector2.one * 56f);
+                Place(padlock.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -BannerCrestTop - 20f), Vector2.one * 56f);
+                padlock.gameObject.SetActive(!option.Unlocked);
             }
 
-            // Ad: MenuButton üstüne gelince altına boyar.
-            var name = HudFactory.Label(rect, "Name", font, 24, TextAnchor.MiddleCenter, CardGold);
+            var name = HudFactory.Label(cloth, "Name", font, 20, TextAnchor.MiddleCenter, CardGold);
             LocalizedText.Set(name, option.NameKey);
-            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -CrestSize - 36f), new Vector2(CardWidth, 30f));
+            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -BannerNameTop), new Vector2(BannerSize.x, 28f));
             var outline = name.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
             outline.effectDistance = new Vector2(2f, -2f);
-            if (!option.Unlocked)
-                name.color = new Color(0.55f, 0.5f, 0.5f);
 
-            if (card.TryGetComponent(out MenuButton hover))
-                hover.Configure(option.Unlocked ? name : null, null);
+            var card = rect.gameObject.AddComponent<Button>();
+            card.targetGraphic = band;
+            var colors = card.colors;
+            colors.highlightedColor = new Color(1.1f, 1.08f, 1.05f, 1f);
+            colors.pressedColor = new Color(0.85f, 0.82f, 0.8f, 1f);
+            colors.disabledColor = LockedBanner;
+            card.colors = colors;
+            // Kilitli sancak da fareyi yakalasın (açıklaması görünsün).
+            rect.gameObject.AddComponent<HoverRelay>();
+            rect.gameObject.AddComponent<MenuButton>();
+            SyncClassCard(index, card);
             return card;
         }
 
         /// <summary>
-        /// Sahnede kayıtlı kartı kataloğa uydurur: sahne bir sınıf kilitliyken kurulduysa (ör. büyücü açılmadan önce)
-        /// kart tıklanamaz ve kilitli kalırdı. Açık sınıfta kilit gizlenir, arma ve ad renklenir, kart tıklanır.
+        /// Sahnede kayıtlı sancağı kataloğa uydurur: sahne bir sınıf kilitliyken kurulduysa (ör. büyücü açılmadan önce)
+        /// sancak tıklanamaz ve kilitli kalırdı. Açık sınıfta kilit gizlenir, arma ve ad renklenir, sancak tıklanır.
         /// </summary>
-        private void SyncClassCard(int index)
+        private void SyncClassCard(int index) => SyncClassCard(index, classCards[index]);
+
+        private void SyncClassCard(int index, Button card)
         {
-            var card = classCards[index];
             if (card == null || index >= ClassCatalog.All.Length)
                 return;
             var option = ClassCatalog.All[index];
             card.interactable = option.Unlocked;
             var rect = card.transform;
-            var padlock = rect.Find("Padlock");
+            var padlock = FindPart(rect, "Padlock");
             if (padlock != null)
                 padlock.gameObject.SetActive(!option.Unlocked);
-            if (rect.Find("Band") is Transform band && band.TryGetComponent(out Image bandImage))
+            if (FindPart(rect, "Band") is Transform band && band.TryGetComponent(out Image bandImage) && bandImage.sprite == null)
                 bandImage.color = Color.Lerp(CardShade, option.Accent, option.Unlocked ? 0.42f : 0.16f);
-            if (rect.Find("Crest") is Transform crestT && crestT.TryGetComponent(out Image crest))
+            if (FindPart(rect, "Crest") is Transform crestT && crestT.TryGetComponent(out Image crest))
             {
                 if (crest.sprite == null && index < classCrests.Length && classCrests[index] != null)
                     crest.sprite = classCrests[index];
                 crest.enabled = crest.sprite != null;
                 crest.color = option.Unlocked ? Color.white : LockedCrest;
             }
-            if (rect.Find("Name") is Transform nameT && nameT.TryGetComponent(out Text name))
+            Graphic glow = FindPart(rect, "Glow") is Transform glowT && glowT.TryGetComponent(out Image glowImage) ? glowImage : null;
+            if (FindPart(rect, "Name") is Transform nameT && nameT.TryGetComponent(out Text name))
             {
                 name.color = option.Unlocked ? CardGold : new Color(0.55f, 0.5f, 0.5f);
                 if (card.TryGetComponent(out MenuButton hover))
-                    hover.Configure(option.Unlocked ? name : null, null);
+                    hover.Configure(option.Unlocked ? name : null, option.Unlocked ? glow : null);
             }
+        }
+
+        /// <summary>Sancağın parçası: kumaşın içinde (Cloth/...) ya da eski kartlarda doğrudan altında.</summary>
+        private static Transform FindPart(Transform card, string part) => card.Find("Cloth/" + part) ?? card.Find(part);
+
+        /// <summary>Kodla çizilen parıltı (Awake'te yeniden takılır); başta saydam.</summary>
+        private Image Glow(RectTransform parent, string name, Vector2 size)
+        {
+            var glow = HudFactory.Icon(parent, name, PixelSprites.Glow, size);
+            glow.preserveAspect = false;
+            glow.color = WithAlpha(CrystalViolet, 0f);
+            glowImages.Add(glow);
+            return glow;
         }
 
         private static Color WithAlpha(Color color, float alpha)
@@ -673,8 +837,45 @@ namespace ShardsOfTheRealm.UI
         }
 
         private Button CreateMenuButton(RectTransform panel, string name, string labelKey, int index) =>
-            CreateFramedButton(panel, name, labelKey, ButtonFontSize, new Vector2(0.5f, 1f),
+            CreateTabletButton(panel, name, labelKey, ButtonFontSize, new Vector2(0.5f, 1f),
                 MenuButtonPosition(index), new Vector2(ButtonWidth, ButtonHeight));
+
+        /// <summary>
+        /// Rün oyulmuş taş tablet düğme: üstüne gelince büyür, yazısı altına döner, arkasında mor parıltı yanar
+        /// (MenuButton). Tablet çizimi yoksa eski çerçeveli düğme.
+        /// </summary>
+        private Button CreateTabletButton(RectTransform parent, string name, string labelKey, int size, Vector2 anchor,
+            Vector2 position, Vector2 dimensions)
+        {
+            if (tabletSprite == null)
+                return CreateFramedButton(parent, name, labelKey, size, anchor, position, dimensions);
+            var rect = HudFactory.Rect(parent, name, anchor, position, dimensions);
+            var glow = Glow(rect, "Glow", new Vector2(dimensions.x * 1.45f, dimensions.y * 3.2f));
+            Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, glow.rectTransform.sizeDelta);
+            var tablet = HudFactory.Sliced(rect, "Tablet", tabletSprite, false, PixelScale);
+            tablet.raycastTarget = true;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = tablet;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.15f, 1.1f, 1.25f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.9f, 1f);
+            colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.8f);
+            button.colors = colors;
+
+            var text = HudFactory.Label(rect, "Label", font, size, TextAnchor.MiddleCenter, MenuWidgets.ButtonText);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiFactory.Stretch(text.rectTransform);
+            // Tabletin uçlarındaki rünlerin arasına.
+            text.rectTransform.offsetMin = new Vector2(dimensions.x * 0.16f, 4f);
+            text.rectTransform.offsetMax = new Vector2(-dimensions.x * 0.16f, 0f);
+            var outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.08f, 0.04f, 0.12f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            rect.gameObject.AddComponent<MenuButton>().Configure(text, glow);
+            if (!string.IsNullOrEmpty(labelKey))
+                LocalizedText.Set(button, labelKey);
+            return button;
+        }
 
         /// <summary>labelKey: tr.txt anahtarı (boşsa yazısız düğme).</summary>
         private Button CreateFramedButton(RectTransform parent, string name, string labelKey, int size, Vector2 anchor,

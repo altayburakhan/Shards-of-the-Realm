@@ -143,7 +143,7 @@ namespace ShardsOfTheRealm.UI
         {
             smithyBackground = Resources.Load<Sprite>(SmithyResources + "forge_background");
             smithyPanel = Resources.Load<Sprite>(SmithyResources + "smithy_panel");
-            glowSprite = PixelGlow();
+            glowSprite = PixelSprites.Glow;
 
             smithyRoot = HudFactory.Rect(root, "Smithy", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(smithyRoot);
@@ -542,47 +542,6 @@ namespace ShardsOfTheRealm.UI
             rect.sizeDelta = Vector2.one * size;
             image.raycastTarget = false;
             return new Spark { Rect = rect, Image = image, Color = color };
-        }
-
-        /// <summary>
-        /// Basamaklı (piksel üslubunda) yuvarlak parıltı: merkezde dolu, dışa doğru dört halkada söner. Tier rengine
-        /// boyanır.
-        /// </summary>
-        private static Sprite PixelGlow()
-        {
-            const int size = 48;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            var center = (size - 1) * 0.5f;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var d = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center)) / (size * 0.5f);
-                    var step = Mathf.Floor((1f - Mathf.Clamp01(d)) * 5f) / 5f;
-                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, step * step * 0.8f));
-                }
-            }
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
-        }
-
-        /// <summary>Piksel üslubunda ince halka (seviye atlama dalgası): 3 piksel kalın, dışa doğru yumuşamadan.</summary>
-        private static Sprite PixelRing()
-        {
-            const int size = 48;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            var center = (size - 1) * 0.5f;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var d = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
-                    var on = d <= size * 0.5f - 1f && d >= size * 0.5f - 4f;
-                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, on ? 1f : 0f));
-                }
-            }
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
         }
 
         /// <summary>Malzemenin simgesi ve yanında "sahip/gerek" yazısı olan maliyet satırı.</summary>
