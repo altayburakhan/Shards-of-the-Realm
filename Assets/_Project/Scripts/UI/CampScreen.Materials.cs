@@ -9,64 +9,53 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Kamptaki ortak envanter (crafting 2. adım; Demirci'nin ilk sekmesi, SHA-100): 18 malzeme
-    /// simgesi, adı ve tier renginde miktarları (■3 ■1). Hiç olmayan soluk.
+    /// Demirci'nin Malzeme Rafı istasyonu (ortak envanter, SHA-96/103). Arka plan rafa kayar; soldaki panelde 18 malzeme
+    /// yuvası: simge, ad ve tier renginde miktarlar (■3 ■1). Hiç olmayan soluk.
     /// </summary>
     public partial class CampScreen
     {
-        private GameObject materialsWindow;
+        public const float ShelfPanelWidth = 800f;
+        private const int ShelfColumns = 3;
+        private const float ShelfCellHeight = 76f;
+
+        private GameObject materialsPanel;
         private readonly List<(CraftMaterial material, Image icon, Text name, Text counts)> materialCells =
             new List<(CraftMaterial, Image, Text, Text)>();
 
-        public bool IsMaterialsOpen => materialsWindow != null && materialsWindow.activeSelf;
-
-        private void BuildMaterials(RectTransform root)
+        private void BuildMaterials(RectTransform parent)
         {
-            var veil = HudFactory.Rect(root, "MaterialsWindow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            UiFactory.Stretch(veil);
-            materialsWindow = veil.gameObject;
-            HudFactory.Fill(veil, "Veil", new Color(0f, 0f, 0f, 0.85f)).raycastTarget = true;
-            var window = HudFactory.Rect(veil, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 560f));
-            HudFactory.Fill(window, "Dim", new Color(0.04f, 0.03f, 0.06f, 0.95f), 2f);
-            if (frame != null)
-                HudFactory.Sliced(window, "Frame", frame, false, PixelScale);
-            var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
-            title.text = Loc.Get("camp.materials_title");
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 30f));
-            BuildSmithyTabs(window, title, SmithyTab.Materials, -22f);
-            var hint = HudFactory.Label(window, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.8f, 0.78f, 0.74f));
-            hint.text = Loc.Get("camp.materials_hint");
-            hint.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(880f, 20f));
-
-            const int columns = 3;
-            const float cellW = 300f, cellH = 66f, top = -84f;
+            var area = HudFactory.Rect(parent, "Shelf", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(area);
+            materialsPanel = area.gameObject;
+            var panel = SmithyPanel(area, "MaterialsPanel", new Vector2(0f, 0.5f), new Vector2(24f, PanelCenterOffset.y),
+                new Vector2(ShelfPanelWidth, 532f));
+            const float pad = 34f;
+            var cellW = (ShelfPanelWidth - pad * 2f) / ShelfColumns;
             for (var i = 0; i < CraftMaterials.Count; i++)
             {
                 var material = (CraftMaterial)i;
-                var x = (i % columns - 1) * (cellW + 6f);
-                var y = top - (i / columns) * cellH;
-                var cell = HudFactory.Rect(window, "Cell_" + CraftMaterials.Key(material), new Vector2(0.5f, 1f),
-                    new Vector2(x, y), new Vector2(cellW, cellH - 6f));
-                cell.pivot = new Vector2(0.5f, 1f);
-                HudFactory.Fill(cell, "Back", new Color(1f, 1f, 1f, 0.04f));
-                var icon = HudFactory.Icon(cell, "Icon", CraftMaterials.Icon(material), new Vector2(48f, 48f));
-                Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(48f, 48f));
-                var name = HudFactory.Label(cell, "Name", font, DetailFontSize, TextAnchor.LowerLeft, new Color(0.92f, 0.9f, 0.86f));
+                var x = pad + (i % ShelfColumns) * cellW;
+                var y = -pad - (i / ShelfColumns) * ShelfCellHeight;
+                var cell = HudFactory.Rect(panel, "Cell_" + CraftMaterials.Key(material), new Vector2(0f, 1f),
+                    new Vector2(x + 2f, y), new Vector2(cellW - 6f, ShelfCellHeight - 6f));
+                cell.pivot = new Vector2(0f, 1f);
+                HudFactory.Fill(cell, "Back", new Color(0f, 0f, 0f, 0.3f));
+                var slot = HudFactory.Rect(cell, "Slot", new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(54f, 54f));
+                HudFactory.Fill(slot, "Back", new Color(0f, 0f, 0f, 0.55f));
+                if (frame != null)
+                    HudFactory.Sliced(slot, "Frame", frame, false, PixelScale);
+                var icon = HudFactory.Icon(slot, "Icon", CraftMaterials.Icon(material), new Vector2(40f, 40f));
+                var name = HudFactory.Label(cell, "Name", font, 13, TextAnchor.LowerLeft, SmithyInk);
                 name.text = CraftMaterials.Name(material);
-                Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(88f, 9f), new Vector2(206f, 20f));
+                Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(70f, 10f), new Vector2(cellW - 80f, 20f));
                 name.rectTransform.pivot = new Vector2(0f, 0.5f);
-                var counts = HudFactory.Label(cell, "Counts", font, DetailFontSize, TextAnchor.UpperLeft, Color.white);
+                var counts = HudFactory.Label(cell, "Counts", font, 13, TextAnchor.UpperLeft, Color.white);
                 counts.supportRichText = true;
-                Place(counts.rectTransform, new Vector2(0f, 0.5f), new Vector2(88f, -11f), new Vector2(206f, 20f));
+                Place(counts.rectTransform, new Vector2(0f, 0.5f), new Vector2(70f, -10f), new Vector2(cellW - 80f, 20f));
                 counts.rectTransform.pivot = new Vector2(0f, 0.5f);
                 materialCells.Add((material, icon, name, counts));
             }
-
-            var close = MenuWidgets.FramedButton(window, "Close", Loc.Get("common.back"), font, 16, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(200f, 40f));
-            close.onClick.AddListener(CloseSmithy);
-            materialsWindow.SetActive(false);
+            materialsPanel.SetActive(false);
         }
 
         public void OpenMaterials()
@@ -78,9 +67,8 @@ namespace ShardsOfTheRealm.UI
                 counts.text = CountsText(data, key);
                 var any = data.MaterialTotal(key) > 0;
                 icon.color = any ? Color.white : new Color(1f, 1f, 1f, 0.3f);
-                name.color = any ? new Color(0.92f, 0.9f, 0.86f) : new Color(0.55f, 0.53f, 0.5f);
+                name.color = any ? SmithyInk : SmithyMuted;
             }
-            materialsWindow.SetActive(true);
         }
 
         /// <summary>Tier renginde miktarlar ("■3 ■1"); hiç yoksa "-".</summary>

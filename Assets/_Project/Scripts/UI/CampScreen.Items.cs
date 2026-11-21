@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.World;
@@ -9,14 +10,18 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Kamptaki saklanan eşyalar ve eritme (crafting 3. adım, SHA-97): [Eşyalar] düğmesi bir pencere açar; koşulardan
-    /// gelen eşyalar tier renkli çerçevede ızgarada. Birine tıklanınca adı ve eritince ne vereceği yazar; [Erit] onu,
-    /// [Hepsini Erit] hepsini malzemeye çevirir.
+    /// Demirci'nin Eritme Potası istasyonu (saklanan eşyalar ve eritme, SHA-97/103). Arka plan potaya kayar; sağdaki
+    /// panelde koşulardan gelen eşyalar tier renkli yuvalarda. Seçilen eşya potanın üstünde süzülür, altında eritince ne
+    /// vereceği yazar. [Erit]: eşya potaya düşer, köz saçılır, çıkan malzemeler potanın üstünde yükselir. [Hepsini Erit]
+    /// hepsini birden.
     /// </summary>
     public partial class CampScreen
     {
         private const float ItemCell = 56f;
-        private GameObject itemsWindow;
+        public const float CruciblePanelWidth = 600f;
+        private const float MeltDropSeconds = 0.4f;
+
+        private GameObject itemsPanel;
         private RectTransform itemsContent;
         private Text itemsDetail;
         private Text itemsEmpty;
@@ -24,34 +29,43 @@ namespace ShardsOfTheRealm.UI
         private Button meltAllButton;
         private int selectedItem = -1;
         private readonly List<GameObject> itemViews = new List<GameObject>();
+        private RectTransform crucibleItem;
+        private Image crucibleIcon;
+        private Image crucibleGlow;
+        private Text crucibleYield;
+        private float meltAt = -10f;
+        private float yieldAt = -10f;
+        private float crucibleBob;
 
-        public bool IsItemsOpen => itemsWindow != null && itemsWindow.activeSelf;
         public int StoredItemCount => data?.storedItems?.Count ?? 0;
 
-        private void BuildItems(RectTransform root)
+        private void BuildItems(RectTransform parent)
         {
-            var veil = HudFactory.Rect(root, "ItemsWindow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            UiFactory.Stretch(veil);
-            itemsWindow = veil.gameObject;
-            HudFactory.Fill(veil, "Veil", new Color(0f, 0f, 0f, 0.85f)).raycastTarget = true;
-            var window = HudFactory.Rect(veil, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 560f));
-            HudFactory.Fill(window, "Dim", new Color(0.04f, 0.03f, 0.06f, 0.95f), 2f);
-            if (frame != null)
-                HudFactory.Sliced(window, "Frame", frame, false, PixelScale);
-            var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
-            title.text = Loc.Get("camp.items_title");
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 30f));
-            BuildSmithyTabs(window, title, SmithyTab.Items, -22f);
-            var hint = HudFactory.Label(window, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.8f, 0.78f, 0.74f));
-            hint.text = Loc.Get("camp.items_hint");
-            Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(880f, 20f));
+            var area = HudFactory.Rect(parent, "Crucible", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(area);
+            itemsPanel = area.gameObject;
+
+            // Potanın üstündeki eşya ve eritince yükselen yazı (yeri arka planın kaymasına göre her karede).
+            crucibleItem = HudFactory.Rect(area, "CrucibleItem", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(88f, 88f));
+            crucibleGlow = HudFactory.Icon(crucibleItem, "Glow", glowSprite, new Vector2(200f, 200f));
+            crucibleIcon = HudFactory.Icon(crucibleItem, "Icon", null, new Vector2(88f, 88f));
+            crucibleYield = HudFactory.Label(area, "Yield", font, 14, TextAnchor.MiddleCenter, GoldText);
+            crucibleYield.supportRichText = true;
+            crucibleYield.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(crucibleYield.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 60f));
+            crucibleYield.enabled = false;
+
+            var panel = SmithyPanel(area, "ItemsPanel", new Vector2(1f, 0.5f), new Vector2(-24f, PanelCenterOffset.y),
+                new Vector2(CruciblePanelWidth, 532f));
+            const float pad = 34f;
+            var width = CruciblePanelWidth - pad * 2f;
 
             // Kaydırılabilir ızgara.
-            var view = HudFactory.Rect(window, "View", new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(880f, 300f));
+            var view = HudFactory.Rect(panel, "View", new Vector2(0.5f, 1f), new Vector2(0f, -pad), new Vector2(width, 290f));
             view.pivot = new Vector2(0.5f, 1f);
-            HudFactory.Fill(view, "Back", new Color(1f, 1f, 1f, 0.03f)).raycastTarget = true;
+            HudFactory.Fill(view, "Back", new Color(0f, 0f, 0f, 0.35f)).raycastTarget = true;
             view.gameObject.AddComponent<RectMask2D>();
-            itemsContent = HudFactory.Rect(view, "Content", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(880f, 0f));
+            itemsContent = HudFactory.Rect(view, "Content", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(width, 0f));
             itemsContent.pivot = new Vector2(0.5f, 1f);
             var grid = itemsContent.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = Vector2.one * ItemCell;
@@ -64,26 +78,24 @@ namespace ShardsOfTheRealm.UI
             scroll.scrollSensitivity = 30f;
             scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            itemsEmpty = HudFactory.Label(view, "Empty", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.6f, 0.58f, 0.55f));
+            itemsEmpty = HudFactory.Label(view, "Empty", font, DetailFontSize, TextAnchor.MiddleCenter, SmithyMuted);
             itemsEmpty.text = Loc.Get("camp.items_empty");
+            itemsEmpty.horizontalOverflow = HorizontalWrapMode.Wrap;
             UiFactory.Stretch(itemsEmpty.rectTransform);
 
-            itemsDetail = HudFactory.Label(window, "Detail", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
+            itemsDetail = HudFactory.Label(panel, "Detail", font, 13, TextAnchor.MiddleCenter, SmithyInk);
             itemsDetail.supportRichText = true;
             itemsDetail.lineSpacing = 1.4f;
             itemsDetail.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(itemsDetail.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(880f, 50f));
+            Place(itemsDetail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -pad - 300f), new Vector2(width, 64f));
 
-            meltButton = MenuWidgets.FramedButton(window, "Melt", Loc.Get("camp.melt"), font, 16, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(-230f, 30f), new Vector2(200f, 40f));
+            meltButton = MenuWidgets.FramedButton(panel, "Melt", Loc.Get("camp.melt"), font, 18, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(-125f, 64f), new Vector2(220f, 46f));
             meltButton.onClick.AddListener(MeltSelected);
-            meltAllButton = MenuWidgets.FramedButton(window, "MeltAll", Loc.Get("camp.melt_all"), font, 16, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 40f));
+            meltAllButton = MenuWidgets.FramedButton(panel, "MeltAll", Loc.Get("camp.melt_all"), font, 18, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(125f, 64f), new Vector2(220f, 46f));
             meltAllButton.onClick.AddListener(MeltAll);
-            var close = MenuWidgets.FramedButton(window, "Close", Loc.Get("common.back"), font, 16, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(230f, 30f), new Vector2(200f, 40f));
-            close.onClick.AddListener(CloseSmithy);
-            itemsWindow.SetActive(false);
+            itemsPanel.SetActive(false);
         }
 
         public void OpenItems()
@@ -91,7 +103,6 @@ namespace ShardsOfTheRealm.UI
             data ??= ProgressStore.LoadSettled();
             selectedItem = -1;
             RefreshItems();
-            itemsWindow.SetActive(true);
         }
 
         private void RefreshItems()
@@ -108,6 +119,20 @@ namespace ShardsOfTheRealm.UI
                 selectedItem = -1;
             meltButton.interactable = selectedItem >= 0;
             itemsDetail.text = selectedItem >= 0 ? ItemDetail(items[selectedItem]) : Loc.Get("camp.items_pick");
+            ShowOnCrucible(selectedItem >= 0 ? items[selectedItem] : null);
+        }
+
+        private void ShowOnCrucible(StoredItem stored)
+        {
+            var item = stored != null ? EquipmentIndex.Find(stored.id) : null;
+            crucibleItem.gameObject.SetActive(item != null);
+            if (item == null)
+                return;
+            crucibleIcon.sprite = EquipmentPickup.IconOf(item);
+            var c = EquipmentTiers.ColorOf(item, (EquipmentTier)stored.tier);
+            crucibleGlow.color = new Color(c.r, c.g, c.b, 0.6f);
+            crucibleIcon.color = Color.white;
+            meltAt = -10f;
         }
 
         private GameObject BuildItemView(int index, StoredItem stored)
@@ -115,12 +140,12 @@ namespace ShardsOfTheRealm.UI
             var item = EquipmentIndex.Find(stored.id);
             var tier = (EquipmentTier)stored.tier;
             var cell = HudFactory.Rect(itemsContent, "Item" + index, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * ItemCell);
-            var back = HudFactory.Fill(cell, "Back", index == selectedItem ? new Color(1f, 0.85f, 0.4f, 0.35f) : new Color(0f, 0f, 0f, 0.4f));
+            var back = HudFactory.Fill(cell, "Back", index == selectedItem ? new Color(1f, 0.62f, 0.25f, 0.45f) : new Color(0f, 0f, 0f, 0.4f));
             back.raycastTarget = true;
             var rim = HudFactory.Fill(cell, "Rim", item != null ? EquipmentTiers.ColorOf(item, tier) : Color.gray, 0f);
             rim.raycastTarget = false;
-            rim.color = new Color(rim.color.r, rim.color.g, rim.color.b, 0.35f);
-            HudFactory.Fill(cell, "Inner", new Color(0.05f, 0.04f, 0.07f, 0.95f), 3f).raycastTarget = false;
+            rim.color = index == selectedItem ? GoldText : new Color(rim.color.r, rim.color.g, rim.color.b, 0.4f);
+            HudFactory.Fill(cell, "Inner", new Color(0.06f, 0.04f, 0.04f, 0.95f), 3f).raycastTarget = false;
             var icon = HudFactory.Icon(cell, "Icon", item != null ? EquipmentPickup.IconOf(item) : null, Vector2.one * 40f);
             icon.preserveAspect = true;
             icon.raycastTarget = false;
@@ -129,6 +154,7 @@ namespace ShardsOfTheRealm.UI
             button.onClick.AddListener(() =>
             {
                 selectedItem = index;
+                SfxPlayer.Play(SfxId.UiClick);
                 RefreshItems();
             });
             return cell.gameObject;
@@ -170,9 +196,20 @@ namespace ShardsOfTheRealm.UI
             var drops = ItemStash.Melt(data, selectedItem);
             ProgressStore.Save(data);
             selectedItem = -1;
+            var melting = crucibleItem.gameObject.activeSelf;
             RefreshItems();
             itemsDetail.text = Loc.Format("camp.melted", YieldText(drops));
-            PlayBuy();
+            if (melting)
+            {
+                // Eşya ekranda kalsın ve potaya düşsün (RefreshItems gizledi).
+                crucibleItem.gameObject.SetActive(true);
+                meltAt = Time.unscaledTime;
+            }
+            else
+            {
+                MeltSplash();
+            }
+            ShowYield(drops);
         }
 
         public void MeltAll()
@@ -190,7 +227,73 @@ namespace ShardsOfTheRealm.UI
             foreach (var pair in total)
                 drops.Add(new MaterialDrop(pair.Key.Item1, pair.Key.Item2, pair.Value));
             itemsDetail.text = Loc.Format("camp.melted", YieldText(drops));
+            MeltSplash();
+            Burst(BackdropPoint(CrucibleSpot), new Color(1f, 0.85f, 0.4f), 40, 460f);
+            ShowYield(drops);
+        }
+
+        private void ShowYield(IReadOnlyList<MaterialDrop> drops)
+        {
+            var text = new StringBuilder();
+            foreach (var drop in drops)
+            {
+                if (text.Length > 0)
+                    text.Append("  ");
+                text.Append('+').Append(drop.Count).Append(' ').Append(CraftMaterials.ColoredName(drop.Material, drop.Tier));
+            }
+            crucibleYield.text = text.ToString();
+            yieldAt = Time.unscaledTime + (crucibleItem.gameObject.activeSelf ? MeltDropSeconds : 0f);
+            crucibleYield.enabled = false;
+        }
+
+        private void MeltSplash()
+        {
+            var at = BackdropPoint(CrucibleSpot);
+            Burst(at, EmberColor, 36, 380f);
+            Shake();
+            SfxPlayer.Play(SfxId.EmberBurst);
             PlayBuy();
+        }
+
+        /// <summary>Potanın üstündeki eşya süzülür; eritilince potaya düşüp küçülür, sonra köz saçılır ve kazanç yükselir.</summary>
+        private void UpdateCrucibleShowcase()
+        {
+            if (crucibleItem == null || !itemsPanel.activeSelf)
+                return;
+            crucibleBob += Time.unscaledDeltaTime;
+            var pot = BackdropPoint(CrucibleSpot);
+            var hover = pot + new Vector2(0f, 96f + Mathf.Sin(crucibleBob * 2f) * 4f);
+            if (crucibleItem.gameObject.activeSelf)
+            {
+                var m = meltAt > 0f ? (Time.unscaledTime - meltAt) / MeltDropSeconds : -1f;
+                if (m >= 1f)
+                {
+                    crucibleItem.gameObject.SetActive(false);
+                    crucibleItem.localScale = Vector3.one;
+                    meltAt = -10f;
+                    MeltSplash();
+                }
+                else if (m >= 0f)
+                {
+                    crucibleItem.anchoredPosition = Vector2.Lerp(hover, pot, m * m);
+                    crucibleItem.localScale = Vector3.one * (1f - 0.7f * m);
+                    crucibleIcon.color = Color.Lerp(Color.white, new Color(1f, 0.5f, 0.2f), m);
+                }
+                else
+                {
+                    crucibleItem.anchoredPosition = hover;
+                    crucibleGlow.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(crucibleBob * 3f));
+                }
+            }
+
+            var y = (Time.unscaledTime - yieldAt) / FloatTextSeconds;
+            crucibleYield.enabled = yieldAt > 0f && y >= 0f && y < 1f;
+            if (crucibleYield.enabled)
+            {
+                crucibleYield.rectTransform.anchoredPosition = pot + new Vector2(0f, 70f + y * 70f);
+                var c = crucibleYield.color;
+                crucibleYield.color = new Color(c.r, c.g, c.b, y < 0.7f ? 1f : (1f - y) / 0.3f);
+            }
         }
     }
 }

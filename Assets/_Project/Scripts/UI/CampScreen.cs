@@ -385,6 +385,7 @@ namespace ShardsOfTheRealm.UI
                 var t = (Time.unscaledTime - node.PunchedAt) / PunchSeconds;
                 node.Rect.localScale = Vector3.one * (t >= 0f && t < 1f ? 1f + 0.15f * Mathf.Sin(t * Mathf.PI) : 1f);
             }
+            UpdateSmithy();
         }
 
         /// <summary>Kasaya altın ekler (test aracı); eksi değer düşer, kasa 0'ın altına inmez.</summary>
@@ -498,10 +499,8 @@ namespace ShardsOfTheRealm.UI
             reset.onClick.AddListener(AskReset);
             BuildTablet(root);
             BuildSmithyButton(root);
-            BuildMaterials(root);
-            BuildItems(root);
-            BuildWorkshop(root);
             BuildTooltip(root);
+            BuildSmithy(root);
             BuildConfirm(root);
 
             // En son: her şeyin üstünde; açılışta siyah.
