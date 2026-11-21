@@ -139,10 +139,11 @@ namespace ShardsOfTheRealm.World
             Gameplay.Equipment.WearEffects.GoldEarned -= AddWearGold;
         }
 
-        /// <summary>Bölümden çıkılıyor: yerde kalan paralar toplanır, normal bölüm geçme altını verilir.</summary>
+        /// <summary>Bölümden çıkılıyor: yerde kalan paralar ve malzemeler toplanır, normal bölüm geçme altını verilir.</summary>
         private void OnTransitionStarted(float seconds)
         {
             GoldPickup.CollectAll();
+            MaterialPickup.CollectAll();
             if (!run.IsInBossRoom && run.Progress != null)
                 Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1) + EquipmentRoomGold, GoldSource.Room);
         }
@@ -179,7 +180,11 @@ namespace ShardsOfTheRealm.World
 
         private void OnDeath() => Settle(false);
 
-        private void OnVictory() => Settle(true);
+        private void OnVictory()
+        {
+            MaterialPickup.CollectAll();
+            Settle(true);
+        }
 
         /// <summary>Kasaya doğrudan altın ekler (test aracı); eksi değer düşer, kasa 0'ın altına inmez.</summary>
         public void AddBank(int amount)

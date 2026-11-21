@@ -9,9 +9,10 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşman ölünce malzemeleri doğrudan ortak kalıcı envantere yazar (SHA-95): koşu biterken de ölünce de kalırlar,
-    /// oyun kapansa bile kaybolmaz. Health.AnyDied'ı dinlediği için zindanda da Sandbox'ta da çalışır (hile panelinden
-    /// doğan düşmanlar dahil). Yalnızca oyunda; Gained her düşen malzeme için (HUD'daki ganimet levhası gösterir).
+    /// Düşman ölünce malzemeler ölüm yerine düşer (SHA-99, MaterialPickup); oyuncu üstüne gidince ortak kalıcı envantere
+    /// yazılır (Grant, SHA-95): koşu biterken de ölünce de kalırlar, oyun kapansa bile kaybolmaz. Health.AnyDied'ı dinlediği
+    /// için zindanda da Sandbox'ta da çalışır (hile panelinden doğan düşmanlar dahil). Gained her toplanan malzeme için
+    /// (HUD'daki ganimet levhası gösterir).
     /// </summary>
     public static class MaterialCollector
     {
@@ -46,7 +47,22 @@ namespace ShardsOfTheRealm.World
             var classId = player != null ? player.ClassId : PlayerClasses.Selected;
             var director = UnityEngine.Object.FindFirstObjectByType<SpawnDirector>();
             var room = director != null ? director.RoomNumber : 1;
-            Grant(MaterialDrops.Roll(enemy, elite, boss, classId, SubclassOf(player), room, rng));
+            DropOnGround(MaterialDrops.Roll(enemy, elite, boss, classId, SubclassOf(player), room, rng),
+                target.transform.position, director);
+        }
+
+        /// <summary>Malzemeleri yere savurur; zindanda bölümün nesnelerine katılır (bölüm temizlenince kalkar).</summary>
+        public static void DropOnGround(IReadOnlyList<MaterialDrop> drops, Vector3 position, SpawnDirector director)
+        {
+            if (drops == null)
+                return;
+            Func<Vector3, bool> walkable = director != null ? director.IsWalkable : (Func<Vector3, bool>)null;
+            for (var i = 0; i < drops.Count; i++)
+            {
+                var pickup = MaterialPickup.Spawn(drops[i], position, i, walkable);
+                if (director != null)
+                    director.Adopt(pickup.gameObject);
+            }
         }
 
         /// <summary>Malzemeleri kalıcı envantere yazar (tek okuma / yazma) ve her biri için Gained.</summary>

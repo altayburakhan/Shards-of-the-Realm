@@ -117,17 +117,23 @@ namespace ShardsOfTheRealm.World
     /// Nekromant'tan, Deri ve Kumaş goblinlerden ve hayvanlardan, Metal Hurdası askerlerden ve mimikten, Bataklık Özü
     /// balçıklardan, Gizem Kristali Nekromant'tan; elit kendi elementinin malzemesini düşürür (Ateş Tozu, Buz Kristali,
     /// Fırtına Özü, Obsidyen). Ruh Özü ve sınıf mührü her düşmandan düşük olasılıkla; Kristal Kırığı bosslardan (kesin) ve
-    /// elitlerden (düşük); alt sınıf nişanı o alt sınıfla oynanırken elit ve bosslardan. Kan Damlası şimdilik düşmez
+    /// elitlerden (düşük); alt sınıf nişanı o alt sınıfla oynanırken elit (olasılıkla) ve bosslardan (kesin). Elit hiçbir şeyi
+    /// kesin düşürmez (SHA-99). Kan Damlası şimdilik düşmez
     /// (eritmeyle gelecek). Tier ekipmanınkiyle aynı bölüm tablosundan (EquipmentTierOdds).
     /// </summary>
     public static class MaterialDrops
     {
-        /// <summary>Sıradan düşmanın bir malzeme düşürme olasılığı.</summary>
-        public const float NormalChance = 0.15f;
+        /// <summary>Sıradan düşmanın bir malzeme düşürme olasılığı (SHA-99: 0.15'ten indirildi).</summary>
+        public const float NormalChance = 0.06f;
+        /// <summary>Elitin kendi elementinin malzemesini düşürme olasılığı.</summary>
+        public const float EliteElementChance = 0.5f;
         /// <summary>Elitin ayrıca kendi türünün malzemesini düşürme olasılığı.</summary>
-        public const float EliteFamilyChance = 0.5f;
-        public const float EliteCrystalChance = 0.15f;
-        public const int BossCrystalCount = 2;
+        public const float EliteFamilyChance = 0.25f;
+        public const float EliteSealChance = 0.35f;
+        /// <summary>Elitin alt sınıf nişanı düşürme olasılığı (alt sınıf seçiliyse).</summary>
+        public const float EliteInsigniaChance = 0.5f;
+        public const float EliteCrystalChance = 0.08f;
+        public const int BossCrystalCount = 1;
         /// <summary>Sıradan düşmanın düşürdüğünde ağırlıklar: kendi türünün malzemesi, Ruh Özü, sınıf mührü.</summary>
         public const float FamilyWeight = 3f;
         public const float SoulWeight = 1f;
@@ -207,12 +213,13 @@ namespace ShardsOfTheRealm.World
             if (elite != EliteElement.None)
             {
                 var element = ElementMaterial(elite);
-                if (element.HasValue)
+                if (element.HasValue && rng.NextDouble() < EliteElementChance)
                     drops.Add(new MaterialDrop(element.Value, Tier()));
                 if (family.Count > 0 && rng.NextDouble() < EliteFamilyChance)
                     drops.Add(new MaterialDrop(family[rng.Next(family.Count)], Tier()));
-                drops.Add(new MaterialDrop(SealOf(classId), Tier()));
-                if (insignia.HasValue)
+                if (rng.NextDouble() < EliteSealChance)
+                    drops.Add(new MaterialDrop(SealOf(classId), Tier()));
+                if (insignia.HasValue && rng.NextDouble() < EliteInsigniaChance)
                     drops.Add(new MaterialDrop(insignia.Value, Tier()));
                 if (rng.NextDouble() < EliteCrystalChance)
                     drops.Add(new MaterialDrop(CraftMaterial.CrystalShard, Tier()));

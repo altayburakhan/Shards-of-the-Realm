@@ -999,11 +999,12 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Başka yerde yaratılan nesneyi bölümün nesnelerine katar (bölüm temizlenince o da kalkar).</summary>
-        /// <summary>Yerde duran, bölümle birlikte silinmesi gereken eşya mı (ekipman, iksir, parşömen, altın, küre, yadigâr).</summary>
+        /// <summary>Yerde duran, bölümle birlikte silinmesi gereken eşya mı (ekipman, iksir, parşömen, altın, küre, yadigâr, malzeme).</summary>
         public static bool IsLoosePickup(GameObject go) =>
             go != null && (go.GetComponent<EquipmentPickup>() != null || go.GetComponent<PotionPickup>() != null ||
                            go.GetComponent<ScrollPickup>() != null || go.GetComponent<GoldPickup>() != null ||
-                           go.GetComponent<UpgradeOrbPickup>() != null || go.GetComponent<RelicPickup>() != null);
+                           go.GetComponent<UpgradeOrbPickup>() != null || go.GetComponent<RelicPickup>() != null ||
+                           go.GetComponent<MaterialPickup>() != null);
 
         public void Adopt(GameObject instance)
         {
@@ -1151,7 +1152,7 @@ namespace ShardsOfTheRealm.World
             return instance;
         }
 
-        private bool IsWalkable(Vector3 position) =>
+        public bool IsWalkable(Vector3 position) =>
             currentMap == null || painter == null || currentMap.IsWalkable(painter.WorldToCell(position));
 
         private void OnPickupCollected(ScrollPickup pickup) => ScrollCollected?.Invoke(pickup.Scroll);
