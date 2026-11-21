@@ -39,7 +39,7 @@ namespace ShardsOfTheRealm.UI
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(800f, 30f));
             BuildSmithyTabs(window, title, SmithyTab.Workshop, -20f);
             var hint = HudFactory.Label(window, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.8f, 0.78f, 0.74f));
-            hint.text = Loc.Get("camp.workshop_hint");
+            hint.text = Loc.Format("camp.workshop_hint", CraftedGear.LevelsPerTier);
             Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(1100f, 20f));
 
             var classId = ClassCatalog.SelectedClassId;
@@ -86,16 +86,16 @@ namespace ShardsOfTheRealm.UI
             title.supportRichText = true;
             Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(86f, -8f), new Vector2(340f, 22f));
             title.rectTransform.pivot = new Vector2(0f, 1f);
-            var body = HudFactory.Label(card, "Body", font, 11, TextAnchor.UpperLeft, new Color(0.88f, 0.86f, 0.82f));
+            var body = HudFactory.Label(card, "Body", font, 10, TextAnchor.UpperLeft, new Color(0.88f, 0.86f, 0.82f));
             body.supportRichText = true;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             body.verticalOverflow = VerticalWrapMode.Overflow;
-            body.lineSpacing = 1.25f;
-            Place(body.rectTransform, new Vector2(0f, 1f), new Vector2(86f, -32f), new Vector2(340f, 118f));
+            body.lineSpacing = 1.1f;
+            Place(body.rectTransform, new Vector2(0f, 1f), new Vector2(86f, -30f), new Vector2(360f, 122f));
             body.rectTransform.pivot = new Vector2(0f, 1f);
 
             var button = MenuWidgets.FramedButton(card, "Upgrade", Loc.Get("camp.craft"), font, 14, frame, null, PixelScale,
-                new Vector2(1f, 0.5f), new Vector2(-62f, 0f), new Vector2(108f, 40f));
+                new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(108f, 40f));
             var label = button.GetComponentInChildren<Text>();
             button.onClick.AddListener(() => UpgradePiece(piece));
             workshopCards.Add((piece, title, body, button, label));
@@ -120,30 +120,65 @@ namespace ShardsOfTheRealm.UI
             }
             foreach (var (piece, title, body, button, label) in workshopCards)
             {
-                var level = CraftedGear.LevelOf(data, piece);
-                var tier = CraftedGear.TierOf(level);
-                title.text = EquipmentTiers.Colored(piece.Name, tier) + "  " +
-                             Loc.Format("camp.craft_level", level, CraftedGear.MaxLevel);
-                body.text = CardBody(data, piece, level);
-                var maxed = level >= CraftedGear.MaxLevel;
-                label.text = Loc.Get(maxed ? "camp.craft_max" : level == 0 ? "camp.craft" : "camp.craft_upgrade");
-                button.interactable = !maxed && CraftedGear.CanAfford(data, piece, level + 1);
+                var progress = CraftedGear.LevelOf(data, piece);
+                var tier = CraftedGear.TierOf(progress);
+                title.text = EquipmentTiers.Colored(piece.Name, tier) + "  " + Loc.Format("camp.craft_level",
+                    EquipmentTiers.Colored(EquipmentTiers.NameOf(tier), tier), CraftedGear.LevelInTier(progress),
+                    CraftedGear.LevelsPerTier);
+                body.text = CardBody(data, piece, progress);
+                var maxed = progress >= CraftedGear.MaxProgress;
+                label.text = Loc.Get(maxed ? "camp.craft_max" : progress == 0 ? "camp.craft"
+                    : CraftedGear.IsAscension(progress + 1) ? "camp.craft_ascend" : "camp.craft_upgrade");
+                button.interactable = !maxed && CraftedGear.CanAfford(data, piece, progress + 1);
             }
         }
 
-        /// <summary>Kartın gövdesi: şu anki değerler, sonraki seviye, sıradaki özellik, maliyet.</summary>
+        /// <summary>
+        /// Kartın gövdesi: şu anki değerler, bu tierin 40. seviyesinde varılacak değerler, sıradaki aşama, sıradaki özellik
+        /// (tier atlayınca ya da Turuncu 40'ta), bir sonraki adımın bedeli.
+        /// </summary>
         public static string CardBody(ProgressData progress, CraftedGear.Piece piece, int level)
         {
             var text = new StringBuilder();
-            text.Append(Loc.Format("camp.craft_now", level > 0 ? StatsText(CraftedGear.ModifiersAt(piece, level)) : "-"));
-            if (level >= CraftedGear.MaxLevel)
+            var stats = new List<StatModifier>();
+            foreach (var stage in piece.Stages)
+            {
+                var amount = stage.AmountAt(level);
+                // Yazıda sıfıra yuvarlanacak kadar küçük olan (ör. aşamanın ilk seviyesinde %0,03) gösterilmez.
+                if (Mathf.Abs(amount) >= 0.0005f)
+                    stats.Add(stage.ToModifier(amount));
+            }
+            text.Append(Loc.Format("camp.craft_now", stats.Count > 0 ? StatsText(stats) : "-"));
+            var opened = CraftedGear.FeatureCount(level);
+            if (opened > 0)
+            {
+                var features = new List<StatModifier>();
+                for (var i = 0; i < opened && i < piece.Features.Length; i++)
+                    features.AddRange(piece.Features[i]);
+                text.Append('\n').Append(Loc.Format("camp.craft_features", opened, piece.Features.Length, StatsText(features)));
+            }
+            if (level >= CraftedGear.MaxProgress)
                 return text.ToString();
+            var tierIndex = CraftedGear.TierIndex(Mathf.Max(1, level));
+            var inTier = CraftedGear.LevelInTier(level);
+            var tierEnd = tierIndex * CraftedGear.LevelsPerTier + CraftedGear.LevelsPerTier;
+            foreach (var stage in piece.Stages)
+            {
+                if (stage.From <= Mathf.Max(1, inTier))
+                    continue;
+                var gain = stage.AmountAt(tierEnd) - stage.AmountAt(tierEnd - CraftedGear.LevelsPerTier);
+                text.Append('\n').Append(Loc.Format("camp.craft_stage", stage.From, StatText(stage.ToModifier(gain))));
+                break;
+            }
+            var feature = CraftedGear.FeatureCount(Mathf.Max(1, level));
+            if (feature < piece.Features.Length)
+            {
+                var featureText = StatsText(piece.Features[feature]);
+                text.Append('\n').Append(tierIndex < CraftedGear.TierCount - 1
+                    ? Loc.Format("camp.craft_ascend_feature", TierName(tierIndex + 1), featureText)
+                    : Loc.Format("camp.craft_final_feature", TierName(tierIndex), CraftedGear.LevelsPerTier, featureText));
+            }
             var next = level + 1;
-            text.Append('\n').Append(Loc.Format("camp.craft_per_level", StatText(piece.PerLevel)));
-            var featureLevel = (level / CraftedGear.FeatureEvery + 1) * CraftedGear.FeatureEvery;
-            var featureIndex = featureLevel / CraftedGear.FeatureEvery - 1;
-            if (featureIndex < piece.Features.Length)
-                text.Append('\n').Append(Loc.Format("camp.craft_feature", featureLevel, StatsText(piece.Features[featureIndex])));
             var cost = new StringBuilder();
             var gold = CraftedGear.GoldFor(next);
             cost.Append(Shade(Loc.Format("common.gold_amount", gold), progress != null && progress.bank >= gold));
@@ -152,9 +187,12 @@ namespace ShardsOfTheRealm.UI
                 var have = progress != null ? CraftedGear.Have(progress, need.Material, need.MinTier) : 0;
                 cost.Append(", ").Append(Shade($"{need.Count} {CraftedMaterialName(need)} ({have})", have >= need.Count));
             }
-            text.Append('\n').Append(Loc.Format("camp.craft_cost", cost));
+            text.Append('\n').Append(Loc.Format(CraftedGear.IsAscension(next) ? "camp.craft_ascend_cost" : "camp.craft_cost", cost));
             return text.ToString();
         }
+
+        private static string TierName(int tier) =>
+            EquipmentTiers.Colored(EquipmentTiers.NameOf((EquipmentTier)tier), (EquipmentTier)tier);
 
         private static string CraftedMaterialName(CraftedGear.Need need) =>
             need.MinTier > EquipmentTier.White
@@ -178,9 +216,9 @@ namespace ShardsOfTheRealm.UI
             if (!string.IsNullOrEmpty(known))
                 return known;
             var value = modifier.operation == StatOperation.Multiply ? modifier.value - 1f : modifier.value;
-            // Oranlar yüzde (çarpanlar ve 1'den küçük değerler; yarım saniyelik sersemletme hariç), sayılar olduğu gibi.
-            var percent = modifier.operation == StatOperation.Multiply ||
-                          (Mathf.Abs(value) < 1f && modifier.stat != PlayerStat.PerfectBlockStunSeconds);
+            // Yüzde mi: çarpanlar ve metni yüzde işaretli olanlar (değerin büyüklüğüne bakılmaz; 0,27 kanama hasarı yüzde değil).
+            var template = Loc.Get("craftstat." + modifier.stat);
+            var percent = modifier.operation == StatOperation.Multiply || template.Contains("%{0}") || template.Contains("{0}%");
             var shown = percent ? Loc.Percent(Mathf.Abs(value)) : Loc.Number(Mathf.Abs(value));
             return Loc.Format("craftstat." + modifier.stat, shown);
         }

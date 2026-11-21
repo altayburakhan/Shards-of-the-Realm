@@ -7,23 +7,75 @@ using UnityEngine;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Alt sınıf ekipmanı (crafting 4. adım, SHA-98): her alt sınıfın kendi silahı, kalkanı / odağı ve zırhı / cübbesi.
-    /// Kampta üretilir (1. seviye) ve 25'e kadar yükseltilir: her seviye basit bir istatistik, her 5 seviyede bir yeni
-    /// özellik (alt sınıf mekaniklerinin istatistikleri: kanama, karşı vuruş, çatallanma, yanık ...). Seçilen alt sınıfın
-    /// üretilmiş parçaları koşuya başlangıç takımı olarak gelir (üretilmemiş yuvada Tahta kalır).
-    /// Ana malzeme savaşçıda çoğunlukla Metal Hurdası, büyücüde Gizem Kristali (ikisi de her sınıf eşyası eritilince gelir);
-    /// element malzemeleri büyücünün ikinci malzemesidir (SHA-101: seyrek ana malzemeyle büyücü ~3 kat yavaştı).
-    /// Maliyet: altın 20 × 1,115^(seviye-1) (25. seviye ~270, parça başına toplam ~2.500); malzemenin tieri her 5
-    /// seviyede bir yükselir (Beyaz → Turuncu), ana malzeme 2-6, 6. seviyeden ikinci malzeme ve sınıf mührü, özellik
-    /// seviyelerinde alt sınıf nişanı.
+    /// Alt sınıf ekipmanı (crafting 4. adım SHA-98, aşamalı sistem SHA-104): her alt sınıfın kendi silahı, kalkanı / odağı
+    /// ve zırhı / cübbesi. Kampta üretilir ve yükseltilir; seçilen alt sınıfın üretilmiş parçaları koşuya başlangıç takımı
+    /// olarak gelir (üretilmemiş yuvada Tahta kalır).
+    /// İlerleme: her tier 40 seviye (Beyaz → Turuncu, toplam 200; kayıtta tek sayı 1..200). Aşamalı güçlendirme: tierin
+    /// 1. seviyesinden ilk değer artar, sonraki aşamalar 6., 11., 21. seviyede katılır; her tierde aynı sırayla baştan,
+    /// tier yükseldikçe seviye başına değer büyür (TierScale). 40. seviyeden sonraki adım tier atlatmadır: ayrı bedel
+    /// (hedef tier renginde Kristal Kırığı, nişan, mühür), bir özellik açılır, seviye 1'e döner, önceki tierin gücü kalır.
+    /// 5. özellik Turuncu 40'ta. Ana malzeme savaşçıda çoğunlukla Metal Hurdası, büyücüde Gizem Kristali (SHA-101).
     /// </summary>
     public static class CraftedGear
     {
-        public const int MaxLevel = 25;
-        public const int FeatureEvery = 5;
-        public const float GoldBase = 20f;
-        public const float GoldGrowth = 1.115f;
+        public const int LevelsPerTier = 40;
+        public const int TierCount = 5;
+        public const int MaxProgress = LevelsPerTier * TierCount;
+        /// <summary>Tierin seviye başına değer çarpanı (Beyaz 1 ... Turuncu 2); toplamı TierScaleSum.</summary>
+        public static readonly float[] TierScale = { 1f, 1.25f, 1.5f, 1.75f, 2f };
+        public const float TierScaleSum = 7.5f;
+        /// <summary>Seviye altını: GoldBase × TierGold[tier] × (1 + GoldPerLevel × (seviye-1)).</summary>
+        public const float GoldBase = 5f;
+        public const float GoldPerLevel = 0.025f;
+        public static readonly float[] TierGold = { 1f, 1.5f, 2.25f, 3.4f, 5f };
+        /// <summary>Tier atlatma: altın (hedef tiere göre) ve hedef tierde Kristal Kırığı, nişan, mühür, ana malzeme.</summary>
+        public static readonly int[] AscendGold = { 0, 100, 200, 350, 550 };
+        public const int AscendCrystals = 3;
+        public const int AscendInsignias = 3;
+        public const int AscendSeals = 3;
+        public const int AscendPrimary = 2;
+        public const int CraftPrimary = 3;
+        public const int SecondaryFrom = 11;
+        public const int SecondaryEvery = 4;
+        public const int SealEvery = 10;
         public const string IdPrefix = "crafted_";
+
+        /// <summary>Aşama: tierin From. seviyesinden itibaren her seviye Stat artar; Total Turuncu 40'taki toplamı.</summary>
+        public readonly struct Stage
+        {
+            public readonly int From;
+            public readonly PlayerStat Stat;
+            public readonly StatOperation Operation;
+            /// <summary>Toplananlarda değer, çarpanlarda artış payı (0,1 = %10; eksi azaltır).</summary>
+            public readonly float Total;
+
+            public Stage(int from, PlayerStat stat, StatOperation operation, float total)
+            {
+                From = from;
+                Stat = stat;
+                Operation = operation;
+                Total = total;
+            }
+
+            /// <summary>İlerlemedeki toplam artış (çarpanda pay): önceki tierler tam, bu tier seviyesine kadar.</summary>
+            public float AmountAt(int progress)
+            {
+                if (progress <= 0)
+                    return 0f;
+                var tier = TierIndex(progress);
+                var level = LevelInTier(progress);
+                var span = LevelsPerTier - From + 1;
+                var share = 0f;
+                for (var t = 0; t < tier; t++)
+                    share += TierScale[t];
+                share += TierScale[tier] * Mathf.Max(0, level - From + 1) / span;
+                return Total * share / TierScaleSum;
+            }
+
+            public StatModifier ToModifier(float amount) => Operation == StatOperation.Multiply
+                ? new StatModifier(Stat, Operation, 1f + amount)
+                : new StatModifier(Stat, Operation, amount);
+        }
 
         public sealed class Piece
         {
@@ -33,14 +85,18 @@ namespace ShardsOfTheRealm.World
             public string TemplateId;
             public CraftMaterial Primary;
             public CraftMaterial Secondary;
-            public StatModifier PerLevel;
-            /// <summary>5, 10, 15, 20 ve 25. seviyede açılan özellikler (her biri bir ya da iki değer).</summary>
+            /// <summary>Aşamalar (From sırasıyla).</summary>
+            public Stage[] Stages;
+            /// <summary>Tier atlamalarında (Yeşil, Mavi, Mor, Turuncu) ve Turuncu 40'ta açılan özellikler.</summary>
             public StatModifier[][] Features;
 
             public string Id => IdPrefix + Subclass.ToLowerInvariant() + "_" + Slot.ToString().ToLowerInvariant();
             public string Name => Core.Localization.Loc.Get("equipment." + Id + ".name");
         }
 
+        private static Stage SA(int from, PlayerStat stat, float total) => new Stage(from, stat, StatOperation.Add, total);
+        private static Stage SM(int from, PlayerStat stat, float total) => new Stage(from, stat, StatOperation.Multiply, total);
+        private static Stage[] St(params Stage[] stages) => stages;
         private static StatModifier A(PlayerStat stat, float value) => StatModifier.Add(stat, value);
         private static StatModifier M(PlayerStat stat, float value) => StatModifier.Multiply(stat, value);
         private static StatModifier[] F(params StatModifier[] values) => values;
@@ -49,57 +105,57 @@ namespace ShardsOfTheRealm.World
         {
             // Dövüşçü (saldırı)
             new Piece { Subclass = "Fighter", ClassId = PlayerClasses.Warrior, Slot = EquipmentSlot.Weapon, TemplateId = "knight_sword",
-                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.BloodDrop, PerLevel = A(PlayerStat.AttackDamage, 0.4f),
+                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.BloodDrop, Stages = St(SM(1, PlayerStat.AttackSpeed, 0.1f), SA(6, PlayerStat.AttackDamage, 5f), SA(11, PlayerStat.CritChance, 0.04f), SA(21, PlayerStat.BleedDamage, 2f)),
                 Features = new[] { F(A(PlayerStat.BleedSeconds, 2f), A(PlayerStat.BleedDamage, 1f)), F(A(PlayerStat.CritChance, 0.05f)),
                     F(A(PlayerStat.RhythmMaxStacks, 3f), A(PlayerStat.RhythmDamagePerStack, 0.03f)), F(M(PlayerStat.AttackSpeed, 1.1f)),
                     F(A(PlayerStat.BleedLifesteal, 0.1f)) } },
             new Piece { Subclass = "Fighter", ClassId = PlayerClasses.Warrior, Slot = EquipmentSlot.Shield, TemplateId = "knight_shield",
-                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.SoulEssence, PerLevel = A(PlayerStat.CritChance, 0.005f),
+                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.SoulEssence, Stages = St(SA(1, PlayerStat.CritChance, 0.06f), SA(6, PlayerStat.BlockReduction, 0.06f), SA(11, PlayerStat.CounterMultiplier, 0.15f), SA(21, PlayerStat.BlockReflectDamage, 4f)),
                 Features = new[] { F(A(PlayerStat.BlockReflectDamage, 5f)), F(A(PlayerStat.CounterMultiplier, 0.25f)),
                     F(A(PlayerStat.KillShieldSeconds, 2f), A(PlayerStat.KillShieldReduction, 0.3f)), F(A(PlayerStat.PerfectBlockDamage, 10f)),
                     F(A(PlayerStat.CounterExecute, 0.1f)) } },
             new Piece { Subclass = "Fighter", ClassId = PlayerClasses.Warrior, Slot = EquipmentSlot.Armor, TemplateId = "knight_armor",
-                Primary = CraftMaterial.LeatherCloth, Secondary = CraftMaterial.MetalScrap, PerLevel = A(PlayerStat.MaxHealth, 2f),
+                Primary = CraftMaterial.LeatherCloth, Secondary = CraftMaterial.MetalScrap, Stages = St(SA(1, PlayerStat.MaxHealth, 30f), SM(6, PlayerStat.MoveSpeed, 0.04f), SA(11, PlayerStat.Armor, 8f), SM(21, PlayerStat.DodgeCooldown, -0.05f)),
                 Features = new[] { F(M(PlayerStat.MoveSpeed, 1.05f)), F(A(PlayerStat.PhysicalResistance, 0.05f)),
                     F(A(PlayerStat.BloodResistance, 0.2f)), F(M(PlayerStat.DodgeCooldown, 0.9f)), F(A(PlayerStat.MaxHealth, 20f)) } },
             // Sentinel (savunma)
             new Piece { Subclass = "Sentinel", ClassId = PlayerClasses.Warrior, Slot = EquipmentSlot.Weapon, TemplateId = "dwarven_sword",
-                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.Obsidian, PerLevel = A(PlayerStat.AttackDamage, 0.25f),
+                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.Obsidian, Stages = St(SA(1, PlayerStat.AttackDamage, 3.5f), SA(6, PlayerStat.Knockback, 1f), SM(11, PlayerStat.AttackSpeed, 0.06f), SA(21, PlayerStat.CounterMultiplier, 0.15f)),
                 Features = new[] { F(A(PlayerStat.Knockback, 2f)), F(A(PlayerStat.WallSlamDamage, 8f)),
                     F(A(PlayerStat.CounterKillSeconds, 3f), A(PlayerStat.CounterKillAttackSpeed, 0.2f)), F(A(PlayerStat.CounterMultiplier, 0.3f)),
                     F(A(PlayerStat.CounterExecute, 0.15f)) } },
             new Piece { Subclass = "Sentinel", ClassId = PlayerClasses.Warrior, Slot = EquipmentSlot.Shield, TemplateId = "dwarven_shield",
-                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.BoneDust, PerLevel = A(PlayerStat.BlockReduction, 0.006f),
+                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.BoneDust, Stages = St(SA(1, PlayerStat.BlockReduction, 0.08f), SA(6, PlayerStat.MaxHealth, 15f), SA(11, PlayerStat.BlockArc, 10f), SA(21, PlayerStat.GritGainBonus, 0.1f)),
                 Features = new[] { F(A(PlayerStat.BlockArc, 20f)), F(A(PlayerStat.PerfectBlockStunSeconds, 0.5f)),
                     F(A(PlayerStat.GritGainBonus, 0.2f)), F(A(PlayerStat.BlockReflectMaxHealth, 0.02f)), F(A(PlayerStat.GritCapBonus, 25f)) } },
             new Piece { Subclass = "Sentinel", ClassId = PlayerClasses.Warrior, Slot = EquipmentSlot.Armor, TemplateId = "plate_armor",
-                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.CrystalShard, PerLevel = A(PlayerStat.Armor, 2f),
+                Primary = CraftMaterial.MetalScrap, Secondary = CraftMaterial.CrystalShard, Stages = St(SA(1, PlayerStat.Armor, 30f), SA(6, PlayerStat.MaxHealth, 20f), SA(11, PlayerStat.PhysicalResistance, 0.04f), SA(21, PlayerStat.BlockMoveMultiplier, 0.1f)),
                 Features = new[] { F(A(PlayerStat.MaxHealth, 15f)), F(A(PlayerStat.PhysicalResistance, 0.05f)),
                     F(A(PlayerStat.BlockMoveMultiplier, 0.2f)), F(A(PlayerStat.PerfectBlockDodgeReset, 1f)), F(A(PlayerStat.Armor, 20f)) } },
             // Elementçi
             new Piece { Subclass = "Elementalist", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Weapon, TemplateId = "magma_staff",
-                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.FireDust, PerLevel = A(PlayerStat.AttackDamage, 0.12f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.FireDust, Stages = St(SM(1, PlayerStat.AttackSpeed, 0.08f), SA(6, PlayerStat.AttackDamage, 1.8f), SA(11, PlayerStat.CritChance, 0.04f), SA(21, PlayerStat.DerivedDamageBonus, 0.08f)),
                 Features = new[] { F(A(PlayerStat.BurnStacks, 1f)), F(A(PlayerStat.DerivedDamageBonus, 0.15f)), F(A(PlayerStat.BurnSpread, 1f)),
                     F(A(PlayerStat.BarCapacity, 1f)), F(A(PlayerStat.TripleDamageBonus, 0.25f)) } },
             new Piece { Subclass = "Elementalist", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Shield, TemplateId = "magma_focus",
-                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.SwampEssence, PerLevel = M(PlayerStat.AttackSpeed, 1.006f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.SwampEssence, Stages = St(SM(1, PlayerStat.AttackSpeed, 0.08f), SA(6, PlayerStat.CritChance, 0.04f), SA(11, PlayerStat.FullBarDamage, 0.08f), SA(21, PlayerStat.PoisonVulnerability, 0.05f)),
                 Features = new[] { F(A(PlayerStat.PoisonMarkSeconds, 2f)), F(A(PlayerStat.PoisonVulnerability, 0.1f)),
                     F(A(PlayerStat.ChainBonusJumps, 1f)), F(A(PlayerStat.FullBarDamage, 0.15f)), F(A(PlayerStat.BurnBlast, 1f)) } },
             new Piece { Subclass = "Elementalist", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Armor, TemplateId = "gambeson",
-                Primary = CraftMaterial.LeatherCloth, Secondary = CraftMaterial.SoulEssence, PerLevel = A(PlayerStat.MaxHealth, 1.5f),
+                Primary = CraftMaterial.LeatherCloth, Secondary = CraftMaterial.SoulEssence, Stages = St(SA(1, PlayerStat.MaxHealth, 22f), SA(6, PlayerStat.FireResistance, 0.08f), SA(11, PlayerStat.Armor, 6f), SM(21, PlayerStat.MoveSpeed, 0.03f)),
                 Features = new[] { F(A(PlayerStat.FireResistance, 0.15f)), F(A(PlayerStat.WaterResistance, 0.15f)),
                     F(A(PlayerStat.LightningResistance, 0.15f)), F(A(PlayerStat.EarthResistance, 0.15f)), F(A(PlayerStat.MaxHealth, 20f)) } },
             // Rünbilimci
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Weapon, TemplateId = "storm_staff",
-                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.StormEssence, PerLevel = A(PlayerStat.AttackDamage, 0.1f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.StormEssence, Stages = St(SM(1, PlayerStat.AttackSpeed, 0.08f), SA(6, PlayerStat.AttackDamage, 1.5f), SA(11, PlayerStat.CritChance, 0.04f), SA(21, PlayerStat.BounceDamage, 0.08f)),
                 Features = new[] { F(A(PlayerStat.ForkCount, 1f)), F(A(PlayerStat.BounceCount, 1f)),
                     F(A(PlayerStat.OrbitOrbs, 1f), A(PlayerStat.OrbitSeconds, 4f)), F(A(PlayerStat.MirrorSeconds, 1f)), F(A(PlayerStat.BounceDamage, 0.2f)) } },
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Shield, TemplateId = "storm_focus",
-                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.Obsidian, PerLevel = A(PlayerStat.CritChance, 0.005f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.Obsidian, Stages = St(SA(1, PlayerStat.CritChance, 0.06f), SM(6, PlayerStat.AttackSpeed, 0.05f), SA(11, PlayerStat.DelayDamage, 0.1f), SA(21, PlayerStat.BounceDamage, 0.08f)),
                 Features = new[] { F(A(PlayerStat.BounceDamage, 0.15f)), F(A(PlayerStat.DelaySeconds, 1f), A(PlayerStat.DelayDamage, 0.3f)),
                     F(A(PlayerStat.MirrorGhosts, 1f)), F(A(PlayerStat.DelayLinkDamage, 0.2f)), F(A(PlayerStat.OrbitLaunch, 1f)) } },
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Armor, TemplateId = "studded_leather",
-                Primary = CraftMaterial.LeatherCloth, Secondary = CraftMaterial.BoneDust, PerLevel = A(PlayerStat.Armor, 1.5f),
+                Primary = CraftMaterial.LeatherCloth, Secondary = CraftMaterial.BoneDust, Stages = St(SA(1, PlayerStat.Armor, 22f), SA(6, PlayerStat.MaxHealth, 12f), SM(11, PlayerStat.MoveSpeed, 0.03f), SM(21, PlayerStat.DodgeCooldown, -0.05f)),
                 Features = new[] { F(M(PlayerStat.MoveSpeed, 1.05f)), F(M(PlayerStat.DodgeCooldown, 0.9f)), F(A(PlayerStat.MaxHealth, 15f)),
                     F(A(PlayerStat.PhysicalResistance, 0.05f)), F(M(PlayerStat.DodgeCooldown, 0.85f)) } },
         };
@@ -117,15 +173,36 @@ namespace ShardsOfTheRealm.World
         public static string[] SubclassesOf(string classId) =>
             classId == PlayerClasses.Mage ? new[] { "Elementalist", "Runesmith" } : new[] { "Fighter", "Sentinel" };
 
-        // ---- Seviye, tier, maliyet ----
+        // ---- İlerleme, tier, maliyet ----
 
-        public static int LevelOf(ProgressData data, Piece piece) => data != null ? data.CraftLevelOf(piece.Id) : 0;
+        /// <summary>Kayıttaki ilerleme (0 = üretilmedi, 1..200).</summary>
+        public static int LevelOf(ProgressData data, Piece piece) =>
+            data != null ? Mathf.Clamp(data.CraftLevelOf(piece.Id), 0, MaxProgress) : 0;
 
-        /// <summary>Seviyenin tieri (malzemesinin ve eşyanın rengi): 1-5 Beyaz ... 21-25 Turuncu.</summary>
-        public static EquipmentTier TierOf(int level) =>
-            (EquipmentTier)Mathf.Clamp((Mathf.Max(1, level) - 1) / FeatureEvery, 0, (int)EquipmentTier.Orange);
+        public static int TierIndex(int progress) => Mathf.Clamp((Mathf.Max(1, progress) - 1) / LevelsPerTier, 0, TierCount - 1);
 
-        public static int GoldFor(int level) => Mathf.RoundToInt(GoldBase * Mathf.Pow(GoldGrowth, level - 1));
+        /// <summary>İlerlemenin tieri (eşyanın ve malzemesinin rengi).</summary>
+        public static EquipmentTier TierOf(int progress) => (EquipmentTier)TierIndex(progress);
+
+        /// <summary>Tier içindeki seviye (1..40; üretilmemişse 0).</summary>
+        public static int LevelInTier(int progress) => progress <= 0 ? 0 : (progress - 1) % LevelsPerTier + 1;
+
+        /// <summary>Bu ilerlemeye çıkmak tier atlatma mı (40'tan sonraki tierin 1. seviyesi)?</summary>
+        public static bool IsAscension(int progress) => progress > 1 && LevelInTier(progress) == 1;
+
+        /// <summary>Açık özellik sayısı: her tier atlaması bir, Turuncu 40 bir.</summary>
+        public static int FeatureCount(int progress) =>
+            progress <= 0 ? 0 : TierIndex(progress) + (progress >= MaxProgress ? 1 : 0);
+
+        public static int GoldFor(int progress)
+        {
+            if (progress <= 0)
+                return 0;
+            var tier = TierIndex(progress);
+            if (IsAscension(progress))
+                return AscendGold[tier];
+            return Mathf.RoundToInt(GoldBase * TierGold[tier] * (1f + GoldPerLevel * (LevelInTier(progress) - 1)));
+        }
 
         public readonly struct Need
         {
@@ -142,24 +219,40 @@ namespace ShardsOfTheRealm.World
             }
         }
 
-        /// <summary>Verilen seviyeye çıkmak (1 = üretmek) için gereken malzemeler.</summary>
-        public static List<Need> MaterialsFor(Piece piece, int level)
+        /// <summary>
+        /// Bu ilerlemeye çıkmak için gereken malzemeler. Üretme: ana malzeme 3. Seviye: tek seviyelerde 1 ana malzeme,
+        /// 11. seviyeden her 4 seviyede 1 ikinci malzeme, her 10 seviyede 1 mühür (tierin renginde). Tier atlatma: hedef
+        /// tier renginde Kristal Kırığı ve ana malzeme, nişan ve mühür.
+        /// </summary>
+        public static List<Need> MaterialsFor(Piece piece, int progress)
         {
             var needs = new List<Need>();
-            var tier = TierOf(level);
-            var step = (level - 1) % FeatureEvery;
-            needs.Add(new Need(piece.Primary, tier, 2 + step + (level == 1 ? 1 : 0)));
-            if (level > FeatureEvery)
+            if (progress <= 0)
+                return needs;
+            var tier = TierOf(progress);
+            var level = LevelInTier(progress);
+            var seal = MaterialDrops.SealOf(piece.ClassId);
+            if (progress == 1)
             {
-                needs.Add(new Need(piece.Secondary, tier, 1 + step / 2));
-                needs.Add(new Need(MaterialDrops.SealOf(piece.ClassId), EquipmentTier.White, 1));
+                needs.Add(new Need(piece.Primary, tier, CraftPrimary));
+                return needs;
             }
-            if (level % FeatureEvery == 0)
+            if (IsAscension(progress))
             {
+                needs.Add(new Need(CraftMaterial.CrystalShard, tier, AscendCrystals));
+                needs.Add(new Need(piece.Primary, tier, AscendPrimary));
                 var insignia = MaterialDrops.InsigniaOf(piece.Subclass);
                 if (insignia.HasValue)
-                    needs.Add(new Need(insignia.Value, EquipmentTier.White, 1));
+                    needs.Add(new Need(insignia.Value, EquipmentTier.White, AscendInsignias));
+                needs.Add(new Need(seal, EquipmentTier.White, AscendSeals));
+                return needs;
             }
+            if (level % 2 == 1)
+                needs.Add(new Need(piece.Primary, tier, 1));
+            if (level >= SecondaryFrom && level % SecondaryEvery == 0)
+                needs.Add(new Need(piece.Secondary, tier, 1));
+            if (level % SealEvery == 0)
+                needs.Add(new Need(seal, EquipmentTier.White, 1));
             return needs;
         }
 
@@ -173,17 +266,17 @@ namespace ShardsOfTheRealm.World
             return total;
         }
 
-        public static bool CanAfford(ProgressData data, Piece piece, int level)
+        public static bool CanAfford(ProgressData data, Piece piece, int progress)
         {
-            if (data == null || level < 1 || level > MaxLevel || data.bank < GoldFor(level))
+            if (data == null || progress < 1 || progress > MaxProgress || data.bank < GoldFor(progress))
                 return false;
-            foreach (var need in MaterialsFor(piece, level))
+            foreach (var need in MaterialsFor(piece, progress))
                 if (Have(data, need.Material, need.MinTier) < need.Count)
                     return false;
             return true;
         }
 
-        /// <summary>Bir sonraki seviyeye yükseltir (yoksa üretir): altın ve malzeme düşer (en düşük uygun tierden). Kaydetmez.</summary>
+        /// <summary>Bir sonraki adım (üret, yükselt ya da tier atlat): altın ve malzeme düşer (en düşük uygun tierden). Kaydetmez.</summary>
         public static bool TryUpgrade(ProgressData data, Piece piece)
         {
             var next = LevelOf(data, piece) + 1;
@@ -210,18 +303,20 @@ namespace ShardsOfTheRealm.World
 
         // ---- Değerler ve oyundaki eşya ----
 
-        /// <summary>Bu seviyede parçanın verdikleri: seviye × temel değer ve açılmış özellikler.</summary>
-        public static List<StatModifier> ModifiersAt(Piece piece, int level)
+        /// <summary>Bu ilerlemede parçanın verdikleri: aşamaların birikmiş değerleri ve açılmış özellikler.</summary>
+        public static List<StatModifier> ModifiersAt(Piece piece, int progress)
         {
             var result = new List<StatModifier>();
-            if (level <= 0)
+            if (progress <= 0)
                 return result;
-            var basic = piece.PerLevel;
-            // Toplananlar seviyeyle çarpılır; çarpanlarda artış payı (1,006 → 1 + 0,006 × seviye).
-            result.Add(basic.operation == StatOperation.Multiply
-                ? new StatModifier(basic.stat, basic.operation, 1f + (basic.value - 1f) * level)
-                : new StatModifier(basic.stat, basic.operation, basic.value * level));
-            for (var i = 0; i < piece.Features.Length && (i + 1) * FeatureEvery <= level; i++)
+            foreach (var stage in piece.Stages)
+            {
+                var amount = stage.AmountAt(progress);
+                if (!Mathf.Approximately(amount, 0f))
+                    result.Add(stage.ToModifier(amount));
+            }
+            var features = FeatureCount(progress);
+            for (var i = 0; i < piece.Features.Length && i < features; i++)
                 result.AddRange(piece.Features[i]);
             return result;
         }
