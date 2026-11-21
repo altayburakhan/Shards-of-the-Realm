@@ -68,6 +68,13 @@ namespace ShardsOfTheRealm.UI
         private Sprite smithyBackground;
         private Sprite glowSprite;
         private SmithyTab station = SmithyTab.Workshop;
+        // İstasyon geçişi: eski panel kameranın tersine kayıp söner, yenisi öbür yandan kayarak girer.
+        private const float SwapSeconds = 0.5f;
+        private const float SwapDistance = 460f;
+        private RectTransform swapOut;
+        private RectTransform swapIn;
+        private float swapAt = -10f;
+        private float swapDirection;
         private bool closeSmithyToMenu;
         private float shakeUntil = -1f;
         private readonly Dictionary<SmithyTab, (RectTransform panel, Text label)> stations =
@@ -234,7 +241,6 @@ namespace ShardsOfTheRealm.UI
             smithy.transform.SetAsLastSibling();
             if (fade != null)
                 fade.transform.SetAsLastSibling();
-            station = tab;
             backLabel.text = Loc.Get(closeSmithyToMenu ? "smithy.back_menu" : "smithy.back_camp");
             smithyTitle.text = Loc.Get("camp.smithy") + " · " + StationLabel(tab);
             smithyHint.text = StationHint(tab);
@@ -244,9 +250,9 @@ namespace ShardsOfTheRealm.UI
                 pair.Value.label.color = active ? GoldText : PlaqueIdle;
                 pair.Value.panel.localScale = Vector3.one * (active ? 1.06f : 1f);
             }
-            workshopPanel.SetActive(tab == SmithyTab.Workshop);
-            itemsPanel.SetActive(tab == SmithyTab.Items);
-            materialsPanel.SetActive(tab == SmithyTab.Materials);
+            var previous = station;
+            station = tab;
+            SwapStation(wasOpen ? previous : tab, tab);
             switch (tab)
             {
                 case SmithyTab.Materials:
@@ -275,8 +281,90 @@ namespace ShardsOfTheRealm.UI
                 return;
             }
             ClearSparks();
+            FinishSwap();
             smithy.SetActive(false);
             Refresh();
+        }
+
+        private RectTransform StationArea(SmithyTab tab) => (RectTransform)(tab switch
+        {
+            SmithyTab.Materials => materialsPanel,
+            SmithyTab.Items => itemsPanel,
+            _ => workshopPanel,
+        }).transform;
+
+        // Sahnedeki sıra: Pota (solda), Örs, Raf (sağda).
+        private static int StationOrder(SmithyTab tab) => tab switch
+        {
+            SmithyTab.Items => 0,
+            SmithyTab.Workshop => 1,
+            _ => 2,
+        };
+
+        /// <summary>
+        /// Paneli değiştirir. Aynı istasyonsa (ya da Demirci yeni açıldıysa) hemen; değilse kayarak: kamera sola (Pota'ya)
+        /// gidiyorsa sahne sağa akar, eski panel sağa çıkar, yenisi soldan girer; sağa gidiyorsa tersi.
+        /// </summary>
+        private void SwapStation(SmithyTab from, SmithyTab to)
+        {
+            FinishSwap();
+            foreach (var tab in new[] { SmithyTab.Items, SmithyTab.Workshop, SmithyTab.Materials })
+            {
+                var area = StationArea(tab);
+                area.gameObject.SetActive(tab == to || tab == from);
+                area.anchoredPosition = Vector2.zero;
+                SetAreaAlpha(area, 1f, tab == to);
+            }
+            if (from == to)
+                return;
+            swapOut = StationArea(from);
+            swapIn = StationArea(to);
+            swapDirection = StationOrder(to) < StationOrder(from) ? 1f : -1f;
+            swapAt = Time.unscaledTime;
+            SetAreaAlpha(swapOut, 1f, false);
+            SetAreaAlpha(swapIn, 0f, true);
+            swapIn.anchoredPosition = new Vector2(-swapDirection * SwapDistance, 0f);
+        }
+
+        private void UpdateSwap()
+        {
+            if (swapIn == null)
+                return;
+            // Kademeli: eski panel ilk %60'ta çıkar, yenisi %30'dan sonra girer (ortada az üst üste biner).
+            var t = Mathf.Clamp01((Time.unscaledTime - swapAt) / SwapSeconds);
+            var outT = Mathf.Clamp01(t / 0.6f);
+            var inT = Mathf.Clamp01((t - 0.3f) / 0.7f);
+            swapOut.anchoredPosition = new Vector2(swapDirection * SwapDistance * outT * outT, 0f);
+            SetAreaAlpha(swapOut, 1f - outT, false);
+            var ease = 1f - (1f - inT) * (1f - inT) * (1f - inT);
+            swapIn.anchoredPosition = new Vector2(-swapDirection * SwapDistance * (1f - ease), 0f);
+            SetAreaAlpha(swapIn, ease, true);
+            if (t >= 1f)
+                FinishSwap();
+        }
+
+        private void FinishSwap()
+        {
+            if (swapIn == null)
+                return;
+            swapOut.gameObject.SetActive(false);
+            swapOut.anchoredPosition = Vector2.zero;
+            SetAreaAlpha(swapOut, 1f, true);
+            swapIn.anchoredPosition = Vector2.zero;
+            SetAreaAlpha(swapIn, 1f, true);
+            swapOut = swapIn = null;
+        }
+
+        /// <summary>Panelin saydamlığı; çıkan panel tıklanmaz.</summary>
+        private static void SetAreaAlpha(RectTransform area, float alpha, bool interactive)
+        {
+            // Unity'nin "sahte null"u ?? ile yakalanmaz; açık karşılaştırma.
+            var group = area.GetComponent<CanvasGroup>();
+            if (group == null)
+                group = area.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = alpha;
+            group.blocksRaycasts = interactive;
+            group.interactable = interactive;
         }
 
         private void RefreshSmithyBank()
@@ -345,6 +433,7 @@ namespace ShardsOfTheRealm.UI
 
             UpdateEmbers();
             UpdateSparks();
+            UpdateSwap();
             UpdateWorkshopShowcase();
             UpdateCrucibleShowcase();
 

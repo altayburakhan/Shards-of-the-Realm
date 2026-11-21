@@ -634,7 +634,8 @@ namespace ShardsOfTheRealm.UI
                 return;
             }
             bobPhase += Time.unscaledDeltaTime;
-            var anvil = BackdropPoint(AnvilSpot);
+            // Panel kayarken de parça örste kalsın: alanın kaymasını geri al.
+            var anvil = BackdropPoint(AnvilSpot) - ((RectTransform)workshopPanel.transform).anchoredPosition;
             var t = (Time.unscaledTime - punchedAt) / PunchTime;
             var punch = t >= 0f && t < 1f ? Mathf.Sin(t * Mathf.PI) : 0f;
             showcase.anchoredPosition = anvil + new Vector2(0f, ShowcaseIcon * 0.5f + 6f + Mathf.Sin(bobPhase * 2f) * 3f - punch * 8f);

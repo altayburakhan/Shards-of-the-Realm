@@ -264,7 +264,7 @@ namespace ShardsOfTheRealm.UI
             if (crucibleItem == null || !itemsPanel.activeSelf)
                 return;
             crucibleBob += Time.unscaledDeltaTime;
-            var pot = BackdropPoint(CrucibleSpot);
+            var pot = BackdropPoint(CrucibleSpot) - ((RectTransform)itemsPanel.transform).anchoredPosition;
             var hover = pot + new Vector2(0f, 96f + Mathf.Sin(crucibleBob * 2f) * 4f);
             if (crucibleItem.gameObject.activeSelf)
             {
