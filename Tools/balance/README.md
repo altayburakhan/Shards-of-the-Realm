@@ -147,3 +147,20 @@ değer değişince analiz de değişir. Senaryolar: savaşçıda Dövüşçü ta
 Yaklaşım: zindanda bulunan eşya Atölye parçasıyla aynı ya da daha yüksek tierdeyse oyuncu onu takar, değilse Atölye
 parçasını taşır (parçanın tieri seviyesinden: 1-5 Beyaz ... 21-25 Turuncu). Aynı tierde hangisinin üstün olduğu ayrıca
 tartılmaz.
+
+## Malzeme ekonomisi (Atölye ilerleme hızı)
+
+Ayrı script: `python3 Tools/balance/malzeme_ekonomisi.py` (seçenekler: `--alt-sinif Fighter`, `--kariyer 40`,
+`--atolye-payi 0.5`, `--olum-payi 0.5`, `--tavan 300`, `--seed`). Dört alt sınıf için yazar:
+
+1. Bir parçanın 1 → 25 toplam bedeli (altın + malzeme, tier tier).
+2. Koşu başına ortalama gelir: 8., 16. bölüme kadar ve zafer koşularında, takımın malzemeleri tier tier ve kasaya
+   giden altın.
+3. Takımın (3 parça) en düşük seviyesinin 1 / 5 / 10 / 15 / 20 / 25'e kaçıncı koşuda vardığı (medyan). Senaryolar:
+   hep 8, hep 16, hep zafer ve gelişen oyuncu (4. bölümden başlar, her koşu bir bölüm ileri).
+4. Darboğaz: yükseltmeyi en çok bekleten malzeme.
+
+Değerler C#'tan okunur: düşme olasılıkları `CraftMaterials.cs` (MaterialDrops), maliyet `CraftedGear.cs`, eritme
+`ItemStash.cs`, altın `GoldDrops.cs`; düşman sayısı, elit, tür ağırlıkları ve tier tablosu `denge_analizi.Game`'den.
+Sınırlar: kırılan eşyalar, gizli sandıklar, oda kuralları sayılmaz; bulunan her eşya koşu sonunda eritilir; oyuncu
+Atölye'de çalıştığı alt sınıfla oynar.
