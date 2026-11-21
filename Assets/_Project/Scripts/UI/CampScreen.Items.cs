@@ -30,11 +30,6 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildItems(RectTransform root)
         {
-            var open = MenuWidgets.FramedButton(root, "Items", Loc.Get("camp.items"), font, 16, frame, null, PixelScale,
-                Vector2.one, new Vector2(-24f, -112f), new Vector2(150f, 36f));
-            ((RectTransform)open.transform).pivot = Vector2.one;
-            open.onClick.AddListener(OpenItems);
-
             var veil = HudFactory.Rect(root, "ItemsWindow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(veil);
             itemsWindow = veil.gameObject;
@@ -46,6 +41,7 @@ namespace ShardsOfTheRealm.UI
             var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
             title.text = Loc.Get("camp.items_title");
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 30f));
+            BuildSmithyTabs(window, title, SmithyTab.Items, -22f);
             var hint = HudFactory.Label(window, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.8f, 0.78f, 0.74f));
             hint.text = Loc.Get("camp.items_hint");
             Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(880f, 20f));
@@ -86,7 +82,7 @@ namespace ShardsOfTheRealm.UI
             meltAllButton.onClick.AddListener(MeltAll);
             var close = MenuWidgets.FramedButton(window, "Close", Loc.Get("common.back"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(230f, 30f), new Vector2(200f, 40f));
-            close.onClick.AddListener(() => itemsWindow.SetActive(false));
+            close.onClick.AddListener(CloseSmithy);
             itemsWindow.SetActive(false);
         }
 

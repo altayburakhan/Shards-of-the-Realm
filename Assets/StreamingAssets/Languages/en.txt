@@ -58,6 +58,8 @@ menu.camp = Camp
 menu.quit = Quit
 menu.class_select = Choose a class
 menu.class_select_camp = Choose a class for the Camp
+menu.class_select_smithy = Choose a class for the Smithy
+menu.smithy = Smithy
 menu.class_hint = Hover over a class.
 menu.class_hint.touch = Tap a class.
 
@@ -1642,6 +1644,7 @@ camp.melted = Melted: {0}
 camp.workshop = Workshop
 camp.workshop_title = Workshop: Subclass Gear
 camp.workshop_hint = The crafted pieces of the chosen set start every run with you. A new feature every 5 levels.
+camp.smithy = Smithy
 camp.kit_choose = Make starting set
 camp.kit_active = Starting set
 camp.craft = Craft

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Kamptaki ortak envanter (crafting 2. adım): kasanın altındaki [Malzemeler] düğmesi bir pencere açar; 18 malzeme
+    /// Kamptaki ortak envanter (crafting 2. adım; Demirci'nin ilk sekmesi, SHA-100): 18 malzeme
     /// simgesi, adı ve tier renginde miktarları (■3 ■1). Hiç olmayan soluk.
     /// </summary>
     public partial class CampScreen
@@ -22,11 +22,6 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildMaterials(RectTransform root)
         {
-            var open = MenuWidgets.FramedButton(root, "Materials", Loc.Get("camp.materials"), font, 16, frame, null, PixelScale,
-                Vector2.one, new Vector2(-24f, -68f), new Vector2(150f, 36f));
-            ((RectTransform)open.transform).pivot = Vector2.one;
-            open.onClick.AddListener(OpenMaterials);
-
             var veil = HudFactory.Rect(root, "MaterialsWindow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(veil);
             materialsWindow = veil.gameObject;
@@ -38,6 +33,7 @@ namespace ShardsOfTheRealm.UI
             var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
             title.text = Loc.Get("camp.materials_title");
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(700f, 30f));
+            BuildSmithyTabs(window, title, SmithyTab.Materials, -22f);
             var hint = HudFactory.Label(window, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.8f, 0.78f, 0.74f));
             hint.text = Loc.Get("camp.materials_hint");
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -69,7 +65,7 @@ namespace ShardsOfTheRealm.UI
 
             var close = MenuWidgets.FramedButton(window, "Close", Loc.Get("common.back"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(200f, 40f));
-            close.onClick.AddListener(() => materialsWindow.SetActive(false));
+            close.onClick.AddListener(CloseSmithy);
             materialsWindow.SetActive(false);
         }
 

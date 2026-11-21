@@ -375,6 +375,7 @@ namespace ShardsOfTheRealm.UI
             audioSource.playOnAwake = false;
             Build();
             Refresh();
+            OpenSmithyIfRequested();
         }
 
         private void Update()
@@ -496,6 +497,7 @@ namespace ShardsOfTheRealm.UI
             ((RectTransform)reset.transform).pivot = new Vector2(0f, 1f);
             reset.onClick.AddListener(AskReset);
             BuildTablet(root);
+            BuildSmithyButton(root);
             BuildMaterials(root);
             BuildItems(root);
             BuildWorkshop(root);

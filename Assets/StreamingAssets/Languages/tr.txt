@@ -60,6 +60,8 @@ menu.camp = Kamp
 menu.quit = Çıkış
 menu.class_select = Sınıf seç
 menu.class_select_camp = Kamp için sınıf seç
+menu.class_select_smithy = Demirci için sınıf seç
+menu.smithy = Demirci
 menu.class_hint = Bir sınıfın üstüne gel.
 menu.class_hint.touch = Bir sınıfa dokun.
 
@@ -1644,6 +1646,7 @@ camp.melted = Eritildi: {0}
 camp.workshop = Atölye
 camp.workshop_title = Atölye: Alt Sınıf Ekipmanı
 camp.workshop_hint = Seçili takımın üretilmiş parçaları koşuya başlangıç takımı olarak gelir. Her 5 seviyede yeni özellik.
+camp.smithy = Demirci
 camp.kit_choose = Başlangıç takımı yap
 camp.kit_active = Başlangıç takımı
 camp.craft = Üret

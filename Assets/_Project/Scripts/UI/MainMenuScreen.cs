@@ -28,6 +28,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Button storyButton;
         [SerializeField] private string introScenePath;
         [SerializeField] private Button campButton;
+        [Tooltip("Demirci (SHA-100): sınıf seçilir, Kamp sahnesi Demirci penceresi açık gelir. Eski sahnelerde açılışta kurulur.")]
+        [SerializeField] private Button smithyButton;
         [SerializeField] private string campScenePath;
         [SerializeField] private Button backButton;
         [SerializeField] private Button[] classCards = new Button[0];
@@ -45,7 +47,9 @@ namespace ShardsOfTheRealm.UI
         private const float ButtonWidth = 300f;
         private const float ButtonHeight = 52f;
         private const int ButtonFontSize = 24;
-        private const float ButtonGap = 14f;
+        /// <summary>Ana menü düğmeleri (Başla, Kamp, Demirci, Hikâye, Çık): ilkinin üst kenarı ve düğmeler arası adım.</summary>
+        private const float MenuButtonsTop = -330f;
+        private const float MenuButtonStep = 62f;
         private const float EmblemSize = 176f;
         private const float TitleBob = 4f;
         /// <summary>Menü 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
@@ -126,6 +130,8 @@ namespace ShardsOfTheRealm.UI
             campScenePath = scenePath;
             if (campButton != null)
                 campButton.gameObject.SetActive(HasCamp);
+            if (smithyButton != null)
+                smithyButton.gameObject.SetActive(HasCamp);
         }
 
         public bool HasCamp =>
@@ -142,10 +148,13 @@ namespace ShardsOfTheRealm.UI
         {
             Adventure,
             Camp,
+            Smithy,
         }
 
         public static string AdventureTitle => Loc.Get("menu.class_select");
         public static string CampTitle => Loc.Get("menu.class_select_camp");
+        public static string SmithyTitle => Loc.Get("menu.class_select_smithy");
+        public Button SmithyButton => smithyButton;
 
         public ClassSelectFor SelectFor { get; private set; } = ClassSelectFor.Adventure;
 
@@ -157,13 +166,14 @@ namespace ShardsOfTheRealm.UI
         {
             SelectFor = target;
             if (classTitle != null)
-                classTitle.text = target == ClassSelectFor.Camp ? CampTitle : AdventureTitle;
+                classTitle.text = target == ClassSelectFor.Camp ? CampTitle :
+                    target == ClassSelectFor.Smithy ? SmithyTitle : AdventureTitle;
             mainPanel.SetActive(false);
             classPanel.SetActive(true);
         }
 
         /// <summary>Sınıf seçimi sonrası açılacak sahne: maceraya karakter yaratma, Kamp'a Kamp.</summary>
-        public string SceneAfterClass => SelectFor == ClassSelectFor.Camp ? campScenePath : gameScenePath;
+        public string SceneAfterClass => SelectFor == ClassSelectFor.Adventure ? gameScenePath : campScenePath;
 
         /// <summary>Sınıfı seçer ve sıradaki sahneyi (karakter yaratma ya da Kamp) açar. Kilitli sınıfta bir şey olmaz.</summary>
         public bool ChooseClass(int index)
@@ -171,6 +181,8 @@ namespace ShardsOfTheRealm.UI
             if (index < 0 || index >= ClassCatalog.All.Length || !ClassCatalog.Select(ClassCatalog.All[index].Id))
                 return false;
 
+            // Demirci: Kamp sahnesi Demirci penceresi açık gelir, kapatınca menüye dönülür.
+            CampScreen.OpenSmithyOnLoad = SelectFor == ClassSelectFor.Smithy;
             if (Application.isPlaying)
                 StartCoroutine(FadeOutAndLoad(SceneAfterClass));
             return true;
@@ -238,6 +250,16 @@ namespace ShardsOfTheRealm.UI
                 });
                 campButton.gameObject.SetActive(HasCamp);
             }
+            if (smithyButton != null)
+            {
+                smithyButton.onClick.RemoveAllListeners();
+                smithyButton.onClick.AddListener(() =>
+                {
+                    if (HasCamp)
+                        FadeTo(() => ShowClassSelect(ClassSelectFor.Smithy));
+                });
+                smithyButton.gameObject.SetActive(HasCamp);
+            }
             backButton.onClick.RemoveAllListeners();
             backButton.onClick.AddListener(() => FadeTo(ShowMain));
             for (var i = 0; i < classCards.Length; i++)
@@ -289,6 +311,14 @@ namespace ShardsOfTheRealm.UI
                 // Kararmadan önce kurulmuş sahneler için.
                 if (fade == null)
                     fade = UiFactory.CreateFadeOverlay(transform);
+                // Demirci düğmesinden önce kurulmuş sahneler: düğme eklenir, fade'in altında kalsın.
+                if (smithyButton == null)
+                {
+                    if (font == null)
+                        font = UiFactory.DefaultFont();
+                    smithyButton = CreateMenuButton((RectTransform)mainPanel.transform, "Smithy", "menu.smithy", 2);
+                }
+                LayoutMenuButtons();
                 return;
             }
 
@@ -348,9 +378,23 @@ namespace ShardsOfTheRealm.UI
 
             startButton = CreateMenuButton(panel, "Start", "menu.start", 0);
             campButton = CreateMenuButton(panel, "Camp", "menu.camp", 1);
-            storyButton = CreateMenuButton(panel, "Story", "menu.story", 2);
-            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 3);
+            smithyButton = CreateMenuButton(panel, "Smithy", "menu.smithy", 2);
+            storyButton = CreateMenuButton(panel, "Story", "menu.story", 3);
+            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 4);
         }
+
+        /// <summary>Düğmeleri sırasıyla dizer (sahnede eski yerlerinde kayıtlı olabilirler).</summary>
+        private void LayoutMenuButtons()
+        {
+            var order = new[] { startButton, campButton, smithyButton, storyButton, quitButton };
+            for (var i = 0; i < order.Length; i++)
+            {
+                if (order[i] != null)
+                    ((RectTransform)order[i].transform).anchoredPosition = MenuButtonPosition(i);
+            }
+        }
+
+        private static Vector2 MenuButtonPosition(int index) => new Vector2(0f, MenuButtonsTop - index * MenuButtonStep);
 
         private const float CardWidth = 280f;
         private const float CardHeight = 196f;
@@ -630,7 +674,7 @@ namespace ShardsOfTheRealm.UI
 
         private Button CreateMenuButton(RectTransform panel, string name, string labelKey, int index) =>
             CreateFramedButton(panel, name, labelKey, ButtonFontSize, new Vector2(0.5f, 1f),
-                new Vector2(0f, -350f - index * (ButtonHeight + ButtonGap)), new Vector2(ButtonWidth, ButtonHeight));
+                MenuButtonPosition(index), new Vector2(ButtonWidth, ButtonHeight));
 
         /// <summary>labelKey: tr.txt anahtarı (boşsa yazısız düğme).</summary>
         private Button CreateFramedButton(RectTransform parent, string name, string labelKey, int size, Vector2 anchor,
