@@ -140,13 +140,14 @@ sayıları savaşçıdakinden daha çok varsayıma dayanır, en güvenilir kıs�
 
 ## Atölye (alt sınıf ekipmanı)
 
-Parçalar `World/Crafting/CraftedGear.cs`'den okunur (her seviyenin değeri ve 5 seviyede bir açılan özellikler); kodda
-değer değişince analiz de değişir. Senaryolar: savaşçıda Dövüşçü takımı 5 / 15 / 25 ve Sentinel 25, büyücüde Elementçi
-5 / 15 / 25 ve Rünbilimci 25 (`atolye5`, `atolye15`, `atolye25`, `atolye25s` / `atolye25r`).
+Parçalar `World/Crafting/CraftedGear.cs`'den okunur: aşamalar (tierin 1/6/11/21. seviyesinde katılan değerler ve Turuncu
+40'taki toplamları), tier çarpanları ve özellikler; kodda değer değişince analiz de değişir. İlerleme 1..200 (her tier
+40 seviye; tier atlatmada bir özellik, 5. özellik Turuncu 40'ta). Senaryolar: savaşçıda Dövüşçü takımı Beyaz 40 /
+Mavi 40 / Turuncu 40 ve Sentinel Turuncu 40, büyücüde Elementçi aynı üçü ve Rünbilimci Turuncu 40 (`atolye40`,
+`atolye120`, `atolye200`, `atolye200s` / `atolye200r`). `--atolye Fighter:80` her run'a Yeşil 40 takımı ekler.
 
 Yaklaşım: zindanda bulunan eşya Atölye parçasıyla aynı ya da daha yüksek tierdeyse oyuncu onu takar, değilse Atölye
-parçasını taşır (parçanın tieri seviyesinden: 1-5 Beyaz ... 21-25 Turuncu). Aynı tierde hangisinin üstün olduğu ayrıca
-tartılmaz.
+parçasını taşır (parçanın tieri ilerlemesinden). Aynı tierde hangisinin üstün olduğu ayrıca tartılmaz.
 
 ## Malzeme ekonomisi (Atölye ilerleme hızı)
 
@@ -156,7 +157,8 @@ Ayrı script: `python3 Tools/balance/malzeme_ekonomisi.py` (seçenekler: `--alt-
 1. Bir parçanın 1 → 25 toplam bedeli (altın + malzeme, tier tier).
 2. Koşu başına ortalama gelir: 8., 16. bölüme kadar ve zafer koşularında, takımın malzemeleri tier tier ve kasaya
    giden altın.
-3. Takımın (3 parça) en düşük seviyesinin 1 / 5 / 10 / 15 / 20 / 25'e kaçıncı koşuda vardığı (medyan). Senaryolar:
+3. Takımın (3 parça) en düşük parçasının üretmeye ve her tierin 40. seviyesine kaçıncı koşuda vardığı (medyan;
+   tier atlatmalar dahil). Senaryolar:
    hep 8, hep 16, hep zafer ve gelişen oyuncu (4. bölümden başlar, her koşu bir bölüm ileri).
 4. Darboğaz: yükseltmeyi en çok bekleten malzeme.
 

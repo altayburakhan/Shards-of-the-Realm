@@ -94,44 +94,71 @@ LAST_BREATH_VALUE = 0.3
 CROWD_SHARE = 0.35
 
 
-# Atölye (crafting, SHA-98): alt sınıf ekipmanı C# kodundan (World/Crafting/CraftedGear.cs) okunur.
+# Atölye (crafting, SHA-98; aşamalı sistem SHA-104): alt sınıf ekipmanı C# kodundan (World/Crafting/CraftedGear.cs) okunur.
 CRAFT_SLOT = {"Weapon": "weapon", "Shield": "shield", "Armor": "armor"}
+def _craft_constants():
+    text = (SCRIPTS / "World/Crafting/CraftedGear.cs").read_text(encoding="utf-8")
+    per = re.search(r"LevelsPerTier\s*=\s*(\d+)", text)
+    scale = re.search(r"TierScale\s*=\s*\{([^}]*)\}", text)
+    levels = int(per.group(1)) if per else 40
+    scales = [float(x.strip().rstrip("f")) for x in scale.group(1).split(",")] if scale else [1, 1.25, 1.5, 1.75, 2]
+    return levels, scales
+
+
+CRAFT_LEVELS_PER_TIER, CRAFT_TIER_SCALE = _craft_constants()
+CRAFT_MAX = CRAFT_LEVELS_PER_TIER * len(CRAFT_TIER_SCALE)
 
 
 def load_crafted_gear():
-    """{alt sınıf: [{slot, per: (stat, op, value), features: [[(stat, op, value), ...] x5]}]}"""
+    """{alt sınıf: [{slot, stages: [(başlangıç, stat, op, toplam)], features: [[(stat, op, value), ...] x5]}]}"""
     text = (SCRIPTS / "World/Crafting/CraftedGear.cs").read_text(encoding="utf-8")
     mod = re.compile(r"\b([AM])\(PlayerStat\.(\w+),\s*(-?[\d.]+)f?\)")
+    stage = re.compile(r"\bS([AM])\((\d+),\s*PlayerStat\.(\w+),\s*(-?[\d.]+)f?\)")
     result = {}
     for block in text.split("new Piece {")[1:]:
         block = block.split("} },")[0]
         sub = re.search(r'Subclass = "(\w+)"', block).group(1)
         slot = CRAFT_SLOT[re.search(r"Slot = EquipmentSlot\.(\w+)", block).group(1)]
-        per = mod.search(block.split("PerLevel =")[1])
+        stages = [(int(f), name, 0 if op == "A" else 1, float(v))
+                  for op, f, name, v in stage.findall(block.split("Stages =")[1].split("Features =")[0])]
         feats = []
         for f in re.findall(r"F\(([^()]*(?:\([^()]*\)[^()]*)*)\)", block.split("Features =")[1]):
             feats.append([(name, 0 if op == "A" else 1, float(v)) for op, name, v in mod.findall(f)])
-        result.setdefault(sub, []).append({"slot": slot, "per": (per.group(2), 0 if per.group(1) == "A" else 1,
-                                                                   float(per.group(3))), "features": feats})
+        result.setdefault(sub, []).append({"slot": slot, "stages": stages, "features": feats})
     return result
 
 
-def crafted_piece_mods(piece, level):
-    """Atölye parçasının bu seviyedeki değerleri: (stat, op, value) listesi."""
+def crafted_stage_amount(start, total, progress):
+    """CraftedGear.Stage.AmountAt: önceki tierler tam, bu tier seviyesine kadar (tier çarpanıyla)."""
+    if progress <= 0:
+        return 0.0
+    tier = crafted_tier(progress)
+    level = (progress - 1) % CRAFT_LEVELS_PER_TIER + 1
+    span = CRAFT_LEVELS_PER_TIER - start + 1
+    share = sum(CRAFT_TIER_SCALE[:tier]) + CRAFT_TIER_SCALE[tier] * max(0, level - start + 1) / span
+    return total * share / sum(CRAFT_TIER_SCALE)
+
+
+def crafted_piece_mods(piece, progress):
+    """Atölye parçasının bu ilerlemedeki (1..200) değerleri: (stat, op, value) listesi."""
     out = []
-    name, op, v = piece["per"]
-    if name in S:
-        out.append((S[name], op, 1 + (v - 1) * level if op == 1 else v * level))
-    for feat in piece["features"][: level // 5]:
+    if progress <= 0:
+        return out
+    for start, name, op, total in piece["stages"]:
+        amount = crafted_stage_amount(start, total, progress)
+        if name in S:
+            out.append((S[name], op, 1 + amount if op == 1 else amount))
+    features = crafted_tier(progress) + (1 if progress >= CRAFT_MAX else 0)
+    for feat in piece["features"][:features]:
         for name, op, v in feat:
             if name in S:
                 out.append((S[name], op, v))
     return out
 
 
-def crafted_tier(level):
-    """Atölye parçasının tieri (CraftedGear.TierOf): 1-5 Beyaz ... 21-25 Turuncu."""
-    return min(4, (max(1, level) - 1) // 5)
+def crafted_tier(progress):
+    """Atölye parçasının tieri (CraftedGear.TierOf): her tier 40 seviye (1-40 Beyaz ... 161-200 Turuncu)."""
+    return min(len(CRAFT_TIER_SCALE) - 1, (max(1, progress) - 1) // CRAFT_LEVELS_PER_TIER)
 
 
 def crowd_factor(pack_mult):
@@ -999,10 +1026,10 @@ SCENARIOS = [
                "sword_master": 3, "battle_rhythm": 3, "blood_passion": 3},
      "ekipman": {"weapon": ("crystal_sword", 4), "armor": ("crystal_armor", 4)}},
     {"key": "kanayi", "ad": "Tipik run, Kan Ayı bölümünde", "kan_ayi": True},
-    {"key": "atolye5", "ad": "Atölye: Dövüşçü takımı 5. seviye", "zanaat": ("Fighter", 5)},
-    {"key": "atolye15", "ad": "Atölye: Dövüşçü takımı 15. seviye", "zanaat": ("Fighter", 15)},
-    {"key": "atolye25", "ad": "Atölye: Dövüşçü takımı 25. seviye", "zanaat": ("Fighter", 25)},
-    {"key": "atolye25s", "ad": "Atölye: Sentinel takımı 25. seviye", "zanaat": ("Sentinel", 25)},
+    {"key": "atolye40", "ad": "Atölye: Dövüşçü takımı Beyaz 40", "zanaat": ("Fighter", 40)},
+    {"key": "atolye120", "ad": "Atölye: Dövüşçü takımı Mavi 40", "zanaat": ("Fighter", 120)},
+    {"key": "atolye200", "ad": "Atölye: Dövüşçü takımı Turuncu 40", "zanaat": ("Fighter", 200)},
+    {"key": "atolye200s", "ad": "Atölye: Sentinel takımı Turuncu 40", "zanaat": ("Sentinel", 200)},
 ]
 
 # Büyücü senaryoları (--sinif buyucu). Rün ve element etkileri evaluate_mage'de yaklaşıklanır.
@@ -1036,10 +1063,10 @@ MAGE_SCENARIOS = [
      "zorla": {"spell_power": 5, "quick_word": 5, "keen_eye": 5, "vitality": 5, **MAGE_ELEMENTALIST, **MAGE_RUNESMITH},
      "ekipman": {"weapon": ("storm_staff", 4), "shield": ("storm_focus", 4)}},
     {"key": "kanayi", "ad": "Tipik run, Kan Ayı bölümünde", "kan_ayi": True},
-    {"key": "atolye5", "ad": "Atölye: Elementçi takımı 5. seviye", "zanaat": ("Elementalist", 5)},
-    {"key": "atolye15", "ad": "Atölye: Elementçi takımı 15. seviye", "zanaat": ("Elementalist", 15)},
-    {"key": "atolye25", "ad": "Atölye: Elementçi takımı 25. seviye", "zanaat": ("Elementalist", 25)},
-    {"key": "atolye25r", "ad": "Atölye: Rünbilimci takımı 25. seviye", "zanaat": ("Runesmith", 25)},
+    {"key": "atolye40", "ad": "Atölye: Elementçi takımı Beyaz 40", "zanaat": ("Elementalist", 40)},
+    {"key": "atolye120", "ad": "Atölye: Elementçi takımı Mavi 40", "zanaat": ("Elementalist", 120)},
+    {"key": "atolye200", "ad": "Atölye: Elementçi takımı Turuncu 40", "zanaat": ("Elementalist", 200)},
+    {"key": "atolye200r", "ad": "Atölye: Rünbilimci takımı Turuncu 40", "zanaat": ("Runesmith", 200)},
 ]
 
 
@@ -1299,7 +1326,7 @@ def main():
     parser.add_argument("--liste", action="store_true", help="senaryo, yükseltme, ekipman ve düşmanları listele")
     parser.add_argument("--sinif", default="ikisi", choices=sorted([*CLASSES, "ikisi"]),
                         help="hangi sınıf: savasci, buyucu ya da ikisi (varsayılan; büyücü raporunda savaşçıyla karşılaştırma)")
-    parser.add_argument("--atolye", default="", help="her run'a Atölye takımı ekle: AltSınıf:seviye (ör. Fighter:10)")
+    parser.add_argument("--atolye", default="", help="her run'a Atölye takımı ekle: AltSınıf:ilerleme 1..200 (ör. Fighter:80 = Yeşil 40)")
     parser.add_argument("--kaydetme", action="store_true", help="raporu dosyaya kaydetme, yalnız ekrana yaz")
     args = parser.parse_args()
 
@@ -1307,7 +1334,7 @@ def main():
     args.zanaat_build = None
     if args.atolye:
         sub, _, lvl = args.atolye.partition(":")
-        args.zanaat_build = (sub, int(lvl or 25))
+        args.zanaat_build = (sub, int(lvl or 200))
     if args.liste:
         for i, cls in enumerate(classes):
             if len(classes) > 1:

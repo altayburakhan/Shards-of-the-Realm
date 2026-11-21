@@ -3,11 +3,11 @@
 Shards of the Realm - malzeme ekonomisi (SHA-101).
 
 Atölye'nin (alt sınıf ekipmanı) ilerleme hızını ölçer: koşu başına ne kadar malzeme (tier tier) ve altın gelir,
-bir alt sınıf takımını 5, 10, 15, 20, 25. seviyeye çıkarmak kaç koşu sürer.
+bir alt sınıf takımını her tierin 40. seviyesine (tier atlatmalar dahil) çıkarmak kaç koşu sürer (SHA-104).
 
 Değerler oyundan okunur (denge_analizi.py'nin Game sınıfı + C# sabitleri):
   * Düşme olasılıkları  : World/Crafting/CraftMaterials.cs (MaterialDrops)
-  * Maliyet             : World/Crafting/CraftedGear.cs (altın 20 x 1.115^(sv-1), malzeme listesi MaterialsFor ile aynı)
+  * Maliyet             : World/Crafting/CraftedGear.cs (GoldFor ve MaterialsFor ile aynı; tier atlatma dahil)
   * Eritme              : World/Crafting/ItemStash.cs (grup malzemesi, metal eşyaya Metal Hurdası, büyücü eşyasına
                           Gizem Kristali, 9. seviyeden +1,
                           efsane 3 turuncu)
@@ -51,7 +51,9 @@ SUB_CLASS = {"Fighter": "warrior", "Sentinel": "warrior", "Elementalist": "mage"
 SLOT_TR = {"Weapon": "Silah", "Shield": "Kalkan/Odak", "Armor": "Zırh/Cübbe"}
 ELEMENTS = ["FireDust", "IceCrystal", "StormEssence", "Obsidian"]
 UNTIERED = {"WarriorSeal", "MageSeal", "FighterInsignia", "SentinelInsignia", "ElementalistInsignia", "RunesmithInsignia"}
-LEVELS = (1, 5, 10, 15, 20, 25)
+# Kilometre taşları (ilerleme 1..200): üretme, her tierin 40'ı.
+LEVELS = (1, 40, 80, 120, 160, 200)
+LEVEL_TR = {1: "üret", 40: "Beyaz40", 80: "Yeşil40", 120: "Mavi40", 160: "Mor40", 200: "Trnc40"}
 BAG_SLOTS = 24 + 5
 
 
@@ -72,9 +74,19 @@ class Rules:
         self.legendary_count = int(cs_const(stash, "LegendaryCount", 3))
         self.bonus_level = int(cs_const(stash, "BonusLevel", 9))
         gear = "World/Crafting/CraftedGear.cs"
-        self.gold_base = cs_const(gear, "GoldBase", 20)
-        self.gold_growth = cs_const(gear, "GoldGrowth", 1.115)
-        self.feature_every = int(cs_const(gear, "FeatureEvery", 5))
+        g = lambda name, d: cs_const(gear, name, d)  # noqa: E731
+        text = (SCRIPTS / gear).read_text(encoding="utf-8")
+        arr = lambda name: [float(x.strip().rstrip("f")) for x in  # noqa: E731
+                            re.search(rf"{name}\s*=\s*\{{([^}}]*)\}}", text).group(1).split(",")]
+        self.per_tier = int(re.search(r"LevelsPerTier\s*=\s*(\d+)", text).group(1))
+        self.max = self.per_tier * 5
+        self.gold_base, self.gold_per_level = g("GoldBase", 5), g("GoldPerLevel", 0.025)
+        self.tier_gold, self.ascend_gold = arr("TierGold"), arr("AscendGold")
+        self.ascend = {k: int(g("Ascend" + k, d)) for k, d in
+                       (("Crystals", 3), ("Insignias", 3), ("Seals", 3), ("Primary", 2))}
+        self.craft_primary = int(g("CraftPrimary", 3))
+        self.secondary_from, self.secondary_every = int(g("SecondaryFrom", 11)), int(g("SecondaryEvery", 4))
+        self.seal_every = int(g("SealEvery", 10))
         gold = "World/Progress/GoldDrops.cs"
         self.enemy_gold = cs_const(gold, "EnemyGold", 1) * (1 + cs_const(gold, "EnemyDoubleGoldChance", 0.2))
         self.elite_gold = cs_const(gold, "EliteGold", 5)
@@ -97,23 +109,39 @@ class Rules:
             })
         return out
 
-    def gold_for(self, level):
-        return round(self.gold_base * self.gold_growth ** (level - 1))
+    def tier_of(self, progress):
+        return min(4, (max(1, progress) - 1) // self.per_tier)
 
-    def tier_of(self, level):
-        return min(4, (max(1, level) - 1) // self.feature_every)
+    def level_in_tier(self, progress):
+        return (progress - 1) % self.per_tier + 1
 
-    def needs(self, sub, piece, level):
+    def is_ascension(self, progress):
+        return progress > 1 and self.level_in_tier(progress) == 1
+
+    def gold_for(self, progress):
+        tier = self.tier_of(progress)
+        if self.is_ascension(progress):
+            return round(self.ascend_gold[tier])
+        return round(self.gold_base * self.tier_gold[tier] * (1 + self.gold_per_level * (self.level_in_tier(progress) - 1)))
+
+    def needs(self, sub, piece, progress):
         """CraftedGear.MaterialsFor: [(malzeme, en az tier, adet)]."""
-        tier = self.tier_of(level)
-        step = (level - 1) % self.feature_every
+        tier = self.tier_of(progress)
+        level = self.level_in_tier(progress)
         seal = "MageSeal" if SUB_CLASS[sub] == "mage" else "WarriorSeal"
-        out = [(piece["primary"], tier, 2 + step + (1 if level == 1 else 0))]
-        if level > self.feature_every:
-            out.append((piece["secondary"], tier, 1 + step // 2))
+        if progress == 1:
+            return [(piece["primary"], tier, self.craft_primary)]
+        if self.is_ascension(progress):
+            a = self.ascend
+            return [("CrystalShard", tier, a["Crystals"]), (piece["primary"], tier, a["Primary"]),
+                    (sub + "Insignia", 0, a["Insignias"]), (seal, 0, a["Seals"])]
+        out = []
+        if level % 2 == 1:
+            out.append((piece["primary"], tier, 1))
+        if level >= self.secondary_from and level % self.secondary_every == 0:
+            out.append((piece["secondary"], tier, 1))
+        if level % self.seal_every == 0:
             out.append((seal, 0, 1))
-        if level % self.feature_every == 0:
-            out.append((sub + "Insignia", 0, 1))
         return out
 
 
@@ -264,7 +292,7 @@ class Economy:
             while True:
                 i = min(range(len(pieces)), key=lambda k: levels[k])
                 nxt = levels[i] + 1
-                if nxt > 25 or not self._try_upgrade(stock, pieces[i], nxt, bank):
+                if nxt > r.max or not self._try_upgrade(stock, pieces[i], nxt, bank):
                     break
                 bank -= r.gold_for(nxt)
                 levels[i] = nxt
@@ -272,7 +300,7 @@ class Economy:
             for lv in LEVELS:
                 if low >= lv and lv not in reached:
                     reached[lv] = run_index
-            if low >= 25:
+            if low >= r.max:
                 break
         return reached
 
@@ -340,10 +368,11 @@ def income_report(eco, rng, runs):
 
 def cost_report(eco):
     r = eco.rules
-    print(f"Bir parçanın toplam bedeli (1 → 25): {sum(r.gold_for(l) for l in range(1, 26))} altın; malzemeler:")
+    print(f"Bir parçanın toplam bedeli (üretme → Turuncu 40, tier atlatmalar dahil): "
+          f"{sum(r.gold_for(l) for l in range(1, r.max + 1))} altın; malzemeler (tier: B/Y/M/Mo/T):")
     for piece in r.pieces[eco.sub]:
         sums = {}
-        for level in range(1, 26):
+        for level in range(1, r.max + 1):
             for material, tier, count in r.needs(eco.sub, piece, level):
                 sums[(material, tier)] = sums.get((material, tier), 0) + count
         parts = []
@@ -360,14 +389,14 @@ def career_report(eco, rng, careers):
     pieces = eco.rules.pieces[eco.sub]
     cap = eco.args.tavan
     print(f"Takımın (3 parça) en düşük seviyesi kaçıncı koşuda? (medyan, {careers} kariyer; '>{cap}' = tavanda bitmedi)")
-    print(f"  {'Senaryo':<62}" + "".join(f"{'sv ' + str(l):>8}" for l in LEVELS))
+    print(f"  {'Senaryo':<62}" + "".join(f"{LEVEL_TR[l]:>9}" for l in LEVELS))
     for key, name, reach_of in SCENARIOS:
         results = [eco.career(reach_of, rng, pieces) for _ in range(careers)]
         row = f"  {name:<62}"
         for lv in LEVELS:
             values = [res.get(lv, cap + 1) for res in results]
             med = statistics.median(values)
-            row += f"{'>' + str(cap) if med > cap else int(med):>8}"
+            row += f"{'>' + str(cap) if med > cap else int(med):>9}"
         print(row)
     print()
 
@@ -377,16 +406,16 @@ def bottleneck_report(eco, rng):
     pieces = eco.rules.pieces[eco.sub]
     r = eco.rules
     waits = {}
-    stock, bank, levels = {}, 0.0, [0, 0, 0]
+    stock, bank, levels = {}, 0.0, [0] * len(pieces)
     for _ in range(eco.args.tavan):
         bag, gold = eco.run(eco.args.darbogaz_bolum, rng)
         for k, n in bag.items():
             stock[k] = stock.get(k, 0) + n
         bank += gold * eco.args.atolye_payi
         while True:
-            i = min(range(3), key=lambda k: levels[k])
+            i = min(range(len(pieces)), key=lambda k: levels[k])
             nxt = levels[i] + 1
-            if nxt > 25:
+            if nxt > r.max:
                 break
             if eco._try_upgrade(stock, pieces[i], nxt, bank):
                 bank -= r.gold_for(nxt)
@@ -403,7 +432,7 @@ def bottleneck_report(eco, rng):
                         waits[label] = waits.get(label, 0) + 1
                         break
             break
-        if min(levels) >= 25:
+        if min(levels) >= r.max:
             break
     print(f"Darboğaz ({eco.args.darbogaz_bolum}. bölüme kadar koşularla): yükseltmeyi en çok bekleten (koşu sayısı)")
     for label, n in sorted(waits.items(), key=lambda kv: -kv[1])[:6]:
