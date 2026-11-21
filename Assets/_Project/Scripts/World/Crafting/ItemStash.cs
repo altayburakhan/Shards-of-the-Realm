@@ -8,7 +8,8 @@ namespace ShardsOfTheRealm.World
     /// Ortak envanterin eşya tarafı (crafting 3. adım, SHA-97): koşu bitince (ölünce de) çantadaki ve takılı eşyalar
     /// saklanır (başlangıç takımı hariç); kampta eritilince malzeme verir. Eritme: eşyanın grubunun malzemesi (ör. Magma,
     /// Kor, Anka, Kül → Ateş Tozu; Kemik → Kemik Tozu; keten / deri / kapitone → Deri ve Kumaş; büyücü eşyası → Gizem
-    /// Kristali) ve kumaş değilse Metal Hurdası; tier eşyanın tieri. Eşya seviyesi yüksekse grup malzemesi bir fazla.
+    /// Kristali) ve kumaş değilse Metal Hurdası; büyücü eşyası her zaman Gizem Kristali de verir (SHA-101, savaşçının Metal
+    /// Hurdası gibi); tier eşyanın tieri. Eşya seviyesi yüksekse grup malzemesi bir fazla.
     /// Efsane eşya grubunun malzemesini turuncu ve üç tane verir.
     /// </summary>
     public static class ItemStash
@@ -65,6 +66,8 @@ namespace ShardsOfTheRealm.World
                     legendary ? LegendaryCount : level >= BonusLevel ? 2 : 1));
             if (IsMetal(item))
                 drops.Add(new MaterialDrop(CraftMaterial.MetalScrap, outTier));
+            else if (item.classId == Core.PlayerClasses.Mage && group != CraftMaterial.MysteryCrystal)
+                drops.Add(new MaterialDrop(CraftMaterial.MysteryCrystal, outTier));
             return drops;
         }
 

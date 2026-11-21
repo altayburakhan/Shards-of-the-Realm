@@ -11,6 +11,8 @@ namespace ShardsOfTheRealm.World
     /// Kampta üretilir (1. seviye) ve 25'e kadar yükseltilir: her seviye basit bir istatistik, her 5 seviyede bir yeni
     /// özellik (alt sınıf mekaniklerinin istatistikleri: kanama, karşı vuruş, çatallanma, yanık ...). Seçilen alt sınıfın
     /// üretilmiş parçaları koşuya başlangıç takımı olarak gelir (üretilmemiş yuvada Tahta kalır).
+    /// Ana malzeme savaşçıda çoğunlukla Metal Hurdası, büyücüde Gizem Kristali (ikisi de her sınıf eşyası eritilince gelir);
+    /// element malzemeleri büyücünün ikinci malzemesidir (SHA-101: seyrek ana malzemeyle büyücü ~3 kat yavaştı).
     /// Maliyet: altın 20 × 1,115^(seviye-1) (25. seviye ~270, parça başına toplam ~2.500); malzemenin tieri her 5
     /// seviyede bir yükselir (Beyaz → Turuncu), ana malzeme 2-6, 6. seviyeden ikinci malzeme ve sınıf mührü, özellik
     /// seviyelerinde alt sınıf nişanı.
@@ -76,11 +78,11 @@ namespace ShardsOfTheRealm.World
                     F(A(PlayerStat.BlockMoveMultiplier, 0.2f)), F(A(PlayerStat.PerfectBlockDodgeReset, 1f)), F(A(PlayerStat.Armor, 20f)) } },
             // Elementçi
             new Piece { Subclass = "Elementalist", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Weapon, TemplateId = "magma_staff",
-                Primary = CraftMaterial.FireDust, Secondary = CraftMaterial.MysteryCrystal, PerLevel = A(PlayerStat.AttackDamage, 0.12f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.FireDust, PerLevel = A(PlayerStat.AttackDamage, 0.12f),
                 Features = new[] { F(A(PlayerStat.BurnStacks, 1f)), F(A(PlayerStat.DerivedDamageBonus, 0.15f)), F(A(PlayerStat.BurnSpread, 1f)),
                     F(A(PlayerStat.BarCapacity, 1f)), F(A(PlayerStat.TripleDamageBonus, 0.25f)) } },
             new Piece { Subclass = "Elementalist", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Shield, TemplateId = "magma_focus",
-                Primary = CraftMaterial.SwampEssence, Secondary = CraftMaterial.IceCrystal, PerLevel = M(PlayerStat.AttackSpeed, 1.006f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.SwampEssence, PerLevel = M(PlayerStat.AttackSpeed, 1.006f),
                 Features = new[] { F(A(PlayerStat.PoisonMarkSeconds, 2f)), F(A(PlayerStat.PoisonVulnerability, 0.1f)),
                     F(A(PlayerStat.ChainBonusJumps, 1f)), F(A(PlayerStat.FullBarDamage, 0.15f)), F(A(PlayerStat.BurnBlast, 1f)) } },
             new Piece { Subclass = "Elementalist", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Armor, TemplateId = "gambeson",
@@ -89,7 +91,7 @@ namespace ShardsOfTheRealm.World
                     F(A(PlayerStat.LightningResistance, 0.15f)), F(A(PlayerStat.EarthResistance, 0.15f)), F(A(PlayerStat.MaxHealth, 20f)) } },
             // Rünbilimci
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Weapon, TemplateId = "storm_staff",
-                Primary = CraftMaterial.StormEssence, Secondary = CraftMaterial.MysteryCrystal, PerLevel = A(PlayerStat.AttackDamage, 0.1f),
+                Primary = CraftMaterial.MysteryCrystal, Secondary = CraftMaterial.StormEssence, PerLevel = A(PlayerStat.AttackDamage, 0.1f),
                 Features = new[] { F(A(PlayerStat.ForkCount, 1f)), F(A(PlayerStat.BounceCount, 1f)),
                     F(A(PlayerStat.OrbitOrbs, 1f), A(PlayerStat.OrbitSeconds, 4f)), F(A(PlayerStat.MirrorSeconds, 1f)), F(A(PlayerStat.BounceDamage, 0.2f)) } },
             new Piece { Subclass = "Runesmith", ClassId = PlayerClasses.Mage, Slot = EquipmentSlot.Shield, TemplateId = "storm_focus",

@@ -8,7 +8,8 @@ bir alt sınıf takımını 5, 10, 15, 20, 25. seviyeye çıkarmak kaç koşu s�
 Değerler oyundan okunur (denge_analizi.py'nin Game sınıfı + C# sabitleri):
   * Düşme olasılıkları  : World/Crafting/CraftMaterials.cs (MaterialDrops)
   * Maliyet             : World/Crafting/CraftedGear.cs (altın 20 x 1.115^(sv-1), malzeme listesi MaterialsFor ile aynı)
-  * Eritme              : World/Crafting/ItemStash.cs (grup malzemesi, metal eşyaya Metal Hurdası, 9. seviyeden +1,
+  * Eritme              : World/Crafting/ItemStash.cs (grup malzemesi, metal eşyaya Metal Hurdası, büyücü eşyasına
+                          Gizem Kristali, 9. seviyeden +1,
                           efsane 3 turuncu)
   * Düşman sayısı, elit, tür ağırlıkları, ekipman düşmesi ve tier tablosu: denge_analizi.Game
   * Altın: World/Progress/GoldDrops.cs
@@ -164,6 +165,8 @@ def melt(rules, item, tier, level):
         out.append((group, out_tier, rules.legendary_count if item["legendary"] else 2 if level >= rules.bonus_level else 1))
     if group != "LeatherCloth" and item["cls"] != "mage":
         out.append(("MetalScrap", out_tier, 1))
+    elif item["cls"] == "mage" and group != "MysteryCrystal":
+        out.append(("MysteryCrystal", out_tier, 1))
     return out
 
 
