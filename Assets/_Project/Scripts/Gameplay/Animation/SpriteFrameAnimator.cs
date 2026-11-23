@@ -44,6 +44,17 @@ namespace ShardsOfTheRealm.Gameplay.Animation
         private float clipDelay;
         private int clipHoldFrame;
 
+        private float frozenUntil = float.NegativeInfinity;
+
+        /// <summary>
+        /// Vuruş duraklaması (hit-stop): animasyon seconds boyunca o karede durur, sonra kaldığı yerden sürer. Darbenin
+        /// "oturduğu" hissini verir; oyunun geri kalanı durmaz.
+        /// </summary>
+        public void Freeze(float seconds)
+        {
+            frozenUntil = Mathf.Max(frozenUntil, Time.time + Mathf.Max(0f, seconds));
+        }
+
         public bool IsRunning { get; private set; }
         public int FrameIndex => Mathf.FloorToInt(phase);
         public bool IsPlayingClip => clip != null;
@@ -214,6 +225,9 @@ namespace ShardsOfTheRealm.Gameplay.Animation
 
         private void Update()
         {
+            // Vuruş duraklaması: kare bir an yerinde kalır (SHA-106).
+            if (Time.time < frozenUntil)
+                return;
             var speed = body != null ? body.linearVelocity.magnitude : 0f;
             Tick(Time.deltaTime, speed);
         }
