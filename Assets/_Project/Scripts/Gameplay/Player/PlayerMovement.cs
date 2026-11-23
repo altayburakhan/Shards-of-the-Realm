@@ -23,6 +23,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private SpriteRenderer spriteRenderer;
         [Tooltip("Açıksa 8 yöne bakar; kapalıysa yalnızca aşağı/sol/yukarı/sağ (çaprazda yan görünüş).")]
         [SerializeField] private bool diagonalFacing = true;
+        [Tooltip("Durmaktan tam hıza çıkma süresi (sn). 0: anında.")]
+        [SerializeField] private float accelerationSeconds = 0.07f;
+        [Tooltip("Tam hızdan durma süresi (sn); takladan çıkış da bu oranla yavaşlar. 0: anında.")]
+        [SerializeField] private float decelerationSeconds = 0.09f;
 
         private Rigidbody2D body;
         private Stagger stagger;
@@ -120,7 +124,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (stagger != null && stagger.IsStaggered)
                 return;
 
-            body.linearVelocity = MovementMath.ComputeVelocity(moveInput, moveSpeed * speedMultiplier);
+            var speed = moveSpeed * speedMultiplier;
+            var target = MovementMath.ComputeVelocity(moveInput, speed);
+            body.linearVelocity = MovementMath.Approach(body.linearVelocity, target, speed, accelerationSeconds,
+                decelerationSeconds, Time.fixedDeltaTime);
             if (Step(ref stepTravel, body.linearVelocity.magnitude * Time.fixedDeltaTime))
                 SfxPlayer.Play(SfxId.Footstep);
         }

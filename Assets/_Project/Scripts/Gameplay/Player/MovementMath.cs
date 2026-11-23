@@ -11,6 +11,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public const float DefaultDeadZone = 0.1f;
 
         /// <summary>
+        /// Hıza yumuşak geçiş (SHA-106): hedefe sabit ivmeyle yaklaşır. Hızlanırken accelSeconds'ta, dururken
+        /// decelSeconds'ta tam hıza çıkar / sıfıra iner (fullSpeed'e göre); anında başlama ve durma robotik görünüyordu.
+        /// </summary>
+        public static Vector2 Approach(Vector2 current, Vector2 target, float fullSpeed, float accelSeconds,
+            float decelSeconds, float deltaTime)
+        {
+            var stopping = target.sqrMagnitude < 0.0001f;
+            var seconds = stopping ? decelSeconds : accelSeconds;
+            if (seconds <= 0f || fullSpeed <= 0f)
+                return target;
+            // Tam hızdan hızlıysa (ör. takla sonu) aynı oranla yavaşlar.
+            var rate = Mathf.Max(fullSpeed, current.magnitude) / seconds;
+            return Vector2.MoveTowards(current, target, rate * deltaTime);
+        }
+
+        /// <summary>
         /// Girişi hıza çevirir. Çapraz hareket düz hareketten hızlı olmaz,
         /// analog çubuğun yarım basılması yarım hız verir.
         /// </summary>
