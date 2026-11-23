@@ -5,6 +5,7 @@ using ShardsOfTheRealm.Gameplay.Animation;
 using ShardsOfTheRealm.Gameplay.Appearance;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -215,7 +216,13 @@ namespace ShardsOfTheRealm.UI
             Refresh();
         }
 
-        private void Update() => ShowFrame(Time.unscaledTime);
+        private void Update()
+        {
+            ShowFrame(Time.unscaledTime);
+            var keyboard = Keyboard.current;
+            if (Application.isPlaying && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                Back();
+        }
 
         private void OnDestroy()
         {
@@ -352,7 +359,9 @@ namespace ShardsOfTheRealm.UI
             var root = (RectTransform)panel.transform;
 
             // PixelLab arka planı: meşaleli zindan odası, solda runlu kaide.
-            var background = HudFactory.Fill(root, "Background", Color.white);
+            // 640x360'a sabit (esnemez): kaide, önizlemenin ayaklarıyla her ekran oranında hizalı kalır.
+            var stage = HudFactory.Rect(root, "Stage", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 360f));
+            var background = HudFactory.Fill(stage, "Background", Color.white);
             background.sprite = backgroundSprite;
             if (backgroundSprite == null)
                 background.color = new Color(0.08f, 0.07f, 0.1f, 1f);
@@ -364,6 +373,7 @@ namespace ShardsOfTheRealm.UI
             BuildPreview(root);
             BuildPanel(root);
 
+            // Esc de aynı işi yapar.
             backButton = CreateButton(root, "Back", string.Empty, new Vector2(-282f, 160f), new Vector2(60f, 20f), "common.back");
 
             fade = UiFactory.CreateFadeOverlay(root);

@@ -64,6 +64,8 @@ namespace ShardsOfTheRealm.EditorTools
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(SandboxSceneBuilder.ReferenceWidth * 2, SandboxSceneBuilder.ReferenceHeight * 2);
+            // Expand: 640x360'ın tamamı her oranda ekranda kalır (genişliğe göre ölçekleyince geniş pencerede üst/alt kesiliyordu).
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             var screenGo = new GameObject("CharacterCreationScreen", typeof(RectTransform));
             screenGo.transform.SetParent(canvasGo.transform, false);
