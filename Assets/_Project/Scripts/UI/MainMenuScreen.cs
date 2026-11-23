@@ -32,6 +32,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Button smithyButton;
         [SerializeField] private string campScenePath;
         [SerializeField] private Button backButton;
+        [Tooltip("Jenerik: sağ alt köşede küçük tablet. Eski sahnelerde açılışta kurulur.")]
+        [SerializeField] private Button creditsButton;
         [SerializeField] private Button[] classCards = new Button[0];
         [SerializeField] private CanvasGroup fade;
         [SerializeField] private Sprite backgroundSprite;
@@ -82,6 +84,9 @@ namespace ShardsOfTheRealm.UI
         public string GameScenePath => gameScenePath;
         public bool IsMainShown => mainPanel != null && mainPanel.activeSelf;
         public bool IsClassSelectShown => classPanel != null && classPanel.activeSelf;
+        public bool IsCreditsShown => credits != null;
+        public Button CreditsButton => creditsButton;
+        private CreditsRoll credits;
         public int ClassCardCount => classCards.Length;
         public bool HasFade => fade != null;
         public bool IsFading { get; private set; }
@@ -158,8 +163,42 @@ namespace ShardsOfTheRealm.UI
 
         public void ShowMain()
         {
+            CloseCreditsNow();
             mainPanel.SetActive(true);
             classPanel.SetActive(false);
+            if (creditsButton != null)
+                creditsButton.gameObject.SetActive(true);
+        }
+
+        /// <summary>Jenerik: menü manzarası perdenin ardında kalır, yazılar akar (CreditsRoll). Esc / Geri menüye döner.</summary>
+        public void ShowCredits()
+        {
+            CloseCreditsNow();
+            mainPanel.SetActive(false);
+            classPanel.SetActive(false);
+            creditsButton.gameObject.SetActive(false);
+            // Kararma perdesinin altında açılsın.
+            credits = CreditsRoll.Open((RectTransform)transform, emblemSprite, () => FadeTo(ShowMain));
+            credits.transform.SetSiblingIndex(fade != null ? fade.transform.GetSiblingIndex() : transform.childCount - 1);
+            var back = CreateTabletButton(credits.Chrome, "Back", "common.back", 18, new Vector2(0f, 1f),
+                new Vector2(24f, -20f), new Vector2(190f, 48f));
+            back.onClick.AddListener(() => FadeTo(ShowMain));
+        }
+
+        private void CloseCreditsNow()
+        {
+            if (credits == null)
+                return;
+            Destroy(credits.gameObject);
+            credits = null;
+        }
+
+        /// <summary>Sağ alt köşede küçük tablet düğme: Jenerik.</summary>
+        private Button CreateCreditsButton(RectTransform root)
+        {
+            var button = CreateTabletButton(root, "Credits", "credits.button", 18, new Vector2(1f, 0f),
+                new Vector2(-24f, 20f), new Vector2(236f, 48f));
+            return button;
         }
 
         /// <summary>Sınıf seçimi neye açıldı: maceraya (karakter yaratma) mı, Kamp'a mı (her sınıfın ağacı ayrı).</summary>
@@ -189,6 +228,8 @@ namespace ShardsOfTheRealm.UI
                     target == ClassSelectFor.Smithy ? SmithyTitle : AdventureTitle;
             mainPanel.SetActive(false);
             classPanel.SetActive(true);
+            if (creditsButton != null)
+                creditsButton.gameObject.SetActive(false);
         }
 
         /// <summary>Sınıf seçimi sonrası açılacak sahne: maceraya karakter yaratma, Kamp'a Kamp.</summary>
@@ -252,7 +293,7 @@ namespace ShardsOfTheRealm.UI
             foreach (var glow in glowImages)
                 if (glow != null)
                     glow.sprite = PixelSprites.Glow;
-            menuHovers = System.Array.ConvertAll(new[] { startButton, campButton, smithyButton, storyButton, quitButton },
+            menuHovers = System.Array.ConvertAll(new[] { startButton, campButton, smithyButton, storyButton, quitButton, creditsButton },
                 b => b != null ? b.GetComponent<MenuButton>() : null);
             bannerHovers = System.Array.ConvertAll(classCards, c => c != null ? c.GetComponent<MenuButton>() : null);
             startButton.onClick.RemoveAllListeners();
@@ -287,6 +328,8 @@ namespace ShardsOfTheRealm.UI
             }
             backButton.onClick.RemoveAllListeners();
             backButton.onClick.AddListener(() => FadeTo(ShowMain));
+            creditsButton.onClick.RemoveAllListeners();
+            creditsButton.onClick.AddListener(() => FadeTo(ShowCredits));
             for (var i = 0; i < classCards.Length; i++)
             {
                 var index = i;
@@ -394,6 +437,15 @@ namespace ShardsOfTheRealm.UI
                         font = UiFactory.DefaultFont();
                     smithyButton = CreateMenuButton((RectTransform)mainPanel.transform, "Smithy", "menu.smithy", 2);
                 }
+                if (creditsButton == null)
+                {
+                    if (font == null)
+                        font = UiFactory.DefaultFont();
+                    creditsButton = CreateCreditsButton((RectTransform)mainPanel.transform.parent);
+                    // Kararma perdesi en üstte kalsın.
+                    if (fade != null)
+                        fade.transform.SetAsLastSibling();
+                }
                 LayoutMenuButtons();
                 return;
             }
@@ -409,6 +461,7 @@ namespace ShardsOfTheRealm.UI
             BuildBackdrop(root);
             BuildMainPanel(root);
             BuildClassPanel(root);
+            creditsButton = CreateCreditsButton(root);
 
             // En son eklenir ki panellerin üstünde çizilsin.
             fade = UiFactory.CreateFadeOverlay(transform);

@@ -1346,6 +1346,23 @@ story.skip_hint = Esc: Atla
 story.skip_hint.touch = Geçmek için dokun
 menu.story = Hikâye
 
+# Jenerik (ana menü, sağ alt)
+credits.button = Jenerik
+credits.hint = Hızlandırmak için basılı tut  -  Esc: Geri
+credits.a_game_by = bir oyunu
+credits.design = Tasarım ve Programlama
+credits.music = Müzik
+credits.sfx = Ses Efektleri
+credits.cc0_note = ve sesini cömertçe paylaşan bütün CC0 sanatçıları
+credits.art = Grafik
+credits.art_line = PixelLab yardımıyla, elde rötuşlanarak
+credits.fonts = Yazı Tipleri
+credits.tools = Araçlar
+credits.thanks = Teşekkürler
+credits.thanks_line = Oyunu deneyip fikrini söyleyen herkese
+credits.thanks_line_2 = ve Diyar Kristali'ni birleştirmek için karanlığa inen her maceracıya
+credits.end = Oynadığın için teşekkürler
+
 # Durum şeridi (can barının üstündeki yük simgeleri)
 status.war = Savaş Yükü
 status.water = Su Yükü

@@ -1344,6 +1344,23 @@ story.skip_hint = Esc: Skip
 story.skip_hint.touch = Tap to continue
 menu.story = Story
 
+# Credits (main menu, bottom right)
+credits.button = Credits
+credits.hint = Hold to speed up  -  Esc: Back
+credits.a_game_by = a game by
+credits.design = Design and Programming
+credits.music = Music
+credits.sfx = Sound Effects
+credits.cc0_note = and every CC0 artist who generously shared their sounds
+credits.art = Art
+credits.art_line = with the help of PixelLab, hand-touched
+credits.fonts = Fonts
+credits.tools = Built With
+credits.thanks = Special Thanks
+credits.thanks_line = Everyone who played the game and shared their thoughts
+credits.thanks_line_2 = and every adventurer who braved the dark to make the Realm Crystal whole
+credits.end = Thanks for playing
+
 # Status strip (stack icons above the health bar)
 status.war = War Stacks
 status.water = Water Stacks
