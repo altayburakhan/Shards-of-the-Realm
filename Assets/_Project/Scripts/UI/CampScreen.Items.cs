@@ -92,11 +92,11 @@ namespace ShardsOfTheRealm.UI
             itemsDetail.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(itemsDetail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -pad - 300f), new Vector2(width, 64f));
 
-            meltButton = ForgedButton(panel, "Melt", Loc.Get("camp.melt"), 16, new Vector2(0.5f, 0f), new Vector2(-125f, 60f),
-                new Vector2(220f, 50f));
+            meltButton = ForgedButton(panel, "Melt", Loc.Get("camp.melt"), ButtonFontSize, new Vector2(0.5f, 0f), new Vector2(-115f, 60f),
+                new Vector2(200f, 44f));
             meltButton.onClick.AddListener(MeltSelected);
-            meltAllButton = ForgedButton(panel, "MeltAll", Loc.Get("camp.melt_all"), 16, new Vector2(0.5f, 0f),
-                new Vector2(125f, 60f), new Vector2(220f, 50f));
+            meltAllButton = ForgedButton(panel, "MeltAll", Loc.Get("camp.melt_all"), ButtonFontSize, new Vector2(0.5f, 0f),
+                new Vector2(115f, 60f), new Vector2(200f, 44f));
             meltAllButton.onClick.AddListener(MeltAll);
             itemsPanel.SetActive(false);
         }

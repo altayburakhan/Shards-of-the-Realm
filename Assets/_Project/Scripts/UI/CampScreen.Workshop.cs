@@ -91,8 +91,8 @@ namespace ShardsOfTheRealm.UI
             BuildShowcase(area);
 
             // Asıl iş: örsün altında büyük, pirinç kenarlı levha.
-            forgeButton = ForgedButton(area, "Forge", Loc.Get("smithy.forge"), 24, new Vector2(0.5f, 0f),
-                new Vector2(WorkshopColumnX, PanelBottom + 26f), new Vector2(260f, 56f));
+            forgeButton = ForgedButton(area, "Forge", Loc.Get("smithy.forge"), PrimaryButtonFontSize, new Vector2(0.5f, 0f),
+                new Vector2(WorkshopColumnX, PanelBottom + 26f), new Vector2(240f, 50f));
             SetForgedActive(forgeButton, true);
             forgeLabel = forgeButton.GetComponentInChildren<Text>();
             forgeButton.onClick.AddListener(() =>

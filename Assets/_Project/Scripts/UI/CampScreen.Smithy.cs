@@ -53,6 +53,9 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Dövme demir düğme çizimi: 1 pikseli 2 birim (1280x720 tuvalde bir sanat pikseli).</summary>
         private const float ButtonPixelScale = 2f;
         private const float ButtonPadding = 18f;
+        /// <summary>Demirci düğmelerinin yazısı (levhaya göre ölçülü; 16 kalabalık duruyordu).</summary>
+        private const int ButtonFontSize = 12;
+        private const int PrimaryButtonFontSize = 16;
         private const float ButtonIconSize = 32f;
         private const int EmberCount = 26;
         private const float ShakeSeconds = 0.22f;
@@ -195,7 +198,7 @@ namespace ShardsOfTheRealm.UI
             Place(smithyHint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -56f), new Vector2(1200f, 20f));
 
             // Alt şerit: solda Geri, ortada istasyon levhaları, sağda kasa (üst şerit başlık ve ipucuna kalır).
-            var close = ForgedButton(smithyStage, UiSfx.BackButtonName, Loc.Get("common.back"), 16, Vector2.zero,
+            var close = ForgedButton(smithyStage, UiSfx.BackButtonName, Loc.Get("common.back"), ButtonFontSize, Vector2.zero,
                 new Vector2(24f, BottomRowY), new Vector2(190f, StationPlaqueHeight));
             close.onClick.AddListener(CloseSmithy);
             backLabel = close.GetComponentInChildren<Text>();
@@ -230,7 +233,7 @@ namespace ShardsOfTheRealm.UI
                 var tab = order[i];
                 var x = (i - 1) * (StationPlaqueWidth + StationPlaqueGap);
                 var icon = Resources.Load<Sprite>(SmithyResources + "smithy_icon_" + StationIconName(tab));
-                var button = ForgedButton(parent, "Station" + tab, StationLabel(tab), 16, new Vector2(0.5f, 0f),
+                var button = ForgedButton(parent, "Station" + tab, StationLabel(tab), ButtonFontSize, new Vector2(0.5f, 0f),
                     new Vector2(x, BottomRowY), new Vector2(StationPlaqueWidth, StationPlaqueHeight), icon, false);
                 width = Mathf.Max(width, NeededWidth(button));
                 button.onClick.AddListener(() => OpenSmithy(tab));
