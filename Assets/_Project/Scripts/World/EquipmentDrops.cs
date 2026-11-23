@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Equipment;
 
 namespace ShardsOfTheRealm.World
 {
@@ -16,6 +17,11 @@ namespace ShardsOfTheRealm.World
         public const float EliteDropChance = 1f;
         /// <summary>Boss'un düşürdüğü parça sayısı.</summary>
         public const int BossDropCount = 2;
+        /// <summary>
+        /// Efsane (tiersiz) eşyanın seçilme ağırlığı; diğerleri 1. Bölüm sınırı yok, yalnız nadir (SHA-80): savaşçı
+        /// havuzunda bir düşüşte ~%1 yerine ~%0,3.
+        /// </summary>
+        public const float LegendaryWeight = 1f / 3f;
 
         /// <summary>Bölümün enemyIndex'inci düşmanı ölünce parça düşürür mü? Düşürürse hangisini (yoksa null).</summary>
         public static T Roll<T>(IReadOnlyList<T> pool, ulong mapSeed, int enemyIndex, bool elite) where T : class
@@ -33,15 +39,37 @@ namespace ShardsOfTheRealm.World
         private static T Pick<T>(IReadOnlyList<T> pool, SeededRandom random) where T : class
         {
             var valid = new List<T>();
+            var weighted = false;
             if (pool != null)
             {
                 foreach (var item in pool)
                 {
-                    if (item != null)
-                        valid.Add(item);
+                    if (item == null)
+                        continue;
+                    valid.Add(item);
+                    weighted |= WeightOf(item) != 1f;
                 }
             }
-            return valid.Count > 0 ? random.Pick(valid) : null;
+            if (valid.Count == 0)
+                return null;
+            // Efsane yoksa eski eşit seçim (aynı seed aynı parça).
+            if (!weighted)
+                return random.Pick(valid);
+
+            var total = 0f;
+            foreach (var item in valid)
+                total += WeightOf(item);
+            var roll = random.NextFloat() * total;
+            foreach (var item in valid)
+            {
+                roll -= WeightOf(item);
+                if (roll < 0f)
+                    return item;
+            }
+            return valid[valid.Count - 1];
         }
+
+        private static float WeightOf<T>(T item) =>
+            item is EquipmentDefinition definition && !definition.hasTiers ? LegendaryWeight : 1f;
     }
 }
