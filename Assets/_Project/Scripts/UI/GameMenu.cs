@@ -815,6 +815,15 @@ namespace ShardsOfTheRealm.UI
             lastClickTime = now;
         }
 
+        /// <summary>Kolun A'sı / Enter: çift tıklama gibi takar ya da çıkarır; ayrıntı yenilenir.</summary>
+        internal void OnSlotSubmit(InventorySlot view)
+        {
+            lastClickId = -1;
+            QuickMove(view.Id);
+            if (view.Hovered)
+                ShowTip(view.Id);
+        }
+
         /// <summary>Sağ tık: parçayı yere bırakır (SHA-53; sürükleyip dışarı bırakmanın kısa yolu, Tahta takım kalır).</summary>
         internal void OnSlotRightClick(InventorySlot view)
         {
@@ -1254,8 +1263,27 @@ namespace ShardsOfTheRealm.UI
         private float mapScale = 1f;
 
         /// <summary>Haritada tekerlek (yakınlaştır / uzaklaştır) ve sürükleme (kaydır); harita sekmesi açıkken her kare.</summary>
+        /// <summary>Kolla harita: sağ çubuk kaydırır (sn'de bu kadar pencere birimi), tetikler yakınlaştırır.</summary>
+        public const float MapPadPanSpeed = 240f;
+        public const float MapPadZoomSpeed = 1.5f;
+
         private void MapInput()
         {
+            var pad = Gamepad.current;
+            if (pad != null && mapImage != null && mapScale > 0f)
+            {
+                var dt = Time.unscaledDeltaTime;
+                var stick = pad.rightStick.ReadValue();
+                if (stick.sqrMagnitude > 0.04f)
+                    mapPan += stick * MapPadPanSpeed * dt / mapScale;
+                var zoom = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+                if (Mathf.Abs(zoom) > 0.1f)
+                {
+                    mapZoom = Mathf.Clamp(mapZoom * (1f + zoom * MapPadZoomSpeed * dt), MapMinZoom, MapMaxZoom);
+                    if (mapZoom <= MapMinZoom + 0.01f)
+                        mapPan = Vector2.zero;
+                }
+            }
             var mouse = Mouse.current;
             if (mouse == null || mapImage == null)
                 return;

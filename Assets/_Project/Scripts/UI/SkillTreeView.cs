@@ -45,10 +45,45 @@ namespace ShardsOfTheRealm.UI
             Clamp();
         }
 
+        /// <summary>Kolla: sağ çubuk kaydırır, tetikler yakınlaştırır (oyun durmuşken de).</summary>
+        public const float PadPanSpeed = 600f;
+        public const float PadZoomSpeed = 1.2f;
+        /// <summary>Kolla seçilen düğüm pencere kenarına bu kadar yaklaşınca ağaç onu içeri alacak kadar kayar.</summary>
+        public const float RevealPadding = 48f;
+
         private void LateUpdate()
         {
             if (!fitted && content != null)
                 Fit();
+            if (content == null || !fitted)
+                return;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            if (pad != null && GamepadNavigator.Active)
+            {
+                var dt = Time.unscaledDeltaTime;
+                var stick = pad.rightStick.ReadValue();
+                if (stick.sqrMagnitude > 0.04f)
+                    Pan(-stick * PadPanSpeed * dt);
+                var zoom = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+                if (Mathf.Abs(zoom) > 0.1f)
+                    ZoomAround(Vector2.zero, Zoom * (1f + zoom * PadZoomSpeed * dt));
+            }
+        }
+
+        /// <summary>Kolla seçilen düğüm pencerenin dışında kaldıysa yumuşakça içeri kaydırır.</summary>
+        public void Reveal(RectTransform item)
+        {
+            if (content == null || item == null || !item.IsChildOf(content))
+                return;
+            var center = (Vector2)Viewport.InverseTransformPoint(item.TransformPoint(item.rect.center));
+            var half = Viewport.rect.size / 2f - Vector2.one * RevealPadding;
+            var shift = Vector2.zero;
+            if (center.x > half.x) shift.x = half.x - center.x;
+            else if (center.x < -half.x) shift.x = -half.x - center.x;
+            if (center.y > half.y) shift.y = half.y - center.y;
+            else if (center.y < -half.y) shift.y = -half.y - center.y;
+            if (shift.sqrMagnitude > 0.25f)
+                Pan(shift * (1f - Mathf.Exp(-Time.unscaledDeltaTime * 12f)));
         }
 
         public void OnBeginDrag(PointerEventData eventData) { }

@@ -201,10 +201,16 @@ namespace ShardsOfTheRealm.UI
                 return false;
             // Kaydırılan listede öğe görünmeyen kısımda olabilir: listenin kendisi erişilebilir mi, ona bakılır.
             var scroll = go.GetComponentInParent<ScrollRect>();
+            var tree = go.GetComponentInParent<SkillTreeView>();
             if (scroll != null)
             {
                 go = scroll.gameObject;
                 rect = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+            }
+            else if (tree != null)
+            {
+                go = tree.gameObject;
+                rect = (RectTransform)tree.transform;
             }
             pointer ??= new PointerEventData(events);
             pointer.position = ScreenCenter(rect);
@@ -280,6 +286,12 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kaydırılan bir listedeyse seçili öğe görünür kalacak kadar kaydırır.</summary>
         private static void ScrollIntoView(GameObject selected)
         {
+            var tree = selected.GetComponentInParent<SkillTreeView>();
+            if (tree != null)
+            {
+                tree.Reveal((RectTransform)selected.transform);
+                return;
+            }
             var scroll = selected.GetComponentInParent<ScrollRect>();
             if (scroll == null || scroll.content == null || !scroll.vertical)
                 return;

@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.UI
     /// zıplar (Pulse), olmayınca kırmızı yanıp titrer (Deny).
     /// </summary>
     public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler,
-        IEndDragHandler, IDropHandler, IPointerClickHandler
+        IEndDragHandler, IDropHandler, IPointerClickHandler, ISubmitHandler
     {
         public const float PopScale = 0.1f;
 
@@ -68,8 +68,33 @@ namespace ShardsOfTheRealm.UI
             return EdgeColor;
         }
 
+        /// <summary>
+        /// Kolla gezinilebilsin diye görünmez bir Selectable (sahnelerdeki eski kutulara da çalışma anında eklenir):
+        /// seçilince ayrıntısı açılır (GamepadNavigator "üstüne gelme" iletir), A takar/çıkarır, X yere bırakır.
+        /// </summary>
+        private void Awake()
+        {
+            if (GetComponent<Selectable>() == null)
+            {
+                var selectable = gameObject.AddComponent<Selectable>();
+                selectable.transition = Selectable.Transition.None;
+            }
+        }
+
+        public void OnSubmit(BaseEventData eventData) => Owner?.OnSlotSubmit(this);
+
         private void Update()
         {
+            if (GamepadNavigator.Active && EventSystem.current != null &&
+                EventSystem.current.currentSelectedGameObject == gameObject)
+            {
+                var pad = UnityEngine.InputSystem.Gamepad.current;
+                var keyboard = UnityEngine.InputSystem.Keyboard.current;
+                if ((pad != null && pad.buttonWest.wasPressedThisFrame) ||
+                    (keyboard != null && keyboard.deleteKey.wasPressedThisFrame))
+                    Owner?.OnSlotRightClick(this);
+            }
+
             var dt = Time.unscaledDeltaTime;
             flash = Mathf.MoveTowards(flash, 0f, dt * 3f);
             pop = Mathf.MoveTowards(pop, 0f, dt * 5f);
