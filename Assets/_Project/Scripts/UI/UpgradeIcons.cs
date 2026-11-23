@@ -17,6 +17,9 @@ namespace ShardsOfTheRealm.UI
         private const float IconSize = 20f;
         private const float IconArt = 16f;
         private const float Gap = 3f;
+        private const float TipWidth = 220f;
+        private const float TipPadX = 5f;
+        private const float TipPadY = 4f;
 
         public static readonly Color GeneralColor = new Color(0.35f, 0.6f, 0.9f);
         public static readonly Color WeaponColor = new Color(0.9f, 0.45f, 0.3f);
@@ -79,9 +82,35 @@ namespace ShardsOfTheRealm.UI
             if (tooltip == null || upgrade == null)
                 return;
             tooltipText.text = string.IsNullOrEmpty(upgrade.DescriptionAt(1))
-                ? upgrade.Name
-                : upgrade.Name + "\n" + upgrade.DescriptionAt(1);
+                ? TipTitle(upgrade.Name)
+                : TipTitle(upgrade.Name) + "\n" + upgrade.DescriptionAt(1);
+            tooltipText.supportRichText = true;
             tooltip.SetActive(true);
+            FitTooltip();
+        }
+
+        private static string TipTitle(string name) => "<color=#ffd966>" + name + "</color>";
+
+        /// <summary>Kutu yazıya göre boylanır (eskiden sabit 30 birimdi; uzun açıklama kutunun altından taşıyordu).</summary>
+        private void FitTooltip()
+        {
+            var tip = (RectTransform)tooltip.transform;
+            var textRect = tooltipText.rectTransform;
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(TipPadX, TipPadY);
+            textRect.offsetMax = new Vector2(-TipPadX, -TipPadY);
+            tooltipText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            tooltipText.verticalOverflow = VerticalWrapMode.Overflow;
+            tooltipText.alignment = TextAnchor.UpperLeft;
+            // Tek satırlık kısa adlarda kutu daralır; uzun açıklamada TipWidth'te kırılır.
+            var oneLine = tooltipText.cachedTextGeneratorForLayout.GetPreferredWidth(tooltipText.text,
+                tooltipText.GetGenerationSettings(Vector2.zero)) / tooltipText.pixelsPerUnit;
+            var width = Mathf.Min(TipWidth, Mathf.Ceil(oneLine) + TipPadX * 2f + 2f);
+            tip.sizeDelta = new Vector2(width, tip.sizeDelta.y);
+            var height = tooltipText.cachedTextGeneratorForLayout.GetPreferredHeight(tooltipText.text,
+                tooltipText.GetGenerationSettings(new Vector2(width - TipPadX * 2f, 0f))) / tooltipText.pixelsPerUnit;
+            tip.sizeDelta = new Vector2(width, Mathf.Ceil(height) + TipPadY * 2f + 2f);
         }
 
         public void HideTooltip()
