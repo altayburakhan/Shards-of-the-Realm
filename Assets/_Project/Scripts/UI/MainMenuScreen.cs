@@ -472,11 +472,13 @@ namespace ShardsOfTheRealm.UI
                 sparkle.raycastTarget = false;
                 sparkles[i] = sparkle;
             }
-            var title = LogoLine(titleGroup, "Name", "game.title_1", 48, -EmblemSize - 6f, 52f);
+            // Gotik başlık fontu (Jacquard 12): 96 puntoda her harf pikseli üç sanat pikseli, 32'de bir.
+            var title = LogoLine(titleGroup, "Name", "game.title_1", 96, -EmblemSize + 2f, 92f);
             titleGlow = title.gameObject.AddComponent<Shadow>();
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
-            LogoLine(titleGroup, "Subtitle", "game.title_2", 24, -EmblemSize - 62f, 28f);
+            var subtitle = LogoLine(titleGroup, "Subtitle", "game.title_2", 40, -EmblemSize - 84f, 44f);
+            PixelTextEffect.ApplyGradient(subtitle, new Color(0.97f, 0.93f, 1f), new Color(0.74f, 0.64f, 0.9f));
 
             startButton = CreateMenuButton(panel, "Start", "menu.start", 0);
             campButton = CreateMenuButton(panel, "Camp", "menu.camp", 1);
@@ -506,9 +508,9 @@ namespace ShardsOfTheRealm.UI
         private const float BannerCrestTop = 62f;
         private const float BannerNameTop = 182f;
         // Ayrıntı paneli sağda, uzun; sancaklar solda kalan alanın ortasında.
-        private static readonly Vector2 DetailBoxSize = new Vector2(560f, 620f);
+        private static readonly Vector2 DetailBoxSize = new Vector2(600f, 644f);
         private const float DetailBoxRight = -24f;
-        private const float DetailBoxY = -30f;
+        private const float DetailBoxY = -32f;
         private const float DetailPad = 38f;
         private const float ColumnsTop = 118f;
         private const float SectionGap = 12f;
@@ -624,13 +626,11 @@ namespace ShardsOfTheRealm.UI
             var veil = HudFactory.Fill(panel, "Veil", new Color(0.02f, 0.01f, 0.05f, 0.55f));
             veil.raycastTarget = true;
 
-            var title = HudFactory.Label(panel, "Title", font, 30, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            var title = HudFactory.Label(panel, "Title", UiFonts.Title, 64, TextAnchor.MiddleCenter, Color.white);
             title.text = AdventureTitle;
             classTitle = title;
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(BannersCenterX, -96f), new Vector2(700f, 38f));
-            var titleOutline = title.gameObject.AddComponent<Outline>();
-            titleOutline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
-            titleOutline.effectDistance = new Vector2(2f, -2f);
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(BannersCenterX, -92f), new Vector2(700f, 70f));
+            PixelTextEffect.ApplyGold(title).OutlineColor = new Color(0.12f, 0.05f, 0.02f, 1f);
 
             classCards = new Button[ClassCatalog.All.Length];
             bannerCloths = new RectTransform[classCards.Length];
@@ -663,11 +663,13 @@ namespace ShardsOfTheRealm.UI
             }
 
             var inner = DetailBoxSize.x - 2f * DetailPad;
-            classDescription = DetailLabel(box, "Header", 26, TextAnchor.MiddleCenter, DescriptionColor,
-                new Vector2(0f, -28f), new Vector2(inner, 32f));
+            classDescription = DetailLabel(box, "Header", 32, TextAnchor.MiddleCenter, DescriptionColor,
+                new Vector2(0f, -28f), new Vector2(inner, 40f));
             classDescription.supportRichText = true;
+            classDescription.font = UiFonts.Title;
+            classDescription.fontSize = 32;
             // Rol iki satıra kırılabilir.
-            classRole = DetailLabel(box, "Role", 14, TextAnchor.MiddleCenter, RoleColor, new Vector2(0f, -60f), new Vector2(inner, 40f));
+            classRole = DetailLabel(box, "Role", 12, TextAnchor.MiddleCenter, RoleColor, new Vector2(0f, -60f), new Vector2(inner, 40f));
 
             // Tek sütun: genel bakış, kontroller, sınıf özelliği; yükseklikleri yazıya göre (LayoutDetails).
             var columns = HudFactory.Rect(box, "Columns", new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
@@ -679,19 +681,19 @@ namespace ShardsOfTheRealm.UI
             rule.raycastTarget = false;
             Place(rule.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -106f), new Vector2(inner, 2f));
 
-            classOverview = DetailLabel(columns, "Overview", 13, TextAnchor.UpperLeft, DescriptionColor,
+            classOverview = DetailLabel(columns, "Overview", 12, TextAnchor.UpperLeft, DescriptionColor,
                 new Vector2(0f, -ColumnsTop), new Vector2(inner, 100f));
-            classControlsTitle = DetailLabel(columns, "ControlsTitle", 15, TextAnchor.UpperLeft, CardGold,
+            classControlsTitle = DetailLabel(columns, "ControlsTitle", 16, TextAnchor.UpperLeft, CardGold,
                 Vector2.zero, new Vector2(inner, 22f));
-            classControls = DetailLabel(columns, "Controls", 13, TextAnchor.UpperLeft, DescriptionColor,
+            classControls = DetailLabel(columns, "Controls", 12, TextAnchor.UpperLeft, DescriptionColor,
                 Vector2.zero, new Vector2(inner, 74f));
-            classFeatureTitle = DetailLabel(columns, "FeatureTitle", 15, TextAnchor.UpperLeft, FeatureColor,
+            classFeatureTitle = DetailLabel(columns, "FeatureTitle", 16, TextAnchor.UpperLeft, FeatureColor,
                 Vector2.zero, new Vector2(inner, 22f));
-            classFeature = DetailLabel(columns, "Feature", 13, TextAnchor.UpperLeft, DescriptionColor,
+            classFeature = DetailLabel(columns, "Feature", 12, TextAnchor.UpperLeft, DescriptionColor,
                 Vector2.zero, new Vector2(inner, 100f));
             // Uzun panelde sıkı satır aralığı: en uzun sınıf da sığsın.
             foreach (var body in new[] { classOverview, classControls, classFeature })
-                body.lineSpacing = 1.18f;
+                body.lineSpacing = 1.1f;
             ShowClassDescription(-1);
         }
 
@@ -702,7 +704,7 @@ namespace ShardsOfTheRealm.UI
             label.supportRichText = true;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;
-            label.lineSpacing = 1.22f;
+            label.lineSpacing = 1.1f;
             Place(label.rectTransform, new Vector2(0.5f, 1f), position, dimensions);
             return label;
         }
@@ -749,12 +751,10 @@ namespace ShardsOfTheRealm.UI
                 padlock.gameObject.SetActive(!option.Unlocked);
             }
 
-            var name = HudFactory.Label(cloth, "Name", font, 20, TextAnchor.MiddleCenter, CardGold);
+            var name = HudFactory.Label(cloth, "Name", UiFonts.Title, 32, TextAnchor.MiddleCenter, CardGold);
             LocalizedText.Set(name, option.NameKey);
-            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -BannerNameTop), new Vector2(BannerSize.x, 28f));
-            var outline = name.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            Place(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -BannerNameTop), new Vector2(BannerSize.x, 36f));
+            PixelTextEffect.Apply(name).OutlineColor = new Color(0.12f, 0.05f, 0.02f, 1f);
 
             var card = rect.gameObject.AddComponent<Button>();
             card.targetGraphic = band;
@@ -823,16 +823,14 @@ namespace ShardsOfTheRealm.UI
             return color;
         }
 
-        /// <summary>Logonun bir satırı: altın yazı, koyu kalın dış çizgi; top: grubun üstünden aşağı.</summary>
+        /// <summary>Logonun bir satırı: gotik başlık fontu, altın renk geçişi, koyu piksel kontur; top: grubun üstünden aşağı.</summary>
         private Text LogoLine(RectTransform group, string name, string textKey, int size, float top, float height)
         {
-            var label = HudFactory.Label(group, name, font, size, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            var label = HudFactory.Label(group, name, UiFonts.Title, size, TextAnchor.MiddleCenter, Color.white);
             LocalizedText.Set(label, textKey);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(MenuWidth, height));
-            var outline = label.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            PixelTextEffect.ApplyGold(label).OutlineColor = new Color(0.12f, 0.05f, 0.02f, 1f);
             return label;
         }
 
@@ -868,9 +866,7 @@ namespace ShardsOfTheRealm.UI
             // Tabletin uçlarındaki rünlerin arasına.
             text.rectTransform.offsetMin = new Vector2(dimensions.x * 0.16f, 4f);
             text.rectTransform.offsetMax = new Vector2(-dimensions.x * 0.16f, 0f);
-            var outline = text.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.08f, 0.04f, 0.12f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            PixelTextEffect.Apply(text).OutlineColor = new Color(0.08f, 0.04f, 0.12f, 1f);
             rect.gameObject.AddComponent<MenuButton>().Configure(text, glow);
             if (!string.IsNullOrEmpty(labelKey))
                 LocalizedText.Set(button, labelKey);

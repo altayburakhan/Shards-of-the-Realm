@@ -304,7 +304,7 @@ namespace ShardsOfTheRealm.EditorTools
             cue.pivot = new Vector2(0.5f, 0.5f);
             var plus = HudFactory.Label(cue, "Plus", font, 8, TextAnchor.MiddleCenter, PlayerHud.GritReady);
             plus.text = "+";
-            plus.gameObject.AddComponent<Outline>().effectColor = new Color(0.04f, 0.03f, 0.07f, 1f);
+            PixelTextEffect.Apply(plus).OutlineColor = new Color(0.04f, 0.03f, 0.07f, 1f);
             Place(plus.rectTransform, new Vector2(-BashCueSize.x / 2f + 4f, 0f), new Vector2(8f, BashCueSize.y));
             var cap = HudFactory.Fill(cue, "Cap", Color.white);
             cap.sprite = HudSprite(HudArtFolder + "hud_key_lmb.png");

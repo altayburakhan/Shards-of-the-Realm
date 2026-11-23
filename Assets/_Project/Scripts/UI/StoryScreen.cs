@@ -298,9 +298,7 @@ namespace ShardsOfTheRealm.UI
             captionRect.anchorMin = captionRect.anchorMax = captionRect.pivot = new Vector2(0.5f, 0f);
             captionRect.anchoredPosition = new Vector2(0f, 30f);
             captionRect.sizeDelta = new Vector2(1160f, 104f);
-            var outline = caption.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.05f, 0.02f, 0.08f, 1f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            PixelTextEffect.Apply(caption).OutlineColor = new Color(0.05f, 0.02f, 0.08f, 1f);
 
             hint = HudFactory.Label(root, "Hint", font, 20, TextAnchor.UpperRight, new Color(1f, 1f, 1f, 0.45f));
             hint.horizontalOverflow = HorizontalWrapMode.Overflow;

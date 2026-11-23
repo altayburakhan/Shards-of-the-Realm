@@ -14,10 +14,12 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string SourceFontPath = "Assets/_Project/Fonts/PressStart2P-Regular.ttf";
         /// <summary>
-        /// Arayüz yazıları: VT323'ün (OFL) ince, tek piksel çizgili kopyası; ölçeği Press Start 2P'nin puntolarına
-        /// uyduruldu (aynı puntoda aynı boy), bu yüzden puntolar değişmeden kullanılır.
+        /// Arayüz gövde yazıları: Tiny5'in (OFL) büyütülmüş kopyası (UiFonts.Body); 8 puntoda eski VT323-UI boyunda,
+        /// bu yüzden puntolar değişmeden kullanılır.
         /// </summary>
-        public const string UiFontPath = "Assets/_Project/Fonts/VT323-UI.ttf";
+        public const string UiFontPath = "Assets/_Project/Resources/Fonts/Tiny5-UI.ttf";
+        /// <summary>Başlık ve logo fontu: Jacquard 12'nin (OFL) kopyası (UiFonts.Title); 16 puntoda tek piksel.</summary>
+        public const string TitleFontPath = "Assets/_Project/Resources/Fonts/Jacquard12-UI.ttf";
         public const string Characters = "0123456789!+-";
         public const string PromptCharacters =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~çÇğĞıİöÖşŞüÜ";

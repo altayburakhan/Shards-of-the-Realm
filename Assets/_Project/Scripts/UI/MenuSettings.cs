@@ -194,9 +194,7 @@ namespace ShardsOfTheRealm.UI
             var title = HudFactory.Label(window, "Title", font, Mathf.RoundToInt(8f * Scale), TextAnchor.MiddleCenter, TitleColor);
             LocalizedText.Set(title, "settings.title");
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var outline = title.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.1f, 0.05f, 0.02f);
-            outline.effectDistance = new Vector2(Scale, -Scale);
+            PixelTextEffect.Apply(title).OutlineColor = new Color(0.1f, 0.05f, 0.02f);
             var titleRect = title.rectTransform;
             titleRect.anchorMin = titleRect.anchorMax = titleRect.pivot = new Vector2(0.5f, 1f);
             titleRect.anchoredPosition = new Vector2(0f, -9f * Scale);

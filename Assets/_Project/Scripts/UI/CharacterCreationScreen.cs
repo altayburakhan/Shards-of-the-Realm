@@ -366,8 +366,10 @@ namespace ShardsOfTheRealm.UI
             if (backgroundSprite == null)
                 background.color = new Color(0.08f, 0.07f, 0.1f, 1f);
 
-            var title = HudFactory.Label(root, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
-            Place(title.rectTransform, new Vector2(0f, 160f), new Vector2(600f, 20f));
+            var title = HudFactory.Label(root, "Title", UiFonts.Title, TitleSize * 3 / 2, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(title);
+            // Önizlemenin üstünde, Geri ile pencere arasında.
+            Place(title.rectTransform, new Vector2(-128f, 159f), new Vector2(180f, 28f));
             LocalizedText.Set(title, "creation.title");
 
             BuildPreview(root);
@@ -406,7 +408,8 @@ namespace ShardsOfTheRealm.UI
                 HudFactory.Frame(window);
 
             var plank = PanelSize.y * 0.5f - 21f;
-            var heading = HudFactory.Label(window, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
+            var heading = HudFactory.Label(window, "Title", UiFonts.Title, TitleSize, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(heading);
             Place(heading.rectTransform, new Vector2(0f, plank), new Vector2(PanelSize.x, 20f));
             LocalizedText.Set(heading, "creation.appearance");
 

@@ -253,7 +253,7 @@ namespace ShardsOfTheRealm.UI
             countRect.anchorMax = Vector2.one;
             countRect.offsetMin = new Vector2(0f, -2f);
             countRect.offsetMax = new Vector2(3f, 0f);
-            count.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.02f, 0.04f, 1f);
+            PixelTextEffect.Apply(count).OutlineColor = new Color(0.05f, 0.02f, 0.04f, 1f);
             root.gameObject.AddComponent<HudHoverTip>().Bind(tooltip, this, index);
             return (icon, count, root.gameObject);
         }

@@ -393,7 +393,7 @@ namespace ShardsOfTheRealm.UI
         private static Text CountLabel(RectTransform slot, Font font)
         {
             var count = HudFactory.Label(slot, "Count", font, 8, TextAnchor.LowerRight, new Color(1f, 0.9f, 0.5f));
-            count.gameObject.AddComponent<Outline>().effectColor = new Color(0.04f, 0.03f, 0.07f, 1f);
+            PixelTextEffect.Apply(count).OutlineColor = new Color(0.04f, 0.03f, 0.07f, 1f);
             var countRect = count.rectTransform;
             countRect.anchorMin = countRect.anchorMax = countRect.pivot = new Vector2(1f, 0f);
             countRect.anchoredPosition = new Vector2(-7f, 7f);

@@ -11,7 +11,7 @@ namespace ShardsOfTheRealm.UI
     {
         public static readonly Color ButtonColor = new Color(0.35f, 0.28f, 0.2f, 1f);
 
-        public static Font DefaultFont() => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        public static Font DefaultFont() => UiFonts.Body;
 
         public static Text CreateText(Transform parent, string name, string content, Font font, int size, float width, float height)
         {
@@ -26,6 +26,7 @@ namespace ShardsOfTheRealm.UI
             text.raycastTarget = false;
             // Sığmasa bile yazı kaybolmasın (Unity sığmayan satırı hiç çizmez).
             text.verticalOverflow = VerticalWrapMode.Overflow;
+            PixelTextEffect.Apply(text);
             var element = go.GetComponent<LayoutElement>();
             element.preferredHeight = height;
             element.preferredWidth = width;
@@ -69,6 +70,7 @@ namespace ShardsOfTheRealm.UI
             text.color = Color.white;
             text.raycastTarget = false;
             text.verticalOverflow = VerticalWrapMode.Overflow;
+            PixelTextEffect.Apply(text);
 
             return go.GetComponent<Button>();
         }

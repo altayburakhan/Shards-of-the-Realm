@@ -428,9 +428,7 @@ namespace ShardsOfTheRealm.UI
             title = HudFactory.Label(window, "Title", font, 8, TextAnchor.MiddleCenter, Color.white);
             title.text = RunSummary.DefeatTitle;
             // Pirinç plakanın üstünde okunsun: koyu dış çizgi.
-            var outline = title.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.1f, 0.05f, 0.02f);
-            outline.effectDistance = new Vector2(1f, -1f);
+            PixelTextEffect.Apply(title).OutlineColor = new Color(0.1f, 0.05f, 0.02f);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -9f), new Vector2(76f, 18f));
 
             // Ulaşılan bölüm: başlığın altında büyük altın yazı.

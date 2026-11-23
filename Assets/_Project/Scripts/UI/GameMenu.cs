@@ -1793,9 +1793,7 @@ namespace ShardsOfTheRealm.UI
 
             barTip = HudFactory.Label(bar, "Tip", font, 8, TextAnchor.MiddleLeft, MenuWidgets.ButtonText);
             barTip.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var outline = barTip.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.05f, 0.03f, 0.02f);
-            outline.effectDistance = new Vector2(1f, -1f);
+            PixelTextEffect.Apply(barTip).OutlineColor = new Color(0.05f, 0.03f, 0.02f);
             Place(barTip.rectTransform, new Vector2(1f, 0.5f), new Vector2(4f, 0f), new Vector2(120f, 12f));
             barTip.rectTransform.pivot = new Vector2(0f, 0.5f);
             barTip.transform.localScale = Vector3.one / BarScale;

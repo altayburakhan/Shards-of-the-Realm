@@ -366,9 +366,7 @@ namespace ShardsOfTheRealm.UI
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
             rect.sizeDelta = dimensions;
-            var outline = label.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.05f, 0.02f, 0.08f, 1f);
-            outline.effectDistance = new Vector2(1f, -1f);
+            PixelTextEffect.Apply(label).OutlineColor = new Color(0.05f, 0.02f, 0.08f, 1f);
             return label;
         }
 

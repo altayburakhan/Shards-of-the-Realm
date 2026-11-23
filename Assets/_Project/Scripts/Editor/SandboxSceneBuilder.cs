@@ -1050,6 +1050,7 @@ namespace ShardsOfTheRealm.EditorTools
             text.alignment = anchor;
             text.color = Color.white;
             text.supportRichText = true;
+            PixelTextEffect.Apply(text);
             return text;
         }
 

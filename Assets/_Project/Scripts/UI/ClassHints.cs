@@ -197,6 +197,7 @@ namespace ShardsOfTheRealm.UI
                 text.color = new Color(1f, 1f, 1f, 0.55f);
                 text.raycastTarget = false;
                 text.text = "x";
+                PixelTextEffect.Apply(text);
             }
         }
 

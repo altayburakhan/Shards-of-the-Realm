@@ -171,7 +171,7 @@ namespace ShardsOfTheRealm.UI
                 if (font == null)
                     continue;
                 var text = HudFactory.Label(seal, "Number", font, 8, TextAnchor.MiddleCenter, SkillBar.MageKeyText);
-                text.gameObject.AddComponent<Outline>().effectColor = new Color(0.02f, 0.03f, 0.08f, 1f);
+                PixelTextEffect.Apply(text).OutlineColor = new Color(0.02f, 0.03f, 0.08f, 1f);
                 var rect = text.rectTransform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                 rect.sizeDelta = new Vector2(12f, 10f);

@@ -121,10 +121,9 @@ namespace ShardsOfTheRealm.UI
             text.raycastTarget = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
-            // Okunurluk için koyu gölge.
-            var shadow = go.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
-            shadow.effectDistance = new Vector2(1f, -1f);
+            // Açık renkli yazıya piksel kontur ve gölge (okunurluk); koyu mürekkep yazı sade kalır.
+            if (PixelTextEffect.IsLight(color))
+                PixelTextEffect.Apply(text);
             return text;
         }
 
