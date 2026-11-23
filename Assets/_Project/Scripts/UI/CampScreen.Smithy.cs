@@ -169,7 +169,8 @@ namespace ShardsOfTheRealm.UI
             Place(bottomShade.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(4000f, 80f));
             bottomShade.rectTransform.pivot = new Vector2(0.5f, 0f);
 
-            smithyTitle = HudFactory.Label(smithyStage, "Title", font, 28, TextAnchor.MiddleCenter, GoldText);
+            smithyTitle = HudFactory.Label(smithyStage, "Title", UiFonts.Title, 32, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(smithyTitle);
             Place(smithyTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(800f, 36f));
             smithyHint = HudFactory.Label(smithyStage, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, SmithyInk);
             smithyHint.horizontalOverflow = HorizontalWrapMode.Wrap;

@@ -585,7 +585,8 @@ namespace ShardsOfTheRealm.UI
             else
                 HudFactory.Frame(window);
 
-            var title = HudFactory.Label(window, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
+            var title = HudFactory.Label(window, "Title", UiFonts.Title, TitleSize, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(title);
             Place(title.rectTransform, new Vector2(0f, PlankY), new Vector2(WindowSize.x, 24f));
             LocalizedText.Set(title, "scrolls.title");
 

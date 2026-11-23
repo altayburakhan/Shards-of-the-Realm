@@ -484,7 +484,8 @@ namespace ShardsOfTheRealm.UI
             HudFactory.Fill(panel.transform, "Dim", Dim).raycastTarget = true;
             var root = (RectTransform)panel.transform;
 
-            var title = HudFactory.Label(root, "Title", font, TitleSize, TextAnchor.MiddleCenter, Gold);
+            var title = HudFactory.Label(root, "Title", UiFonts.Title, TitleSize, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(title);
             Place(title.rectTransform, new Vector2(0f, CardY + CardSize.y * 0.5f + 28f), new Vector2(600f, 20f));
             LocalizedText.Set(title, "upgrades.title");
             titleText = title;

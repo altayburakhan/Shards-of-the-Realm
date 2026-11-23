@@ -554,6 +554,9 @@ namespace ShardsOfTheRealm.UI
             // Parşömende yazı düz mürekkep: HUD yazılarının koyu gölgesi yok.
             foreach (var shadow in label.GetComponents<Shadow>())
                 DestroyImmediate(shadow);
+            var effect = label.GetComponent<PixelTextEffect>();
+            if (effect != null)
+                DestroyImmediate(effect);
             var textRect = label.rectTransform;
             textRect.anchorMin = textRect.anchorMax = textRect.pivot = new Vector2(0f, 1f);
             textRect.anchoredPosition = Vector2.zero;

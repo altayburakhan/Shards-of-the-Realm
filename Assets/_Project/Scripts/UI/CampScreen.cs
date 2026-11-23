@@ -432,9 +432,10 @@ namespace ShardsOfTheRealm.UI
             var shade = HudFactory.Fill(root, "Shade", new Color(0f, 0f, 0f, 0.35f));
             shade.raycastTarget = false;
 
-            var title = HudFactory.Label(root, "Title", font, 32, TextAnchor.MiddleCenter, GoldText);
+            var title = HudFactory.Label(root, "Title", UiFonts.Title, 48, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(title);
             title.text = Loc.Format("camp.title", ClassName(ClassCatalog.SelectedClassId));
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(700f, 44f));
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(700f, 56f));
 
             BuildBank(root);
 
@@ -522,7 +523,8 @@ namespace ShardsOfTheRealm.UI
             if (frame != null)
                 HudFactory.Sliced(window, "Frame", frame, false, PixelScale);
 
-            var title = HudFactory.Label(window, "Title", font, 24, TextAnchor.MiddleCenter, GoldText);
+            var title = HudFactory.Label(window, "Title", UiFonts.Title, 32, TextAnchor.MiddleCenter, Color.white);
+            PixelTextEffect.ApplyGold(title);
             title.text = Loc.Get("camp.reset_title");
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(600f, 30f));
 
