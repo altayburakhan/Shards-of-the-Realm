@@ -21,7 +21,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Üstüne gelinince dönme hızı (derece/saniye).</summary>
         private const float GearSpin = 120f;
         private const float WindowWidth = 250f;
-        private const float WindowHeight = 262f;
+        private const float WindowHeight = 288f;
         private const float RowTop = -48f;
         private const float RowStep = 28f;
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
@@ -38,6 +38,8 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Slider effectsSlider;
         [SerializeField] private Slider enemiesSlider;
         [SerializeField] private Button languageButton;
+        [Tooltip("Tuşlar penceresini açar (KeyBindingsWindow). Telefonda yok.")]
+        [SerializeField] private Button keysButton;
 
         private MenuButton gearHover;
 
@@ -81,7 +83,7 @@ namespace ShardsOfTheRealm.UI
         {
             get
             {
-                if (Time.frameCount == closedFrame)
+                if (Time.frameCount == closedFrame || KeyBindingsWindow.BlocksBack)
                     return true;
                 foreach (var settings in FindObjectsByType<MenuSettings>(FindObjectsSortMode.None))
                     if (settings.IsOpen)
@@ -142,6 +144,11 @@ namespace ShardsOfTheRealm.UI
             OnClick(backButton, Close);
             if (languageButton != null)
                 OnClick(languageButton, NextLanguage);
+            if (keysButton != null)
+            {
+                OnClick(keysButton, () => KeyBindingsWindow.Open());
+                keysButton.transform.parent.gameObject.SetActive(!Core.PlatformInfo.IsMobile);
+            }
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(musicSlider, v => AudioPrefs.Music = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
@@ -154,7 +161,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (gearHover != null && gearHover.IsHovered)
                 gearButton.transform.Rotate(0f, 0f, -GearSpin * Time.unscaledDeltaTime);
-            if (IsOpen && UiInput.BackPressed)
+            if (IsOpen && UiInput.BackPressed && !KeyBindingsWindow.BlocksBack)
                 Close();
         }
 
@@ -222,6 +229,9 @@ namespace ShardsOfTheRealm.UI
             effectsSlider = Row(window, "Effects", "settings.effects", 2);
             enemiesSlider = Row(window, "Enemies", "settings.enemies", 3);
             languageButton = MenuWidgets.LanguageRow(window, font, (RowTop - RowStep * 4f - 4f) * Scale, Scale, buttonFrame);
+            keysButton = MenuWidgets.ButtonRow(window, "Keys", "settings.keys", font, (RowTop - RowStep * 5f - 2f) * Scale, Scale,
+                buttonFrame);
+            LocalizedText.Set(keysButton, "settings.keys.open");
             backButton = MenuWidgets.FramedButton(window, UiSfx.BackButtonName, Loc.Get("common.back"), font,
                 Mathf.RoundToInt(8f * Scale), buttonFrame, null, Scale, new Vector2(0.5f, 0f), new Vector2(0f, 34f * Scale),
                 new Vector2(84f, 22f) * Scale);

@@ -1576,6 +1576,12 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
+            // Tuşlar penceresi açıkken (ya da Esc ile bu karede kapandıysa) kısayollar ve Esc / B ona ait.
+            if (KeyBindingsWindow.BlocksBack)
+            {
+                Animate();
+                return;
+            }
             var keyboard = Keyboard.current;
             if (keyboard != null)
             {
@@ -1662,11 +1668,14 @@ namespace ShardsOfTheRealm.UI
             return null;
         }
 
+        /// <summary>Sekmelerin kısayol eylemleri (tuşları ayarlardan değişir: KeyBindings).</summary>
+        public static readonly string[] TabActions = { "inventory", "map", "skills", null };
+
         private static Tab? PressedTab(Keyboard keyboard)
         {
-            for (var i = 0; i < TabKeys.Length; i++)
+            for (var i = 0; i < TabActions.Length; i++)
             {
-                if (TabKeys[i].HasValue && keyboard[TabKeys[i].Value].wasPressedThisFrame)
+                if (TabActions[i] != null && Gameplay.Player.KeyBindings.WasPressed(TabActions[i]))
                     return (Tab)i;
             }
             return null;
@@ -2167,6 +2176,11 @@ namespace ShardsOfTheRealm.UI
                     DisplaySettings.NextResolution();
                     RefreshDisplaySettings();
                 });
+                y -= 52f;
+                var keysButton = MenuWidgets.ButtonRow(page, "Keys", "settings.keys", font, y, Fine, null);
+                Column(keysButton.transform.parent, SettingsColumnX);
+                LocalizedText.Set(keysButton, "settings.keys.open");
+                keysButton.onClick.AddListener(() => KeyBindingsWindow.Open());
             }
             RefreshDisplaySettings();
         }
