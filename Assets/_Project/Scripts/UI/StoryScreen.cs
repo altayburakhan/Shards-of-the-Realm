@@ -250,7 +250,7 @@ namespace ShardsOfTheRealm.UI
             if (!IsPlaying)
                 return;
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (UiInput.BackPressed)
             {
                 skipAll = true;
                 return;

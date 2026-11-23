@@ -1554,15 +1554,45 @@ namespace ShardsOfTheRealm.UI
                 var pressed = PressedTab(keyboard);
                 if (pressed.HasValue)
                     Toggle(pressed.Value);
-                else if (IsOpen && keyboard.escapeKey.wasPressedThisFrame)
-                    Close();
             }
+            GamepadInput();
             if (IsOpen && CurrentTab == Tab.Map)
             {
                 MapInput();
                 RefreshMap();
             }
             Animate();
+        }
+
+        /// <summary>
+        /// Kol ve Esc: Select envanteri açar / menüyü kapatır; açıkken LB/RB sekme değiştirir, B ya da Esc kapatır.
+        /// </summary>
+        private void GamepadInput()
+        {
+            if (UiInput.GameMenuPressed)
+            {
+                if (IsOpen)
+                    Close();
+                else
+                    Open(Tab.Inventory);
+                return;
+            }
+            if (!IsOpen)
+                return;
+            if (UiInput.BackPressed)
+            {
+                Close();
+                return;
+            }
+            var pad = Gamepad.current;
+            if (pad == null)
+                return;
+            var step = pad.rightShoulder.wasPressedThisFrame ? 1 : pad.leftShoulder.wasPressedThisFrame ? -1 : 0;
+            if (step != 0)
+            {
+                var count = System.Enum.GetValues(typeof(Tab)).Length;
+                ShowTab((Tab)(((int)CurrentTab + step + count) % count));
+            }
         }
 
         /// <summary>Açılış ve ayrıntı kutusunun belirmesi (oyun durmuşken de: Time.unscaledTime).</summary>

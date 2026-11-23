@@ -68,8 +68,26 @@ namespace ShardsOfTheRealm.UI
 
         public void Close()
         {
+            if (panel != null && panel.activeSelf)
+                closedFrame = Time.frameCount;
             if (panel != null)
                 panel.SetActive(false);
+        }
+
+        private static int closedFrame = -1;
+
+        /// <summary>Ayarlar açık ya da bu karede kapandı: aynı Esc / B arkadaki ekranı da geri götürmesin.</summary>
+        public static bool BlocksBack
+        {
+            get
+            {
+                if (Time.frameCount == closedFrame)
+                    return true;
+                foreach (var settings in FindObjectsByType<MenuSettings>(FindObjectsSortMode.None))
+                    if (settings.IsOpen)
+                        return true;
+                return false;
+            }
         }
 
         /// <summary>Kaydırıcıları kayıtlı ayarlara getirir.</summary>
@@ -136,8 +154,7 @@ namespace ShardsOfTheRealm.UI
         {
             if (gearHover != null && gearHover.IsHovered)
                 gearButton.transform.Rotate(0f, 0f, -GearSpin * Time.unscaledDeltaTime);
-            var keyboard = Keyboard.current;
-            if (IsOpen && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (IsOpen && UiInput.BackPressed)
                 Close();
         }
 

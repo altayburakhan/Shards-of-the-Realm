@@ -177,8 +177,9 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
-            var keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || GameMenu.BlocksPause)
+            // Esc ve Start açar/kapatır; kolun B'si yalnız açıkken geri götürür (oyunda B büyücünün Su elementi).
+            var back = UiInput.BackPressed && IsOpen;
+            if ((!UiInput.PausePressed && !back) || GameMenu.BlocksPause)
                 return;
             if (IsShowingSettings)
                 ShowMenu();

@@ -385,7 +385,17 @@ namespace ShardsOfTheRealm.UI
                 var t = (Time.unscaledTime - node.PunchedAt) / PunchSeconds;
                 node.Rect.localScale = Vector3.one * (t >= 0f && t < 1f ? 1f + 0.15f * Mathf.Sin(t * Mathf.PI) : 1f);
             }
+            // Kolun B'si / Esc: Demirci açıksa onu kapatır (UpdateSmithy), değilse onay penceresini, o da yoksa menüye döner.
+            var back = UiInput.BackPressed && Application.isPlaying;
+            var smithyWasOpen = IsSmithyOpen;
             UpdateSmithy();
+            if (back && !smithyWasOpen)
+            {
+                if (confirm != null && confirm.activeSelf)
+                    CloseConfirm();
+                else
+                    Back();
+            }
         }
 
         /// <summary>Kasaya altın ekler (test aracı); eksi değer düşer, kasa 0'ın altına inmez.</summary>

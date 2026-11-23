@@ -438,8 +438,7 @@ namespace ShardsOfTheRealm.UI
             UpdateWorkshopShowcase();
             UpdateCrucibleShowcase();
 
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && (confirm == null || !confirm.activeSelf))
+            if (UiInput.BackPressed && (confirm == null || !confirm.activeSelf))
                 CloseSmithy();
         }
 

@@ -373,6 +373,10 @@ namespace ShardsOfTheRealm.UI
             UpdateCrystal(time);
             UpdateLogo(time);
             UpdateBanners(time);
+            // Kolun B'si / Esc sınıf seçiminden ana menüye döner (jenerik kendi tuşlarını okur).
+            if (Application.isPlaying && IsClassSelectShown && credits == null && UiInput.BackPressed &&
+                !MenuSettings.BlocksBack)
+                FadeTo(ShowMain);
         }
 
         // Bir menü düğmesinin üstüne gelince gökteki kristal nabız gibi atar; boşta yavaşça nefes alır.

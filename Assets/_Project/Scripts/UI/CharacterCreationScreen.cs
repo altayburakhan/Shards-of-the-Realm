@@ -219,8 +219,7 @@ namespace ShardsOfTheRealm.UI
         private void Update()
         {
             ShowFrame(Time.unscaledTime);
-            var keyboard = Keyboard.current;
-            if (Application.isPlaying && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (Application.isPlaying && UiInput.BackPressed)
                 Back();
         }
 
