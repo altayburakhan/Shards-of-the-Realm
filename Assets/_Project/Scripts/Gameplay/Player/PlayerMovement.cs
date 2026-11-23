@@ -98,6 +98,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             body.gravityScale = 0f;
             body.freezeRotation = true;
             stagger = GetComponent<Stagger>();
+            // Ayak tozu (SHA-106): prefab'a dokunmadan çalışma anında.
+            if (GetComponent<FootDust>() == null)
+                gameObject.AddComponent<FootDust>();
 
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
