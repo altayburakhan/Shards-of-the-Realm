@@ -23,7 +23,7 @@ namespace ShardsOfTheRealm.UI
         private const string AffordHexWorkshop = "#9CF08A";
         private const float RackWidth = 336f;
         private const float InfoWidth = 404f;
-        private const float RackRowHeight = 58f;
+        private const float RackRowHeight = 54f;
         private const float ShowcaseIcon = 128f;
         private const float TrackCell = 8f;
         private const float TrackGap = 2f;
@@ -90,8 +90,10 @@ namespace ShardsOfTheRealm.UI
             BuildInfo(area);
             BuildShowcase(area);
 
-            forgeButton = MenuWidgets.FramedButton(area, "Forge", Loc.Get("smithy.forge"), font, 22, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(WorkshopColumnX, PanelBottom + 30f), new Vector2(250f, 54f));
+            // Asıl iş: örsün altında büyük, pirinç kenarlı levha.
+            forgeButton = ForgedButton(area, "Forge", Loc.Get("smithy.forge"), 24, new Vector2(0.5f, 0f),
+                new Vector2(WorkshopColumnX, PanelBottom + 26f), new Vector2(260f, 56f));
+            SetForgedActive(forgeButton, true);
             forgeLabel = forgeButton.GetComponentInChildren<Text>();
             forgeButton.onClick.AddListener(() =>
             {
@@ -99,7 +101,7 @@ namespace ShardsOfTheRealm.UI
                     UpgradePiece(selectedPiece);
             });
 
-            floatText = HudFactory.Label(parent, "FloatText", font, 26, TextAnchor.MiddleCenter, GoldText);
+            floatText = HudFactory.Label(parent, "FloatText", font, 24, TextAnchor.MiddleCenter, GoldText);
             Place(floatText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 40f));
             floatText.enabled = false;
             floatFade = floatText.gameObject.AddComponent<CanvasGroup>();
@@ -116,13 +118,13 @@ namespace ShardsOfTheRealm.UI
             var y = -34f;
             foreach (var subclass in subclasses)
             {
-                var header = HudFactory.Label(rack, "Header" + subclass, font, 18, TextAnchor.MiddleLeft, GoldText);
+                var header = HudFactory.Label(rack, "Header" + subclass, font, 20, TextAnchor.MiddleLeft, Color.white);
                 header.text = Loc.Get("subclass." + subclass.ToLowerInvariant() + ".name");
                 Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(34f, y), new Vector2(268f, 24f));
                 header.rectTransform.pivot = new Vector2(0f, 1f);
-                var kit = MenuWidgets.FramedButton(rack, "Kit" + subclass, Loc.Get("camp.kit_choose"), font, 12, frame, null,
-                    PixelScale, new Vector2(0f, 1f), new Vector2(32f, y - 28f), new Vector2(272f, 28f), false);
-                ((RectTransform)kit.transform).pivot = new Vector2(0f, 1f);
+                PixelTextEffect.ApplyGold(header);
+                var kit = ForgedButton(rack, "Kit" + subclass, Loc.Get("camp.kit_choose"), 12, new Vector2(0f, 1f),
+                    new Vector2(30f, y - 28f), new Vector2(276f, 30f), null, false);
                 var kitLabel = kit.GetComponentInChildren<Text>();
                 var chosen = subclass;
                 kit.onClick.AddListener(() => ChooseKit(classId, chosen));
@@ -144,17 +146,20 @@ namespace ShardsOfTheRealm.UI
             var row = new RackRow { Piece = piece };
             row.Highlight = HudFactory.Fill(rect, "Highlight", new Color(1f, 1f, 1f, 0f));
             row.Highlight.raycastTarget = true;
+            // Seçili satır: köz ışığı vuran dövme levha (düz turuncu kutu değil).
+            if (buttonHover != null)
+                HudFactory.SetSliced(row.Highlight, buttonHover, false, ButtonPixelScale);
             var slot = HudFactory.Rect(rect, "Slot", new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(48f, 48f));
             HudFactory.Fill(slot, "Back", new Color(0f, 0f, 0f, 0.55f));
             if (frame != null)
                 HudFactory.Sliced(slot, "Frame", frame, false, PixelScale);
             var preview = CraftedGear.CreateItem(piece, 1);
             row.Icon = HudFactory.Icon(slot, "Icon", preview != null ? EquipmentPickup.IconOf(preview) : null, new Vector2(36f, 36f));
-            row.Name = HudFactory.Label(rect, "Name", font, 13, TextAnchor.LowerLeft, SmithyInk);
+            row.Name = HudFactory.Label(rect, "Name", font, 16, TextAnchor.LowerLeft, SmithyInk);
             row.Name.supportRichText = true;
             Place(row.Name.rectTransform, new Vector2(0f, 0.5f), new Vector2(62f, 10f), new Vector2(214f, 20f));
             row.Name.rectTransform.pivot = new Vector2(0f, 0.5f);
-            row.Level = HudFactory.Label(rect, "Level", font, 11, TextAnchor.UpperLeft, SmithyMuted);
+            row.Level = HudFactory.Label(rect, "Level", font, 12, TextAnchor.UpperLeft, SmithyMuted);
             row.Level.supportRichText = true;
             Place(row.Level.rectTransform, new Vector2(0f, 0.5f), new Vector2(62f, -10f), new Vector2(214f, 18f));
             row.Level.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -181,7 +186,7 @@ namespace ShardsOfTheRealm.UI
             infoNow.rectTransform.pivot = new Vector2(0f, 1f);
 
             infoFeaturesTitle = SectionTitle(info, "FeaturesTitle", string.Empty, new Vector2(pad, -138f), width);
-            infoFeatures = HudFactory.Label(info, "Features", font, 11, TextAnchor.UpperLeft, SmithyInk);
+            infoFeatures = HudFactory.Label(info, "Features", font, 12, TextAnchor.UpperLeft, SmithyInk);
             infoFeatures.supportRichText = true;
             infoFeatures.horizontalOverflow = HorizontalWrapMode.Wrap;
             infoFeatures.lineSpacing = 1.2f;
@@ -198,7 +203,7 @@ namespace ShardsOfTheRealm.UI
 
         private Text SectionTitle(RectTransform parent, string name, string text, Vector2 position, float width)
         {
-            var title = HudFactory.Label(parent, name, font, 14, TextAnchor.MiddleLeft, GoldText);
+            var title = HudFactory.Label(parent, name, font, 16, TextAnchor.MiddleLeft, GoldText);
             title.text = text;
             Place(title.rectTransform, new Vector2(0f, 1f), position, new Vector2(width, 20f));
             title.rectTransform.pivot = new Vector2(0f, 1f);
@@ -213,13 +218,15 @@ namespace ShardsOfTheRealm.UI
             var column = new Vector2(WorkshopColumnX, 0f);
             showcaseName = HudFactory.Label(area, "PieceName", font, 24, TextAnchor.MiddleCenter, Color.white);
             showcaseName.supportRichText = true;
-            Place(showcaseName.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -104f), new Vector2(500f, 30f));
-            showcaseTier = HudFactory.Label(area, "PieceTier", font, 14, TextAnchor.MiddleCenter, SmithyInk);
+            Place(showcaseName.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -100f), new Vector2(500f, 30f));
+            PixelTextEffect.Apply(showcaseName);
+            showcaseTier = HudFactory.Label(area, "PieceTier", font, 16, TextAnchor.MiddleCenter, SmithyInk);
             showcaseTier.supportRichText = true;
-            Place(showcaseTier.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -136f), new Vector2(500f, 20f));
+            Place(showcaseTier.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -138f), new Vector2(500f, 20f));
+            PixelTextEffect.Apply(showcaseTier);
 
             // 40 çentik: aşama başlangıçları uzun ve altın kenarlı, sonda tier atlatma kristali.
-            var track = HudFactory.Rect(area, "Track", new Vector2(0.5f, 1f), column + new Vector2(-10f, -162f),
+            var track = HudFactory.Rect(area, "Track", new Vector2(0.5f, 1f), column + new Vector2(-10f, -166f),
                 new Vector2(CraftedGear.LevelsPerTier * (TrackCell + TrackGap), 24f));
             for (var i = 0; i < CraftedGear.LevelsPerTier; i++)
             {
@@ -237,7 +244,7 @@ namespace ShardsOfTheRealm.UI
             for (var t = 0; t < CraftedGear.TierCount; t++)
             {
                 var gem = HudFactory.Fill(area, "TierGem" + t, Color.gray);
-                Place(gem.rectTransform, new Vector2(0.5f, 1f), column + new Vector2((t - 2) * 22f, -202f), new Vector2(12f, 12f));
+                Place(gem.rectTransform, new Vector2(0.5f, 1f), column + new Vector2((t - 2) * 22f, -206f), new Vector2(12f, 12f));
                 gem.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 tierGems.Add(gem);
@@ -246,7 +253,7 @@ namespace ShardsOfTheRealm.UI
             showcaseNext = HudFactory.Label(area, "NextStage", font, 12, TextAnchor.MiddleCenter, SmithyInk);
             showcaseNext.supportRichText = true;
             showcaseNext.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(showcaseNext.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -220f), new Vector2(470f, 20f));
+            Place(showcaseNext.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -226f), new Vector2(470f, 20f));
 
             // Örsün üstündeki parça: yeri her karede arka planın kaymasına göre (UpdateWorkshopShowcase).
             showcase = HudFactory.Rect(area, "Showcase", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * ShowcaseIcon);
@@ -298,14 +305,19 @@ namespace ShardsOfTheRealm.UI
                 var chosen = subclass == active;
                 label.text = Loc.Get(chosen ? "camp.kit_active" : "camp.kit_choose");
                 label.color = chosen ? GoldText : MenuWidgets.ButtonText;
+                if (button.TryGetComponent(out MenuButton hover))
+                    hover.SetColors(chosen ? GoldText : MenuWidgets.ButtonText, chosen ? GoldText : new Color(1f, 0.85f, 0.4f));
                 button.interactable = !chosen;
+                SetForgedActive(button, chosen);
             }
             foreach (var row in rackRows)
             {
                 var progress = CraftedGear.LevelOf(data, row.Piece);
                 var tier = CraftedGear.TierOf(progress);
                 var selected = row.Piece == selectedPiece;
-                row.Highlight.color = selected ? new Color(1f, 0.62f, 0.25f, 0.22f) : new Color(1f, 1f, 1f, 0f);
+                row.Highlight.color = selected
+                    ? (buttonHover != null ? Color.white : new Color(1f, 0.62f, 0.25f, 0.22f))
+                    : new Color(1f, 1f, 1f, 0f);
                 row.Name.text = progress > 0 ? EquipmentTiers.Colored(row.Piece.Name, tier) : row.Piece.Name;
                 row.Name.color = progress > 0 ? Color.white : SmithyMuted;
                 row.Level.text = progress > 0
@@ -314,6 +326,16 @@ namespace ShardsOfTheRealm.UI
                     : Loc.Get("smithy.not_crafted");
                 row.Icon.color = progress > 0 ? Color.white : new Color(0.45f, 0.42f, 0.4f, 0.8f);
             }
+            // Raf satırlarının adları hep aynı boyda: hepsi 16'ya sığmıyorsa hepsi 12.
+            var nameSize = 16;
+            foreach (var row in rackRows)
+            {
+                row.Name.fontSize = 16;
+                if (row.Name.preferredWidth > row.Name.rectTransform.rect.width)
+                    nameSize = 12;
+            }
+            foreach (var row in rackRows)
+                row.Name.fontSize = nameSize;
             if (selectedPiece != null)
                 RefreshSelectedPiece();
             RefreshSmithyBank();
@@ -375,6 +397,8 @@ namespace ShardsOfTheRealm.UI
 
             forgeLabel.text = Loc.Get(maxed ? "camp.craft_max" : !crafted ? "camp.craft" : ascend ? "camp.craft_ascend" : "smithy.forge");
             forgeLabel.color = ascend ? TierColor((EquipmentTier)nextTier) : MenuWidgets.ButtonText;
+            if (forgeButton.TryGetComponent(out MenuButton forgeHover))
+                forgeHover.SetColors(forgeLabel.color, ascend ? Color.white : new Color(1f, 0.85f, 0.4f));
             forgeButton.interactable = !maxed && CraftedGear.CanAfford(data, piece, next);
         }
 

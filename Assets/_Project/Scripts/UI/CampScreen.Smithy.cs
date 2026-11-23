@@ -45,8 +45,15 @@ namespace ShardsOfTheRealm.UI
 
         private const float PanelTop = -96f;
         private const float PanelBottom = 92f;
-        private const float StationPlaqueWidth = 230f;
-        private const float StationPlaqueGap = 22f;
+        private const float StationPlaqueWidth = 236f;
+        private const float StationPlaqueHeight = 50f;
+        private const float StationPlaqueGap = 18f;
+        /// <summary>Alt şerit (Geri, levhalar, kasa): alt kenardan yükseklik.</summary>
+        private const float BottomRowY = 26f;
+        /// <summary>Dövme demir düğme çizimi: 1 pikseli 2 birim (1280x720 tuvalde bir sanat pikseli).</summary>
+        private const float ButtonPixelScale = 2f;
+        private const float ButtonPadding = 18f;
+        private const float ButtonIconSize = 32f;
         private const int EmberCount = 26;
         private const float ShakeSeconds = 0.22f;
 
@@ -67,6 +74,11 @@ namespace ShardsOfTheRealm.UI
         private Sprite smithyPanel;
         private Sprite smithyBackground;
         private Sprite glowSprite;
+        private Sprite buttonNormal;
+        private Sprite buttonHover;
+        private Sprite buttonPress;
+        private Sprite buttonActive;
+        private Sprite buttonDisabled;
         private SmithyTab station = SmithyTab.Workshop;
         // İstasyon geçişi: eski panel kameranın tersine kayıp söner, yenisi öbür yandan kayarak girer.
         private const float SwapSeconds = 0.5f;
@@ -144,6 +156,11 @@ namespace ShardsOfTheRealm.UI
             smithyBackground = Resources.Load<Sprite>(SmithyResources + "forge_background");
             smithyPanel = Resources.Load<Sprite>(SmithyResources + "smithy_panel");
             glowSprite = PixelSprites.Glow;
+            buttonNormal = Resources.Load<Sprite>(SmithyResources + "smithy_button");
+            buttonHover = Resources.Load<Sprite>(SmithyResources + "smithy_button_hover");
+            buttonPress = Resources.Load<Sprite>(SmithyResources + "smithy_button_press");
+            buttonActive = Resources.Load<Sprite>(SmithyResources + "smithy_button_active");
+            buttonDisabled = Resources.Load<Sprite>(SmithyResources + "smithy_button_disabled");
 
             smithyRoot = HudFactory.Rect(root, "Smithy", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(smithyRoot);
@@ -165,8 +182,8 @@ namespace ShardsOfTheRealm.UI
             var topShade = HudFactory.Fill(smithyStage, "TopShade", new Color(0f, 0f, 0f, 0.55f));
             Place(topShade.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(4000f, 84f));
             topShade.rectTransform.pivot = new Vector2(0.5f, 1f);
-            var bottomShade = HudFactory.Fill(smithyStage, "BottomShade", new Color(0f, 0f, 0f, 0.5f));
-            Place(bottomShade.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(4000f, 80f));
+            var bottomShade = HudFactory.Fill(smithyStage, "BottomShade", new Color(0f, 0f, 0f, 0.55f));
+            Place(bottomShade.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(4000f, 88f));
             bottomShade.rectTransform.pivot = new Vector2(0.5f, 0f);
 
             smithyTitle = HudFactory.Label(smithyStage, "Title", UiFonts.Title, 32, TextAnchor.MiddleCenter, Color.white);
@@ -174,22 +191,24 @@ namespace ShardsOfTheRealm.UI
             Place(smithyTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(800f, 36f));
             smithyHint = HudFactory.Label(smithyStage, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, SmithyInk);
             smithyHint.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(smithyHint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(1040f, 20f));
+            PixelTextEffect.Apply(smithyHint);
+            Place(smithyHint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -56f), new Vector2(1200f, 20f));
 
-            var close = MenuWidgets.FramedButton(smithyStage, "Close", Loc.Get("common.back"), font, 16, frame, null, PixelScale,
-                new Vector2(0f, 1f), new Vector2(24f, -22f), new Vector2(170f, 40f));
-            ((RectTransform)close.transform).pivot = new Vector2(0f, 1f);
+            // Alt şerit: solda Geri, ortada istasyon levhaları, sağda kasa (üst şerit başlık ve ipucuna kalır).
+            var close = ForgedButton(smithyStage, UiSfx.BackButtonName, Loc.Get("common.back"), 16, Vector2.zero,
+                new Vector2(24f, BottomRowY), new Vector2(190f, StationPlaqueHeight));
             close.onClick.AddListener(CloseSmithy);
             backLabel = close.GetComponentInChildren<Text>();
 
-            var bank = HudFactory.Rect(smithyStage, "Bank", Vector2.one, new Vector2(-24f, -22f), new Vector2(150f, 40f));
-            bank.pivot = Vector2.one;
-            if (frame != null)
-                HudFactory.Sliced(bank, "Frame", frame, false, PixelScale);
-            var coinIcon = HudFactory.Icon(bank, "Coin", coin, new Vector2(18f, 18f));
-            Place(coinIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(22f, 0f), new Vector2(18f, 18f));
+            var bank = HudFactory.Rect(smithyStage, "Bank", new Vector2(1f, 0f), new Vector2(-24f, BottomRowY),
+                new Vector2(170f, StationPlaqueHeight));
+            if (buttonNormal != null)
+                HudFactory.Sliced(bank, "Plate", buttonNormal, false, ButtonPixelScale);
+            var coinIcon = HudFactory.Icon(bank, "Coin", coin, new Vector2(24f, 24f));
+            Place(coinIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(24f, 24f));
             smithyBank = HudFactory.Label(bank, "Amount", font, 16, TextAnchor.MiddleRight, GoldText);
-            Place(smithyBank.rectTransform, new Vector2(1f, 0.5f), new Vector2(-62f, 0f), new Vector2(100f, 30f));
+            PixelTextEffect.Apply(smithyBank);
+            Place(smithyBank.rectTransform, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(110f, 30f));
 
             BuildWorkshop(smithyStage);
             BuildItems(smithyStage);
@@ -205,15 +224,108 @@ namespace ShardsOfTheRealm.UI
         private void BuildStationPlaques(RectTransform parent)
         {
             var order = new[] { SmithyTab.Items, SmithyTab.Workshop, SmithyTab.Materials };
+            var width = StationPlaqueWidth;
             for (var i = 0; i < order.Length; i++)
             {
                 var tab = order[i];
                 var x = (i - 1) * (StationPlaqueWidth + StationPlaqueGap);
-                var button = MenuWidgets.FramedButton(parent, "Station" + tab, StationLabel(tab), font, 18, frame, null, PixelScale,
-                    new Vector2(0.5f, 0f), new Vector2(x, 38f), new Vector2(StationPlaqueWidth, 46f));
+                var icon = Resources.Load<Sprite>(SmithyResources + "smithy_icon_" + StationIconName(tab));
+                var button = ForgedButton(parent, "Station" + tab, StationLabel(tab), 16, new Vector2(0.5f, 0f),
+                    new Vector2(x, BottomRowY), new Vector2(StationPlaqueWidth, StationPlaqueHeight), icon, false);
+                width = Mathf.Max(width, NeededWidth(button));
                 button.onClick.AddListener(() => OpenSmithy(tab));
                 stations[tab] = ((RectTransform)button.transform, button.GetComponentInChildren<Text>());
             }
+            // Levhalar eşit genişlikte: en uzun yazı (simgeyle birlikte) sığsın.
+            for (var i = 0; i < order.Length; i++)
+            {
+                var rect = stations[order[i]].panel;
+                rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+                rect.anchoredPosition = new Vector2((i - 1) * (width + StationPlaqueGap), rect.anchoredPosition.y);
+            }
+        }
+
+        private static string StationIconName(SmithyTab tab) => tab switch
+        {
+            SmithyTab.Materials => "shelf",
+            SmithyTab.Items => "crucible",
+            _ => "anvil",
+        };
+
+        /// <summary>
+        /// Demirci düğmesi: dövme demir levha (perçinli kenar, pirinç köşeler, bakır iç çizgi; Tools/ui_art/smithy_buttons.py).
+        /// Üstüne gelince bakır çizgi köz gibi yanar, basınca levha çöker; pasifken soğuk demir. Yazı bir sanat pikselinde
+        /// konturlu, tek satır; levha yazıya göre gerekirse genişler (fitWidth). İsteğe bağlı solda simge.
+        /// </summary>
+        private Button ForgedButton(RectTransform parent, string name, string label, int fontSize, Vector2 anchor,
+            Vector2 position, Vector2 size, Sprite icon = null, bool fitWidth = true)
+        {
+            if (buttonNormal == null)
+                return MenuWidgets.FramedButton(parent, name, label, font, fontSize, frame, null, PixelScale, anchor, position, size,
+                    false);
+            var rect = HudFactory.Rect(parent, name, anchor, position, size);
+            var plate = HudFactory.Sliced(rect, "Plate", buttonNormal, false, ButtonPixelScale);
+            plate.raycastTarget = true;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = plate;
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState
+            {
+                highlightedSprite = buttonHover,
+                pressedSprite = buttonPress,
+                selectedSprite = buttonNormal,
+                disabledSprite = buttonDisabled,
+            };
+
+            var left = ButtonPadding;
+            if (icon != null)
+            {
+                var image = HudFactory.Icon(rect, "Icon", icon, Vector2.one * ButtonIconSize);
+                Place(image.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f), Vector2.one * ButtonIconSize);
+                left = 14f + ButtonIconSize + 6f;
+            }
+            var text = HudFactory.Label(rect, "Label", font, fontSize, TextAnchor.MiddleCenter, MenuWidgets.ButtonText);
+            text.text = label;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            UiFactory.Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(left, 2f);
+            text.rectTransform.offsetMax = new Vector2(-ButtonPadding, 0f);
+            PixelTextEffect.Apply(text).OutlineColor = new Color(0.06f, 0.03f, 0.02f, 1f);
+            rect.gameObject.AddComponent<MenuButton>().Configure(text, null);
+            if (fitWidth)
+                FitButtonWidth(button);
+            return button;
+        }
+
+        /// <summary>Yazı sığmıyorsa levhayı genişletir (sabit kenara göre: pivot yerinde kalır).</summary>
+        private static void FitButtonWidth(Button button)
+        {
+            var rect = (RectTransform)button.transform;
+            var needed = NeededWidth(button);
+            if (needed > rect.sizeDelta.x)
+                rect.sizeDelta = new Vector2(needed, rect.sizeDelta.y);
+        }
+
+        /// <summary>Yazının (ve simgenin) kenar boşluklarıyla sığacağı levha genişliği (çift sayıya yuvarlı).</summary>
+        private static float NeededWidth(Button button)
+        {
+            var text = button.GetComponentInChildren<Text>(true);
+            if (text == null)
+                return 0f;
+            var needed = text.preferredWidth - text.rectTransform.offsetMax.x + text.rectTransform.offsetMin.x + 8f;
+            return Mathf.Ceil(needed / 2f) * 2f;
+        }
+
+        /// <summary>Seçili (aktif) görünüm: pirinç iç çizgili levha; pasifken de böyle kalır (ör. seçili başlangıç takımı).</summary>
+        private void SetForgedActive(Button button, bool active)
+        {
+            if (buttonActive == null || button == null || !(button.targetGraphic is Image plate))
+                return;
+            plate.sprite = active ? buttonActive : buttonNormal;
+            var state = button.spriteState;
+            state.disabledSprite = active ? buttonActive : buttonDisabled;
+            state.selectedSprite = plate.sprite;
+            button.spriteState = state;
         }
 
         /// <summary>Çerçeveli koyu panel (demir çerçeve; yoksa kampın çerçevesi).</summary>
@@ -223,6 +335,8 @@ namespace ShardsOfTheRealm.UI
             rect.pivot = anchor;
             if (smithyPanel != null)
             {
+                // Çizimin içi yarı saydam: arkadaki ocak yazıların altından görünmesin diye koyu zemin.
+                HudFactory.Fill(rect, "Back", new Color(0.06f, 0.045f, 0.045f, 0.88f), 14f);
                 HudFactory.Sliced(rect, "Frame", smithyPanel, false, PanelPixelScale).raycastTarget = true;
                 return rect;
             }
@@ -248,8 +362,9 @@ namespace ShardsOfTheRealm.UI
             foreach (var pair in stations)
             {
                 var active = pair.Key == tab;
-                pair.Value.label.color = active ? GoldText : PlaqueIdle;
-                pair.Value.panel.localScale = Vector3.one * (active ? 1.06f : 1f);
+                SetForgedActive(pair.Value.panel.GetComponent<Button>(), active);
+                if (pair.Value.panel.TryGetComponent(out MenuButton hover))
+                    hover.SetColors(active ? GoldText : PlaqueIdle, active ? GoldText : new Color(1f, 0.85f, 0.4f));
             }
             var previous = station;
             station = tab;

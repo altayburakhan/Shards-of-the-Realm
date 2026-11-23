@@ -14,7 +14,7 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public partial class CampScreen
     {
-        public const float ShelfPanelWidth = 800f;
+        public const float ShelfPanelWidth = 860f;
         private const int ShelfColumns = 3;
         private const float ShelfCellHeight = 76f;
 
@@ -45,16 +45,23 @@ namespace ShardsOfTheRealm.UI
                 if (frame != null)
                     HudFactory.Sliced(slot, "Frame", frame, false, PixelScale);
                 var icon = HudFactory.Icon(slot, "Icon", CraftMaterials.Icon(material), new Vector2(40f, 40f));
-                var name = HudFactory.Label(cell, "Name", font, 13, TextAnchor.LowerLeft, SmithyInk);
+                var name = HudFactory.Label(cell, "Name", font, 16, TextAnchor.LowerLeft, SmithyInk);
                 name.text = CraftMaterials.Name(material);
                 Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(70f, 10f), new Vector2(cellW - 80f, 20f));
                 name.rectTransform.pivot = new Vector2(0f, 0.5f);
-                var counts = HudFactory.Label(cell, "Counts", font, 13, TextAnchor.UpperLeft, Color.white);
+                var counts = HudFactory.Label(cell, "Counts", font, 16, TextAnchor.UpperLeft, Color.white);
                 counts.supportRichText = true;
                 Place(counts.rectTransform, new Vector2(0f, 0.5f), new Vector2(70f, -10f), new Vector2(cellW - 80f, 20f));
                 counts.rectTransform.pivot = new Vector2(0f, 0.5f);
                 materialCells.Add((material, icon, name, counts));
             }
+            // Adlar hep aynı boyda: hepsi 16'ya sığmıyorsa (Rünbilimci Nişanı) hepsi 12.
+            var nameSize = 16;
+            foreach (var cell in materialCells)
+                if (cell.name.preferredWidth > cellW - 80f)
+                    nameSize = 12;
+            foreach (var cell in materialCells)
+                cell.name.fontSize = nameSize;
             materialsPanel.SetActive(false);
         }
 
@@ -64,8 +71,9 @@ namespace ShardsOfTheRealm.UI
             foreach (var (material, icon, name, counts) in materialCells)
             {
                 var key = CraftMaterials.Key(material);
-                counts.text = CountsText(data, key);
                 var any = data.MaterialTotal(key) > 0;
+                // Hiç yoksa soluk "0" (tire bir şey anlatmıyordu).
+                counts.text = any ? CountsText(data, key) : "<color=#6b625a>0</color>";
                 icon.color = any ? Color.white : new Color(1f, 1f, 1f, 0.3f);
                 name.color = any ? SmithyInk : SmithyMuted;
             }

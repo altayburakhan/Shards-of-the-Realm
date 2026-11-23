@@ -86,17 +86,17 @@ namespace ShardsOfTheRealm.UI
             itemsEmpty.horizontalOverflow = HorizontalWrapMode.Wrap;
             UiFactory.Stretch(itemsEmpty.rectTransform);
 
-            itemsDetail = HudFactory.Label(panel, "Detail", font, 13, TextAnchor.MiddleCenter, SmithyInk);
+            itemsDetail = HudFactory.Label(panel, "Detail", font, 12, TextAnchor.MiddleCenter, SmithyInk);
             itemsDetail.supportRichText = true;
             itemsDetail.lineSpacing = 1.4f;
             itemsDetail.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(itemsDetail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -pad - 300f), new Vector2(width, 64f));
 
-            meltButton = MenuWidgets.FramedButton(panel, "Melt", Loc.Get("camp.melt"), font, 18, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(-125f, 64f), new Vector2(220f, 46f));
+            meltButton = ForgedButton(panel, "Melt", Loc.Get("camp.melt"), 16, new Vector2(0.5f, 0f), new Vector2(-125f, 60f),
+                new Vector2(220f, 50f));
             meltButton.onClick.AddListener(MeltSelected);
-            meltAllButton = MenuWidgets.FramedButton(panel, "MeltAll", Loc.Get("camp.melt_all"), font, 18, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(125f, 64f), new Vector2(220f, 46f));
+            meltAllButton = ForgedButton(panel, "MeltAll", Loc.Get("camp.melt_all"), 16, new Vector2(0.5f, 0f),
+                new Vector2(125f, 60f), new Vector2(220f, 50f));
             meltAllButton.onClick.AddListener(MeltAll);
             itemsPanel.SetActive(false);
         }

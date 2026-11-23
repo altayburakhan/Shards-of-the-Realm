@@ -31,6 +31,14 @@ namespace ShardsOfTheRealm.UI
             Apply(0f);
         }
 
+        /// <summary>Yazının durgun ve üstüne gelinceki rengi (ör. seçili levha altın, tier rengi).</summary>
+        public void SetColors(Color normal, Color hovered)
+        {
+            normalColor = normal;
+            hoverColor = hovered;
+            Apply(hover);
+        }
+
         public void OnPointerEnter(PointerEventData eventData) => pointerOver = true;
 
         public void OnPointerExit(PointerEventData eventData) => pointerOver = false;
