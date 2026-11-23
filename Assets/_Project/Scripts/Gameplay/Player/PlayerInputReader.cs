@@ -210,6 +210,26 @@ namespace ShardsOfTheRealm.Gameplay.Player
             shieldSpecialAction = CreateShieldSpecialAction();
             potionAction = CreatePotionAction();
             elementActions = CreateElementActions();
+            ApplyKeyBindings();
+            KeyBindings.Changed += ApplyKeyBindings;
+        }
+
+        /// <summary>Ayarlardaki tuş atamalarını klavye/fare bağlarına uygular (kol bağları sabit).</summary>
+        private void ApplyKeyBindings()
+        {
+            // Yürüme: 2DVector bileşiğinin parçaları (1 yukarı, 2 aşağı, 3 sol, 4 sağ); ok tuşları yedek.
+            var parts = new[] { "up", "down", "left", "right" };
+            for (var i = 0; i < parts.Length; i++)
+                moveAction.ApplyBindingOverride(i + 1, KeyBindings.Path(parts[i]));
+            KeyBindings.Apply(attackAction, "attack");
+            KeyBindings.Apply(blockAction, "block");
+            KeyBindings.Apply(dodgeAction, "dodge");
+            KeyBindings.Apply(interactAction, "interact");
+            KeyBindings.Apply(specialAction, "special");
+            KeyBindings.Apply(shieldSpecialAction, "shield_special");
+            KeyBindings.Apply(potionAction, "potion");
+            for (var i = 0; i < elementActions.Length && i < KeyBindings.ElementIds.Length; i++)
+                KeyBindings.Apply(elementActions[i], KeyBindings.ElementIds[i]);
         }
 
         private void OnEnable()
@@ -251,6 +271,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnDestroy()
         {
+            KeyBindings.Changed -= ApplyKeyBindings;
             moveAction.Dispose();
             attackAction.Dispose();
             touchAttackAction.Dispose();

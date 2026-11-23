@@ -292,6 +292,8 @@ namespace ShardsOfTheRealm.UI
         {
             var keyboard = Keyboard.current;
             if (keyboard != null && (keyboard.eKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame ||
+                                     Gameplay.Player.KeyBindings.WasPressed("interact") ||
+                                     Gameplay.Player.KeyBindings.WasPressed("dodge") ||
                                      keyboard.enterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
                 return true;
             var mouse = Mouse.current;

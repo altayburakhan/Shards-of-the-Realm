@@ -259,7 +259,8 @@ namespace ShardsOfTheRealm.UI
             var touch = Touchscreen.current;
             var gamepad = Gamepad.current;
             if ((keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame ||
-                                      keyboard.eKey.wasPressedThisFrame)) ||
+                                      keyboard.eKey.wasPressedThisFrame ||
+                                      Gameplay.Player.KeyBindings.WasPressed("interact"))) ||
                 (mouse != null && mouse.leftButton.wasPressedThisFrame) ||
                 (touch != null && touch.primaryTouch.press.wasPressedThisFrame) ||
                 (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame))

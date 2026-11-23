@@ -82,6 +82,8 @@ namespace ShardsOfTheRealm.UI
         public const float RecipeSize = 38f;
         public const float RecipeOrbSize = 12f;
         public static readonly string[] RecipeKeys = { "Z", "R" };
+        /// <summary>Tarif yuvalarının altındaki tuş adı (atanan tuşla).</summary>
+        public static readonly string[] RecipeKeyTexts = { "skillbar.key.special", "skillbar.key.shield_special" };
 
         private RectTransform[] recipeSlots;
         private Image[] recipeFrames;
@@ -139,7 +141,8 @@ namespace ShardsOfTheRealm.UI
                     rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                     rect.sizeDelta = new Vector2(RecipeSize, 12f);
                     rect.anchoredPosition = new Vector2(0f, -4f);
-                    key.text = RecipeKeys[i];
+                    // Tuş ayarlardan değişebilir: dil dosyasındaki [[special]] / [[shield_special]].
+                    LocalizedText.Set(key, RecipeKeyTexts[i]);
                 }
             }
         }

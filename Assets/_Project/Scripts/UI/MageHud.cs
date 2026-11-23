@@ -152,6 +152,9 @@ namespace ShardsOfTheRealm.UI
         };
         public const float ElementKeySize = 20f;
 
+        private static string KeyIdOf(MagicElement element) =>
+            Gameplay.Player.KeyBindings.ElementIds[Mathf.Clamp((int)element, 0, Gameplay.Player.KeyBindings.ElementIds.Length - 1)];
+
         private void BuildElementKeys(Font font)
         {
             var root = HudFactory.Rect(transform, "ElementKeys", new Vector2(0.5f, 0f), new Vector2(0f, -BodyBottom), Vector2.zero);
@@ -176,7 +179,8 @@ namespace ShardsOfTheRealm.UI
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
                 rect.sizeDelta = new Vector2(12f, 10f);
                 rect.anchoredPosition = new Vector2(0f, -4f);
-                text.text = key;
+                // Tuş ayarlardan değişebilir: skillbar.key.<element> = [[fire]] ...
+                LocalizedText.Set(text, "skillbar.key." + KeyIdOf(element));
                 text.raycastTarget = false;
             }
         }

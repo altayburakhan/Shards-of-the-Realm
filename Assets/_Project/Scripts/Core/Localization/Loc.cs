@@ -35,6 +35,60 @@ namespace ShardsOfTheRealm.Core.Localization
         /// <summary>Dil değişti ya da dosyalar yeniden okundu (sahnedeki LocalizedText'ler yenilenir).</summary>
         public static event Action Changed;
 
+        /// <summary>
+        /// Metindeki tuş yer tutucusu: [[special]] gibi, o eylemin o anki tuşunun adıyla değişir (tuş atama). Ad
+        /// verici oyun tarafında kurulur (KeyBindings); kurulu değilse yer tutucu kimliği büyük harfle yazılır.
+        /// </summary>
+        public const string KeyTokenOpen = "[[";
+        public const string KeyTokenClose = "]]";
+
+        public static Func<string, string> KeyName { get; set; }
+
+        /// <summary>Metinler değişmeden yeniden yazılsın (ör. tuş atandı): LocalizedText'ler yenilenir.</summary>
+        public static void NotifyChanged() => Changed?.Invoke();
+
+        /// <summary>[[kimlik]] yer tutucularını tuş adlarıyla doldurur.</summary>
+        public static string ResolveKeys(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf(KeyTokenOpen, StringComparison.Ordinal) < 0)
+                return text;
+            var builder = new StringBuilder(text.Length);
+            var index = 0;
+            while (index < text.Length)
+            {
+                var open = text.IndexOf(KeyTokenOpen, index, StringComparison.Ordinal);
+                if (open < 0)
+                    break;
+                var close = text.IndexOf(KeyTokenClose, open + KeyTokenOpen.Length, StringComparison.Ordinal);
+                if (close < 0)
+                    break;
+                var id = text.Substring(open + KeyTokenOpen.Length, close - open - KeyTokenOpen.Length);
+                if (!IsTokenId(id))
+                {
+                    // "[[[e]]]" gibi: ilk köşeli parantez metnin kendisi.
+                    builder.Append(text, index, open + 1 - index);
+                    index = open + 1;
+                    continue;
+                }
+                builder.Append(text, index, open - index);
+                var name = KeyName?.Invoke(id);
+                builder.Append(string.IsNullOrEmpty(name) ? id.ToUpperInvariant() : name);
+                index = close + KeyTokenClose.Length;
+            }
+            builder.Append(text, index, text.Length - index);
+            return builder.ToString();
+        }
+
+        private static bool IsTokenId(string id)
+        {
+            if (id.Length == 0)
+                return false;
+            foreach (var c in id)
+                if (!(char.IsLetterOrDigit(c) || c == '_' || c == '.'))
+                    return false;
+            return true;
+        }
+
         /// <summary>Boş değilse dosyalar bu klasörden okunur (testler için).</summary>
         public static string FolderOverride { get; set; }
 
@@ -110,12 +164,12 @@ namespace ShardsOfTheRealm.Core.Localization
             {
                 var touchKey = key + TouchSuffix;
                 if (current.TryGetValue(touchKey, out var touch) || fallback.TryGetValue(touchKey, out touch))
-                    return touch;
+                    return ResolveKeys(touch);
             }
             if (key != null && current.TryGetValue(key, out var value))
-                return value;
+                return ResolveKeys(value);
             if (key != null && fallback.TryGetValue(key, out value))
-                return value;
+                return ResolveKeys(value);
             return "#" + key;
         }
 
@@ -124,9 +178,9 @@ namespace ShardsOfTheRealm.Core.Localization
         {
             EnsureLoaded();
             if (key != null && current.TryGetValue(key, out var value))
-                return value;
+                return ResolveKeys(value);
             if (key != null && fallback.TryGetValue(key, out value))
-                return value;
+                return ResolveKeys(value);
             return fallbackText;
         }
 

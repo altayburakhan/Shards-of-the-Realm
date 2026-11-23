@@ -70,18 +70,18 @@ class.warrior.name = Warrior
 class.warrior.description = Wields sword and shield. Excels at both attack and defense.
 class.warrior.role = Melee · Defense and counterattack
 class.warrior.overview = Wields sword and shield. Strong in both attack and defense: meets blows with the shield and turns the stored power back on the enemy.
-class.warrior.controls = <color=#ffd966>Left Click</color>  Sword strike\n<color=#ffd966>Right Click</color>  Raise shield (hold)\n<color=#ffd966>Space</color>  Dodge roll
+class.warrior.controls = <color=#ffd966>[[attack]]</color>  Sword strike\n<color=#ffd966>[[block]]</color>  Raise shield (hold)\n<color=#ffd966>[[dodge]]</color>  Dodge roll
 class.warrior.controls.touch = <color=#ffd966>Attack</color>  Sword strike\n<color=#ffd966>Block</color>  Raise shield (hold)\n<color=#ffd966>Dodge</color>  Dodge roll
 class.warrior.feature_title = Class feature: Grit
-class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit.\n<color=#c8b0ff>Time it:</color> raising the shield right before a hit (perfect block) fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>Left Click</color> while holding the shield for a Shield Strike. Spends all Grit; hits and stuns enemies in front and gives a brief shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
+class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit.\n<color=#c8b0ff>Time it:</color> raising the shield right before a hit (perfect block) fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>[[attack]]</color> while holding the shield for a Shield Strike. Spends all Grit; hits and stuns enemies in front and gives a brief shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
 class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit.\n<color=#c8b0ff>Time it:</color> raising the shield right before a hit (perfect block) fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>Attack</color> while holding the shield for a Shield Strike. Spends all Grit; hits and stuns enemies in front and gives a brief shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
 class.controls_title = Controls
 class.mage.name = Mage
 class.mage.description = Builds spells by queuing and combining elements. Strikes from afar and turns enemies against each other.
 class.mage.role = Ranged · Element fusion and reactions
 class.mage.overview = Spells are not handed to you: queue Fire, Water, Lightning and Earth, combine them and cast. Two elements fuse into a new one (Water + Earth = Poison); a spell that meets the element already on an enemy reacts. Low health, escapes by teleporting.
-class.mage.controls = <color=#ffd966>1 2 3 4</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Left Click</color>  Cast forward\n<color=#ffd966>Right Click</color>  Cast around you\n<color=#ffd966>Space</color>  Teleport\n<color=#ffd966>Z / R</color>  Cast recipe (hold: save the bar)
-class.mage.controls.touch = <color=#ffd966>Element buttons</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Cast</color>  Drag toward a direction to keep casting there; tap to cast once\n<color=#ffd966>Around</color>  Cast around you\n<color=#ffd966>Dodge</color>  Teleport\n<color=#ffd966>Z / R</color>  Cast recipe (hold: save the bar)
+class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>[[attack]]</color>  Cast forward\n<color=#ffd966>[[block]]</color>  Cast around you\n<color=#ffd966>[[dodge]]</color>  Teleport\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Cast recipe (hold: save the bar)
+class.mage.controls.touch = <color=#ffd966>Element buttons</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>Cast</color>  Drag toward a direction to keep casting there; tap to cast once\n<color=#ffd966>Around</color>  Cast around you\n<color=#ffd966>Dodge</color>  Teleport\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Cast recipe (hold: save the bar)
 class.mage.feature_title = Class feature: Echo
 class.mage.feature = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
 class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
@@ -580,9 +580,9 @@ slot.ring = Ring
 # Game menu
 # ------------------------------------------------------------
 gamemenu.title = Menu
-gamemenu.bar.inventory = Inventory (I)
-gamemenu.bar.map = Map (M)
-gamemenu.bar.skills = Skills (T)
+gamemenu.bar.inventory = Inventory ([[inventory]])
+gamemenu.bar.map = Map ([[map]])
+gamemenu.bar.skills = Skills ([[skills]])
 gamemenu.bar.settings = Settings
 gamemenu.tab.inventory = Inventory
 gamemenu.tab.map = Map
@@ -648,7 +648,7 @@ effect.wall_explodes = The wall explodes with the Meteorite Sword's blast
 effect.set_wall_damage_boost = placing a wall gives {1}% more damage for {0} s
 effect.hit_slow = Enemies you hit are slowed by {0}%
 effect.hit_slow_seconds = Slow lasts {0} s
-effect.ice_wave_seconds = Z: an ice wave ahead, slows by {1}% for {0} s
+effect.ice_wave_seconds = [[special]]: an ice wave ahead, slows by {1}% for {0} s
 effect.ice_wave_freezes = The ice wave freezes enemies that are already slowed
 effect.set_slowed_damage_reduction = damage from slowed enemies -{0}%
 effect.block_frost = Blocking chills the attacker (each stack slows by {0}%, {1} stacks freeze; bosses don't freeze but are slowed {2}% more for {3} s)
@@ -656,7 +656,7 @@ effect.freeze_seconds = Freeze lasts {0} s
 effect.thaw_damage = Frozen enemies take {0} damage when they thaw
 effect.hit_root_chance = Hits have a {0}% chance to root the enemy
 effect.hit_root_seconds = Root lasts {0} s
-effect.vine_lash_seconds = Z: a vine toward the cursor roots enemies it hits for {0} s
+effect.vine_lash_seconds = [[special]]: a vine toward the cursor roots enemies it hits for {0} s
 effect.set_heal_per_root = +{0} health per rooted enemy
 effect.block_root_chance = Blocked enemies have a {0}% chance to be rooted
 effect.block_root_seconds = Block root lasts {0} s
@@ -665,15 +665,15 @@ effect.block_crit_chance = Critical chance +{1}% for {0} s after a block
 effect.set_heal_per_crit = +{0} health per critical hit
 effect.hit_burn_seconds = Enemies you hit burn for {0} s
 effect.hit_burn_damage = Burning deals {0} damage per second
-effect.magma_spray_damage = Z: a cone of magma ahead, {0} damage and {1} s of burning
+effect.magma_spray_damage = [[special]]: a cone of magma ahead, {0} damage and {1} s of burning
 effect.magma_spray_extends = Magma adds to a burning enemy's remaining time
 effect.block_burn_seconds = Blocked enemies burn for {0} s
 effect.block_burn_damage = Block burn deals {0} damage per second
-effect.fire_aura = R: flames surround you for {0} s, burning nearby enemies
+effect.fire_aura = [[shield_special]]: flames surround you for {0} s, burning nearby enemies
 effect.rift_every_hits = Every {0}th hit opens a void rift on the target
 effect.rift_radius = The rift pulls in enemies within {0} units
 effect.rift_close_damage = The rift deals {0} damage around it when it closes
-effect.void_step_distance = Z: teleport {0} units toward the cursor
+effect.void_step_distance = [[special]]: teleport {0} units toward the cursor
 effect.set_shield_per_pull = {1} temporary shield for {0} s per enemy pulled by the rift
 effect.block_pull_every = Every {0} successful blocks pull nearby enemies toward you
 effect.block_pull_radius = The pull reaches {0} units around
@@ -686,7 +686,7 @@ effect.war_stack_max = Up to {0} stacks
 effect.war_stack_seconds = Stacks reset {0} s after the last attack
 effect.set_damage_reduction_per_stack = Damage taken -{0} per War Stack
 effect.hurt_damage_reduction = Damage taken -{1}% for {0} s after being hit
-effect.elf_dash_distance = Z: dash {0} units toward the cursor
+effect.elf_dash_distance = [[special]]: dash {0} units toward the cursor
 effect.elf_dash_damage = The dash deals {0} damage to enemies in the way
 effect.set_dash_speed_boost = movement speed +{0}% after dashes and rolls
 effect.set_dash_speed_seconds = the speed boost lasts {0} s
@@ -696,7 +696,7 @@ effect.chain_lightning_targets = The chain jumps between up to {0} enemies
 effect.lightning_strike_chance = Hits have a {0}% chance to call lightning on the target
 effect.lightning_strike_damage = The lightning deals {0} extra damage, half to nearby enemies
 effect.lightning_strike_jumps = The lightning jumps to {0} enemies
-effect.storm_surge_bonus = Z: lightning chances +{0}%
+effect.storm_surge_bonus = [[special]]: lightning chances +{0}%
 effect.storm_surge_seconds = The storm lasts {0} s
 effect.set_chain_link_seconds = enemies linked by the chain stay linked for {0} s; damage to one hits them all
 effect.lightning_resistance = Lightning resistance {0}%
@@ -705,7 +705,7 @@ effect.block_lightning_seconds = Block stacks last {0} s
 effect.block_lightning_stacks = Up to {0} stacks
 effect.lifesteal = {0}% of hit damage becomes health (+{2}% for every {1}% of missing health)
 effect.blood_drain = If you don't hit an enemy for {0} s, you lose {1}% of your max health per second (can kill!)
-effect.blood_wave_damage = Z: a blood wave ahead, {0} damage
+effect.blood_wave_damage = [[special]]: a blood wave ahead, {0} damage
 effect.blood_wave_heal = {0}% of the blood wave's damage becomes health
 effect.set_low_health_threshold = while health is below {0}%
 effect.set_low_health_reduction = damage taken at low health -{0}%
@@ -713,9 +713,9 @@ effect.block_heal_low_health = Below {1}% health, blocking restores {0}% of miss
 effect.low_health_block_bonus = Block +{0}% below {1}% health
 effect.high_health_block_penalty = Block -{0}% above {1}% health
 effect.low_health_damage_reduction = Damage taken -{0}% below {1}% health
-effect.summon_skeleton = Z: summons a skeleton companion (health {0}x your sword damage, damage {1}x)
-effect.summon_archer = Z: summons a skeleton archer companion (health {0}x your sword damage, damage {1}x)
-effect.summon_giant = Z: summons a giant skeleton companion (health {0}x your sword damage, damage {1}x)
+effect.summon_skeleton = [[special]]: summons a skeleton companion (health {0}x your sword damage, damage {1}x)
+effect.summon_archer = [[special]]: summons a skeleton archer companion (health {0}x your sword damage, damage {1}x)
+effect.summon_giant = [[special]]: summons a giant skeleton companion (health {0}x your sword damage, damage {1}x)
 effect.companion_attack_speed = Skeleton companions' attack speed +{0}%
 effect.set_companion_attack_speed = skeletons' total attack speed +{0}%
 effect.set_companion_health = skeletons' health +{0}%
@@ -730,7 +730,7 @@ effect.rot_kill_reduction = Killing a rotting enemy briefly reduces damage taken
 effect.rot_kill_reduction_seconds = This reduction lasts {0} s
 effect.star_burst_damage = Star burst: {0} extra damage, half to nearby enemies
 effect.star_energy_max = Each attack gives a Star Energy; at {0} energy the next attack bursts
-effect.star_fall_damage = Z: a star falls at the cursor, {0} damage
+effect.star_fall_damage = [[special]]: a star falls at the cursor, {0} damage
 effect.set_shield_per_star_burst = {1} temporary shield for {0} s per star burst
 effect.set_shield_point_cap = temporary shield up to {0} points
 effect.kill_shield_points = {0} temporary shield points per kill
@@ -738,7 +738,7 @@ effect.kill_shield_seconds = Points last {0} s
 effect.shield_point_cap = Up to {0} points
 effect.echo_percent = Echo: hitting the same enemy again within {0} s deals {1}% of the previous hit as extra damage and reapplies effects
 effect.echo_nearby_damage = The echo deals {0} damage to nearby enemies
-effect.sound_wave_damage = Z: a wide sound wave ahead, {0} damage
+effect.sound_wave_damage = [[special]]: a wide sound wave ahead, {0} damage
 effect.sound_wave_stun = The sound wave stuns for {0} s
 effect.set_echo_disarm_seconds = when an echo triggers, the enemy can't attack for {0} s
 effect.counter_sound_percent = The first attack within {0} s after a block deals {1}% extra sound damage
@@ -759,7 +759,7 @@ effect.water_stack_max = Each attack gives a Water Stack; at {0} stacks the next
 effect.water_burst_damage = When the stacks are full, the attack deals {0} extra damage
 effect.water_regen_per_second = Water Renewal restores {0} health per second
 effect.water_regen_seconds = Water Renewal lasts {0} s
-effect.water_jet_damage = Z: a piercing water jet toward the cursor, {0} damage, every hit starts Water Renewal
+effect.water_jet_damage = [[special]]: a piercing water jet toward the cursor, {0} damage, every hit starts Water Renewal
 effect.set_water_regen_seconds = Water Renewal lasts {0} s longer
 effect.block_push_distance = Blocked attackers are pushed back {0} units
 effect.ember_burst_damage = Each hit adds an ember stack; at {0} stacks the target bursts: {1} damage
@@ -777,18 +777,18 @@ effect.disease_spread_radius = It spreads {0} units around
 effect.set_diseased_damage_bonus = damage to diseased enemies +{0}%
 effect.block_disease_seconds = Blocking inflicts {0} s of disease and a stack on the attacker
 effect.disease_slow = Enemies with {0} stacks are slowed by {1}%
-effect.set_knight_charge_damage = Z (while blocking): charge up to a wall, {0} damage to enemies in front
+effect.set_knight_charge_damage = [[special]] (while blocking): charge up to a wall, {0} damage to enemies in front
 effect.set_knight_charge_stun = the charge stuns for {0} s
 effect.set_knight_charge_invulnerable = you take no damage while charging
 effect.dwarven_stun_every = Every {0}th attack stuns for {1} s
 effect.dwarven_block_stun_every = Every {0}th block stuns the attacker for {1} s
-effect.dwarf_slam_damage = Z: a ground slam ahead, {0} damage
+effect.dwarf_slam_damage = [[special]]: a ground slam ahead, {0} damage
 effect.dwarf_slam_stun = The ground slam stuns non-boss enemies for {0} s
-effect.shield_slam_stun = R: slam the ground with your shield, enemies in front are stunned for {0} s
+effect.shield_slam_stun = [[shield_special]]: slam the ground with your shield, enemies in front are stunned for {0} s
 effect.set_stunned_damage_bonus = damage to stunned enemies +{0}%
 effect.arcane_circle = Attacks hit all around you instead of a cone (more angle means a wider circle)
 effect.arcane_swing_damage = Deals {0}% of attack damage
-effect.arcane_wave_damage = Z: an arcane wave toward the cursor, {0} damage to every enemy it passes through
+effect.arcane_wave_damage = [[special]]: an arcane wave toward the cursor, {0} damage to every enemy it passes through
 effect.arcane_wave_slow = The wave slows enemies it hits for {0} s
 effect.arcane_echo_damage = A second wave behind those it hits: {0} damage
 effect.set_arcane_shield_chance = when the arcane wave deals damage, {0}% chance for {1} temporary shield points
@@ -813,14 +813,14 @@ effect.phoenix_blast_damage = The flame burst deals {0} fire damage (main target
 effect.phoenix_flame_on_kill = {0} Flame returned per enemy killed by the burst
 effect.phoenix_ignore_resist = The burst ignores fire resistance and armor
 effect.phoenix_kill_boost = Each enemy killed by the burst gives +{1}% to the next burst for {0} s (up to {2})
-effect.phoenix_bolt_damage = Z: a phoenix toward the cursor, {0} damage to enemies in its path
+effect.phoenix_bolt_damage = [[special]]: a phoenix toward the cursor, {0} damage to enemies in its path
 effect.phoenix_bolt_burn = The phoenix burns for {1} per second for {0} s
 effect.phoenix_bolt_triggers = The phoenix triggers the burst if Flames are full
 effect.phoenix_revive = You revive once when you die (again after the next boss is defeated)
 effect.phoenix_death_blast_damage = On lethal damage, {0} fire damage around you
 effect.phoenix_death_blast_radius = Death blast of {0} units (gold of the slain is collected)
 effect.phoenix_ash_energy = Every hit you take gives an Ash Energy (up to {0})
-effect.ash_reflect_seconds = R: spend all Ash Energy to reflect for {0} s
+effect.ash_reflect_seconds = [[shield_special]]: spend all Ash Energy to reflect for {0} s
 effect.ash_reflect_per_energy = +{0} s per energy
 effect.ash_reflect_fraction = {0}% of damage taken returns to the attacker as fire
 effect.ash_reflect_energy_bonus = each Ash Energy increases the reflection by +{0}%
@@ -835,12 +835,12 @@ effect.set_thorn_spike_damage = when hit in melee, thorns deal {0} damage to the
 effect.set_thorn_poison_seconds = thorns poison for {0} s
 effect.set_thorn_poison_damage = thorn poison deals {0} damage per second
 effect.ghost_pass_enemies = You pass through enemies
-effect.ghost_phase_seconds = Z: pass through walls for {0} s
-effect.ghost_phase_damage = {0} damage to enemies you pass through during Z
-effect.set_ghost_phase_speed = movement speed +{0}% during Z
-effect.ghost_dash_distance = R: dash {0} units forward, leaving your ghost behind
+effect.ghost_phase_seconds = [[special]]: pass through walls for {0} s
+effect.ghost_phase_damage = {0} damage to enemies you pass through during [[special]]
+effect.set_ghost_phase_speed = movement speed +{0}% during [[special]]
+effect.ghost_dash_distance = [[shield_special]]: dash {0} units forward, leaving your ghost behind
 effect.ghost_return_seconds = You return to your ghost after {0} s
-effect.ghost_recall = Press R again to return to your ghost at once
+effect.ghost_recall = Press [[shield_special]] again to return to your ghost at once
 effect.ignore_armor = Ignores the enemy's armor and shield
 effect.armor_fraction = Armor: incoming damage -{0}%
 effect.set_boss_damage_bonus = all damage to bosses +{0}%
@@ -859,14 +859,14 @@ effect.staff_water = Water and Steam spells deal {0}% more; a free Water joins t
 effect.staff_lightning = Lightning and Storm spells deal {0}% more; a free Lightning joins the bar after every cast
 effect.staff_earth = Earth and Crystal spells deal {0}% more; a free Earth joins the bar after every cast
 effect.focus_burn_duration = Spell burns last {0}% longer
-effect.focus_recipe_haste = Recipe casts (Z / R) have no extra delay
+effect.focus_recipe_haste = Recipe casts ([[special]] / [[shield_special]]) have no extra delay
 effect.focus_chain_jumps = Storm chain +{0} jump
 effect.focus_heavy_pierce = Heavy bolts pierce {0} enemies
 effect.set_staff_derived_every = every {0}th cast starts with the set's combined element on the bar
 ability.shield_bash = Shield bash: left click while holding right click
 ability.shield_bash.touch = Shield bash: Attack while holding Block
 ability.break_traps = Breaks the traps your sword touches
-ability.placeable_wall = R: plant it as a wall, take it back with R
+ability.placeable_wall = [[shield_special]]: plant it as a wall, take it back with [[shield_special]]
 
 # ------------------------------------------------------------
 # Item descriptions
@@ -975,7 +975,7 @@ damage.lightning = Lightning
 # Enemy introductions
 # ------------------------------------------------------------
 encounter.continue = Continue
-encounter.key_hint = E / Space
+encounter.key_hint = [[interact]] / [[dodge]]
 encounter.kind.new_enemy = New enemy
 encounter.kind.boss = Boss
 encounter.kind.elite = Elite enemy
@@ -1057,12 +1057,16 @@ upgrades.title_altar = Choose a power for blood
 # ------------------------------------------------------------
 # Skill bar
 # ------------------------------------------------------------
-skillbar.key.sword = LMB
-skillbar.key.shield = RMB
-skillbar.key.dodge = Space
-skillbar.key.special = Z
-skillbar.key.shield_special = R
-skillbar.key.potion = Q
+skillbar.key.sword = [[attack.short]]
+skillbar.key.shield = [[block.short]]
+skillbar.key.dodge = [[dodge]]
+skillbar.key.special = [[special]]
+skillbar.key.shield_special = [[shield_special]]
+skillbar.key.potion = [[potion]]
+skillbar.key.fire = [[fire]]
+skillbar.key.water = [[water]]
+skillbar.key.lightning = [[lightning]]
+skillbar.key.earth = [[earth]]
 skillbar.sword = Sword
 skillbar.shield = Shield
 skillbar.dodge = Roll
@@ -1075,19 +1079,19 @@ skillbar.shield.tip = Hold right click:\nblocks hits from the front; the damage 
 skillbar.shield.values = Blocked damage -{0}%
 skillbar.grit.tip = Left click while holding right click: Shield Strike\nSpends all your Grit (at least {0}): hits and stuns enemies in front,\n{1}% of what you spent becomes a short shield
 skillbar.grit.values = Grit {0}/{1}  Strike damage {2}
-skillbar.dodge.tip = Space: roll in your movement direction\nbriefly invulnerable
+skillbar.dodge.tip = [[dodge]]: roll in your movement direction\nbriefly invulnerable
 skillbar.dodge.charges = Charges: {0}/{1} (each refills separately)
-skillbar.special.none = Z: the sword's special ability\n(none on the equipped item)
-skillbar.shield_special.none = R: the shield's special ability\n(none on the equipped item)
-skillbar.potion.tip = Q: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests
-skillbar.wall.take_back = R: takes back the planted wall\n(the shield returns to your hand)
-skillbar.wall.place = R: plants the shield as a wall in front of you\nWidth {0} units
+skillbar.special.none = [[special]]: the sword's special ability\n(none on the equipped item)
+skillbar.shield_special.none = [[shield_special]]: the shield's special ability\n(none on the equipped item)
+skillbar.potion.tip = [[potion]]: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests
+skillbar.wall.take_back = [[shield_special]]: takes back the planted wall\n(the shield returns to your hand)
+skillbar.wall.place = [[shield_special]]: plants the shield as a wall in front of you\nWidth {0} units
 skillbar.mage.cast = Spell
 skillbar.mage.cast.tip = Left click: casts the spell on your bar at the cursor\nWith an empty bar, fires a basic bolt
 skillbar.mage.around = Nova
 skillbar.mage.around.tip = Right click: casts the spell around you
 skillbar.mage.blink = Blink
-skillbar.mage.blink.tip = Space: blinks in your move direction\nWith a full Echo, leaves a ghost behind
+skillbar.mage.blink.tip = [[dodge]]: blinks in your move direction\nWith a full Echo, leaves a ghost behind
 skillbar.mage.recipe = Recipe ({0})
 skillbar.mage.recipe.tip = {0}: casts the saved recipe, leaves your bar alone\nFill the bar and hold {0}: saves the sequence
 skillbar.mage.recipe.saved = Saved: {0}
@@ -1146,25 +1150,25 @@ hud.grit.name = Grit
 hud.grit.class = Warrior class feature
 hud.grit.tip = Damage you block with your shield builds up here.\nRaise the shield right before a hit (perfect block) to gain {0}x as much.\nWith at least {1} Grit, left click while holding your shield: Shield Strike.\nIt slowly fades if you stop blocking.
 hud.grit.tip.touch = Damage you block with your shield builds up here.\nRaise the shield right before a hit (perfect block) to gain {0}x as much.\nWith at least {1} Grit, press Attack while holding your shield: Shield Strike.\nIt slowly fades if you stop blocking.
-hint.warrior.block = Hold <color=#ffd966>Right Click</color> to raise your shield.\nIt cuts the damage of hits coming from the front.
+hint.warrior.block = Hold <color=#ffd966>[[block]]</color> to raise your shield.\nIt cuts the damage of hits coming from the front.
 hint.warrior.block.touch = Hold the <color=#ffd966>Block</color> button to raise your shield.\nIt cuts the damage of hits coming from the front.
 hint.warrior.grit = Damage you block builds up as <color=#c8b0ff>Grit</color> (the crescents beside the orb).\nRaise the shield right before a hit to gain {0}x as much.
-hint.warrior.bash_ready = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>Left Click</color> while holding your shield: spends all Grit, stuns enemies in front.
+hint.warrior.bash_ready = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>[[attack]]</color> while holding your shield: spends all Grit, stuns enemies in front.
 hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>Attack</color> while holding your shield: spends all Grit, stuns enemies in front.
 hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.\nBlock enemy hits first.
-hint.trap_dodge = Stepping on spikes hurts.\nPress <color=#ffd966>Space</color> to dodge roll over them without taking damage.
+hint.trap_dodge = Stepping on spikes hurts.\nPress <color=#ffd966>[[dodge]]</color> to dodge roll over them without taking damage.
 hint.trap_dodge.touch = Stepping on spikes hurts.\nTap <color=#ffd966>Dodge</color> to roll over them without taking damage.
-hint.mage.element = Element added to the bar. <color=#ffd966>Left Click</color> casts forward, <color=#ffd966>Right Click</color> casts around you.\nStack several elements and cast them together.
+hint.mage.element = Element added to the bar. <color=#ffd966>[[attack]]</color> casts forward, <color=#ffd966>[[block]]</color> casts around you.\nStack several elements and cast them together.
 hint.mage.element.touch = Element added to the bar. <color=#ffd966>Cast</color> fires forward, <color=#ffd966>Around</color> casts around you.\nStack several elements and cast them together.
 hint.mage.combine = Elements combined! For example Fire + Water = <color=#c8b0ff>Steam</color>.\nTwo different elements make a new one; the <color=#ffd966>Spellbook</color> under Skills in the menu lists them all.
 hint.mage.reaction = <color=#c8b0ff>Reaction!</color> Your spells leave a mark on enemies (the small icon above them).\nHit a marked enemy with another element and they combine: lightning chains through wet enemies.
-hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Space</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
+hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>[[dodge]]</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
 hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>Dodge</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
-hint.mage.recipe = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na short press then casts it again without touching the bar.
-hint.mage.recipe.touch = The bar is full. Hold <color=#ffd966>Z</color> or <color=#ffd966>R</color> to save this combo;\na tap then casts it again without touching the bar.
-hint.mage.start = The mage fights with elements: <color=#ffd966>1</color> Fire, <color=#ffd966>2</color> Water, <color=#ffd966>3</color> Lightning, <color=#ffd966>4</color> Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Left Click</color> casts it. With an empty bar you only fire a weak bolt.
+hint.mage.recipe = The bar is full. Hold <color=#ffd966>[[special]]</color> or <color=#ffd966>[[shield_special]]</color> to save this combo;\na short press then casts it again without touching the bar.
+hint.mage.recipe.touch = The bar is full. Hold <color=#ffd966>[[special]]</color> or <color=#ffd966>[[shield_special]]</color> to save this combo;\na tap then casts it again without touching the bar.
+hint.mage.start = The mage fights with elements: <color=#ffd966>[[fire]]</color> Fire, <color=#ffd966>[[water]]</color> Water, <color=#ffd966>[[lightning]]</color> Lightning, <color=#ffd966>[[earth]]</color> Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>[[attack]]</color> casts it. With an empty bar you only fire a weak bolt.
 hint.mage.start.touch = The mage fights with elements: the four <color=#ffd966>element buttons</color> on the right are Fire, Water, Lightning, Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>Spell</color> casts it. With an empty bar you only fire a weak bolt.
-hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>1</color> then <color=#ffd966>2</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Left Click</color>.
+hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>[[fire]]</color> then <color=#ffd966>[[water]]</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>[[attack]]</color>.
 hint.mage.try_combine.touch = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>Fire</color> then <color=#ffd966>Water</color> = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>Spell</color>.
 hint.discover.secret_passage = <color=#c8b0ff>Secret passage found!</color> Some walls have a thin crack: it pulses and sheds dust when you are near.\nHit it to break through to a hidden room. The Mystery Scroll adds more of these.
 hint.discover.hidden_chest = <color=#c8b0ff>Hidden chest!</color> The Hidden Riches synergy (Treasure + Exploration) places an invisible chest.\nA faint rising light gives it away, and map fragments mark it on the map. Hit it to open.
@@ -1186,7 +1190,7 @@ spellbook.section = Spells
 spellbook.title = Spellbook
 spellbook.row_hint = Elements and combos
 spellbook.subtitle = Stack elements on the bar, let them combine, cast
-spellbook.base = Base elements (1 2 3 4)
+spellbook.base = Base elements ([[fire]] [[water]] [[lightning]] [[earth]])
 spellbook.pairs = Combos: two different elements make a new one
 spellbook.triples = Triple combos (Alchemy)
 spellbook.triples_locked = Triple combos (unlocked by Alchemy)
@@ -1265,31 +1269,31 @@ rules.reward.orb_many = {0} trait orbs
 # ------------------------------------------------------------
 # World
 # ------------------------------------------------------------
-world.altar.prompt = [E] Offer blood: a power
+world.altar.prompt = [[[interact]]] Offer blood: a power
 world.altar.prompt.touch = Offer blood: a power
 world.altar.too_weak = Not enough health
-world.angel.prompt = [E] Talk
+world.angel.prompt = [[[interact]]] Talk
 world.angel.prompt.touch = Talk
 world.angel.line1 = Your gold is safe with me now, traveler.
 world.angel.line2 = Even if death finds you, this gold will not be lost.
 world.angel.line3 = Leave your burden with me. May your path be clear.
 world.angel.line4 = Every soul comes to me one day. Your gold already has.
 world.angel.secured = +{0} secured
-world.shrine.prompt = [E] Take the challenge
+world.shrine.prompt = [[[interact]]] Take the challenge
 world.shrine.prompt.touch = Take the challenge
-world.shrine.cursed_prompt = [E] Enter the Cursed Arena
+world.shrine.cursed_prompt = [[[interact]]] Enter the Cursed Arena
 world.shrine.cursed_prompt.touch = Enter the Cursed Arena
 world.shrine.wave = Wave {0}/{1}
 world.wave = Wave {0}
 world.wave_last = Wave {0} (final)
-world.oracle.prompt = [E] Touch the prophecy
+world.oracle.prompt = [[[interact]]] Touch the prophecy
 world.oracle.prompt.touch = Touch the prophecy
 world.oracle.silent = The oracle is silent
 world.oracle.silent_clean = The oracle is silent (floor cleared)
-world.pickup.prompt = [E] Take: {0}
+world.pickup.prompt = [[[interact]]] Take: {0}
 world.pickup.prompt.touch = Take: {0}
 world.pickup.bag_full = Bag full
-world.cursed_chest.prompt = [E] Open the cursed chest
+world.cursed_chest.prompt = [[[interact]]] Open the cursed chest
 world.cursed_chest.prompt.touch = Open the cursed chest
 
 # ------------------------------------------------------------
@@ -1323,7 +1327,7 @@ shard.lore.dungeon = A shard of the crystal that warped the dungeon. The power t
 shard.complete = The crystal is whole!
 shard.unlocked = New power unlocked: {0}
 shard.unlocked_hint = It can now appear in chests in future runs.
-shard.continue = Continue (E / Space)
+shard.continue = Continue ([[interact]] / [[dodge]])
 shard.continue.touch = Tap to continue
 camp.tablet_reward = Unlocks when all three shards are collected: {0}
 sandbox.give_shard = Give crystal shard
@@ -1740,3 +1744,39 @@ craftstat.DelayDamage = delay +{0}% damage
 craftstat.MirrorGhosts = +{0} Echo ghost
 craftstat.DelayLinkDamage = trap link {0}% damage
 craftstat.OrbitLaunch = orbs launch
+
+# Key bindings (settings > Keys). [[id]] in texts is written as that action's key.
+settings.keys = Keys
+settings.keys.open = Change
+keys.title = Keys
+keys.press = Press a key...
+keys.hint = Click to change, then press the new key. Esc: cancel. Picking another action's key swaps the two.
+keys.reset = Reset to defaults
+keys.section.move = Movement and combat
+keys.section.mage = Abilities and menus
+keys.action.up = Up
+keys.action.down = Down
+keys.action.left = Left
+keys.action.right = Right
+keys.action.attack = Attack / cast
+keys.action.block = Shield / cast around
+keys.action.dodge = Dodge / blink
+keys.action.interact = Interact
+keys.action.special = Special ability
+keys.action.shield_special = Shield ability
+keys.action.potion = Potion
+keys.action.fire = Fire
+keys.action.water = Water
+keys.action.lightning = Lightning
+keys.action.earth = Earth
+keys.action.inventory = Inventory
+keys.action.map = Map
+keys.action.skills = Skills
+keys.name.leftbutton = Left Click
+keys.name.rightbutton = Right Click
+keys.name.middlebutton = Middle Click
+keys.name.forwardbutton = Mouse Forward
+keys.name.backbutton = Mouse Back
+keys.name.space = Space
+keys.short.leftbutton = LMB
+keys.short.rightbutton = RMB
