@@ -529,12 +529,12 @@ namespace ShardsOfTheRealm.UI
                 sparkle.raycastTarget = false;
                 sparkles[i] = sparkle;
             }
-            // Gotik başlık fontu (Jacquard 12): 96 puntoda her harf pikseli üç sanat pikseli, 32'de bir.
-            var title = LogoLine(titleGroup, "Name", "game.title_1", 96, -EmblemSize + 2f, 92f);
+            // Logo gövde fontuyla (Pixelify Sans), gotik pikselli başlık fontu logoda fazla kaba duruyordu.
+            var title = LogoLine(titleGroup, "Name", "game.title_1", LogoTitleSize, LogoTitleTop, LogoTitleHeight);
             titleGlow = title.gameObject.AddComponent<Shadow>();
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
-            var subtitle = LogoLine(titleGroup, "Subtitle", "game.title_2", 40, -EmblemSize - 84f, 44f);
+            var subtitle = LogoLine(titleGroup, "Subtitle", "game.title_2", LogoSubtitleSize, LogoSubtitleTop, LogoSubtitleHeight);
             PixelTextEffect.ApplyGradient(subtitle, new Color(0.97f, 0.93f, 1f), new Color(0.74f, 0.64f, 0.9f));
 
             startButton = CreateMenuButton(panel, "Start", "menu.start", 0);
@@ -571,6 +571,12 @@ namespace ShardsOfTheRealm.UI
         private const float DetailPad = 38f;
         private const float ColumnsTop = 118f;
         private const float SectionGap = 12f;
+        // Ayrıntı yazıları: bu puntodan başlar, kutuya sığana dek küçülür (LayoutDetails); bölüm başlıkları biraz büyük.
+        private const int DetailBodySize = 12;
+        private const int DetailMinSize = 8;
+        private const int DetailHeadingExtra = 3;
+        private const float DetailBottomPad = 34f;
+        private const float RoleTop = 70f;
         /// <summary>Sancak grubunun merkezi (x): ekranın ayrıntı panelinden kalan sol kısmının ortası.</summary>
         private static float BannersCenterX => -(DetailBoxSize.x - DetailBoxRight) * 0.5f;
         /// <summary>Ayrıntı kutusunun demir çerçevesi: çizimin 1 pikseli 1 birim (Demirci panelleriyle aynı).</summary>
@@ -643,9 +649,35 @@ namespace ShardsOfTheRealm.UI
             LayoutDetails();
         }
 
-        /// <summary>Bölümleri yazılarının boyuna göre alt alta dizer (sınıftan sınıfa uzunluk değişir).</summary>
+        /// <summary>
+        /// Bölümleri yazılarının boyuna göre alt alta dizer (sınıftan sınıfa uzunluk değişir). Kutuya sığmazsa yazılar
+        /// bir punto küçülerek yeniden dizilir; en uzun sınıf da çerçevenin içinde kalır.
+        /// </summary>
         private void LayoutDetails()
         {
+            for (var size = DetailBodySize; size >= DetailMinSize; size--)
+            {
+                foreach (var body in new[] { classRole, classOverview, classControls, classFeature })
+                    if (body != null)
+                        body.fontSize = size;
+                foreach (var heading in new[] { classControlsTitle, classFeatureTitle })
+                    if (heading != null)
+                        heading.fontSize = size + DetailHeadingExtra;
+                if (PlaceDetails() <= DetailBoxSize.y - DetailBottomPad)
+                    return;
+            }
+        }
+
+        /// <summary>Bölümleri alt alta koyar; en alttaki yazının kutunun üstünden derinliğini döner.</summary>
+        private float PlaceDetails()
+        {
+            if (classRole != null)
+            {
+                // Rol iki satıra kırılabilir: başlığın altından aşağı doğru yazılır, başlıkla çakışmaz.
+                classRole.alignment = TextAnchor.UpperCenter;
+                var role = classRole.rectTransform;
+                role.anchoredPosition = new Vector2(role.anchoredPosition.x, -RoleTop);
+            }
             var y = -ColumnsTop;
             foreach (var (text, gapAfter) in new[]
             {
@@ -661,6 +693,7 @@ namespace ShardsOfTheRealm.UI
                 rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
                 y -= height + gapAfter;
             }
+            return -y;
         }
 
         private void SetDetails(string role, bool columns)
@@ -880,10 +913,17 @@ namespace ShardsOfTheRealm.UI
             return color;
         }
 
-        /// <summary>Logonun bir satırı: gotik başlık fontu, altın renk geçişi, koyu piksel kontur; top: grubun üstünden aşağı.</summary>
+        private const int LogoTitleSize = 52;
+        private const float LogoTitleTop = -EmblemSize + 2f;
+        private const float LogoTitleHeight = 80f;
+        private const int LogoSubtitleSize = 28;
+        private const float LogoSubtitleTop = -EmblemSize - 72f;
+        private const float LogoSubtitleHeight = 40f;
+
+        /// <summary>Logonun bir satırı: gövde fontu, altın renk geçişi, koyu piksel kontur; top: grubun üstünden aşağı.</summary>
         private Text LogoLine(RectTransform group, string name, string textKey, int size, float top, float height)
         {
-            var label = HudFactory.Label(group, name, UiFonts.Title, size, TextAnchor.MiddleCenter, Color.white);
+            var label = HudFactory.Label(group, name, UiFonts.Body, size, TextAnchor.MiddleCenter, Color.white);
             LocalizedText.Set(label, textKey);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(MenuWidth, height));
