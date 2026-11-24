@@ -24,8 +24,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Çubuğun yuva sayısını ve üçlü türetmeyi yükseltmelere göre ayarlar.</summary>
         public void SyncBar()
         {
-            queue.Capacity = ElementQueue.DefaultCapacity + StatInt(PlayerStat.BarCapacity);
-            queue.AllowTriples = Stat(PlayerStat.TripleDerive) > 0f;
+            // Kadim Asa çubuğa yuva ekler, Kadim Tomar üçlü türetmeyi açar (SHA-113).
+            queue.Capacity = ElementQueue.DefaultCapacity + StatInt(PlayerStat.BarCapacity) +
+                             Mathf.RoundToInt(GearEffect(ShardsOfTheRealm.Gameplay.Equipment.EquipmentEffect.StaffBarSlots));
+            queue.AllowTriples = Stat(PlayerStat.TripleDerive) > 0f || GearEffect(ShardsOfTheRealm.Gameplay.Equipment.EquipmentEffect.FocusTripleDerive) > 0f;
         }
 
         /// <summary>Büyünün hasarı: Simya'nın türetilmiş / üçlü bonuslarıyla.</summary>

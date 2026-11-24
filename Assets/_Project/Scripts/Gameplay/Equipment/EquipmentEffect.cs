@@ -962,6 +962,43 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         BlinkAmbushDamage,
         /// <summary>Giysi takımı: Pusu büyüsü kesin kritik.</summary>
         WearSetAmbushCrit,
+
+        // ---- Yeni asa ve odak takımları (SHA-113; MageCasting.Staffs). "Set" ile başlayanlar takım bonusu.
+
+        /// <summary>Buz Asası: Su hasarı veren büyüler Buzlanma yükü ekler; 3 yükte düşman bu kadar sn donar.</summary>
+        StaffFrostFreeze,
+        /// <summary>Buz Kalbi: donan düşman çözülürken bu kadar hasar alır.</summary>
+        FocusThawDamage,
+        /// <summary>Takım: donan her düşman bu kadar geçici kalkan puanı.</summary>
+        SetFrozenWard,
+        /// <summary>Kan Asası: büyü hasarının bu oranı can olarak döner.</summary>
+        StaffLifesteal,
+        /// <summary>Kan Kadehi: canın yarının altındayken büyüler bu oranda güçlü.</summary>
+        FocusLowHealthPower,
+        /// <summary>Takım: büyüyle öldürdüğün her düşman bu kadar can.</summary>
+        SetKillHeal,
+        /// <summary>Kemik Asa: büyüyle ölen düşmandan bu olasılıkla ruh çıkar, en yakın düşmana uçar.</summary>
+        StaffSoulChance,
+        /// <summary>Kafatası: ruhun ek hasarı.</summary>
+        FocusSoulDamage,
+        /// <summary>Takım: her ruh bu kadar can verir.</summary>
+        SetSoulHeal,
+        /// <summary>Hiçlik Asası: her bu kadarıncı element büyüsü değdiği yerde girdap açar.</summary>
+        StaffVortexEvery,
+        /// <summary>Hiçlik Küresi: girdabın içindekilere saniyede bu kadar hasar.</summary>
+        FocusVortexDamage,
+        /// <summary>Takım: girdap kapanırken içindekilere bu kadar hasar.</summary>
+        SetVortexBurst,
+        /// <summary>Kadim Asa: element çubuğuna bu kadar ek yuva.</summary>
+        StaffBarSlots,
+        /// <summary>Kadim Asa: dolu çubukla atış bu oranda güçlü.</summary>
+        StaffFullBarDamage,
+        /// <summary>Kadim Tomar: 1 ise üçlü türetme açık (Simya gibi).</summary>
+        FocusTripleDerive,
+        /// <summary>Kadim Tomar: üçlü elementli büyüler bu oranda güçlü.</summary>
+        FocusTripleDamage,
+        /// <summary>Takım: dolu çubukla atışın beklemesi bu oranda kısa.</summary>
+        SetFullBarHaste,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

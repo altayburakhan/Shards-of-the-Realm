@@ -1634,6 +1634,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 57c9d736380d14d4e9ddad2725f22c12, type: 2}
   - {fileID: 11400000, guid: d091f069e5e7d314282b8939ff0dc7cc, type: 2}
   - {fileID: 11400000, guid: a332c7bea582e37428a2ea2ee8d0050e, type: 2}
+  - {fileID: 11400000, guid: 862dda40d3a708e43b2c4f5ea25bcac8, type: 2}
+  - {fileID: 11400000, guid: d5fb3676143197c4e8bc320dce414311, type: 2}
+  - {fileID: 11400000, guid: 7972d212a7d76774b93fbee8d16326c1, type: 2}
+  - {fileID: 11400000, guid: fe94687e8060e8f4ba371f00e87e3228, type: 2}
+  - {fileID: 11400000, guid: fb84fb7314e836641a0eedade33b6d44, type: 2}
+  - {fileID: 11400000, guid: efb9489f3c85b3c40b704fd295a2be2c, type: 2}
+  - {fileID: 11400000, guid: ec783bb08e29bc1458aec04c9b15643b, type: 2}
+  - {fileID: 11400000, guid: 0c6aab6a05f5d4e4e87c142b6dbe99d1, type: 2}
+  - {fileID: 11400000, guid: f8fd08c4819f294499f05b6464720025, type: 2}
+  - {fileID: 11400000, guid: ca3d5fe525424814788badfcc26a17ef, type: 2}
   goldPickupPrefab: {fileID: 3657949785769357152, guid: 7a85d4b1ea7e403438921b7c0e1bf843, type: 3}
   deathAngelPrefab: {fileID: 8586457501995604802, guid: 720db5a97f012af4995b6e294fbe8a9e, type: 3}
   altarPrefab: {fileID: 5356302713746885592, guid: 1027dcd7a20a84b40bc5521f8c8e7905, type: 3}

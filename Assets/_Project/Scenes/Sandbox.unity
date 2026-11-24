@@ -40915,6 +40915,16 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  - {fileID: 11400000, guid: 862dda40d3a708e43b2c4f5ea25bcac8, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 7972d212a7d76774b93fbee8d16326c1, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: fb84fb7314e836641a0eedade33b6d44, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: ec783bb08e29bc1458aec04c9b15643b, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: f8fd08c4819f294499f05b6464720025, type: 2}
+  - {fileID: 0}
   enemyPrefabs:
   - {fileID: 1308636641092333715, guid: dc77320fb00cae3498a4f05b558e00de, type: 3}
   - {fileID: 4562813979588335193, guid: 93a85525d8a058143bac222c4225d583, type: 3}

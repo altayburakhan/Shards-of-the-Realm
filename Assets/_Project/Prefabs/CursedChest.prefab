@@ -194,6 +194,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0e57eada29f5ec54186a963eeae3252f, type: 2}
   - {fileID: 11400000, guid: 7ce193ad11587174c963c028c9d1b49c, type: 2}
   - {fileID: 11400000, guid: 4f7fcd0dc7cc2104d9de07fb965a01ad, type: 2}
+  - {fileID: 11400000, guid: 862dda40d3a708e43b2c4f5ea25bcac8, type: 2}
+  - {fileID: 11400000, guid: 7972d212a7d76774b93fbee8d16326c1, type: 2}
+  - {fileID: 11400000, guid: fb84fb7314e836641a0eedade33b6d44, type: 2}
+  - {fileID: 11400000, guid: ec783bb08e29bc1458aec04c9b15643b, type: 2}
+  - {fileID: 11400000, guid: f8fd08c4819f294499f05b6464720025, type: 2}
   pickupPrefab: {fileID: 4371936641840744656, guid: 2df02ec1596255147935082a8ad37a41, type: 3}
 --- !u!1 &6057514417151820126
 GameObject:

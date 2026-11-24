@@ -697,6 +697,24 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.WearSetKillPhase: return Loc.Format("effect.mage_set_kill_phase", Number(value));
                 case EquipmentEffect.BlinkAmbushDamage: return Loc.Format("effect.mage_ambush_damage", Number(WearEffects.AmbushSeconds), Percent(value));
                 case EquipmentEffect.WearSetAmbushCrit: return Loc.Get("effect.mage_set_ambush_crit");
+                // Yeni asa ve odak takımları (SHA-113).
+                case EquipmentEffect.StaffFrostFreeze: return Loc.Format("effect.staff_frost_freeze", Number(Chill.FrostStacksToFreeze), Number(value));
+                case EquipmentEffect.FocusThawDamage: return Loc.Format("effect.focus_thaw_damage", Number(value));
+                case EquipmentEffect.SetFrozenWard: return Loc.Format("effect.set_frozen_ward", Number(value));
+                case EquipmentEffect.StaffLifesteal: return Loc.Format("effect.staff_lifesteal", Percent(value));
+                case EquipmentEffect.FocusLowHealthPower: return Loc.Format("effect.focus_low_health_power", Percent(Gameplay.Player.MageCasting.LowHealthThreshold), Percent(value));
+                case EquipmentEffect.SetKillHeal: return Loc.Format("effect.set_kill_heal", Number(value));
+                case EquipmentEffect.StaffSoulChance: return Loc.Format("effect.staff_soul_chance", Percent(value), Number(Gameplay.Player.MageCasting.SoulBaseDamage));
+                case EquipmentEffect.FocusSoulDamage: return Loc.Format("effect.focus_soul_damage", Number(value));
+                case EquipmentEffect.SetSoulHeal: return Loc.Format("effect.set_soul_heal", Number(value));
+                case EquipmentEffect.StaffVortexEvery: return Loc.Format("effect.staff_vortex_every", Number(value), Number(Gameplay.Player.MageCasting.VortexSeconds));
+                case EquipmentEffect.FocusVortexDamage: return Loc.Format("effect.focus_vortex_damage", Number(value));
+                case EquipmentEffect.SetVortexBurst: return Loc.Format("effect.set_vortex_burst", Number(value));
+                case EquipmentEffect.StaffBarSlots: return Loc.Format("effect.staff_bar_slots", Number(value));
+                case EquipmentEffect.StaffFullBarDamage: return Loc.Format("effect.staff_full_bar_damage", Percent(value));
+                case EquipmentEffect.FocusTripleDerive: return Loc.Get("effect.focus_triple_derive");
+                case EquipmentEffect.FocusTripleDamage: return Loc.Format("effect.focus_triple_damage", Percent(value));
+                case EquipmentEffect.SetFullBarHaste: return Loc.Format("effect.set_full_bar_haste", Percent(value));
                 default: return null;
             }
         }

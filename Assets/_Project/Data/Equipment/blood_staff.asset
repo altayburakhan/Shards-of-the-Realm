@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb8cdc4d4a3e2a840bb506145df83ce1, type: 3}
+  m_Name: blood_staff
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
+  id: blood_staff
+  classId: mage
+  displayName: "Kan Asas\u0131"
+  slot: 0
+  weaponSprite: {fileID: 21300000, guid: fd4e28db38f54832b913bf09d6ad19c7, type: 3}
+  gripPixel: {x: 6.5, y: 34}
+  shieldViews: []
+  armorIcon: {fileID: 0}
+  damageType: 0
+  modifiers: []
+  effects:
+  - effect: 476
+    value: 0.03
+  - effect: 478
+    value: 2
+  ability: 0
+  chestChanceBonus: 0
+  tierGlow: 1
+  tiers:
+  - modifiers: []
+    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 1
+    effects:
+    - effect: 476
+      value: 0.01
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 2
+    effects:
+    - effect: 476
+      value: 0.02
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 4
+    effects:
+    - effect: 476
+      value: 0.03
+    - effect: 478
+      value: 1
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 6
+    effects:
+    - effect: 476
+      value: 0.05
+    - effect: 478
+      value: 2
+  hasTiers: 1

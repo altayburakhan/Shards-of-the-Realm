@@ -1231,7 +1231,88 @@ namespace ShardsOfTheRealm.EditorTools
             MageFocus("sea_focus", "Deniz Küresi", EquipmentEffect.FocusRecipeHaste, 1f, 0f, 0f, 0f, 0f),
             MageFocus("storm_focus", "Fırtına Tılsımı", EquipmentEffect.FocusChainJumps, 1f, 0f, 0f, 0f, 1f),
             MageFocus("crystal_focus", "Kristal Odak", EquipmentEffect.FocusHeavyPierce, 2f, 0f, 0f, 1f, 2f),
-        }.Concat(MageWears()).ToArray();
+        }.Concat(NewMageSets()).Concat(MageWears()).ToArray();
+
+        // ---- Yeni asa ve odak takımları (SHA-113): kendine özgü mekanikler (MageCasting.Staffs). ----
+
+        /// <summary>
+        /// Buz, Kan, Kemik, Hiçlik ve Kadim: asa hasar tierleriyle (1/2/4/6), odak can tierleriyle (5/10/20/30) güçlenir;
+        /// takım bonusu iki parçada aynı, mordan itibaren büyür. Tier tasarımı her kurulumda yazılır.
+        /// </summary>
+        public static EquipmentDefinition[] NewMageSets() => new[]
+        {
+            DesignedStaff("frost_staff", "Buz Asası", new Vector2(7f, 34f), EquipmentEffect.StaffFrostFreeze, 1f,
+                new[] { 0.25f, 0.5f, 0.75f, 1f }, EquipmentEffect.SetFrozenWard, 4f, 2f, 4f),
+            DesignedFocus("frost_focus", "Buz Kalbi", EquipmentEffect.FocusThawDamage, 8f,
+                new[] { 4f, 8f, 14f, 22f }, EquipmentEffect.SetFrozenWard, 4f, 2f, 4f),
+            DesignedStaff("blood_staff", "Kan Asası", new Vector2(6.5f, 34f), EquipmentEffect.StaffLifesteal, 0.03f,
+                new[] { 0.01f, 0.02f, 0.03f, 0.05f }, EquipmentEffect.SetKillHeal, 2f, 1f, 2f),
+            DesignedFocus("blood_focus", "Kan Kadehi", EquipmentEffect.FocusLowHealthPower, 0.15f,
+                new[] { 0.05f, 0.1f, 0.15f, 0.25f }, EquipmentEffect.SetKillHeal, 2f, 1f, 2f),
+            DesignedStaff("bone_staff", "Kemik Asa", new Vector2(12f, 34f), EquipmentEffect.StaffSoulChance, 0.25f,
+                new[] { 0.05f, 0.1f, 0.15f, 0.25f }, EquipmentEffect.SetSoulHeal, 2f, 1f, 2f),
+            DesignedFocus("bone_focus", "Kafatası", EquipmentEffect.FocusSoulDamage, 4f,
+                new[] { 2f, 4f, 6f, 10f }, EquipmentEffect.SetSoulHeal, 2f, 1f, 2f),
+            DesignedStaff("void_staff", "Hiçlik Asası", new Vector2(9f, 32f), EquipmentEffect.StaffVortexEvery, 5f,
+                new[] { 0f, -1f, -1f, -2f }, EquipmentEffect.SetVortexBurst, 10f, 5f, 10f),
+            DesignedFocus("void_focus", "Hiçlik Küresi", EquipmentEffect.FocusVortexDamage, 3f,
+                new[] { 2f, 4f, 6f, 9f }, EquipmentEffect.SetVortexBurst, 10f, 5f, 10f),
+            DesignedStaff("ancient_staff", "Kadim Asa", new Vector2(7f, 34f), EquipmentEffect.StaffFullBarDamage, 0.10f,
+                new[] { 0.05f, 0.1f, 0.15f, 0.2f }, EquipmentEffect.SetFullBarHaste, 0.25f, 0.05f, 0.15f,
+                Effect(EquipmentEffect.StaffBarSlots, 1f)),
+            DesignedFocus("ancient_focus", "Kadim Tomar", EquipmentEffect.FocusTripleDamage, 0.10f,
+                new[] { 0.05f, 0.1f, 0.15f, 0.25f }, EquipmentEffect.SetFullBarHaste, 0.25f, 0.05f, 0.15f,
+                Effect(EquipmentEffect.FocusTripleDerive, 1f)),
+        };
+
+        /// <summary>
+        /// Tasarımlı asa: temel etki (+ ekstra temel etkiler) ve takım bonusu; tierler hasar, etki eklemesi ve mordan takım
+        /// bonusu eklemesi (purpleSet, orangeSet).
+        /// </summary>
+        private static EquipmentDefinition DesignedStaff(string id, string displayName, Vector2 grip, EquipmentEffect effect,
+            float baseValue, float[] tierAdds, EquipmentEffect set, float setValue, float purpleSet, float orangeSet,
+            params EquipmentEffectValue[] extras)
+        {
+            var item = Weapon(id, displayName, grip);
+            item.classId = Core.PlayerClasses.Mage;
+            item.damageType = Gameplay.Combat.DamageType.Physical;
+            item.effects = new List<EquipmentEffectValue> { Effect(effect, baseValue), Effect(set, setValue) };
+            item.effects.AddRange(extras);
+            var damage = new[] { 1f, 2f, 4f, 6f };
+            var tiers = new TierValues[4];
+            for (var i = 0; i < 4; i++)
+                tiers[i] = DesignedTier(Mods(Damage(damage[i])), effect, tierAdds[i], set, i, purpleSet, orangeSet,
+                    id == "ancient_staff" && i == 3 ? Effect(EquipmentEffect.StaffBarSlots, 1f) : (EquipmentEffectValue?)null);
+            return Save(WithTiers(item, tiers, force: true));
+        }
+
+        private static EquipmentDefinition DesignedFocus(string id, string displayName, EquipmentEffect effect, float baseValue,
+            float[] tierAdds, EquipmentEffect set, float setValue, float purpleSet, float orangeSet,
+            params EquipmentEffectValue[] extras)
+        {
+            var item = Focus(id, displayName);
+            item.effects = new List<EquipmentEffectValue> { Effect(effect, baseValue), Effect(set, setValue) };
+            item.effects.AddRange(extras);
+            var health = new[] { 5f, 10f, 20f, 30f };
+            var tiers = new TierValues[4];
+            for (var i = 0; i < 4; i++)
+                tiers[i] = DesignedTier(Mods(MaxHealth(health[i])), effect, tierAdds[i], set, i, purpleSet, orangeSet, null);
+            return Save(WithTiers(item, tiers, force: true));
+        }
+
+        private static TierValues DesignedTier(StatModifier[] mods, EquipmentEffect effect, float add, EquipmentEffect set,
+            int index, float purpleSet, float orangeSet, EquipmentEffectValue? extra)
+        {
+            var effects = new List<EquipmentEffectValue>();
+            if (!Mathf.Approximately(add, 0f))
+                effects.Add(Effect(effect, add));
+            var setAdd = index == 2 ? purpleSet : index == 3 ? orangeSet : 0f;
+            if (setAdd > 0f)
+                effects.Add(Effect(set, setAdd));
+            if (extra.HasValue)
+                effects.Add(extra.Value);
+            return Tier(mods, effects.ToArray());
+        }
 
         // ---- Büyücü giysileri (SHA-112): cübbe (zırh yuvası), ayakkabı, eldiven; yalnız büyücüye düşer. ----
 

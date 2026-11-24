@@ -1,5 +1,6 @@
 using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Gameplay.Combat;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Player
@@ -55,6 +56,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void OnEnable()
         {
             Health.AnyDamaged += OnAnyDamaged;
+            Health.AnyDamaged += OnStaffDamaged;
             queue.Combined += OnCombined;
             if (dodge == null)
                 dodge = GetComponent<PlayerDodge>();
@@ -70,6 +72,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void OnDisable()
         {
             Health.AnyDamaged -= OnAnyDamaged;
+            Health.AnyDamaged -= OnStaffDamaged;
             queue.Combined -= OnCombined;
             if (dodge != null)
                 dodge.Blinked -= OnBlinked;
@@ -190,18 +193,25 @@ namespace ShardsOfTheRealm.Gameplay.Player
             int damage;
             if (spell.HasValue)
             {
-                // Geniş Çubuk 3: dolu çubukla atış güçlü (tarif atışı çubuğa bakmaz).
-                var fullBar = fromQueue && queue.IsFull ? 1f + Stat(Upgrades.PlayerStat.FullBarDamage) : 1f;
+                // Geniş Çubuk 3 / Kadim Asa: dolu çubukla atış güçlü (tarif atışı çubuğa bakmaz).
+                var wasFull = fromQueue && queue.IsFull;
+                var fullBar = wasFull
+                    ? 1f + Stat(Upgrades.PlayerStat.FullBarDamage) + GearEffect(EquipmentEffect.StaffFullBarDamage) : 1f;
                 if (fromQueue)
                     queue.Clear();
                 var power = Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f;
                 var wear = WearGear != null ? WearGear.MageSpellMultiplier : 1f;
-                damage = Mathf.RoundToInt(SpellDamage(spell.Value, power) * crit * fullBar * wear);
+                damage = Mathf.RoundToInt(SpellDamage(spell.Value, power) * crit * fullBar * wear * StaffSpellMultiplier(spell.Value));
                 OnElementalistCast(spell.Value);
                 // Asa: atıştan sonra çubuğa elementinden bedava bir tane.
                 if (fromQueue)
                     AddStaffElement();
-                Combat.DelayAttack(Combat.AttackCooldownSeconds * (spell.Value.CooldownFactor * cooldownMultiplier - 1f));
+                // Kadim takımı: dolu çubukla atışın ek beklemesi kısa.
+                var extra = spell.Value.CooldownFactor * cooldownMultiplier - 1f;
+                if (wasFull && extra > 0f)
+                    extra *= 1f - Mathf.Clamp01(SetGearEffect(EquipmentEffect.SetFullBarHaste));
+                Combat.DelayAttack(Combat.AttackCooldownSeconds * extra);
+                StaffOnCast();
             }
             else
                 damage = Mathf.RoundToInt(Combat.AttackDamage * crit);
