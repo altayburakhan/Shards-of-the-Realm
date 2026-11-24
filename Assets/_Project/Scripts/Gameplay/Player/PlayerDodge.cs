@@ -135,6 +135,16 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 refills.RemoveAt(refills.Count - 1);
         }
 
+        /// <summary>Dolmakta olan hakları bu kadar sn erken doldurur (Hiçlik İpeği Çizme).</summary>
+        public void ShortenCooldown(float seconds)
+        {
+            if (seconds <= 0f)
+                return;
+            for (var i = 0; i < refills.Count; i++)
+                refills[i] -= seconds;
+            Refill();
+        }
+
         /// <summary>Bütün yuvarlanma haklarını hemen doldurur (Kusursuz Blok).</summary>
         public void RestoreCharges() => refills.Clear();
 

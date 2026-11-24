@@ -38,6 +38,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             new WearSet("shadow_armor", "shadow_boots", "shadow_gloves"),
             new WearSet("dragonscale_armor", "dragonscale_boots", "dragonscale_gauntlets"),
             new WearSet("crystal_armor", "crystal_boots", "crystal_gauntlets"),
+            // Büyücü giysileri (SHA-112; WearEffects.Mage).
+            new WearSet("novice_robe", "novice_sandals", "novice_gloves"),
+            new WearSet("moonweave_robe", "moonweave_slippers", "moonweave_gloves"),
+            new WearSet("starweave_robe", "starweave_boots", "starweave_gloves"),
+            new WearSet("voidsilk_robe", "voidsilk_boots", "voidsilk_gloves"),
         };
 
         private static Dictionary<string, WearSet> byPiece;

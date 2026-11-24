@@ -1622,6 +1622,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7ce193ad11587174c963c028c9d1b49c, type: 2}
   - {fileID: 11400000, guid: 4f7fcd0dc7cc2104d9de07fb965a01ad, type: 2}
   - {fileID: 0}
+  - {fileID: 11400000, guid: e55a984a6c25e484187d51625e58433e, type: 2}
+  - {fileID: 11400000, guid: 8e53a67c06e09d54bb9dbfeea9ae72c9, type: 2}
+  - {fileID: 11400000, guid: 3d6010e58874fda49af04c545c1b6a71, type: 2}
+  - {fileID: 11400000, guid: ce4974b45b186d540b07805236e56cc4, type: 2}
+  - {fileID: 11400000, guid: 631b9ca7e060969418ab921a95fb6fcc, type: 2}
+  - {fileID: 11400000, guid: 4a13935c62e554f458e6656f4318930c, type: 2}
+  - {fileID: 11400000, guid: 167a72af937b7d242be2e4c7175eff4e, type: 2}
+  - {fileID: 11400000, guid: 75632d6a6e0c41843b73463da4904324, type: 2}
+  - {fileID: 11400000, guid: 99e4fed4df339fe4f883d76d3a1458d3, type: 2}
+  - {fileID: 11400000, guid: 57c9d736380d14d4e9ddad2725f22c12, type: 2}
+  - {fileID: 11400000, guid: d091f069e5e7d314282b8939ff0dc7cc, type: 2}
+  - {fileID: 11400000, guid: a332c7bea582e37428a2ea2ee8d0050e, type: 2}
   goldPickupPrefab: {fileID: 3657949785769357152, guid: 7a85d4b1ea7e403438921b7c0e1bf843, type: 3}
   deathAngelPrefab: {fileID: 8586457501995604802, guid: 720db5a97f012af4995b6e294fbe8a9e, type: 3}
   altarPrefab: {fileID: 5356302713746885592, guid: 1027dcd7a20a84b40bc5521f8c8e7905, type: 3}
@@ -18979,7 +18991,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -20093,7 +20105,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -26641,7 +26653,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -28108,7 +28120,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 8
     m_AlignByGeometry: 0
@@ -32065,7 +32077,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -37994,7 +38006,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -39303,7 +39315,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
@@ -40125,7 +40137,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -42227,7 +42239,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -42893,7 +42905,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -46454,7 +46466,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -47685,7 +47697,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -48129,7 +48141,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -59058,7 +59070,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 8
     m_AlignByGeometry: 0
@@ -67136,7 +67148,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -142503,7 +142515,7 @@ MonoBehaviour:
     m_FontSize: 8
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 8
     m_MaxSize: 40
     m_Alignment: 4
     m_AlignByGeometry: 0

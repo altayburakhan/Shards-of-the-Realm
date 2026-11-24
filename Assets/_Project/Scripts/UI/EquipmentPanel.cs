@@ -659,6 +659,44 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.FocusChainJumps: return Loc.Format("effect.focus_chain_jumps", Number(value));
                 case EquipmentEffect.FocusHeavyPierce: return Loc.Format("effect.focus_heavy_pierce", Number(value));
                 case EquipmentEffect.SetStaffDerivedEvery: return Loc.Format("effect.set_staff_derived_every", Number(value));
+                // Büyücü giysileri (SHA-112).
+                case EquipmentEffect.MindSeconds: return Loc.Format("effect.mage_mind_seconds", Number(value));
+                case EquipmentEffect.MindDamage: return Loc.Format("effect.mage_mind_damage", Percent(value));
+                case EquipmentEffect.MindWard: return Loc.Format("effect.mage_mind_ward", Number(value), Number(WearEffects.WardSeconds));
+                case EquipmentEffect.WearSetMindBlink: return Loc.Get("effect.mage_set_mind_blink");
+                case EquipmentEffect.WearSetMindCastSpeed: return Loc.Format("effect.mage_set_mind_cast_speed", Percent(value));
+                case EquipmentEffect.BlinkSpeedBoost: return Loc.Format("effect.mage_blink_speed", Number(WearEffects.BlinkSpeedSeconds), Percent(value));
+                case EquipmentEffect.WearSetBlinkFlow: return Loc.Format("effect.mage_set_blink_flow", Number(value));
+                case EquipmentEffect.FlowCastSpeed: return Loc.Format("effect.mage_flow_cast_speed", Number(WearEffects.FlowSeconds), Percent(value));
+                case EquipmentEffect.FlowMax: return Loc.Format("effect.mage_flow_max", Number(value));
+                case EquipmentEffect.FlowFullDamage: return Loc.Format("effect.mage_flow_full_damage", Percent(value));
+                case EquipmentEffect.WearSetFlowMindEarly: return Loc.Format("effect.mage_set_flow_mind_early", Number(value));
+                case EquipmentEffect.WardPerCast: return Loc.Format("effect.mage_ward_per_cast", Number(value), Number(WearEffects.WardSeconds));
+                case EquipmentEffect.WardMax: return Loc.Format("effect.mage_ward_max", Number(value));
+                case EquipmentEffect.WardSteady: return Loc.Get("effect.mage_ward_steady");
+                case EquipmentEffect.WearSetWardDerive: return Loc.Format("effect.mage_set_ward_derive", Number(value));
+                case EquipmentEffect.BlinkWard: return Loc.Format("effect.mage_blink_ward", Number(value));
+                case EquipmentEffect.BlinkPush: return Loc.Format("effect.mage_blink_push", Number(value));
+                case EquipmentEffect.WearSetWardBlinkCooldown: return Loc.Format("effect.mage_set_ward_blink_cooldown", Percent(value));
+                case EquipmentEffect.WardDamage: return Loc.Format("effect.mage_ward_damage", Percent(value));
+                case EquipmentEffect.WardCritChance: return Loc.Format("effect.mage_ward_crit", Percent(value));
+                case EquipmentEffect.WearSetWardDuration: return Loc.Format("effect.mage_set_ward_duration", Number(value));
+                case EquipmentEffect.StarChargeDamage: return Loc.Format("effect.mage_star_charge_damage", Number(WearEffects.StarChargeSeconds), Percent(value));
+                case EquipmentEffect.StarChargeMax: return Loc.Format("effect.mage_star_charge_max", Number(value));
+                case EquipmentEffect.WearSetStarBlinkReset: return Loc.Get("effect.mage_set_star_blink_reset");
+                case EquipmentEffect.StarfallDamage: return Loc.Format("effect.mage_starfall_damage", Number(value));
+                case EquipmentEffect.StarfallPerCharge: return Loc.Format("effect.mage_starfall_per_charge", Number(value));
+                case EquipmentEffect.WearSetStarfallCharge: return Loc.Format("effect.mage_set_starfall_charge", Number(value));
+                case EquipmentEffect.StarChargeCrit: return Loc.Format("effect.mage_star_charge_crit", Percent(value));
+                case EquipmentEffect.StarFullCrit: return Loc.Get("effect.mage_star_full_crit");
+                case EquipmentEffect.WearSetCritStar: return Loc.Format("effect.mage_set_crit_star", Number(value));
+                case EquipmentEffect.PhaseSeconds: return Loc.Format("effect.mage_phase_seconds", Number(value));
+                case EquipmentEffect.PhaseReduction: return Loc.Format("effect.mage_phase_reduction", Percent(value));
+                case EquipmentEffect.WearSetPhaseSpeed: return Loc.Format("effect.mage_set_phase_speed", Percent(value));
+                case EquipmentEffect.KillBlinkRefund: return Loc.Format("effect.mage_kill_blink_refund", Number(value));
+                case EquipmentEffect.WearSetKillPhase: return Loc.Format("effect.mage_set_kill_phase", Number(value));
+                case EquipmentEffect.BlinkAmbushDamage: return Loc.Format("effect.mage_ambush_damage", Number(WearEffects.AmbushSeconds), Percent(value));
+                case EquipmentEffect.WearSetAmbushCrit: return Loc.Get("effect.mage_set_ambush_crit");
                 default: return null;
             }
         }

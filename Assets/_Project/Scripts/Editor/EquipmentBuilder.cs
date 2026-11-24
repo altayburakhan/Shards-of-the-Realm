@@ -1231,7 +1231,153 @@ namespace ShardsOfTheRealm.EditorTools
             MageFocus("sea_focus", "Deniz Küresi", EquipmentEffect.FocusRecipeHaste, 1f, 0f, 0f, 0f, 0f),
             MageFocus("storm_focus", "Fırtına Tılsımı", EquipmentEffect.FocusChainJumps, 1f, 0f, 0f, 0f, 1f),
             MageFocus("crystal_focus", "Kristal Odak", EquipmentEffect.FocusHeavyPierce, 2f, 0f, 0f, 1f, 2f),
+        }.Concat(MageWears()).ToArray();
+
+        // ---- Büyücü giysileri (SHA-112): cübbe (zırh yuvası), ayakkabı, eldiven; yalnız büyücüye düşer. ----
+
+        /// <summary>
+        /// Dört takım, zindanda ilerledikçe güçlenen temel değerlerle: Çırak, Ay Dokuma, Yıldız Dokuma, Hiçlik İpeği.
+        /// Resimleri Art/UI/Inventory/Wear/{id}.png. Tier tasarımı (MageWearDesign) her kurulumda yazılır.
+        /// </summary>
+        public static EquipmentDefinition[] MageWears() => new[]
+        {
+            MageWear("novice_robe", "Çırak Cübbesi", EquipmentSlot.Armor, ArmorPoints(10f)),
+            MageWear("novice_sandals", "Çırak Çarığı", EquipmentSlot.Boots, MoveSpeed(0.03f)),
+            MageWear("novice_gloves", "Çırak Eldiveni", EquipmentSlot.Gloves, AttackSpeed(0.03f)),
+            MageWear("moonweave_robe", "Ay Dokuma Cübbe", EquipmentSlot.Armor, ArmorPoints(18f)),
+            MageWear("moonweave_slippers", "Ay Dokuma Pabuç", EquipmentSlot.Boots, MoveSpeed(0.05f)),
+            MageWear("moonweave_gloves", "Ay Dokuma Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.05f)),
+            MageWear("starweave_robe", "Yıldız Dokuma Cübbe", EquipmentSlot.Armor, ArmorPoints(25f)),
+            MageWear("starweave_boots", "Yıldız Dokuma Çizme", EquipmentSlot.Boots, MoveSpeed(0.07f)),
+            MageWear("starweave_gloves", "Yıldız Dokuma Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.07f)),
+            MageWear("voidsilk_robe", "Hiçlik İpeği Cübbe", EquipmentSlot.Armor, ArmorPoints(32f)),
+            MageWear("voidsilk_boots", "Hiçlik İpeği Çizme", EquipmentSlot.Boots, MoveSpeed(0.09f)),
+            MageWear("voidsilk_gloves", "Hiçlik İpeği Eldiven", EquipmentSlot.Gloves, AttackSpeed(0.09f)),
         };
+
+        private static EquipmentDefinition MageWear(string id, string displayName, EquipmentSlot slot, params StatModifier[] defaults)
+        {
+            var item = GetOrCreate(id, displayName, slot, defaults);
+            item.armorIcon = SandboxSceneBuilder.LoadSprite($"{WearArtFolder}{id}.png");
+            item.classId = Core.PlayerClasses.Mage;
+            return Save(WithTiers(item, MageWearDesign(id), force: true));
+        }
+
+        /// <summary>Büyücü giysilerinin tierleri (yeşil, mavi, mor, turuncu; Ekipman_Listesi.txt "BÜYÜCÜ GİYSİLERİ").</summary>
+        public static TierValues[] MageWearDesign(string id)
+        {
+            switch (id)
+            {
+                // Çırak: Sakin Zihin, Işık Adımı, Akış.
+                case "novice_robe": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.MindSeconds, 5f), E(EquipmentEffect.MindDamage, 0.15f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.MindSeconds, 4f), E(EquipmentEffect.MindDamage, 0.20f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.MindSeconds, 4f), E(EquipmentEffect.MindDamage, 0.25f),
+                        E(EquipmentEffect.MindWard, 5f), E(EquipmentEffect.WearSetMindBlink, 1f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.MindSeconds, 3f), E(EquipmentEffect.MindDamage, 0.35f),
+                        E(EquipmentEffect.MindWard, 10f), E(EquipmentEffect.WearSetMindBlink, 1f),
+                        E(EquipmentEffect.WearSetMindCastSpeed, 0.10f)),
+                };
+                case "novice_sandals": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f), DodgeCooldown(0.05f))),
+                    Tier(Mods(MoveSpeed(0.02f), DodgeCooldown(0.08f)), E(EquipmentEffect.BlinkSpeedBoost, 0.10f)),
+                    Tier(Mods(MoveSpeed(0.03f), DodgeCooldown(0.10f)), E(EquipmentEffect.BlinkSpeedBoost, 0.15f),
+                        E(EquipmentEffect.WearSetBlinkFlow, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f), DodgeCooldown(0.15f)), E(EquipmentEffect.BlinkSpeedBoost, 0.20f),
+                        E(EquipmentEffect.WearSetBlinkFlow, 2f)),
+                };
+                case "novice_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.FlowCastSpeed, 0.02f), E(EquipmentEffect.FlowMax, 3f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.FlowCastSpeed, 0.02f), E(EquipmentEffect.FlowMax, 4f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.FlowCastSpeed, 0.03f), E(EquipmentEffect.FlowMax, 4f),
+                        E(EquipmentEffect.FlowFullDamage, 0.10f), E(EquipmentEffect.WearSetFlowMindEarly, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.FlowCastSpeed, 0.03f), E(EquipmentEffect.FlowMax, 5f),
+                        E(EquipmentEffect.FlowFullDamage, 0.15f), E(EquipmentEffect.WearSetFlowMindEarly, 2f)),
+                };
+                // Ay Dokuma: Ay Kalkanı, Gelgit Adımı, Ay Işığı.
+                case "moonweave_robe": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.WardPerCast, 2f), E(EquipmentEffect.WardMax, 8f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.WardPerCast, 3f), E(EquipmentEffect.WardMax, 12f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.WardPerCast, 3f), E(EquipmentEffect.WardMax, 16f),
+                        E(EquipmentEffect.WardSteady, 1f), E(EquipmentEffect.WearSetWardDerive, 2f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.WardPerCast, 4f), E(EquipmentEffect.WardMax, 20f),
+                        E(EquipmentEffect.WardSteady, 1f), E(EquipmentEffect.WearSetWardDerive, 3f)),
+                };
+                case "moonweave_slippers": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.BlinkWard, 3f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.BlinkWard, 5f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.BlinkWard, 6f), E(EquipmentEffect.BlinkPush, 1.5f),
+                        E(EquipmentEffect.WearSetWardBlinkCooldown, 0.15f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.BlinkWard, 8f), E(EquipmentEffect.BlinkPush, 2f),
+                        E(EquipmentEffect.WearSetWardBlinkCooldown, 0.25f)),
+                };
+                case "moonweave_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.WardDamage, 0.08f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.WardDamage, 0.12f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.WardDamage, 0.15f), E(EquipmentEffect.WearSetWardDuration, 3f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.WardDamage, 0.20f), E(EquipmentEffect.WardCritChance, 0.05f),
+                        E(EquipmentEffect.WearSetWardDuration, 4f)),
+                };
+                // Yıldız Dokuma: Yıldız Yükü, Kayan Yıldız, Takımyıldız.
+                case "starweave_robe": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.StarChargeDamage, 0.03f), E(EquipmentEffect.StarChargeMax, 3f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.StarChargeDamage, 0.04f), E(EquipmentEffect.StarChargeMax, 4f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.StarChargeDamage, 0.05f), E(EquipmentEffect.StarChargeMax, 5f),
+                        E(EquipmentEffect.WearSetStarBlinkReset, 1f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.StarChargeDamage, 0.06f), E(EquipmentEffect.StarChargeMax, 6f),
+                        E(EquipmentEffect.WearSetStarBlinkReset, 1f)),
+                };
+                case "starweave_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.StarfallDamage, 6f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.StarfallDamage, 10f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.StarfallDamage, 14f), E(EquipmentEffect.StarfallPerCharge, 3f),
+                        E(EquipmentEffect.WearSetStarfallCharge, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.StarfallDamage, 20f), E(EquipmentEffect.StarfallPerCharge, 5f),
+                        E(EquipmentEffect.WearSetStarfallCharge, 1f)),
+                };
+                case "starweave_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.StarChargeCrit, 0.01f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.StarChargeCrit, 0.02f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.StarChargeCrit, 0.02f), E(EquipmentEffect.WearSetCritStar, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.StarChargeCrit, 0.03f), E(EquipmentEffect.StarFullCrit, 1f),
+                        E(EquipmentEffect.WearSetCritStar, 1f)),
+                };
+                // Hiçlik İpeği: Faz Kayması, Hiçlik Adımı, Pusu.
+                case "voidsilk_robe": return new[]
+                {
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.PhaseSeconds, 1.5f), E(EquipmentEffect.PhaseReduction, 0.20f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.PhaseSeconds, 2f), E(EquipmentEffect.PhaseReduction, 0.25f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.PhaseSeconds, 2f), E(EquipmentEffect.PhaseReduction, 0.30f),
+                        E(EquipmentEffect.WearSetPhaseSpeed, 0.15f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.PhaseSeconds, 2.5f), E(EquipmentEffect.PhaseReduction, 0.40f),
+                        E(EquipmentEffect.WearSetPhaseSpeed, 0.20f)),
+                };
+                case "voidsilk_boots": return new[]
+                {
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.KillBlinkRefund, 0.3f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.KillBlinkRefund, 0.5f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.KillBlinkRefund, 0.7f), E(EquipmentEffect.WearSetKillPhase, 1f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.KillBlinkRefund, 1f), E(EquipmentEffect.WearSetKillPhase, 1.5f)),
+                };
+                case "voidsilk_gloves": return new[]
+                {
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.BlinkAmbushDamage, 0.20f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.BlinkAmbushDamage, 0.30f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.BlinkAmbushDamage, 0.40f), E(EquipmentEffect.WearSetAmbushCrit, 1f)),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.BlinkAmbushDamage, 0.60f), E(EquipmentEffect.WearSetAmbushCrit, 1f)),
+                };
+                default: return new TierValues[0];
+            }
+        }
 
         /// <summary>Asa ve odak takım bonusu: her bu kadarıncı atış.</summary>
         public const float StaffSetEvery = 4f;

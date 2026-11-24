@@ -36,6 +36,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private readonly System.Collections.Generic.List<(Vector2 at, float when, int damage)> fallingStars =
             new System.Collections.Generic.List<(Vector2 at, float when, int damage)>();
 
+        /// <summary>Yıldız patlamasının görüntüsü ve sesi (Yıldız Dokuma Çizme'nin kayan yıldızı da kullanır).</summary>
+        public void PlayStarBurst(Vector2 at)
+        {
+            SfxPlayer.Play(SfxId.StarBurst, at);
+            if (starBurstFrames.Length > 0)
+                EffectFlipbook.Play(starBurstFrames, at, 0f, StarBurstFps, EffectMaterial, EquipmentVfx.SortingOrder);
+        }
+
         public Sprite[] StarBurstFrames => starBurstFrames;
         public Sprite[] StarFallFrames => starFallFrames;
 

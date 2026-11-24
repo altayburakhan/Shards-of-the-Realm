@@ -22,7 +22,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.IsFalse(staff.FitsClass(PlayerClasses.Warrior), "Savaşçıya asa düşmez");
             Assert.IsFalse(sword.FitsClass(PlayerClasses.Mage), "Büyücüye kılıç düşmez");
             Assert.IsTrue(sword.FitsClass(PlayerClasses.Warrior));
-            Assert.IsTrue(armor.FitsClass(PlayerClasses.Mage) && armor.FitsClass(PlayerClasses.Warrior), "Giysi ortak");
+            Assert.IsTrue(!armor.FitsClass(PlayerClasses.Mage) && armor.FitsClass(PlayerClasses.Warrior), "Savaşçı giysisi büyücüye düşmez (SHA-112)");
         }
 
         [Test]

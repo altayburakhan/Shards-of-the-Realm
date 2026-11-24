@@ -885,6 +885,83 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         FocusHeavyPierce,
         /// <summary>Asa + Odak takımı: her bu kadarıncı atışın başında çubuğa takımın türetilmiş elementi gelir.</summary>
         SetStaffDerivedEvery,
+
+        // ---- Büyücü giysileri (yalnız büyücüye düşer; WearEffects.Mage). "WearSet" ile başlayanlar giysi takımı bonusu.
+
+        /// <summary>Çırak Cübbesi, Sakin Zihin: bu kadar sn hasar almayınca dolar (0 = yok).</summary>
+        MindSeconds,
+        /// <summary>Dolu Sakin Zihin sonraki element büyüsünün hasarını bu oranda artırır (atınca boşalır).</summary>
+        MindDamage,
+        /// <summary>Sakin Zihin boşalınca bu kadar geçici kalkan puanı.</summary>
+        MindWard,
+        /// <summary>Giysi takımı: ışınlanmak Sakin Zihin'i hemen doldurur.</summary>
+        WearSetMindBlink,
+        /// <summary>Giysi takımı: Sakin Zihin doluyken bu oranda büyü hızı.</summary>
+        WearSetMindCastSpeed,
+        /// <summary>Çırak Çarığı: ışınlanınca BlinkSpeedSeconds sn bu oranda hareket hızı.</summary>
+        BlinkSpeedBoost,
+        /// <summary>Giysi takımı: ışınlanınca bu kadar Akış.</summary>
+        WearSetBlinkFlow,
+        /// <summary>Çırak Eldiveni, Akış: art arda atılan element büyülerinde Akış başına büyü hızı (0 = yok).</summary>
+        FlowCastSpeed,
+        /// <summary>En fazla Akış.</summary>
+        FlowMax,
+        /// <summary>Akış doluyken büyü hasarı bu oranda fazla.</summary>
+        FlowFullDamage,
+        /// <summary>Giysi takımı: Akış doluyken Sakin Zihin bu kadar sn erken dolar.</summary>
+        WearSetFlowMindEarly,
+        /// <summary>Ay Dokuma Cübbe, Ay Kalkanı: her element büyüsünde bu kadar geçici kalkan puanı (0 = yok).</summary>
+        WardPerCast,
+        /// <summary>Ay Kalkanı'nın biriktirebileceği en fazla kalkan puanı.</summary>
+        WardMax,
+        /// <summary>1 ise kalkan puanın varken vuruşlar seni itemez.</summary>
+        WardSteady,
+        /// <summary>Giysi takımı: her türetmede bu kadar kalkan puanı.</summary>
+        WearSetWardDerive,
+        /// <summary>Ay Dokuma Pabuç, Gelgit Adımı: ışınlanınca bu kadar geçici kalkan puanı.</summary>
+        BlinkWard,
+        /// <summary>Işınlandığın yerde bu yarıçaptaki düşmanlar geri itilir (0 = yok).</summary>
+        BlinkPush,
+        /// <summary>Giysi takımı: kalkan puanın varken ışınlanma bekleme süresi bu oranda kısa.</summary>
+        WearSetWardBlinkCooldown,
+        /// <summary>Ay Dokuma Eldiven, Ay Işığı: kalkan puanın varken büyü hasarı bu oranda fazla.</summary>
+        WardDamage,
+        /// <summary>Kalkan puanın varken bu kadar kritik şansı.</summary>
+        WardCritChance,
+        /// <summary>Giysi takımı: büyücü giysilerinin kalkan puanları bu kadar sn uzun sürer.</summary>
+        WearSetWardDuration,
+        /// <summary>Yıldız Dokuma Cübbe, Yıldız Yükü: türetme başına bir yük; yük başına büyü hasarı (0 = yok).</summary>
+        StarChargeDamage,
+        /// <summary>En fazla Yıldız Yükü.</summary>
+        StarChargeMax,
+        /// <summary>Giysi takımı: yükler dolunca ışınlanma hemen hazır olur.</summary>
+        WearSetStarBlinkReset,
+        /// <summary>Yıldız Dokuma Çizme, Kayan Yıldız: ışınlanınca vardığın yere düşen yıldızın hasarı (0 = yok).</summary>
+        StarfallDamage,
+        /// <summary>Kayan yıldızın Yıldız Yükü başına ek hasarı.</summary>
+        StarfallPerCharge,
+        /// <summary>Giysi takımı: kayan yıldız bir düşmana değerse bu kadar Yıldız Yükü.</summary>
+        WearSetStarfallCharge,
+        /// <summary>Yıldız Dokuma Eldiven, Takımyıldız: Yıldız Yükü başına kritik şansı (0 = yok).</summary>
+        StarChargeCrit,
+        /// <summary>1 ise yükler dolunca sıradaki element büyüsü kesin kritik, sonra yükler boşalır.</summary>
+        StarFullCrit,
+        /// <summary>Giysi takımı: kritik element büyüsü bu kadar Yıldız Yükü verir.</summary>
+        WearSetCritStar,
+        /// <summary>Hiçlik İpeği Cübbe, Faz Kayması: ışınlanınca bu kadar sn faz (0 = yok).</summary>
+        PhaseSeconds,
+        /// <summary>Faz sürerken gelen hasar bu oranda az.</summary>
+        PhaseReduction,
+        /// <summary>Giysi takımı: faz sürerken bu oranda hareket hızı.</summary>
+        WearSetPhaseSpeed,
+        /// <summary>Hiçlik İpeği Çizme, Hiçlik Adımı: düşman öldürmek ışınlanma beklemesini bu kadar sn kısaltır.</summary>
+        KillBlinkRefund,
+        /// <summary>Giysi takımı: düşman öldürmek bu kadar sn faz verir.</summary>
+        WearSetKillPhase,
+        /// <summary>Hiçlik İpeği Eldiven, Pusu: ışınlandıktan sonraki ilk element büyüsü bu oranda güçlü (0 = yok).</summary>
+        BlinkAmbushDamage,
+        /// <summary>Giysi takımı: Pusu büyüsü kesin kritik.</summary>
+        WearSetAmbushCrit,
     }
 
     /// <summary>Bir etkinin değeri (StatModifier gibi; tier eklemeleri temel değere toplanır).</summary>

@@ -50,16 +50,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Başlangıç takımı (Tahta Kılıç ve Kalkan): yere atılamaz, hep envanterde kalır.</summary>
         public bool IsStarter => id == StarterWeaponId || id == StarterShieldId || id == StarterStaffId || id == StarterFocusId;
 
-        [Tooltip("Hangi sınıfa düşer: boş = silah/kalkan savaşçıya, giysi herkese; \"mage\" = asa / odak (büyücü).")]
+        [Tooltip("Hangi sınıfa düşer: boş = savaşçıya (kılıç, kalkan, savaşçı giysileri); \"mage\" = asa, odak, cübbe ve büyücü giysileri.")]
         public string classId = string.Empty;
 
-        /// <summary>Bu sınıfın oyuncusuna düşer mi (SHA-38: büyücüye kılıç/kalkan, savaşçıya asa/odak düşmez)?</summary>
+        /// <summary>
+        /// Bu sınıfın oyuncusuna düşer mi? SHA-38: büyücüye kılıç/kalkan, savaşçıya asa/odak düşmez. SHA-112: giysiler de
+        /// sınıfa göre (savaşçının zırh/çizme/eldivenleri büyücüye düşmez; büyücünün kendi cübbe takımları var).
+        /// </summary>
         public bool FitsClass(string playerClass)
         {
             if (!string.IsNullOrEmpty(classId))
                 return classId == playerClass;
-            var wearable = slot == EquipmentSlot.Armor || slot == EquipmentSlot.Boots || slot == EquipmentSlot.Gloves;
-            return wearable || playerClass != Core.PlayerClasses.Mage;
+            return playerClass != Core.PlayerClasses.Mage;
         }
         public string displayName = "Equipment";
 

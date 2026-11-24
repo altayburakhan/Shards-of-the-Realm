@@ -117,7 +117,7 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>
-        /// Oyuncunun sınıfına düşebilen parçalar (SHA-38): büyücüye asa/odak, savaşçıya kılıç/kalkan; giysiler ikisine.
+        /// Oyuncunun sınıfına düşebilen parçalar (SHA-38, SHA-112): büyücüye asa/odak ve büyücü giysileri, savaşçıya kılıç/kalkan ve savaşçı giysileri.
         /// Savaşçının havuzu eskisiyle aynı kalır (asa/odak zaten yoktu), düşmelerin rastgele akışı değişmez.
         /// </summary>
         private List<EquipmentDefinition> ClassPool

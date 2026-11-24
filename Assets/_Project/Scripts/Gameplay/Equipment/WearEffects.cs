@@ -81,6 +81,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 bashing.Bashed += OnBashed;
                 bashing.HitLanded += OnBashHit;
             }
+            MageSubscribe();
             subscribed = true;
         }
 
@@ -108,6 +109,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 bashing.Bashed -= OnBashed;
                 bashing.HitLanded -= OnBashHit;
             }
+            MageUnsubscribe();
             subscribed = false;
         }
 
@@ -134,6 +136,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             TickShadow();
             TickDragon();
             TickCrystal(deltaTime);
+            TickMage();
         }
 
         private float lastTickAt = float.NegativeInfinity;
@@ -184,7 +187,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (hit.IsCritical && hit.Kind == DamageKind.Hit)
                 LeatherOnCrit(target);
             if (target.IsDead && target.Faction == Faction.Enemy)
+            {
                 DragonOnEnemyDeath(target);
+                MageOnKill();
+            }
         }
 
         public DamageInfo Filter(DamageInfo hit)
@@ -199,9 +205,12 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             amount = DuelFilter(hit, amount);
             amount = ShadowFilter(amount);
             amount = BurningGuardFilter(hit, amount);
+            amount = PhaseFilter(amount);
             // Kristal parçaları en son, kalan hasarı emer.
             amount = ShardFilter(amount);
             var knockback = BlockKnockback(hit) * (1f - Mathf.Clamp01(Wear(EquipmentEffect.KnockbackReduction)));
+            if (WardSteadyNow)
+                knockback = 0f;
             if (!Mathf.Approximately(knockback, hit.Knockback))
                 return hit.With(amount, knockback);
             return amount != hit.Amount ? hit.With(amount, hit.Knockback) : hit;
@@ -225,7 +234,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private void OnDamaged(DamageInfo hit, int dealt)
         {
             if (dealt > 0)
+            {
                 PaddingOnHurt();
+                MageOnHurt();
+            }
             RingOnHurt(hit, blockedHitSource != null && blockedHitSource == hit.Source);
             if (dealt > 0)
             {

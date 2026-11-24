@@ -182,7 +182,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (!form.HasValue || !Combat.TryUseAttackTimer())
                 return false;
             var aim = Combat.Aim.sqrMagnitude > 0.0001f ? Combat.Aim.normalized : Vector2.down;
-            var critical = Combat.RollCritical();
+            // Büyücü giysileri: dolu Yıldız Yükü / takımlı Pusu element büyüsünü kesin kritik yapar.
+            var critical = Combat.RollCritical() || (spell.HasValue && WearGear != null && WearGear.MageForcedCrit);
             var crit = critical ? Combat.CritDamageMultiplier : 1f;
             LastSpell = spell;
             LastForm = form;
@@ -194,7 +195,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (fromQueue)
                     queue.Clear();
                 var power = Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f;
-                damage = Mathf.RoundToInt(SpellDamage(spell.Value, power) * crit * fullBar);
+                var wear = WearGear != null ? WearGear.MageSpellMultiplier : 1f;
+                damage = Mathf.RoundToInt(SpellDamage(spell.Value, power) * crit * fullBar * wear);
                 OnElementalistCast(spell.Value);
                 // Asa: atıştan sonra çubuğa elementinden bedava bir tane.
                 if (fromQueue)
@@ -225,6 +227,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private MageEcho echo;
         private PlayerInputReader input;
+        private ShardsOfTheRealm.Gameplay.Equipment.WearEffects wearEffects;
+
+        /// <summary>Giysilerin büyüye eklemeleri (Sakin Zihin, Ay Işığı, Yıldız Yükü, Pusu...).</summary>
+        private ShardsOfTheRealm.Gameplay.Equipment.WearEffects WearGear => wearEffects != null ? wearEffects : wearEffects = GetComponent<ShardsOfTheRealm.Gameplay.Equipment.WearEffects>();
+
+        /// <summary>Son atış kritik miydi (SpellCast dinleyenler için).</summary>
+        public bool LastCastCritical => lastCritical;
         private MageEcho Echo => echo != null ? echo : echo = GetComponent<MageEcho>();
         private PlayerInputReader Input => input != null ? input : input = GetComponent<PlayerInputReader>();
 
