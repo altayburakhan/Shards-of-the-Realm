@@ -318,9 +318,15 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
             // Telefon: saldırı tuşu basılı kaldıkça saldırır (TryAttack bekleme süresini kendisi tutar); blokta bir
             // basış bir kalkan vuruşu.
+            // Bilgisayar: saldırı tuşu (fare, kol) basılı kaldıkça saldırır / büyü atar; bekleme süresini TryAttack ve
+            // TryCast tutar. Basış bir arayüz düğmesindeyse tutuş saymaz. Blokta bir basış bir kalkan vuruşu.
+            if (attackAction.WasPressedThisFrame())
+                attackHeld = !ClickedOnUiButton();
+            else if (!attackAction.IsPressed())
+                attackHeld = false;
             var attack = TouchControls
                 ? (combat.IsBlocking ? touchAttackAction.WasPressedThisFrame() : touchAttackAction.IsPressed())
-                : attackAction.WasPressedThisFrame() && !ClickedOnUiButton();
+                : combat.IsBlocking ? attackAction.WasPressedThisFrame() && attackHeld : attackHeld;
             // Büyücü (kılıç kapalı): sol tık büyü atar. Bileşen oyun başında eklenmiş olabilir.
             if (!combat.MeleeEnabled && caster == null)
                 caster = GetComponent<MageCasting>();
@@ -366,6 +372,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         private bool castWhileHeld;
+
+        /// <summary>Saldırı tuşu oyun alanında basıldı ve hâlâ basılı (arayüz tıklaması değil).</summary>
+        private bool attackHeld;
 
         /// <summary>
         /// Telefonda büyücünün ileri atışı bu karede istenir mi: tuş basılı ve nişan çekiliyse her kare (atış hızını
