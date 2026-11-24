@@ -23,7 +23,7 @@ namespace ShardsOfTheRealm.UI
         private const string AffordHexWorkshop = "#9CF08A";
         private const float RackWidth = 336f;
         private const float InfoWidth = 404f;
-        private const float RackRowHeight = 54f;
+        private const float RackRowHeight = 70f;
         private const float ShowcaseIcon = 128f;
         private const float TrackCell = 8f;
         private const float TrackGap = 2f;
@@ -109,34 +109,60 @@ namespace ShardsOfTheRealm.UI
             workshopPanel.SetActive(false);
         }
 
+        /// <summary>
+        /// Askı: üstte iki alt sınıf sekmesi (seçili olan pirinç kenarlı), altında o alt sınıfın başlangıç takımı düğmesi
+        /// ve beş parçası (silah, kalkan/odak, zırh, ayakkabı, eldiven). Diğer alt sınıfın parçaları sekmesine basınca görünür.
+        /// </summary>
         private void BuildRack(RectTransform area)
         {
             var rack = SmithyPanel(area, "Rack", new Vector2(0f, 0.5f), new Vector2(24f, PanelCenterOffset.y),
                 new Vector2(RackWidth, 532f));
             var classId = ClassCatalog.SelectedClassId;
             var subclasses = CraftedGear.SubclassesOf(classId);
-            var y = -34f;
-            foreach (var subclass in subclasses)
+            const float pad = 30f;
+            var tabWidth = (RackWidth - pad * 2f - 8f) / subclasses.Length;
+            for (var i = 0; i < subclasses.Length; i++)
             {
-                var header = HudFactory.Label(rack, "Header" + subclass, font, 20, TextAnchor.MiddleLeft, Color.white);
-                header.text = Loc.Get("subclass." + subclass.ToLowerInvariant() + ".name");
-                Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(34f, y), new Vector2(268f, 24f));
-                header.rectTransform.pivot = new Vector2(0f, 1f);
-                PixelTextEffect.ApplyGold(header);
-                var kit = ForgedButton(rack, "Kit" + subclass, Loc.Get("camp.kit_choose"), 12, new Vector2(0f, 1f),
-                    new Vector2(30f, y - 28f), new Vector2(276f, 30f), null, false);
+                var subclass = subclasses[i];
+                var tab = ForgedButton(rack, "Tab" + subclass, Loc.Get("subclass." + subclass.ToLowerInvariant() + ".name"), 12,
+                    new Vector2(0f, 1f), new Vector2(pad + i * (tabWidth + 8f), -30f), new Vector2(tabWidth, 38f), null, false);
+                tab.onClick.AddListener(() => ShowSubclass(subclass));
+                subclassTabs.Add((subclass, tab));
+
+                var group = HudFactory.Rect(rack, "Group" + subclass, new Vector2(0f, 1f), Vector2.zero, new Vector2(RackWidth, 0f));
+                group.pivot = new Vector2(0f, 1f);
+                subclassGroups[subclass] = group.gameObject;
+                var kit = ForgedButton(group, "Kit" + subclass, Loc.Get("camp.kit_choose"), 12, new Vector2(0f, 1f),
+                    new Vector2(pad, -78f), new Vector2(RackWidth - pad * 2f, 32f), null, false);
                 var kitLabel = kit.GetComponentInChildren<Text>();
-                var chosen = subclass;
-                kit.onClick.AddListener(() => ChooseKit(classId, chosen));
+                kit.onClick.AddListener(() => ChooseKit(classId, subclass));
                 kitButtons.Add((subclass, kit, kitLabel));
-                y -= 64f;
+                var y = -122f;
                 foreach (var piece in CraftedGear.PiecesOf(subclass))
                 {
-                    rackRows.Add(BuildRackRow(rack, piece, y));
+                    rackRows.Add(BuildRackRow(group, piece, y));
                     y -= RackRowHeight;
                 }
-                y -= 10f;
             }
+        }
+
+        private readonly List<(string subclass, Button button)> subclassTabs = new List<(string, Button)>();
+        private readonly Dictionary<string, GameObject> subclassGroups = new Dictionary<string, GameObject>();
+        private string shownSubclass;
+
+        /// <summary>Sekmeye basınca o alt sınıfın parçaları görünür; seçili parça başka alt sınıftaysa ilk parçası seçilir.</summary>
+        public void ShowSubclass(string subclass)
+        {
+            shownSubclass = subclass;
+            if (selectedPiece == null || selectedPiece.Subclass != subclass)
+            {
+                foreach (var piece in CraftedGear.PiecesOf(subclass))
+                {
+                    SelectPiece(piece);
+                    return;
+                }
+            }
+            RefreshWorkshop();
         }
 
         private RackRow BuildRackRow(RectTransform rack, CraftedGear.Piece piece, float y)
@@ -300,6 +326,16 @@ namespace ShardsOfTheRealm.UI
         {
             var classId = ClassCatalog.SelectedClassId;
             var active = CraftedGear.ActiveKit(data, classId);
+            shownSubclass = selectedPiece != null ? selectedPiece.Subclass : shownSubclass ?? active;
+            foreach (var pair in subclassGroups)
+                pair.Value.SetActive(pair.Key == shownSubclass);
+            foreach (var (subclass, tab) in subclassTabs)
+            {
+                var shown = subclass == shownSubclass;
+                SetForgedActive(tab, shown);
+                if (tab.TryGetComponent(out MenuButton tabHover))
+                    tabHover.SetColors(shown ? GoldText : PlaqueIdle, shown ? GoldText : new Color(1f, 0.85f, 0.4f));
+            }
             foreach (var (subclass, button, label) in kitButtons)
             {
                 var chosen = subclass == active;
