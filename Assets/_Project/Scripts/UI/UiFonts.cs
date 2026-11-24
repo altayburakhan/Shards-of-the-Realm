@@ -8,13 +8,14 @@ namespace ShardsOfTheRealm.UI
     /// Title: Jacquard 12, gotik pikselli başlık ve logo fontu. 16 puntoda tek, 32'de çift piksel.
     /// Dosyalar orijinalin büyütülmüş kopyası (unitsPerEm küçültüldü, satır yüksekliği daraltıldı): PixelifySans-UI'nin
     /// küçük harfleri eski Tiny5-UI ile aynı boyda, bu yüzden puntolar değişmeden kullanılır.
-    /// Import ayarı Hinted Smooth (kenar yumuşatmalı) ve font dokusu çift doğrusal süzgeçli: ekran ölçeği tam kat olmadığında
-    /// da harfler eşit kalınlıkta ve okunaklı (Hinted Raster + nokta süzgeç bazı piksel sıralarını çiftleyip yazıyı bozuyordu).
+    /// Body: Hinted Smooth (kenar yumuşatmalı), doku çift doğrusal süzgeçli; küçük boyda da düzgün ve okunaklı.
+    /// Title: Hinted Raster, doku nokta süzgeçli; gotik harfler keskin pikselli kalır (yumuşatınca bulanık ve dişli duruyordu).
     /// </summary>
     public static class UiFonts
     {
         public const string BodyResource = "Fonts/PixelifySans-UI";
         public const string TitleResource = "Fonts/Jacquard12-UI";
+        private const string TitleFontName = "Jacquard12-UI";
 
         private static Font body;
         private static Font title;
@@ -44,28 +45,28 @@ namespace ShardsOfTheRealm.UI
             var font = Resources.Load<Font>(resource);
             if (font == null)
                 return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Smooth(font);
+            ApplyFilter(font);
             return font;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Init()
         {
-            Font.textureRebuilt -= Smooth;
-            Font.textureRebuilt += Smooth;
-            Smooth(Body);
-            Smooth(Title);
+            Font.textureRebuilt -= ApplyFilter;
+            Font.textureRebuilt += ApplyFilter;
+            ApplyFilter(Body);
+            ApplyFilter(Title);
         }
 
         /// <summary>
-        /// Dinamik font dokusu her büyüdüğünde yeniden yaratılır; çift doğrusal süzgeci tekrar verir (kenar yumuşatmalı harfler
-        /// ekran boyunda çizilir, nokta süzgeç yumuşak kenarı yeniden dişlendirirdi).
+        /// Dinamik font dokusu her büyüdüğünde yeniden yaratılır; süzgeci tekrar verir: başlık fontu nokta (keskin piksel),
+        /// diğerleri çift doğrusal (kenar yumuşatmalı harfler ekran boyunda çizilir, nokta süzgeç onları dişlendirirdi).
         /// </summary>
-        private static void Smooth(Font font)
+        private static void ApplyFilter(Font font)
         {
             if (font == null || font.material == null || font.material.mainTexture == null)
                 return;
-            font.material.mainTexture.filterMode = FilterMode.Bilinear;
+            font.material.mainTexture.filterMode = font.name == TitleFontName ? FilterMode.Point : FilterMode.Bilinear;
         }
     }
 }

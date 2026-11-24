@@ -529,12 +529,12 @@ namespace ShardsOfTheRealm.UI
                 sparkle.raycastTarget = false;
                 sparkles[i] = sparkle;
             }
-            // Logo gövde fontuyla (Pixelify Sans), gotik pikselli başlık fontu logoda fazla kaba duruyordu.
-            var title = LogoLine(titleGroup, "Name", "game.title_1", LogoTitleSize, LogoTitleTop, LogoTitleHeight);
+            // Gotik başlık fontu (Jacquard 12): 96 puntoda her harf pikseli üç sanat pikseli, 32'de bir.
+            var title = LogoLine(titleGroup, "Name", "game.title_1", 96, -EmblemSize + 2f, 92f);
             titleGlow = title.gameObject.AddComponent<Shadow>();
             titleGlow.effectColor = new Color(0.75f, 0.45f, 1f, 0.5f);
             titleGlow.effectDistance = new Vector2(0f, -4f);
-            var subtitle = LogoLine(titleGroup, "Subtitle", "game.title_2", LogoSubtitleSize, LogoSubtitleTop, LogoSubtitleHeight);
+            var subtitle = LogoLine(titleGroup, "Subtitle", "game.title_2", 40, -EmblemSize - 84f, 44f);
             PixelTextEffect.ApplyGradient(subtitle, new Color(0.97f, 0.93f, 1f), new Color(0.74f, 0.64f, 0.9f));
 
             startButton = CreateMenuButton(panel, "Start", "menu.start", 0);
@@ -913,17 +913,10 @@ namespace ShardsOfTheRealm.UI
             return color;
         }
 
-        private const int LogoTitleSize = 52;
-        private const float LogoTitleTop = -EmblemSize + 2f;
-        private const float LogoTitleHeight = 80f;
-        private const int LogoSubtitleSize = 28;
-        private const float LogoSubtitleTop = -EmblemSize - 72f;
-        private const float LogoSubtitleHeight = 40f;
-
-        /// <summary>Logonun bir satırı: gövde fontu, altın renk geçişi, koyu piksel kontur; top: grubun üstünden aşağı.</summary>
+        /// <summary>Logonun bir satırı: gotik başlık fontu, altın renk geçişi, koyu piksel kontur; top: grubun üstünden aşağı.</summary>
         private Text LogoLine(RectTransform group, string name, string textKey, int size, float top, float height)
         {
-            var label = HudFactory.Label(group, name, UiFonts.Body, size, TextAnchor.MiddleCenter, Color.white);
+            var label = HudFactory.Label(group, name, UiFonts.Title, size, TextAnchor.MiddleCenter, Color.white);
             LocalizedText.Set(label, textKey);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(MenuWidth, height));
