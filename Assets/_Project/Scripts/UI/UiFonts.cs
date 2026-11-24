@@ -4,15 +4,16 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Oyunun iki yazı fontu (ikisi de OFL, Resources/Fonts):
-    /// Body: Tiny5, gövde ve düğme yazıları. Piksel ızgaralı; puntolar 4'ün katıyken her harf pikseli tam ekran pikseline oturur.
+    /// Body: Pixelify Sans, gövde ve düğme yazıları. Piksel ruhlu ama ince ayrıntılı, küçük boyda da okunaklı.
     /// Title: Jacquard 12, gotik pikselli başlık ve logo fontu. 16 puntoda tek, 32'de çift piksel.
-    /// Dosyalar orijinalin büyütülmüş kopyası (unitsPerEm küçültüldü): Tiny5-UI 8 puntoda eski VT323-UI ile aynı boyda.
+    /// Dosyalar orijinalin büyütülmüş kopyası (unitsPerEm küçültüldü, satır yüksekliği daraltıldı): PixelifySans-UI'nin
+    /// küçük harfleri eski Tiny5-UI ile aynı boyda, bu yüzden puntolar değişmeden kullanılır.
     /// Import ayarı Hinted Smooth (kenar yumuşatmalı) ve font dokusu çift doğrusal süzgeçli: ekran ölçeği tam kat olmadığında
     /// da harfler eşit kalınlıkta ve okunaklı (Hinted Raster + nokta süzgeç bazı piksel sıralarını çiftleyip yazıyı bozuyordu).
     /// </summary>
     public static class UiFonts
     {
-        public const string BodyResource = "Fonts/Tiny5-UI";
+        public const string BodyResource = "Fonts/PixelifySans-UI";
         public const string TitleResource = "Fonts/Jacquard12-UI";
 
         private static Font body;

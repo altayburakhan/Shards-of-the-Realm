@@ -144,7 +144,7 @@ namespace ShardsOfTheRealm.UI
             Work("Kenney", "\"Tiny Dungeon\"  -  CC0  -  kenney.nl");
 
             Header("credits.fonts");
-            Work("Gissio", "\"Tiny5\"  -  SIL Open Font License 1.1");
+            Work("Stefie Justprince", "\"Pixelify Sans\"  -  SIL Open Font License 1.1");
             Work("Sarah Cadigan-Fried", "\"Jacquard 12\"  -  SIL Open Font License 1.1");
             Work("CodeMan38", "\"Press Start 2P\"  -  SIL Open Font License 1.1");
 
