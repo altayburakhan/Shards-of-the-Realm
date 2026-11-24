@@ -7,7 +7,8 @@ namespace ShardsOfTheRealm.UI
     /// Body: Tiny5, gövde ve düğme yazıları. Piksel ızgaralı; puntolar 4'ün katıyken her harf pikseli tam ekran pikseline oturur.
     /// Title: Jacquard 12, gotik pikselli başlık ve logo fontu. 16 puntoda tek, 32'de çift piksel.
     /// Dosyalar orijinalin büyütülmüş kopyası (unitsPerEm küçültüldü): Tiny5-UI 8 puntoda eski VT323-UI ile aynı boyda.
-    /// Import ayarı Hinted Raster (kenar yumuşatma yok) ve font dokusu nokta süzgeçli: yazı bulanık değil, keskin pikselli.
+    /// Import ayarı Hinted Smooth (kenar yumuşatmalı) ve font dokusu çift doğrusal süzgeçli: ekran ölçeği tam kat olmadığında
+    /// da harfler eşit kalınlıkta ve okunaklı (Hinted Raster + nokta süzgeç bazı piksel sıralarını çiftleyip yazıyı bozuyordu).
     /// </summary>
     public static class UiFonts
     {
@@ -42,28 +43,28 @@ namespace ShardsOfTheRealm.UI
             var font = Resources.Load<Font>(resource);
             if (font == null)
                 return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Sharpen(font);
+            Smooth(font);
             return font;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Init()
         {
-            Font.textureRebuilt -= Sharpen;
-            Font.textureRebuilt += Sharpen;
-            Sharpen(Body);
-            Sharpen(Title);
+            Font.textureRebuilt -= Smooth;
+            Font.textureRebuilt += Smooth;
+            Smooth(Body);
+            Smooth(Title);
         }
 
         /// <summary>
-        /// Dinamik font dokusu her büyüdüğünde yeniden yaratılır; nokta süzgecini tekrar verir (çift doğrusal süzgeç,
-        /// piksele tam oturmayan harfleri bulanıklaştırıyordu).
+        /// Dinamik font dokusu her büyüdüğünde yeniden yaratılır; çift doğrusal süzgeci tekrar verir (kenar yumuşatmalı harfler
+        /// ekran boyunda çizilir, nokta süzgeç yumuşak kenarı yeniden dişlendirirdi).
         /// </summary>
-        private static void Sharpen(Font font)
+        private static void Smooth(Font font)
         {
             if (font == null || font.material == null || font.material.mainTexture == null)
                 return;
-            font.material.mainTexture.filterMode = FilterMode.Point;
+            font.material.mainTexture.filterMode = FilterMode.Bilinear;
         }
     }
 }
