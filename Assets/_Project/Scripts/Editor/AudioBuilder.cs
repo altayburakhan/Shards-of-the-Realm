@@ -25,10 +25,10 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Müzik efektlerin altında kalsın.</summary>
         public const float MenuMusicVolume = 0.5f;
         /// <summary>
-        /// Zindan müzikleri (CC0, Audio/Music/CREDITS.txt): keşif (yd, "Dungeon Ambience"), altında ortam katmanı (Paul
-        /// Wortmann, "Dark Cavern Ambient" 2) ve boss (Emma_MA, "Determined Pursuit").
+        /// Zindan müzikleri (Audio/Music/CREDITS.txt): keşif (Hitctrl, "RPG Ambience - Dungeon", CC-BY 3.0, orkestral),
+        /// altında ortam katmanı (Paul Wortmann, "Dark Cavern Ambient" 2, CC0) ve boss (Emma_MA, "Determined Pursuit", CC0).
         /// </summary>
-        public const string DungeonMusicPath = "Assets/_Project/Audio/Music/dungeon_ambience.ogg";
+        public const string DungeonMusicPath = "Assets/_Project/Audio/Music/rpg_ambience_dungeon.ogg";
         public const string DungeonAmbiencePath = "Assets/_Project/Audio/Music/dark_cavern_ambient.ogg";
         public const string BossMusicPath = "Assets/_Project/Audio/Music/determined_pursuit.wav";
         public const float DungeonMusicVolume = 0.45f;

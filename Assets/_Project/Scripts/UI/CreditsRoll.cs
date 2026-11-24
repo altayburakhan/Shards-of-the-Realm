@@ -122,7 +122,7 @@ namespace ShardsOfTheRealm.UI
             Header("credits.music");
             Work("Matthew Pablo", "\"Soliloquy\"  -  CC-BY 3.0  -  matthewpablo.com");
             Work("Emma_MA", "\"Determined Pursuit\"  -  CC0");
-            Work("yd", "\"Dungeon Ambience\"  -  CC0");
+            Work("Hitctrl", "\"RPG Ambience - Dungeon\"  -  CC-BY 3.0");
             Work("Paul Wortmann", "\"Dark Cavern Ambient\"  -  CC0");
             Work("isaiah658", "\"Heavenly Loop\"  -  CC0");
 
