@@ -48,7 +48,7 @@ MATERIAL_TR = {
 }
 SUB_TR = {"Fighter": "Dövüşçü", "Sentinel": "Sentinel", "Elementalist": "Elementçi", "Runesmith": "Rünbilimci"}
 SUB_CLASS = {"Fighter": "warrior", "Sentinel": "warrior", "Elementalist": "mage", "Runesmith": "mage"}
-SLOT_TR = {"Weapon": "Silah", "Shield": "Kalkan/Odak", "Armor": "Zırh/Cübbe"}
+SLOT_TR = {"Weapon": "Silah", "Shield": "Kalkan/Odak", "Armor": "Zırh/Cübbe", "Boots": "Ayakkabı", "Gloves": "Eldiven"}
 ELEMENTS = ["FireDust", "IceCrystal", "StormEssence", "Obsidian"]
 UNTIERED = {"WarriorSeal", "MageSeal", "FighterInsignia", "SentinelInsignia", "ElementalistInsignia", "RunesmithInsignia"}
 # Kilometre taşları (ilerleme 1..200): üretme, her tierin 40'ı.
@@ -388,7 +388,7 @@ def cost_report(eco):
 def career_report(eco, rng, careers):
     pieces = eco.rules.pieces[eco.sub]
     cap = eco.args.tavan
-    print(f"Takımın (3 parça) en düşük seviyesi kaçıncı koşuda? (medyan, {careers} kariyer; '>{cap}' = tavanda bitmedi)")
+    print(f"Takımın ({len(pieces)} parça) en düşük seviyesi kaçıncı koşuda? (medyan, {careers} kariyer; '>{cap}' = tavanda bitmedi)")
     print(f"  {'Senaryo':<62}" + "".join(f"{LEVEL_TR[l]:>9}" for l in LEVELS))
     for key, name, reach_of in SCENARIOS:
         results = [eco.career(reach_of, rng, pieces) for _ in range(careers)]

@@ -95,7 +95,7 @@ CROWD_SHARE = 0.35
 
 
 # Atölye (crafting, SHA-98; aşamalı sistem SHA-104): alt sınıf ekipmanı C# kodundan (World/Crafting/CraftedGear.cs) okunur.
-CRAFT_SLOT = {"Weapon": "weapon", "Shield": "shield", "Armor": "armor"}
+CRAFT_SLOT = {"Weapon": "weapon", "Shield": "shield", "Armor": "armor", "Boots": "boots", "Gloves": "gloves"}
 def _craft_constants():
     text = (SCRIPTS / "World/Crafting/CraftedGear.cs").read_text(encoding="utf-8")
     per = re.search(r"LevelsPerTier\s*=\s*(\d+)", text)

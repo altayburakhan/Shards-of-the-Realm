@@ -157,7 +157,7 @@ Ayrı script: `python3 Tools/balance/malzeme_ekonomisi.py` (seçenekler: `--alt-
 1. Bir parçanın 1 → 25 toplam bedeli (altın + malzeme, tier tier).
 2. Koşu başına ortalama gelir: 8., 16. bölüme kadar ve zafer koşularında, takımın malzemeleri tier tier ve kasaya
    giden altın.
-3. Takımın (3 parça) en düşük parçasının üretmeye ve her tierin 40. seviyesine kaçıncı koşuda vardığı (medyan;
+3. Takımın (5 parça: silah, kalkan/odak, zırh/cübbe, ayakkabı, eldiven) en düşük parçasının üretmeye ve her tierin 40. seviyesine kaçıncı koşuda vardığı (medyan;
    tier atlatmalar dahil). Senaryolar:
    hep 8, hep 16, hep zafer ve gelişen oyuncu (4. bölümden başlar, her koşu bir bölüm ileri).
 4. Darboğaz: yükseltmeyi en çok bekleten malzeme.
