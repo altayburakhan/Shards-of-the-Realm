@@ -7,9 +7,10 @@ namespace ShardsOfTheRealm.World
 {
     /// <summary>
     /// Zindanın müziği: keşif müziği ve altında alçak sesle ortam katmanı (rüzgâr, uzak sesler) döngüde çalar. Boss çıkınca
-    /// keşif müziği CrossfadeSeconds içinde boss müziğine geçer, boss yenilince geri döner; run bitince (zafer ya da ölüm)
+    /// keşif müziği CrossfadeSeconds içinde boss müziğine geçer (her boss'un kendi müziği, BossDefinition.music; yoksa ortak
+    /// boss müziği), boss yenilince geri döner; run bitince (zafer ya da ölüm)
     /// hepsi FadeOutSeconds içinde söner. Gerçek zamanla işler (oyun dursa da çalar). Ayarlardaki Müzik düzeyi
-    /// (AudioPrefs.Music) kısar. Run'ı olmayan sahnede (Sandbox) yalnızca keşif müziği ve ortam.
+    /// (AudioPrefs.Music) kısar. Run'ı olmayan sahnede (Sandbox) boss çağrılınca da onun müziği çalar, yenilince söner.
     /// </summary>
     public class DungeonMusic : MonoBehaviour
     {
@@ -71,6 +72,11 @@ namespace ShardsOfTheRealm.World
             }
             if (player != null)
                 player.Died += OnRunEnded;
+            if (run == null)
+            {
+                BossController.Appeared += OnBossSpawned;
+                BossController.Defeated += OnLooseBossDefeated;
+            }
         }
 
         private void OnDisable()
@@ -83,9 +89,37 @@ namespace ShardsOfTheRealm.World
             }
             if (player != null)
                 player.Died -= OnRunEnded;
+            BossController.Appeared -= OnBossSpawned;
+            BossController.Defeated -= OnLooseBossDefeated;
         }
 
-        private void OnBossSpawned(BossController controller) => SetMode(Mode.Boss);
+        /// <summary>Run'sız sahnede boss yenildi: başka canlı boss yoksa keşif müziğine döner.</summary>
+        private void OnLooseBossDefeated(BossController defeated)
+        {
+            foreach (var other in FindObjectsByType<BossController>(FindObjectsSortMode.None))
+            {
+                if (other != defeated && other.Health != null && !other.Health.IsDead)
+                    return;
+            }
+            OnBossDefeated();
+        }
+
+        private void OnBossSpawned(BossController controller)
+        {
+            var definition = controller != null ? controller.Definition : null;
+            PlayBoss(definition != null && definition.music != null ? definition.music : bossClip);
+        }
+
+        /// <summary>Boss müziğine geçer; klip öncekinden farklıysa (başka boss) baştan başlar.</summary>
+        public void PlayBoss(AudioClip clip)
+        {
+            if (boss != null && clip != null && boss.clip != clip)
+            {
+                boss.Stop();
+                boss.clip = clip;
+            }
+            SetMode(Mode.Boss);
+        }
 
         private void OnBossDefeated() => SetMode(Mode.Explore);
 
@@ -96,11 +130,14 @@ namespace ShardsOfTheRealm.World
             explore = Source(exploreClip, true);
             ambience = Source(ambienceClip, true);
             boss = Source(bossClip, false);
+            // Ortak boss müziği yoksa da boss'un kendi müziği çalabilsin.
+            if (boss == null)
+                boss = Source(null, false, true);
         }
 
-        private AudioSource Source(AudioClip clip, bool play)
+        private AudioSource Source(AudioClip clip, bool play, bool allowEmpty = false)
         {
-            if (clip == null)
+            if (clip == null && !allowEmpty)
                 return null;
             var source = gameObject.AddComponent<AudioSource>();
             source.clip = clip;
@@ -124,7 +161,7 @@ namespace ShardsOfTheRealm.World
             // Boss müziği her boss'ta baştan başlar; sönünce durur.
             if (boss != null)
             {
-                if (Current == Mode.Boss && !boss.isPlaying)
+                if (Current == Mode.Boss && !boss.isPlaying && boss.clip != null)
                     boss.Play();
                 else if (bossWeight <= 0f && boss.isPlaying)
                     boss.Stop();

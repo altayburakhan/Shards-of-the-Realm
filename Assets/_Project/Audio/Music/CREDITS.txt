@@ -2,6 +2,8 @@ Müzikler. Atıf ZORUNLU (CC-BY 3.0, creativecommons.org/licenses/by/3.0): oyunu
 yazılmalı.
 
 - Matthew Pablo (www.matthewpablo.com), "Soliloquy" (opengameart.org/content/soliloquy): ana menü müziği (soliloquy.mp3)
+- Matthew Pablo (www.matthewpablo.com), "Colossal Boss Battle Theme" (opengameart.org/content/colossal-boss-battle-theme):
+  Lanetli Şövalye'nin boss müziği (blackmoor_colossus_loop.wav, "Blackmoor Colossus Loop")
 - Hitctrl, "RPG Ambience - Dungeon" (opengameart.org/content/rpg-ambience-dungeon): zindanın keşif müziği
   (rpg_ambience_dungeon.ogg)
 
@@ -12,6 +14,8 @@ CC0 (kamu malı, atıf zorunlu değil):
 - Paul Wortmann, "Dark Cavern Ambient" (opengameart.org/content/dark-cavern-ambient): 2. dosya, müziğin altında alçak
   sesle ortam katmanı (dark_cavern_ambient.ogg)
 - Emma_MA, "Determined Pursuit (epic orchestra loop)" (opengameart.org/content/determined-pursuit-epic-orchestra-loop):
-  boss müziği (determined_pursuit.wav)
+  ortak boss müziği, Deli Asker'in müziği (determined_pursuit.wav)
+- Juhani Junkala (SubspaceAudio), "Epic Boss Battle" (opengameart.org/content/boss-battle-music): Dev Minotor'un boss
+  müziği (epic_boss_battle.wav)
 - isaiah658, "Heavenly Loop" (opengameart.org/content/heavenly-loop): giriş hikâyesinin huzurlu sahnelerindeki müzik
   (heavenly_loop.ogg); karanlık sahnelerde dark_cavern_ambient.ogg çalar

@@ -132,7 +132,9 @@ namespace ShardsOfTheRealm.UI
 
             Header("credits.music");
             Work("Matthew Pablo", "\"Soliloquy\"  -  CC-BY 3.0  -  matthewpablo.com");
+            Work("Matthew Pablo", "\"Colossal Boss Battle Theme\"  -  CC-BY 3.0");
             Work("Emma_MA", "\"Determined Pursuit\"  -  CC0");
+            Work("Juhani Junkala", "\"Epic Boss Battle\"  -  CC0");
             Work("Hitctrl", "\"RPG Ambience - Dungeon\"  -  CC-BY 3.0");
             Work("Paul Wortmann", "\"Dark Cavern Ambient\"  -  CC0");
             Work("isaiah658", "\"Heavenly Loop\"  -  CC0");

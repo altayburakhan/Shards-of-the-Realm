@@ -19,6 +19,7 @@ MonoBehaviour:
   knockback: 7
   shardTablet: dungeon
   shardIndex: 2
+  music: {fileID: 8300000, guid: 03b5e206ca7a0324184a77060ce5e2fd, type: 3}
   encounterText: 
   encounterTip: 
   slashDamage: 25

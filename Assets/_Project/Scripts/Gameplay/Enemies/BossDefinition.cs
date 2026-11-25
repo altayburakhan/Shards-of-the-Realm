@@ -26,6 +26,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         [Tooltip("Tabletteki sırası (0, 1, 2); -1: parça vermez.")]
         public int shardIndex = -1;
 
+        [Header("Müzik")]
+        [Tooltip("Bu boss çıkınca çalan müzik (DungeonMusic). Boş: zindanın ortak boss müziği.")]
+        public AudioClip music;
+
         [Header("Tanıtım (ilk karşılaşmada çıkan pencere)")]
         [TextArea(2, 5)] public string encounterText;
         [TextArea(1, 3)] public string encounterTip;

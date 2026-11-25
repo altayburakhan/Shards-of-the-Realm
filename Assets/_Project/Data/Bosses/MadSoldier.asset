@@ -19,6 +19,7 @@ MonoBehaviour:
   knockback: 7
   shardTablet: dungeon
   shardIndex: 0
+  music: {fileID: 8300000, guid: 0e6f001d4c5c59a43acfc69f244b11fd, type: 3}
   encounterText: "K\u0131l\u0131\xE7 savurur, yere vurur ya da duvara kadar h\xFCcum eder; her sald\u0131r\u0131dan \xF6nce uyar\u0131 verir. Can\u0131 yar\u0131ya inince \xF6fkelenir."
   encounterTip: "Sald\u0131r\u0131dan sonraki duraksamada vur; \xF6fkeliyken h\xFCcumdan sonra sersemler."
   slashDamage: 30

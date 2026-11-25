@@ -282,6 +282,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void Start()
         {
+            Appeared?.Invoke(this);
             if (Target == null)
             {
                 var player = GameObject.FindWithTag("Player");
@@ -682,6 +683,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (sound != SfxId.None)
                 SfxPlayer.Play(sound, body.position);
         }
+
+        /// <summary>Herhangi bir boss sahneye çıktı (run'ı olmayan sahnede boss müziği, DungeonMusic).</summary>
+        public static event System.Action<BossController> Appeared;
 
         /// <summary>Herhangi bir boss yenildi (kristal parçası, ShardTabletScreen).</summary>
         public static event System.Action<BossController> Defeated;

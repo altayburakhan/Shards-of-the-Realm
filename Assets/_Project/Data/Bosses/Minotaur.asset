@@ -19,6 +19,7 @@ MonoBehaviour:
   knockback: 7
   shardTablet: dungeon
   shardIndex: 1
+  music: {fileID: 8300000, guid: 148d9393a5c17ca4390257fcf9ffa44d, type: 3}
   encounterText: "Baltas\u0131yla s\u0131k vurur; arada d\xF6nerek kovalar, h\xFCcum eder ya da yeri sarsan dalgalar yollar."
   encounterTip: "D\xF6nme ve h\xFCcumdan sonra sersemler: en \xE7ok hasar\u0131 o an vur."
   slashDamage: 40
@@ -67,3 +68,41 @@ MonoBehaviour:
     stompWidth: 2.8
     stompWaveSpeed: 12
     stompWaveThickness: 1.5
+    basicComboHits: 1
+    enragedComboHits: 0
+    comboGapSeconds: 0.4
+    phantomTelegraph: 1.2
+    bladeRainTelegraph: 0.6
+    chainTelegraph: 0.8
+    chainReach: 8
+    throwTelegraph: 0.8
+    throwShieldOnEnrage: 0
+  knight:
+    frontShield: 0
+    shieldPassThrough: 0.2
+    shieldArc: 140
+    enragedSpeedMultiplier: 1
+    echoCount: 0
+    enragedEchoCount: 0
+    echoDelay: 0.7
+    echoDamage: 20
+    phantomCount: 2
+    enragedPhantomCount: 3
+    phantomDistance: 2.6
+    phantomDamage: 25
+    phantomDashSeconds: 0.25
+    bladeCount: 6
+    enragedBladeCount: 9
+    bladeInterval: 0.35
+    bladeFallDelay: 0.8
+    bladeRadius: 0.8
+    bladeDamage: 20
+    hexSeconds: 5
+    hexBonus: 0.2
+    chainSpeed: 11
+    chainLength: 3
+    chainSeconds: 3.5
+    chainYankDamage: 5
+    throwDamage: 30
+    throwDistance: 7
+    throwSpeed: 12
