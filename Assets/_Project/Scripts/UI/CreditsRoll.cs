@@ -25,6 +25,14 @@ namespace ShardsOfTheRealm.UI
         public const float EdgeFade = 160f;
         public const float FadeInSeconds = 0.5f;
         private const float ColumnWidth = 820f;
+        // Gövde yazısı (Pixelify Sans) puntoları ve satır yükseklikleri: isim, ayrıntı (eser, lisans), ipucu.
+        private const int NameSize = 16;
+        private const float NameHeight = 30f;
+        private const int DetailSize = 12;
+        private const float DetailHeight = 22f;
+        private const int HintSize = 12;
+        private const float ViewportTopInset = 76f;
+        private const float ViewportBottomInset = 40f;
 
         private static readonly Color Veil = new Color(0.02f, 0.01f, 0.05f, 0.95f);
         private static readonly Color Cream = new Color(0.95f, 0.9f, 0.8f);
@@ -85,14 +93,17 @@ namespace ShardsOfTheRealm.UI
             veil.raycastTarget = true;
             viewport = HudFactory.Rect(transform, "Viewport", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(viewport);
+            // Akan yazı üstteki Geri düğmesinin ve alttaki ipucunun bandına girmez, onların üstüne binmez.
+            viewport.offsetMin = new Vector2(0f, ViewportBottomInset);
+            viewport.offsetMax = new Vector2(0f, -ViewportTopInset);
             viewport.gameObject.AddComponent<RectMask2D>();
             content = HudFactory.Rect(viewport, "Content", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(ColumnWidth, 0f));
 
             Chrome = HudFactory.Rect(transform, "Chrome", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(Chrome);
-            var hint = HudFactory.Label(Chrome, "Hint", body, 16, TextAnchor.LowerRight, Muted);
+            var hint = HudFactory.Label(Chrome, "Hint", body, HintSize, TextAnchor.LowerRight, Muted);
             hint.text = Loc.Get("credits.hint");
-            Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 16f), new Vector2(600f, 24f));
+            Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 10f), new Vector2(600f, 22f));
 
             Fill(emblem);
             content.sizeDelta = new Vector2(ColumnWidth, cursor);
@@ -111,7 +122,7 @@ namespace ShardsOfTheRealm.UI
             PixelTextEffect.ApplyGradient(subtitle, new Color(0.97f, 0.93f, 1f), new Color(0.74f, 0.64f, 0.9f));
 
             Space(110f);
-            Text(Loc.Get("credits.a_game_by"), body, 16, Lavender, 24f);
+            Text(Loc.Get("credits.a_game_by"), body, DetailSize, Lavender, DetailHeight);
             Space(6f);
             var name = GoldTitle(Developer, 64, 64f);
             Sparkles(name.rectTransform, 220f, 30f);
@@ -135,11 +146,11 @@ namespace ShardsOfTheRealm.UI
                 "Kenney", "artisticdude", "rubberduck", "JaggedStone", "LEGIT Audio", "Ogrebane", "AntumDeluge",
                 "faxcorp", "Darsycho", "congusbongus", "Zane Little Music", "StarNinjas", "Fupi", "HaelDB", "IgnasD",
             });
-            Text(Loc.Get("credits.cc0_note"), body, 16, Muted, 24f);
+            Text(Loc.Get("credits.cc0_note"), body, DetailSize, Muted, DetailHeight);
 
             Header("credits.art");
             Name(Developer);
-            Text(Loc.Get("credits.art_line"), body, 16, Muted, 24f);
+            Text(Loc.Get("credits.art_line"), body, DetailSize, Muted, DetailHeight);
             Space(12f);
             Work("Kenney", "\"Tiny Dungeon\"  -  CC0  -  kenney.nl");
 
@@ -152,9 +163,9 @@ namespace ShardsOfTheRealm.UI
             Columns(new[] { "Unity", "PixelLab" });
 
             Header("credits.thanks");
-            Text(Loc.Get("credits.thanks_line"), body, 24, Cream, 32f);
+            Text(Loc.Get("credits.thanks_line"), body, NameSize + 2, Cream, NameHeight + 4f);
             Space(6f);
-            Text(Loc.Get("credits.thanks_line_2"), body, 16, Muted, 24f);
+            Text(Loc.Get("credits.thanks_line_2"), body, DetailSize, Muted, DetailHeight);
 
             Space(260f);
             Emblem(emblem, 96f);
@@ -184,14 +195,14 @@ namespace ShardsOfTheRealm.UI
             Space(14f);
         }
 
-        private void Name(string text) => Text(text, body, 24, Cream, 36f);
+        private void Name(string text) => Text(text, body, NameSize, Cream, NameHeight);
 
         /// <summary>Sanatçı ve altında küçük, soluk yazıyla eseri ve lisansı.</summary>
         private void Work(string artist, string detail)
         {
             Name(artist);
-            Text(detail, body, 16, Muted, 24f);
-            Space(20f);
+            Text(detail, body, DetailSize, Muted, DetailHeight);
+            Space(18f);
         }
 
         /// <summary>Kısa isimler iki sütunda (uzun listeler jeneriği boğmasın).</summary>
@@ -199,14 +210,14 @@ namespace ShardsOfTheRealm.UI
         {
             for (var i = 0; i < names.Length; i += 2)
             {
-                var row = Row(36f);
+                var row = Row(NameHeight);
                 for (var c = 0; c < 2 && i + c < names.Length; c++)
                 {
                     var single = i + 1 >= names.Length;
-                    var label = HudFactory.Label(row, names[i + c], body, 24, TextAnchor.MiddleCenter, Cream);
+                    var label = HudFactory.Label(row, names[i + c], body, NameSize, TextAnchor.MiddleCenter, Cream);
                     label.text = names[i + c];
                     Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(single ? 0f : (c == 0 ? -170f : 170f), 0f),
-                        new Vector2(320f, 32f));
+                        new Vector2(320f, NameHeight));
                 }
             }
             Space(6f);
