@@ -25907,7 +25907,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99fe620eb32a03541a27db5ad1af081c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.DungeonMusic
-  exploreClip: {fileID: 8300000, guid: 3f21af54804c6b94f9d73c32e9963690, type: 3}
+  exploreClip: {fileID: 8300000, guid: c031ac999751dd843a8e64f952c2c1eb, type: 3}
   ambienceClip: {fileID: 8300000, guid: 9a66e508bb9191f48ab0fbfaf3e974a2, type: 3}
   bossClip: {fileID: 8300000, guid: 0e6f001d4c5c59a43acfc69f244b11fd, type: 3}
   volume: 0.45

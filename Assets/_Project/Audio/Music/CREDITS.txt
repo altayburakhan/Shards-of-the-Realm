@@ -4,8 +4,13 @@ yazılmalı.
 - Matthew Pablo (www.matthewpablo.com), "Soliloquy" (opengameart.org/content/soliloquy): ana menü müziği (soliloquy.mp3)
 - Matthew Pablo (www.matthewpablo.com), "Colossal Boss Battle Theme" (opengameart.org/content/colossal-boss-battle-theme):
   Lanetli Şövalye'nin boss müziği (blackmoor_colossus_loop.wav, "Blackmoor Colossus Loop")
-- Hitctrl, "RPG Ambience - Dungeon" (opengameart.org/content/rpg-ambience-dungeon): zindanın keşif müziği
-  (rpg_ambience_dungeon.ogg)
+- Hitctrl, "RPG Ambience - Dungeon" (opengameart.org/content/rpg-ambience-dungeon): eski keşif müziği
+  (rpg_ambience_dungeon.ogg), şu an kullanılmıyor
+
+CC-BY 4.0 (creativecommons.org/licenses/by/4.0), atıf ZORUNLU:
+
+- Tsorthan Grove, "Tension" (opengameart.org/content/tension-0): zindanın keşif müziği, hafif gerilimli
+  (tension_loop.flac, döngü sürümü)
 
 CC0 (kamu malı, atıf zorunlu değil):
 
