@@ -49,6 +49,12 @@ namespace ShardsOfTheRealm.World
 
         private ProgressData Data => data ??= ProgressStore.LoadSettled();
 
+        /// <summary>
+        /// Yazmadan önce kaydı diskten taze okur (SHA-118). Koşu sırasında başkaları da kayda yazar (malzemeler, kristal
+        /// parçaları, görülen karşılaşmalar); koşu başındaki kopya yazılırsa onları siler.
+        /// </summary>
+        private ProgressData Fresh() => data = ProgressStore.Load();
+
         /// <summary>Son biten koşuda ortak envantere giden eşya sayısı.</summary>
         public int LastStoredItems { get; private set; }
 
@@ -162,7 +168,7 @@ namespace ShardsOfTheRealm.World
             {
                 if (runActive)
                     Settle(false);
-                _ = Data;
+                data = ProgressStore.LoadSettled();
                 Gold.Reset();
                 bonusCarry = 0f;
                 runActive = true;
@@ -174,8 +180,9 @@ namespace ShardsOfTheRealm.World
         {
             if (!runActive)
                 return;
-            Data.SetPendingRun(Gold.Secured, Gold.AtRisk);
-            ProgressStore.Save(Data);
+            var fresh = Fresh();
+            fresh.SetPendingRun(Gold.Secured, Gold.AtRisk);
+            ProgressStore.Save(fresh);
         }
 
         private void OnDeath() => Settle(false);
@@ -189,9 +196,10 @@ namespace ShardsOfTheRealm.World
         /// <summary>Kasaya doğrudan altın ekler (test aracı); eksi değer düşer, kasa 0'ın altına inmez.</summary>
         public void AddBank(int amount)
         {
-            Data.bank = Mathf.Max(0, Data.bank + amount);
-            ProgressStore.Save(Data);
-            BankChanged?.Invoke(Data.bank);
+            var fresh = Fresh();
+            fresh.bank = Mathf.Max(0, fresh.bank + amount);
+            ProgressStore.Save(fresh);
+            BankChanged?.Invoke(fresh.bank);
         }
 
         private void EndRun(int banked)
@@ -199,12 +207,13 @@ namespace ShardsOfTheRealm.World
             if (!runActive)
                 return;
             runActive = false;
-            Data.bank += banked;
+            var fresh = Fresh();
+            fresh.bank += banked;
             // Crafting (SHA-97): çantadaki ve takılı eşyalar ortak envantere (ölünce de).
-            LastStoredItems = ItemStash.StoreRunItems(player != null ? player.gameObject : null, Data);
-            Data.ClearPendingRun();
-            ProgressStore.Save(Data);
-            BankChanged?.Invoke(Data.bank);
+            LastStoredItems = ItemStash.StoreRunItems(player != null ? player.gameObject : null, fresh);
+            fresh.ClearPendingRun();
+            ProgressStore.Save(fresh);
+            BankChanged?.Invoke(fresh.bank);
         }
 
         // Sahneden çıkılırken (ana menü, oyunu kapatmak) run'ın son altını kaydedilir; sonraki açılışta ölüm sayılır.
