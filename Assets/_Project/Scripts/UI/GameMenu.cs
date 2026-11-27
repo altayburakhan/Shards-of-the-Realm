@@ -29,7 +29,7 @@ namespace ShardsOfTheRealm.UI
     /// noktaları); seçilenin şu anki ve sonraki kademesi sağda. Ayarlar: ses ayarları (AudioPrefs). Esc ya da sağ
     /// üstteki kırmızı çarpı kapatır. Oyun başka sebeple durmuşsa ya da oyuncu ölmüşse açılmaz.
     /// </summary>
-    public class GameMenu : MonoBehaviour
+    public partial class GameMenu : MonoBehaviour
     {
         public enum Tab
         {
@@ -101,6 +101,8 @@ namespace ShardsOfTheRealm.UI
         private const float TipGap = 10f;
         private const float TipMargin = 20f;
         private const float TipIconBox = 56f;
+        /// <summary>Ayrıntı kutusunda başlığın genişliği: kutu, simge ve iç boşluklar çıkınca.</summary>
+        private const float TipTitleWidth = TipWidth - TipIconBox - 38f;
         private const float TipFadeSeconds = 0.08f;
         /// <summary>Simge kutunun bu kadarı; çapraz duran kılıç köşegene sığdığı için daha büyük.</summary>
         private const float IconScale = 0.72f;
@@ -363,6 +365,7 @@ namespace ShardsOfTheRealm.UI
             barOffset = offset;
             run = dungeonRun;
             exit = exitPortal;
+            WatchMaterials();
             EnsureBuilt();
             panel.SetActive(false);
         }
@@ -503,6 +506,7 @@ namespace ShardsOfTheRealm.UI
             }
             bagCount.text = $"{(bag != null ? bag.Count : 0)}/{EquipmentBag.Size}";
             RefreshScrolls();
+            RefreshMaterials();
             RefreshStats();
             RefreshTip();
         }
@@ -551,7 +555,7 @@ namespace ShardsOfTheRealm.UI
 
         private static bool IsBag(int id) => id >= BagIdStart && id < BagIdStart + EquipmentBag.Size;
 
-        private static bool IsScroll(int id) => id >= ScrollIdStart;
+        private static bool IsScroll(int id) => id >= ScrollIdStart && id < MaterialIdStart;
 
         private static void ShowItem(InventorySlot view, EquipmentDefinition item, EquipmentTier tier)
         {
@@ -782,8 +786,10 @@ namespace ShardsOfTheRealm.UI
                 return dollSlots[id];
             if (IsBag(id))
                 return bagSlots[id - BagIdStart];
+            if (IsMaterial(id))
+                return MaterialView(id);
             var index = id - ScrollIdStart;
-            return index >= 0 && index < scrollViews.Count ? scrollViews[index] : null;
+            return IsScroll(id) && index < scrollViews.Count ? scrollViews[index] : null;
         }
 
         /// <summary>Fare kutuya gelince ayrıntısı yanında açılır.</summary>
@@ -997,6 +1003,8 @@ namespace ShardsOfTheRealm.UI
                 }
                 return true;
             }
+            if (FillMaterialTip(id))
+                return true;
             if (IsDoll(id))
             {
                 // Boş yuva: adı ve ne takılacağı.
@@ -1032,6 +1040,9 @@ namespace ShardsOfTheRealm.UI
             var name = HudFactory.Label(row, "Title", font, HeadingSize, TextAnchor.UpperLeft, titleColor);
             name.text = title;
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Uzun ad ("Rünbilimci Nişanı") alt satıra kayıp alt yazının üstüne biniyordu: sığana dek punto küçülür.
+            while (name.fontSize > BodySize && name.preferredWidth > TipTitleWidth)
+                name.fontSize -= 4;
             Stretch(name.rectTransform, TipIconBox + 10f, -6f, 22f);
             var sub = HudFactory.Label(row, "Subtitle", font, BodySize, TextAnchor.UpperLeft, DimText);
             sub.supportRichText = true;
@@ -1555,6 +1566,7 @@ namespace ShardsOfTheRealm.UI
 
         private void Awake()
         {
+            WatchMaterials();
             EnsureBuilt();
             // Sahneye kurulmuş yazılar seçili dilde: bölüm çizgileri ve harita açıklaması yeniden ölçülür.
             FitSectionLines();
@@ -1572,7 +1584,11 @@ namespace ShardsOfTheRealm.UI
                 Close();
         }
 
-        private void OnDestroy() => OpenMenus.Remove(this);
+        private void OnDestroy()
+        {
+            OpenMenus.Remove(this);
+            UnwatchMaterials();
+        }
 
         private void Update()
         {
@@ -1973,9 +1989,13 @@ namespace ShardsOfTheRealm.UI
                 Place(statValues[i].rectTransform, new Vector2(0f, 1f), new Vector2(x, StatsTop - 44f), new Vector2(cellWidth, 16f));
             }
 
-            // Çanta: başlıkta doluluk, 6x4 hücre; altında parşömenler ve kullanım notu.
-            var bagArea = Column(page, "Bag", EquipWidth + ColumnGap, bagWidth, pageHeight, "gamemenu.section.bag");
-            bagCount = HudFactory.Label(bagArea, "Count", font, BodySize, TextAnchor.MiddleRight, TitleColor);
+            // Çanta: başlıkta Çanta / Malzemeler sekmeleri ve doluluk, 6x4 hücre; altında parşömenler ve kullanım notu.
+            var bagColumn = Column(page, "Bag", EquipWidth + ColumnGap, bagWidth, pageHeight, null);
+            BuildBagTabs(bagColumn);
+            var bagArea = HudFactory.Rect(bagColumn, "BagView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(bagArea);
+            bagView = bagArea.gameObject;
+            bagCount = HudFactory.Label(bagColumn, "Count", font, BodySize, TextAnchor.MiddleRight, TitleColor);
             Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(-16f, -10f), new Vector2(80f, 16f));
             var gridWidth = EquipmentBag.Columns * (CellSize + CellGap) - CellGap;
             var left = (bagWidth - gridWidth) / 2f;
@@ -1999,6 +2019,9 @@ namespace ShardsOfTheRealm.UI
             hint.lineSpacing = 1.4f;
             LocalizedText.Set(hint, "gamemenu.bag_hint");
             Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(left, 12f), new Vector2(gridWidth, 30f));
+
+            BuildMaterialsView(bagColumn, bagWidth);
+            ShowBagPage(false);
         }
 
         /// <summary>Envanterin bir sütunu: düz panel ve (titleKey varsa) sol üstte başlığı.</summary>
