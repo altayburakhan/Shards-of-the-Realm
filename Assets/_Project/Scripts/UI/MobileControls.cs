@@ -304,6 +304,8 @@ namespace ShardsOfTheRealm.UI
             var go = view.Fill.gameObject;
             go.SetActive(false);
             go.AddComponent<OnScreenButton>().controlPath = spec.ControlPath;
+            // Oyuncu basışı aynı karede okusun (sanal gamepad bir kare geç işler).
+            go.AddComponent<TouchButtonBridge>().Configure(spec.ControlPath);
             if (spec.Aims)
             {
                 // Tuşun içindeki küçük topuz parmağın çektiği yönü gösterir.

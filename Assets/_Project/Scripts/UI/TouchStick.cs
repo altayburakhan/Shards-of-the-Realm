@@ -23,6 +23,7 @@ namespace ShardsOfTheRealm.UI
         private Vector2 restPosition;
         private Vector2 origin;
         private int pointerId = int.MinValue;
+        private string registeredPath;
 
         protected override string controlPathInternal
         {
@@ -41,6 +42,11 @@ namespace ShardsOfTheRealm.UI
         /// <summary>visual: taşınan çubuk görüntüsü (yüzen modda); knob: parmağı izleyen topuz.</summary>
         public void Configure(string path, RectTransform stickVisual, RectTransform stickKnob, float stickRange, bool isFloating)
         {
+            if (isActiveAndEnabled && path != registeredPath)
+            {
+                Gameplay.Player.TouchInput.Unregister(registeredPath);
+                Gameplay.Player.TouchInput.Register(registeredPath = path);
+            }
             stickPath = path;
             visual = stickVisual;
             knob = stickKnob;
@@ -54,6 +60,13 @@ namespace ShardsOfTheRealm.UI
         {
             if (visual != null)
                 restPosition = visual.anchoredPosition;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            registeredPath = stickPath;
+            Gameplay.Player.TouchInput.Register(registeredPath);
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -90,6 +103,8 @@ namespace ShardsOfTheRealm.UI
         protected override void OnDisable()
         {
             Release();
+            Gameplay.Player.TouchInput.Unregister(registeredPath);
+            registeredPath = null;
             base.OnDisable();
         }
 
@@ -102,6 +117,7 @@ namespace ShardsOfTheRealm.UI
                 knob.anchoredPosition = Vector2.zero;
             if (floating && visual != null)
                 visual.anchoredPosition = restPosition;
+            Gameplay.Player.TouchInput.SetVector(registeredPath, Vector2.zero);
             if (control != null)
                 SendValueToControl(Vector2.zero);
         }
@@ -115,6 +131,8 @@ namespace ShardsOfTheRealm.UI
             Value = ValueFor(local - origin, range);
             if (knob != null)
                 knob.anchoredPosition = Value * range;
+            // Oyuncu girdisi aynı karede buradan okur; sanal gamepad'e yazılan bir kare sonra işlenir.
+            Gameplay.Player.TouchInput.SetVector(registeredPath, Value);
             if (control != null)
                 SendValueToControl(Value);
         }

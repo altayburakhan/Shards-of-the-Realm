@@ -43,7 +43,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public event System.Action ShieldSpecialPressed;
 
         /// <summary>Özel tuş basılı mı (HUD kutusu parlar).</summary>
-        public bool IsSpecialPressed => specialAction != null && specialAction.enabled && specialAction.IsPressed();
+        public bool IsSpecialPressed => specialAction != null && specialAction.enabled && Pressed(specialAction);
 
         /// <summary>Sağ çubuk bu kadar itilmeden nişan değişmez.</summary>
         public const float AimStickDeadZone = 0.3f;
@@ -287,14 +287,58 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     action.Dispose();
         }
 
+        // Telefonda dokunmatik kontrol aynı karede TouchInput'a yazar; eylemin "<Gamepad>/..." bağı oradaki anahtardır.
+        // Sanal gamepad'den okumak bir kare geç kalır (Input System olayı sonraki karede işler).
+        private readonly System.Collections.Generic.Dictionary<InputAction, string> touchPaths =
+            new System.Collections.Generic.Dictionary<InputAction, string>();
+
+        private string TouchPath(InputAction action)
+        {
+            if (!TouchControls || action == null)
+                return null;
+            if (touchPaths.TryGetValue(action, out var path))
+                return path;
+            foreach (var binding in action.bindings)
+            {
+                if (binding.path != null && binding.path.StartsWith("<Gamepad>/", System.StringComparison.Ordinal))
+                {
+                    path = binding.path;
+                    break;
+                }
+            }
+            touchPaths[action] = path;
+            return path;
+        }
+
+        private Vector2 Vector(InputAction action) =>
+            TouchInput.TryGetVector(TouchPath(action), out var value) ? value : action.ReadValue<Vector2>();
+
+        private bool Pressed(InputAction action)
+        {
+            var path = TouchPath(action);
+            return TouchInput.Knows(path) ? TouchInput.IsPressed(path) : action.IsPressed();
+        }
+
+        private bool PressedNow(InputAction action)
+        {
+            var path = TouchPath(action);
+            return TouchInput.Knows(path) ? TouchInput.WasPressedThisFrame(path) : action.WasPressedThisFrame();
+        }
+
+        private bool ReleasedNow(InputAction action)
+        {
+            var path = TouchPath(action);
+            return TouchInput.Knows(path) ? TouchInput.WasReleasedThisFrame(path) : action.WasReleasedThisFrame();
+        }
+
         private void Update()
         {
-            var move = moveAction.ReadValue<Vector2>();
+            var move = Vector(moveAction);
             movement.SetMoveInput(move);
-            if (interactAction.WasPressedThisFrame() && (interactor == null || !interactor.TryInteract()))
+            if (PressedNow(interactAction) && (interactor == null || !interactor.TryInteract()))
                 interactFallback?.TryUse();
             // İksir sersemken de içilebilir (kaçamıyorken kurtarsın).
-            if (potionAction != null && potionAction.WasPressedThisFrame())
+            if (potionAction != null && PressedNow(potionAction))
                 (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
 
             if (combat == null || !combat.enabled)
@@ -307,42 +351,42 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
 
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
-            var aimStick = aimStickAction.ReadValue<Vector2>();
+            var aimStick = Vector(aimStickAction);
             var aim = TouchControls
                 ? ResolveTouchAim(aimStick, move)
                 : ResolveAim(transform.position, aimStick, MouseWorldPosition());
             if (aim.HasValue)
                 combat.SetAim(aim.Value);
 
-            combat.SetBlocking(blockAction.IsPressed());
+            combat.SetBlocking(Pressed(blockAction));
             // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
             // Telefon: saldırı tuşu basılı kaldıkça saldırır (TryAttack bekleme süresini kendisi tutar); blokta bir
             // basış bir kalkan vuruşu.
             // Bilgisayar: saldırı tuşu (fare, kol) basılı kaldıkça saldırır / büyü atar; bekleme süresini TryAttack ve
             // TryCast tutar. Basış bir arayüz düğmesindeyse tutuş saymaz. Blokta bir basış bir kalkan vuruşu.
-            if (attackAction.WasPressedThisFrame())
+            if (PressedNow(attackAction))
                 attackHeld = !ClickedOnUiButton();
-            else if (!attackAction.IsPressed())
+            else if (!Pressed(attackAction))
                 attackHeld = false;
             var attack = TouchControls
-                ? (combat.IsBlocking ? touchAttackAction.WasPressedThisFrame() : touchAttackAction.IsPressed())
-                : combat.IsBlocking ? attackAction.WasPressedThisFrame() && attackHeld : attackHeld;
+                ? (combat.IsBlocking ? PressedNow(touchAttackAction) : Pressed(touchAttackAction))
+                : combat.IsBlocking ? PressedNow(attackAction) && attackHeld : attackHeld;
             // Büyücü (kılıç kapalı): sol tık büyü atar. Bileşen oyun başında eklenmiş olabilir.
             if (!combat.MeleeEnabled && caster == null)
                 caster = GetComponent<MageCasting>();
             // Element tuşları (yalnızca büyücü): atıştan önce, aynı karede basılan element de büyüye girsin.
             if (caster != null && caster.enabled)
                 for (var i = 0; i < elementActions.Length; i++)
-                    if (elementActions[i].WasPressedThisFrame())
+                    if (PressedNow(elementActions[i]))
                         caster.AddElement((MagicElement)i);
             var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
             // Telefonda büyücü: büyü tuşundan parmak bir yöne çekildikçe o yöne art arda atar (basılı tutmak gibi; bekleme
             // süresini TryCast tutar). Çekmeden dokunup bırakınca bir kez atar.
             if (mage && TouchControls)
-                attack = TouchCastNow(touchAttackAction.IsPressed(), touchAttackAction.WasReleasedThisFrame(),
+                attack = TouchCastNow(Pressed(touchAttackAction), ReleasedNow(touchAttackAction),
                     aimStick.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone);
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
-            if (mage && blockAction.WasPressedThisFrame())
+            if (mage && PressedNow(blockAction))
                 caster.TryCastAround();
             if (attack && mage)
                 caster.TryCastForward();
@@ -356,7 +400,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 else
                     combat.TryAttack();
             }
-            if (dodge != null && dodge.enabled && dodgeAction.WasPressedThisFrame())
+            if (dodge != null && dodge.enabled && PressedNow(dodgeAction))
                 dodge.TryDodge(move);
             if (mage)
             {
@@ -365,9 +409,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 HandleRecipe(1, shieldSpecialAction);
                 return;
             }
-            if (specialAction.WasPressedThisFrame())
+            if (PressedNow(specialAction))
                 SpecialPressed?.Invoke();
-            if (shieldSpecialAction.WasPressedThisFrame())
+            if (PressedNow(shieldSpecialAction))
                 ShieldSpecialPressed?.Invoke();
         }
 
@@ -406,20 +450,20 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void HandleRecipe(int slot, InputAction action)
         {
-            if (action.WasPressedThisFrame())
+            if (PressedNow(action))
             {
                 recipeHeldSince[slot] = Time.time;
                 recipeSaved[slot] = false;
             }
             if (recipeHeldSince[slot] < 0f)
                 return;
-            if (action.IsPressed() && !recipeSaved[slot] && Time.time - recipeHeldSince[slot] >= RecipeHoldSeconds)
+            if (Pressed(action) && !recipeSaved[slot] && Time.time - recipeHeldSince[slot] >= RecipeHoldSeconds)
             {
                 // Çubuk boşsa kaydedilmez ama bırakınca da atılmaz.
                 caster.SaveRecipe(slot);
                 recipeSaved[slot] = true;
             }
-            if (!action.IsPressed())
+            if (!Pressed(action))
             {
                 if (!recipeSaved[slot])
                     caster.TryCastRecipe(slot);
