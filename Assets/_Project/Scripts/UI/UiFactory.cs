@@ -143,5 +143,19 @@ namespace ShardsOfTheRealm.UI
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
+
+        /// <summary>
+        /// Tek satırlık yazı kutusunun genişliğine sığmazsa puntosu minSize'a dek küçülür (SHA-119: Pixelify Sans aynı
+        /// puntoda eski fonttan geniş; dil değişince de kendiliğinden uyar). Kutunun boyu tek satırlık olmalı, yoksa
+        /// küçülmek yerine alt satıra geçer.
+        /// </summary>
+        public static void ShrinkToFit(Text text, int minSize)
+        {
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = Mathf.Min(minSize, text.fontSize);
+            text.resizeTextForBestFit = true;
+        }
     }
 }

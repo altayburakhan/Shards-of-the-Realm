@@ -119,6 +119,16 @@ namespace ShardsOfTheRealm.UI
         private const int HeadingSize = 20;
         /// <summary>Boş yuvanın adı ("Ayakkabı"): yuvarlak yuvaya sığsın diye gövdeden küçük.</summary>
         private const int SlotLabelSize = 10;
+        private const int MinSlotLabelSize = 7;
+        /// <summary>Boş yuvadaki adın kutusu halkadan bu kadar geniş (iç ölçekte): en uzun ad halkanın çizgisinde kalır.</summary>
+        private const float SlotLabelExtra = 4f;
+        /// <summary>Sekme ve değer adları sığmazsa bu puntoya dek küçülür.</summary>
+        private const int MinLabelSize = 9;
+        private const float TabLabelPadding = 8f;
+        /// <summary>BodySize yazının tek satırlık kutu boyu (Pixelify Sans satırı puntonun ~1.9 katı).</summary>
+        private const float OneLine = 24f;
+        /// <summary>Karakter başlığı değerlerin adlarından bu kadar yukarıda (üst üste binmesin).</summary>
+        private const float CharacterTitleLift = 10f;
 
         private static readonly Color TitleColor = new Color(1f, 0.85f, 0.4f);
         private static readonly Color BodyColor = new Color(0.88f, 0.86f, 0.95f);
@@ -1762,6 +1772,7 @@ namespace ShardsOfTheRealm.UI
                 var label = button.GetComponentInChildren<Text>();
                 LocalizedText.Set(label, TabLabels[i]);
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                label.rectTransform.offsetMax = new Vector2(-TabLabelPadding, 0f);
                 if (i < barIcons.Length && barIcons[i] != null)
                 {
                     // Sekmede şeritteki simgesi ve yanında adı.
@@ -1770,6 +1781,8 @@ namespace ShardsOfTheRealm.UI
                     label.alignment = TextAnchor.MiddleLeft;
                     label.rectTransform.offsetMin = new Vector2(50f, 6f);
                 }
+                // Uzun sekme adı (Yetenekler) kenara taşmasın: sığmazsa küçülür.
+                UiFactory.ShrinkToFit(label, MinLabelSize);
                 button.onClick.AddListener(() => ShowTab(tab));
                 tabButtons.Add(button);
                 var page = HudFactory.Rect(inner, "Page" + tab, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -1977,16 +1990,18 @@ namespace ShardsOfTheRealm.UI
                 dollSlots[i].Rect.pivot = new Vector2(0.5f, 0.5f);
             }
             // Karakter bilgisi: yan yana üç değer, üstte adı altta değeri.
-            ColumnTitle(equip, "gamemenu.section.character", StatsTop);
+            ColumnTitle(equip, "gamemenu.section.character", StatsTop + CharacterTitleLift);
             var cellWidth = (EquipWidth - 32f) / StatNames.Length;
             for (var i = 0; i < StatNames.Length; i++)
             {
                 var x = 16f + i * cellWidth;
                 var name = HudFactory.Label(equip, "Stat" + i, font, BodySize, TextAnchor.MiddleCenter, DimText);
                 LocalizedText.Set(name, StatNames[i]);
-                Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(x, StatsTop - 26f), new Vector2(cellWidth, 16f));
+                // Başlığın altına (Karakter yazısı adın üstüne binmesin); uzun ad (Kritik ihtimali) hücreye sığana dek küçülür.
+                Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(x + 2f, StatsTop - 28f), new Vector2(cellWidth - 4f, OneLine));
+                UiFactory.ShrinkToFit(name, MinLabelSize);
                 statValues[i] = HudFactory.Label(equip, "Value" + i, font, BodySize, TextAnchor.MiddleCenter, BodyColor);
-                Place(statValues[i].rectTransform, new Vector2(0f, 1f), new Vector2(x, StatsTop - 44f), new Vector2(cellWidth, 16f));
+                Place(statValues[i].rectTransform, new Vector2(0f, 1f), new Vector2(x, StatsTop - 50f), new Vector2(cellWidth, 16f));
             }
 
             // Çanta: başlıkta Çanta / Malzemeler sekmeleri ve doluluk, 6x4 hücre; altında parşömenler ve kullanım notu.
@@ -2068,8 +2083,10 @@ namespace ShardsOfTheRealm.UI
             {
                 view.Label = HudFactory.Label(rect, "Label", font, SlotLabelSize, TextAnchor.MiddleCenter, SlotLabel);
                 LocalizedText.Set(view.Label, label);
-                view.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                UiFactory.Stretch(view.Label.rectTransform);
+                // Tek satır, halkanın içinde: uzun ad (Ayakkabı) halkadan taşmaz, sığana dek küçülür.
+                Place(view.Label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                    new Vector2(size + SlotLabelExtra, SlotLabelSize * 2f + 2f));
+                UiFactory.ShrinkToFit(view.Label, MinSlotLabelSize);
             }
             if (glyph != null)
             {
