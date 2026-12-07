@@ -360,7 +360,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             {
                 advancing = toTarget.sqrMagnitude > 0f && !(seesTarget && HoldsPosition(distance));
                 var direction = advancing ? ChaseDirection(toTarget) : Vector2.zero;
-                body.linearVelocity = advancing && !WaitsInLine(direction) ? direction * MoveSpeed : Vector2.zero;
+                body.linearVelocity = advancing ? QueueStep(direction) * MoveSpeed : Vector2.zero;
             }
             else if (brain.State == EnemyState.Idle && wander != null)
                 body.linearVelocity = wander.Tick(Time.time, body.position, CanWander) *
@@ -557,14 +557,58 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private float queuePushUntil = float.NegativeInfinity;
         private CircleCollider2D bodyCircle;
 
+        /// <summary>Önündeki yoldaşın yanından geçerken yürüdüğü yönden bu kadar derece sapar.</summary>
+        private const float FlankAngle = 60f;
+        /// <summary>Seçtiği yandan bu kadar sn döner (her karede yan değiştirip titremesin).</summary>
+        private const float FlankCommitSeconds = 0.35f;
+        private int flankSide = 1;
+        private float flankUntil = float.NegativeInfinity;
+
         /// <summary>
-        /// Sıra bekleme (SHA-6): aynı taraftan bir düşman tam önündeyse ve oyuncuya ondan daha uzaksa durur, onu ittirmez.
-        /// Yoksa iki düşman dar tünel ağzına aynı anda yüklenip birbirini duvar köşelerine sıkıştırıyor, ikisi de giremiyordu.
-        /// Öndeki 1 sn içinde ilerlemezse kısa süre ittirir (öndeki tünele sığmayan iri bir düşmansa sonsuza dek beklemesin).
+        /// Bu karede yürüyeceği yön (SHA-6, SHA-117). Tam önünde oyuncuya ondan daha yakın bir yoldaşı varsa:
+        /// yanında yer varsa yandan dolanır (açık alanda tek sıra "konga treni" olmasın, oyuncuyu sarsınlar); iki yanı da
+        /// duvar ya da yoldaşla kapalıysa (dar tünel) öndeki ilerliyorsa sırasını bekler, duruyorsa ittirir.
         /// </summary>
-        private bool WaitsInLine(Vector2 direction)
+        private Vector2 QueueStep(Vector2 direction)
         {
-            if (Time.time < queuePushUntil || !BehindAlly(direction))
+            if (direction.sqrMagnitude < 0.0001f)
+                return direction;
+            direction.Normalize();
+            if (Time.time < flankUntil && TryFlank(direction, flankSide, out var committed))
+            {
+                queuedSince = -1f;
+                return committed;
+            }
+            var ahead = AllyAhead(direction);
+            if (ahead == null)
+            {
+                queuedSince = -1f;
+                return direction;
+            }
+            var preferred = PreferredFlankSide(direction, ahead);
+            if (TryFlank(direction, preferred, out var flank) || TryFlank(direction, preferred = -preferred, out flank))
+            {
+                flankSide = preferred;
+                flankUntil = Time.time + FlankCommitSeconds;
+                queuedSince = -1f;
+                return flank;
+            }
+            if (!ahead.advancing)
+            {
+                queuedSince = -1f;
+                return direction;
+            }
+            return WaitsInLine() ? Vector2.zero : direction;
+        }
+
+        /// <summary>
+        /// Sıra bekleme (SHA-6): iki düşman dar tünel ağzına aynı anda yüklenip birbirini duvar köşelerine sıkıştırıyor,
+        /// ikisi de giremiyordu; arkadaki bekler. Öndeki 1 sn içinde ilerlemezse kısa süre ittirir (öndeki tünele sığmayan iri
+        /// bir düşmansa sonsuza dek beklemesin).
+        /// </summary>
+        private bool WaitsInLine()
+        {
+            if (Time.time < queuePushUntil)
             {
                 queuedSince = -1f;
                 return false;
@@ -580,26 +624,55 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             return true;
         }
 
-        /// <summary>Yürüdüğü yönde, ona değecek kadar yakında, oyuncuya daha yakın ve ilerlemek isteyen bir yoldaşı var mı?</summary>
-        private bool BehindAlly(Vector2 direction)
+        /// <summary>Yürüdüğü yönde, ona değecek kadar yakında ve oyuncuya ondan daha yakın yoldaşı (yoksa null).</summary>
+        private EnemyController AllyAhead(Vector2 direction)
         {
-            if (direction.sqrMagnitude < 0.0001f)
-                return false;
             var count = Physics2D.CircleCast(BodyCenter, BodyRadius * 0.95f, direction, QueueFilter, QueueHits, QueueProbe);
             var myRank = float.NaN;
             for (var i = 0; i < count; i++)
             {
                 var other = QueueHits[i].rigidbody != null ? QueueHits[i].rigidbody.GetComponent<EnemyController>() : null;
-                if (other == null || other == this || !other.advancing || other.hostile != hostile ||
+                if (other == null || other == this || other.hostile != hostile ||
+                    other.brain == null || other.brain.State == EnemyState.Dead ||
                     Vector2.Dot(other.body.position - body.position, direction) <= 0f)
                     continue;
                 if (float.IsNaN(myRank))
                     myRank = QueueRank(body.position);
                 var theirRank = QueueRank(other.body.position);
                 if (theirRank < myRank || (Mathf.Approximately(theirRank, myRank) && other.queueOrder < queueOrder))
-                    return true;
+                    return other;
             }
-            return false;
+            return null;
+        }
+
+        /// <summary>Öndekinin boşta kalan yanı (+1 sağ, -1 sol); tam arkasındaysa doğuş sırasına göre (sıra iki yana açılır).</summary>
+        private int PreferredFlankSide(Vector2 direction, EnemyController ahead)
+        {
+            var right = new Vector2(direction.y, -direction.x);
+            var lateral = Vector2.Dot(ahead.body.position - body.position, right);
+            if (Mathf.Abs(lateral) > 0.02f)
+                return lateral > 0f ? -1 : 1;
+            return (queueOrder & 1) == 0 ? 1 : -1;
+        }
+
+        /// <summary>Bu yandan (FlankAngle sapmayla) duvara ve başka bir yoldaşa takılmadan geçebilir mi?</summary>
+        private bool TryFlank(Vector2 direction, int side, out Vector2 flank)
+        {
+            var right = new Vector2(direction.y, -direction.x);
+            var angle = FlankAngle * Mathf.Deg2Rad;
+            flank = (direction * Mathf.Cos(angle) + right * (side * Mathf.Sin(angle))).normalized;
+            var from = BodyCenter;
+            if (!LineOfSight.IsWideClear(from, from + flank * (BodyRadius * 2f + QueueProbe), BodyRadius * 0.95f))
+                return false;
+            var count = Physics2D.CircleCast(from, BodyRadius * 0.95f, flank, QueueFilter, QueueHits, QueueProbe);
+            for (var i = 0; i < count; i++)
+            {
+                var other = QueueHits[i].rigidbody != null ? QueueHits[i].rigidbody.GetComponent<EnemyController>() : null;
+                if (other != null && other != this && other.hostile == hostile &&
+                    Vector2.Dot(other.body.position - body.position, flank) > 0f)
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>Sıradaki yeri: oyuncuya yürüme adımı (yol bulucu varsa), eşitse düz mesafe; küçük olan öndedir.</summary>
