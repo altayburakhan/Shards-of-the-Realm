@@ -1,0 +1,57 @@
+# iOS deneme derlemesi (Mac olmadan): Unity'nin Windows'ta çıkardığı Xcode projesi "ios-xcode-*" etiketli bir
+# sürüme (release) xcode-project.zip olarak yüklenir; sürüm yayımlanınca bu iş macOS'ta imzasız bir .ipa derler ve
+# aynı sürüme ShardsOfTheRealm.ipa olarak ekler. .ipa Windows'ta Sideloadly ile kendi Apple ID'nle imzalanıp
+# iPhone'a kurulur (ücretsiz hesapla 7 gün geçerli).
+name: iOS IPA (imzasiz)
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    if: startsWith(github.event.release.tag_name, 'ios-xcode-')
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Xcode projesini indir
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p xcode-project.zip -D "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/xcode-project.zip" -d "$RUNNER_TEMP/xcode"
+          # Windows'ta paketlenen dosyalarda çalıştırma izni yok: betikler ve araçlar çalışsın.
+          find "$RUNNER_TEMP/xcode" -type f \( -name "*.sh" -o ! -name "*.*" \) -exec chmod +x {} +
+          ls "$RUNNER_TEMP/xcode"
+
+      - name: Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -list -project "$RUNNER_TEMP/xcode/Unity-iPhone.xcodeproj"
+
+      - name: Derle (imzasiz)
+        run: |
+          set -o pipefail
+          xcodebuild -project "$RUNNER_TEMP/xcode/Unity-iPhone.xcodeproj" -scheme Unity-iPhone \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*deprecated|\*\* ARCHIVE" || true
+          test -d "$RUNNER_TEMP/app.xcarchive/Products/Applications"
+
+      - name: Derleme gunlugu (hata olursa)
+        if: failure()
+        run: grep -n -B2 -A8 "error:" "$RUNNER_TEMP/xcodebuild.log" | head -200 || tail -200 "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: IPA yap ve surume ekle
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir -p Payload
+          cp -R app.xcarchive/Products/Applications/*.app Payload/
+          zip -qry ShardsOfTheRealm.ipa Payload
+          ls -lh ShardsOfTheRealm.ipa
+          gh release upload "$TAG" ShardsOfTheRealm.ipa --clobber -R "$GITHUB_REPOSITORY"
