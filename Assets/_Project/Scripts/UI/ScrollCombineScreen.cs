@@ -31,6 +31,8 @@ namespace ShardsOfTheRealm.UI
         public static readonly Vector4 WindowBorder = new Vector4(46f, 44f, 46f, 46f);
 
         private const int FontSize = 8;
+        /// <summary>Etkiler ve açıklama kutusu sığmazsa yazı bu puntoya dek küçülür.</summary>
+        private const int MinFontSize = 6;
         private const int TitleSize = 16;
         private const float CardSize = 72f;
         private const float IconSize = 64f;
@@ -221,7 +223,7 @@ namespace ShardsOfTheRealm.UI
             descriptionText.text = scroll == null
                 ? ActiveSynergyText() ?? HintHover
                 : (types.Count > CompactAfter ? $"{scroll.Name}: {scroll.Description}" : scroll.Description) + CardSynergies(scroll);
-            Fit(descriptionText, DescriptionHeight);
+            Fit(descriptionText, DescriptionHeight, FontSize, MinFontSize);
         }
 
         // ---- Sinerji rehberi ----
@@ -372,14 +374,21 @@ namespace ShardsOfTheRealm.UI
             return text.ToString();
         }
 
-        /// <summary>Metin kutusuna sığana kadar satır aralığını daraltır; sığarsa true.</summary>
-        public static bool Fit(Text text, float maxHeight)
+        /// <summary>
+        /// Metin kutusuna sığana kadar önce satır aralığını daraltır, yetmezse yazıyı maxSize'dan minSize'a dek küçültür
+        /// (SHA-119: Pixelify Sans aynı puntoda eski fonttan geniş); sığarsa true, sığmazsa en küçük ve en sık hâlde kalır.
+        /// </summary>
+        public static bool Fit(Text text, float maxHeight, int maxSize = FontSize, int minSize = FontSize)
         {
-            foreach (var spacing in LineSpacings)
+            for (var size = maxSize; size >= minSize; size--)
             {
-                text.lineSpacing = spacing;
-                if (text.preferredHeight <= maxHeight)
-                    return true;
+                text.fontSize = size;
+                foreach (var spacing in LineSpacings)
+                {
+                    text.lineSpacing = spacing;
+                    if (text.preferredHeight <= maxHeight)
+                        return true;
+                }
             }
             return false;
         }
@@ -480,27 +489,31 @@ namespace ShardsOfTheRealm.UI
             if (selection.Count == 0)
             {
                 // Seçim yokken bütün sinerjilerin tarifi: hangi parşömenler birlikte ek etki verir (elindekiler yeşil).
-                previewText.text = HintNoSelection + "\n\n" + SynergyGuide(run.Synergies, OwnedCount, NameOf);
-                Fit(previewText, PreviewHeight);
+                previewText.text = HintNoSelection + "\n" + SynergyGuide(run.Synergies, OwnedCount, NameOf);
+                Fit(previewText, PreviewHeight, FontSize, MinFontSize);
             }
             else
             {
                 // Sığana kadar kısalır: önce tam biçim, sonra kısa biçim (sinerjinin adı, ayarın yeni değeri); "eklersen"
-                // satırlarından önce elinde olmayanlar, sonra hepsi düşer. Etkin sinerjinin tam açıklaması soldaki kutuda.
+                // satırlarından önce elinde olmayanlar, sonra hepsi düşer; hiçbiri sığmazsa aynı sıra bir punto küçük
+                // denenir. Etkin sinerjinin tam açıklaması soldaki kutuda.
                 var fitted = false;
-                foreach (var near in new[] { NearMode.All, NearMode.Owned, NearMode.None })
+                for (var size = FontSize; size >= MinFontSize && !fitted; size--)
                 {
-                    foreach (var compact in new[] { false, true })
+                    foreach (var near in new[] { NearMode.All, NearMode.Owned, NearMode.None })
                     {
-                        previewText.text = Effects(compact, near);
-                        if (Fit(previewText, PreviewHeight))
+                        foreach (var compact in new[] { false, true })
                         {
-                            fitted = true;
-                            break;
+                            previewText.text = Effects(compact, near);
+                            if (Fit(previewText, PreviewHeight, size, size))
+                            {
+                                fitted = true;
+                                break;
+                            }
                         }
+                        if (fitted)
+                            break;
                     }
-                    if (fitted)
-                        break;
                 }
             }
             if (hovered == null)
