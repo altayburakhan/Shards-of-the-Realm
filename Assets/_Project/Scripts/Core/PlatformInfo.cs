@@ -33,8 +33,13 @@ namespace ShardsOfTheRealm.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ApplyMobileFrameRate()
         {
-            if (Application.isMobilePlatform)
-                Application.targetFrameRate = MobileFrameRate;
+            if (!Application.isMobilePlatform)
+                return;
+            Application.targetFrameRate = MobileFrameRate;
+            // Fizik adımı kare hızıyla aynı (PC'de 50 Hz): 60 fps'te 50 Hz adım bazı karelerde atlanır, hareket bir sonraki
+            // adımı (20 ms'ye dek) bekler ve aradeğerleme bir adım geriden gösterir; telefonda girdi gecikmesi ve takılma
+            // olarak hissediliyordu. Hızlar birim/sn olduğundan oynanış değişmez.
+            Time.fixedDeltaTime = 1f / MobileFrameRate;
         }
     }
 }
