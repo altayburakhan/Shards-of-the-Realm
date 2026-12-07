@@ -335,6 +335,10 @@ namespace ShardsOfTheRealm.World
                 }
             }
             data.SetCraftLevel(piece.Id, next);
+            Core.Analytics.Telemetry.Log(Core.Analytics.TelemetryEvents.ItemCrafted,
+                ("class", piece.ClassId), ("subclass", piece.Subclass), ("piece", piece.Id), ("progress", next),
+                ("tier", TierIndex(next)), ("ascension", IsAscension(next)), ("gold_spent", GoldFor(next)),
+                ("bank_after", data.bank));
             return true;
         }
 
