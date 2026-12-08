@@ -1086,6 +1086,9 @@ encounter.tip = Tip: {0}
 encounter.attack_type = Attacks with: {0}
 encounter.weak_to = Weak to: {0}
 encounter.resists = Resists: {0}
+encounter.kind.lesson = Warrior lesson
+lesson.block.title = Shield
+lesson.block.tip = Damage you block builds <color=#5a3c8c>Grit</color>: the gold strip above your hero. When it's full, Shield Bash fires on its own.
 elite.title = Elite
 elite.common = Elites are bigger and have {0}x health.
 elite.fire.name = Fire

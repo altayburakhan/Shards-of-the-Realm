@@ -385,7 +385,9 @@ namespace ShardsOfTheRealm.UI
             {
                 if (startedAt < 0f)
                     startedAt = now;
-                if (now - startedAt >= firstDelay)
+                if (BlockAsWindow)
+                    OfferBlockWindow();
+                else if (now - startedAt >= firstDelay)
                     Request(Hint.Block);
                 if (PlayerHud.BashReady(grit.Current, bash.MinGrit, bash.IsAvailable, bash.CooldownRemaining))
                     Request(Hint.BashReady);
@@ -405,6 +407,37 @@ namespace ShardsOfTheRealm.UI
                 // Yalnızca görünürken tıklanır; sönerken ve kapalıyken altındakine dokunulur.
                 group.blocksRaycasts = group.interactable = hasCurrent && now < hideAt;
             }
+        }
+
+        // ---- Telefonda blok tanıtımı (SHA-162) ----
+
+        public const string BlockWindowId = "lesson:block";
+
+        /// <summary>
+        /// Telefonda blok ipucu küçük kutuda değil, düşman tanıtımı gibi oyunu durduran pencerede (oyun akarken gözden
+        /// kaçıyordu): kalkan ilk kez kendiliğinden kalktığı an açılır, portrede takılı kalkan.
+        /// </summary>
+        private static bool BlockAsWindow => Application.isPlaying && PlatformInfo.IsMobile;
+
+        private EncounterScreen encounters;
+        public const int BlockPortraitScale = 3;
+
+        private void OfferBlockWindow()
+        {
+            if (Seen(Hint.Block) || combat == null || !combat.IsBlocking)
+                return;
+            if (encounters == null && (encounters = FindFirstObjectByType<EncounterScreen>(FindObjectsInactive.Include)) == null)
+            {
+                Request(Hint.Block);
+                return;
+            }
+            // Portre: takılı kalkanın simgesi (16 px, 3 kat). Karakterin kendi sprite'ı ekipmansız gövde, kullanılmaz.
+            var bar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include);
+            var icon = bar != null ? bar.IconOf(SkillBar.Shield) : null;
+            encounters.Offer(new EncounterScreen.Encounter(BlockWindowId, Loc.Get("lesson.block.title"),
+                Loc.Get("encounter.kind.lesson"), Loc.Get("hint.warrior.block.touch"), Loc.Get("lesson.block.tip"),
+                icon, Color.white, BlockPortraitScale));
+            Learned(Hint.Block);
         }
 
         /// <summary>Saydamlık: önce belirir, bekler, sonra solar.</summary>

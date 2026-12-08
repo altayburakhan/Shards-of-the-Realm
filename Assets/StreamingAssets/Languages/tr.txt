@@ -1088,6 +1088,9 @@ encounter.tip = İpucu: {0}
 encounter.attack_type = Saldırısı: {0}
 encounter.weak_to = Zayıf: {0}
 encounter.resists = Dirençli: {0}
+encounter.kind.lesson = Savaşçı dersi
+lesson.block.title = Kalkan
+lesson.block.tip = Blokladığın hasar <color=#5a3c8c>Gerilim</color> olarak birikir: karakterinin tepesindeki altın şerit. Dolunca Kalkan Darbesi kendiliğinden patlar.
 elite.title = Elit
 elite.common = Elitler daha iri ve {0} kat canlıdır.
 elite.fire.name = Ateş

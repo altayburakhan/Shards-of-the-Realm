@@ -62,9 +62,13 @@ namespace ShardsOfTheRealm.UI
             public readonly string Tip;
             public readonly Sprite Portrait;
             public readonly Color Tint;
+            /// <summary>Portre bu tam katla büyür (küçük simgeler için; 0 ya da 1: olduğu gibi).</summary>
+            public readonly int PortraitScale;
 
-            public Encounter(string id, string title, string kind, string text, string tip, Sprite portrait, Color tint)
+            public Encounter(string id, string title, string kind, string text, string tip, Sprite portrait, Color tint,
+                int portraitScale = 1)
             {
+                PortraitScale = portraitScale;
                 Id = id;
                 Title = title;
                 Kind = kind;
@@ -457,7 +461,7 @@ namespace ShardsOfTheRealm.UI
             if (encounter.Portrait != null)
             {
                 var size = encounter.Portrait.rect.size;
-                portrait.rectTransform.sizeDelta = size * (size.y > TallPortrait ? 0.5f : 1f);
+                portrait.rectTransform.sizeDelta = size * (size.y > TallPortrait ? 0.5f : Mathf.Max(1, encounter.PortraitScale));
             }
             hintText.enabled = !PlatformInfo.IsMobile;
         }
