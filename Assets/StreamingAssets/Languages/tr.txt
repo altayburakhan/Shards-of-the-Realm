@@ -62,6 +62,8 @@ menu.class_select = Sınıf seç
 menu.class_select_camp = Kamp için sınıf seç
 menu.class_select_smithy = Demirci için sınıf seç
 menu.smithy = Demirci
+menu.adventure = Macera
+menu.back_to_quit = Çıkmak için tekrar geri bas
 menu.class_hint = Bir sınıfın üstüne gel.
 menu.class_hint.touch = Bir sınıfa dokun.
 

@@ -60,6 +60,8 @@ menu.class_select = Choose a class
 menu.class_select_camp = Choose a class for the Camp
 menu.class_select_smithy = Choose a class for the Smithy
 menu.smithy = Smithy
+menu.adventure = Adventure
+menu.back_to_quit = Press back again to quit
 menu.class_hint = Hover over a class.
 menu.class_hint.touch = Tap a class.
 

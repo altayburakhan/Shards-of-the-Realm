@@ -14,7 +14,7 @@ namespace ShardsOfTheRealm.UI
     /// solda süzülen amblem ve başlık, üstüne gelince canlanan çerçeveli düğmeler (MenuButton).
     /// Arayüzünü kendisi kurar; buton tıklamaları Awake'te bağlanır. Ekran geçişleri kısa bir kararmayla yapılır.
     /// </summary>
-    public class MainMenuScreen : MonoBehaviour
+    public partial class MainMenuScreen : MonoBehaviour
     {
         public const float PanelFadeSeconds = 0.2f;
         public const float SceneFadeSeconds = 0.4f;
@@ -164,10 +164,17 @@ namespace ShardsOfTheRealm.UI
         public void ShowMain()
         {
             CloseCreditsNow();
-            mainPanel.SetActive(true);
+            // Telefonda (dik) ana ekran yerine geçer (SHA-166).
+            var mobileHome = home != null;
+            mainPanel.SetActive(!mobileHome);
             classPanel.SetActive(false);
             if (creditsButton != null)
-                creditsButton.gameObject.SetActive(true);
+                creditsButton.gameObject.SetActive(!mobileHome);
+            if (mobileHome)
+            {
+                home.gameObject.SetActive(true);
+                RefreshGold();
+            }
         }
 
         /// <summary>Jenerik: menü manzarası perdenin ardında kalır, yazılar akar (CreditsRoll). Esc / Geri menüye döner.</summary>
@@ -177,6 +184,8 @@ namespace ShardsOfTheRealm.UI
             mainPanel.SetActive(false);
             classPanel.SetActive(false);
             creditsButton.gameObject.SetActive(false);
+            if (home != null)
+                home.gameObject.SetActive(false);
             // Kararma perdesinin altında açılsın.
             credits = CreditsRoll.Open((RectTransform)transform, emblemSprite, () => FadeTo(ShowMain));
             credits.transform.SetSiblingIndex(fade != null ? fade.transform.GetSiblingIndex() : transform.childCount - 1);
@@ -291,7 +300,10 @@ namespace ShardsOfTheRealm.UI
         {
             EnsureBuilt();
             if (Core.PlatformInfo.IsPortrait)
+            {
                 ApplyPortraitLayout();
+                BuildHome();
+            }
             foreach (var glow in glowImages)
                 if (glow != null)
                     glow.sprite = PixelSprites.Glow;
@@ -375,6 +387,7 @@ namespace ShardsOfTheRealm.UI
             UpdateCrystal(time);
             UpdateLogo(time);
             UpdateBanners(time);
+            UpdateHome(time);
             // Kolun B'si / Esc sınıf seçiminden ana menüye döner (jenerik kendi tuşlarını okur).
             if (Application.isPlaying && IsClassSelectShown && credits == null && UiInput.BackPressed &&
                 !MenuSettings.BlocksBack)
