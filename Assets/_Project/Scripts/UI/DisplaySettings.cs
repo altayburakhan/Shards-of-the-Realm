@@ -35,7 +35,8 @@ namespace ShardsOfTheRealm.UI
 
         public static bool ShowMinimap
         {
-            get => PlayerPrefs.GetInt(MinimapKey, 1) == 1;
+            // Telefonda mini harita yok (SHA-149): küçük ekranda oyunu kapatıyordu; harita menüde.
+            get => !Core.PlatformInfo.IsMobile && PlayerPrefs.GetInt(MinimapKey, 1) == 1;
             set
             {
                 PlayerPrefs.SetInt(MinimapKey, value ? 1 : 0);
