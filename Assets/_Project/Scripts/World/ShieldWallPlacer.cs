@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.World
     /// yer dar gelirse sığdığı kadar.
     /// </summary>
     [RequireComponent(typeof(PlayerEquipment))]
-    public class ShieldWallPlacer : MonoBehaviour
+    public class ShieldWallPlacer : MonoBehaviour, Gameplay.Player.IAutoSpecialBlocker
     {
         [SerializeField] private GameObject wallPrefab;
         [SerializeField] private GameObject pickupPrefab;
@@ -31,6 +31,9 @@ namespace ShardsOfTheRealm.World
         public static readonly Vector2 WallSize = new Vector2(0.8f, 0.3f);
 
         public ShieldWall Wall { get; private set; }
+
+        /// <summary>Duvar dikiliyken telefonda kalkan yeteneği kendiliğinden basılmaz (basış duvarı söker; SHA-152).</summary>
+        public bool BlocksAutoShieldSpecial => isActiveAndEnabled && Wall != null;
         public float Distance => distance;
 
         private PlayerEquipment Equipment => equipment != null ? equipment : equipment = GetComponent<PlayerEquipment>();

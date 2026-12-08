@@ -6,6 +6,15 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
+    /// Kalkan yeteneği şu an kendiliğinden tetiklenmemeli mi (ör. dikilmiş duvar: ikinci basış onu söker). Telefonda
+    /// kendiliğinden yetenek kullanımı bakar (SHA-152).
+    /// </summary>
+    public interface IAutoSpecialBlocker
+    {
+        bool BlocksAutoShieldSpecial { get; }
+    }
+
+    /// <summary>
     /// Klavye/fare ve gamepad girişini okuyup PlayerMovement ve PlayerCombat'a iletir.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
@@ -466,6 +475,46 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (PressedNow(specialAction))
                 SpecialPressed?.Invoke();
             if (PressedNow(shieldSpecialAction))
+                ShieldSpecialPressed?.Invoke();
+            if (TouchControls)
+                AutoWarrior(move, nearestEnemy.HasValue ? enemyDistance : float.PositiveInfinity);
+        }
+
+        /// <summary>Telefonda savaşçı yetenekleri bu kadar yakında düşman varken kendiliğinden (birim).</summary>
+        public const float AutoSkillRange = 3.5f;
+        /// <summary>Kendiliğinden yetenek denemeleri arası (sn; bekleme süresini yeteneğin kendisi tutar).</summary>
+        public const float AutoSkillInterval = 0.5f;
+
+        private float nextAutoSkillAt;
+        private Equipment.EquipmentEffects equipmentEffects;
+        private IAutoSpecialBlocker[] specialBlockers;
+
+        /// <summary>
+        /// Telefonda savaşçı (SHA-152; tuşu yok): boss vurmak üzereyken (bloklanmaz) kendiliğinden yana takla atar; kılıç
+        /// ve kalkan yetenekleri yakında düşman varken kendiliğinden. Kalkan yeteneği geri alma / geri dönme gibi ikinci
+        /// basışlarda tetiklenmez (dikilen duvar kendiliğinden sökülmez, hayalet görüntüye kendiliğinden dönülmez).
+        /// </summary>
+        private void AutoWarrior(Vector2 move, float enemyDistance)
+        {
+            if (dodge != null && dodge.enabled && !dodge.IsDodging &&
+                TouchCombatAssist.BossAboutToHit(transform.position, TouchCombatAssist.EvadeLead, out var boss))
+            {
+                var side = new Vector2(-boss.y, boss.x);
+                if (Vector2.Dot(side, move) < 0f)
+                    side = -side;
+                dodge.TryDodge(((side - boss) * 0.5f).normalized);
+            }
+            if (enemyDistance > AutoSkillRange || Time.time < nextAutoSkillAt)
+                return;
+            nextAutoSkillAt = Time.time + AutoSkillInterval;
+            if (equipmentEffects == null)
+                equipmentEffects = GetComponent<Equipment.EquipmentEffects>();
+            specialBlockers ??= GetComponents<IAutoSpecialBlocker>();
+            SpecialPressed?.Invoke();
+            var blocked = equipmentEffects != null && equipmentEffects.HasGhostImage;
+            foreach (var blocker in specialBlockers)
+                blocked |= blocker != null && blocker.BlocksAutoShieldSpecial;
+            if (!blocked)
                 ShieldSpecialPressed?.Invoke();
         }
 
