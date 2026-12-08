@@ -358,7 +358,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void Update()
         {
-            var move = Vector(moveAction);
+            // Telefonda çubuk az itilse de tam hız (SHA-164): kayma hissi yok, yön analog kalır.
+            var move = TouchControls ? Core.MobileTuning.StickToMove(Vector(moveAction)) : Vector(moveAction);
             movement.SetMoveInput(move);
             if (PressedNow(interactAction) && (interactor == null || !interactor.TryInteract()))
                 interactFallback?.TryUse();

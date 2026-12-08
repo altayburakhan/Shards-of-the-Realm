@@ -20,6 +20,33 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Düşman yanına gelince saldırıya hazırlanmadan önce bu kadar bekler (sn).</summary>
         public const float EnemyEngageDelaySeconds = 0.5f;
 
+        /// <summary>
+        /// Telefonda hareket (SHA-164): joystick'le karakter kayıyor gibiydi. Çubuk bu kadar itilince tam hız (yön analog,
+        /// hız değil; yüzen çubukta parmak hep tam itmiyor, hız dalgalanıyordu).
+        /// </summary>
+        public const float StickFullSpeedAt = 0.2f;
+
+        /// <summary>Telefonda tam hıza çıkma ve durma süreleri (sn; PC'de 0,07 / 0,09): parmak kalkınca hemen durur.</summary>
+        public const float MoveAccelerationSeconds = 0.03f;
+        public const float MoveDecelerationSeconds = 0.03f;
+
+        /// <summary>Telefonda kameranın oyuncuya yetişme gecikmesi (Cinemachine damping; PC'de 0,3).</summary>
+        public const float CameraDamping = 0.08f;
+
+        /// <summary>
+        /// Telefonda çubuk değeri: ölü bölgenin altında sıfır, StickFullSpeedAt'ten itibaren tam hız, arada yumuşak geçiş;
+        /// yön korunur. PC'de değer aynen döner.
+        /// </summary>
+        public static Vector2 StickToMove(Vector2 stick)
+        {
+            if (!Active)
+                return stick;
+            var magnitude = stick.magnitude;
+            if (magnitude < 0.08f)
+                return Vector2.zero;
+            return stick / magnitude * Mathf.Clamp01(magnitude / StickFullSpeedAt);
+        }
+
         private static bool? cached;
 
         /// <summary>Kolaylık açık mı (telefon ya da editörde mobil önizlemeyle Play; oyun başında bir kez okunur).</summary>

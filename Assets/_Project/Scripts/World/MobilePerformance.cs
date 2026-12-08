@@ -54,6 +54,9 @@ namespace ShardsOfTheRealm.World
                 camera.refResolutionX = size.x;
                 camera.refResolutionY = size.y;
             }
+            // Kamera oyuncuya sıkı yetişir (SHA-164): 0,3 sn gecikme telefonda karakteri ekranda kayıyor gösteriyordu.
+            foreach (var composer in Object.FindObjectsByType<Unity.Cinemachine.CinemachinePositionComposer>(FindObjectsInactive.Include))
+                composer.Damping = new Vector3(Core.MobileTuning.CameraDamping, Core.MobileTuning.CameraDamping, composer.Damping.z);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
