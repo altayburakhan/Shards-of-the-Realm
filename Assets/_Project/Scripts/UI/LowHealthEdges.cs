@@ -5,55 +5,29 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Telefonda can küresi (SHA-147; PC'de kurulmaz, MobileControls ekler):
-    /// - Can yazısı büyük (küçük ekranda okunur) ve kalın gölgeli.
-    /// - İksir rozeti büyük (başparmakla kolay dokunulur).
-    /// - Can LowFraction'ın altına inince küre nabız gibi atar, yazı kızarır, ekran kenarları kırmızı yanıp söner;
-    ///   eşiğin altına ilk düşüşte telefon kısa titrer.
+    /// Telefonda düşük can uyarısı (SHA-147/148; PC'de kurulmaz, MobileControls ekler): can LowFraction'ın altındayken
+    /// ekranın kenarları kırmızı yanıp söner (can azaldıkça koyulaşır); eşiğin altına ilk düşüşte telefon kısa titrer.
+    /// Can arayüzde değil, karakterin tepesindeki çubukta (PlayerOverheadBar) görünür.
     /// </summary>
-    public class MobileHealthOrb : MonoBehaviour
+    public class LowHealthEdges : MonoBehaviour
     {
         /// <summary>Can bu oranın altındayken uyarı.</summary>
         public const float LowFraction = 0.3f;
-        /// <summary>Can yazısı bu kat büyük.</summary>
-        public const float LabelScale = 1.5f;
-        /// <summary>İksir rozeti bu kat büyük.</summary>
-        public const float PotionScale = 1.3f;
-        /// <summary>Düşük canda kürenin nabız genliği ve hızı.</summary>
-        public const float PulseAmount = 0.07f;
+        /// <summary>Nabız hızı (çubuk da aynı hızla yanıp söner).</summary>
         public const float PulseSpeed = 7f;
-        /// <summary>Düşük canda ekran kenarı kırmızısının en yüksek görünürlüğü.</summary>
+        /// <summary>Kenar kırmızısının en yüksek görünürlüğü.</summary>
         public const float EdgeMaxAlpha = 0.35f;
 
-        private static readonly Color LowLabel = new Color(1f, 0.45f, 0.4f, 1f);
         private static readonly Color EdgeColor = new Color(0.75f, 0.05f, 0.05f, 1f);
 
         private Health health;
-        private Text label;
-        private Color labelColor = Color.white;
-        private Vector3 baseScale = Vector3.one;
         private Image[] edges;
         private bool wasLow;
 
-        /// <summary>Küreyi (HealthBar), iksir rozetini ve kenar uyarısının tuvalini bağlar.</summary>
-        public void Bind(RectTransform potionBadge, RectTransform canvasRoot)
+        /// <summary>Kenar şeritlerini tuvalin en altına (oyun görüntüsünün hemen üstüne) kurar.</summary>
+        public void Bind(RectTransform canvasRoot)
         {
-            baseScale = transform.localScale;
-            var plate = transform.Find("Plate");
-            label = plate != null ? plate.GetComponentInChildren<Text>(true) : null;
-            if (label != null)
-            {
-                labelColor = label.color;
-                label.fontSize = Mathf.RoundToInt(label.fontSize * LabelScale);
-                label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                label.verticalOverflow = VerticalWrapMode.Overflow;
-                var shadow = label.GetComponent<Shadow>() ?? label.gameObject.AddComponent<Shadow>();
-                shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
-                shadow.effectDistance = new Vector2(1f, -1f);
-            }
-            if (potionBadge != null)
-                potionBadge.localScale = Vector3.one * PotionScale;
-            if (canvasRoot != null)
+            if (canvasRoot != null && edges == null)
                 edges = BuildEdges(canvasRoot);
         }
 
@@ -97,12 +71,8 @@ namespace ShardsOfTheRealm.UI
             var fraction = health.Max > 0 ? (float)health.Current / health.Max : 1f;
             var low = fraction > 0f && fraction <= LowFraction;
             var pulse = low ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * PulseSpeed) : 0f;
-            transform.localScale = baseScale * (1f + PulseAmount * pulse);
-            if (label != null)
-                label.color = low ? Color.Lerp(labelColor, LowLabel, 0.5f + 0.5f * pulse) : labelColor;
             if (edges != null)
             {
-                // Can azaldıkça kırmızı koyulaşır.
                 var strength = low ? Mathf.Lerp(0.5f, 1f, 1f - fraction / LowFraction) : 0f;
                 var color = EdgeColor;
                 color.a = EdgeMaxAlpha * strength * (0.6f + 0.4f * pulse);

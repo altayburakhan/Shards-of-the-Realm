@@ -51,6 +51,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         public void SetGlowMaterial(Material material) => glowMaterial = material;
 
+        /// <summary>Işıktan etkilenmeyen (unlit) malzeme: oyuncunun tepesindeki can çubuğu da kullanır.</summary>
+        public Material GlowMaterial => glowMaterial;
+
         private PlayerDodge dodge;
 
         private void OnEnable()

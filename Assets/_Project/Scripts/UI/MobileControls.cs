@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ShardsOfTheRealm.Core;
+using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Player;
 using UnityEngine;
 using UnityEngine.InputSystem.OnScreen;
@@ -93,15 +94,18 @@ namespace ShardsOfTheRealm.UI
         public const float InteractRadius = 23f;
 
         /// <summary>
-        /// İksir (SHA-134): ayrı tuş yerine can küresine dokununca içilir; kürenin sağ üstünde iksir simgesi, kalan sayı ve
-        /// bekleme gösteren küçük rozet. Küre "HealthBar" nesnesidir (HudBuilder).
+        /// İksir (SHA-148): can arayüzde olmadığı için küçük bağlamsal tuş; yalnızca iksir varken ve can eksikken görünür.
+        /// Simge, kalan sayı ve bekleme SkillBar'ın iksir kutusundan.
         /// </summary>
         public static readonly ButtonSpec PotionButton =
-            new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"), "<Gamepad>/dpad/up", new Vector2(0.5f, 0.5f), Vector2.zero, PotionBadgeRadius,
+            new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"), "<Gamepad>/dpad/up", BottomRight, new Vector2(-236f, 40f), PotionRadius,
                 SkillBar.Potion);
-        public const float PotionBadgeRadius = 18f;
-        public const string OrbName = "HealthBar";
-        public const string OrbTapName = "PotionTap";
+        public const float PotionRadius = 20f;
+
+        /// <summary>İksir tuşunun yeri: savaşçı / büyücü, yatay / dik (Taklanın solunda).</summary>
+        public static readonly Vector2 PotionMage = new Vector2(-254f, 40f);
+        public static readonly Vector2 PortraitPotion = new Vector2(-212f, 70f);
+        public static readonly Vector2 PortraitPotionMage = new Vector2(-270f, 58f);
 
         /// <summary>Büyücüde (yatay) tuş yerleri: büyük Büyü tuşu köşede, Takla solunda, küçük Kombo üstünde (SHA-146).</summary>
         public static readonly (string name, Vector2 position)[] MagePositions =
@@ -174,9 +178,9 @@ namespace ShardsOfTheRealm.UI
                 BuildMageButtons(root);
             MenuButton(root);
             ApplyLayout();
-            AttachPotionToOrb(root);
             if (PlatformInfo.IsPortrait)
                 ApplyPortraitLayout(IsMage);
+            BuildPotionAndHealth(root, IsMage);
             if (IsMage)
                 SizeMageButtons();
 
@@ -218,12 +222,33 @@ namespace ShardsOfTheRealm.UI
             {
                 case InteractName:
                     return interactor != null && interactor.Focused != null;
+                case "Potion":
+                    return PotionWanted();
                 case "Special":
                 case "ShieldSpecial":
                     return mage || skillBar.IsAvailable(view.Spec.Slot);
                 default:
                     return true;
             }
+        }
+
+        private PotionBelt belt;
+        private Health playerHealth;
+
+        /// <summary>İksir tuşu: iksir var ve can eksik.</summary>
+        private bool PotionWanted()
+        {
+            if (belt == null || playerHealth == null)
+            {
+                var reader = FindFirstObjectByType<PlayerInputReader>();
+                if (reader == null)
+                    return false;
+                belt = reader.GetComponent<PotionBelt>();
+                playerHealth = reader.GetComponent<Health>();
+                if (belt == null || playerHealth == null)
+                    return false;
+            }
+            return belt.Count > 0 && playerHealth.Current < playerHealth.Max;
         }
 
         private static void SetShown(ButtonView view, bool shown)
@@ -234,50 +259,26 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// İksir rozetini can küresinin sağ altına kurar; kürenin kendisi de dokununca iksir içirir (rozetle aynı gamepad
-        /// kontrolü). Küre yoksa rozet sol altta kalır.
+        /// İksir tuşunu kurar (Taklanın solunda), telefonda canı karakterin tepesindeki çubuğa (PlayerOverheadBar) taşır ve
+        /// düşük can uyarısını (LowHealthEdges) kurar (SHA-148).
         /// </summary>
-        private void AttachPotionToOrb(RectTransform root)
+        private void BuildPotionAndHealth(RectTransform root, bool mage)
         {
             var view = BuildButton(root, PotionButton);
             views.Add(view);
-            var canvas = transform.parent;
-            RectTransform orb = null;
-            if (canvas != null)
-                foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
-                    if (rect.name == OrbName)
-                    {
-                        orb = rect;
-                        break;
-                    }
-            var badge = (RectTransform)view.Fill.transform.parent;
-            if (orb == null)
-            {
-                badge.anchorMin = badge.anchorMax = BottomLeft;
-                badge.anchoredPosition = new Vector2(176f, 36f) * ControlScale;
-                return;
-            }
-            built.Remove(badge.gameObject);
-            badge.SetParent(orb, false);
-            // Sağ üst: alttaki can yazısının ve sağdaki hilallerin üstüne binmesin.
-            badge.anchorMin = badge.anchorMax = new Vector2(1f, 1f);
-            badge.anchoredPosition = new Vector2(-4f, -4f);
-            built.Add(badge.gameObject);
+            var rect = (RectTransform)view.Fill.transform.parent;
+            var portrait = PlatformInfo.IsPortrait;
+            rect.anchoredPosition = portrait ? (mage ? PortraitPotionMage : PortraitPotion)
+                : (mage ? PotionMage : PotionButton.Position) * ControlScale;
+            if (portrait)
+                rect.localScale = Vector3.one * PortraitButtonScale;
 
-            var tap = HudFactory.Rect(orb, OrbTapName, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            UiFactory.Stretch(tap);
-            tap.SetAsLastSibling();
-            badge.SetAsLastSibling();
-            built.Add(tap.gameObject);
-            var hit = tap.gameObject.AddComponent<Image>();
-            hit.color = Color.clear;
-            tap.gameObject.SetActive(false);
-            tap.gameObject.AddComponent<OnScreenButton>().controlPath = PotionButton.ControlPath;
-            tap.gameObject.AddComponent<TouchButtonBridge>().Configure(PotionButton.ControlPath);
-            tap.gameObject.SetActive(true);
-            // Telefona uygun can küresi (SHA-147): büyük yazı, büyük rozet, düşük canda uyarı.
-            if (orb.GetComponent<MobileHealthOrb>() == null)
-                orb.gameObject.AddComponent<MobileHealthOrb>().Bind(badge, canvas as RectTransform);
+            var reader = FindFirstObjectByType<PlayerInputReader>();
+            if (reader != null)
+                PlayerOverheadBar.Attach(reader.gameObject);
+            var canvas = transform.parent as RectTransform;
+            if (canvas != null && GetComponent<LowHealthEdges>() == null)
+                gameObject.AddComponent<LowHealthEdges>().Bind(canvas);
         }
 
         /// <summary>Oyuncu büyücü mü (büyü bileşeni açık)?</summary>
@@ -376,8 +377,6 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>Dik ekranda tuşlar bu kat büyük (uzun ekranda başparmağa daha kolay).</summary>
         public const float PortraitButtonScale = 1.4f;
-        /// <summary>Dik ekranda can küresi şeridi bu kat büyük (üstte yer bol).</summary>
-        public const float PortraitHudScale = 1.35f;
 
         /// <summary>Dik ekranda büyücü: büyük Büyü köşede, Takla solunda, Kombo üstünde, Kullan Taklanın üstünde.</summary>
         public static readonly (string name, Vector2 position)[] PortraitMagePositions =
@@ -622,15 +621,15 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Telefonda kanatlar gizli: panel yalnızca küreyi ve hilalleri çevreler.</summary>
         public static readonly Vector2 PanelSize = new Vector2(116f, 116f);
         public const float RulesBannerY = -96f;
-        private const float BelowPanelGap = 4f;
         private const float CurseBelowIcons = 18f;
 
+        /// <summary>Gizli can panelinin yerine: menü tuşunun altı (tuval birimi, üstten).</summary>
+        public const float HiddenPanelTop = -40f;
+
         /// <summary>
-        /// Telefon yerleşimi: dokunmatik kontroller altta olduğu için HUD şeridi sol üste (can çubuğu, parşömenler,
-        /// ekipman); yetenek şeridi gizlenir (simgeleri ve bekleme süreleri tuşlarda), ejderhalar kalkar. Menü şeridi sağ
-        /// üstte bölüm levhasının altında, yükseltme simgeleri ve lanet yazısı şeridin altında.
+        /// Telefon yerleşimi: can paneli gizli (can karakterin tepesinde, SHA-148); yetenek şeridi gizlenir (simgeleri ve
+        /// bekleme süreleri tuşlarda), ejderhalar kalkar. Yükseltme simgeleri ve lanet yazısı menü tuşunun altında.
         /// </summary>
-        private bool hudScaled;
 
         public void ApplyLayout()
         {
@@ -643,15 +642,16 @@ namespace ShardsOfTheRealm.UI
                 switch (rect.name)
                 {
                     case "HudPanel":
+                        // Telefonda can arayüzde değil, karakterin tepesinde (SHA-148): panel görünmez, dokunmaları tutmaz,
+                        // kapatılmaz (can, Gerilim ve element çubuğu bileşenleri çalışmaya devam eder).
                         panel = rect;
                         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
                         rect.anchoredPosition = TopPanelPosition;
                         rect.sizeDelta = PanelSize;
-                        if (PlatformInfo.IsPortrait && !hudScaled)
-                        {
-                            rect.localScale *= PortraitHudScale;
-                            hudScaled = true;
-                        }
+                        var hidden = Ensure<CanvasGroup>(rect);
+                        hidden.alpha = 0f;
+                        hidden.blocksRaycasts = false;
+                        hidden.interactable = false;
                         break;
                     case "SkillBar":
                         // Kapatılmaz: tuşlar durumunu ondan okuyor; görünmez ve düzende yer kaplamaz.
@@ -677,8 +677,8 @@ namespace ShardsOfTheRealm.UI
             }
             if (panel == null)
                 return;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
-            var below = TopPanelPosition.y - panel.rect.height * panel.localScale.y - BelowPanelGap;
+            // Panel görünmediği için yükseltme simgeleri ve lanet yazısı menü tuşunun hemen altında.
+            var below = HiddenPanelTop;
             foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
             {
                 if (rect.name == "UpgradeIcons")
