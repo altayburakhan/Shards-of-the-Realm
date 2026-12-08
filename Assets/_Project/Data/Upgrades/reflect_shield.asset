@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: reflect_shield
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: reflect_shield
+  displayName: "Yans\u0131tan Kalkan"
+  description: "Kalkanla kar\u015F\u0131lad\u0131\u011F\u0131n ok ve b\xFCy\xFCler atana geri d\xF6ner\nGeri d\xF6nen mermi ilk hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur"
+  icon: {fileID: 21300000, guid: 19ad48677601411cb3f3cd420d31fe03, type: 3}
+  category: 2
+  classId: warrior
+  subclass: Sentinel
+  tiers:
+  - description: "Kalkanla kar\u015F\u0131lad\u0131\u011F\u0131n ok ve b\xFCy\xFCler atana geri d\xF6ner\nGeri d\xF6nen mermi ilk hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur"
+    modifiers:
+    - stat: 81
+      operation: 0
+      value: 1
+  - description: "Kalkanla kar\u015F\u0131lad\u0131\u011F\u0131n ok ve b\xFCy\xFCler atana geri d\xF6ner\nGeri d\xF6nen mermi ilk hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur"
+    modifiers:
+    - stat: 81
+      operation: 0
+      value: 2
+  - description: "Kalkanla kar\u015F\u0131lad\u0131\u011F\u0131n ok ve b\xFCy\xFCler atana geri d\xF6ner\nGeri d\xF6nen mermi ilk hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur ve yolundaki herkesi deler"
+    modifiers:
+    - stat: 81
+      operation: 0
+      value: 3
+    - stat: 82
+      operation: 0
+      value: 1
+  modifiers: []
+  healPercent: 0
+  effect: 6
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

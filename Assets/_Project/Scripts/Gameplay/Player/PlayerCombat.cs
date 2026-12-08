@@ -147,9 +147,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Saldırı ve blok yönü: fare/sağ çubuk; hiç verilmediyse yürüme yönü.</summary>
         public Vector2 Aim => hasAim ? aim : movement != null ? movement.Facing : Vector2.down;
 
-        public bool IsSwinging => Time.time < swingStartedAt + swingVisualSeconds;
+        public bool IsSwinging => Time.time < swingStartedAt + CurrentSwingSeconds;
+        /// <summary>Kasırga dönüşü bu kat yavaş çizilir (360° göz kırpmasın).</summary>
+        public const float WhirlSlowdown = 2.2f;
+        private float CurrentSwingSeconds => SwingIsWhirl ? swingVisualSeconds * WhirlSlowdown : swingVisualSeconds;
         public float SwingVisualSeconds => swingVisualSeconds;
-        public float SwingArc => HitsAllAround ? 360f : RawSwingArc;
+        public float SwingArc => HitsAllAround || SwingIsWhirl ? 360f : RawSwingArc;
+
+        /// <summary>Kasırga: her kaçıncı savurma 360° döner (0 = yok; Whirlwind ayarlar).</summary>
+        public int WhirlEvery { get; set; }
+        /// <summary>Kasırga: dönen savurmanın ek hasarı (0.5 = %50).</summary>
+        public float WhirlDamage { get; set; }
+        /// <summary>Şu anki savurma Kasırga dönüşü mü?</summary>
+        public bool SwingIsWhirl { get; private set; }
+        /// <summary>Bir savurma 360° döndü (Kasırga; efekt için).</summary>
+        public event System.Action Whirled;
+
+        /// <summary>Kılıcın ve kalkanın görseli (Kalkan Fırlatma, Ruh Kılıçları kopyalar; yoksa null).</summary>
+        public Sprite SwordSprite =>
+            Equipment != null && Equipment.Weapon != null && Equipment.Weapon.weaponSprite != null ? Equipment.Weapon.weaponSprite
+            : swingVisual != null ? swingVisual.sprite : null;
+        /// <summary>Kalkanın ön görünüşü (takılı kalkandan; yoksa kalkan görseli).</summary>
+        public Sprite ShieldSprite =>
+            Equipment != null && Equipment.Shield != null && Equipment.Shield.shieldViews != null &&
+            Equipment.Shield.shieldViews.Length > 0 && Equipment.Shield.shieldViews[0] != null ? Equipment.Shield.shieldViews[0]
+            : shieldVisual != null ? shieldVisual.sprite : null;
+        public Material SwordMaterial => swingVisual != null ? swingVisual.sharedMaterial : null;
 
         private float RawSwingArc => effectiveArc >= 0f ? effectiveArc : attackArc;
 
@@ -316,6 +339,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (!MeleeEnabled || IsBlocking || !AttackTimer.TryUse(Time.time))
                 return false;
 
+            SwingIsWhirl = WhirlEvery > 0 && (SwingIndex + 1) % WhirlEvery == 0;
             ShowSwing();
             LastHitWasCritical = ForceNextCrit || Time.time <= CritWindowEnd || (critChance > 0f && Random.value < critChance);
             ForceNextCrit = false;
@@ -326,6 +350,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             AttackStreak = ContinuesStreak(Time.time - lastAttackTime, AttackCooldownSeconds) ? AttackStreak + 1 : 1;
             if (IsCombo(AttackStreak))
                 swingDamage += ComboBonusDamage;
+            if (SwingIsWhirl)
+                swingDamage = Mathf.RoundToInt(swingDamage * (1f + WhirlDamage));
             lastAttackTime = Time.time;
             SwingIsCounter = PendingAttackMultiplier > 1f;
             swingExecute = PendingExecute;
@@ -341,6 +367,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             SfxPlayer.Play(SfxId.SwordSwing);
             HitBladeAt(0f);
             Attacked?.Invoke(AttackStreak);
+            if (SwingIsWhirl)
+                Whirled?.Invoke();
             return true;
         }
 
@@ -433,14 +461,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return;
 
             var elapsed = Time.time - swingStartedAt;
-            if (elapsed < 0f || elapsed >= SwordVisibleSeconds(AttackCooldownSeconds, swingVisualSeconds, maxSwordVisibleSeconds))
+            if (elapsed < 0f || elapsed >= SwordVisibleSeconds(AttackCooldownSeconds, CurrentSwingSeconds, SwingIsWhirl ? CurrentSwingSeconds : maxSwordVisibleSeconds))
             {
                 swingVisual.enabled = false;
                 return;
             }
 
             // Savuruş bitince kılıç son açıda bekler (t en çok 1).
-            var t = elapsed / swingVisualSeconds;
+            var t = elapsed / CurrentSwingSeconds;
             var angle = AimMath.SwingAngle(swingAimAngle, SwingArc, t, SwingClockwise);
             swingVisual.transform.localPosition = AimMath.FromAngle(angle) * swingRadius;
             // Kılıç sprite'ı yukarıyı gösterir; dışa bakması için açıdan 90 derece çıkarılır.
@@ -464,7 +492,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (!swingActive)
                 return;
 
-            var t = Mathf.Clamp01((Time.time - swingStartedAt) / swingVisualSeconds);
+            var t = Mathf.Clamp01((Time.time - swingStartedAt) / CurrentSwingSeconds);
             AimMath.SweepSamples(swingSweptT, t, SwingArc, 10f, sweepSamples);
             foreach (var sample in sweepSamples)
                 HitBladeAt(sample);

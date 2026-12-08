@@ -154,6 +154,22 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         ChainCharge,
         /// <summary>Fırtına Kalbi 3: zincir her sıçramada bu kadar güçlenir (0.1 = %10).</summary>
         ChainGrowth,
+        /// <summary>Kasırga: her kaçıncı savurma 360° döner (0 = yok).</summary>
+        WhirlEvery,
+        /// <summary>Kasırga 3: dönen savurmanın ek hasarı (0.5 = %50).</summary>
+        WhirlDamage,
+        /// <summary>Yansıtan Kalkan: geri dönen merminin hasarı, ilk hasarına göre (1 = aynı).</summary>
+        ReflectDamage,
+        /// <summary>Yansıtan Kalkan 3: 1 ise geri dönen mermi düşmanları deler.</summary>
+        ReflectPierce,
+        /// <summary>Kalkan Fırlatma: fırlatılan kalkanın hasarı, kılıç hasarına göre (0.8 = %80).</summary>
+        ShieldThrowDamage,
+        /// <summary>Kalkan Fırlatma: kalkanın düşmandan düşmana sekme sayısı.</summary>
+        ShieldThrowBounces,
+        /// <summary>Ruh Kılıçları: hayalet kılıcın hasarı, kılıç hasarına göre (0.5 = %50).</summary>
+        SpiritSwordDamage,
+        /// <summary>Ruh Kılıçları: öldürülen düşmandan çıkan hayalet kılıç sayısı.</summary>
+        SpiritSwordCount,
     }
 
     public enum StatOperation
@@ -214,6 +230,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.TripleDamageBonus:
                 case PlayerStat.PoisonVulnerability:
                 case PlayerStat.ChainGrowth:
+                case PlayerStat.WhirlDamage:
+                case PlayerStat.ReflectDamage:
+                case PlayerStat.ShieldThrowDamage:
+                case PlayerStat.SpiritSwordDamage:
                     return true;
                 default:
                     return false;

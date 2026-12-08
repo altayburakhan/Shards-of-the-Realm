@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: whirlwind
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: whirlwind
+  displayName: "Kas\u0131rga"
+  description: "Her {0}. savurman etraf\u0131nda d\xF6ner, \xE7evrendeki herkese vurur"
+  icon: {fileID: 21300000, guid: c7ee49dd024a4edba33cf676271c3280, type: 3}
+  category: 2
+  classId: warrior
+  subclass: Fighter
+  tiers:
+  - description: "Her {0}. savurman etraf\u0131nda d\xF6ner, \xE7evrendeki herkese vurur"
+    modifiers:
+    - stat: 79
+      operation: 0
+      value: 4
+  - description: "Her {0}. savurman etraf\u0131nda d\xF6ner, \xE7evrendeki herkese vurur"
+    modifiers:
+    - stat: 79
+      operation: 0
+      value: 3
+  - description: "Her {0}. savurman etraf\u0131nda d\xF6ner, \xE7evrendeki herkese %{1} fazla vurur"
+    modifiers:
+    - stat: 79
+      operation: 0
+      value: 3
+    - stat: 80
+      operation: 0
+      value: 0.5
+  modifiers: []
+  healPercent: 0
+  effect: 5
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

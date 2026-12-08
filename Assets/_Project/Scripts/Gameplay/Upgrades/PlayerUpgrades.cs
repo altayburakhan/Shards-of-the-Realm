@@ -157,6 +157,22 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     if (GetComponent<PerfectBlock>() == null)
                         gameObject.AddComponent<PerfectBlock>();
                     break;
+                case UpgradeEffect.Whirlwind:
+                    if (GetComponent<Whirlwind>() == null)
+                        gameObject.AddComponent<Whirlwind>();
+                    break;
+                case UpgradeEffect.ReflectShield:
+                    if (GetComponent<ReflectShield>() == null)
+                        gameObject.AddComponent<ReflectShield>();
+                    break;
+                case UpgradeEffect.ShieldThrow:
+                    if (GetComponent<ShieldThrow>() == null)
+                        gameObject.AddComponent<ShieldThrow>();
+                    break;
+                case UpgradeEffect.SpiritSwords:
+                    if (GetComponent<SpiritSwords>() == null)
+                        gameObject.AddComponent<SpiritSwords>();
+                    break;
                 case UpgradeEffect.KillShield:
                     if (GetComponent<KillShield>() == null)
                         gameObject.AddComponent<KillShield>();

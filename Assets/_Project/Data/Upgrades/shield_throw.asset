@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef16f9b4df88f149a32b14ea2b66668, type: 3}
+  m_Name: shield_throw
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.UpgradeDefinition
+  id: shield_throw
+  displayName: "Kalkan F\u0131rlatma"
+  description: "Yak\u0131nda d\xFC\u015Fman yokken kalkan\u0131n\u0131 uzaktakine f\u0131rlat\u0131rs\u0131n\nK\u0131l\u0131\xE7 hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur, {1} kez seker ve geri d\xF6ner"
+  icon: {fileID: 21300000, guid: dfd1b8e730894858942f0471312d8ceb, type: 3}
+  category: 2
+  classId: warrior
+  subclass: 
+  tiers:
+  - description: "Yak\u0131nda d\xFC\u015Fman yokken kalkan\u0131n\u0131 uzaktakine f\u0131rlat\u0131rs\u0131n\nK\u0131l\u0131\xE7 hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur, {1} kez seker ve geri d\xF6ner"
+    modifiers:
+    - stat: 83
+      operation: 0
+      value: 0.8
+    - stat: 84
+      operation: 0
+      value: 1
+  - description: "Yak\u0131nda d\xFC\u015Fman yokken kalkan\u0131n\u0131 uzaktakine f\u0131rlat\u0131rs\u0131n\nK\u0131l\u0131\xE7 hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur, {1} kez seker ve geri d\xF6ner"
+    modifiers:
+    - stat: 83
+      operation: 0
+      value: 1
+    - stat: 84
+      operation: 0
+      value: 2
+  - description: "Yak\u0131nda d\xFC\u015Fman yokken kalkan\u0131n\u0131 uzaktakine f\u0131rlat\u0131rs\u0131n\nK\u0131l\u0131\xE7 hasar\u0131n\u0131n %{0} kadar\u0131n\u0131 vurur, {1} kez seker ve geri d\xF6ner"
+    modifiers:
+    - stat: 83
+      operation: 0
+      value: 1.2
+    - stat: 84
+      operation: 0
+      value: 4
+  modifiers: []
+  healPercent: 0
+  effect: 7
+  masteryVisual: 0
+  requiredTablet: 
+  maxStacks: 3

@@ -40877,8 +40877,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3b35f637ade3c1249acc831765b05f44, type: 2}
   - {fileID: 11400000, guid: d5ae6b50e1ba086449b421fcb2a31239, type: 2}
   - {fileID: 11400000, guid: e7f11f6a175452243a24441b5c1f6e1c, type: 2}
+  - {fileID: 11400000, guid: 50b147a1940f4724facc265740ba7d66, type: 2}
   - {fileID: 11400000, guid: 8f716f3c1246a944bb03e235a59de607, type: 2}
+  - {fileID: 11400000, guid: b8096514cd0e3e846a708d8da3d0208d, type: 2}
   - {fileID: 11400000, guid: 8854978143accfd45bed4a6069ab9565, type: 2}
+  - {fileID: 11400000, guid: 490aae5a430256c4e966afefc96e577d, type: 2}
   - {fileID: 11400000, guid: 8bf616ae46528c442af9b1eeeef63f22, type: 2}
   - {fileID: 11400000, guid: 76e2668a7ec77634396c90b384199941, type: 2}
   - {fileID: 11400000, guid: f579484e72c2c6344bf9ed481b33d6db, type: 2}
@@ -40886,6 +40889,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae250a291fd30fe4296466464b1e40f9, type: 2}
   - {fileID: 11400000, guid: 0d2e56c79720c1c4bae6da8d8601f6b6, type: 2}
   - {fileID: 11400000, guid: 67e71311758707d409b10d1cc8204d7b, type: 2}
+  - {fileID: 11400000, guid: 05d52d2c0a47c8146a7109f48124e40f, type: 2}
   - {fileID: 11400000, guid: c3dbb42fc442bb0438ca22cfcfba2a1d, type: 2}
   - {fileID: 11400000, guid: e2da70d112c566c4d9b4b0503803b75a, type: 2}
   playerUpgrades: {fileID: 1965530363}

@@ -22,6 +22,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         BattleRhythm,
         /// <summary>Kusursuz Blok: vuruştan hemen önce açılan blok şok dalgası çıkarır (PerfectBlock).</summary>
         PerfectBlock,
+        /// <summary>Kasırga: her N. savurma 360° döner (Whirlwind).</summary>
+        Whirlwind,
+        /// <summary>Yansıtan Kalkan: bloklanan mermi atana geri döner (ReflectShield).</summary>
+        ReflectShield,
+        /// <summary>Kalkan Fırlatma: yakında düşman yokken kalkan uzaktakine fırlatılır (ShieldThrow).</summary>
+        ShieldThrow,
+        /// <summary>Ruh Kılıçları: öldürülen düşmandan hayalet kılıç çıkar (SpiritSwords).</summary>
+        SpiritSwords,
     }
 
     /// <summary>Tier'lı yükseltmenin son tier'ı alınınca karakterde görünen efekt.</summary>

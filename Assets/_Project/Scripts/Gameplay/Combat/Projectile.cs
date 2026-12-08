@@ -144,6 +144,10 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             var health = other.GetComponentInParent<Health>();
             if (health != null)
             {
+                // Yansıtan Kalkan: hedef mermiyi geri yollarsa hasar yok, mermi döner.
+                if (health.Faction == targetFaction && !health.IsDead &&
+                    health.TryGetComponent(out IProjectileReflector reflector) && reflector.TryReflect(this))
+                    return false;
                 if (health.Faction != targetFaction || health.IsDead || !pierced.Add(health))
                     return false;
                 var dealt = Harmless ? 0 : health.TakeDamage(new DamageInfo(damage, direction, knockback, source, Critical,
@@ -177,6 +181,25 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             Vanish();
             return true;
         }
+
+        /// <summary>Mermiyi geri yollar (Yansıtan Kalkan): yeni yön, hasar, hedef taraf ve sahibi; yol baştan başlar.</summary>
+        public void Reflect(Vector2 newDirection, int newDamage, Faction newTarget, GameObject newOwner, bool pierce)
+        {
+            pierced.Clear();
+            direction = newDirection.sqrMagnitude > 0f ? newDirection.normalized : -direction;
+            damage = newDamage;
+            targetFaction = newTarget;
+            source = newOwner;
+            travelled = 0f;
+            Pierces = pierce;
+            Harmless = false;
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            if (body != null)
+                body.linearVelocity = direction * speed;
+        }
+
+        /// <summary>Merminin şu anki sahibi (atan; yansıyınca yansıtan).</summary>
+        public GameObject Source => source;
 
         /// <summary>Sekme: yönü değiştirir, hakkı azalır, hasar artar, kalan yol tazelenir (menzilin yarısı).</summary>
         private void Redirect(Vector2 newDirection)
