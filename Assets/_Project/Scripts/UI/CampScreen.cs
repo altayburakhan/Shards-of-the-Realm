@@ -45,6 +45,12 @@ namespace ShardsOfTheRealm.UI
         private const float TooltipWidth = 420f;
         private const float TooltipMinHeight = 56f;
         public static string HintText => Loc.Get("camp.hint");
+
+        // Ağacın ölçüleri: yatayda sabitler, dik ekranda (CampScreen.Portrait) büyük düğümler.
+        private float Column => portrait ? PortraitColumnWidth : ColumnWidth;
+        private float Row => portrait ? PortraitRowStep : RowStep;
+        private float Spread => portrait ? PortraitColumnWidth / 4f : UpperSpread;
+        private float NodeExtent => portrait ? PortraitNodeSize : NodeSize;
         public static readonly Color FrameAffordable = new Color(0.55f, 1f, 0.5f);
         private const float PunchSeconds = 0.25f;
         /// <summary>Kamp 1280x720 tuvalde: çizimlerin 1 pikseli 2 birim (640x360 HUD'la aynı kalınlık).</summary>
@@ -85,6 +91,8 @@ namespace ShardsOfTheRealm.UI
             public Image Frame;
             public Image Icon;
             public Image[] Pips;
+            /// <summary>Dik ekranda: alınabilir işareti (köşede altın).</summary>
+            public Image Badge;
             public float PunchedAt = -10f;
         }
 
@@ -371,6 +379,7 @@ namespace ShardsOfTheRealm.UI
             Time.timeScale = 1f;
             data = ProgressStore.LoadSettled();
             catalog = MetaUpgradeCatalog.ForClass(catalogs, ClassCatalog.SelectedClassId);
+            portrait = Core.PlatformInfo.IsPortrait;
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             Build();
@@ -385,6 +394,8 @@ namespace ShardsOfTheRealm.UI
                 var t = (Time.unscaledTime - node.PunchedAt) / PunchSeconds;
                 node.Rect.localScale = Vector3.one * (t >= 0f && t < 1f ? 1f + 0.15f * Mathf.Sin(t * Mathf.PI) : 1f);
             }
+            if (portrait)
+                UpdatePortrait();
             // Kolun B'si / Esc: Demirci açıksa onu kapatır (UpdateSmithy), değilse onay penceresini, o da yoksa menüye döner.
             var back = UiInput.BackPressed && Application.isPlaying;
             var smithyWasOpen = IsSmithyOpen;
@@ -425,6 +436,8 @@ namespace ShardsOfTheRealm.UI
             }
             foreach (var (line, parent) in lines)
                 line.color = MetaShop.LevelOf(parent, data) > 0 ? LineOpen : LineLocked;
+            if (portrait)
+                RefreshCard();
         }
 
         private void Build()
@@ -439,9 +452,27 @@ namespace ShardsOfTheRealm.UI
                 image.preserveAspect = false;
                 UiFactory.Stretch(image.rectTransform);
             }
-            var shade = HudFactory.Fill(root, "Shade", new Color(0f, 0f, 0f, 0.35f));
+            var shade = HudFactory.Fill(root, "Shade", new Color(0f, 0f, 0f, portrait ? PortraitShade : 0.35f));
             shade.raycastTarget = false;
+            if (portrait)
+            {
+                BuildPortrait(root);
+            }
+            else
+            {
+                BuildLandscape(root);
+            }
+            BuildSmithy(root);
+            BuildConfirm(root);
 
+            // En son: her şeyin üstünde; açılışta siyah.
+            fade = UiFactory.CreateFadeOverlay(root);
+            fade.alpha = 1f;
+        }
+
+        /// <summary>PC ve yatay ekran: başlık, kasa, kayan ağaç, alttaki ayrıntı, düğmeler, tablet, üstüne gelince pencere.</summary>
+        private void BuildLandscape(RectTransform root)
+        {
             var title = HudFactory.Label(root, "Title", UiFonts.Title, 48, TextAnchor.MiddleCenter, Color.white);
             PixelTextEffect.ApplyGold(title);
             title.text = Loc.Format("camp.title", ClassName(ClassCatalog.SelectedClassId));
@@ -454,33 +485,7 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(viewport);
             viewport.offsetMin = new Vector2(24f, 150f);
             viewport.offsetMax = new Vector2(-24f, -76f);
-            HudFactory.Fill(viewport, "Catcher", new Color(0f, 0f, 0f, 0f)).raycastTarget = true;
-            viewport.gameObject.AddComponent<RectMask2D>();
-            tree = HudFactory.Rect(viewport, "Tree", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            if (catalog != null)
-            {
-                foreach (var upgrade in catalog.upgrades)
-                {
-                    if (upgrade != null)
-                        nodes.Add(BuildNode(upgrade, NodePosition(upgrade)));
-                }
-                // Çizgiler düğümlerin altında çizilsin.
-                foreach (var node in nodes)
-                {
-                    foreach (var required in new[] { node.Upgrade.requires, node.Upgrade.requiresAlso })
-                    {
-                        if (required == null)
-                            continue;
-                        var parent = nodes.Find(n => n.Upgrade == required);
-                        if (parent == null)
-                            continue;
-                        var line = BuildLine(parent.Rect.anchoredPosition, node.Rect.anchoredPosition);
-                        line.transform.SetAsFirstSibling();
-                        lines.Add((line, parent.Upgrade));
-                    }
-                }
-            }
-            viewport.gameObject.AddComponent<SkillTreeView>().Bind(tree, Bounds());
+            BuildTree(viewport);
 
             // Ayrıntı: çerçeveli koyu panelde, küçük ve satır aralığı geniş (arka planın üstünde okunsun).
             var panel = HudFactory.Rect(root, "DetailPanel", new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(720f, 84f));
@@ -511,12 +516,38 @@ namespace ShardsOfTheRealm.UI
             BuildTablet(root);
             BuildSmithyButton(root);
             BuildTooltip(root);
-            BuildSmithy(root);
-            BuildConfirm(root);
+        }
 
-            // En son: her şeyin üstünde; açılışta siyah.
-            fade = UiFactory.CreateFadeOverlay(root);
-            fade.alpha = 1f;
+        /// <summary>Ağaç penceresi (dışı kırpılır, sürükleme ve tekerlek burada), düğümler ve aralarındaki çizgiler.</summary>
+        private void BuildTree(RectTransform viewport)
+        {
+            HudFactory.Fill(viewport, "Catcher", new Color(0f, 0f, 0f, 0f)).raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            tree = HudFactory.Rect(viewport, "Tree", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            if (catalog != null)
+            {
+                foreach (var upgrade in catalog.upgrades)
+                {
+                    if (upgrade != null)
+                        nodes.Add(BuildNode(upgrade, NodePosition(upgrade)));
+                }
+                // Çizgiler düğümlerin altında çizilsin.
+                foreach (var node in nodes)
+                {
+                    foreach (var required in new[] { node.Upgrade.requires, node.Upgrade.requiresAlso })
+                    {
+                        if (required == null)
+                            continue;
+                        var parent = nodes.Find(n => n.Upgrade == required);
+                        if (parent == null)
+                            continue;
+                        var line = BuildLine(parent.Rect.anchoredPosition, node.Rect.anchoredPosition);
+                        line.transform.SetAsFirstSibling();
+                        lines.Add((line, parent.Upgrade));
+                    }
+                }
+            }
+            viewport.gameObject.AddComponent<SkillTreeView>().Bind(tree, Bounds());
         }
 
         /// <summary>Sıfırlama onayı: ekranı karartan perde, ortada çerçeveli pencere, [Sıfırla] ve [Vazgeç].</summary>
@@ -528,7 +559,8 @@ namespace ShardsOfTheRealm.UI
             // Perde arkadaki düğmelere tıklanmasın diye fareyi yakalar.
             HudFactory.Fill(veil, "Veil", new Color(0f, 0f, 0f, 0.85f)).raycastTarget = true;
 
-            var window = HudFactory.Rect(veil, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 240f));
+            var window = HudFactory.Rect(veil, "Window", new Vector2(0.5f, 0.5f), Vector2.zero,
+                portrait ? new Vector2(740f, 380f) : new Vector2(800f, 240f));
             HudFactory.Fill(window, "Dim", new Color(0.04f, 0.03f, 0.06f, 0.95f), 2f);
             if (frame != null)
                 HudFactory.Sliced(window, "Frame", frame, false, PixelScale);
@@ -538,17 +570,21 @@ namespace ShardsOfTheRealm.UI
             title.text = Loc.Get("camp.reset_title");
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(600f, 30f));
 
-            confirmText = HudFactory.Label(window, "Text", font, DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
+            confirmText = HudFactory.Label(window, "Text", font, portrait ? 20 : DetailFontSize, TextAnchor.MiddleCenter, new Color(0.92f, 0.9f, 0.86f));
             confirmText.supportRichText = true;
-            confirmText.lineSpacing = 1.6f;
+            confirmText.lineSpacing = portrait ? 1.3f : 1.6f;
             confirmText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(confirmText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(760f, 90f));
+            Place(confirmText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, portrait ? 16f : 8f),
+                portrait ? new Vector2(680f, 200f) : new Vector2(760f, 90f));
 
-            var yes = MenuWidgets.FramedButton(window, "Confirm", Loc.Get("camp.reset_confirm"), font, 16, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(-110f, 30f), new Vector2(180f, 40f));
+            var buttonSize = portrait ? new Vector2(240f, 64f) : new Vector2(180f, 40f);
+            var buttonFont = portrait ? 22 : 16;
+            var buttonX = portrait ? 140f : 110f;
+            var yes = MenuWidgets.FramedButton(window, "Confirm", Loc.Get("camp.reset_confirm"), font, buttonFont, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(-buttonX, 30f), buttonSize);
             yes.onClick.AddListener(() => ConfirmReset());
-            var no = MenuWidgets.FramedButton(window, "Cancel", Loc.Get("common.cancel"), font, 16, frame, null, PixelScale,
-                new Vector2(0.5f, 0f), new Vector2(110f, 30f), new Vector2(180f, 40f));
+            var no = MenuWidgets.FramedButton(window, "Cancel", Loc.Get("common.cancel"), font, buttonFont, frame, null, PixelScale,
+                new Vector2(0.5f, 0f), new Vector2(buttonX, 30f), buttonSize);
             no.onClick.AddListener(CloseConfirm);
             confirm.SetActive(false);
         }
@@ -570,27 +606,29 @@ namespace ShardsOfTheRealm.UI
         /// </summary>
         private Vector2 NodePosition(MetaUpgradeDefinition upgrade)
         {
-            var x = (upgrade.branch - 1.5f) * ColumnWidth;
+            var x = (upgrade.branch - 1.5f) * Column;
             if (upgrade.tier <= 0)
                 return new Vector2(x, BaseRowY);
-            var y = BaseRowY + upgrade.tier * RowStep;
+            var y = BaseRowY + upgrade.tier * Row;
             if (upgrade.tier >= 2 && upgrade.requires != null)
             {
                 var a = NodePosition(upgrade.requires).x;
                 var mid = upgrade.requiresAlso != null
                     ? (a + NodePosition(upgrade.requiresAlso).x) / 2f
-                    : a + (upgrade.branch < 2 ? -UpperSpread : UpperSpread);
+                    : a + (upgrade.branch < 2 ? -Spread : Spread);
                 return new Vector2(mid, y);
             }
 
             var siblings = catalog.upgrades.FindAll(u => u != null && u.branch == upgrade.branch && u.tier == upgrade.tier);
             var index = siblings.IndexOf(upgrade);
-            var offset = (index - (siblings.Count - 1) / 2f) * UpperSpread * 2f;
+            var offset = (index - (siblings.Count - 1) / 2f) * Spread * 2f;
             return new Vector2(x + offset, y);
         }
 
         private Node BuildNode(MetaUpgradeDefinition upgrade, Vector2 position)
         {
+            if (portrait)
+                return BuildPortraitNode(upgrade, position);
             var rect = HudFactory.Rect(tree, "Node_" + upgrade.id, new Vector2(0.5f, 0.5f), position,
                 new Vector2(NodeSize, NodeSize));
             var node = new Node { Upgrade = upgrade, Rect = rect };
@@ -624,7 +662,7 @@ namespace ShardsOfTheRealm.UI
         private Rect Bounds()
         {
             if (nodes.Count == 0)
-                return new Rect(-NodeSize, -NodeSize, NodeSize * 2f, NodeSize * 2f);
+                return new Rect(-NodeExtent, -NodeExtent, NodeExtent * 2f, NodeExtent * 2f);
             var min = nodes[0].Rect.anchoredPosition;
             var max = min;
             foreach (var node in nodes)
@@ -632,7 +670,7 @@ namespace ShardsOfTheRealm.UI
                 min = Vector2.Min(min, node.Rect.anchoredPosition);
                 max = Vector2.Max(max, node.Rect.anchoredPosition);
             }
-            var pad = Vector2.one * NodeSize;
+            var pad = Vector2.one * NodeExtent * (portrait ? 0.6f : 1f);
             return Rect.MinMaxRect(min.x - pad.x, min.y - pad.y, max.x + pad.x, max.y + pad.y);
         }
 
@@ -697,7 +735,7 @@ namespace ShardsOfTheRealm.UI
             rect.pivot = new Vector2(0.5f, 0.5f);
             var delta = to - from;
             rect.anchoredPosition = (from + to) / 2f;
-            rect.sizeDelta = new Vector2(delta.magnitude, 3f);
+            rect.sizeDelta = new Vector2(delta.magnitude, portrait ? 4f : 3f);
             rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             return line;
         }
