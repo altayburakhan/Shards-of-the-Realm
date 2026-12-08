@@ -1895,3 +1895,5 @@ upgrade.element_path_obsidian.name = Obsidyen Yolu
 upgrade.element_path_obsidian.description = Simya: <color=#ffd966>Ateş</color>, <color=#ffd966>Toprak</color>, <color=#ffd966>Su</color>. <color=#c8b0ff>Obsidyen</color>: soğuyan magma değdiği yerde duvar olur.
 upgrade.element_path_prism.name = Prizma Yolu
 upgrade.element_path_prism.description = Simya: <color=#ffd966>Toprak</color>, <color=#ffd966>Yıldırım</color>, <color=#ffd966>Ateş</color>. <color=#c8b0ff>Prizma</color> ışını her düşmanı deler.
+mobile.path_note.element = <color=#8fc8ff>Seçersen {0} başlar.</color>
+mobile.path_note.alchemy = <color=#8fc8ff>Yolun üçlüsüne yükselir (Buhar → Yıldırım Bulutu, Zehir → Çürük Alev, Magma → Obsidyen, Kristal → Prizma).</color>

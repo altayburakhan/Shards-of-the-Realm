@@ -1893,3 +1893,5 @@ upgrade.element_path_obsidian.name = Path of Obsidian
 upgrade.element_path_obsidian.description = Alchemy: <color=#ffd966>Fire</color>, <color=#ffd966>Earth</color>, <color=#ffd966>Water</color>. <color=#c8b0ff>Obsidian</color>: cooling magma becomes a wall where it lands.
 upgrade.element_path_prism.name = Path of the Prism
 upgrade.element_path_prism.description = Alchemy: <color=#ffd966>Earth</color>, <color=#ffd966>Lightning</color>, <color=#ffd966>Fire</color>. The <color=#c8b0ff>Prism</color> beam pierces every enemy.
+mobile.path_note.element = <color=#8fc8ff>Taking it switches you to {0}.</color>
+mobile.path_note.alchemy = <color=#8fc8ff>Your path rises to its triple (Steam → Storm Cloud, Poison → Rot Flame, Magma → Obsidian, Crystal → Prism).</color>

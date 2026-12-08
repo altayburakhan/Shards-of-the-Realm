@@ -15,6 +15,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public bool AutoCharge { get; set; }
 
         private MagicElement[] combo = ElementPaths.DefaultCombo;
+        private string path = ElementPaths.DefaultPath;
+
+        /// <summary>Seçili Element Yolu (ör. "thunder", "steam"; ElementPaths).</summary>
+        public string CurrentPath => path;
         private int comboStep;
         private PlayerUpgrades pathUpgrades;
 
@@ -65,14 +69,28 @@ namespace ShardsOfTheRealm.Gameplay.Player
             pathUpgrades.UpgradesCleared -= OnPathsCleared;
         }
 
-        private void OnPathTaken(UpgradeDefinition upgrade)
+        /// <summary>Yolu seçer (bilinmeyen yol yok sayılır).</summary>
+        public void SetPath(string pathId)
         {
-            var elements = ElementPaths.ComboOf(upgrade);
-            if (elements != null)
-                SetCombo(elements);
+            var elements = ElementPaths.ComboOfPath(pathId);
+            if (elements == null)
+                return;
+            path = pathId;
+            SetCombo(elements);
         }
 
-        private void OnPathsCleared() => SetCombo(ElementPaths.DefaultCombo);
+        /// <summary>Yol kartı kendi yoluna; telefonda element kartları ve Simya da yolu değiştirir (SHA-155).</summary>
+        private void OnPathTaken(UpgradeDefinition upgrade)
+        {
+            if (!ElementPaths.Is(upgrade) && !Core.MobileTuning.Active)
+                return;
+            SyncBar();
+            var next = ElementPaths.NextPath(upgrade, path, queue.AllowTriples);
+            if (next != null)
+                SetPath(next);
+        }
+
+        private void OnPathsCleared() => SetPath(ElementPaths.DefaultPath);
 
         /// <summary>Yalnızca temel ok (çubuğa dokunmaz): telefondaki kendiliğinden atış.</summary>
         public bool TryCastBasic() => Cast(null, false, false, 1f);

@@ -131,8 +131,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             IsTiered ? tiers[Mathf.Clamp(level, 1, tiers.Count) - 1].modifiers : modifiers;
 
         /// <summary>level. alışta (1 = ilk) kartta görünen açıklama, değerleri doldurulmuş.</summary>
-        public string DescriptionAt(int level) =>
-            Core.Localization.Loc.Fill(DescriptionFormatAt(level), DescriptionArgs(level));
+        public string DescriptionAt(int level)
+        {
+            var text = Core.Localization.Loc.Fill(DescriptionFormatAt(level), DescriptionArgs(level));
+            // Telefonda büyücünün element kartları yolu da seçer (SHA-155).
+            var note = ElementPaths.MobileNote(this);
+            return string.IsNullOrEmpty(note) ? text : text + "\n" + note;
+        }
 
         /// <summary>Doldurulmamış açıklama ({0}, {1}... ile).</summary>
         public string DescriptionFormatAt(int level)

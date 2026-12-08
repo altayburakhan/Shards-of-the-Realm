@@ -502,15 +502,15 @@ namespace ShardsOfTheRealm.World
         /// </summary>
         private bool CanOffer(UpgradeDefinition upgrade) =>
             playerUpgrades.CanTake(upgrade) && TabletAllows(upgrade, UnlockedTablets) &&
-            ElementPaths.CanOffer(upgrade, Alchemy);
+            ElementPaths.CanOffer(upgrade, Caster != null && Caster.Queue.AllowTriples, Caster != null ? Caster.CurrentPath : null);
 
-        /// <summary>Büyücünün çubuğu üçlü birleşmeye izin veriyor mu (Simya; üçlü Element Yolu kartları için).</summary>
-        private bool Alchemy
+        /// <summary>Büyücü (açıksa; Element Yolu ve Simya teklifleri için).</summary>
+        private Gameplay.Player.MageCasting Caster
         {
             get
             {
                 var caster = playerUpgrades != null ? playerUpgrades.GetComponent<Gameplay.Player.MageCasting>() : null;
-                return caster != null && caster.Queue.AllowTriples;
+                return caster != null && caster.enabled ? caster : null;
             }
         }
 
