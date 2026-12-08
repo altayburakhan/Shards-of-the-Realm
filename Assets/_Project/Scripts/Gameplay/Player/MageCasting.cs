@@ -214,7 +214,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 StaffOnCast();
             }
             else
+            {
                 damage = Mathf.RoundToInt(Combat.AttackDamage * crit);
+                FeedCombo();
+            }
             lastDamage = damage;
             lastCritical = critical;
             Release(spell, form.Value, transform.position, aim, damage, critical);

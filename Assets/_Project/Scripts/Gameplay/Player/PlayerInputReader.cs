@@ -410,31 +410,28 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     if (PressedNow(elementActions[i]))
                         caster.AddElement((MagicElement)i);
             var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
+            if (mage)
+                caster.AutoCharge = TouchControls;
             // Telefonda saldırı kendiliğinden (SHA-139; yürürken de): savaşçı kılıç menzilindeki, büyücü ok menzilindeki en yakın
-            // düşmana. Kuşatılan büyücü çubukta element varken çevresine atar. Kalkan (otomatik blok) kalkmışken Gerilim
+            // düşmana. Kalkan (otomatik blok) kalkmışken Gerilim
             // doluysa Kalkan Darbesi kendiliğinden vurulur.
-            var castAround = false;
             if (TouchControls && nearestEnemy.HasValue)
             {
                 if (mage)
-                {
-                    if (!caster.Queue.IsEmpty && TouchCombatAssist.EnemiesWithin(transform.position, TouchCombatAssist.SurroundRadius) >= TouchCombatAssist.SurroundCount)
-                        castAround = true;
-                    else
-                        attack = enemyDistance <= caster.BoltRange * TouchCombatAssist.AutoCastRangeFraction;
-                }
+                    // Telefonda büyücü kendiliğinden yalnız temel ok atar; ok kombonun elementini çubuğa ekler (SHA-145).
+                    attack = enemyDistance <= caster.BoltRange * TouchCombatAssist.AutoCastRangeFraction;
                 else if (combat.IsBlocking)
                     attack = (grit != null || (grit = GetComponent<PlayerGrit>()) != null) && bash != null && bash.enabled && grit != null && grit.Fraction >= 0.999f &&
                              enemyDistance <= combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
                 else
                     attack = enemyDistance <= combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
             }
-            if (castAround)
-                caster.TryCastAround();
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
             if (mage && PressedNow(blockAction))
                 caster.TryCastAround();
-            if (attack && mage)
+            if (attack && mage && TouchControls)
+                caster.TryCastBasic();
+            else if (attack && mage)
                 caster.TryCastForward();
             else if (attack)
             {
@@ -448,6 +445,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
             if (dodge != null && dodge.enabled && PressedNow(dodgeAction))
                 dodge.TryDodge(move);
+            if (mage && TouchControls)
+            {
+                // Telefonda büyücü: Büyü tuşu çubuğu atar (kuşatılmışsa çevreye), Kombo tuşu sıradaki komboya geçer.
+                if (PressedNow(specialAction))
+                {
+                    var surrounded = TouchCombatAssist.EnemiesWithin(transform.position, TouchCombatAssist.SurroundRadius) >=
+                                     TouchCombatAssist.SurroundCount;
+                    caster.TryCastCharged(surrounded);
+                }
+                if (PressedNow(shieldSpecialAction))
+                    caster.NextCombo();
+                return;
+            }
             if (mage)
             {
                 // Büyücüde Z / R tarif tuşu: basılı tut = çubuğu kaydet, kısa bas = tarifi at.
