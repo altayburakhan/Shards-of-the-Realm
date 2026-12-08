@@ -175,6 +175,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         }
 
         public BossState State { get; private set; } = BossState.Chase;
+
+        /// <summary>Şimdiki durumun bitmesine kalan süre (sn; uyarıda: vuruşa kalan).</summary>
+        public float StateRemaining(float now) => stateEndsAt - now;
         public BossAttack CurrentAttack { get; private set; }
         public BossAttack NextAttack => nextAttack;
         public bool IsEnraged { get; private set; }

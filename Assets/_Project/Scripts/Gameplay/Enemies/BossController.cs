@@ -265,14 +265,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             Pattern = new BossPattern(tuning, Time.time);
         }
 
+        /// <summary>Sahnedeki etkin bosslar (telefonda otomatik nişan ve kaçış).</summary>
+        public static readonly System.Collections.Generic.List<BossController> Active = new System.Collections.Generic.List<BossController>();
+
+        /// <summary>Uyarıdaysa vuruşa kalan süre (sn), değilse -1.</summary>
+        public float TelegraphRemaining => Pattern != null && Pattern.State == BossState.Telegraph ? Pattern.StateRemaining(Time.time) : -1f;
+
         private void OnEnable()
         {
             health.Died += OnDied;
             health.Changed += OnHealthChanged;
+            if (!Active.Contains(this))
+                Active.Add(this);
         }
 
         private void OnDisable()
         {
+            Active.Remove(this);
             health.Died -= OnDied;
             health.Changed -= OnHealthChanged;
             if (body != null)

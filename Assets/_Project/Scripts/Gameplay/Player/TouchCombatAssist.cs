@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
 using UnityEngine;
@@ -29,45 +30,116 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private float guardUntil = float.NegativeInfinity;
         private Vector2 guardDirection;
 
+        /// <summary>Hedef: düşman ya da boss; öncelik boss 2, seçkin 1, sıradan 0.</summary>
+        private static readonly List<(Transform transform, int rank)> Targets = new List<(Transform, int)>();
+
+        /// <summary>Canlı düşmanları ve bossları toplar (bosslar EnemyController değil; SHA-150).</summary>
+        private static List<(Transform transform, int rank)> CollectTargets()
+        {
+            Targets.Clear();
+            foreach (var enemy in EnemyController.Active)
+                if (IsHostile(enemy))
+                    Targets.Add((enemy.transform, enemy.TryGetComponent(out EnemyElite elite) && elite.enabled ? 1 : 0));
+            foreach (var boss in BossController.Active)
+                if (IsHostile(boss))
+                    Targets.Add((boss.transform, 2));
+            return Targets;
+        }
+
         /// <summary>Görüşteki en yakın düşmana yön (yoksa null).</summary>
         public static Vector2? NearestEnemyDirection(Vector2 from, float range) => NearestEnemyDirection(from, range, out _);
 
-        /// <summary>Görüşteki en yakın düşmana yön ve uzaklık (yoksa null; uzaklık sonsuz).</summary>
-        public static Vector2? NearestEnemyDirection(Vector2 from, float range, out float distance)
+        /// <summary>Görüşteki en yakın düşmana (boss dahil) yön ve uzaklık (yoksa null; uzaklık sonsuz).</summary>
+        public static Vector2? NearestEnemyDirection(Vector2 from, float range, out float distance) =>
+            BestTarget(from, range, false, out distance);
+
+        /// <summary>
+        /// Büyünün hedefi (SHA-150): menzilde ve görüşte en güçlü düşman (boss, sonra seçkin, sonra sıradan); aynı
+        /// güçtekilerden en yakını.
+        /// </summary>
+        public static Vector2? PriorityTargetDirection(Vector2 from, float range, out float distance) =>
+            BestTarget(from, range, true, out distance);
+
+        private static Vector2? BestTarget(Vector2 from, float range, bool byRank, out float distance)
         {
             distance = float.PositiveInfinity;
-            EnemyController best = null;
-            var bestDistance = range * range;
+            var bestRank = -1;
+            var bestDistance = float.PositiveInfinity;
             Vector2 bestDelta = default;
-            foreach (var enemy in EnemyController.Active)
+            foreach (var (target, rank) in CollectTargets())
             {
-                if (!IsHostile(enemy))
-                    continue;
-                var delta = (Vector2)enemy.transform.position - from;
+                var delta = (Vector2)target.position - from;
                 var squared = delta.sqrMagnitude;
-                if (squared > bestDistance || squared < 0.0001f)
+                if (squared > range * range || squared < 0.0001f)
                     continue;
-                if (!LineOfSight.IsClear(from, enemy.transform.position, enemy.transform))
+                var better = byRank && rank != bestRank ? rank > bestRank : squared < bestDistance;
+                if (!better)
                     continue;
-                best = enemy;
+                if (!LineOfSight.IsClear(from, target.position, target))
+                    continue;
+                bestRank = rank;
                 bestDistance = squared;
                 bestDelta = delta;
             }
-            if (best == null)
+            if (bestRank < 0)
                 return null;
             distance = Mathf.Sqrt(bestDistance);
             return bestDelta.normalized;
         }
 
-        /// <summary>Bu yarıçap içindeki canlı düşman sayısı (büyücü kuşatılınca çevresine atar).</summary>
+        /// <summary>Bu yarıçap içindeki canlı düşman (boss dahil) sayısı (büyücü kuşatılınca çevresine atar).</summary>
         public static int EnemiesWithin(Vector2 from, float radius)
         {
             var count = 0;
-            foreach (var enemy in EnemyController.Active)
-                if (IsHostile(enemy) && ((Vector2)enemy.transform.position - from).sqrMagnitude <= radius * radius)
+            foreach (var (target, _) in CollectTargets())
+                if (((Vector2)target.position - from).sqrMagnitude <= radius * radius)
                     count++;
             return count;
         }
+
+        /// <summary>Telefonda kendiliğinden kaçış (büyücü ışınlanma, savaşçı boss'a takla) vuruşa bu kadar kala (sn).</summary>
+        public const float EvadeLead = 0.2f;
+
+        /// <summary>Boss uyarısı bitmek üzereyse (vuruşa en çok lead sn) ve oyuncu bu kadar yakınsa tehdit (birim).</summary>
+        public const float BossThreatRange = 9f;
+
+        /// <summary>
+        /// Bir boss vurmak üzere mi (uyarısının bitmesine en çok lead sn, oyuncu BossThreatRange içinde)? Öyleyse
+        /// boss'a doğru yön. Boss vuruşları bloklanmaz: savaşçı takla atar, büyücü ışınlanır (SHA-150/152).
+        /// </summary>
+        public static bool BossAboutToHit(Vector2 from, float lead, out Vector2 direction)
+        {
+            direction = default;
+            foreach (var boss in BossController.Active)
+            {
+                if (!IsHostile(boss))
+                    continue;
+                var remaining = boss.TelegraphRemaining;
+                if (remaining < 0f || remaining > lead)
+                    continue;
+                var delta = (Vector2)boss.transform.position - from;
+                if (delta.sqrMagnitude > BossThreatRange * BossThreatRange)
+                    continue;
+                direction = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.up;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Yakın dövüş darbesi inmek ya da mermi çarpmak üzere mi (en çok lead sn)? Öyleyse tehdidin yönü. Büyücünün
+        /// kendiliğinden ışınlanması bakar.
+        /// </summary>
+        public static bool ThreatIncoming(Transform player, float lead, out Vector2 direction)
+        {
+            if (TryFindThreat(player, player.position, out direction, out var landsIn) && landsIn <= lead)
+                return true;
+            return BossAboutToHit(player.position, lead, out direction);
+        }
+
+        private static bool IsHostile(BossController boss) =>
+            boss != null && boss.isActiveAndEnabled && boss.State != BossState.Dead &&
+            !(boss.TryGetComponent(out Health health) && health.IsDead);
 
         /// <summary>Savaşçı düşman kılıç menzilinin bu kadar fazlasına kadar yakınsa kendiliğinden savurur (birim).</summary>
         public const float AutoAttackMargin = 0.35f;

@@ -429,6 +429,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
             if (mage && PressedNow(blockAction))
                 caster.TryCastAround();
+            // Telefonda büyücü (SHA-150): çubuk dolunca büyü kendiliğinden; kuşatılmışsa çevreye, değilse en güçlü hedefe
+            // (boss > seçkin > en yakın). O kare temel ok atılmaz.
+            if (TouchControls && mage && caster.Queue.IsFull && TryAutoCastCharged())
+                attack = false;
+            // Telefonda büyücünün kalkanı yok: darbe ya da mermi inmek üzereyken tehditten uzağa kendiliğinden ışınlanır.
+            if (TouchControls && mage && dodge != null && dodge.enabled &&
+                TouchCombatAssist.ThreatIncoming(transform, TouchCombatAssist.EvadeLead, out var threat))
+                dodge.TryDodge(EvadeDirection(threat, move));
             if (attack && mage && TouchControls)
                 caster.TryCastBasic();
             else if (attack && mage)
@@ -469,6 +477,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 SpecialPressed?.Invoke();
             if (PressedNow(shieldSpecialAction))
                 ShieldSpecialPressed?.Invoke();
+        }
+
+        /// <summary>Dolu çubuğu atar: kuşatılmışsa çevreye, yoksa menzildeki en güçlü hedefe (SHA-150).</summary>
+        private bool TryAutoCastCharged()
+        {
+            var from = (Vector2)transform.position;
+            if (TouchCombatAssist.EnemiesWithin(from, TouchCombatAssist.SurroundRadius) >= TouchCombatAssist.SurroundCount)
+                return caster.TryCastCharged(true);
+            var target = TouchCombatAssist.PriorityTargetDirection(from, caster.BoltRange * TouchCombatAssist.AutoCastRangeFraction, out _);
+            if (!target.HasValue)
+                return false;
+            combat.SetAim(target.Value);
+            return caster.TryCastCharged(false);
+        }
+
+        /// <summary>
+        /// Kaçış yönü: tehditten uzağa; oyuncu yürüyorsa yürüdüğü yönle harmanlanır (duvara değil, gittiği yere kaçsın),
+        /// ama asla tehdide doğru değil.
+        /// </summary>
+        public static Vector2 EvadeDirection(Vector2 towardThreat, Vector2 move)
+        {
+            var away = -towardThreat.normalized;
+            if (move.sqrMagnitude < 0.01f)
+                return away;
+            var blended = (away + move.normalized).normalized;
+            return Vector2.Dot(blended, towardThreat) > 0f || blended.sqrMagnitude < 0.01f ? away : blended;
         }
 
         /// <summary>Saldırı tuşu oyun alanında basıldı ve hâlâ basılı (arayüz tıklaması değil).</summary>
