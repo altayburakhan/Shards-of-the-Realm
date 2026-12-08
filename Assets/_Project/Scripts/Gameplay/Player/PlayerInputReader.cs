@@ -453,19 +453,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
             if (dodge != null && dodge.enabled && PressedNow(dodgeAction))
                 dodge.TryDodge(move);
+            // Telefonda büyücünün tuşu yok: büyü dolunca kendiliğinden, yol sandık kartlarıyla (SHA-150/151).
             if (mage && TouchControls)
-            {
-                // Telefonda büyücü: Büyü tuşu çubuğu atar (kuşatılmışsa çevreye), Kombo tuşu sıradaki komboya geçer.
-                if (PressedNow(specialAction))
-                {
-                    var surrounded = TouchCombatAssist.EnemiesWithin(transform.position, TouchCombatAssist.SurroundRadius) >=
-                                     TouchCombatAssist.SurroundCount;
-                    caster.TryCastCharged(surrounded);
-                }
-                if (PressedNow(shieldSpecialAction))
-                    caster.NextCombo();
                 return;
-            }
             if (mage)
             {
                 // Büyücüde Z / R tarif tuşu: basılı tut = çubuğu kaydet, kısa bas = tarifi at.

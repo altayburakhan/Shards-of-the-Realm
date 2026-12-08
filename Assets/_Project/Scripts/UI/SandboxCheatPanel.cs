@@ -386,7 +386,8 @@ namespace ShardsOfTheRealm.UI
             GUILayout.Space(6f);
             GUILayout.Label(Loc.Get("sandbox.upgrades"), Rich());
             string section = null;
-            foreach (var upgrade in upgrades)
+            // Telefonda büyücünün Element Yolu kartları da (SHA-151).
+            foreach (var upgrade in ElementPaths.WithPaths(upgrades))
             {
                 if (upgrade == null)
                     continue;

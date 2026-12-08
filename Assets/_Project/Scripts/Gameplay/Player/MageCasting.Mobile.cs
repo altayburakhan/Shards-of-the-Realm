@@ -1,102 +1,91 @@
 using System.Collections.Generic;
+using ShardsOfTheRealm.Gameplay.Upgrades;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.Gameplay.Player
 {
     /// <summary>
-    /// Telefonda büyücü (SHA-145; PC'de kapalı): rün tuşları yoktur. Oyuncu bir kombo seçer (Kombo tuşu sırayla
-    /// değiştirir); temel okun her atışı kombonun sıradaki elementini çubuğa ekler, çubuk kendiliğinden birleşir
-    /// (Ateş + Yıldırım = Gök Gürültüsü...). Büyü tuşu çubuğu atar: kuşatılmışsa çevreye, değilse en yakın düşmana.
-    /// Simya açıksa üçlü kombolar da listeye girer.
+    /// Telefonda büyücü (SHA-145/151; PC'de kapalı): rün tuşları yoktur. Temel okun her atışı seçili Element Yolu'nun
+    /// sıradaki elementini çubuğa ekler, çubuk kendiliğinden birleşir (Ateş + Yıldırım = Gök Gürültüsü...). Dolunca büyü
+    /// kendiliğinden atılır (PlayerInputReader). Yol sandık kartlarıyla seçilir (ElementPaths); koşu Gök Gürültüsü ile başlar.
     /// </summary>
     public partial class MageCasting
     {
-        /// <summary>İkili kombolar: çubuğa sırayla eklenen temel elementler.</summary>
-        public static readonly MagicElement[][] PairCombos =
-        {
-            new[] { MagicElement.Fire, MagicElement.Lightning },
-            new[] { MagicElement.Fire, MagicElement.Water },
-            new[] { MagicElement.Earth, MagicElement.Lightning },
-            new[] { MagicElement.Fire, MagicElement.Earth },
-            new[] { MagicElement.Water, MagicElement.Lightning },
-            new[] { MagicElement.Water, MagicElement.Earth },
-        };
-
-        /// <summary>Üçlü kombolar (Simya açıkken): önce ikisi birleşir, üçüncüsü türetilmişle birleşir.</summary>
-        public static readonly MagicElement[][] TripleCombos =
-        {
-            new[] { MagicElement.Water, MagicElement.Earth, MagicElement.Fire },
-            new[] { MagicElement.Fire, MagicElement.Water, MagicElement.Lightning },
-            new[] { MagicElement.Fire, MagicElement.Earth, MagicElement.Water },
-            new[] { MagicElement.Earth, MagicElement.Lightning, MagicElement.Fire },
-        };
-
-        /// <summary>Telefonda açık: temel ok kombonun elementini çubuğa ekler.</summary>
+        /// <summary>Telefonda açık: temel ok yolun elementini çubuğa ekler.</summary>
         public bool AutoCharge { get; set; }
 
-        private int comboIndex;
+        private MagicElement[] combo = ElementPaths.DefaultCombo;
         private int comboStep;
+        private PlayerUpgrades pathUpgrades;
 
-        /// <summary>Seçili kombo değişti (HUD).</summary>
+        /// <summary>Yol değişti (HUD, ipuçları).</summary>
         public event System.Action ComboChanged;
 
-        private readonly List<MagicElement[]> combos = new List<MagicElement[]>();
+        /// <summary>Seçili yolun dizdiği elementler.</summary>
+        public IReadOnlyList<MagicElement> CurrentCombo => combo;
 
-        /// <summary>Kullanılabilir kombolar: ikililer, Simya açıksa üçlüler de.</summary>
-        public IReadOnlyList<MagicElement[]> Combos
+        /// <summary>Seçili yolun sonucu (çubukta oluşan element; ör. Gök Gürültüsü).</summary>
+        public MagicElement ComboResult => ComboResultOf(combo, queue.AllowTriples);
+
+        public static MagicElement ComboResultOf(IReadOnlyList<MagicElement> elements, bool allowTriples)
         {
-            get
-            {
-                combos.Clear();
-                combos.AddRange(PairCombos);
-                if (queue.AllowTriples)
-                    combos.AddRange(TripleCombos);
-                return combos;
-            }
-        }
-
-        /// <summary>Seçili kombo.</summary>
-        public IReadOnlyList<MagicElement> CurrentCombo
-        {
-            get
-            {
-                var list = Combos;
-                return list[Mathf.Abs(comboIndex) % list.Count];
-            }
-        }
-
-        /// <summary>Seçili kombonun sonucu (çubukta oluşan element; ör. Gök Gürültüsü).</summary>
-        public MagicElement ComboResult => ComboResultOf(CurrentCombo, queue.AllowTriples);
-
-        public static MagicElement ComboResultOf(IReadOnlyList<MagicElement> combo, bool allowTriples)
-        {
-            var result = combo[0];
-            for (var i = 1; i < combo.Count; i++)
-                result = ElementRecipes.Combine(result, combo[i], allowTriples) ?? combo[i];
+            var result = elements[0];
+            for (var i = 1; i < elements.Count; i++)
+                result = ElementRecipes.Combine(result, elements[i], allowTriples) ?? elements[i];
             return result;
         }
 
-        /// <summary>Sonraki komboya geçer; sıradaki element baştan başlar (çubuktakiler kalır).</summary>
-        public void NextCombo()
+        /// <summary>Yolu değiştirir; sıradaki element baştan başlar (çubuktakiler kalır).</summary>
+        public void SetCombo(IReadOnlyList<MagicElement> elements)
         {
-            comboIndex = (comboIndex + 1) % Combos.Count;
+            if (elements == null || elements.Count == 0)
+                return;
+            combo = new List<MagicElement>(elements).ToArray();
             comboStep = 0;
             ComboChanged?.Invoke();
         }
 
+        private void Start()
+        {
+            pathUpgrades = GetComponent<PlayerUpgrades>();
+            if (pathUpgrades == null)
+                return;
+            pathUpgrades.UpgradeApplied += OnPathTaken;
+            pathUpgrades.UpgradesCleared += OnPathsCleared;
+            // Kayıttan devam: alınmış son yol geçerli.
+            foreach (var upgrade in pathUpgrades.Owned)
+                OnPathTaken(upgrade);
+        }
+
+        private void OnDestroy()
+        {
+            if (pathUpgrades == null)
+                return;
+            pathUpgrades.UpgradeApplied -= OnPathTaken;
+            pathUpgrades.UpgradesCleared -= OnPathsCleared;
+        }
+
+        private void OnPathTaken(UpgradeDefinition upgrade)
+        {
+            var elements = ElementPaths.ComboOf(upgrade);
+            if (elements != null)
+                SetCombo(elements);
+        }
+
+        private void OnPathsCleared() => SetCombo(ElementPaths.DefaultCombo);
+
         /// <summary>Yalnızca temel ok (çubuğa dokunmaz): telefondaki kendiliğinden atış.</summary>
         public bool TryCastBasic() => Cast(null, false, false, 1f);
 
-        /// <summary>Çubuktaki büyüyü atar (boşsa atmaz): telefondaki Büyü tuşu.</summary>
+        /// <summary>Çubuktaki büyüyü atar (boşsa atmaz).</summary>
         public bool TryCastCharged(bool around) => !queue.IsEmpty && TryCast(around);
 
-        /// <summary>Temel ok atıldı: telefonda kombonun sıradaki elementi çubuğa (çubuk doluysa eklenmez).</summary>
+        /// <summary>Temel ok atıldı: telefonda yolun sıradaki elementi çubuğa (çubuk doluysa eklenmez).</summary>
         private void FeedCombo()
         {
             if (!AutoCharge || queue.IsFull)
                 return;
-            var combo = CurrentCombo;
-            AddElement(combo[comboStep % combo.Count]);
+            AddElement(combo[comboStep % combo.Length]);
             comboStep++;
         }
     }

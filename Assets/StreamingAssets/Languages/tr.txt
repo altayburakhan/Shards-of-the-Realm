@@ -1877,3 +1877,21 @@ keys.name.backbutton = Fare Geri
 keys.name.space = Boşluk
 keys.short.leftbutton = Sol Tık
 keys.short.rightbutton = Sağ Tık
+upgrade.element_path_steam.name = Buhar Yolu
+upgrade.element_path_steam.description = Okların çubuğa <color=#ffd966>Ateş</color> ve <color=#ffd966>Su</color> dizer: <color=#c8b0ff>Buhar</color> bulutu, içindeki düşmanlar ıskalar.
+upgrade.element_path_crystal.name = Kristal Yolu
+upgrade.element_path_crystal.description = Okların çubuğa <color=#ffd966>Toprak</color> ve <color=#ffd966>Yıldırım</color> dizer: <color=#c8b0ff>Kristal</color> mızrak, zırhı delip geçer.
+upgrade.element_path_magma.name = Magma Yolu
+upgrade.element_path_magma.description = Okların çubuğa <color=#ffd966>Ateş</color> ve <color=#ffd966>Toprak</color> dizer: <color=#c8b0ff>Magma</color> topu, yere yanan iz bırakır.
+upgrade.element_path_storm.name = Fırtına Yolu
+upgrade.element_path_storm.description = Okların çubuğa <color=#ffd966>Su</color> ve <color=#ffd966>Yıldırım</color> dizer: <color=#c8b0ff>Fırtına</color> ışını, düşmandan düşmana zincirlenir.
+upgrade.element_path_poison.name = Zehir Yolu
+upgrade.element_path_poison.description = Okların çubuğa <color=#ffd966>Su</color> ve <color=#ffd966>Toprak</color> dizer: <color=#c8b0ff>Zehir</color> birikir, düşmanlar iyileşemez.
+upgrade.element_path_rotflame.name = Çürük Alev Yolu
+upgrade.element_path_rotflame.description = Simya: <color=#ffd966>Su</color>, <color=#ffd966>Toprak</color>, <color=#ffd966>Ateş</color>. <color=#c8b0ff>Çürük Alev</color> yakar ve zehirler; ölen düşman yanındakilere bulaştırır.
+upgrade.element_path_stormcloud.name = Yıldırım Bulutu Yolu
+upgrade.element_path_stormcloud.description = Simya: <color=#ffd966>Ateş</color>, <color=#ffd966>Su</color>, <color=#ffd966>Yıldırım</color>. <color=#c8b0ff>Yıldırım Bulutu</color> içindekileri her saniye çarpar.
+upgrade.element_path_obsidian.name = Obsidyen Yolu
+upgrade.element_path_obsidian.description = Simya: <color=#ffd966>Ateş</color>, <color=#ffd966>Toprak</color>, <color=#ffd966>Su</color>. <color=#c8b0ff>Obsidyen</color>: soğuyan magma değdiği yerde duvar olur.
+upgrade.element_path_prism.name = Prizma Yolu
+upgrade.element_path_prism.description = Simya: <color=#ffd966>Toprak</color>, <color=#ffd966>Yıldırım</color>, <color=#ffd966>Ateş</color>. <color=#c8b0ff>Prizma</color> ışını her düşmanı deler.

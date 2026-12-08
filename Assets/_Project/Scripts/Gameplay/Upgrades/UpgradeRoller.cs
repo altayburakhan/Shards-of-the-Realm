@@ -35,6 +35,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 weight *= ClassWeight;
             if (upgrade.IsTiered && stacks == upgrade.tiers.Count - 1)
                 weight *= FinalTierWeight;
+            if (ElementPaths.Is(upgrade))
+                weight *= ElementPaths.OfferWeight;
             return weight;
         }
 

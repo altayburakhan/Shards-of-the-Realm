@@ -501,7 +501,21 @@ namespace ShardsOfTheRealm.World
         /// kayıttan okunur (UnlockedTablets).
         /// </summary>
         private bool CanOffer(UpgradeDefinition upgrade) =>
-            playerUpgrades.CanTake(upgrade) && TabletAllows(upgrade, UnlockedTablets);
+            playerUpgrades.CanTake(upgrade) && TabletAllows(upgrade, UnlockedTablets) &&
+            ElementPaths.CanOffer(upgrade, Alchemy);
+
+        /// <summary>Büyücünün çubuğu üçlü birleşmeye izin veriyor mu (Simya; üçlü Element Yolu kartları için).</summary>
+        private bool Alchemy
+        {
+            get
+            {
+                var caster = playerUpgrades != null ? playerUpgrades.GetComponent<Gameplay.Player.MageCasting>() : null;
+                return caster != null && caster.Queue.AllowTriples;
+            }
+        }
+
+        /// <summary>Teklif havuzu: telefonda büyücünün Element Yolu kartları da (SHA-151).</summary>
+        private IReadOnlyList<UpgradeDefinition> OfferPool => ElementPaths.WithPaths(upgradePool);
 
         /// <summary>Özelliğin gerektirdiği tablet (varsa) tamamlanmış mı?</summary>
         public static bool TabletAllows(UpgradeDefinition upgrade, ICollection<string> unlocked) =>
@@ -529,7 +543,7 @@ namespace ShardsOfTheRealm.World
             if (!CanRerollOffer || playerUpgrades == null)
                 return false;
             var seed = SeedHash.Combine(lastOfferSeed, RerollStream, (ulong)++rerollCount);
-            var offer = UpgradeRoller.Roll(upgradePool, CanOffer, playerUpgrades.CountOf,
+            var offer = UpgradeRoller.Roll(OfferPool, CanOffer, playerUpgrades.CountOf,
                 Mathf.Max(PendingUpgradeOffer.Count, OfferSize(ExtraOfferChance, seed)), seed);
             if (offer.Count == 0)
                 return false;
@@ -546,7 +560,7 @@ namespace ShardsOfTheRealm.World
 
             PendingUpgradeTitle = title;
             lastOfferSeed = seed;
-            var offer = UpgradeRoller.Roll(upgradePool, CanOffer, playerUpgrades.CountOf,
+            var offer = UpgradeRoller.Roll(OfferPool, CanOffer, playerUpgrades.CountOf,
                 OfferSize(ExtraOfferChance, seed), seed);
             if (offer.Count > 0)
                 BeginUpgradeOffer(offer);
