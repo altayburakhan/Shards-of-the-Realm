@@ -365,6 +365,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // İksir sersemken de içilebilir (kaçamıyorken kurtarsın).
             if (potionAction != null && PressedNow(potionAction))
                 (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
+            if (TouchControls)
+                AutoUse(move);
 
             if (combat == null || !combat.enabled)
                 return;
@@ -478,6 +480,46 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ShieldSpecialPressed?.Invoke();
             if (TouchControls)
                 AutoWarrior(move, nearestEnemy.HasValue ? enemyDistance : float.PositiveInfinity);
+        }
+
+        /// <summary>Telefonda iksir can bu oranın altına inince kendiliğinden içilir.</summary>
+        public const float AutoPotionFraction = 0.3f;
+        /// <summary>Telefonda kullanılabilir bir şeyin yanında bu kadar durunca (yürümeden) kendiliğinden kullanılır (sn).</summary>
+        public const float AutoInteractDelay = 0.45f;
+
+        private Combat.Health ownHealth;
+        private IInteractable lingerTarget;
+        private float lingerSince;
+
+        /// <summary>
+        /// Telefonda iksir ve Kullan tuşu yok (SHA-153): can %30'un altındayken iksir kendiliğinden içilir; sandık, sunak,
+        /// eşya gibi şeylerin yanında yürümeden kısa süre durunca kendiliğinden kullanılır (yanından geçerken değil).
+        /// Kendi dikilmiş kalkan duvarı kendiliğinden sökülmez.
+        /// </summary>
+        private void AutoUse(Vector2 move)
+        {
+            if (ownHealth == null)
+                ownHealth = GetComponent<Combat.Health>();
+            if (ownHealth != null && !ownHealth.IsDead && ownHealth.Max > 0 &&
+                ownHealth.Current <= ownHealth.Max * AutoPotionFraction)
+                (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
+
+            var target = interactor != null && interactor.isActiveAndEnabled ? interactor.Focused : null;
+            if (target is INoAutoInteract || move.sqrMagnitude > 0.04f || target == null || !target.CanInteract)
+            {
+                lingerTarget = null;
+                return;
+            }
+            if (!ReferenceEquals(target, lingerTarget))
+            {
+                lingerTarget = target;
+                lingerSince = Time.time;
+                return;
+            }
+            if (Time.time - lingerSince < AutoInteractDelay)
+                return;
+            lingerTarget = null;
+            interactor.TryInteract();
         }
 
         /// <summary>Telefonda savaşçı yetenekleri bu kadar yakında düşman varken kendiliğinden (birim).</summary>

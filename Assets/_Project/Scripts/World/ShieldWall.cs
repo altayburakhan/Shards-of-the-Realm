@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.World
     /// yönüne dik, yan yana barikatlar); turuncuda Meteorit Kılıç'ın tuzak patlaması duvarı da patlatır, kalkan ele döner.
     /// </summary>
     [RequireComponent(typeof(Collider2D), typeof(Health))]
-    public class ShieldWall : MonoBehaviour, IInteractable, IBlastReactive
+    public class ShieldWall : MonoBehaviour, IInteractable, IBlastReactive, INoAutoInteract
     {
         /// <summary>Yavaşlatma bu aralıkla yenilenir (sn); etkisi biraz daha uzun sürer ki kesilmesin.</summary>
         public const float SlowInterval = 0.25f;

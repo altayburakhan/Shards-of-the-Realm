@@ -13,6 +13,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         void Interact(GameObject player);
     }
 
+    /// <summary>Telefonda yanında durunca kendiliğinden kullanılmaz (ör. kendi dikilmiş kalkan duvarı; SHA-153).</summary>
+    public interface INoAutoInteract
+    {
+    }
+
     /// <summary>Yakında kullanılacak bir şey yokken etkileşim tuşunun yaptığı iş (ör. kalkanı duvar olarak dikmek).</summary>
     public interface IInteractFallback
     {
