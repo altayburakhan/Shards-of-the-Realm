@@ -66,20 +66,24 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void MageElementButtons_DoNotOverlapOtherButtons()
+        public void MageButtons_DoNotOverlap()
         {
-            Assert.AreEqual(4, MobileControls.ElementButtons.Length);
-            foreach (var element in MobileControls.ElementButtons)
+            // Telefonda büyücünün üç tuşu (SHA-146): Büyü (büyük), Takla, Kombo (küçük).
+            var positions = MobileControls.MagePositions;
+            Assert.AreEqual(3, positions.Length);
+            float RadiusOf(string name)
             {
-                foreach (var other in MobileControls.Buttons)
-                {
-                    if (other.Anchor != element.Anchor)
-                        continue;
-                    var gap = Vector2.Distance(element.Position, other.Position) - element.Radius - other.Radius;
-                    Assert.Greater(gap, 4f, element.Name + " ile " + other.Name + " çakışıyor");
-                }
+                foreach (var spec in MobileControls.Buttons)
+                    if (spec.Name == name)
+                        return spec.Radius * (name == "Special" ? MobileControls.MageCastScale : name == "ShieldSpecial" ? MobileControls.MageComboScale : 1f);
+                return 0f;
             }
-            Assert.AreEqual(PlayerInputReader.ElementGamepadPaths.Length, MobileControls.ElementButtons.Length);
+            for (var i = 0; i < positions.Length; i++)
+                for (var j = i + 1; j < positions.Length; j++)
+                {
+                    var gap = Vector2.Distance(positions[i].position, positions[j].position) - RadiusOf(positions[i].name) - RadiusOf(positions[j].name);
+                    Assert.Greater(gap, 4f, positions[i].name + " ile " + positions[j].name + " çakışıyor");
+                }
         }
     }
 }

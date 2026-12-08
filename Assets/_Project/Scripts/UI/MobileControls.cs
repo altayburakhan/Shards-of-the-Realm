@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.UI
     /// neresine dokunulursa orada açılır. Saldırı tuşu yok: karakter yürürken de menzildeki en yakın düşmana kendiliğinden
     /// saldırır, kalkan kendiliğinden kalkar (SHA-139, TouchCombatAssist). Takla tuşu; bağlamsal tuşlar (SHA-134): Z / R
     /// yalnızca yetenek varken, Kullan yalnızca yakında bir şey varken görünür; iksir can küresine dokununca içilir.
-    /// Büyücüde rün halkası. Sol üstte menü. Tuşlar SkillBar'dan simge ve bekleme kopyalar; hepsi sanal gamepad'e basar.
+    /// Büyücüde üç tuş: büyük Büyü (çubuk kendiliğinden dolar), Takla, küçük Kombo (SHA-146). Sol üstte menü. Tuşlar SkillBar'dan simge ve bekleme kopyalar; hepsi sanal gamepad'e basar.
     /// </summary>
     public class MobileControls : MonoBehaviour
     {
@@ -103,41 +103,18 @@ namespace ShardsOfTheRealm.UI
         public const string OrbName = "HealthBar";
         public const string OrbTapName = "PotionTap";
 
-        /// <summary>
-        /// Büyücünün rün halkası (SHA-135): Ateş, Su, Yıldırım, Toprak Büyü tuşunun sol üstünde yay biçiminde, başparmak
-        /// ründen Büyü'ye kayabilsin; PlayerInputReader.ElementGamepadPaths'e basar. Yalnızca büyücüde kurulur.
-        /// </summary>
-        public static readonly ButtonSpec[] ElementButtons =
-        {
-            Rune("ElementFire", "mobile.element_fire", 0, 90f),
-            Rune("ElementWater", "mobile.element_water", 1, 125f),
-            Rune("ElementLightning", "mobile.element_lightning", 2, 160f),
-            Rune("ElementEarth", "mobile.element_earth", 3, 195f),
-        };
-
-        /// <summary>Rün halkasının merkezi (saldırı kendiliğinden olduğu için ortası boş; SHA-139).</summary>
-        public static readonly Vector2 RuneCenter = new Vector2(-80f, 78f);
-
-        /// <summary>Rünlerin halka merkezinden uzaklığı ve yarıçapı (ölçeksiz birim).</summary>
-        public const float RuneRingRadius = 58f;
-        public const float RuneRadius = 16f;
-
-        private static ButtonSpec Rune(string name, string label, int element, float degrees)
-        {
-            var center = RuneCenter;
-            var angle = degrees * Mathf.Deg2Rad;
-            var position = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * RuneRingRadius;
-            return new ButtonSpec(name, Core.Localization.Loc.Key(label), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[element],
-                BottomRight, position, RuneRadius);
-        }
-
-        /// <summary>Büyücüde rün halkasına yer açmak için yeri değişen tuşlar: ışınlanma ve Z / R tarifleri.</summary>
+        /// <summary>Büyücüde (yatay) tuş yerleri: büyük Büyü tuşu köşede, Takla solunda, küçük Kombo üstünde (SHA-146).</summary>
         public static readonly (string name, Vector2 position)[] MagePositions =
         {
-            ("Dodge", new Vector2(-196f, 44f)),
-            ("Special", new Vector2(-182f, 118f)),
-            ("ShieldSpecial", new Vector2(-142f, 176f)),
+            ("Special", new Vector2(-84f, 74f)),
+            ("Dodge", new Vector2(-186f, 44f)),
+            ("ShieldSpecial", new Vector2(-150f, 140f)),
         };
+
+        /// <summary>Telefonda büyücünün Büyü tuşu (Special) diğerlerinden bu kat büyük (SHA-146).</summary>
+        public const float MageCastScale = 1.4f;
+        /// <summary>Kombo tuşu (ShieldSpecial) bu kat küçük.</summary>
+        public const float MageComboScale = 0.85f;
 
         /// <summary>Büyü tuşu basılı tutulup çevre atışı hazır olunca kenarının rengi.</summary>
         private static readonly Color AroundReadyColor = new Color(0.45f, 0.95f, 1f, 0.95f);
@@ -200,6 +177,8 @@ namespace ShardsOfTheRealm.UI
             AttachPotionToOrb(root);
             if (PlatformInfo.IsPortrait)
                 ApplyPortraitLayout(IsMage);
+            if (IsMage)
+                SizeMageButtons();
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)
@@ -231,7 +210,7 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>
         /// Bağlamsal tuşlar (SHA-134): Kullan yalnızca yakında kullanılacak bir şey varken; Z / R savaşçıda yalnızca takılı
-        /// kılıcın / kalkanın yeteneği varken görünür (büyücüde tarif tuşları hep görünür).
+        /// kılıcın / kalkanın yeteneği varken görünür (büyücüde Büyü ve Kombo hep görünür).
         /// </summary>
         private bool ShouldShow(ButtonView view, bool mage)
         {
@@ -309,8 +288,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Büyücü düzeni: rün halkası (element simgeleriyle); büyü kendiliğinden atılır (SHA-139), rüne dokunmak sonraki
-        /// atışa element ekler. Işınlanma ve Z / R tarifleri halkanın dışında.
+        /// Büyücü düzeni (yatay): Büyü, Takla ve Kombo tuşlarının yerleri; temel ok kendiliğinden atılır (SHA-139), ok
+        /// kombonun sıradaki elementini çubuğa ekler (SHA-145).
         /// </summary>
         private void BuildMageButtons(RectTransform root)
         {
@@ -318,14 +297,64 @@ namespace ShardsOfTheRealm.UI
                 foreach (var view in views)
                     if (view.Spec.Name == name)
                         ((RectTransform)view.Fill.transform.parent).anchoredPosition = position * ControlScale;
-            for (var i = 0; i < ElementButtons.Length; i++)
+        }
+
+        /// <summary>Büyücüde Büyü tuşu büyük, Kombo tuşu küçük (yatay ve dik düzenin üstüne).</summary>
+        private void SizeMageButtons()
+        {
+            foreach (var view in views)
             {
-                var view = BuildButton(root, ElementButtons[i]);
-                view.Icon.sprite = Gameplay.Player.MageCasting.ElementIcon((Gameplay.Player.MagicElement)i);
-                view.Icon.enabled = view.Icon.sprite != null;
-                view.Label.enabled = !view.Icon.enabled;
-                views.Add(view);
+                var rect = view.Fill.transform.parent;
+                if (view.Spec.Slot == SkillBar.Special)
+                    rect.localScale *= MageCastScale;
+                else if (view.Spec.Slot == SkillBar.ShieldSpecial)
+                    rect.localScale *= MageComboScale;
             }
+        }
+
+        /// <summary>
+        /// Telefonda büyücü (SHA-146): Büyü tuşu çubuğun dolumunu gösterir (koyu örtü doldukça çekilir, sayı, dolunca
+        /// kenar parlar; simge çubuktaki ilk büyü). Kombo tuşu seçili kombonun sonucunu gösterir.
+        /// </summary>
+        private bool MirrorMage(ButtonView view)
+        {
+            var caster = Caster;
+            if (caster == null || !skillBar.MageMode)
+                return false;
+            var slot = view.Spec.Slot;
+            if (slot == SkillBar.Special)
+            {
+                var queue = caster.Queue;
+                var icon = !queue.IsEmpty ? Gameplay.Player.MageCasting.ElementIcon(queue[0])
+                    : Gameplay.Player.MageCasting.ElementIcon(caster.ComboResult);
+                SetIcon(view, icon);
+                var charge = queue.Capacity > 0 ? (float)queue.Count / queue.Capacity : 0f;
+                view.Icon.color = queue.IsEmpty ? UnavailableIcon : Color.white;
+                view.Cooldown.fillAmount = 1f - charge;
+                view.Timer.text = string.Empty;
+                view.Rim.color = queue.IsFull ? AroundReadyColor : queue.IsEmpty ? DimRimColor : RimColor;
+                view.Fill.color = queue.IsFull ? PressedColor : FillColor;
+                return true;
+            }
+            if (slot == SkillBar.ShieldSpecial)
+            {
+                SetIcon(view, Gameplay.Player.MageCasting.ElementIcon(caster.ComboResult));
+                view.Icon.color = Color.white;
+                view.Cooldown.fillAmount = 0f;
+                view.Timer.text = string.Empty;
+                view.Rim.color = RimColor;
+                view.Fill.color = FillColor;
+                return true;
+            }
+            return false;
+        }
+
+        private static void SetIcon(ButtonView view, Sprite icon)
+        {
+            if (view.Icon.sprite != icon)
+                view.Icon.sprite = icon;
+            view.Icon.enabled = icon != null;
+            view.Label.enabled = icon == null;
         }
 
         /// <summary>Dik ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı).</summary>
@@ -347,18 +376,15 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Dik ekranda can küresi şeridi bu kat büyük (üstte yer bol).</summary>
         public const float PortraitHudScale = 1.35f;
 
-        /// <summary>Dik ekranda büyücü: rün yayı Takla'nın çevresinde; tarifler ve Kullan yayın solunda.</summary>
+        /// <summary>Dik ekranda büyücü: büyük Büyü köşede, Takla solunda, Kombo üstünde, Kullan Taklanın üstünde.</summary>
         public static readonly (string name, Vector2 position)[] PortraitMagePositions =
         {
-            ("Dodge", new Vector2(-60f, 80f)),
-            ("Special", new Vector2(-212f, 52f)),
-            ("ShieldSpecial", new Vector2(-212f, 120f)),
-            (InteractName, new Vector2(-204f, 192f)),
+            ("Special", new Vector2(-78f, 104f)),
+            ("Dodge", new Vector2(-184f, 62f)),
+            ("ShieldSpecial", new Vector2(-62f, 214f)),
+            (InteractName, new Vector2(-180f, 168f)),
         };
 
-        /// <summary>Dik ekranda rün yayının yarıçapı (Takla'nın merkezinden).</summary>
-        public const float PortraitRuneRing = 88f;
-        private static readonly float[] PortraitRuneAngles = { 90f, 125f, 160f, 195f };
 
         /// <summary>
         /// Dik ekran düzeni (SHA-141): yürüme çubuğu ekranın alt yarısında her yerde açılır; tuşlar sağ altta tek başparmağın
@@ -384,24 +410,13 @@ namespace ShardsOfTheRealm.UI
                 foreach (var view in views)
                     if (view.Spec.Name == name)
                         ((RectTransform)view.Fill.transform.parent).anchoredPosition = position;
-            if (!mage)
-                return;
-            var center = PortraitPositions[0].position;
-            for (var i = 0; i < ElementButtons.Length; i++)
-                foreach (var view in views)
-                    if (view.Spec.Name == ElementButtons[i].Name)
-                    {
-                        var angle = PortraitRuneAngles[i] * Mathf.Deg2Rad;
-                        ((RectTransform)view.Fill.transform.parent).anchoredPosition =
-                            center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * PortraitRuneRing;
-                    }
         }
 
         /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, iksir sayısı, basılıyken parlama.</summary>
         private void Mirror(ButtonView view)
         {
             var slot = view.Spec.Slot;
-            if (slot < 0)
+            if (slot < 0 || MirrorMage(view))
                 return;
             var icon = skillBar.IconOf(slot);
             if (view.Icon.sprite != icon)
