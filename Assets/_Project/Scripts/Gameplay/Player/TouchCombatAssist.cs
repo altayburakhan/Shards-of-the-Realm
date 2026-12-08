@@ -9,15 +9,22 @@ namespace ShardsOfTheRealm.Gameplay.Player
     /// Telefonda savaşı kolaylaştıran yardım (SHA-133; PC'de kullanılmaz):
     /// - Otomatik nişan: parmak tuştan sürüklenmiyorsa saldırı görüşteki en yakın düşmana döner.
     /// - Otomatik blok: bir düşmanın yakın dövüş saldırısı inmek üzereyken ya da bir düşman mermisi yaklaşırken kalkan
-    ///   kendiliğinden o yöne kalkar. Darbeden GuardLead önce kalktığı için Kusursuz Blok penceresine (0,2 sn) girer;
-    ///   darbeden sonra GuardHold kadar tutulup iner. Ekranda Blok tuşu yoktur.
+    ///   kendiliğinden o yöne kalkar. Çoğu zaman darbeden EarlyGuardLead önce kalkar (Kusursuz Blok penceresinin, 0,2 sn,
+    ///   dışında); PerfectChance olasılıkla GuardLead önce kalkıp kusursuz bloğa denk gelir (SHA-157: ara sıra, her
+    ///   seferinde değil). Darbeden sonra GuardHold kadar tutulup iner. Ekranda Blok tuşu yoktur.
     /// </summary>
     public sealed class TouchCombatAssist
     {
         /// <summary>Otomatik nişanın düşman aradığı uzaklık (birim).</summary>
         public const float AimRange = 4f;
-        /// <summary>Kalkan darbenin inmesinden bu kadar önce kalkar (Kusursuz Blok penceresinin içinde).</summary>
+        /// <summary>Kusursuz denk gelişte kalkan darbenin inmesinden bu kadar önce kalkar (Kusursuz Blok penceresinin içinde).</summary>
         public const float GuardLead = 0.15f;
+        /// <summary>Çoğu blokta kalkan darbeden bu kadar önce kalkar (pencerenin dışında: sıradan blok).</summary>
+        public const float EarlyGuardLead = 0.32f;
+        /// <summary>Bir bloğun kusursuz zamanlamaya denk gelme olasılığı (SHA-157).</summary>
+        public const float PerfectChance = 0.3f;
+
+        private float guardLead = GuardLead;
         /// <summary>Darbe indikten sonra kalkan bu kadar daha tutulur (geç gelen vuruş da karşılansın).</summary>
         public const float GuardHold = 0.2f;
         /// <summary>Yakın dövüş saldırısı ancak düşman saldırı menzilinin bu kadar fazlasına kadar yakınsa karşılanır.</summary>
@@ -132,7 +139,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// </summary>
         public static bool ThreatIncoming(Transform player, float lead, out Vector2 direction)
         {
-            if (TryFindThreat(player, player.position, out direction, out var landsIn) && landsIn <= lead)
+            if (TryFindThreat(player, player.position, lead, out direction, out var landsIn) && landsIn <= lead)
                 return true;
             return BossAboutToHit(player.position, lead, out direction);
         }
@@ -158,7 +165,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             var now = Time.time;
             var from = (Vector2)player.position;
-            if (TryFindThreat(player, from, out var direction, out var landsIn))
+            // Kalkan inikken her yeni blok için zamanlama yeniden seçilir: ara sıra kusursuz.
+            if (now > guardUntil)
+                guardLead = Random.value < PerfectChance ? GuardLead : EarlyGuardLead;
+            if (TryFindThreat(player, from, guardLead, out var direction, out var landsIn))
             {
                 guardDirection = direction;
                 guardUntil = Mathf.Max(guardUntil, now + landsIn + GuardHold);
@@ -169,7 +179,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Kalkanı hemen indirir (ör. takla atınca).</summary>
         public void Release() => guardUntil = float.NegativeInfinity;
 
-        private static bool TryFindThreat(Transform player, Vector2 from, out Vector2 direction, out float landsIn)
+        private static bool TryFindThreat(Transform player, Vector2 from, float lead, out Vector2 direction, out float landsIn)
         {
             direction = default;
             landsIn = float.MaxValue;
@@ -178,7 +188,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (!IsHostile(enemy) || enemy.Target != player || enemy.Definition == null || enemy.Definition.ranged)
                     continue;
                 var remaining = enemy.WindupRemaining;
-                if (remaining < 0f || remaining > GuardLead || remaining >= landsIn)
+                if (remaining < 0f || remaining > lead || remaining >= landsIn)
                     continue;
                 var delta = (Vector2)enemy.transform.position - from;
                 var reach = enemy.Definition.attackRange + GuardReachMargin;
