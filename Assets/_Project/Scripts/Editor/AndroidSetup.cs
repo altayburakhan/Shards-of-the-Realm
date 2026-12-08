@@ -27,11 +27,11 @@ namespace ShardsOfTheRealm.EditorTools
             PlayerSettings.SetScriptingBackend(Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
-            // Yalnızca yatay: telefon çevrilince iki yatay yön arasında döner, dikeye geçmez.
+            // Yalnızca dik (SHA-140, hybrid-casual): telefon dik tutulur; PC yatay kalır.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
+            PlayerSettings.allowedAutorotateToPortrait = true;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
 
             // Tam ekran; kamera çentiğin altına girmez, HUD ve tuşlar kesilmez.

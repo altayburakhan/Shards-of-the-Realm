@@ -29,11 +29,11 @@ namespace ShardsOfTheRealm.EditorTools
             // Xcode imzayı Apple hesabıyla kendisi yapar (ücretsiz hesapla da telefona kurulur, 7 gün geçerli).
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
 
-            // Yalnızca yatay (Android'le aynı ortak ayar).
+            // Yalnızca dik (SHA-140; Android ile aynı ortak ayar).
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
+            PlayerSettings.allowedAutorotateToPortrait = true;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
 
             PlayerSettings.iOS.requiresFullScreen = true;

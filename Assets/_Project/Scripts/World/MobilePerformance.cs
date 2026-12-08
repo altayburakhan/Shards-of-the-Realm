@@ -8,7 +8,7 @@ namespace ShardsOfTheRealm.World
     /// <summary>
     /// Telefonda görüntü ayarları hafifler (PC'ye ve editöre dokunmaz; editörde asset'leri değiştirmesin diye yalnızca
     /// gerçek cihazda çalışır):
-    /// - Çizim çözünürlüğü en fazla 720 satır (piksel sanatı 180 satır; fark görünmez, ekran kartı ~4 kat az boyar).
+    /// - Çizim çözünürlüğü kısa kenarda en fazla 720 piksel (piksel sanatı 180 satır; fark görünmez, ekran kartı ~4 kat az boyar).
     /// - HDR kapalı, Bloom (parlama taşması) kapalı; kararma ve renk ayarı kalır.
     /// - Duvar meşaleleri gölge düşürmez (her biri bütün duvarın gölgesini her kare yeniden çiziyordu); oyuncunun
     ///   meşalesi gölgeli kalır.
@@ -25,10 +25,37 @@ namespace ShardsOfTheRealm.World
         /// </summary>
         public static Vector2Int CappedResolution(int width, int height, int maxHeight = MaxRenderHeight)
         {
-            if (height <= maxHeight)
+            // Kısa kenar sınırlanır: yatayda yükseklik, dikte (SHA-140) genişlik.
+            var shortSide = Mathf.Min(width, height);
+            if (shortSide <= maxHeight)
                 return new Vector2Int(Even(width), Even(height));
-            var scaled = Mathf.RoundToInt(width * (maxHeight / (float)height));
-            return new Vector2Int(Even(scaled), Even(maxHeight));
+            var factor = maxHeight / (float)shortSide;
+            return width <= height
+                ? new Vector2Int(Even(maxHeight), Even(Mathf.RoundToInt(height * factor)))
+                : new Vector2Int(Even(Mathf.RoundToInt(width * factor)), Even(maxHeight));
+        }
+
+        /// <summary>
+        /// Dik ekranda (SHA-140) piksel kameranın referansı çevrilir (320x180 → 180x320): kısa kenarda yatayla aynı sayıda
+        /// piksel görünür, karakterler küçülmez; dik alan daha uzun görünür. Editörde mobil önizleme + dik Game penceresinde de.
+        /// </summary>
+        public static void FitCameraToOrientation()
+        {
+            var portrait = Core.PlatformInfo.IsPortrait;
+            foreach (var camera in Object.FindObjectsByType<PixelPerfectCamera>(FindObjectsInactive.Include))
+            {
+                var wide = camera.refResolutionX > camera.refResolutionY;
+                if (portrait == wide)
+                    (camera.refResolutionX, camera.refResolutionY) = (camera.refResolutionY, camera.refResolutionX);
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void HookOrientation()
+        {
+            if (!Core.PlatformInfo.IsMobile)
+                return;
+            SceneManager.sceneLoaded += (_, _) => FitCameraToOrientation();
         }
 
         private static int Even(int value) => value - (value & 1);

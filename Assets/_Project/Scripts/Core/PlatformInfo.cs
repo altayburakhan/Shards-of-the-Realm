@@ -27,6 +27,12 @@ namespace ShardsOfTheRealm.Core
             }
         }
 
+        /// <summary>
+        /// Telefonda ve ekran dik mi (SHA-140): dik düzen (kamera, tuvaller, kontroller) buna bakar. Editörde mobil önizleme
+        /// açıkken Game penceresi dik oranda ise de true.
+        /// </summary>
+        public static bool IsPortrait => IsMobile && Screen.height > Screen.width;
+
         /// <summary>Telefonda kare hızı (Android varsayılanı 30; dövüş 60'ta akıcı).</summary>
         public const int MobileFrameRate = 60;
 
