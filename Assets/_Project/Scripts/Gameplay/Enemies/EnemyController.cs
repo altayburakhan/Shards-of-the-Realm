@@ -163,9 +163,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Bütün düşmanların hızına uygulanan çarpan (ör. Ametist Kılıç uçanları yavaşlatır); oyuncunun eşyası ayarlar.</summary>
         public static Func<EnemyController, float> SpeedModifier;
 
-        /// <summary>Yürüme hızı: tanımdaki hız, yavaşken (Chill) azalır.</summary>
+        /// <summary>Yürüme hızı: tanımdaki hız, yavaşken (Chill) azalır; telefonda düşmanlar biraz yavaş (MobileTuning).</summary>
         public float MoveSpeed => definition.moveSpeed * Chill.SpeedFactorOf(this) * Root.SpeedFactorOf(this) *
-                                  (SpeedModifier != null ? SpeedModifier(this) : 1f);
+                                  (SpeedModifier != null ? SpeedModifier(this) : 1f) *
+                                  (IsAlly ? 1f : Core.MobileTuning.EnemySpeed);
 
         /// <summary>Oyuncunun yerini hep bilir ve onu her yerde kovalar (Tehlikeli Labirent).</summary>
         public bool IsHunting => hunting;

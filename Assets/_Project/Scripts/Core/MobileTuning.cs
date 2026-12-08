@@ -1,0 +1,41 @@
+using UnityEngine;
+
+namespace ShardsOfTheRealm.Core
+{
+    /// <summary>
+    /// Telefonda oyunu kolaylaştıran değerler (SHA-136; PC'de hiçbiri işlemez). Dokunmatikte nişan ve kaçış klavye/fare
+    /// kadar keskin olmadığı için oyuncu daha az hasar alır ve düşmanlar biraz yavaştır. Ayar için tek yer burası.
+    /// </summary>
+    public static class MobileTuning
+    {
+        /// <summary>Oyuncunun aldığı hasarın çarpanı (düşman, boss, mermi, tuzak; can feda etmek hariç).</summary>
+        public const float PlayerDamageTakenMultiplier = 0.75f;
+
+        /// <summary>Düşmanların yürüme hızı çarpanı.</summary>
+        public const float EnemySpeedMultiplier = 0.9f;
+
+        private static bool? cached;
+
+        /// <summary>Kolaylık açık mı (telefon ya da editörde mobil önizlemeyle Play; oyun başında bir kez okunur).</summary>
+        public static bool Active
+        {
+            get
+            {
+                if (PlatformInfo.Override.HasValue)
+                    return PlatformInfo.Override.Value;
+                // Yalnızca oyun çalışırken: editör testleri (mobil önizleme açık olsa da) PC değerleriyle koşar.
+                return Application.isPlaying && (cached ??= PlatformInfo.IsMobile);
+            }
+        }
+
+        /// <summary>Oyuncunun alacağı hasar: telefonda azalır (en az 1; 0 olan 0 kalır).</summary>
+        public static int PlayerDamage(int amount) =>
+            Active && amount > 0 ? Mathf.Max(1, Mathf.RoundToInt(amount * PlayerDamageTakenMultiplier)) : amount;
+
+        /// <summary>Düşmanın hız çarpanı (PC'de 1).</summary>
+        public static float EnemySpeed => Active ? EnemySpeedMultiplier : 1f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetCache() => cached = null;
+    }
+}

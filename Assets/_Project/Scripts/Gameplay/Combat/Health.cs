@@ -152,6 +152,9 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             }
 
             var amplified = Amplify(hit.Amount);
+            // Telefonda oyuncu daha az hasar alır (SHA-136, MobileTuning; PC'de değişmez).
+            if (faction == Faction.Player)
+                amplified = Core.MobileTuning.PlayerDamage(amplified);
             if (amplified != hit.Amount)
                 hit = hit.With(amplified, hit.Knockback);
             if (hit.Amount >= Current && GuardsDeath())
