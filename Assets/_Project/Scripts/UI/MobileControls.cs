@@ -198,6 +198,8 @@ namespace ShardsOfTheRealm.UI
             MenuButton(root);
             ApplyLayout();
             AttachPotionToOrb(root);
+            if (PlatformInfo.IsPortrait)
+                ApplyPortraitLayout(IsMage);
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)
@@ -324,6 +326,75 @@ namespace ShardsOfTheRealm.UI
                 view.Label.enabled = !view.Icon.enabled;
                 views.Add(view);
             }
+        }
+
+        /// <summary>Dik ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı).</summary>
+        public const float PortraitMoveZoneHeight = 0.55f;
+        /// <summary>Dik ekranda yürüme çubuğunun dinlenme yeri (sol alttan, tuval birimi).</summary>
+        public static readonly Vector2 PortraitStickRest = new Vector2(84f, 120f);
+
+        /// <summary>Dik ekranda tuşların yerleri (sağ alttan, tuval birimi; ölçeksiz): tek başparmak sağ altta.</summary>
+        public static readonly (string name, Vector2 position)[] PortraitPositions =
+        {
+            ("Dodge", new Vector2(-60f, 80f)),
+            ("Special", new Vector2(-140f, 66f)),
+            ("ShieldSpecial", new Vector2(-56f, 170f)),
+            (InteractName, new Vector2(-136f, 150f)),
+        };
+
+        /// <summary>Dik ekranda tuşlar bu kat büyük (uzun ekranda başparmağa daha kolay).</summary>
+        public const float PortraitButtonScale = 1.4f;
+        /// <summary>Dik ekranda can küresi şeridi bu kat büyük (üstte yer bol).</summary>
+        public const float PortraitHudScale = 1.35f;
+
+        /// <summary>Dik ekranda büyücü: rün yayı Takla'nın çevresinde; tarifler ve Kullan yayın solunda.</summary>
+        public static readonly (string name, Vector2 position)[] PortraitMagePositions =
+        {
+            ("Dodge", new Vector2(-60f, 80f)),
+            ("Special", new Vector2(-212f, 52f)),
+            ("ShieldSpecial", new Vector2(-212f, 120f)),
+            (InteractName, new Vector2(-204f, 192f)),
+        };
+
+        /// <summary>Dik ekranda rün yayının yarıçapı (Takla'nın merkezinden).</summary>
+        public const float PortraitRuneRing = 88f;
+        private static readonly float[] PortraitRuneAngles = { 90f, 125f, 160f, 195f };
+
+        /// <summary>
+        /// Dik ekran düzeni (SHA-141): yürüme çubuğu ekranın alt yarısında her yerde açılır; tuşlar sağ altta tek başparmağın
+        /// erişeceği yayda. Yatay düzen (ControlScale'li yerler) yalnızca yatayda.
+        /// </summary>
+        private void ApplyPortraitLayout(bool mage)
+        {
+            if (MoveStick != null)
+            {
+                var zone = (RectTransform)MoveStick.transform;
+                zone.anchorMin = Vector2.zero;
+                zone.anchorMax = new Vector2(1f, PortraitMoveZoneHeight);
+                zone.offsetMin = zone.offsetMax = Vector2.zero;
+                var visual = zone.Find("Stick") as RectTransform;
+                if (visual != null)
+                    visual.anchoredPosition = PortraitStickRest;
+                MoveStick.SnapRestToCurrent();
+            }
+            foreach (var view in views)
+                if (view.Spec.Slot != SkillBar.Potion)
+                    view.Fill.transform.parent.localScale = Vector3.one * PortraitButtonScale;
+            foreach (var (name, position) in mage ? PortraitMagePositions : PortraitPositions)
+                foreach (var view in views)
+                    if (view.Spec.Name == name)
+                        ((RectTransform)view.Fill.transform.parent).anchoredPosition = position;
+            if (!mage)
+                return;
+            var center = PortraitPositions[0].position;
+            for (var i = 0; i < ElementButtons.Length; i++)
+                foreach (var view in views)
+                    if (view.Spec.Name == ElementButtons[i].Name)
+                    {
+                        var angle = PortraitRuneAngles[i] * Mathf.Deg2Rad;
+                        ((RectTransform)view.Fill.transform.parent).anchoredPosition =
+                            center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * PortraitRuneRing;
+                    }
         }
 
         /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, iksir sayısı, basılıyken parlama.</summary>
@@ -541,6 +612,8 @@ namespace ShardsOfTheRealm.UI
         /// ekipman); yetenek şeridi gizlenir (simgeleri ve bekleme süreleri tuşlarda), ejderhalar kalkar. Menü şeridi sağ
         /// üstte bölüm levhasının altında, yükseltme simgeleri ve lanet yazısı şeridin altında.
         /// </summary>
+        private bool hudScaled;
+
         public void ApplyLayout()
         {
             var canvas = transform.parent;
@@ -556,6 +629,11 @@ namespace ShardsOfTheRealm.UI
                         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
                         rect.anchoredPosition = TopPanelPosition;
                         rect.sizeDelta = PanelSize;
+                        if (PlatformInfo.IsPortrait && !hudScaled)
+                        {
+                            rect.localScale *= PortraitHudScale;
+                            hudScaled = true;
+                        }
                         break;
                     case "SkillBar":
                         // Kapatılmaz: tuşlar durumunu ondan okuyor; görünmez ve düzende yer kaplamaz.

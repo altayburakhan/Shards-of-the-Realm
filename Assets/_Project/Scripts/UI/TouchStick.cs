@@ -56,6 +56,13 @@ namespace ShardsOfTheRealm.UI
                 restPosition = visual.anchoredPosition;
         }
 
+        /// <summary>Çubuğun dinlenme yerini şimdiki yerine alır (düzen değişince, ör. dik ekran).</summary>
+        public void SnapRestToCurrent()
+        {
+            if (visual != null)
+                restPosition = visual.anchoredPosition;
+        }
+
         private void Awake()
         {
             if (visual != null)
