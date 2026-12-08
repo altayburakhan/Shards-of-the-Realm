@@ -9,11 +9,10 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Yürüme çubuğu: alttaki geniş bölgenin
-    /// neresine dokunulursa orada açılır. Saldırı tuşu yok: karakter yürürken de menzildeki en yakın düşmana kendiliğinden
-    /// saldırır, kalkan kendiliğinden kalkar (SHA-139, TouchCombatAssist). Takla tuşu; bağlamsal tuşlar (SHA-134): Z / R
-    /// yalnızca yetenek varken, Kullan yalnızca yakında bir şey varken görünür; iksir can küresine dokununca içilir.
-    /// Büyücüde üç tuş: büyük Büyü (çubuk kendiliğinden dolar), Takla, küçük Kombo (SHA-146). Sol üstte menü. Tuşlar SkillBar'dan simge ve bekleme kopyalar; hepsi sanal gamepad'e basar.
+    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Hybrid-casual (SHA-154): ekranda yalnızca
+    /// yürüme çubuğu ve sol üstteki menü tuşu. Çubuk ekranın alt kısmının neresine dokunulursa orada açılır. Gerisi
+    /// kendiliğinden (PlayerInputReader, TouchCombatAssist): saldırı, blok, büyü, takla / ışınlanma, yetenekler, iksir ve
+    /// Kullan. Can karakterin tepesinde (PlayerOverheadBar), düşük canda ekran kenarı kızarır (LowHealthEdges).
     /// </summary>
     public class MobileControls : MonoBehaviour
     {
@@ -21,133 +20,24 @@ namespace ShardsOfTheRealm.UI
         public const float StickRadius = 40f;
         public const float StickRange = 34f;
         public const float KnobRadius = 17f;
-        public const float AttackRadius = 34f;
-        public const float BlockRadius = 26f;
-        public const float ButtonRadius = 21f;
         public const float SmallButtonRadius = 16f;
-        /// <summary>
-        /// Dövüş tuşları ve yürüme çubuğu bu oranda küçük çizilir (yerleri de aynı köşeye doğru yaklaşır): telefonda
-        /// ekranın daha azını kaplasınlar. Sol üstteki menü tuşu ölçeksizdir.
-        /// </summary>
+        /// <summary>Yürüme çubuğu bu oranda küçük çizilir (yatay ekranda). Sol üstteki menü tuşu ölçeksizdir.</summary>
         public const float ControlScale = 0.75f;
-        /// <summary>Saldırı / Blok tuşundan bu kadar sürükleyince nişan tam o yöne döner.</summary>
-        public const float AimDragRange = 30f;
         public static readonly Vector2 StickRest = new Vector2(84f, 80f);
-        /// <summary>Yürüme çubuğunun dokunma bölgesi: sol alttan bu genişlik ve yükseklik (ekranın ~%40'ı).</summary>
-        public static readonly Vector2 MoveZoneSize = new Vector2(260f, 210f);
+        /// <summary>Yatay ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı; tuş yok).</summary>
+        public const float MoveZoneHeight = 0.6f;
 
         private static readonly Color FillColor = new Color(0.08f, 0.06f, 0.1f, 0.55f);
         private static readonly Color RimColor = new Color(1f, 0.85f, 0.45f, 0.75f);
-        private static readonly Color DimRimColor = new Color(1f, 0.85f, 0.45f, 0.3f);
         private static readonly Color KnobColor = new Color(1f, 0.85f, 0.45f, 0.65f);
-        private static readonly Color PressedColor = new Color(1f, 0.85f, 0.45f, 0.35f);
-        private static readonly Color CooldownColor = new Color(0f, 0f, 0f, 0.6f);
-        private static readonly Color UnavailableIcon = new Color(1f, 1f, 1f, 0.35f);
-
-        /// <summary>
-        /// Bir tuş: adı, yazısı (simge yoksa görünür), bastığı gamepad kontrolü, köşesi, yeri, yarıçapı, durumunu
-        /// kopyaladığı SkillBar kutusu (-1 yok) ve sürükleyince nişan verip vermediği.
-        /// </summary>
-        public readonly struct ButtonSpec
-        {
-            public readonly string Name;
-            /// <summary>Yazının tr.txt anahtarı (simgesi yoksa düğmede görünür).</summary>
-            public readonly string Label;
-            public readonly string ControlPath;
-            public readonly Vector2 Anchor;
-            public readonly Vector2 Position;
-            public readonly float Radius;
-            public readonly int Slot;
-            public readonly bool Aims;
-
-            public ButtonSpec(string name, string label, string controlPath, Vector2 anchor, Vector2 position, float radius,
-                int slot = -1, bool aims = false)
-            {
-                Name = name;
-                Label = label;
-                ControlPath = controlPath;
-                Anchor = anchor;
-                Position = position;
-                Radius = radius;
-                Slot = slot;
-                Aims = aims;
-            }
-        }
-
-        private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
         private static readonly Vector2 BottomLeft = Vector2.zero;
-
-        /// <summary>Tuşlar; gamepad kontrolleri PlayerInputReader'ın bağlantılarıyla aynı.</summary>
-        public static readonly ButtonSpec[] Buttons =
-        {
-            new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"), "<Gamepad>/buttonSouth", BottomRight, new Vector2(-166f, 48f), DodgeRadius,
-                SkillBar.Dodge),
-            new ButtonSpec("Special", Core.Localization.Loc.Key("skillbar.key.special"), "<Gamepad>/rightShoulder", BottomRight, new Vector2(-152f, 126f), ButtonRadius,
-                SkillBar.Special),
-            new ButtonSpec("ShieldSpecial", Core.Localization.Loc.Key("skillbar.key.shield_special"), "<Gamepad>/leftShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
-                SkillBar.ShieldSpecial),
-            new ButtonSpec(InteractName, Core.Localization.Loc.Key("mobile.interact"), "<Gamepad>/buttonNorth", BottomRight, new Vector2(-36f, 152f), InteractRadius),
-        };
-
-        public const string InteractName = "Interact";
-        public const float DodgeRadius = 24f;
-        public const float InteractRadius = 23f;
-
-        /// <summary>
-        /// İksir (SHA-148): can arayüzde olmadığı için küçük bağlamsal tuş; yalnızca iksir varken ve can eksikken görünür.
-        /// Simge, kalan sayı ve bekleme SkillBar'ın iksir kutusundan.
-        /// </summary>
-        public static readonly ButtonSpec PotionButton =
-            new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"), "<Gamepad>/dpad/up", BottomRight, new Vector2(-236f, 40f), PotionRadius,
-                SkillBar.Potion);
-        public const float PotionRadius = 20f;
-
-        /// <summary>İksir tuşunun yeri: savaşçı / büyücü, yatay / dik (Taklanın solunda).</summary>
-        public static readonly Vector2 PotionMage = new Vector2(-254f, 40f);
-        public static readonly Vector2 PortraitPotion = new Vector2(-212f, 70f);
-        public static readonly Vector2 PortraitPotionMage = new Vector2(-270f, 58f);
-
-        /// <summary>Büyücüde (yatay) tuş yerleri: büyük Büyü tuşu köşede, Takla solunda, küçük Kombo üstünde (SHA-146).</summary>
-        public static readonly (string name, Vector2 position)[] MagePositions =
-        {
-            ("Special", new Vector2(-84f, 74f)),
-            ("Dodge", new Vector2(-186f, 44f)),
-            ("ShieldSpecial", new Vector2(-150f, 140f)),
-        };
-
-        /// <summary>Telefonda büyücünün Büyü tuşu (Special) diğerlerinden bu kat büyük (SHA-146).</summary>
-        public const float MageCastScale = 1.4f;
-        /// <summary>Kombo tuşu (ShieldSpecial) bu kat küçük.</summary>
-        public const float MageComboScale = 0.85f;
-
-        /// <summary>Büyü tuşu basılı tutulup çevre atışı hazır olunca kenarının rengi.</summary>
-        private static readonly Color AroundReadyColor = new Color(0.45f, 0.95f, 1f, 0.95f);
 
         [SerializeField] private Font font;
 
         private static Sprite circleSprite;
         private static Sprite ringSprite;
         private readonly List<GameObject> built = new List<GameObject>();
-        private readonly List<ButtonView> views = new List<ButtonView>();
-        private SkillBar skillBar;
-
-        /// <summary>Bir tuşun görüntüsü: SkillBar kutusundan simge, bekleme, süre ve parlama kopyalanır.</summary>
-        private sealed class ButtonView
-        {
-            public ButtonSpec Spec;
-            public Image Fill;
-            public Image Rim;
-            public Image Icon;
-            public Image Cooldown;
-            public Text Label;
-            public Text Timer;
-            public Text Count;
-            public TouchStick Aim;
-            public GameObject AimKnob;
-        }
-
         public bool IsBuilt => built.Count > 0;
-        public int ButtonCount => views.Count;
 
         /// <summary>Yürüme çubuğu (testler ve önizleme için).</summary>
         public TouchStick MoveStick { get; private set; }
@@ -172,107 +62,23 @@ namespace ShardsOfTheRealm.UI
                 return;
             var root = (RectTransform)transform;
             MoveStick = BuildMoveStick(root);
-            foreach (var spec in Buttons)
-                views.Add(BuildButton(root, spec));
-            if (IsMage)
-                BuildMageButtons(root);
             MenuButton(root);
             ApplyLayout();
             if (PlatformInfo.IsPortrait)
-                ApplyPortraitLayout(IsMage);
-            BuildPotionAndHealth(root, IsMage);
-            if (IsMage)
-                SizeMageButtons();
+                ApplyPortraitLayout();
+            AttachHealth();
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)
                 reader.TouchControls = true;
         }
 
-        private void Update()
-        {
-            if (views.Count == 0)
-                return;
-            if (skillBar == null && (skillBar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include)) == null)
-                return;
-            if (interactor == null)
-                interactor = FindFirstObjectByType<PlayerInteractor>();
-            var mage = SkillBarIsMage;
-            foreach (var view in views)
-            {
-                SetShown(view, ShouldShow(view, mage));
-                Mirror(view);
-            }
-        }
-
-        private PlayerInteractor interactor;
-        private MageCasting caster;
-
-        private MageCasting Caster => caster != null ? caster : caster = FindFirstObjectByType<MageCasting>();
-
-        private bool SkillBarIsMage => skillBar != null && skillBar.MageMode;
-
         /// <summary>
-        /// Bağlamsal tuşlar (SHA-134): Kullan yalnızca yakında kullanılacak bir şey varken; Z / R savaşçıda yalnızca takılı
-        /// kılıcın / kalkanın yeteneği varken görünür (büyücüde Büyü ve Kombo hep görünür).
+        /// Canı karakterin tepesindeki çubuğa (PlayerOverheadBar) taşır ve düşük can uyarısını (LowHealthEdges) kurar
+        /// (SHA-148). İksir kendiliğinden içilir (SHA-153).
         /// </summary>
-        private bool ShouldShow(ButtonView view, bool mage)
+        private void AttachHealth()
         {
-            switch (view.Spec.Name)
-            {
-                case InteractName:
-                    return interactor != null && interactor.Focused != null;
-                case "Potion":
-                    return PotionWanted();
-                case "Special":
-                case "ShieldSpecial":
-                    return mage || skillBar.IsAvailable(view.Spec.Slot);
-                default:
-                    return true;
-            }
-        }
-
-        private PotionBelt belt;
-        private Health playerHealth;
-
-        /// <summary>İksir tuşu: iksir var ve can eksik.</summary>
-        private bool PotionWanted()
-        {
-            if (belt == null || playerHealth == null)
-            {
-                var reader = FindFirstObjectByType<PlayerInputReader>();
-                if (reader == null)
-                    return false;
-                belt = reader.GetComponent<PotionBelt>();
-                playerHealth = reader.GetComponent<Health>();
-                if (belt == null || playerHealth == null)
-                    return false;
-            }
-            return belt.Count > 0 && playerHealth.Current < playerHealth.Max;
-        }
-
-        private static void SetShown(ButtonView view, bool shown)
-        {
-            var go = view.Fill.transform.parent.gameObject;
-            if (go.activeSelf != shown)
-                go.SetActive(shown);
-        }
-
-        /// <summary>
-        /// İksir tuşunu kurar (Taklanın solunda), telefonda canı karakterin tepesindeki çubuğa (PlayerOverheadBar) taşır ve
-        /// düşük can uyarısını (LowHealthEdges) kurar (SHA-148).
-        /// </summary>
-        private void BuildPotionAndHealth(RectTransform root, bool mage)
-        {
-            var view = BuildButton(root, PotionButton);
-            views.Add(view);
-            var rect = (RectTransform)view.Fill.transform.parent;
-            var portrait = PlatformInfo.IsPortrait;
-            rect.anchoredPosition = portrait ? (mage ? PortraitPotionMage : PortraitPotion)
-                : (mage ? PotionMage : PotionButton.Position) * ControlScale;
-            if (portrait)
-                rect.localScale = Vector3.one * PortraitButtonScale;
-
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)
                 PlayerOverheadBar.Attach(reader.gameObject);
@@ -281,118 +87,15 @@ namespace ShardsOfTheRealm.UI
                 gameObject.AddComponent<LowHealthEdges>().Bind(canvas);
         }
 
-        /// <summary>Oyuncu büyücü mü (büyü bileşeni açık)?</summary>
-        private static bool IsMage
-        {
-            get
-            {
-                var caster = FindFirstObjectByType<Gameplay.Player.MageCasting>();
-                return caster != null && caster.enabled;
-            }
-        }
-
-        /// <summary>
-        /// Büyücü düzeni (yatay): Büyü, Takla ve Kombo tuşlarının yerleri; temel ok kendiliğinden atılır (SHA-139), ok
-        /// kombonun sıradaki elementini çubuğa ekler (SHA-145).
-        /// </summary>
-        private void BuildMageButtons(RectTransform root)
-        {
-            foreach (var (name, position) in MagePositions)
-                foreach (var view in views)
-                    if (view.Spec.Name == name)
-                        ((RectTransform)view.Fill.transform.parent).anchoredPosition = position * ControlScale;
-        }
-
-        /// <summary>Büyücüde Büyü tuşu büyük, Kombo tuşu küçük (yatay ve dik düzenin üstüne).</summary>
-        private void SizeMageButtons()
-        {
-            foreach (var view in views)
-            {
-                var rect = view.Fill.transform.parent;
-                if (view.Spec.Slot == SkillBar.Special)
-                    rect.localScale *= MageCastScale;
-                else if (view.Spec.Slot == SkillBar.ShieldSpecial)
-                    rect.localScale *= MageComboScale;
-            }
-        }
-
-        /// <summary>
-        /// Telefonda büyücü (SHA-146): Büyü tuşu çubuğun dolumunu gösterir (koyu örtü doldukça çekilir, sayı, dolunca
-        /// kenar parlar; simge çubuktaki ilk büyü). Kombo tuşu seçili kombonun sonucunu gösterir.
-        /// </summary>
-        private bool MirrorMage(ButtonView view)
-        {
-            var caster = Caster;
-            if (caster == null || !skillBar.MageMode)
-                return false;
-            var slot = view.Spec.Slot;
-            if (slot == SkillBar.Special)
-            {
-                var queue = caster.Queue;
-                var icon = !queue.IsEmpty ? Gameplay.Player.MageCasting.ElementIcon(queue[0])
-                    : Gameplay.Player.MageCasting.ElementIcon(caster.ComboResult);
-                SetIcon(view, icon);
-                var charge = queue.Capacity > 0 ? (float)queue.Count / queue.Capacity : 0f;
-                view.Icon.color = queue.IsEmpty ? UnavailableIcon : Color.white;
-                view.Cooldown.fillAmount = 1f - charge;
-                view.Timer.text = string.Empty;
-                view.Rim.color = queue.IsFull ? AroundReadyColor : queue.IsEmpty ? DimRimColor : RimColor;
-                view.Fill.color = queue.IsFull ? PressedColor : FillColor;
-                return true;
-            }
-            if (slot == SkillBar.ShieldSpecial)
-            {
-                SetIcon(view, Gameplay.Player.MageCasting.ElementIcon(caster.ComboResult));
-                view.Icon.color = Color.white;
-                view.Cooldown.fillAmount = 0f;
-                view.Timer.text = string.Empty;
-                view.Rim.color = RimColor;
-                view.Fill.color = FillColor;
-                return true;
-            }
-            return false;
-        }
-
-        private static void SetIcon(ButtonView view, Sprite icon)
-        {
-            if (view.Icon.sprite != icon)
-                view.Icon.sprite = icon;
-            view.Icon.enabled = icon != null;
-            view.Label.enabled = icon == null;
-        }
-
         /// <summary>Dik ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı).</summary>
         public const float PortraitMoveZoneHeight = 0.55f;
         /// <summary>Dik ekranda yürüme çubuğunun dinlenme yeri (sol alttan, tuval birimi).</summary>
         public static readonly Vector2 PortraitStickRest = new Vector2(84f, 120f);
 
-        /// <summary>Dik ekranda tuşların yerleri (sağ alttan, tuval birimi; ölçeksiz): tek başparmak sağ altta.</summary>
-        public static readonly (string name, Vector2 position)[] PortraitPositions =
-        {
-            ("Dodge", new Vector2(-60f, 80f)),
-            ("Special", new Vector2(-140f, 66f)),
-            ("ShieldSpecial", new Vector2(-56f, 170f)),
-            (InteractName, new Vector2(-136f, 150f)),
-        };
-
-        /// <summary>Dik ekranda tuşlar bu kat büyük (uzun ekranda başparmağa daha kolay).</summary>
-        public const float PortraitButtonScale = 1.4f;
-
-        /// <summary>Dik ekranda büyücü: büyük Büyü köşede, Takla solunda, Kombo üstünde, Kullan Taklanın üstünde.</summary>
-        public static readonly (string name, Vector2 position)[] PortraitMagePositions =
-        {
-            ("Special", new Vector2(-78f, 104f)),
-            ("Dodge", new Vector2(-184f, 62f)),
-            ("ShieldSpecial", new Vector2(-62f, 214f)),
-            (InteractName, new Vector2(-180f, 168f)),
-        };
-
-
         /// <summary>
-        /// Dik ekran düzeni (SHA-141): yürüme çubuğu ekranın alt yarısında her yerde açılır; tuşlar sağ altta tek başparmağın
-        /// erişeceği yayda. Yatay düzen (ControlScale'li yerler) yalnızca yatayda.
+        /// Dik ekran düzeni (SHA-141): yürüme çubuğu ekranın alt yarısında her yerde açılır.
         /// </summary>
-        private void ApplyPortraitLayout(bool mage)
+        private void ApplyPortraitLayout()
         {
             if (MoveStick != null)
             {
@@ -405,52 +108,16 @@ namespace ShardsOfTheRealm.UI
                     visual.anchoredPosition = PortraitStickRest;
                 MoveStick.SnapRestToCurrent();
             }
-            foreach (var view in views)
-                if (view.Spec.Slot != SkillBar.Potion)
-                    view.Fill.transform.parent.localScale = Vector3.one * PortraitButtonScale;
-            foreach (var (name, position) in mage ? PortraitMagePositions : PortraitPositions)
-                foreach (var view in views)
-                    if (view.Spec.Name == name)
-                        ((RectTransform)view.Fill.transform.parent).anchoredPosition = position;
-        }
-
-        /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, iksir sayısı, basılıyken parlama.</summary>
-        private void Mirror(ButtonView view)
-        {
-            var slot = view.Spec.Slot;
-            if (slot < 0 || MirrorMage(view))
-                return;
-            var icon = skillBar.IconOf(slot);
-            if (view.Icon.sprite != icon)
-                view.Icon.sprite = icon;
-            view.Icon.enabled = icon != null;
-            view.Label.enabled = icon == null;
-            var available = skillBar.IsAvailable(slot);
-            // Büyücü: tarif tuşu kayıt yokken soluk (basılı tutunca çubuktaki dizilimi kaydeder).
-            var mage = skillBar.MageMode && Caster != null;
-            if (mage && (slot == SkillBar.Special || slot == SkillBar.ShieldSpecial))
-                {
-                var recipe = Caster.Recipe(slot == SkillBar.Special ? 0 : 1);
-                available &= recipe != null && recipe.Count > 0;
-            }
-            view.Icon.color = available ? Color.white : UnavailableIcon;
-            view.Rim.color = available ? RimColor : DimRimColor;
-            view.Cooldown.fillAmount = skillBar.FillOf(slot);
-            view.Timer.text = skillBar.TimerOf(slot);
-            var held = view.Aim != null && view.Aim.IsHeld;
-            // Nişan topuzu yalnızca parmak tuşu tutarken görünür (yoksa yazının üstüne biner).
-            if (view.AimKnob != null && view.AimKnob.activeSelf != held)
-                view.AimKnob.SetActive(held);
-            view.Fill.color = held || skillBar.IsActive(slot) ? PressedColor : FillColor;
-            if (view.Count != null)
-                view.Count.text = skillBar.CountOf(slot);
         }
 
         /// <summary>Yürüme çubuğu: görünmez geniş bölge; dokunulan yerde çubuk açılır, bırakınca dinlenme yerine döner.</summary>
         private TouchStick BuildMoveStick(RectTransform root)
         {
-            var zone = HudFactory.Rect(root, "MoveZone", BottomLeft, Vector2.zero, MoveZoneSize);
+            var zone = HudFactory.Rect(root, "MoveZone", BottomLeft, Vector2.zero, Vector2.zero);
             zone.pivot = Vector2.zero;
+            zone.anchorMin = Vector2.zero;
+            zone.anchorMax = new Vector2(1f, MoveZoneHeight);
+            zone.offsetMin = zone.offsetMax = Vector2.zero;
             built.Add(zone.gameObject);
             var hit = zone.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
@@ -467,63 +134,6 @@ namespace ShardsOfTheRealm.UI
             stick.Configure("<Gamepad>/leftStick", visual, knob, StickRange * ControlScale, isFloating: true);
             go.SetActive(true);
             return stick;
-        }
-
-        private ButtonView BuildButton(RectTransform root, ButtonSpec spec)
-        {
-            var radius = spec.Radius * ControlScale;
-            var rect = HudFactory.Rect(root, spec.Name, spec.Anchor, spec.Position * ControlScale, Vector2.one * radius * 2f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            built.Add(rect.gameObject);
-            var view = new ButtonView { Spec = spec };
-            view.Fill = Circle(rect, "Fill", radius, FillColor);
-            view.Fill.raycastTarget = true;
-
-            // Simge 16 px'lik pikseller tam kat büyüsün: tuşun yarıçapına göre 16 ya da 32.
-            var iconSize = spec.Radius >= 30f ? 32f : 16f;
-            view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * iconSize);
-            view.Icon.raycastTarget = false;
-            view.Icon.enabled = false;
-            Center(view.Icon.rectTransform);
-
-            view.Cooldown = Circle(rect, "Cooldown", radius, CooldownColor);
-            view.Cooldown.type = Image.Type.Filled;
-            view.Cooldown.fillMethod = Image.FillMethod.Radial360;
-            view.Cooldown.fillOrigin = (int)Image.Origin360.Top;
-            view.Cooldown.fillClockwise = false;
-            view.Cooldown.fillAmount = 0f;
-            view.Rim = Circle(rect, "Rim", radius, RimColor, ring: true);
-
-            view.Label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
-            LocalizedText.Set(view.Label, spec.Label);
-            UiFactory.Stretch(view.Label.rectTransform);
-            view.Timer = HudFactory.Label(rect, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
-            UiFactory.Stretch(view.Timer.rectTransform);
-            if (spec.Slot == SkillBar.Potion || spec.Slot == SkillBar.Dodge)
-            {
-                view.Count = HudFactory.Label(rect, "Count", font, 8, TextAnchor.LowerRight, HudFactory.KeyText);
-                UiFactory.Stretch(view.Count.rectTransform);
-            }
-            // Yazılar da tuşla birlikte küçülür (yoksa "Kullan" gibi uzun adlar küçük tuştan taşar).
-            foreach (var text in rect.GetComponentsInChildren<Text>(true))
-                Shrink(text.rectTransform);
-
-            var go = view.Fill.gameObject;
-            go.SetActive(false);
-            go.AddComponent<OnScreenButton>().controlPath = spec.ControlPath;
-            // Oyuncu basışı aynı karede okusun (sanal gamepad bir kare geç işler).
-            go.AddComponent<TouchButtonBridge>().Configure(spec.ControlPath);
-            if (spec.Aims)
-            {
-                // Tuşun içindeki küçük topuz parmağın çektiği yönü gösterir.
-                var knob = Circle(rect, "AimKnob", 6f, KnobColor).rectTransform;
-                view.AimKnob = knob.gameObject;
-                view.AimKnob.SetActive(false);
-                view.Aim = go.AddComponent<TouchStick>();
-                view.Aim.Configure("<Gamepad>/rightStick", null, knob, AimDragRange, isFloating: false);
-            }
-            go.SetActive(true);
-            return view;
         }
 
         /// <summary>Sol üstteki menü tuşunun altında açılan düğmeler: envanter, harita, yetenek ağacı, ayarlar, duraklat.</summary>

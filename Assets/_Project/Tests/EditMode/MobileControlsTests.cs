@@ -50,8 +50,8 @@ namespace ShardsOfTheRealm.Tests
 
                 PlatformInfo.Override = true;
                 Assert.IsTrue(controls.BuildIfMobile());
-                Assert.AreEqual(3, controls.GetComponentsInChildren<TouchStick>().Length, "Yürüme çubuğu + Saldırı ve Blok nişanı");
-                Assert.AreEqual(MobileControls.Buttons.Length, controls.GetComponentsInChildren<OnScreenButton>().Length);
+                Assert.AreEqual(1, controls.GetComponentsInChildren<TouchStick>().Length, "Yalnızca yürüme çubuğu");
+                Assert.AreEqual(0, controls.GetComponentsInChildren<OnScreenButton>().Length, "Dövüş tuşu yok (SHA-154)");
                 Assert.AreEqual("<Gamepad>/leftStick", controls.MoveStick.controlPath);
                 Assert.AreEqual(new Vector2(0f, 1f), panel.anchorMin, "Telefonda HUD sol üstte");
                 var skillBar = panel.GetComponentInChildren<SkillBar>();
@@ -63,27 +63,6 @@ namespace ShardsOfTheRealm.Tests
                 Object.DestroyImmediate(canvas);
                 Object.DestroyImmediate(player);
             }
-        }
-
-        [Test]
-        public void MageButtons_DoNotOverlap()
-        {
-            // Telefonda büyücünün üç tuşu (SHA-146): Büyü (büyük), Takla, Kombo (küçük).
-            var positions = MobileControls.MagePositions;
-            Assert.AreEqual(3, positions.Length);
-            float RadiusOf(string name)
-            {
-                foreach (var spec in MobileControls.Buttons)
-                    if (spec.Name == name)
-                        return spec.Radius * (name == "Special" ? MobileControls.MageCastScale : name == "ShieldSpecial" ? MobileControls.MageComboScale : 1f);
-                return 0f;
-            }
-            for (var i = 0; i < positions.Length; i++)
-                for (var j = i + 1; j < positions.Length; j++)
-                {
-                    var gap = Vector2.Distance(positions[i].position, positions[j].position) - RadiusOf(positions[i].name) - RadiusOf(positions[j].name);
-                    Assert.Greater(gap, 4f, positions[i].name + " ile " + positions[j].name + " çakışıyor");
-                }
         }
     }
 }

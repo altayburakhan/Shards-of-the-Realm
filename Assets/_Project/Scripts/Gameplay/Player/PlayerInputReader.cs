@@ -504,6 +504,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ownHealth.Current <= ownHealth.Max * AutoPotionFraction)
                 (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
 
+            AutoHazardDodge(move);
+
             var target = interactor != null && interactor.isActiveAndEnabled ? interactor.Focused : null;
             if (target is INoAutoInteract || move.sqrMagnitude > 0.04f || target == null || !target.CanInteract)
             {
@@ -520,6 +522,32 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return;
             lingerTarget = null;
             interactor.TryInteract();
+        }
+
+        /// <summary>Telefonda yürünen yönde bu kadar ileride tehlike (diken, çukur) varsa kendiliğinden takla (birim).</summary>
+        public const float HazardLookAhead = 0.6f;
+        public const float HazardProbeRadius = 0.25f;
+
+        private readonly Collider2D[] hazardHits = new Collider2D[8];
+
+        /// <summary>
+        /// Telefonda takla tuşu yok (SHA-154): yürürken önüne diken ya da çukur (IHazardZone) gelirse kendiliğinden o yöne
+        /// takla atılır (büyücüde ışınlanma). Tüneli kapatan diken böyle geçilir.
+        /// </summary>
+        private void AutoHazardDodge(Vector2 move)
+        {
+            if (dodge == null || !dodge.enabled || dodge.IsDodging || move.sqrMagnitude < 0.25f ||
+                (stagger != null && stagger.IsStunned))
+                return;
+            var probe = (Vector2)transform.position + move.normalized * HazardLookAhead;
+            var count = Physics2D.OverlapCircle(probe, HazardProbeRadius, ContactFilter2D.noFilter, hazardHits);
+            for (var i = 0; i < count; i++)
+            {
+                if (hazardHits[i] == null || hazardHits[i].GetComponentInParent<Combat.IHazardZone>() == null)
+                    continue;
+                dodge.TryDodge(move);
+                return;
+            }
         }
 
         /// <summary>Telefonda savaşçı yetenekleri bu kadar yakında düşman varken kendiliğinden (birim).</summary>
