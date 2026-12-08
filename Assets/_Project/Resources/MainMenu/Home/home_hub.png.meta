@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4b1817a7c6a1425792b333ca786e2650
+guid: 61b27490e0df47c29e45789a65014f50
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: 5944269300864554067
-    second: home_play_0
+    second: home_hub_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -141,7 +141,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: home_play_0
+      name: home_hub_0
       rect:
         serializedVersion: 2
         x: 1
