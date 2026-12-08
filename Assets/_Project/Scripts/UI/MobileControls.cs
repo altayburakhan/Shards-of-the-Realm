@@ -96,7 +96,7 @@ namespace ShardsOfTheRealm.UI
         public const float InteractRadius = 23f;
 
         /// <summary>
-        /// İksir (SHA-134): ayrı tuş yerine can küresine dokununca içilir; kürenin sağ altında iksir simgesi, kalan sayı ve
+        /// İksir (SHA-134): ayrı tuş yerine can küresine dokununca içilir; kürenin sağ üstünde iksir simgesi, kalan sayı ve
         /// bekleme gösteren küçük rozet. Küre "HealthBar" nesnesidir (HudBuilder).
         /// </summary>
         public static readonly ButtonSpec PotionButton =
@@ -107,28 +107,40 @@ namespace ShardsOfTheRealm.UI
         public const string OrbTapName = "PotionTap";
 
         /// <summary>
-        /// Blok tuşunun yerindeki büyücü tuşu "Çevre" (çevrene atar). Savaşçıda telefonda Blok tuşu yok: kalkan darbe
-        /// inmek üzereyken kendiliğinden kalkar (SHA-133, TouchCombatAssist).
-        /// </summary>
-        public static readonly ButtonSpec AroundButton =
-            new ButtonSpec("Block", Core.Localization.Loc.Key("mobile.around"), "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 50f), BlockRadius,
-                SkillBar.Shield, aims: true);
-
-        /// <summary>
-        /// Büyücünün element düğmeleri (SHA-41): sağdaki tuş kümesinin solunda yay biçiminde Ateş, Su, Yıldırım, Toprak;
-        /// PlayerInputReader.ElementGamepadPaths'e basar. Yalnızca büyücüde kurulur.
+        /// Büyücünün rün halkası (SHA-135): Ateş, Su, Yıldırım, Toprak Büyü tuşunun sol üstünde yay biçiminde, başparmak
+        /// ründen Büyü'ye kayabilsin; PlayerInputReader.ElementGamepadPaths'e basar. Yalnızca büyücüde kurulur.
         /// </summary>
         public static readonly ButtonSpec[] ElementButtons =
         {
-            new ButtonSpec("ElementFire", Core.Localization.Loc.Key("mobile.element_fire"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[0],
-                BottomRight, new Vector2(-232f, 36f), ButtonRadius),
-            new ButtonSpec("ElementWater", Core.Localization.Loc.Key("mobile.element_water"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[1],
-                BottomRight, new Vector2(-252f, 88f), ButtonRadius),
-            new ButtonSpec("ElementLightning", Core.Localization.Loc.Key("mobile.element_lightning"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[2],
-                BottomRight, new Vector2(-236f, 140f), ButtonRadius),
-            new ButtonSpec("ElementEarth", Core.Localization.Loc.Key("mobile.element_earth"), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[3],
-                BottomRight, new Vector2(-198f, 178f), ButtonRadius),
+            Rune("ElementFire", "mobile.element_fire", 0, 90f),
+            Rune("ElementWater", "mobile.element_water", 1, 125f),
+            Rune("ElementLightning", "mobile.element_lightning", 2, 160f),
+            Rune("ElementEarth", "mobile.element_earth", 3, 195f),
         };
+
+        /// <summary>Rünlerin Büyü tuşunun merkezinden uzaklığı ve yarıçapı (ölçeksiz birim).</summary>
+        public const float RuneRingRadius = 58f;
+        public const float RuneRadius = 16f;
+
+        private static ButtonSpec Rune(string name, string label, int element, float degrees)
+        {
+            var center = Buttons[0].Position;
+            var angle = degrees * Mathf.Deg2Rad;
+            var position = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * RuneRingRadius;
+            return new ButtonSpec(name, Core.Localization.Loc.Key(label), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[element],
+                BottomRight, position, RuneRadius);
+        }
+
+        /// <summary>Büyücüde rün halkasına yer açmak için yeri değişen tuşlar: ışınlanma ve Z / R tarifleri.</summary>
+        public static readonly (string name, Vector2 position)[] MagePositions =
+        {
+            ("Dodge", new Vector2(-196f, 44f)),
+            ("Special", new Vector2(-182f, 118f)),
+            ("ShieldSpecial", new Vector2(-142f, 176f)),
+        };
+
+        /// <summary>Büyü tuşu basılı tutulup çevre atışı hazır olunca kenarının rengi.</summary>
+        private static readonly Color AroundReadyColor = new Color(0.45f, 0.95f, 1f, 0.95f);
 
         [SerializeField] private Font font;
 
@@ -209,6 +221,11 @@ namespace ShardsOfTheRealm.UI
         }
 
         private PlayerInteractor interactor;
+        private PlayerInputReader reader;
+        private MageCasting caster;
+
+        private PlayerInputReader Reader => reader != null ? reader : reader = FindFirstObjectByType<PlayerInputReader>();
+        private MageCasting Caster => caster != null ? caster : caster = FindFirstObjectByType<MageCasting>();
 
         private bool SkillBarIsMage => skillBar != null && skillBar.MageMode;
 
@@ -263,8 +280,9 @@ namespace ShardsOfTheRealm.UI
             }
             built.Remove(badge.gameObject);
             badge.SetParent(orb, false);
-            badge.anchorMin = badge.anchorMax = new Vector2(1f, 0f);
-            badge.anchoredPosition = new Vector2(-4f, 4f);
+            // Sağ üst: alttaki can yazısının ve sağdaki hilallerin üstüne binmesin.
+            badge.anchorMin = badge.anchorMax = new Vector2(1f, 1f);
+            badge.anchoredPosition = new Vector2(-4f, -4f);
             built.Add(badge.gameObject);
 
             var tap = HudFactory.Rect(orb, OrbTapName, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -291,12 +309,15 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Büyücü düzeni: element düğmeleri (simgeleriyle), Saldırı tuşu "Büyü" (bırakınca nişan yönüne atar), Blok tuşu
-        /// "Çevre" (çevrene atar). Işınlanma, Z / R tarif tuşları ve iksir savaşçınınkiyle aynı yerde.
+        /// Büyücü düzeni: Büyü tuşunun çevresinde rün halkası (element simgeleriyle); Büyü tuşu dokununca en yakın düşmana,
+        /// basılı tutup bırakınca çevrene atar (ayrı Çevre tuşu yok). Işınlanma ve Z / R tarifleri halkanın dışında.
         /// </summary>
         private void BuildMageButtons(RectTransform root)
         {
-            views.Add(BuildButton(root, AroundButton));
+            foreach (var (name, position) in MagePositions)
+                foreach (var view in views)
+                    if (view.Spec.Name == name)
+                        ((RectTransform)view.Fill.transform.parent).anchoredPosition = position * ControlScale;
             for (var i = 0; i < ElementButtons.Length; i++)
             {
                 var view = BuildButton(root, ElementButtons[i]);
@@ -324,8 +345,22 @@ namespace ShardsOfTheRealm.UI
             view.Icon.enabled = icon != null;
             view.Label.enabled = icon == null;
             var available = skillBar.IsAvailable(slot);
+            // Büyücü: tarif tuşu kayıt yokken soluk (basılı tutunca çubuktaki dizilimi kaydeder).
+            var mage = skillBar.MageMode && Caster != null;
+            if (mage && (slot == SkillBar.Special || slot == SkillBar.ShieldSpecial))
+                {
+                var recipe = Caster.Recipe(slot == SkillBar.Special ? 0 : 1);
+                available &= recipe != null && recipe.Count > 0;
+            }
             view.Icon.color = available ? Color.white : UnavailableIcon;
             view.Rim.color = available ? RimColor : DimRimColor;
+            // Büyücü: Büyü tuşu sürüklenmeden basılı tutuldukça kenarı camgöbeğine döner; dolunca bırakmak çevrene atar.
+            if (mage && slot == SkillBar.Sword && Reader != null)
+            {
+                var charge = Reader.TouchAroundCharge;
+                if (charge > 0f)
+                    view.Rim.color = charge >= 1f ? AroundReadyColor : Color.Lerp(RimColor, AroundReadyColor, charge * 0.5f);
+            }
             view.Cooldown.fillAmount = skillBar.FillOf(slot);
             view.Timer.text = skillBar.TimerOf(slot);
             var held = view.Aim != null && view.Aim.IsHeld;
