@@ -76,6 +76,7 @@ namespace ShardsOfTheRealm.EditorTools
             if (!SwitchToAndroid())
                 return "Platform Android'e geçirilemedi";
             EditorUserBuildSettings.buildAppBundle = false;
+            ResolveAndroidDependencies();
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ApkPath));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
@@ -89,6 +90,29 @@ namespace ShardsOfTheRealm.EditorTools
                 summary.totalTime.ToString(@"mm\:ss") + " · " + summary.totalErrors + " hata";
             Debug.Log("Android APK: " + result + " · " + ApkPath);
             return result;
+        }
+
+        /// <summary>
+        /// Firebase'in Android kütüphanelerini (SHA-127) Gradle şablonlarına (Assets/Plugins/Android) yazar: External
+        /// Dependency Manager'ın çözücüsü pencere açmadan, eşzamanlı çalışır. Paket yoksa bir şey yapmaz.
+        /// </summary>
+        public static void ResolveAndroidDependencies()
+        {
+            System.Type resolver = null;
+            foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+            {
+                resolver = assembly.GetType("GooglePlayServices.PlayServicesResolver");
+                if (resolver != null)
+                    break;
+            }
+            var resolve = resolver?.GetMethod("ResolveSync", new[] { typeof(bool) });
+            if (resolve == null)
+            {
+                Debug.LogWarning("Android bağımlılık çözücüsü (External Dependency Manager) bulunamadı.");
+                return;
+            }
+            var ok = (bool)resolve.Invoke(null, new object[] { true });
+            Debug.Log("Android bağımlılıkları: " + (ok ? "çözüldü" : "ÇÖZÜLEMEDİ"));
         }
 
         /// <summary>Android ayarlarını uygular ve etkin platformu Android yapar (asset'ler yeniden içe aktarılır, uzun sürer).</summary>

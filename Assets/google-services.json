@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "529729605399",
+    "project_id": "shards-of-the-realm",
+    "storage_bucket": "shards-of-the-realm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:529729605399:android:b8d39afa04deafb8cfb152",
+        "android_client_info": {
+          "package_name": "com.altayburakhan.shardsoftherealm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo0MDUVMaMqfD2po7JaS2OW3qYpZp5_o8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
