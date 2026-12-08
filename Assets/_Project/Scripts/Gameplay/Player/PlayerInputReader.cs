@@ -448,6 +448,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (TouchControls && mage && dodge != null && dodge.enabled &&
                 TouchCombatAssist.ThreatIncoming(transform, TouchCombatAssist.EvadeLead, out var threat))
                 dodge.TryDodge(EvadeDirection(threat, move));
+            else if (TouchControls && mage && nearestEnemy.HasValue && enemyDistance <= caster.BoltRange)
+                AutoEchoBlink(nearestEnemy.Value, move);
             if (attack && mage && TouchControls)
                 caster.TryCastBasic();
             else if (attack && mage)
@@ -589,10 +591,34 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         /// <summary>Dolu çubuğu atar: kuşatılmışsa çevreye, yoksa menzildeki en güçlü hedefe (SHA-150).</summary>
+        /// <summary>Yörünge kartı varken telefonda çevreye atış bu kadar düşmanda (SHA-156; yoksa SurroundCount).</summary>
+        public const int OrbitSurroundCount = 2;
+
+        private MageEcho echo;
+
+        /// <summary>
+        /// Telefonda (SHA-156): Yankı dolunca savaşta ilk fırsatta yana ışınlanır, hayalet hemen kalır (Ayna Rünü işe yarasın).
+        /// Yan, yürünen yöne göre seçilir; düşmana doğru gidilmez.
+        /// </summary>
+        private void AutoEchoBlink(Vector2 towardEnemy, Vector2 move)
+        {
+            if (dodge == null || !dodge.enabled || dodge.IsDodging)
+                return;
+            if (echo == null && (echo = GetComponent<MageEcho>()) == null)
+                return;
+            if (!echo.isActiveAndEnabled || !echo.IsFull)
+                return;
+            var side = new Vector2(-towardEnemy.y, towardEnemy.x).normalized;
+            if (Vector2.Dot(side, move) < 0f)
+                side = -side;
+            dodge.TryDodge(EvadeDirection(towardEnemy, side));
+        }
+
         private bool TryAutoCastCharged()
         {
             var from = (Vector2)transform.position;
-            if (TouchCombatAssist.EnemiesWithin(from, TouchCombatAssist.SurroundRadius) >= TouchCombatAssist.SurroundCount)
+            var surround = caster.HasOrbit ? OrbitSurroundCount : TouchCombatAssist.SurroundCount;
+            if (TouchCombatAssist.EnemiesWithin(from, TouchCombatAssist.SurroundRadius) >= surround)
                 return caster.TryCastCharged(true);
             var target = TouchCombatAssist.PriorityTargetDirection(from, caster.BoltRange * TouchCombatAssist.AutoCastRangeFraction, out _);
             if (!target.HasValue)

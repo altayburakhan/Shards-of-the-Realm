@@ -92,6 +92,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private void OnPathsCleared() => SetPath(ElementPaths.DefaultPath);
 
+        /// <summary>Yörünge kartı alınmış mı (telefonda çevreye atış daha az düşmanda; SHA-156).</summary>
+        public bool HasOrbit => StatInt(PlayerStat.OrbitOrbs) > 0;
+
         /// <summary>Yalnızca temel ok (çubuğa dokunmaz): telefondaki kendiliğinden atış.</summary>
         public bool TryCastBasic() => Cast(null, false, false, 1f);
 
