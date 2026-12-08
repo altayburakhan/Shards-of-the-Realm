@@ -8,12 +8,13 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Telefonda (dik ekran) Kamp: sade ve dokunmaya göre. Yukarıdan aşağı:
-    /// - Üst çubuk: geri oku, "Kamp · Sınıf", altın sayacı; altında kristal tableti ve Sıfırla.
-    /// - Ağaç: büyük yuvalar, kaydırmaya gerek kalmadan ortada. Alınabilen yuvanın köşesinde altın; seçili yuva altın.
-    /// - Dokunmak satın almaz, seçer. Alttaki kart: simge, ad, seviye kutucukları, etki (şimdi → sonra), kilit ya da eksik altın.
-    /// - Büyük "Al" düğmesi fiyatı gösterir; kilitli, altın yetmez ya da son seviyedeyse kapalıdır ve nedenini yazar.
-    /// - En altta Başla.
+    /// Telefonda (dik ekran) Kamp: sade ve akıcı; ekranda yalnızca iki düğme (geri, Al). Yukarıdan aşağı:
+    /// - Üst çubuk: geri oku, "Kamp · Sınıf", altın sayacı (sayarak azalır, alınca "-40" yükselir).
+    /// - Altında sessiz satır: solda küçük kristal tableti amblemi, sağda soluk "Sıfırla" yazısı.
+    /// - Ağaç: büyük yuvalar, açılışta alttan üste sırayla belirir. Alınabilenin köşesinde altın; seçili yuva altın.
+    /// - Dokunmak satın almaz, seçer. Alttaki kart (yeni seçimde yumuşakça geçer, boyu kayarak değişir): simge, ad, seviye
+    ///   kutucukları, etki (şimdi → sonra), kilit ya da eksik altın. Kartın alt kenarına oturan "Al [altın] fiyat";
+    ///   kilitli, altın yetmez ya da son seviyedeyse kapalıdır. Başla yok: Kamp ana ekrandan açılır, geri dönünce orada.
     /// Çizimler ana ekranın diliyle (Kırık Hilal; Resources/CampMobile, sayaç ve oklar MainMenu/Home).
     /// </summary>
     public partial class CampScreen
@@ -22,7 +23,7 @@ namespace ShardsOfTheRealm.UI
         private const string HomeArt = "MainMenu/Home/";
         private const float PortraitShade = 0.5f;
         private const float PortraitColumnWidth = 172f;
-        private const float PortraitRowStep = 200f;
+        private const float PortraitRowStep = 216f;
         /// <summary>Yuva çizimi (34 piksel) 2 katı; simge 32 piksellik çizimden.</summary>
         private const float SocketScale = 2f;
         private const float PortraitNodeSize = 68f;
@@ -38,11 +39,20 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Yazının altında, alt kenarın üstünde kalan pay.</summary>
         private const float CardBottomPad = 44f;
         private const float BuyScale = 2.5f;
-        private const float PlayScale = 2f;
         private const float KitScale = 2f;
-        private const float BottomMargin = 24f;
-        private const float StackGap = 16f;
-        private const float TopReserve = 236f;
+        private const float BottomMargin = 40f;
+        /// <summary>Al düğmesi kartın alt kenarına bu kadar biner (kartla tek parça görünür).</summary>
+        private const float BuyOverlap = 30f;
+        private const float TopReserve = 206f;
+        // Akıcılık: kart geçişi, boy kayması, sayaç, açılışta yuvaların belirişi, "-fiyat" yazısı.
+        private const float CardFadeSeconds = 0.2f;
+        private const float CardSlide = 14f;
+        private const float CardResizeSpeed = 16f;
+        private const float BankCountSeconds = 0.45f;
+        private const float IntroDelay = 0.25f;
+        private const float IntroRowDelay = 0.09f;
+        private const float IntroNodeSeconds = 0.32f;
+        private const float SpendSeconds = 0.9f;
         private const float ToastSeconds = 3.5f;
         private static readonly Color CardText = new Color(0.9f, 0.88f, 0.96f);
         private static readonly Color PipEmpty = new Color(0.36f, 0.32f, 0.46f, 1f);
@@ -64,7 +74,19 @@ namespace ShardsOfTheRealm.UI
         private Text buyWord;
         private Image buyCoin;
         private Text buyPrice;
-        private RectTransform playRect;
+        private RectTransform cardContent;
+        private CanvasGroup cardGroup;
+        private float cardTargetHeight;
+        private float cardShownAt = -10f;
+        private object cardSubject;
+        private CanvasGroup treeGroup;
+        private float introStart;
+        private float shownBank = -1f;
+        private float bankFrom;
+        private float bankChangedAt = -10f;
+        private int bankTarget;
+        private Text spendLabel;
+        private float spentAt = -10f;
         private CanvasGroup toastGroup;
         private string toastShown;
         private float toastUntil;
@@ -92,20 +114,26 @@ namespace ShardsOfTheRealm.UI
             area.offsetMax = new Vector2(0f, -(Screen.height - safe.yMax) / scale);
 
             BuildPortraitTopBar(area);
-            var play = BuildPortraitPlay(area);
-            var buyTop = BuildBuyButton(area, play);
-            var cardTop = BuildCard(area, buyTop);
+            var buyTop = BuildBuyButton(area, BottomMargin);
+            var cardTop = BuildCard(area, buyTop - BuyOverlap);
+            // Düğme kartın önünde.
+            buyRect.SetAsLastSibling();
             BuildToast(area, cardTop);
 
             var viewport = HudFactory.Rect(area, "TreeView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(viewport);
-            viewport.offsetMin = new Vector2(0f, cardTop + 56f);
+            viewport.offsetMin = new Vector2(0f, cardTop + 40f);
             viewport.offsetMax = new Vector2(0f, -TopReserve);
             BuildTree(viewport);
-            // Kart ve toast ağacın önünde.
+            treeGroup = tree.gameObject.AddComponent<CanvasGroup>();
+            treeGroup.alpha = 0f;
+            introStart = Time.unscaledTime + IntroDelay;
+            // Kart, düğme ve toast ağacın önünde.
             viewport.SetSiblingIndex(1);
 
             SelectNode(FirstPick(), false);
+            bankTarget = data != null ? data.bank : 0;
+            shownBank = bankTarget;
         }
 
         private void BuildPortraitTopBar(RectTransform area)
@@ -137,22 +165,31 @@ namespace ShardsOfTheRealm.UI
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(-10f, -36f), new Vector2(400f, 56f));
 
-            // İkinci sıra: solda kristal tableti, sağda Sıfırla.
+            // "-40": alınca altının altında yükselip söner.
+            spendLabel = HudFactory.Label(bank, "Spend", font, 24, TextAnchor.MiddleRight, CantAfford);
+            spendLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            spendLabel.raycastTarget = false;
+            Place(spendLabel.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, -30f), new Vector2(160f, 30f));
+            PixelTextEffect.Apply(spendLabel);
+            spendLabel.enabled = false;
+
+            // Sessiz ikinci sıra: solda küçük tablet amblemi (dokununca kart anlatır), sağda soluk Sıfırla yazısı.
             if (tabletEmpty != null)
             {
-                const float size = 96f;
-                var box = HudFactory.Rect(area, "Tablet", new Vector2(0f, 1f), new Vector2(24f, -118f), new Vector2(size, size));
+                const float size = 64f;
+                var box = HudFactory.Rect(area, "Tablet", new Vector2(0f, 1f), new Vector2(28f, -124f), new Vector2(size, size));
                 box.pivot = new Vector2(0f, 1f);
                 var empty = HudFactory.Icon(box, "Empty", tabletEmpty, Vector2.one * size);
                 empty.raycastTarget = true;
                 tabletImages = new Image[tabletPieces.Length];
                 for (var i = 0; i < tabletImages.Length; i++)
                     tabletImages[i] = HudFactory.Icon(box, "Piece" + i, tabletPieces[i], Vector2.one * size);
-                tabletLabel = HudFactory.Label(box, "Label", font, 20, TextAnchor.MiddleLeft, GoldText);
+                tabletLabel = HudFactory.Label(box, "Label", font, 17, TextAnchor.MiddleLeft, new Color(0.85f, 0.75f, 0.5f));
                 tabletLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+                tabletLabel.raycastTarget = false;
                 Place(tabletLabel.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 0f), new Vector2(300f, 30f));
                 tabletLabel.rectTransform.pivot = new Vector2(0f, 0.5f);
-                tabletLabel.rectTransform.anchoredPosition = new Vector2(10f, 0f);
+                tabletLabel.rectTransform.anchoredPosition = new Vector2(8f, 0f);
                 PixelTextEffect.Apply(tabletLabel);
                 var tabletButton = box.gameObject.AddComponent<Button>();
                 tabletButton.targetGraphic = empty;
@@ -160,55 +197,27 @@ namespace ShardsOfTheRealm.UI
                 tabletButton.onClick.AddListener(ShowTabletCard);
             }
 
-            var plate = Art(HomeArt + "home_plate");
-            var plateSize = plate != null ? plate.rect.size * 1.5f : new Vector2(218f, 62f);
-            var reset = HudFactory.Rect(area, "Reset", Vector2.one, new Vector2(-20f, -136f), plateSize);
+            var reset = HudFactory.Rect(area, "Reset", Vector2.one, new Vector2(-28f, -134f), new Vector2(220f, 44f));
             reset.pivot = Vector2.one;
-            var resetArt = HudFactory.Icon(reset, "Art", plate, plateSize);
-            resetArt.raycastTarget = true;
-            var resetLabel = HudFactory.Label(reset, "Label", font, 18, TextAnchor.MiddleCenter, CardText);
+            var resetHit = HudFactory.Fill(reset, "Hit", Color.clear);
+            resetHit.raycastTarget = true;
+            var resetLabel = HudFactory.Label(reset, "Label", font, 17, TextAnchor.MiddleRight, new Color(0.62f, 0.58f, 0.7f));
             resetLabel.text = ResetLabel;
             resetLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            resetLabel.raycastTarget = false;
             UiFactory.Stretch(resetLabel.rectTransform);
             PixelTextEffect.Apply(resetLabel);
             var resetButton = reset.gameObject.AddComponent<Button>();
-            resetButton.targetGraphic = resetArt;
+            resetButton.targetGraphic = resetLabel;
             resetButton.onClick.AddListener(AskReset);
         }
 
-        /// <summary>En altta büyük Başla; üst kenarının yüksekliğini döner.</summary>
-        private float BuildPortraitPlay(RectTransform area)
-        {
-            var art = Art(PortraitArt + "camp_play");
-            var size = art != null ? art.rect.size * PlayScale : new Vector2(452f, 156f);
-            playRect = HudFactory.Rect(area, "Start", new Vector2(0.5f, 0f), new Vector2(0f, BottomMargin + size.y / 2f), size);
-            playRect.pivot = new Vector2(0.5f, 0.5f);
-            var face = HudFactory.Icon(playRect, "Face", art, size);
-            face.rectTransform.anchoredPosition = Vector2.zero;
-            face.raycastTarget = true;
-            var button = playRect.gameObject.AddComponent<Button>();
-            button.targetGraphic = face;
-            var colors = button.colors;
-            colors.pressedColor = new Color(0.78f, 0.72f, 0.9f, 1f);
-            button.colors = colors;
-            var label = HudFactory.Label(playRect, "Label", UiFonts.Title, 56, TextAnchor.MiddleCenter, Color.white);
-            label.text = Loc.Get("creation.start");
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            label.raycastTarget = false;
-            Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), size);
-            label.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            label.rectTransform.anchoredPosition = new Vector2(0f, 6f);
-            PixelTextEffect.ApplyGold(label).OutlineColor = new Color(0.12f, 0.05f, 0.02f, 1f);
-            button.onClick.AddListener(StartAdventure);
-            return BottomMargin + size.y;
-        }
-
-        /// <summary>Kartın altında "Al [altın] fiyat"; üst kenarının yüksekliğini döner.</summary>
+        /// <summary>En altta, kartın alt kenarına oturan "Al [altın] fiyat"; üst kenarının yüksekliğini döner.</summary>
         private float BuildBuyButton(RectTransform area, float below)
         {
             var art = Art(PortraitArt + "camp_buy");
             var size = art != null ? art.rect.size * BuyScale : new Vector2(250f, 103f);
-            buyRect = HudFactory.Rect(area, "Buy", new Vector2(0.5f, 0f), new Vector2(0f, below + StackGap + size.y / 2f), size);
+            buyRect = HudFactory.Rect(area, "Buy", new Vector2(0.5f, 0f), new Vector2(0f, below + size.y / 2f), size);
             buyRect.pivot = new Vector2(0.5f, 0.5f);
             var face = HudFactory.Icon(buyRect, "Face", art, size);
             face.rectTransform.anchoredPosition = Vector2.zero;
@@ -234,7 +243,7 @@ namespace ShardsOfTheRealm.UI
             buyPrice.rectTransform.pivot = new Vector2(0f, 0.5f);
             PixelTextEffect.Apply(buyPrice).OutlineColor = new Color(0.08f, 0.03f, 0.14f, 1f);
             buyButton.onClick.AddListener(BuySelected);
-            return below + StackGap + size.y;
+            return below + size.y;
         }
 
         /// <summary>Seçili gelişimin kartı; üst kenarının yüksekliğini döner.</summary>
@@ -243,9 +252,10 @@ namespace ShardsOfTheRealm.UI
             var art = Art(PortraitArt + "camp_card");
             var size = (art != null ? art.rect.size : new Vector2(206f, 64f)) * CardScale;
             cardBaseHeight = size.y;
-            var card = HudFactory.Rect(area, "Card", new Vector2(0.5f, 0f), new Vector2(0f, below + StackGap), size);
+            var card = HudFactory.Rect(area, "Card", new Vector2(0.5f, 0f), new Vector2(0f, below), size);
             card.pivot = new Vector2(0.5f, 0f);
             cardRect = card;
+            cardTargetHeight = size.y;
             if (art != null)
             {
                 var tiled = Sprite.Create(art.texture, art.textureRect, new Vector2(0.5f, 0.5f), art.pixelsPerUnit, 0,
@@ -253,38 +263,43 @@ namespace ShardsOfTheRealm.UI
                 tiled.name = art.name + "_tiled";
                 HudFactory.Sliced(card, "Face", tiled, true, CardScale);
             }
+            // İçerik ayrı katmanda: yeni seçimde söner ve kayarak gelir.
+            cardContent = HudFactory.Rect(card, "Content", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(cardContent);
+            cardGroup = cardContent.gameObject.AddComponent<CanvasGroup>();
+            cardGroup.blocksRaycasts = false;
 
             var socketSize = (socketSelectedSprite != null ? socketSelectedSprite.rect.size : new Vector2(36f, 37f)) * 3f;
-            var socket = HudFactory.Icon(card, "Socket", socketSelectedSprite, socketSize);
+            var socket = HudFactory.Icon(cardContent, "Socket", socketSelectedSprite, socketSize);
             Place(socket.rectTransform, new Vector2(0f, 1f), new Vector2(44f, -60f), socketSize);
             cardIcon = HudFactory.Icon(socket.rectTransform, "Icon", null, Vector2.one * 64f);
             cardIcon.rectTransform.anchoredPosition = new Vector2(0f, 0f);
 
             const float left = 182f;
             var width = size.x - left - 56f;
-            cardName = HudFactory.Label(card, "Name", font, 30, TextAnchor.MiddleLeft, GoldText);
+            cardName = HudFactory.Label(cardContent, "Name", font, 30, TextAnchor.MiddleLeft, GoldText);
             cardName.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(cardName.rectTransform, new Vector2(0f, 1f), new Vector2(left, -62f), new Vector2(width - 140f, 38f));
             PixelTextEffect.Apply(cardName);
 
             // Seviye kutucukları ad satırının sağında; etki ve durum alt alta, yazının boyuna göre (RefreshCard).
-            cardPips = HudFactory.Rect(card, "Pips", Vector2.one, new Vector2(-48f, -81f), new Vector2(width, 16f));
+            cardPips = HudFactory.Rect(cardContent, "Pips", Vector2.one, new Vector2(-48f, -81f), new Vector2(width, 16f));
             cardPips.pivot = new Vector2(1f, 0.5f);
 
-            cardEffect = HudFactory.Label(card, "Effect", font, 20, TextAnchor.UpperLeft, CardText);
+            cardEffect = HudFactory.Label(cardContent, "Effect", font, 20, TextAnchor.UpperLeft, CardText);
             cardEffect.supportRichText = true;
             cardEffect.horizontalOverflow = HorizontalWrapMode.Wrap;
             cardEffect.verticalOverflow = VerticalWrapMode.Overflow;
             Place(cardEffect.rectTransform, new Vector2(0f, 1f), new Vector2(left, -108f), new Vector2(width, 50f));
             PixelTextEffect.Apply(cardEffect);
 
-            cardState = HudFactory.Label(card, "State", font, 17, TextAnchor.UpperLeft, CardText);
+            cardState = HudFactory.Label(cardContent, "State", font, 17, TextAnchor.UpperLeft, CardText);
             cardState.supportRichText = true;
             cardState.horizontalOverflow = HorizontalWrapMode.Wrap;
             cardState.verticalOverflow = VerticalWrapMode.Overflow;
             Place(cardState.rectTransform, new Vector2(0f, 1f), new Vector2(left, -130f), new Vector2(width, 44f));
             PixelTextEffect.Apply(cardState);
-            return below + StackGap + size.y + CardMaxTiles * CardTilePixels * CardScale;
+            return below + size.y + CardMaxTiles * CardTilePixels * CardScale;
         }
 
         /// <summary>Kartın üstünde kısa bildirim (sıfırlama sonucu gibi); birkaç saniye görünür.</summary>
@@ -378,6 +393,13 @@ namespace ShardsOfTheRealm.UI
         {
             if (cardName == null)
                 return;
+            // Başka bir şey gösterilecekse içerik yeniden belirir (alımda aynı kart yerinde kalır).
+            var subject = tabletShown ? (object)tabletEmpty : selected;
+            if (!ReferenceEquals(subject, cardSubject))
+            {
+                cardSubject = subject;
+                cardShownAt = Time.unscaledTime;
+            }
             foreach (var node in nodes)
             {
                 var isSelected = node == selected;
@@ -462,11 +484,11 @@ namespace ShardsOfTheRealm.UI
         {
             for (var i = cardPips.childCount - 1; i >= 0; i--)
                 Destroy(cardPips.GetChild(i).gameObject);
-            const float size = 16f;
+            const float size = 12f;
             for (var i = 0; i < total; i++)
             {
                 var pip = HudFactory.Fill(cardPips, "Pip" + i, i < filled ? GoldText : PipEmpty);
-                Place(pip.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(total - 1 - i) * (size + 6f), 0f), Vector2.one * size);
+                Place(pip.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(total - 1 - i) * (size + 5f), 0f), Vector2.one * size);
             }
         }
 
@@ -484,7 +506,7 @@ namespace ShardsOfTheRealm.UI
             var needed = -state.anchoredPosition.y + stateHeight + CardBottomPad;
             var tile = CardTilePixels * CardScale;
             var tiles = Mathf.Clamp(Mathf.CeilToInt((needed - cardBaseHeight) / tile - 0.01f), 0, CardMaxTiles);
-            cardRect.sizeDelta = new Vector2(cardRect.sizeDelta.x, cardBaseHeight + tiles * tile);
+            cardTargetHeight = cardBaseHeight + tiles * tile;
         }
 
         /// <summary>"Al [altın] 120" ya da tek kelime (Kilitli, Tamamlandı); fiyat varsa yazı ile altın yan yana ortalanır.</summary>
@@ -522,11 +544,72 @@ namespace ShardsOfTheRealm.UI
         private void UpdatePortrait()
         {
             var time = Time.unscaledTime;
+            var dt = Time.unscaledDeltaTime;
+
+            // Açılış: ağaç belirir, yuvalar alttan üste sırayla yerine oturur.
+            if (treeGroup != null)
+                treeGroup.alpha = Mathf.Clamp01((time - introStart) / 0.3f);
+            foreach (var node in nodes)
+            {
+                var start = introStart + node.Upgrade.tier * IntroRowDelay + node.Upgrade.branch * 0.02f;
+                var t = (time - start) / IntroNodeSeconds;
+                if (t < 1f)
+                    node.Rect.localScale *= t <= 0f ? 0f : EaseOutBack(t);
+            }
+
             // Seçili yuva hafifçe nefes alır (alım sıçraması bitince).
-            if (selected != null && time - selected.PunchedAt >= PunchSeconds)
+            if (selected != null && time - selected.PunchedAt >= PunchSeconds && time > introStart + 0.6f)
                 selected.Rect.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(time * 4f));
             if (buyRect != null)
                 buyRect.localScale = Vector3.one * (buyButton.interactable ? 1f + 0.03f * Mathf.Max(0f, Mathf.Sin(time * 3.2f)) : 1f);
+
+            // Kart: yeni seçimde içerik söner ve kayarak gelir; boy yumuşakça kayar.
+            if (cardGroup != null)
+            {
+                var t = Mathf.Clamp01((time - cardShownAt) / CardFadeSeconds);
+                var eased = 1f - (1f - t) * (1f - t);
+                cardGroup.alpha = eased;
+                cardContent.anchoredPosition = new Vector2(0f, -CardSlide * (1f - eased));
+                var size = cardRect.sizeDelta;
+                size.y = Mathf.Abs(size.y - cardTargetHeight) < 0.5f
+                    ? cardTargetHeight
+                    : Mathf.Lerp(size.y, cardTargetHeight, 1f - Mathf.Exp(-CardResizeSpeed * dt));
+                cardRect.sizeDelta = size;
+            }
+
+            // Altın: harcanınca sayarak azalır, altında "-fiyat" yükselip söner.
+            if (data != null && data.bank != bankTarget)
+            {
+                var spent = bankTarget - data.bank;
+                bankFrom = shownBank;
+                bankTarget = data.bank;
+                bankChangedAt = time;
+                if (spent > 0 && spendLabel != null)
+                {
+                    spendLabel.text = "-" + spent.ToString("N0");
+                    spentAt = time;
+                }
+            }
+            if (bankLabel != null)
+            {
+                var t = Mathf.Clamp01((time - bankChangedAt) / BankCountSeconds);
+                shownBank = Mathf.Lerp(bankFrom, bankTarget, 1f - (1f - t) * (1f - t));
+                if (t >= 1f)
+                    shownBank = bankTarget;
+                bankLabel.text = Mathf.RoundToInt(shownBank).ToString("N0");
+            }
+            if (spendLabel != null)
+            {
+                var t = (time - spentAt) / SpendSeconds;
+                spendLabel.enabled = t >= 0f && t < 1f;
+                if (spendLabel.enabled)
+                {
+                    spendLabel.rectTransform.anchoredPosition = new Vector2(-24f, -40f + 26f * t);
+                    var color = spendLabel.color;
+                    color.a = 1f - t * t;
+                    spendLabel.color = color;
+                }
+            }
 
             // Sıfırlama gibi bildirimler kısa süre görünür.
             if (detail != null && detail.text != toastShown)
@@ -536,6 +619,14 @@ namespace ShardsOfTheRealm.UI
             }
             if (toastGroup != null)
                 toastGroup.alpha = Mathf.Clamp01((toastUntil - time) / 0.4f);
+        }
+
+        private static float EaseOutBack(float t)
+        {
+            const float c1 = 1.70158f;
+            const float c3 = c1 + 1f;
+            var x = t - 1f;
+            return 1f + c3 * x * x * x + c1 * x * x;
         }
     }
 }
