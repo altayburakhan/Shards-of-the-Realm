@@ -1240,10 +1240,10 @@ hud.grit.class = Savaşçının sınıf özelliği
 hud.grit.tip = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Sol Tık: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
 hud.grit.tip.touch = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Saldırı: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
 hint.warrior.block = <color=#ffd966>[[block]]</color> basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
-hint.warrior.block.touch = <color=#ffd966>Blok</color> tuşuna basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
+hint.warrior.block.touch = Kalkanın kendiliğinden kalkar: bir düşman vurmak üzereyken o yöne döner.\nÖnünden gelen vuruşların hasarını keser; sen saldırmaya ve kaçmaya bak.
 hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak birikir (kürenin yanındaki hilaller).\nVuruştan hemen önce kalkanı kaldırırsan {0} katı dolar.
 hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>[[attack]]</color>: bütün Gerilimi harcar, önündekileri sersemletir.
-hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>Saldırı</color> tuşu: bütün Gerilimi harcar, önündekileri sersemletir.
+hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkan kalkmışken <color=#ffd966>Saldırı</color> tuşu: bütün Gerilimi harcar, önündekileri sersemletir.
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
 hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>[[dodge]]</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Takla</color> tuşuyla takla atarsan dikenlerin üstünden hasar almadan geçersin.

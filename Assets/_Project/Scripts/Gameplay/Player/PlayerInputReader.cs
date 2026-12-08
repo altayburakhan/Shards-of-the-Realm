@@ -59,14 +59,25 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Dokunmatik nişan: sağ çubuk (tuştan sürükleme) itiliyorsa o, değilse yürüme yönü; ikisi de yoksa null
         /// (karakter son baktığı yöne vurur).
         /// </summary>
-        public static Vector2? ResolveTouchAim(Vector2 stick, Vector2 move)
+        public static Vector2? ResolveTouchAim(Vector2 stick, Vector2 move) => ResolveTouchAim(stick, null, move);
+
+        /// <summary>
+        /// Dokunmatik nişan (SHA-133): tuştan sürükleme varsa o, yoksa görüşteki en yakın düşman (otomatik nişan), o da
+        /// yoksa yürüme yönü; hiçbiri yoksa null.
+        /// </summary>
+        public static Vector2? ResolveTouchAim(Vector2 stick, Vector2? nearestEnemy, Vector2 move)
         {
             if (stick.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone)
                 return stick.normalized;
+            if (nearestEnemy.HasValue && nearestEnemy.Value.sqrMagnitude > 0f)
+                return nearestEnemy.Value.normalized;
             if (move.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone)
                 return move.normalized;
             return null;
         }
+
+        /// <summary>Telefonda otomatik nişan ve otomatik blok (yalnızca TouchControls açıkken).</summary>
+        private readonly TouchCombatAssist assist = new TouchCombatAssist();
 
         public static InputAction CreateMoveAction()
         {
@@ -353,12 +364,23 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
             var aimStick = Vector(aimStickAction);
             var aim = TouchControls
-                ? ResolveTouchAim(aimStick, move)
+                ? ResolveTouchAim(aimStick, TouchCombatAssist.NearestEnemyDirection(transform.position, TouchCombatAssist.AimRange), move)
                 : ResolveAim(transform.position, aimStick, MouseWorldPosition());
             if (aim.HasValue)
                 combat.SetAim(aim.Value);
 
-            combat.SetBlocking(Pressed(blockAction));
+            // Telefonda savaşçının Blok tuşu yok: darbe inmek üzereyken kalkan kendiliğinden o yöne kalkar (takla atarken değil).
+            Vector2? guard = null;
+            if (TouchControls && combat.MeleeEnabled)
+            {
+                if (dodge != null && dodge.IsDodging)
+                    assist.Release();
+                else
+                    guard = assist.GuardDirection(transform);
+            }
+            if (guard.HasValue)
+                combat.SetAim(guard.Value);
+            combat.SetBlocking(Pressed(blockAction) || guard.HasValue);
             // Kalkan tutulurken kılıç savrulmaz (TryAttack reddeder); kalkan yeteneği varsa kalkanla vurur.
             // Telefon: saldırı tuşu basılı kaldıkça saldırır (TryAttack bekleme süresini kendisi tutar); blokta bir
             // basış bir kalkan vuruşu.

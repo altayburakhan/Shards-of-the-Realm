@@ -9,8 +9,8 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Solda yürüme çubuğu: sol alttaki geniş
-    /// bölgenin neresine dokunulursa orada açılır. Sağda büyük Saldırı tuşu (basılı tuttukça saldırır) ve Blok tuşu
-    /// (basılı tuttukça bloklar); ikisinden de parmağı sürüklemek nişanı/kalkanın yönünü verir. Çevrelerinde Takla, Z, R;
+    /// bölgenin neresine dokunulursa orada açılır. Sağda büyük Saldırı tuşu (basılı tuttukça saldırır; en yakın düşmana
+    /// kendiliğinden döner, parmağı sürüklemek elle yön verir). Blok tuşu yok: kalkan kendiliğinden kalkar (TouchCombatAssist). Çevrelerinde Takla, Z, R;
     /// solda İksir ve etkileşim (E); sol üstte duraklatma. Tuşlar yeteneğin simgesini ve bekleme süresini gösterir
     /// (SkillBar'dan kopyalar). Hepsi sanal bir gamepad'e basar; PlayerInputReader onları gamepad gibi okur.
     /// </summary>
@@ -81,8 +81,6 @@ namespace ShardsOfTheRealm.UI
         {
             new ButtonSpec("Attack", Core.Localization.Loc.Key("mobile.attack"), "<Gamepad>/buttonWest", BottomRight, new Vector2(-80f, 78f), AttackRadius,
                 SkillBar.Sword, aims: true),
-            new ButtonSpec("Block", Core.Localization.Loc.Key("mobile.block"), "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 50f), BlockRadius,
-                SkillBar.Shield, aims: true),
             new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"), "<Gamepad>/buttonSouth", BottomRight, new Vector2(-150f, 128f), ButtonRadius,
                 SkillBar.Dodge),
             new ButtonSpec("Special", Core.Localization.Loc.Key("skillbar.key.special"), "<Gamepad>/rightShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
@@ -93,6 +91,14 @@ namespace ShardsOfTheRealm.UI
                 SkillBar.Potion),
             new ButtonSpec("Interact", Core.Localization.Loc.Key("mobile.interact"), "<Gamepad>/buttonNorth", BottomLeft, new Vector2(198f, 94f), 25f),
         };
+
+        /// <summary>
+        /// Blok tuşunun yerindeki büyücü tuşu "Çevre" (çevrene atar). Savaşçıda telefonda Blok tuşu yok: kalkan darbe
+        /// inmek üzereyken kendiliğinden kalkar (SHA-133, TouchCombatAssist).
+        /// </summary>
+        public static readonly ButtonSpec AroundButton =
+            new ButtonSpec("Block", Core.Localization.Loc.Key("mobile.around"), "<Gamepad>/leftTrigger", BottomRight, new Vector2(-166f, 50f), BlockRadius,
+                SkillBar.Shield, aims: true);
 
         /// <summary>
         /// Büyücünün element düğmeleri (SHA-41): sağdaki tuş kümesinin solunda yay biçiminde Ateş, Su, Yıldırım, Toprak;
@@ -197,6 +203,7 @@ namespace ShardsOfTheRealm.UI
         /// </summary>
         private void BuildMageButtons(RectTransform root)
         {
+            views.Add(BuildButton(root, AroundButton));
             for (var i = 0; i < ElementButtons.Length; i++)
             {
                 var view = BuildButton(root, ElementButtons[i]);
@@ -209,8 +216,6 @@ namespace ShardsOfTheRealm.UI
             {
                 if (view.Spec.Name == "Attack")
                     LocalizedText.Set(view.Label, Core.Localization.Loc.Key("mobile.cast"));
-                else if (view.Spec.Name == "Block")
-                    LocalizedText.Set(view.Label, Core.Localization.Loc.Key("mobile.around"));
             }
         }
 

@@ -111,6 +111,10 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         public void Kill() => State = EnemyState.Dead;
 
+        /// <summary>Hazırlanıyorsa saldırının inmesine kalan süre (sn); hazırlanmıyorsa -1.</summary>
+        public float WindupRemaining(float now) =>
+            State == EnemyState.Windup ? System.Math.Max(0f, windup * TimeMultiplier - (now - stateEnteredAt)) : -1f;
+
         private void Enter(EnemyState state, float now)
         {
             State = state;

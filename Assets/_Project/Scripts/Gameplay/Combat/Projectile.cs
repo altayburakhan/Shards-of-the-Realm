@@ -26,7 +26,19 @@ namespace ShardsOfTheRealm.Gameplay.Combat
 
         public Vector2 Direction => direction;
         public int Damage => damage;
+        public float Speed => speed;
         public bool IsLaunched { get; private set; }
+
+        /// <summary>Kime vurur (ör. düşman oku Faction.Player).</summary>
+        public Faction TargetFaction => targetFaction;
+
+        /// <summary>Uçuştaki bütün mermiler (telefondaki otomatik blok yaklaşan oku arar).</summary>
+        public static readonly System.Collections.Generic.List<Projectile> Live =
+            new System.Collections.Generic.List<Projectile>();
+
+        private void OnEnable() => Live.Add(this);
+
+        private void OnDisable() => Live.Remove(this);
 
         /// <summary>Bir canlıya isabet etti: (vurulan, düşülen hasar).</summary>
         public event Action<Health, int> Struck;

@@ -55,6 +55,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Oyuncunun tarafındaki yoldaşlar (düşmanlar bunlara da saldırır).</summary>
         public static readonly List<EnemyController> Allies = new List<EnemyController>();
 
+        /// <summary>Sahnede açık bütün düşman denetleyicileri (dost olanlar da; telefondaki otomatik nişan/blok tarar).</summary>
+        public static readonly List<EnemyController> Active = new List<EnemyController>();
+
+        /// <summary>Saldırı hazırlanıyorsa inmesine kalan süre (sn); hazırlanmıyorsa -1.</summary>
+        public float WindupRemaining => brain != null ? brain.WindupRemaining(Time.time) : -1f;
+
         [SerializeField] private EnemyDefinition definition;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private float invulnerabilityAfterHit = 0.15f;
@@ -272,6 +278,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void OnEnable()
         {
+            Active.Add(this);
             GetComponent<Health>().Died += OnDied;
             GetComponent<Health>().Damaged += OnDamaged;
         }
@@ -284,6 +291,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void OnDisable()
         {
+            Active.Remove(this);
             GetComponent<Health>().Died -= OnDied;
             GetComponent<Health>().Damaged -= OnDamaged;
             if (body != null)
