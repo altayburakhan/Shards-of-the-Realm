@@ -484,28 +484,19 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 AutoWarrior(move, nearestEnemy.HasValue ? enemyDistance : float.PositiveInfinity);
         }
 
-        /// <summary>Telefonda iksir can bu oranın altına inince kendiliğinden içilir.</summary>
-        public const float AutoPotionFraction = 0.3f;
         /// <summary>Telefonda kullanılabilir bir şeyin yanında bu kadar durunca (yürümeden) kendiliğinden kullanılır (sn).</summary>
         public const float AutoInteractDelay = 0.45f;
 
-        private Combat.Health ownHealth;
         private IInteractable lingerTarget;
         private float lingerSince;
 
         /// <summary>
-        /// Telefonda iksir ve Kullan tuşu yok (SHA-153): can %30'un altındayken iksir kendiliğinden içilir; sandık, sunak,
-        /// eşya gibi şeylerin yanında yürümeden kısa süre durunca kendiliğinden kullanılır (yanından geçerken değil).
+        /// Telefonda Kullan tuşu yok (SHA-153): sandık, sunak, eşya gibi şeylerin yanında yürümeden kısa süre durunca
+        /// kendiliğinden kullanılır (yanından geçerken değil). İksiri oyuncu küçük tuşla kendisi içer (SHA-161).
         /// Kendi dikilmiş kalkan duvarı kendiliğinden sökülmez.
         /// </summary>
         private void AutoUse(Vector2 move)
         {
-            if (ownHealth == null)
-                ownHealth = GetComponent<Combat.Health>();
-            if (ownHealth != null && !ownHealth.IsDead && ownHealth.Max > 0 &&
-                ownHealth.Current <= ownHealth.Max * AutoPotionFraction)
-                (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
-
             AutoHazardDodge(move);
 
             var target = interactor != null && interactor.isActiveAndEnabled ? interactor.Focused : null;

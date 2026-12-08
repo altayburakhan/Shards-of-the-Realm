@@ -11,7 +11,8 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Hybrid-casual (SHA-154): yürüme çubuğu (sağ
     /// altta durur, alt bölgenin neresine dokunulursa orada açılır), sol altta küçük Takla tuşu (SHA-159) ve sol üstteki
-    /// menü tuşu. Gerisi kendiliğinden (PlayerInputReader, TouchCombatAssist): saldırı, blok, büyü, yetenekler ve Kullan.
+    /// menü tuşu; can eksikken Taklanın üstünde küçük iksir tuşu (SHA-161). Gerisi kendiliğinden (PlayerInputReader,
+    /// TouchCombatAssist): saldırı, blok, büyü, yetenekler ve Kullan.
     /// Can karakterin tepesinde (PlayerOverheadBar), düşük canda ekran kenarı kızarır (LowHealthEdges).
     /// </summary>
     public class MobileControls : MonoBehaviour
@@ -81,7 +82,7 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>
         /// Canı karakterin tepesindeki çubuğa (PlayerOverheadBar) taşır ve düşük can uyarısını (LowHealthEdges) kurar
-        /// (SHA-148). İksir kendiliğinden içilir (SHA-153).
+        /// (SHA-148). İksiri oyuncu tuşla içer (SHA-161).
         /// </summary>
         private void AttachHealth()
         {
@@ -126,6 +127,13 @@ namespace ShardsOfTheRealm.UI
         public static readonly ButtonSpec DodgeButton = new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"),
             "<Gamepad>/buttonSouth", new Vector2(44f, 40f), new Vector2(56f, 84f), 20f, SkillBar.Dodge);
 
+        /// <summary>
+        /// İksir (SHA-161): oyuncu kendisi içer (otomatik iksir kalktı). Takla tuşunun üstünde, daha küçük; yalnızca iksir
+        /// varken ve can eksikken görünür. Kalan sayı ve bekleme SkillBar'ın iksir kutusundan.
+        /// </summary>
+        public static readonly ButtonSpec PotionButton = new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"),
+            "<Gamepad>/dpad/up", new Vector2(44f, 88f), new Vector2(56f, 148f), 16f, SkillBar.Potion);
+
         /// <summary>Dik ekranda tuşlar bu kat büyük (uzun ekranda başparmağa daha kolay).</summary>
         public const float PortraitButtonScale = 1.3f;
 
@@ -158,6 +166,7 @@ namespace ShardsOfTheRealm.UI
         private void BuildButtons(RectTransform root)
         {
             views.Add(BuildButton(root, DodgeButton));
+            views.Add(BuildButton(root, PotionButton));
         }
 
         private void Update()
@@ -176,7 +185,28 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        private bool ShouldShow(ButtonView view) => skillBar.IsAvailable(view.Spec.Slot) || skillBar.FillOf(view.Spec.Slot) > 0f;
+        private bool ShouldShow(ButtonView view) => view.Spec.Slot == SkillBar.Potion
+            ? PotionWanted()
+            : skillBar.IsAvailable(view.Spec.Slot) || skillBar.FillOf(view.Spec.Slot) > 0f;
+
+        private PotionBelt belt;
+        private Health playerHealth;
+
+        /// <summary>İksir tuşu: iksir var ve can eksik.</summary>
+        private bool PotionWanted()
+        {
+            if (belt == null || playerHealth == null)
+            {
+                var reader = FindFirstObjectByType<PlayerInputReader>();
+                if (reader == null)
+                    return false;
+                belt = reader.GetComponent<PotionBelt>();
+                playerHealth = reader.GetComponent<Health>();
+                if (belt == null || playerHealth == null)
+                    return false;
+            }
+            return belt.Count > 0 && !playerHealth.IsDead && playerHealth.Current < playerHealth.Max;
+        }
 
         /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, sayı, basılıyken parlama.</summary>
         private void Mirror(ButtonView view)
