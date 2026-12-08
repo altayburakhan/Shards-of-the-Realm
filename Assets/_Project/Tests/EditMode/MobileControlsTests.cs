@@ -51,7 +51,8 @@ namespace ShardsOfTheRealm.Tests
                 PlatformInfo.Override = true;
                 Assert.IsTrue(controls.BuildIfMobile());
                 Assert.AreEqual(1, controls.GetComponentsInChildren<TouchStick>().Length, "Yalnızca yürüme çubuğu");
-                Assert.AreEqual(0, controls.GetComponentsInChildren<OnScreenButton>().Length, "Dövüş tuşu yok (SHA-154)");
+                Assert.AreEqual(1, controls.ButtonCount, "Yalnızca küçük Takla tuşu (SHA-159)");
+                Assert.AreEqual("<Gamepad>/buttonSouth", controls.GetComponentInChildren<OnScreenButton>(true).controlPath);
                 Assert.AreEqual("<Gamepad>/leftStick", controls.MoveStick.controlPath);
                 Assert.AreEqual(new Vector2(0f, 1f), panel.anchorMin, "Telefonda HUD sol üstte");
                 var skillBar = panel.GetComponentInChildren<SkillBar>();

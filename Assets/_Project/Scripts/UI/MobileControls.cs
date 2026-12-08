@@ -9,10 +9,10 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Hybrid-casual (SHA-154): ekranda yalnızca
-    /// yürüme çubuğu ve sol üstteki menü tuşu. Çubuk ekranın alt kısmının neresine dokunulursa orada açılır. Gerisi
-    /// kendiliğinden (PlayerInputReader, TouchCombatAssist): saldırı, blok, büyü, takla / ışınlanma, yetenekler, iksir ve
-    /// Kullan. Can karakterin tepesinde (PlayerOverheadBar), düşük canda ekran kenarı kızarır (LowHealthEdges).
+    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Hybrid-casual (SHA-154): yürüme çubuğu (sağ
+    /// altta durur, alt bölgenin neresine dokunulursa orada açılır), sol altta küçük Takla tuşu (SHA-159) ve sol üstteki
+    /// menü tuşu. Gerisi kendiliğinden (PlayerInputReader, TouchCombatAssist): saldırı, blok, büyü, yetenekler ve Kullan.
+    /// Can karakterin tepesinde (PlayerOverheadBar), düşük canda ekran kenarı kızarır (LowHealthEdges).
     /// </summary>
     public class MobileControls : MonoBehaviour
     {
@@ -67,6 +67,7 @@ namespace ShardsOfTheRealm.UI
                 return;
             var root = (RectTransform)transform;
             MoveStick = BuildMoveStick(root);
+            BuildButtons(root);
             MenuButton(root);
             ApplyLayout();
             if (PlatformInfo.IsPortrait)
@@ -90,6 +91,158 @@ namespace ShardsOfTheRealm.UI
             var canvas = transform.parent as RectTransform;
             if (canvas != null && GetComponent<LowHealthEdges>() == null)
                 gameObject.AddComponent<LowHealthEdges>().Bind(canvas);
+        }
+
+        // ---- Küçük tuşlar (SHA-159) ----
+
+        /// <summary>Bir tuş: adı, yazısı (simgesi yoksa görünür), bastığı gamepad kontrolü, yatay / dik yeri (sol alttan), yarıçapı, SkillBar kutusu.</summary>
+        public readonly struct ButtonSpec
+        {
+            public readonly string Name;
+            public readonly string Label;
+            public readonly string ControlPath;
+            public readonly Vector2 Position;
+            public readonly Vector2 PortraitPosition;
+            public readonly float Radius;
+            public readonly int Slot;
+
+            public ButtonSpec(string name, string label, string controlPath, Vector2 position, Vector2 portraitPosition,
+                float radius, int slot)
+            {
+                Name = name;
+                Label = label;
+                ControlPath = controlPath;
+                Position = position;
+                PortraitPosition = portraitPosition;
+                Radius = radius;
+                Slot = slot;
+            }
+        }
+
+        /// <summary>
+        /// Takla (büyücüde ışınlanma): sol altta, sağ başparmak çubuktayken sol başparmak basar. Önde diken / çukur varken
+        /// otomatik takla da sürer (PlayerInputReader.AutoHazardDodge).
+        /// </summary>
+        public static readonly ButtonSpec DodgeButton = new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"),
+            "<Gamepad>/buttonSouth", new Vector2(44f, 40f), new Vector2(56f, 84f), 20f, SkillBar.Dodge);
+
+        /// <summary>Dik ekranda tuşlar bu kat büyük (uzun ekranda başparmağa daha kolay).</summary>
+        public const float PortraitButtonScale = 1.3f;
+
+        private static readonly Color PressedColor = new Color(1f, 0.85f, 0.45f, 0.35f);
+        private static readonly Color DimRimColor = new Color(1f, 0.85f, 0.45f, 0.3f);
+        private static readonly Color CooldownColor = new Color(0f, 0f, 0f, 0.6f);
+        private static readonly Color UnavailableIcon = new Color(1f, 1f, 1f, 0.35f);
+
+        /// <summary>Bir tuşun görüntüsü: SkillBar kutusundan simge, bekleme, süre ve sayı kopyalanır.</summary>
+        private sealed class ButtonView
+        {
+            public ButtonSpec Spec;
+            public GameObject Root;
+            public Image Fill;
+            public Image Rim;
+            public Image Icon;
+            public Image Cooldown;
+            public Text Label;
+            public Text Timer;
+            public Text Count;
+            public TouchButtonBridge Press;
+        }
+
+        private readonly List<ButtonView> views = new List<ButtonView>();
+        private SkillBar skillBar;
+
+        /// <summary>Kurulu tuş sayısı (testler için).</summary>
+        public int ButtonCount => views.Count;
+
+        private void BuildButtons(RectTransform root)
+        {
+            views.Add(BuildButton(root, DodgeButton));
+        }
+
+        private void Update()
+        {
+            if (views.Count == 0)
+                return;
+            if (skillBar == null && (skillBar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include)) == null)
+                return;
+            foreach (var view in views)
+            {
+                var shown = ShouldShow(view);
+                if (view.Root.activeSelf != shown)
+                    view.Root.SetActive(shown);
+                if (shown)
+                    Mirror(view);
+            }
+        }
+
+        private bool ShouldShow(ButtonView view) => skillBar.IsAvailable(view.Spec.Slot) || skillBar.FillOf(view.Spec.Slot) > 0f;
+
+        /// <summary>Tuşa SkillBar kutusunun durumunu yazar: simge, bekleme dolgusu, süre, sayı, basılıyken parlama.</summary>
+        private void Mirror(ButtonView view)
+        {
+            var slot = view.Spec.Slot;
+            var icon = skillBar.IconOf(slot);
+            if (view.Icon.sprite != icon)
+                view.Icon.sprite = icon;
+            view.Icon.enabled = icon != null;
+            view.Label.enabled = icon == null;
+            var available = skillBar.IsAvailable(slot);
+            view.Icon.color = available ? Color.white : UnavailableIcon;
+            view.Rim.color = available ? RimColor : DimRimColor;
+            view.Cooldown.fillAmount = skillBar.FillOf(slot);
+            view.Timer.text = skillBar.TimerOf(slot);
+            view.Fill.color = view.Press.IsDown || skillBar.IsActive(slot) ? PressedColor : FillColor;
+            if (view.Count != null)
+                view.Count.text = skillBar.CountOf(slot);
+        }
+
+        private ButtonView BuildButton(RectTransform root, ButtonSpec spec)
+        {
+            var portrait = PlatformInfo.IsPortrait;
+            var radius = spec.Radius;
+            var rect = HudFactory.Rect(root, spec.Name, BottomLeft, portrait ? spec.PortraitPosition : spec.Position,
+                Vector2.one * radius * 2f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            if (portrait)
+                rect.localScale = Vector3.one * PortraitButtonScale;
+            built.Add(rect.gameObject);
+            var view = new ButtonView { Spec = spec, Root = rect.gameObject };
+            view.Fill = Circle(rect, "Fill", radius, FillColor);
+            view.Fill.raycastTarget = true;
+
+            // Simge 16 px'lik pikseller tam kat büyüsün.
+            view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * 16f);
+            view.Icon.raycastTarget = false;
+            view.Icon.enabled = false;
+            Center(view.Icon.rectTransform);
+
+            view.Cooldown = Circle(rect, "Cooldown", radius, CooldownColor);
+            view.Cooldown.type = Image.Type.Filled;
+            view.Cooldown.fillMethod = Image.FillMethod.Radial360;
+            view.Cooldown.fillOrigin = (int)Image.Origin360.Top;
+            view.Cooldown.fillClockwise = false;
+            view.Cooldown.fillAmount = 0f;
+            view.Rim = Circle(rect, "Rim", radius, RimColor, ring: true);
+
+            view.Label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
+            LocalizedText.Set(view.Label, spec.Label);
+            UiFactory.Stretch(view.Label.rectTransform);
+            view.Timer = HudFactory.Label(rect, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
+            UiFactory.Stretch(view.Timer.rectTransform);
+            view.Count = HudFactory.Label(rect, "Count", font, 8, TextAnchor.LowerRight, HudFactory.KeyText);
+            UiFactory.Stretch(view.Count.rectTransform);
+            foreach (var text in rect.GetComponentsInChildren<Text>(true))
+                Shrink(text.rectTransform);
+
+            var go = view.Fill.gameObject;
+            go.SetActive(false);
+            go.AddComponent<OnScreenButton>().controlPath = spec.ControlPath;
+            // Oyuncu basışı aynı karede okusun (sanal gamepad bir kare geç işler).
+            view.Press = go.AddComponent<TouchButtonBridge>();
+            view.Press.Configure(spec.ControlPath);
+            go.SetActive(true);
+            return view;
         }
 
         /// <summary>Dik ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı).</summary>

@@ -13,6 +13,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private string controlPath;
         private string registeredPath;
 
+        /// <summary>Parmak tuşta mı (görüntü için).</summary>
+        public bool IsDown { get; private set; }
+
         public void Configure(string path)
         {
             if (isActiveAndEnabled && path != registeredPath)
@@ -37,10 +40,18 @@ namespace ShardsOfTheRealm.UI
             registeredPath = null;
         }
 
-        public void OnPointerDown(PointerEventData eventData) => TouchInput.SetButton(registeredPath, true);
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            IsDown = true;
+            TouchInput.SetButton(registeredPath, true);
+        }
 
-        public void OnPointerUp(PointerEventData eventData) => TouchInput.SetButton(registeredPath, false);
+        public void OnPointerUp(PointerEventData eventData) => Release();
 
-        private void Release() => TouchInput.SetButton(registeredPath, false);
+        private void Release()
+        {
+            IsDown = false;
+            TouchInput.SetButton(registeredPath, false);
+        }
     }
 }
