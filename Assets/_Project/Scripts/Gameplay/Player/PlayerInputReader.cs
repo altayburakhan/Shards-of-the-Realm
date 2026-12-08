@@ -76,6 +76,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return null;
         }
 
+        /// <summary>Telefonda büyücünün düşman aradığı uzaklık: ok menzili kadar (savaşçı TouchCombatAssist.AimRange).</summary>
+        public const float AutoTargetRange = 7f;
+
+        private PlayerGrit grit;
+
         /// <summary>Telefonda otomatik nişan ve otomatik blok (yalnızca TouchControls açıkken).</summary>
         private readonly TouchCombatAssist assist = new TouchCombatAssist();
 
@@ -363,8 +368,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
             var aimStick = Vector(aimStickAction);
+            var enemyDistance = float.PositiveInfinity;
+            var nearestEnemy = TouchControls
+                ? TouchCombatAssist.NearestEnemyDirection(transform.position,
+                    combat.MeleeEnabled ? TouchCombatAssist.AimRange : AutoTargetRange, out enemyDistance)
+                : null;
             var aim = TouchControls
-                ? ResolveTouchAim(aimStick, TouchCombatAssist.NearestEnemyDirection(transform.position, TouchCombatAssist.AimRange), move)
+                ? ResolveTouchAim(aimStick, nearestEnemy, move)
                 : ResolveAim(transform.position, aimStick, MouseWorldPosition());
             if (aim.HasValue)
                 combat.SetAim(aim.Value);
@@ -390,9 +400,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 attackHeld = !ClickedOnUiButton();
             else if (!Pressed(attackAction))
                 attackHeld = false;
-            var attack = TouchControls
-                ? (combat.IsBlocking ? PressedNow(touchAttackAction) : Pressed(touchAttackAction))
-                : combat.IsBlocking ? PressedNow(attackAction) && attackHeld : attackHeld;
+            var attack = !TouchControls && (combat.IsBlocking ? PressedNow(attackAction) && attackHeld : attackHeld);
             // Büyücü (kılıç kapalı): sol tık büyü atar. Bileşen oyun başında eklenmiş olabilir.
             if (!combat.MeleeEnabled && caster == null)
                 caster = GetComponent<MageCasting>();
@@ -402,13 +410,25 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     if (PressedNow(elementActions[i]))
                         caster.AddElement((MagicElement)i);
             var mage = !combat.MeleeEnabled && caster != null && caster.enabled;
-            // Telefonda büyücü: büyü tuşundan parmak bir yöne çekildikçe o yöne art arda atar (basılı tutmak gibi; bekleme
-            // süresini TryCast tutar). Çekmeden dokunup bırakınca bir kez en yakın düşmana atar; AroundHoldSeconds basılı
-            // tutup bırakınca çevrene atar (SHA-135: ayrı Çevre tuşu yok).
+            // Telefonda saldırı kendiliğinden (SHA-139; yürürken de): savaşçı kılıç menzilindeki, büyücü ok menzilindeki en yakın
+            // düşmana. Kuşatılan büyücü çubukta element varken çevresine atar. Kalkan (otomatik blok) kalkmışken Gerilim
+            // doluysa Kalkan Darbesi kendiliğinden vurulur.
             var castAround = false;
-            if (mage && TouchControls)
-                attack = TouchCastNow(Pressed(touchAttackAction), PressedNow(touchAttackAction), ReleasedNow(touchAttackAction),
-                    aimStick.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone, out castAround);
+            if (TouchControls && nearestEnemy.HasValue)
+            {
+                if (mage)
+                {
+                    if (!caster.Queue.IsEmpty && TouchCombatAssist.EnemiesWithin(transform.position, TouchCombatAssist.SurroundRadius) >= TouchCombatAssist.SurroundCount)
+                        castAround = true;
+                    else
+                        attack = enemyDistance <= caster.BoltRange * TouchCombatAssist.AutoCastRangeFraction;
+                }
+                else if (combat.IsBlocking)
+                    attack = (grit != null || (grit = GetComponent<PlayerGrit>()) != null) && bash != null && bash.enabled && grit != null && grit.Fraction >= 0.999f &&
+                             enemyDistance <= combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
+                else
+                    attack = enemyDistance <= combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
+            }
             if (castAround)
                 caster.TryCastAround();
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
@@ -441,52 +461,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ShieldSpecialPressed?.Invoke();
         }
 
-        private bool castWhileHeld;
-
         /// <summary>Saldırı tuşu oyun alanında basıldı ve hâlâ basılı (arayüz tıklaması değil).</summary>
         private bool attackHeld;
-
-        /// <summary>
-        /// Telefonda büyücünün ileri atışı bu karede istenir mi: tuş basılı ve nişan çekiliyse her kare (atış hızını
-        /// TryCast sınırlar); hiç çekilmeden bırakılırsa bırakınca bir kez.
-        /// </summary>
-        private bool TouchCastNow(bool held, bool pressed, bool released, bool aiming, out bool around)
-        {
-            around = false;
-            if (pressed)
-                castPressedAt = Time.time;
-            if (held && aiming)
-            {
-                castWhileHeld = true;
-                return true;
-            }
-            if (released)
-            {
-                var tap = !castWhileHeld;
-                around = tap && castPressedAt >= 0f && Time.time - castPressedAt >= AroundHoldSeconds;
-                castWhileHeld = false;
-                castPressedAt = -1f;
-                return tap && !around;
-            }
-            if (!held)
-            {
-                castWhileHeld = false;
-                castPressedAt = -1f;
-            }
-            return false;
-        }
-
-        /// <summary>Telefonda büyü tuşu bu kadar basılı tutulup (sürüklenmeden) bırakılınca çevrene atar.</summary>
-        public const float AroundHoldSeconds = 0.4f;
-
-        private float castPressedAt = -1f;
-
-        /// <summary>
-        /// Telefonda büyü tuşu sürüklenmeden basılı tutulurken çevre atışına ne kadar kaldı: 0 = basılı değil, 1 = bırakınca
-        /// çevrene atar (tuşun kenarı bunu gösterir).
-        /// </summary>
-        public float TouchAroundCharge =>
-            castPressedAt < 0f || castWhileHeld ? 0f : Mathf.Clamp01((Time.time - castPressedAt) / AroundHoldSeconds);
 
         /// <summary>Tarif tuşu bu kadar basılı tutulunca çubuktaki dizilim kaydedilir (bırakınca atılmaz).</summary>
         public const float RecipeHoldSeconds = 0.4f;

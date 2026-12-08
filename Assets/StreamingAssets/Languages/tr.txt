@@ -73,17 +73,17 @@ class.warrior.description = Kılıç ve kalkan kuşanır. Hem saldırı hem de s
 class.warrior.role = Yakın dövüş · Savunma ve karşı saldırı
 class.warrior.overview = Kılıç ve kalkan kuşanır. Hem saldırıda hem savunmada güçlüdür: vuruşları kalkanıyla karşılar, biriktirdiği gücü düşmana geri çevirir.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Kılıçla vur\n<color=#ffd966>[[block]]</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>[[dodge]]</color>  Takla at
-class.warrior.controls.touch = <color=#ffd966>Saldırı</color>  Kılıçla vur\n<color=#ffd966>Blok</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>Takla</color>  Takla at
+class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Ekranda sürükle; yakındaki düşmana kendiliğinden vurursun\n<color=#ffd966>Kalkan</color>  Düşman vurmak üzereyken kendiliğinden kalkar\n<color=#ffd966>Takla</color>  Takla at
 class.warrior.feature_title = Sınıf özelliği: Gerilim
 class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>[[attack]]</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
-class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>Saldırı</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
+class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olarak birikir; kalkan darbeden hemen önce kendiliğinden kalkar.\n<color=#c8b0ff>Vur:</color> Gerilim dolunca kalkan kalktığında Kalkan Darbesi kendiliğinden patlar. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
 class.controls_title = Kontroller
 class.mage.name = Büyücü
 class.mage.description = Elementleri dizip birleştirerek büyü kurar. Uzaktan vurur, düşmanları birbirine düşürür.
 class.mage.role = Uzak menzil · Element türetme ve tepkimeler
 class.mage.overview = Büyüleri hazır gelmez: Ateş, Su, Yıldırım ve Toprak'ı dizer, birleştirir ve atar. İki element yeni bir element olur (Su + Toprak = Zehir); düşmanın üstündeki elementle buluşan büyü tepkimeye girer. Canı azdır, ışınlanarak kaçar.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>[[attack]]</color>  İleri at\n<color=#ffd966>[[block]]</color>  Çevrene at\n<color=#ffd966>[[dodge]]</color>  Işınlan\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Tarifi at (basılı tut: çubuğu kaydet)
-class.mage.controls.touch = <color=#ffd966>Element düğmeleri</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>Büyü</color>  Bir yöne çektikçe o yöne art arda at; dokunup bırakınca bir kez\n<color=#ffd966>Çevre</color>  Çevrene at\n<color=#ffd966>Takla</color>  Işınlan\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Tarifi at (basılı tut: çubuğu kaydet)
+class.mage.controls.touch = <color=#ffd966>Yürü</color>  Ekranda sürükle; menzildeki düşmana kendiliğinden büyü atarsın\n<color=#ffd966>Rünler</color>  Ateş, Su, Yıldırım, Toprak: sonraki büyüye eklenir\n<color=#ffd966>Takla</color>  Işınlan\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Tarifi at (basılı tut: çubuğu kaydet)
 class.mage.feature_title = Sınıf özelliği: Yankı
 class.mage.feature = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin çevresindeki halkada dolar.
 class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin çevresindeki halkada dolar.
@@ -953,7 +953,7 @@ effect.focus_triple_derive = Üçlü türetme açık: türetilmiş element bir e
 effect.focus_triple_damage = Üçlü elementli büyüler %{0} güçlü
 effect.set_full_bar_haste = dolu çubukla atışın ek beklemesi %{0} kısa
 ability.shield_bash = Kalkan vuruşu: sağ tık basılıyken sol tık
-ability.shield_bash.touch = Kalkan vuruşu: Blok basılıyken Saldırı
+ability.shield_bash.touch = Kalkan vuruşu: Gerilim dolunca kalkan kalktığında kendiliğinden
 ability.break_traps = Kılıcın değdiği tuzakları kırar
 ability.placeable_wall = [[shield_special]]: yere duvar olarak dikilir, [[shield_special]] ile geri alınır
 
@@ -1238,17 +1238,17 @@ hud.health_shield = Can {0}/{1} +{2}
 hud.grit.name = Gerilim
 hud.grit.class = Savaşçının sınıf özelliği
 hud.grit.tip = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Sol Tık: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
-hud.grit.tip.touch = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Saldırı: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
+hud.grit.tip.touch = Kalkanla blokladığın hasar burada birikir.\nKalkan vuruştan hemen önce kalkarsa (kusursuz blok) {0} katı dolar.\nDolunca kalkan kalktığında Kalkan Darbesi kendiliğinden vurulur (en az {1}).\nUzun süre bloklamazsan yavaşça erir.
 hint.warrior.block = <color=#ffd966>[[block]]</color> basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
 hint.warrior.block.touch = Kalkanın kendiliğinden kalkar: bir düşman vurmak üzereyken o yöne döner.\nÖnünden gelen vuruşların hasarını keser; sen saldırmaya ve kaçmaya bak.
 hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak birikir (kürenin yanındaki hilaller).\nVuruştan hemen önce kalkanı kaldırırsan {0} katı dolar.
 hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>[[attack]]</color>: bütün Gerilimi harcar, önündekileri sersemletir.
-hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkan kalkmışken <color=#ffd966>Saldırı</color> tuşu: bütün Gerilimi harcar, önündekileri sersemletir.
+hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nGerilim dolunca kalkan kalktığı an kendiliğinden patlar: önündekileri sersemletir.
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
 hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>[[dodge]]</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\n<color=#ffd966>Takla</color> tuşuyla takla atarsan dikenlerin üstünden hasar almadan geçersin.
 hint.mage.element = Element çubuğa eklendi. <color=#ffd966>[[attack]]</color> ile ileri, <color=#ffd966>[[block]]</color> ile çevrene at.\nBirkaç element dizip birlikte atabilirsin.
-hint.mage.element.touch = Element çubuğa eklendi. <color=#ffd966>Büyü</color> tuşuna dokun: en yakın düşmana atar.\nBasılı tutup kenarı parlayınca bırak: çevrene atar. Birkaç element dizip birlikte atabilirsin.
+hint.mage.element.touch = Element çubuğa eklendi; sonraki büyün onunla atılır.\nBirkaç element dizip birlikte atabilirsin. Etrafın sarılınca büyü çevrene patlar.
 hint.mage.combine = Elementler birleşti! Örneğin Ateş + Su = <color=#c8b0ff>Buhar</color>.\nİki farklı element yeni bir element olur; menüde Yetenekler'deki <color=#ffd966>Büyü Kitabı</color>'nda hepsi var.
 hint.mage.reaction = <color=#c8b0ff>Tepkime!</color> Büyün düşmanda iz bırakır (başındaki küçük simge).\nİzli düşmana başka element değince birleşip patlar: ıslak düşmana yıldırım zincirlenir.
 hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>[[dodge]]</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
@@ -1256,9 +1256,9 @@ hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966
 hint.mage.recipe = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>[[special]]</color> ya da <color=#ffd966>[[shield_special]]</color> tuşuna basılı tut;\nsonra kısa basınca aynı büyüyü çubuğu bozmadan atarsın.
 hint.mage.recipe.touch = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>[[special]]</color> ya da <color=#ffd966>[[shield_special]]</color> düğmesine basılı tut;\nsonra dokununca aynı büyüyü çubuğu bozmadan atarsın.
 hint.mage.start = Büyücü elementlerle savaşır: <color=#ffd966>[[fire]]</color> Ateş, <color=#ffd966>[[water]]</color> Su, <color=#ffd966>[[lightning]]</color> Yıldırım, <color=#ffd966>[[earth]]</color> Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>[[attack]]</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
-hint.mage.start.touch = Büyücü elementlerle savaşır: <color=#ffd966>Büyü</color> tuşunun çevresindeki dört rün Ateş, Su, Yıldırım, Toprak.\nRüne dokununca element usturlabın üstündeki çubuğa girer, <color=#ffd966>Büyü</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
+hint.mage.start.touch = Büyücü elementlerle savaşır; büyün menzildeki düşmana kendiliğinden atılır.\nDört rün Ateş, Su, Yıldırım, Toprak: dokununca element çubuğa girer, sonraki büyü onunla çıkar. Çubuk boşsa yalnız zayıf ok.
 hint.mage.try_combine = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>[[fire]]</color> sonra <color=#ffd966>[[water]]</color>: Ateş + Su = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>[[attack]]</color>.
-hint.mage.try_combine.touch = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>Ateş</color> sonra <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>Büyü</color>.
+hint.mage.try_combine.touch = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>Ateş</color> sonra <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>. Büyün onunla çıkar.
 hint.discover.secret_passage = <color=#c8b0ff>Gizli geçit buldun!</color> Bazı duvarlarda ince bir çatlak olur: yanına gelince nabız gibi atar, toz döker.\nVurunca kırılır, arkasında gizli bir oda vardır. Gizem Parşömeni bunları artırır.
 hint.discover.hidden_chest = <color=#c8b0ff>Saklı sandık!</color> Saklı Zenginlik sinerjisinde (Hazine + Keşif) görünmez bir sandık olur.\nYerini soluk, yükselen bir ışık belli eder; harita parçaları da haritada gösterir. Vurunca açılır.
 hint.discover.mimic = <color=#ff8a8a>Mimik!</color> Bu sandık bir canavarmış.\nÖldürürsen sandık yerinde açılır, ödülü normal sandık gibidir.

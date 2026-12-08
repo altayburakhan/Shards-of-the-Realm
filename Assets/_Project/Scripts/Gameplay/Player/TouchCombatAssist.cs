@@ -30,8 +30,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private Vector2 guardDirection;
 
         /// <summary>Görüşteki en yakın düşmana yön (yoksa null).</summary>
-        public static Vector2? NearestEnemyDirection(Vector2 from, float range)
+        public static Vector2? NearestEnemyDirection(Vector2 from, float range) => NearestEnemyDirection(from, range, out _);
+
+        /// <summary>Görüşteki en yakın düşmana yön ve uzaklık (yoksa null; uzaklık sonsuz).</summary>
+        public static Vector2? NearestEnemyDirection(Vector2 from, float range, out float distance)
         {
+            distance = float.PositiveInfinity;
             EnemyController best = null;
             var bestDistance = range * range;
             Vector2 bestDelta = default;
@@ -40,17 +44,39 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (!IsHostile(enemy))
                     continue;
                 var delta = (Vector2)enemy.transform.position - from;
-                var distance = delta.sqrMagnitude;
-                if (distance > bestDistance || distance < 0.0001f)
+                var squared = delta.sqrMagnitude;
+                if (squared > bestDistance || squared < 0.0001f)
                     continue;
                 if (!LineOfSight.IsClear(from, enemy.transform.position, enemy.transform))
                     continue;
                 best = enemy;
-                bestDistance = distance;
+                bestDistance = squared;
                 bestDelta = delta;
             }
-            return best != null ? bestDelta.normalized : (Vector2?)null;
+            if (best == null)
+                return null;
+            distance = Mathf.Sqrt(bestDistance);
+            return bestDelta.normalized;
         }
+
+        /// <summary>Bu yarıçap içindeki canlı düşman sayısı (büyücü kuşatılınca çevresine atar).</summary>
+        public static int EnemiesWithin(Vector2 from, float radius)
+        {
+            var count = 0;
+            foreach (var enemy in EnemyController.Active)
+                if (IsHostile(enemy) && ((Vector2)enemy.transform.position - from).sqrMagnitude <= radius * radius)
+                    count++;
+            return count;
+        }
+
+        /// <summary>Savaşçı düşman kılıç menzilinin bu kadar fazlasına kadar yakınsa kendiliğinden savurur (birim).</summary>
+        public const float AutoAttackMargin = 0.35f;
+        /// <summary>Büyücü düşman temel okun menzilinin bu oranı kadar yakınsa kendiliğinden atar.</summary>
+        public const float AutoCastRangeFraction = 0.85f;
+        /// <summary>Büyücünün çevresinde bu yarıçap içinde (birim) ...</summary>
+        public const float SurroundRadius = 2.2f;
+        /// <summary>... en az bu kadar düşman varsa (ve çubukta element varsa) çevresine atar.</summary>
+        public const int SurroundCount = 3;
 
         /// <summary>
         /// Kalkan şu an kalkmalı mı; kalkmalıysa yönü. Her kare çağrılır: yeni bir tehdit görünce kalkanı darbe

@@ -8,12 +8,11 @@ using UnityEngine.UI;
 namespace ShardsOfTheRealm.UI
 {
     /// <summary>
-    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Solda yürüme çubuğu: sol alttaki geniş
-    /// bölgenin neresine dokunulursa orada açılır. Sağda büyük Saldırı tuşu (basılı tuttukça saldırır; en yakın düşmana
-    /// kendiliğinden döner, parmağı sürüklemek elle yön verir) ve Takla. Blok tuşu yok: kalkan kendiliğinden kalkar
-    /// (TouchCombatAssist). Bağlamsal tuşlar (SHA-134): Z / R yalnızca yetenek varken, Kullan yalnızca yakında bir şey
-    /// varken görünür; iksir can küresine dokununca içilir. Sol üstte menü. Tuşlar yeteneğin simgesini ve bekleme
-    /// süresini gösterir (SkillBar'dan kopyalar). Hepsi sanal bir gamepad'e basar; PlayerInputReader onları gamepad gibi okur.
+    /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Yürüme çubuğu: alttaki geniş bölgenin
+    /// neresine dokunulursa orada açılır. Saldırı tuşu yok: karakter yürürken de menzildeki en yakın düşmana kendiliğinden
+    /// saldırır, kalkan kendiliğinden kalkar (SHA-139, TouchCombatAssist). Takla tuşu; bağlamsal tuşlar (SHA-134): Z / R
+    /// yalnızca yetenek varken, Kullan yalnızca yakında bir şey varken görünür; iksir can küresine dokununca içilir.
+    /// Büyücüde rün halkası. Sol üstte menü. Tuşlar SkillBar'dan simge ve bekleme kopyalar; hepsi sanal gamepad'e basar.
     /// </summary>
     public class MobileControls : MonoBehaviour
     {
@@ -80,8 +79,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Tuşlar; gamepad kontrolleri PlayerInputReader'ın bağlantılarıyla aynı.</summary>
         public static readonly ButtonSpec[] Buttons =
         {
-            new ButtonSpec("Attack", Core.Localization.Loc.Key("mobile.attack"), "<Gamepad>/buttonWest", BottomRight, new Vector2(-80f, 78f), AttackRadius,
-                SkillBar.Sword, aims: true),
             new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"), "<Gamepad>/buttonSouth", BottomRight, new Vector2(-166f, 48f), DodgeRadius,
                 SkillBar.Dodge),
             new ButtonSpec("Special", Core.Localization.Loc.Key("skillbar.key.special"), "<Gamepad>/rightShoulder", BottomRight, new Vector2(-152f, 126f), ButtonRadius,
@@ -118,13 +115,16 @@ namespace ShardsOfTheRealm.UI
             Rune("ElementEarth", "mobile.element_earth", 3, 195f),
         };
 
-        /// <summary>Rünlerin Büyü tuşunun merkezinden uzaklığı ve yarıçapı (ölçeksiz birim).</summary>
+        /// <summary>Rün halkasının merkezi (saldırı kendiliğinden olduğu için ortası boş; SHA-139).</summary>
+        public static readonly Vector2 RuneCenter = new Vector2(-80f, 78f);
+
+        /// <summary>Rünlerin halka merkezinden uzaklığı ve yarıçapı (ölçeksiz birim).</summary>
         public const float RuneRingRadius = 58f;
         public const float RuneRadius = 16f;
 
         private static ButtonSpec Rune(string name, string label, int element, float degrees)
         {
-            var center = Buttons[0].Position;
+            var center = RuneCenter;
             var angle = degrees * Mathf.Deg2Rad;
             var position = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * RuneRingRadius;
             return new ButtonSpec(name, Core.Localization.Loc.Key(label), Gameplay.Player.PlayerInputReader.ElementGamepadPaths[element],
@@ -221,10 +221,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         private PlayerInteractor interactor;
-        private PlayerInputReader reader;
         private MageCasting caster;
 
-        private PlayerInputReader Reader => reader != null ? reader : reader = FindFirstObjectByType<PlayerInputReader>();
         private MageCasting Caster => caster != null ? caster : caster = FindFirstObjectByType<MageCasting>();
 
         private bool SkillBarIsMage => skillBar != null && skillBar.MageMode;
@@ -309,8 +307,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Büyücü düzeni: Büyü tuşunun çevresinde rün halkası (element simgeleriyle); Büyü tuşu dokununca en yakın düşmana,
-        /// basılı tutup bırakınca çevrene atar (ayrı Çevre tuşu yok). Işınlanma ve Z / R tarifleri halkanın dışında.
+        /// Büyücü düzeni: rün halkası (element simgeleriyle); büyü kendiliğinden atılır (SHA-139), rüne dokunmak sonraki
+        /// atışa element ekler. Işınlanma ve Z / R tarifleri halkanın dışında.
         /// </summary>
         private void BuildMageButtons(RectTransform root)
         {
@@ -325,11 +323,6 @@ namespace ShardsOfTheRealm.UI
                 view.Icon.enabled = view.Icon.sprite != null;
                 view.Label.enabled = !view.Icon.enabled;
                 views.Add(view);
-            }
-            foreach (var view in views)
-            {
-                if (view.Spec.Name == "Attack")
-                    LocalizedText.Set(view.Label, Core.Localization.Loc.Key("mobile.cast"));
             }
         }
 
@@ -354,13 +347,6 @@ namespace ShardsOfTheRealm.UI
             }
             view.Icon.color = available ? Color.white : UnavailableIcon;
             view.Rim.color = available ? RimColor : DimRimColor;
-            // Büyücü: Büyü tuşu sürüklenmeden basılı tutuldukça kenarı camgöbeğine döner; dolunca bırakmak çevrene atar.
-            if (mage && slot == SkillBar.Sword && Reader != null)
-            {
-                var charge = Reader.TouchAroundCharge;
-                if (charge > 0f)
-                    view.Rim.color = charge >= 1f ? AroundReadyColor : Color.Lerp(RimColor, AroundReadyColor, charge * 0.5f);
-            }
             view.Cooldown.fillAmount = skillBar.FillOf(slot);
             view.Timer.text = skillBar.TimerOf(slot);
             var held = view.Aim != null && view.Aim.IsHeld;
