@@ -253,6 +253,7 @@ namespace ShardsOfTheRealm.UI
             }
 
             HideTip();
+            PlaceFrame();
             RefreshReroll();
             // Sandıktan mı özellik küresinden mi: başlık teklifin kaynağını söyler.
             if (titleText != null)
@@ -455,10 +456,57 @@ namespace ShardsOfTheRealm.UI
         private void Lift(int index, bool lifted)
         {
             var rect = (RectTransform)cards[index].transform;
-            var scale = CardScale(shownCount);
+            var portrait = Core.PlatformInfo.IsPortrait;
+            var scale = portrait ? PortraitCardScale(shownCount) : CardScale(shownCount);
             rect.localScale = Vector3.one * scale;
-            rect.anchoredPosition = new Vector2(CardX(index, shownCount), CardY + (lifted ? HoverLift : 0f));
+            var position = portrait ? PortraitCardPosition(index, shownCount) : new Vector2(CardX(index, shownCount), CardY);
+            rect.anchoredPosition = position + new Vector2(0f, lifted ? HoverLift : 0f);
         }
+
+        /// <summary>Dik ekranda (SHA-142) kartlar iki sütunlu ızgarada; dörtten fazlasında küçülür.</summary>
+        public static float PortraitCardScale(int count) => count > 4 ? CrowdedCardScale : 0.98f;
+
+        private const int PortraitColumns = 2;
+
+        /// <summary>Dik ekranda index'inci kartın yeri: iki sütun, tek kalan son kart ortada; ızgara ekranın ortasında.</summary>
+        public static Vector2 PortraitCardPosition(int index, int count)
+        {
+            var scale = PortraitCardScale(count);
+            var rows = (count + PortraitColumns - 1) / PortraitColumns;
+            var row = index / PortraitColumns;
+            var inRow = Mathf.Min(PortraitColumns, count - row * PortraitColumns);
+            var column = index % PortraitColumns;
+            var stepX = (CardSize.x + CardGap) * scale;
+            var stepY = (CardSize.y + CardGap) * scale;
+            var x = (column - (inRow - 1) * 0.5f) * stepX;
+            var y = (rows - 1) * 0.5f * stepY - row * stepY;
+            return new Vector2(x, y + CardY);
+        }
+
+        /// <summary>Dik ekranda kart ızgarasının yarı yüksekliği (başlık üstüne, Yeniden at altına konur).</summary>
+        private static float PortraitHalfHeight(int count)
+        {
+            var scale = PortraitCardScale(count);
+            var rows = (count + PortraitColumns - 1) / PortraitColumns;
+            return (rows * CardSize.y + (rows - 1) * CardGap) * scale * 0.5f;
+        }
+
+        /// <summary>Başlık, ipucu ve Yeniden at: dikte ızgaranın üstüne / altına ve ekran genişliğine.</summary>
+        private void PlaceFrame()
+        {
+            var portrait = Core.PlatformInfo.IsPortrait;
+            var half = portrait ? PortraitHalfHeight(shownCount) : CardSize.y * 0.5f;
+            var width = portrait ? PortraitTextWidth : 600f;
+            if (titleText != null)
+                Place(titleText.rectTransform, new Vector2(0f, CardY + half + 28f), new Vector2(width, 20f));
+            if (hintText != null)
+                Place(hintText.rectTransform, new Vector2(0f, CardY + half + 12f), new Vector2(width, 10f));
+            if (rerollButton != null)
+                ((RectTransform)rerollButton.transform).anchoredPosition = new Vector2(0f, CardY - half - 16f);
+        }
+
+        private const float PortraitTextWidth = 380f;
+        private Text hintText;
 
         /// <summary>Armanın kartın ortasına göre yeri: sağ üst köşe, çerçevenin hemen içi.</summary>
         private static Vector2 EmblemCenter => new Vector2(CardSize.x * 0.5f - 34f, CardSize.y * 0.5f - 34f);
@@ -494,6 +542,7 @@ namespace ShardsOfTheRealm.UI
             // Başlığın altında (kartların altı HUD'a denk gelir).
             Place(hint.rectTransform, new Vector2(0f, CardY + CardSize.y * 0.5f + 12f), new Vector2(600f, 10f));
             LocalizedText.Set(hint, "upgrades.hint");
+            hintText = hint;
 
             cards = new Button[CardCount];
             kinds = new Text[CardCount];

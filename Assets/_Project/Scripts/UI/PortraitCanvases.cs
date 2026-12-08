@@ -37,7 +37,16 @@ namespace ShardsOfTheRealm.UI
         }
 
         private static readonly Dictionary<CanvasScaler, Original> Originals = new Dictionary<CanvasScaler, Original>();
-        private static readonly Dictionary<RectTransform, Vector3> Fitted = new Dictionary<RectTransform, Vector3>();
+        /// <summary>Küçültülen pencere: oyunun verdiği ölçek, küçültme oranı ve en son uygulanan ölçek.</summary>
+        private struct FitState
+        {
+            public Vector3 Original;
+            public float Factor;
+            public Vector3 Applied;
+        }
+
+        private static readonly Dictionary<RectTransform, FitState> Fitted = new Dictionary<RectTransform, FitState>();
+        private static readonly List<RectTransform> FittedKeys = new List<RectTransform>();
         private static readonly List<CanvasScaler> Dead = new List<CanvasScaler>();
         private static readonly List<RectTransform> DeadRects = new List<RectTransform>();
         private float nextRefresh;
@@ -62,10 +71,34 @@ namespace ShardsOfTheRealm.UI
 
         private void LateUpdate()
         {
-            if (Time.unscaledTime < nextRefresh)
-                return;
-            nextRefresh = Time.unscaledTime + RefreshSeconds;
-            Refresh();
+            if (Time.unscaledTime >= nextRefresh)
+            {
+                nextRefresh = Time.unscaledTime + RefreshSeconds;
+                Refresh();
+            }
+            Reapply();
+        }
+
+        /// <summary>
+        /// Pencerenin ölçeğini oyun değiştirdiyse (ör. menünün açılış animasyonu her kare ölçek verir) yeni ölçek asıl
+        /// sayılır ve küçültme onun üstüne yeniden uygulanır.
+        /// </summary>
+        private static void Reapply()
+        {
+            FittedKeys.Clear();
+            FittedKeys.AddRange(Fitted.Keys);
+            foreach (var rect in FittedKeys)
+            {
+                if (rect == null)
+                    continue;
+                var fit = Fitted[rect];
+                if (rect.localScale == fit.Applied)
+                    continue;
+                fit.Original = rect.localScale;
+                fit.Applied = fit.Original * fit.Factor;
+                rect.localScale = fit.Applied;
+                Fitted[rect] = fit;
+            }
         }
 
         /// <summary>Bütün tuvallere dik / yatay düzeni uygular (sahne yüklenince ve sık sık).</summary>
@@ -84,8 +117,9 @@ namespace ShardsOfTheRealm.UI
                 if (portrait)
                 {
                     Set(scaler, PortraitResolution(original.Resolution), CanvasScaler.ScreenMatchMode.MatchWidthOrHeight, 0f);
-                    var root = (RectTransform)scaler.transform;
-                    Fit(root, root.rect.width, 0);
+                    // Genişliğe göre ölçeklenen tuvalin genişliği tam referans genişliğidir; rect.width ise referans
+                    // değiştiği karede henüz eski ölçüyü verir.
+                    Fit((RectTransform)scaler.transform, PortraitResolution(original.Resolution).x, 0);
                 }
                 else
                     Set(scaler, original.Resolution, original.Mode, original.Match);
@@ -123,28 +157,32 @@ namespace ShardsOfTheRealm.UI
                 if (stretched)
                 {
                     if (depth < MaxDepth)
-                        Fit(child, child.rect.width, depth + 1);
+                        Fit(child, available * (child.anchorMax.x - child.anchorMin.x) + child.sizeDelta.x, depth + 1);
                     continue;
                 }
-                var original = Fitted.TryGetValue(child, out var saved) ? saved : child.localScale;
+                var known = Fitted.TryGetValue(child, out var saved);
+                var original = known && child.localScale == saved.Applied ? saved.Original : child.localScale;
                 var scale = FitScale(child.rect.width * Mathf.Abs(original.x), available);
                 if (scale < 1f)
                 {
-                    Fitted[child] = original;
                     var target = original * scale;
+                    Fitted[child] = new FitState { Original = original, Factor = scale, Applied = target };
                     if (child.localScale != target)
                         child.localScale = target;
                 }
-                else if (Fitted.Remove(child))
+                else if (known)
+                {
+                    Fitted.Remove(child);
                     child.localScale = original;
+                }
             }
         }
 
         private static void RestoreFitted()
         {
             foreach (var pair in Fitted)
-                if (pair.Key != null)
-                    pair.Key.localScale = pair.Value;
+                if (pair.Key != null && pair.Key.localScale == pair.Value.Applied)
+                    pair.Key.localScale = pair.Value.Original;
             Fitted.Clear();
         }
 

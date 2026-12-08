@@ -290,6 +290,8 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            if (Core.PlatformInfo.IsPortrait)
+                ApplyPortraitLayout();
             foreach (var glow in glowImages)
                 if (glow != null)
                     glow.sprite = PixelSprites.Glow;
@@ -424,6 +426,72 @@ namespace ShardsOfTheRealm.UI
                 var amplitude = hovered ? 3.2f : 1.2f;
                 var angle = Mathf.Sin(time * 1.3f + i * 1.9f) * amplitude + Mathf.Sin(time * 2.9f + i) * 0.4f;
                 bannerCloths[i].localRotation = Quaternion.Euler(0f, 0f, angle);
+            }
+        }
+
+        /// <summary>Dik ekranda menü düğmeleri ortada ve bu kat büyük.</summary>
+        public const float PortraitMenuScale = 1.3f;
+        /// <summary>Dik ekranda menünün dikey yeri (ekran yüksekliği oranı; kristal üstte görünsün).</summary>
+        public const float PortraitMenuY = 0.4f;
+        /// <summary>Dik ekranda sınıf açıklama kutusu bu kat büyük.</summary>
+        public const float PortraitDetailScale = 1.2f;
+
+        /// <summary>
+        /// Dik ekran düzeni (SHA-142): manzara bozulmadan ekranı kaplar (kristal ortada), menü ortada ve büyük; sınıf
+        /// seçiminde sancaklar üstte ortalı, açıklama kutusu altlarında.
+        /// </summary>
+        private void ApplyPortraitLayout()
+        {
+            var root = (RectTransform)transform;
+            var backdrop = root.Find("Backdrop") as RectTransform;
+            var background = backdrop != null ? backdrop.Find("Background") as RectTransform : null;
+            if (background != null && backgroundSprite != null)
+            {
+                // Manzarayı oranını koruyarak dolduracak kadar büyüt; kristal ekranın ortasına gelsin.
+                background.pivot = new Vector2(CrystalSpot.x, 0.5f);
+                var fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = backgroundSprite.rect.width / backgroundSprite.rect.height;
+                if (crystalGlow != null)
+                {
+                    crystalGlow.rectTransform.SetParent(background, false);
+                    crystalGlow.rectTransform.anchorMin = crystalGlow.rectTransform.anchorMax = CrystalSpot;
+                    crystalGlow.rectTransform.anchoredPosition = Vector2.zero;
+                }
+            }
+            var shade = root.Find("LeftShade");
+            if (shade != null)
+                shade.gameObject.SetActive(false);
+
+            if (mainPanel != null)
+            {
+                var panel = (RectTransform)mainPanel.transform;
+                panel.anchorMin = panel.anchorMax = new Vector2(0.5f, PortraitMenuY);
+                panel.pivot = new Vector2(0.5f, 0.5f);
+                panel.anchoredPosition = Vector2.zero;
+                panel.localScale = Vector3.one * PortraitMenuScale;
+            }
+
+            if (classPanel == null)
+                return;
+            var classRoot = (RectTransform)classPanel.transform;
+            if (classTitle != null)
+            {
+                var title = classTitle.rectTransform;
+                title.anchoredPosition = new Vector2(0f, title.anchoredPosition.y - 40f);
+            }
+            for (var i = 0; i < classCards.Length; i++)
+            {
+                var card = (RectTransform)classCards[i].transform;
+                var x = (i - (classCards.Length - 1) / 2f) * (BannerSize.x + BannerGap);
+                card.anchoredPosition = new Vector2(x, BannerTop - 40f);
+            }
+            if (classRoot.Find("Description") is RectTransform box)
+            {
+                box.anchorMin = box.anchorMax = new Vector2(0.5f, 1f);
+                box.pivot = new Vector2(0.5f, 1f);
+                box.localScale = Vector3.one * PortraitDetailScale;
+                box.anchoredPosition = new Vector2(0f, BannerTop - 40f - BannerSize.y - 36f);
             }
         }
 
