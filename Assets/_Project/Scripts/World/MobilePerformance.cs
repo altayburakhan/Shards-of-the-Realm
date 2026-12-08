@@ -36,23 +36,40 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>
-        /// Telefonda piksel kameranın gösterdiği alan (uzun x kısa kenar; PC'de 320x180). SHA-163: telefonda kamera çok
-        /// yakındı; 1,33 kat uzak. Kısa kenar 240: çizim kısa kenarda 720 piksel olduğundan tam 3 kat büyür, pikseller net.
+        /// Telefonda ekranın kısa kenarında görünen piksel (PC'de yükseklik 180). SHA-165: dik ekranın genişliği PC'nin
+        /// yüksekliği kadar dünya gösterir (11,25 birim); önceki ~5,2 birimin 2,2 katı. 720 piksellik çizimde tam 4 kat
+        /// büyür, pikseller net.
         /// </summary>
-        public static readonly Vector2Int MobileView = new Vector2Int(426, 240);
+        public const int MobileShortSide = 180;
 
         /// <summary>
-        /// Telefonda piksel kameranın referansı (yalnızca Dungeon ve Sandbox'ta piksel kamera var): yatayda 426x240, dikte
-        /// (SHA-140) çevrilir, 240x426; dik alan daha uzun görünür. Editörde mobil önizlemeyle de.
+        /// Telefonda kameranın gösterdiği alan (yalnızca Dungeon ve Sandbox'ta piksel kamera var). Görünen alanı
+        /// Cinemachine kamerasının boyu belirler (CinemachinePixelPerfect ona en yakın tam katı seçer); SHA-163'teki yalnızca
+        /// piksel kamera referansını değiştiren ayar bu yüzden etki etmiyordu. Kısa kenar MobileShortSide piksel; uzun
+        /// kenar ekranın oranından. Editörde mobil önizlemeyle de.
         /// </summary>
         public static void FitCameraToOrientation()
         {
-            var portrait = Core.PlatformInfo.IsPortrait;
-            var size = portrait ? new Vector2Int(MobileView.y, MobileView.x) : MobileView;
-            foreach (var camera in Object.FindObjectsByType<PixelPerfectCamera>(FindObjectsInactive.Include))
+            var aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 9f / 16f;
+            var longSide = Mathf.RoundToInt(MobileShortSide / Mathf.Min(aspect, 1f / aspect));
+            var portrait = aspect < 1f;
+            var size = portrait ? new Vector2Int(MobileShortSide, longSide) : new Vector2Int(longSide, MobileShortSide);
+            var pixelCameras = Object.FindObjectsByType<PixelPerfectCamera>(FindObjectsInactive.Include);
+            if (pixelCameras.Length == 0)
+                return;
+            var pixelsPerUnit = 16f;
+            foreach (var camera in pixelCameras)
             {
                 camera.refResolutionX = size.x;
                 camera.refResolutionY = size.y;
+                pixelsPerUnit = camera.assetsPPU;
+            }
+            var orthographicSize = size.y / 2f / pixelsPerUnit;
+            foreach (var follow in Object.FindObjectsByType<Unity.Cinemachine.CinemachineCamera>(FindObjectsInactive.Include))
+            {
+                var lens = follow.Lens;
+                lens.OrthographicSize = orthographicSize;
+                follow.Lens = lens;
             }
             // Kamera oyuncuya sıkı yetişir (SHA-164): 0,3 sn gecikme telefonda karakteri ekranda kayıyor gösteriyordu.
             foreach (var composer in Object.FindObjectsByType<Unity.Cinemachine.CinemachinePositionComposer>(FindObjectsInactive.Include))
