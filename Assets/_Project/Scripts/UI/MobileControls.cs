@@ -275,6 +275,9 @@ namespace ShardsOfTheRealm.UI
             tap.gameObject.AddComponent<OnScreenButton>().controlPath = PotionButton.ControlPath;
             tap.gameObject.AddComponent<TouchButtonBridge>().Configure(PotionButton.ControlPath);
             tap.gameObject.SetActive(true);
+            // Telefona uygun can küresi (SHA-147): büyük yazı, büyük rozet, düşük canda uyarı.
+            if (orb.GetComponent<MobileHealthOrb>() == null)
+                orb.gameObject.AddComponent<MobileHealthOrb>().Bind(badge, canvas as RectTransform);
         }
 
         /// <summary>Oyuncu büyücü mü (büyü bileşeni açık)?</summary>
