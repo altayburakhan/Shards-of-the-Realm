@@ -143,10 +143,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             attackSpeed = speed;
             if (definition == null)
                 return;
-            brain = new EnemyStateMachine(definition.aggroRange, definition.attackRange, definition.attackWindup / speed,
-                definition.attackRecovery / speed, definition.attackCooldown / speed) { Hunting = hunting };
+            brain = new EnemyStateMachine(definition.aggroRange, definition.attackRange, WindupSeconds / speed,
+                definition.attackRecovery / speed, definition.attackCooldown / speed)
+                { Hunting = hunting, EngageDelay = Core.MobileTuning.EnemyEngageDelay };
         }
         public EnemyState State => brain?.State ?? EnemyState.Idle;
+
+        /// <summary>Saldırı hazırlığı (sn): tanımdaki süre, telefonda uzar (MobileTuning; uyarı animasyonu da uzar).</summary>
+        private float WindupSeconds => definition.attackWindup * Core.MobileTuning.EnemyWindup;
         public Transform Target { get; set; }
 
         /// <summary>Baktığı yön: saldırırken saldırı yönü, yürürken yürüdüğü yön, dururken oyuncuya doğru.</summary>
@@ -251,7 +255,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         {
             definition.Validate();
             brain = new EnemyStateMachine(definition.aggroRange, definition.attackRange,
-                definition.attackWindup, definition.attackRecovery, definition.attackCooldown) { Hunting = hunting };
+                WindupSeconds, definition.attackRecovery, definition.attackCooldown)
+                { Hunting = hunting, EngageDelay = Core.MobileTuning.EnemyEngageDelay };
             health.Configure(definition.maxHealth, Faction.Enemy, invulnerabilityAfterHit);
             health.SetVoice(definition.hurtSound, definition.deathSound);
             ApplyDamageTypes();
@@ -359,7 +364,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             {
                 if (toTarget.sqrMagnitude > 0f)
                     attackDirection = toTarget.normalized;
-                AttackStarted?.Invoke(attackDirection, definition.attackWindup);
+                AttackStarted?.Invoke(attackDirection, WindupSeconds);
             }
 
             if (brain.State == EnemyState.Idle && previous != EnemyState.Idle)

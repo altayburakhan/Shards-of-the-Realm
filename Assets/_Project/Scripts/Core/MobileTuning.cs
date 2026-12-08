@@ -14,6 +14,12 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Düşmanların yürüme hızı çarpanı.</summary>
         public const float EnemySpeedMultiplier = 0.9f;
 
+        /// <summary>Düşmanın saldırı hazırlığı (vurmadan önceki duraksama) bu kat uzun.</summary>
+        public const float EnemyWindupMultiplier = 1.5f;
+
+        /// <summary>Düşman yanına gelince saldırıya hazırlanmadan önce bu kadar bekler (sn).</summary>
+        public const float EnemyEngageDelaySeconds = 0.5f;
+
         private static bool? cached;
 
         /// <summary>Kolaylık açık mı (telefon ya da editörde mobil önizlemeyle Play; oyun başında bir kez okunur).</summary>
@@ -31,6 +37,12 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Oyuncunun alacağı hasar: telefonda azalır (en az 1; 0 olan 0 kalır).</summary>
         public static int PlayerDamage(int amount) =>
             Active && amount > 0 ? Mathf.Max(1, Mathf.RoundToInt(amount * PlayerDamageTakenMultiplier)) : amount;
+
+        /// <summary>Düşmanın saldırı hazırlığı çarpanı (PC'de 1).</summary>
+        public static float EnemyWindup => Active ? EnemyWindupMultiplier : 1f;
+
+        /// <summary>Düşmanın menzile girince bekleyişi (PC'de 0).</summary>
+        public static float EnemyEngageDelay => Active ? EnemyEngageDelaySeconds : 0f;
 
         /// <summary>Düşmanın hız çarpanı (PC'de 1).</summary>
         public static float EnemySpeed => Active ? EnemySpeedMultiplier : 1f;

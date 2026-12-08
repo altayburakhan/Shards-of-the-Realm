@@ -45,6 +45,14 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         /// <summary>Hazırlık ve toparlanma sürelerinin çarpanı (saldırı yavaşlığı; 1 = normal).</summary>
         public float TimeMultiplier { get; set; } = 1f;
 
+        /// <summary>
+        /// Hedef saldırı menziline girince saldırıya hazırlanmadan önce bu kadar bekler (sn; telefonda MobileTuning). Menzilde
+        /// kaldıkça bir kez işler; menzilden çıkınca yeniden başlar.
+        /// </summary>
+        public float EngageDelay { get; set; }
+
+        private float inRangeSince = -1f;
+
         /// <summary>Oyuncunun yerini hep bilir (Tehlikeli Labirent).</summary>
         public bool Hunting { get; set; }
 
@@ -63,9 +71,19 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
                 case EnemyState.Chase:
                     if (!hasTarget || (!IsHunting(now) && distanceToTarget > aggroRange * LeashMultiplier))
+                    {
+                        inRangeSince = -1f;
                         Enter(EnemyState.Idle, now);
-                    else if (canAttack && distanceToTarget <= attackRange && attackTimer.TryUse(now))
-                        Enter(EnemyState.Windup, now);
+                    }
+                    else if (distanceToTarget <= attackRange)
+                    {
+                        if (inRangeSince < 0f)
+                            inRangeSince = now;
+                        if (canAttack && now - inRangeSince >= EngageDelay && attackTimer.TryUse(now))
+                            Enter(EnemyState.Windup, now);
+                    }
+                    else
+                        inRangeSince = -1f;
                     break;
 
                 case EnemyState.Windup:
