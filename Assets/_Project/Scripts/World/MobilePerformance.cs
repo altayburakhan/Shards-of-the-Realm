@@ -36,17 +36,23 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>
-        /// Dik ekranda (SHA-140) piksel kameranın referansı çevrilir (320x180 → 180x320): kısa kenarda yatayla aynı sayıda
-        /// piksel görünür, karakterler küçülmez; dik alan daha uzun görünür. Editörde mobil önizleme + dik Game penceresinde de.
+        /// Telefonda piksel kameranın gösterdiği alan (uzun x kısa kenar; PC'de 320x180). SHA-163: telefonda kamera çok
+        /// yakındı; 1,33 kat uzak. Kısa kenar 240: çizim kısa kenarda 720 piksel olduğundan tam 3 kat büyür, pikseller net.
+        /// </summary>
+        public static readonly Vector2Int MobileView = new Vector2Int(426, 240);
+
+        /// <summary>
+        /// Telefonda piksel kameranın referansı (yalnızca Dungeon ve Sandbox'ta piksel kamera var): yatayda 426x240, dikte
+        /// (SHA-140) çevrilir, 240x426; dik alan daha uzun görünür. Editörde mobil önizlemeyle de.
         /// </summary>
         public static void FitCameraToOrientation()
         {
             var portrait = Core.PlatformInfo.IsPortrait;
+            var size = portrait ? new Vector2Int(MobileView.y, MobileView.x) : MobileView;
             foreach (var camera in Object.FindObjectsByType<PixelPerfectCamera>(FindObjectsInactive.Include))
             {
-                var wide = camera.refResolutionX > camera.refResolutionY;
-                if (portrait == wide)
-                    (camera.refResolutionX, camera.refResolutionY) = (camera.refResolutionY, camera.refResolutionX);
+                camera.refResolutionX = size.x;
+                camera.refResolutionY = size.y;
             }
         }
 
