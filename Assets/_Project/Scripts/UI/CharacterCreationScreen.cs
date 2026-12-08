@@ -212,8 +212,63 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            if (Core.PlatformInfo.IsPortrait)
+                ApplyPortraitLayout();
             Wire();
             Refresh();
+        }
+
+        /// <summary>Dik ekranda sahne (arka plan, kaide, önizleme, döndürme okları) bu kat büyük ve üstte.</summary>
+        public const float PortraitStageScale = 1.8f;
+        /// <summary>Dik ekranda önizlemenin (kaidenin) ekrandaki yeri (ortaya göre).</summary>
+        public static readonly Vector2 PortraitPreviewSpot = new Vector2(0f, 190f);
+        /// <summary>Dik ekranda görünüm penceresi: altta, bu kat büyük.</summary>
+        public const float PortraitPanelScale = 1.2f;
+        public static readonly Vector2 PortraitPanelCenter = new Vector2(0f, -212f);
+
+        /// <summary>
+        /// Dik ekran düzeni (SHA-144): kaide ve önizleme üstte ortada büyük (arka plan, önizleme ve oklar tek parça
+        /// büyür; saç önizlemeye göre yerleştiği için birlikte kalır), görünüm penceresi altta, başlık en üstte.
+        /// </summary>
+        private void ApplyPortraitLayout()
+        {
+            var root = (RectTransform)panel.transform;
+            if (root.Find("PortraitStage") != null)
+                return;
+            var backdrop = HudFactory.Fill(root, "PortraitBackdrop", new Color(0.04f, 0.035f, 0.055f, 1f));
+            backdrop.transform.SetAsFirstSibling();
+
+            var group = HudFactory.Rect(root, "PortraitStage", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            group.gameObject.AddComponent<PortraitLayoutIgnore>();
+            group.localScale = Vector3.one * PortraitStageScale;
+            group.anchoredPosition = PortraitPreviewSpot - PreviewCenter * PortraitStageScale;
+            group.SetSiblingIndex(1);
+            foreach (var name in new[] { "Stage", "Body", "Hair", "RotateLeft", "RotateRight" })
+                if (root.Find(name) is RectTransform child)
+                    child.SetParent(group, false);
+
+            if (root.Find("Window") is RectTransform window)
+            {
+                window.anchoredPosition = PortraitPanelCenter;
+                window.localScale = Vector3.one * PortraitPanelScale;
+                window.SetAsLastSibling();
+            }
+            if (root.Find("Title") is RectTransform title)
+            {
+                title.anchorMin = title.anchorMax = new Vector2(0.5f, 1f);
+                title.anchoredPosition = new Vector2(0f, -40f);
+                title.SetAsLastSibling();
+            }
+            if (backButton != null)
+            {
+                var back = (RectTransform)backButton.transform;
+                back.anchorMin = back.anchorMax = new Vector2(0f, 1f);
+                back.anchoredPosition = new Vector2(46f, -18f);
+                back.localScale = Vector3.one * 1.3f;
+                back.SetAsLastSibling();
+            }
+            if (fade != null)
+                fade.transform.SetAsLastSibling();
         }
 
         private void Update()
