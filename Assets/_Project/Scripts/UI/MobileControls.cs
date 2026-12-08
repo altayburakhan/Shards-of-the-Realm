@@ -10,9 +10,10 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Telefonda ekrandaki dokunmatik kontroller (PC'de hiçbir şey kurmaz). Solda yürüme çubuğu: sol alttaki geniş
     /// bölgenin neresine dokunulursa orada açılır. Sağda büyük Saldırı tuşu (basılı tuttukça saldırır; en yakın düşmana
-    /// kendiliğinden döner, parmağı sürüklemek elle yön verir). Blok tuşu yok: kalkan kendiliğinden kalkar (TouchCombatAssist). Çevrelerinde Takla, Z, R;
-    /// solda İksir ve etkileşim (E); sol üstte duraklatma. Tuşlar yeteneğin simgesini ve bekleme süresini gösterir
-    /// (SkillBar'dan kopyalar). Hepsi sanal bir gamepad'e basar; PlayerInputReader onları gamepad gibi okur.
+    /// kendiliğinden döner, parmağı sürüklemek elle yön verir) ve Takla. Blok tuşu yok: kalkan kendiliğinden kalkar
+    /// (TouchCombatAssist). Bağlamsal tuşlar (SHA-134): Z / R yalnızca yetenek varken, Kullan yalnızca yakında bir şey
+    /// varken görünür; iksir can küresine dokununca içilir. Sol üstte menü. Tuşlar yeteneğin simgesini ve bekleme
+    /// süresini gösterir (SkillBar'dan kopyalar). Hepsi sanal bir gamepad'e basar; PlayerInputReader onları gamepad gibi okur.
     /// </summary>
     public class MobileControls : MonoBehaviour
     {
@@ -81,16 +82,29 @@ namespace ShardsOfTheRealm.UI
         {
             new ButtonSpec("Attack", Core.Localization.Loc.Key("mobile.attack"), "<Gamepad>/buttonWest", BottomRight, new Vector2(-80f, 78f), AttackRadius,
                 SkillBar.Sword, aims: true),
-            new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"), "<Gamepad>/buttonSouth", BottomRight, new Vector2(-150f, 128f), ButtonRadius,
+            new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"), "<Gamepad>/buttonSouth", BottomRight, new Vector2(-166f, 48f), DodgeRadius,
                 SkillBar.Dodge),
-            new ButtonSpec("Special", Core.Localization.Loc.Key("skillbar.key.special"), "<Gamepad>/rightShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
+            new ButtonSpec("Special", Core.Localization.Loc.Key("skillbar.key.special"), "<Gamepad>/rightShoulder", BottomRight, new Vector2(-152f, 126f), ButtonRadius,
                 SkillBar.Special),
-            new ButtonSpec("ShieldSpecial", Core.Localization.Loc.Key("skillbar.key.shield_special"), "<Gamepad>/leftShoulder", BottomRight, new Vector2(-38f, 146f), ButtonRadius,
+            new ButtonSpec("ShieldSpecial", Core.Localization.Loc.Key("skillbar.key.shield_special"), "<Gamepad>/leftShoulder", BottomRight, new Vector2(-96f, 162f), ButtonRadius,
                 SkillBar.ShieldSpecial),
-            new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"), "<Gamepad>/dpad/up", BottomLeft, new Vector2(176f, 36f), ButtonRadius,
-                SkillBar.Potion),
-            new ButtonSpec("Interact", Core.Localization.Loc.Key("mobile.interact"), "<Gamepad>/buttonNorth", BottomLeft, new Vector2(198f, 94f), 25f),
+            new ButtonSpec(InteractName, Core.Localization.Loc.Key("mobile.interact"), "<Gamepad>/buttonNorth", BottomRight, new Vector2(-36f, 152f), InteractRadius),
         };
+
+        public const string InteractName = "Interact";
+        public const float DodgeRadius = 24f;
+        public const float InteractRadius = 23f;
+
+        /// <summary>
+        /// İksir (SHA-134): ayrı tuş yerine can küresine dokununca içilir; kürenin sağ altında iksir simgesi, kalan sayı ve
+        /// bekleme gösteren küçük rozet. Küre "HealthBar" nesnesidir (HudBuilder).
+        /// </summary>
+        public static readonly ButtonSpec PotionButton =
+            new ButtonSpec("Potion", Core.Localization.Loc.Key("mobile.potion"), "<Gamepad>/dpad/up", new Vector2(0.5f, 0.5f), Vector2.zero, PotionBadgeRadius,
+                SkillBar.Potion);
+        public const float PotionBadgeRadius = 18f;
+        public const string OrbName = "HealthBar";
+        public const string OrbTapName = "PotionTap";
 
         /// <summary>
         /// Blok tuşunun yerindeki büyücü tuşu "Çevre" (çevrene atar). Savaşçıda telefonda Blok tuşu yok: kalkan darbe
@@ -171,6 +185,7 @@ namespace ShardsOfTheRealm.UI
                 BuildMageButtons(root);
             MenuButton(root);
             ApplyLayout();
+            AttachPotionToOrb(root);
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)
@@ -183,8 +198,86 @@ namespace ShardsOfTheRealm.UI
                 return;
             if (skillBar == null && (skillBar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include)) == null)
                 return;
+            if (interactor == null)
+                interactor = FindFirstObjectByType<PlayerInteractor>();
+            var mage = SkillBarIsMage;
             foreach (var view in views)
+            {
+                SetShown(view, ShouldShow(view, mage));
                 Mirror(view);
+            }
+        }
+
+        private PlayerInteractor interactor;
+
+        private bool SkillBarIsMage => skillBar != null && skillBar.MageMode;
+
+        /// <summary>
+        /// Bağlamsal tuşlar (SHA-134): Kullan yalnızca yakında kullanılacak bir şey varken; Z / R savaşçıda yalnızca takılı
+        /// kılıcın / kalkanın yeteneği varken görünür (büyücüde tarif tuşları hep görünür).
+        /// </summary>
+        private bool ShouldShow(ButtonView view, bool mage)
+        {
+            switch (view.Spec.Name)
+            {
+                case InteractName:
+                    return interactor != null && interactor.Focused != null;
+                case "Special":
+                case "ShieldSpecial":
+                    return mage || skillBar.IsAvailable(view.Spec.Slot);
+                default:
+                    return true;
+            }
+        }
+
+        private static void SetShown(ButtonView view, bool shown)
+        {
+            var go = view.Fill.transform.parent.gameObject;
+            if (go.activeSelf != shown)
+                go.SetActive(shown);
+        }
+
+        /// <summary>
+        /// İksir rozetini can küresinin sağ altına kurar; kürenin kendisi de dokununca iksir içirir (rozetle aynı gamepad
+        /// kontrolü). Küre yoksa rozet sol altta kalır.
+        /// </summary>
+        private void AttachPotionToOrb(RectTransform root)
+        {
+            var view = BuildButton(root, PotionButton);
+            views.Add(view);
+            var canvas = transform.parent;
+            RectTransform orb = null;
+            if (canvas != null)
+                foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
+                    if (rect.name == OrbName)
+                    {
+                        orb = rect;
+                        break;
+                    }
+            var badge = (RectTransform)view.Fill.transform.parent;
+            if (orb == null)
+            {
+                badge.anchorMin = badge.anchorMax = BottomLeft;
+                badge.anchoredPosition = new Vector2(176f, 36f) * ControlScale;
+                return;
+            }
+            built.Remove(badge.gameObject);
+            badge.SetParent(orb, false);
+            badge.anchorMin = badge.anchorMax = new Vector2(1f, 0f);
+            badge.anchoredPosition = new Vector2(-4f, 4f);
+            built.Add(badge.gameObject);
+
+            var tap = HudFactory.Rect(orb, OrbTapName, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(tap);
+            tap.SetAsLastSibling();
+            badge.SetAsLastSibling();
+            built.Add(tap.gameObject);
+            var hit = tap.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            tap.gameObject.SetActive(false);
+            tap.gameObject.AddComponent<OnScreenButton>().controlPath = PotionButton.ControlPath;
+            tap.gameObject.AddComponent<TouchButtonBridge>().Configure(PotionButton.ControlPath);
+            tap.gameObject.SetActive(true);
         }
 
         /// <summary>Oyuncu büyücü mü (büyü bileşeni açık)?</summary>
