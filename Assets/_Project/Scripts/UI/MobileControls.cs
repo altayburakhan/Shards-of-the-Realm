@@ -23,7 +23,11 @@ namespace ShardsOfTheRealm.UI
         public const float SmallButtonRadius = 16f;
         /// <summary>Yürüme çubuğu bu oranda küçük çizilir (yatay ekranda). Sol üstteki menü tuşu ölçeksizdir.</summary>
         public const float ControlScale = 0.75f;
-        public static readonly Vector2 StickRest = new Vector2(84f, 80f);
+        /// <summary>
+        /// Yürüme çubuğunun dinlenme yeri (sağ alttan; SHA-160): parmağın en çok dokunduğu yer sağ alt. Çubuk yine alt
+        /// bölgenin neresine dokunulursa orada açılır, bırakınca buraya döner.
+        /// </summary>
+        public static readonly Vector2 StickRest = new Vector2(-84f, 80f);
         /// <summary>Yatay ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı; tuş yok).</summary>
         public const float MoveZoneHeight = 0.6f;
 
@@ -31,6 +35,7 @@ namespace ShardsOfTheRealm.UI
         private static readonly Color RimColor = new Color(1f, 0.85f, 0.45f, 0.75f);
         private static readonly Color KnobColor = new Color(1f, 0.85f, 0.45f, 0.65f);
         private static readonly Vector2 BottomLeft = Vector2.zero;
+        private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
 
         [SerializeField] private Font font;
 
@@ -89,8 +94,8 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>Dik ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı).</summary>
         public const float PortraitMoveZoneHeight = 0.55f;
-        /// <summary>Dik ekranda yürüme çubuğunun dinlenme yeri (sol alttan, tuval birimi).</summary>
-        public static readonly Vector2 PortraitStickRest = new Vector2(84f, 120f);
+        /// <summary>Dik ekranda yürüme çubuğunun dinlenme yeri (sağ alttan, tuval birimi).</summary>
+        public static readonly Vector2 PortraitStickRest = new Vector2(-84f, 120f);
 
         /// <summary>
         /// Dik ekran düzeni (SHA-141): yürüme çubuğu ekranın alt yarısında her yerde açılır.
@@ -122,7 +127,7 @@ namespace ShardsOfTheRealm.UI
             var hit = zone.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
 
-            var visual = HudFactory.Rect(zone, "Stick", BottomLeft, StickRest * ControlScale, Vector2.one * StickRadius * 2f * ControlScale);
+            var visual = HudFactory.Rect(zone, "Stick", BottomRight, StickRest * ControlScale, Vector2.one * StickRadius * 2f * ControlScale);
             visual.pivot = new Vector2(0.5f, 0.5f);
             Circle(visual, "Base", StickRadius * ControlScale, FillColor);
             Circle(visual, "Rim", StickRadius * ControlScale, RimColor, ring: true);
