@@ -53,6 +53,39 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private HealthPool pool;
         private float invulnerableUntil = float.NegativeInfinity;
 
+        /// <summary>
+        /// Oyuncunun vuruş sonrası dokunulmazlığı vuran başına (SHA-196): aynı düşman invulnerabilityAfterHit içinde yeniden
+        /// vuramaz, ama kuşatan başka düşmanların darbeleri de iner. Önceden tek bir darbe herkesi susturuyordu, düşmanlar
+        /// sırayla vuruyor gibiydi. Kaynaksız hasar (tuzak) ve verilen dokunulmazlık (takla) eskisi gibi her şeyi tutar.
+        /// </summary>
+        private readonly System.Collections.Generic.Dictionary<GameObject, float> hitBy =
+            new System.Collections.Generic.Dictionary<GameObject, float>();
+        private static readonly System.Collections.Generic.List<GameObject> Expired = new System.Collections.Generic.List<GameObject>();
+
+        private bool PerSource(DamageInfo hit) => faction == Faction.Player && hit.Source != null;
+
+        private bool RecentlyHitBy(DamageInfo hit) =>
+            PerSource(hit) && hitBy.TryGetValue(hit.Source, out var until) && Time.time < until;
+
+        private void MarkHit(DamageInfo hit)
+        {
+            if (!PerSource(hit))
+            {
+                invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + invulnerabilityAfterHit);
+                return;
+            }
+            if (hitBy.Count > 16)
+            {
+                Expired.Clear();
+                foreach (var pair in hitBy)
+                    if (pair.Key == null || Time.time >= pair.Value)
+                        Expired.Add(pair.Key);
+                foreach (var key in Expired)
+                    hitBy.Remove(key);
+            }
+            hitBy[hit.Source] = Time.time + invulnerabilityAfterHit;
+        }
+
         public event Action<DamageInfo, int> Damaged;
         public event Action<int, int> Changed;
         public event Action Died;
@@ -136,7 +169,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         {
             if (IsDead)
                 return 0;
-            if (IsInvulnerable || Blind.Misses(hit))
+            if (IsInvulnerable || RecentlyHitBy(hit) || Blind.Misses(hit))
             {
                 if (hit.Amount > 0)
                     Evaded?.Invoke(hit);
@@ -160,7 +193,7 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             if (hit.Amount >= Current && GuardsDeath())
                 hit = hit.With(0, hit.Knockback);
             var dealt = Pool.TakeDamage(hit.Amount);
-            invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + invulnerabilityAfterHit);
+            MarkHit(hit);
             return Report(hit, dealt);
         }
 
