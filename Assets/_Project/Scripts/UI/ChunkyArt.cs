@@ -227,6 +227,107 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        /// <summary>Çukur yuvanın çizimi (envanter kutusunun zemini de; SHA-195).</summary>
+        public static Sprite FieldShape => FieldSprite;
+
+        /// <summary>
+        /// Kutu kenarı (SHA-195): çukur yuvayla aynı biçimde, dış konturun hemen içinde 2 piksellik beyaz halka. Rengi
+        /// Image.color'dan (tier rengi, seçili / sürüklenen hedefi). round: yuvarlak takı yuvası.
+        /// </summary>
+        public static Sprite SlotRim(bool round) => round ? RoundRing("round_rim", 23, 1.2f, 3.4f) : RectRing("slot_rim", 1, 3);
+
+        /// <summary>Kutunun beyaz silueti (takınca / olmayınca yanan katman).</summary>
+        public static Sprite SlotMask(bool round) => round ? RoundRing("round_mask", 23, 0f, 99f) : RectRing("slot_mask", 0, 99);
+
+        private static Sprite RectRing(string key, int inner, int outer)
+        {
+            if (Cache.TryGetValue(key, out var cached) && cached != null)
+                return cached;
+            const int w = 18, h = 16;
+            const float r = 5f;
+            var texture = NewTexture(w, h, key);
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    var depth = 0;
+                    while (depth <= outer && InRoundRect(x - depth, y, w, h, r) && InRoundRect(x + depth, y, w, h, r)
+                           && InRoundRect(x, y - depth, w, h, r) && InRoundRect(x, y + depth, w, h, r))
+                        depth++;
+                    // depth: kenara kaç piksel uzak (0 dışarı); inner..outer arası halka.
+                    texture.SetPixel(x, y, depth > inner && depth <= outer && InRoundRect(x, y, w, h, r)
+                        ? Color.white : Color.clear);
+                }
+            }
+            texture.Apply();
+            return Cache[key] = Sprite.Create(texture, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), Ppu, 0,
+                SpriteMeshType.FullRect, new Vector4(6f, 6f, 6f, 6f));
+        }
+
+        private static Sprite RoundRing(string key, int d, float inner, float outer)
+        {
+            if (Cache.TryGetValue(key, out var cached) && cached != null)
+                return cached;
+            var texture = NewTexture(d, d, key);
+            var r = d * 0.5f;
+            for (var y = 0; y < d; y++)
+            {
+                for (var x = 0; x < d; x++)
+                {
+                    var dx = x + 0.5f - r;
+                    var dy = y + 0.5f - r;
+                    var fromEdge = r - Mathf.Sqrt(dx * dx + dy * dy);
+                    texture.SetPixel(x, y, fromEdge >= 0f && fromEdge > inner && fromEdge <= outer ? Color.white : Color.clear);
+                }
+            }
+            texture.Apply();
+            return Cache[key] = ToSprite(texture);
+        }
+
+        // Stat simgeleri (SHA-195; rengi Image.color): kalp, kılıç, kritik yıldızı.
+        private static readonly string[] HeartPattern =
+        {
+            ".OOO.OOO.",
+            "OWWWOWWWO",
+            "OWWWWWWWO",
+            "OWWWWWWWO",
+            ".OWWWWWO.",
+            "..OSWWO..",
+            "...OSO...",
+            "....O....",
+        };
+
+        private static readonly string[] SwordPattern =
+        {
+            "......OOO",
+            ".....OWWO",
+            "....OWWWO",
+            "...OWWWO.",
+            "O.OWWWO..",
+            "OWOWWO...",
+            ".OSWO....",
+            "OSOOSO...",
+            "OO..OO...",
+        };
+
+        private static readonly string[] CritPattern =
+        {
+            "....O....",
+            "...OWO...",
+            "...OWO...",
+            ".OOWWWOO.",
+            "OWWWWWWWO",
+            ".OOSWSOO.",
+            "...OSO...",
+            "...OSO...",
+            "....O....",
+        };
+
+        public static Sprite HeartGlyph => Pattern("heart", HeartPattern, Outline);
+        public static Sprite SwordGlyph => Pattern("sword", SwordPattern, Outline);
+        public static Sprite CritGlyph => Pattern("crit", CritPattern, Outline);
+        public static Vector2 GlyphPixels(Sprite glyph) => glyph != null ? glyph.rect.size : Vector2.one * 9f;
+
         private static Sprite FieldSprite
         {
             get

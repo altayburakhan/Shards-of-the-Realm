@@ -112,6 +112,11 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Çanta sütununda çantayı ya da malzemeleri gösterir.</summary>
         public void ShowBagPage(bool materials)
         {
+            if (mobileShell)
+            {
+                ShowMobileBagPage(materials ? BagPageMaterials : BagPageBag);
+                return;
+            }
             showingMaterials = materials;
             if (bagView != null)
                 bagView.SetActive(!materials);

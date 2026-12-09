@@ -69,12 +69,22 @@ namespace ShardsOfTheRealm.UI
 
             for (var i = 0; i < TabLabels.Length; i++)
             {
+                if ((Tab)i == Tab.Inventory)
+                {
+                    // Envanter bölgenin tamamını kullanır (kendi düzeni).
+                    var full = HudFactory.Rect(mobileRegion, "Page" + (Tab)i, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                    full.anchorMin = new Vector2(0.5f, 0f);
+                    full.anchorMax = new Vector2(0.5f, 1f);
+                    full.sizeDelta = new Vector2(MobileContentWidth, 0f);
+                    pages.Add(full.gameObject);
+                    continue;
+                }
                 var page = HudFactory.Rect(mobileRegion, "Page" + (Tab)i, new Vector2(0.5f, 0.5f), Vector2.zero, LegacyPageSize);
                 page.gameObject.AddComponent<FitInParent>().Size = LegacyPageSize;
                 pages.Add(page.gameObject);
             }
 
-            BuildInventory((RectTransform)pages[(int)Tab.Inventory].transform);
+            BuildMobileInventory((RectTransform)pages[(int)Tab.Inventory].transform);
             BuildMap((RectTransform)pages[(int)Tab.Map].transform);
             BuildSkills((RectTransform)pages[(int)Tab.Skills].transform);
             BuildSettings((RectTransform)pages[(int)Tab.Settings].transform);

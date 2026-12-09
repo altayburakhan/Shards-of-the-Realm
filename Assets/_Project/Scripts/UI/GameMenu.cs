@@ -106,16 +106,12 @@ namespace ShardsOfTheRealm.UI
         private const float StatsTop = -414f;
         // 72 birim = 54 çizim pikseli: hücre çerçevesi keskin kalır.
         private const float CellSize = 72f;
-        /// <summary>Dikte çanta kutuları daha büyük (parmakla dokunulur; 6 sütun tam genişliğe yayılır).</summary>
-        /// <summary>Dikte çanta 4 sütun, kutular büyük; sayfa ekrana sığmaz, aşağı kaydırılır (SHA-176).</summary>
-        private const float PortraitCellSize = 156f;
-        private const int PortraitBagColumns = 4;
         /// <summary>Dikte ekipman panelinin yüksekliği (Fine birimi): siluet, yuvalar ve karakter bilgisi şeridi.</summary>
         private const float PortraitEquipHeight = 760f;
         /// <summary>Dikte siluet ve yuvalar bu kat büyük (parmakla dokunulur).</summary>
         public const float PortraitDollScale = 1.6f;
-        private static float CellSizeFor(bool portrait) => portrait ? PortraitCellSize : CellSize;
-        private static int BagColumnsFor(bool portrait) => portrait ? PortraitBagColumns : EquipmentBag.Columns;
+        private static float CellSizeFor(bool portrait) => portrait ? MobileCellSize : CellSize;
+        private static int BagColumnsFor(bool portrait) => portrait ? ML.bagColumns : EquipmentBag.Columns;
 
         /// <summary>
         /// Dikte envanter sayfası: parmakla dikey kaydırılan görünüm (yaylanarak durur); içerik verilen yükseklikte, sayfa
@@ -650,6 +646,8 @@ namespace ShardsOfTheRealm.UI
             }
             if (view.Glyph != null)
                 view.Glyph.enabled = item == null;
+            if (view.Chunky)
+                ColorChunky(view, item, tier);
         }
 
         /// <summary>Simgenin boyu ve açısı: kılıç çapraz durur ve kutunun köşegenine sığdığı için biraz daha büyük.</summary>
@@ -677,6 +675,11 @@ namespace ShardsOfTheRealm.UI
             }
             Clear(scrollRow);
             scrollViews.Clear();
+            if (mobileShell)
+            {
+                RefreshMobileScrolls();
+                return;
+            }
             scrollEmpty.enabled = shownScrolls.Count == 0;
             // Çok tür varsa kutular satıra sığacak kadar küçülür.
             var cell = ScrollCellFor(shownScrolls.Count, scrollRow.rect.width);
@@ -1671,6 +1674,8 @@ namespace ShardsOfTheRealm.UI
         private void Update()
         {
             WatchMobileLayout();
+            if (mobileShell && IsOpen && CurrentTab == Tab.Inventory)
+                FitMobileInventory();
             // Tuşlar penceresi açıkken (ya da Esc ile bu karede kapandıysa) kısayollar ve Esc / B ona ait.
             if (KeyBindingsWindow.BlocksBack)
             {
@@ -2178,6 +2183,8 @@ namespace ShardsOfTheRealm.UI
         private InventorySlot CreateSlot(RectTransform parent, string name, int id, Vector2 anchor, Vector2 position, float size,
             string label, bool round = false, Sprite glyph = null)
         {
+            if (mobileShell)
+                return CreateChunkySlot(parent, name, id, anchor, position, size, label, round, glyph);
             var rect = HudFactory.Rect(parent, name, anchor, position, Vector2.one * size);
             var view = rect.gameObject.AddComponent<InventorySlot>();
             view.Owner = this;

@@ -33,6 +33,8 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>Kenarın durgun rengi.</summary>
         public Color EdgeColor = InventoryStyle.SlotEdge;
+        /// <summary>Telefonun tombul kutusu (SHA-195): kenar tier renginde, güçlü.</summary>
+        public bool Chunky;
         public bool Hovered;
         /// <summary>Sürüklenen parçayı alabilir: kenarı yanıp söner.</summary>
         public bool Highlighted;
