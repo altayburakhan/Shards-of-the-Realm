@@ -125,3 +125,7 @@ InitTestScene*.unity*
 # Yerel tasarim notlari (commit edilmez)
 /*.txt
 __pycache__/
+
+# Firebase / External Dependency Manager: Packages altindaki paketlerden her cozumde yeniden uretilir
+/[Aa]ssets/GeneratedLocalRepo/
+/[Aa]ssets/GeneratedLocalRepo.meta

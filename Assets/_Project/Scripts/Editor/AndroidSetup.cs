@@ -113,6 +113,25 @@ namespace ShardsOfTheRealm.EditorTools
             }
             var ok = (bool)resolve.Invoke(null, new object[] { true });
             Debug.Log("Android bağımlılıkları: " + (ok ? "çözüldü" : "ÇÖZÜLEMEDİ"));
+            EscapeLocalRepoPath();
+        }
+
+        private const string SettingsTemplatePath = "Assets/Plugins/Android/settingsTemplate.gradle";
+        private const string LocalRepoUri = "$/file:///**DIR_UNITYPROJECT**/$.replace(\"\\\\\", \"/\")";
+
+        /// <summary>
+        /// Çözücü yerel Firebase deposunu "file:///.../Shards of the Realm/..." diye yazar; Gradle 9 boşluklu URI'yi
+        /// dosyaya çeviremez ve derleme düşer. Boşluklar %20 olur. Çözücü bloğu her çalışmada yeniden yazdığı için
+        /// her çözümden sonra yapılır.
+        /// </summary>
+        private static void EscapeLocalRepoPath()
+        {
+            if (!System.IO.File.Exists(SettingsTemplatePath))
+                return;
+            var text = System.IO.File.ReadAllText(SettingsTemplatePath);
+            if (!text.Contains(LocalRepoUri) || text.Contains(LocalRepoUri + ".replace(\" \", \"%20\")"))
+                return;
+            System.IO.File.WriteAllText(SettingsTemplatePath, text.Replace(LocalRepoUri, LocalRepoUri + ".replace(\" \", \"%20\")"));
         }
 
         /// <summary>Android ayarlarını uygular ve etkin platformu Android yapar (asset'ler yeniden içe aktarılır, uzun sürer).</summary>
