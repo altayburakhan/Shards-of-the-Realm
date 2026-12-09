@@ -94,10 +94,6 @@ namespace ShardsOfTheRealm.UI
             runMaterials.supportRichText = true;
             Place(runMaterials.rectTransform, new Vector2(0f, 1f), new Vector2(left, summaryTop - 32f), new Vector2(gridWidth, 16f));
 
-            var hint = HudFactory.Label(view, "Hint", font, BodySize, TextAnchor.LowerLeft, DimText);
-            hint.lineSpacing = 1.4f;
-            LocalizedText.Set(hint, "gamemenu.materials_hint");
-            Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(left, 12f), new Vector2(gridWidth, 30f));
             materialsView.SetActive(false);
         }
 
@@ -203,7 +199,7 @@ namespace ShardsOfTheRealm.UI
                 }
             }
             else
-                Paragraph(tipBody, Loc.Get("gamemenu.material_none"), DimText);
+                Paragraph(tipBody, "0", DimText);
             var gained = GainedThisRun(material);
             if (gained > 0)
                 Paragraph(tipBody, Colored(Loc.Format("gamemenu.material_run", gained), GainColor), GainColor);

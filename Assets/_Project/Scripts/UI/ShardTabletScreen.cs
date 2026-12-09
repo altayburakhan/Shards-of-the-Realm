@@ -220,8 +220,7 @@ namespace ShardsOfTheRealm.UI
             {
                 SfxPlayer.Play(SfxId.Victory, Vector3.zero);
                 title.text = Loc.Get("shard.complete");
-                body.text = Loc.Format("shard.unlocked", Loc.Get("upgrade.physical_resistance.name")) + "\n" +
-                            Loc.Get("shard.unlocked_hint");
+                body.text = Loc.Format("shard.unlocked", Loc.Get("upgrade.physical_resistance.name"));
                 glow.enabled = true;
                 fullOverlay.enabled = true;
                 for (var t = 0f; t < CompleteSeconds && !skip; t += Time.unscaledDeltaTime)

@@ -64,8 +64,6 @@ menu.class_select_smithy = Demirci için sınıf seç
 menu.smithy = Demirci
 menu.adventure = Macera
 menu.back_to_quit = Çıkmak için tekrar geri bas
-menu.class_hint = Bir sınıfın üstüne gel.
-menu.class_hint.touch = Bir sınıfa dokun.
 
 # ------------------------------------------------------------
 # Sınıflar
@@ -588,8 +586,6 @@ synergy.lost_ruins.description = Haritada birbirine bağlı ışınlanma kapıla
 # Kamp
 # ------------------------------------------------------------
 camp.title = Kamp · {0}
-camp.hint = Bir gelişimin üstüne gel · Sürükleyerek kaydır.
-camp.hint.touch = Bir gelişime dokun · Sürükleyerek kaydır.
 camp.requirement = {0} seviye {1}
 camp.requirement_and = {0} ve {1}
 camp.locked = Kilitli: {0} gerekir
@@ -636,10 +632,7 @@ gamemenu.tab.skills = Yetenekler
 gamemenu.tab.settings = Ayarlar
 gamemenu.slot_empty = {0} yok
 gamemenu.worn = Takılı:
-gamemenu.slot_soon = Bu yuvaya takılacak eşyalar yakında.
-gamemenu.slot_drag = Boş: çantadan bir {0} sürükle ya da çift tıkla.
-gamemenu.slot_drag.touch = Boş: çantadan bir {0} sürükle ya da ona çift dokun.
-gamemenu.weapon_locked = Kılıç elden boşa çıkarılamaz; başka bir kılıçla değiştir.
+gamemenu.weapon_locked = Kılıç çıkarılamaz.
 gamemenu.section.equipment = Ekipman
 gamemenu.section.character = Karakter
 gamemenu.stat.health = Can
@@ -665,23 +658,17 @@ gamemenu.section.materials = Malzemeler
 gamemenu.material_gained = +{0}
 gamemenu.section.run_materials = Bu Koşuda
 gamemenu.run_materials = {0} malzeme toplandı
-gamemenu.run_materials_none = Henüz malzeme toplanmadı
+gamemenu.run_materials_none = Malzeme yok
 gamemenu.material = Malzeme
 gamemenu.material_total = Toplam {0}
 gamemenu.material_tier = {0}: {1}
-gamemenu.material_none = Henüz yok. Düşmanlar düşürür.
 gamemenu.material_run = Bu koşuda +{0}
-gamemenu.materials_hint = Bütün sınıfların ortak malzemesi.\nÖlünce de kalır; Demirci'de kullanılır.
-gamemenu.bag_hint = Çift tık: tak, çıkar   Sürükle: taşı\nSağ tık ya da dışarı bırak: yere at
-gamemenu.bag_hint.touch = Çift dokun: tak, çıkar   Sürükle: taşı\nDışarı bırak: yere at
 gamemenu.no_map = Harita yok
 gamemenu.map.you = Sen
 gamemenu.map.exit = Çıkış
 gamemenu.map.relic = Yadigâr
 gamemenu.map.angel = Melek
-gamemenu.map.zoom = Tekerlek: yakınlaştır, sürükle: kaydır
-gamemenu.map.close = M: kapat
-gamemenu.no_skills = Bu run'da henüz yükseltme almadın.
+gamemenu.no_skills = Yükseltme yok
 upgrade_category.weapon = Silah
 upgrade_category.class = Sınıf
 upgrade_category.general = Genel
@@ -1146,8 +1133,6 @@ scrolls.selected = Seçilenler
 scrolls.effects = Etkiler
 scrolls.hint_no_selection = Birleştirmek için {0} ile {1} arası parşömen seç.
 scrolls.hint_one_more = En az bir parşömen daha seç.
-scrolls.hint_hover = Bir parşömenin üstüne gel: ne yaptığını gör. Tıkla: seç.
-scrolls.hint_hover.touch = Bir parşömene dokun: ne yaptığını görür ve seçersin.
 scrolls.no_change = (ayarlarda değişiklik yok)
 scrolls.rule_short = Kural: {0}
 scrolls.rule_line = {0}: {1}
@@ -1164,7 +1149,6 @@ scrolls.card_synergies = Sinerjileri: {0}
 # Yükseltme seçimi
 # ------------------------------------------------------------
 upgrades.title = Sandıktan bir güç seç
-upgrades.hint = Oyun seçim yapana kadar duraklatıldı.
 upgrades.reroll = Yeniden at ({0})
 upgrades.owned = Sahip: {0}/{1}
 upgrades.tier = Tier {0}/{1}
@@ -1287,22 +1271,6 @@ hint.mage.start = Büyücü elementlerle savaşır: <color=#ffd966>[[fire]]</col
 hint.mage.start.touch = Okların menzildeki düşmana kendiliğinden atılır; her ok çubuğa bir element koyar.\nÇubuk dolunca büyü kendiliğinden patlar; sen kaçmaya bak.
 hint.mage.try_combine = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>[[fire]]</color> sonra <color=#ffd966>[[water]]</color>: Ateş + Su = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>[[attack]]</color>.
 hint.mage.try_combine.touch = Sandıkta <color=#ffd966>Element Yolu</color> kartı çıkarsa seç: çubuğa başka elementler dolar.\nÖrneğin <color=#ffd966>Ateş</color> + <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>; düşmanlar ıskalar.
-hint.discover.secret_passage = <color=#c8b0ff>Gizli geçit buldun!</color> Bazı duvarlarda ince bir çatlak olur: yanına gelince nabız gibi atar, toz döker.\nVurunca kırılır, arkasında gizli bir oda vardır. Gizem Parşömeni bunları artırır.
-hint.discover.hidden_chest = <color=#c8b0ff>Saklı sandık!</color> Saklı Zenginlik sinerjisinde (Hazine + Keşif) görünmez bir sandık olur.\nYerini soluk, yükselen bir ışık belli eder; harita parçaları da haritada gösterir. Vurunca açılır.
-hint.discover.mimic = <color=#ff8a8a>Mimik!</color> Bu sandık bir canavarmış.\nÖldürürsen sandık yerinde açılır, ödülü normal sandık gibidir.
-hint.discover.mystery_chest = <color=#c8b0ff>Gizem Sandığı</color> (üstünde mor ?): ne çıkacağı açınca belli olur.\nYüksek bir parça, altın yağmuru, özellik küresi... ya da bir mimik veya lanet.
-hint.discover.cursed_chest = <color=#c8b0ff>Lanetli sandık</color>: yanına gelince hangi laneti taşıdığı yazar.\nAçarsan lanet birkaç bölüm sende kalır ama güçlü bir silah düşer. Seçim senin.
-hint.discover.oracle = <color=#c8b0ff>Kehanet Taşı</color>: dokunursan bölüme rastgele bir kural gelir.\nBölümü o kuralla temizlersen ödülün katlanır.
-hint.discover.ruin_portal = <color=#7af0f0>Harabe kapısı</color> (Kayıp Harabeler: Keşif + Gizem): üstüne basınca eşine ışınlanırsın.\nKapılar haritanın uçlarını birbirine bağlar; en uzak kapının yanında harabenin sandığı bekler.
-hint.discover.shadow_hunter = <color=#ff8a8a>Gölge Avcı!</color> (Tehlikeli Labirent) Öldürülemez ve seni her yerde kovalar.\nBirkaç kez vurursan püskürür, altın düşürür; bir süre sonra başka bir yerden döner.
-hint.discover.shrine = <color=#ffd966>Meydan okuma taşı</color>: kullanırsan çevresinden dalga dalga düşman gelir.\nHepsini yenersen garanti bir parça ve altın kazanırsın.
-hint.discover.cursed_arena = <color=#ff8a8a>Lanetli Arena</color> (Tehlikeli Gizem): başlatınca çevresinde kızıl bir halka kapanır, dalgalar bitmeden çıkamazsın.\nBitirirsen en az yeşil bir silah ve altın.
-hint.discover.blood_altar = <color=#ff8a8a>Kan sunağı</color>: azami canının %{0} kadarını feda edersen bir yükseltme seçersin.\nBir kez kullanılır; canın yetmezse sunamazsın, seni asla öldürmez.
-hint.discover.relic = <color=#ffd966>Kayıp yadigâr</color> (Keşif Parşömeni): üstünden geç, run boyunca güç verir.\nHepsini bulursan çıkışın yanında ganimet kasası açılır.
-hint.discover.map_fragment = <color=#ffd966>Harita parçası</color> (Saklı Zenginlik): altın verir.\nHepsini toplayınca saklı sandığın yeri haritada belirir.
-hint.discover.upgrade_orb = <color=#c8b0ff>Özellik küresi</color>: üstünden geç, yeni bir yükseltme seçersin.
-hint.discover.scroll = <color=#ffd966>Parşömen</color>: topla. Bölüm sonunda 2-3 tanesini birleştirip sonraki bölümü sen şekillendirirsin.\nBazı birleşimler ek etki (sinerji) verir.
-hint.discover.breakable = Fıçı, küp ve testiler tek vuruşta kırılır: içinden altın, bazen parşömen ya da iksir çıkar.
 spellbook.section = Büyüler
 spellbook.title = Büyü Kitabı
 spellbook.row_hint = Elementler ve birleşmeler
@@ -1443,7 +1411,6 @@ shard.progress = {0} {1}/{2}
 shard.lore.dungeon = Zindanı çarpıklaştıran kristalin bir parçası. Taşıyanı deliliğe sürükleyen güç, tablete oturunca söner.
 shard.complete = Kristal tamamlandı!
 shard.unlocked = Yeni güç açıldı: {0}
-shard.unlocked_hint = Sonraki run'larda sandıklardan çıkabilir.
 shard.continue = Devam ([[interact]] / [[dodge]])
 shard.continue.touch = Devam etmek için dokun
 camp.tablet_reward = Üç parça toplanınca açılır: {0}
@@ -1767,15 +1734,10 @@ material.fighter_insignia.name = Dövüşçü Nişanı
 material.sentinel_insignia.name = Sentinel Nişanı
 material.elementalist_insignia.name = Elementçi Nişanı
 material.runesmith_insignia.name = Rünbilimci Nişanı
-camp.materials_hint = Bütün sınıfların ortak malzemeleri; ölünce de kalır. Düşmanlar düşürür.
-camp.items_hint = Koşu bitince (ölünce de) çantandaki ve üstündeki eşyalar buraya gelir. Eritince malzeme verirler.
-camp.items_empty = Henüz eşya yok. Bir koşu bitince buraya gelirler.
-camp.items_pick = Bir eşya seç: eritince ne vereceğini görürsün.
 camp.melt = Erit
 camp.melt_all = Hepsini Erit
 camp.melt_gives = Eritince: {0}
 camp.melted = Eritildi: {0}
-camp.workshop_hint = Seçili takım koşuya başlangıç takımı olarak gelir. {0}. seviyeden sonra tier atlatılır.
 camp.smithy = Demirci
 smithy.anvil = Örs
 smithy.crucible = Eritme Potası
@@ -1785,15 +1747,10 @@ smithy.back_menu = Ana Menü
 smithy.forge = Döv
 smithy.not_crafted = Henüz dövülmedi
 smithy.now = Şu an
-smithy.nothing_yet = Henüz bir şey vermiyor.
 smithy.features = Özellikler {0}/{1}
 smithy.cost = Bedel
 smithy.craft_cost = Dövme bedeli
 smithy.ascend_cost = Tier atlatma bedeli
-smithy.craft_first = Önce dövülmeli: örse koy, ilk vuruşu yap.
-smithy.complete = Usta işi: bu parça tamamlandı.
-smithy.ready_ascend = Tier atlatmaya hazır: {0}
-smithy.toward_ascend = {0}. seviyeden sonra {1} tiere atlar
 smithy.crafted = {0} dövüldü!
 smithy.ascended = {0} tiere yükseldi!
 smithy.stage_opened = Yeni aşama açıldı!
@@ -1804,7 +1761,6 @@ camp.craft = Üret
 camp.craft_max = En üst
 camp.craft_level = {0} Sv {1}/{2}
 camp.craft_ascend = Tier atlat
-camp.craft_stage = {0}. seviyeden eklenir: {1}
 equipment.crafted_fighter_weapon.name = Dövüşçü Kılıcı
 equipment.crafted_fighter_shield.name = Dövüşçü Kalkanı
 equipment.crafted_fighter_armor.name = Dövüşçü Zırhı
@@ -1924,4 +1880,4 @@ upgrade.element_path_obsidian.description = Simya: <color=#ffd966>Ateş</color>,
 upgrade.element_path_prism.name = Prizma Yolu
 upgrade.element_path_prism.description = Simya: <color=#ffd966>Toprak</color>, <color=#ffd966>Yıldırım</color>, <color=#ffd966>Ateş</color>. <color=#c8b0ff>Prizma</color> ışını her düşmanı deler.
 mobile.path_note.element = <color=#8fc8ff>Seçersen {0} başlar.</color>
-mobile.path_note.alchemy = <color=#8fc8ff>Yolun üçlüsüne yükselir (Buhar → Yıldırım Bulutu, Zehir → Çürük Alev, Magma → Obsidyen, Kristal → Prizma).</color>
+mobile.path_note.alchemy = <color=#8fc8ff>Yol üçlüsüne yükselir.</color>

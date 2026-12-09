@@ -24,7 +24,6 @@ namespace ShardsOfTheRealm.UI
         private GameObject itemsPanel;
         private RectTransform itemsContent;
         private Text itemsDetail;
-        private Text itemsEmpty;
         private Button meltButton;
         private Button meltAllButton;
         private int selectedItem = -1;
@@ -81,10 +80,6 @@ namespace ShardsOfTheRealm.UI
             scroll.scrollSensitivity = 30f;
             scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            itemsEmpty = HudFactory.Label(view, "Empty", font, DetailFontSize, TextAnchor.MiddleCenter, SmithyMuted);
-            itemsEmpty.text = Loc.Get("camp.items_empty");
-            itemsEmpty.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UiFactory.Stretch(itemsEmpty.rectTransform);
 
             itemsDetail = HudFactory.Label(panel, "Detail", font, 12, TextAnchor.MiddleCenter, SmithyInk);
             itemsDetail.supportRichText = true;
@@ -116,12 +111,11 @@ namespace ShardsOfTheRealm.UI
             var items = data?.storedItems ?? new List<StoredItem>();
             for (var i = 0; i < items.Count; i++)
                 itemViews.Add(BuildItemView(i, items[i]));
-            itemsEmpty.enabled = items.Count == 0;
             meltAllButton.interactable = items.Count > 0;
             if (selectedItem >= items.Count)
                 selectedItem = -1;
             meltButton.interactable = selectedItem >= 0;
-            itemsDetail.text = selectedItem >= 0 ? ItemDetail(items[selectedItem]) : Loc.Get("camp.items_pick");
+            itemsDetail.text = selectedItem >= 0 ? ItemDetail(items[selectedItem]) : string.Empty;
             ShowOnCrucible(selectedItem >= 0 ? items[selectedItem] : null);
         }
 

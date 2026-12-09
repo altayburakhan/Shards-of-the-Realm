@@ -62,8 +62,6 @@ menu.class_select_smithy = Choose a class for the Smithy
 menu.smithy = Smithy
 menu.adventure = Adventure
 menu.back_to_quit = Press back again to quit
-menu.class_hint = Hover over a class.
-menu.class_hint.touch = Tap a class.
 
 # ------------------------------------------------------------
 # Classes
@@ -586,8 +584,6 @@ synergy.lost_ruins.description = Linked teleport gates on the map: they connect 
 # Camp
 # ------------------------------------------------------------
 camp.title = Camp · {0}
-camp.hint = Hover over an upgrade · Drag to pan, scroll to zoom.
-camp.hint.touch = Tap an upgrade · Drag to pan.
 camp.requirement = {0} level {1}
 camp.requirement_and = {0} and {1}
 camp.locked = Locked: requires {0}
@@ -634,10 +630,7 @@ gamemenu.tab.skills = Skills
 gamemenu.tab.settings = Settings
 gamemenu.slot_empty = No {0}
 gamemenu.worn = Equipped:
-gamemenu.slot_soon = Items for this slot are coming soon.
-gamemenu.slot_drag = Empty: drag a {0} from the bag or double-click it.
-gamemenu.slot_drag.touch = Empty: drag a {0} from the bag or double-tap it.
-gamemenu.weapon_locked = The sword can't be unequipped; swap it with another sword.
+gamemenu.weapon_locked = The sword can't be removed.
 gamemenu.section.equipment = Equipment
 gamemenu.section.character = Character
 gamemenu.stat.health = Health
@@ -663,23 +656,17 @@ gamemenu.section.materials = Materials
 gamemenu.material_gained = +{0}
 gamemenu.section.run_materials = This Run
 gamemenu.run_materials = {0} materials collected
-gamemenu.run_materials_none = No materials collected yet
+gamemenu.run_materials_none = No materials
 gamemenu.material = Material
 gamemenu.material_total = Total {0}
 gamemenu.material_tier = {0}: {1}
-gamemenu.material_none = None yet. Enemies drop them.
 gamemenu.material_run = This run +{0}
-gamemenu.materials_hint = Shared by every class.\nKept even on death; used at the Smithy.
-gamemenu.bag_hint = Double-click: equip, unequip   Drag: move\nRight-click or drop outside: throw away
-gamemenu.bag_hint.touch = Double-tap: equip, unequip   Drag: move\nDrop outside: throw away
 gamemenu.no_map = No map
 gamemenu.map.you = You
 gamemenu.map.exit = Exit
 gamemenu.map.relic = Relic
 gamemenu.map.angel = Angel
-gamemenu.map.zoom = Wheel: zoom, drag: pan
-gamemenu.map.close = M: close
-gamemenu.no_skills = You haven't taken any upgrades this run.
+gamemenu.no_skills = No upgrades
 upgrade_category.weapon = Weapon
 upgrade_category.class = Class
 upgrade_category.general = General
@@ -1144,8 +1131,6 @@ scrolls.selected = Selected
 scrolls.effects = Effects
 scrolls.hint_no_selection = Select {0} to {1} scrolls to combine.
 scrolls.hint_one_more = Select at least one more scroll.
-scrolls.hint_hover = Hover over a scroll to see what it does. Click to select.
-scrolls.hint_hover.touch = Tap a scroll to see what it does and select it.
 scrolls.no_change = (no change to the settings)
 scrolls.rule_short = Rule: {0}
 scrolls.rule_line = {0}: {1}
@@ -1162,7 +1147,6 @@ scrolls.card_synergies = Synergies: {0}
 # Upgrade choice
 # ------------------------------------------------------------
 upgrades.title = Choose a power from the chest
-upgrades.hint = The game is paused until you choose.
 upgrades.reroll = Reroll ({0})
 upgrades.owned = Owned: {0}/{1}
 upgrades.tier = Tier {0}/{1}
@@ -1285,22 +1269,6 @@ hint.mage.start = The mage fights with elements: <color=#ffd966>[[fire]]</color>
 hint.mage.start.touch = Your bolts fire at enemies in range on their own; each bolt puts an element on the bar.\nWhen the bar is full the spell fires on its own; you focus on dodging.
 hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>[[fire]]</color> then <color=#ffd966>[[water]]</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>[[attack]]</color>.
 hint.mage.try_combine.touch = If a chest offers an <color=#ffd966>Element Path</color> card, take it: other elements fill the bar.\nFor example <color=#ffd966>Fire</color> + <color=#ffd966>Water</color> = <color=#c8b0ff>Steam</color>; enemies miss.
-hint.discover.secret_passage = <color=#c8b0ff>Secret passage found!</color> Some walls have a thin crack: it pulses and sheds dust when you are near.\nHit it to break through to a hidden room. The Mystery Scroll adds more of these.
-hint.discover.hidden_chest = <color=#c8b0ff>Hidden chest!</color> The Hidden Riches synergy (Treasure + Exploration) places an invisible chest.\nA faint rising light gives it away, and map fragments mark it on the map. Hit it to open.
-hint.discover.mimic = <color=#ff8a8a>Mimic!</color> That chest was a monster.\nKill it and the chest opens where it falls, with the usual chest reward.
-hint.discover.mystery_chest = <color=#c8b0ff>Mystery Chest</color> (purple ? above): you only learn what is inside when you open it.\nA higher-tier item, a shower of gold, an upgrade orb... or a mimic or a curse.
-hint.discover.cursed_chest = <color=#c8b0ff>Cursed chest</color>: walk up to it to read which curse it carries.\nOpen it and the curse stays with you for a few floors, but a strong weapon drops. Your call.
-hint.discover.oracle = <color=#c8b0ff>Oracle Stone</color>: touch it and a random rule hits the floor.\nClear the floor under that rule and your reward is multiplied.
-hint.discover.ruin_portal = <color=#7af0f0>Ruin portal</color> (Lost Ruins: Exploration + Mystery): step on it to teleport to its twin.\nPortals link the far ends of the map; the ruin chest waits by the farthest one.
-hint.discover.shadow_hunter = <color=#ff8a8a>Shadow Hunter!</color> (Dangerous Labyrinth) It cannot be killed and hunts you everywhere.\nHit it a few times to drive it off for gold; it returns later from somewhere else.
-hint.discover.shrine = <color=#ffd966>Challenge stone</color>: use it and waves of enemies pour in around it.\nBeat them all for a guaranteed item and gold.
-hint.discover.cursed_arena = <color=#ff8a8a>Cursed Arena</color> (Dangerous Mystery): once started, a crimson ring closes around it and you cannot leave until the waves end.\nFinish it for a weapon (green or better) and gold.
-hint.discover.blood_altar = <color=#ff8a8a>Blood altar</color>: sacrifice {0}% of your max health to pick an upgrade.\nOne use only; you cannot offer more than you have, and it never kills you.
-hint.discover.relic = <color=#ffd966>Lost relic</color> (Exploration Scroll): walk over it for a bonus that lasts the whole run.\nFind them all and a loot vault opens by the exit.
-hint.discover.map_fragment = <color=#ffd966>Map fragment</color> (Hidden Riches): gives gold.\nCollect them all and the hidden chest appears on the map.
-hint.discover.upgrade_orb = <color=#c8b0ff>Upgrade orb</color>: walk over it to pick a new upgrade.
-hint.discover.scroll = <color=#ffd966>Scroll</color>: pick it up. At the end of a floor you combine 2-3 of them to shape the next floor.\nSome combinations add an extra effect (a synergy).
-hint.discover.breakable = Barrels, crates and jars break in one hit: they hold gold, sometimes a scroll or a potion.
 spellbook.section = Spells
 spellbook.title = Spellbook
 spellbook.row_hint = Elements and combos
@@ -1441,7 +1409,6 @@ shard.progress = {0} {1}/{2}
 shard.lore.dungeon = A shard of the crystal that warped the dungeon. The power that drives its bearer mad fades once it rests in the tablet.
 shard.complete = The crystal is whole!
 shard.unlocked = New power unlocked: {0}
-shard.unlocked_hint = It can now appear in chests in future runs.
 shard.continue = Continue ([[interact]] / [[dodge]])
 shard.continue.touch = Tap to continue
 camp.tablet_reward = Unlocks when all three shards are collected: {0}
@@ -1765,15 +1732,10 @@ material.fighter_insignia.name = Fighter Insignia
 material.sentinel_insignia.name = Sentinel Insignia
 material.elementalist_insignia.name = Elementalist Insignia
 material.runesmith_insignia.name = Runesmith Insignia
-camp.materials_hint = Materials shared by every class; kept even when you die. Dropped by enemies.
-camp.items_hint = When a run ends (even by death), the items in your bag and on you come here. Melt them into materials.
-camp.items_empty = No items yet. They arrive when a run ends.
-camp.items_pick = Pick an item to see what melting it gives.
 camp.melt = Melt
 camp.melt_all = Melt All
 camp.melt_gives = Melting gives: {0}
 camp.melted = Melted: {0}
-camp.workshop_hint = The chosen set starts every run with you. After level {0} a piece ascends to the next tier.
 camp.smithy = Smithy
 smithy.anvil = Anvil
 smithy.crucible = Crucible
@@ -1783,15 +1745,10 @@ smithy.back_menu = Main Menu
 smithy.forge = Forge
 smithy.not_crafted = Not forged yet
 smithy.now = Now
-smithy.nothing_yet = Gives nothing yet.
 smithy.features = Features {0}/{1}
 smithy.cost = Cost
 smithy.craft_cost = Forging cost
 smithy.ascend_cost = Ascension cost
-smithy.craft_first = Forge it first: lay it on the anvil and strike.
-smithy.complete = Masterwork: this piece is complete.
-smithy.ready_ascend = Ready to ascend: {0}
-smithy.toward_ascend = Ascends to {1} after level {0}
 smithy.crafted = {0} forged!
 smithy.ascended = Ascended to {0}!
 smithy.stage_opened = New stage unlocked!
@@ -1802,7 +1759,6 @@ camp.craft = Craft
 camp.craft_max = Max
 camp.craft_level = {0} Lv {1}/{2}
 camp.craft_ascend = Ascend
-camp.craft_stage = From level {0} adds: {1}
 equipment.crafted_fighter_weapon.name = Fighter Sword
 equipment.crafted_fighter_shield.name = Fighter Shield
 equipment.crafted_fighter_armor.name = Fighter Armor
@@ -1922,4 +1878,4 @@ upgrade.element_path_obsidian.description = Alchemy: <color=#ffd966>Fire</color>
 upgrade.element_path_prism.name = Path of the Prism
 upgrade.element_path_prism.description = Alchemy: <color=#ffd966>Earth</color>, <color=#ffd966>Lightning</color>, <color=#ffd966>Fire</color>. The <color=#c8b0ff>Prism</color> beam pierces every enemy.
 mobile.path_note.element = <color=#8fc8ff>Taking it switches you to {0}.</color>
-mobile.path_note.alchemy = <color=#8fc8ff>Your path rises to its triple (Steam → Storm Cloud, Poison → Rot Flame, Magma → Obsidian, Crystal → Prism).</color>
+mobile.path_note.alchemy = <color=#8fc8ff>Your path rises to its triple.</color>

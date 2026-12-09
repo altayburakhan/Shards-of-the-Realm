@@ -44,7 +44,6 @@ namespace ShardsOfTheRealm.UI
         private const float IconSize = 36f;
         private const float TooltipWidth = 420f;
         private const float TooltipMinHeight = 56f;
-        public static string HintText => Loc.Get("camp.hint");
 
         // Ağacın ölçüleri: yatayda sabitler, dik ekranda (CampScreen.Portrait) büyük düğümler.
         private float Column => portrait ? PortraitColumnWidth : ColumnWidth;
@@ -167,7 +166,7 @@ namespace ShardsOfTheRealm.UI
             hover.Exited = () =>
             {
                 if (detail != null)
-                    detail.text = HintText;
+                    detail.text = string.Empty;
             };
         }
 
@@ -499,7 +498,7 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(detail.rectTransform);
             detail.rectTransform.offsetMin = new Vector2(16f, 8f);
             detail.rectTransform.offsetMax = new Vector2(-16f, -8f);
-            detail.text = HintText;
+            detail.text = string.Empty;
 
             var start = MenuWidgets.FramedButton(root, "Start", Loc.Get("creation.start"), font, 16, frame, null, PixelScale,
                 new Vector2(0.5f, 0f), new Vector2(150f, 34f), new Vector2(280f, 46f));

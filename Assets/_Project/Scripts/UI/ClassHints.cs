@@ -25,31 +25,10 @@ namespace ShardsOfTheRealm.UI
             MageStart, MageTryCombine,
             // Telefonda büyücünün oyun başı dersi (oyunu durduran pencere; SHA-171).
             MageLesson,
-            // Keşif (her sınıfta, ilk karşılaşmada bir kez): gizli şeyler kırılınca/canlanınca, ötekiler yaklaşınca.
-            DiscoverSecretPassage, DiscoverHiddenChest, DiscoverMimic, DiscoverMysteryChest, DiscoverCursedChest,
-            DiscoverOracle, DiscoverRuinPortal, DiscoverShadowHunter, DiscoverShrine, DiscoverCursedArena,
-            DiscoverBloodAltar, DiscoverRelic, DiscoverMapFragment, DiscoverUpgradeOrb, DiscoverScroll, DiscoverBreakable,
-        }
-
-        /// <summary>Keşif ipucu mu (dünyadaki bir şeyle ilk karşılaşma)?</summary>
-        public static bool IsDiscovery(Hint hint) => hint >= Hint.DiscoverSecretPassage;
-
-        /// <summary>Keşif ipucunun dil anahtarı: hint.discover.secret_passage ...</summary>
-        public static string DiscoveryKey(Hint hint)
-        {
-            var name = hint.ToString().Substring("Discover".Length);
-            var snake = new System.Text.StringBuilder();
-            for (var i = 0; i < name.Length; i++)
-            {
-                if (i > 0 && char.IsUpper(name[i]))
-                    snake.Append('_');
-                snake.Append(char.ToLowerInvariant(name[i]));
-            }
-            return "hint.discover." + snake;
         }
 
         /// <summary>Her sınıfta çıkan ipucu (savaşçı mekaniği gerektirmez).</summary>
-        public static bool IsGeneral(Hint hint) => hint == Hint.TrapDodge || IsDiscovery(hint);
+        public static bool IsGeneral(Hint hint) => hint == Hint.TrapDodge;
 
         /// <summary>Büyücünün ipucu mu?</summary>
         public static bool IsMageHint(Hint hint) => hint >= Hint.MageElement && hint <= Hint.MageLesson;
@@ -94,8 +73,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>İpucunun dil anahtarı (telefonda tuş adları farklı: ".touch").</summary>
         public static string TextKey(Hint hint, bool touch)
         {
-            if (IsDiscovery(hint))
-                return DiscoveryKey(hint);
             var key = hint switch
             {
                 Hint.Block => "hint.warrior.block",
@@ -112,7 +89,7 @@ namespace ShardsOfTheRealm.UI
                 Hint.MageTryCombine => "hint.mage.try_combine",
                 _ => "hint.warrior.need_grit",
             };
-            var hasTouchText = !IsDiscovery(hint) && hint != Hint.Grit && hint != Hint.NeedGrit && hint != Hint.MageCombine && hint != Hint.MageReaction;
+            var hasTouchText = hint != Hint.Grit && hint != Hint.NeedGrit && hint != Hint.MageCombine && hint != Hint.MageReaction;
             return touch && hasTouchText ? key + ".touch" : key;
         }
 
@@ -213,9 +190,6 @@ namespace ShardsOfTheRealm.UI
                 return;
             // Genel ipucu (diken ve takla) her sınıfta çıkar.
             World.Trap.PlayerHurt += OnTrapHurt;
-            World.SecretWall.AnyRevealed += OnSecretRevealed;
-            World.HiddenChest.AnyRevealed += OnHiddenChestRevealed;
-            World.MimicChest.AnyRevealed += OnMimicRevealed;
             // Savaşçı ipuçları (blok, Gerilim, Kalkan Darbesi) büyücüde çıkmaz.
             if (combat.TryGetComponent(out PlayerClassLoadout loadout) && loadout.IsMage)
             {
@@ -239,9 +213,6 @@ namespace ShardsOfTheRealm.UI
             if (!subscribed)
                 return;
             World.Trap.PlayerHurt -= OnTrapHurt;
-            World.SecretWall.AnyRevealed -= OnSecretRevealed;
-            World.HiddenChest.AnyRevealed -= OnHiddenChestRevealed;
-            World.MimicChest.AnyRevealed -= OnMimicRevealed;
             UnsubscribeMage();
             if (combat != null)
                 combat.BlockAbsorbed -= OnBlockAbsorbed;
@@ -263,54 +234,6 @@ namespace ShardsOfTheRealm.UI
         private void OnBashed(Vector2 direction) => Learned(Hint.BashReady);
         private void OnTrapHurt(World.Trap trap) => Request(Hint.TrapDodge);
         private void OnNotEnoughGrit() => Request(Hint.NeedGrit);
-        private void OnSecretRevealed(World.SecretWall wall) => Request(Hint.DiscoverSecretPassage);
-        private void OnHiddenChestRevealed(World.HiddenChest chest) => Request(Hint.DiscoverHiddenChest);
-        private void OnMimicRevealed(World.MimicChest chest) => Request(Hint.DiscoverMimic);
-
-        // ---- Keşif: yaklaşınca (görülmemiş türler için ara ara taranır) ----
-
-        public const float ScanSeconds = 0.4f;
-        public const float NearDistance = 4f;
-        private float nextScan;
-
-        /// <summary>Oyuncunun yakınındaki, ilk kez görülen dünya nesneleri için ipucu ister.</summary>
-        private void ScanDiscoveries(float now)
-        {
-            if (combat == null || now < nextScan)
-                return;
-            nextScan = now + ScanSeconds;
-            var at = (Vector2)combat.transform.position;
-            Near<World.MysteryChest>(Hint.DiscoverMysteryChest, at, NearDistance);
-            Near<World.CursedChest>(Hint.DiscoverCursedChest, at, NearDistance);
-            Near<World.OracleStone>(Hint.DiscoverOracle, at, NearDistance);
-            Near<World.RuinPortal>(Hint.DiscoverRuinPortal, at, NearDistance);
-            Near<World.ShadowHunter>(Hint.DiscoverShadowHunter, at, 2f * NearDistance);
-            Near<World.ChallengeShrine>(Hint.DiscoverShrine, at, NearDistance, shrine => !shrine.Cursed);
-            Near<World.ChallengeShrine>(Hint.DiscoverCursedArena, at, NearDistance, shrine => shrine.Cursed);
-            Near<World.BloodAltar>(Hint.DiscoverBloodAltar, at, NearDistance, altar => !altar.IsUsed);
-            Near<World.RelicPickup>(Hint.DiscoverRelic, at, NearDistance, relic => !relic.IsFragment && !relic.IsCollected);
-            Near<World.RelicPickup>(Hint.DiscoverMapFragment, at, NearDistance, relic => relic.IsFragment && !relic.IsCollected);
-            Near<World.UpgradeOrbPickup>(Hint.DiscoverUpgradeOrb, at, NearDistance);
-            Near<World.ScrollPickup>(Hint.DiscoverScroll, at, NearDistance);
-            Near<World.BreakableProp>(Hint.DiscoverBreakable, at, 0.75f * NearDistance);
-        }
-
-        private void Near<T>(Hint hint, Vector2 at, float distance, System.Func<T, bool> filter = null) where T : Component
-        {
-            if (Seen(hint) || queue.Contains(hint) || (hasCurrent && current == hint))
-                return;
-            foreach (var item in FindObjectsByType<T>(FindObjectsSortMode.None))
-            {
-                if (item == null || !item.gameObject.activeInHierarchy || (filter != null && !filter(item)))
-                    continue;
-                if (((Vector2)item.transform.position - at).sqrMagnitude <= distance * distance)
-                {
-                    Request(hint);
-                    return;
-                }
-            }
-        }
-
         // ---- Büyücü ----
 
         private MageCasting caster;
@@ -376,8 +299,6 @@ namespace ShardsOfTheRealm.UI
             lastNow = now;
             if (echo != null && echo.IsFull)
                 Request(Hint.MageEcho);
-            if (Application.isPlaying)
-                ScanDiscoveries(now);
             // Büyücü rehberi: bölüm başlayınca element tuşları (bir element koyana dek ekranda kalır).
             if (caster != null)
             {
@@ -509,7 +430,6 @@ namespace ShardsOfTheRealm.UI
             {
                 Hint.Grit => Loc.Format(key, Loc.Number(grit.PerfectMultiplier)),
                 Hint.NeedGrit => Loc.Format(key, Loc.Number(bash.MinGrit)),
-                Hint.DiscoverBloodAltar => Loc.Format(key, Loc.Percent(World.BloodAltar.CostFraction)),
                 _ => Loc.Get(key),
             };
         }

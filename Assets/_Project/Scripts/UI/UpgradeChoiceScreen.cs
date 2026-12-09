@@ -24,7 +24,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Üçten fazla kart sunulunca sığsınlar diye bu kadar küçülür.</summary>
         public const float CrowdedCardScale = 0.78f;
         public static string Title => Loc.Get("upgrades.title");
-        public static string Hint => Loc.Get("upgrades.hint");
         /// <summary>Kâhin (Kamp): "Yeniden at (1)".</summary>
         public static string RerollText(int left) => Loc.Format("upgrades.reroll", left);
         public bool IsRerollShown => rerollButton != null && rerollButton.gameObject.activeSelf;
@@ -317,6 +316,7 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            LocalizedText.HideRetired(this);
             Wire();
             Hide();
         }
@@ -539,9 +539,9 @@ namespace ShardsOfTheRealm.UI
             titleText = title;
 
             var hint = HudFactory.Label(root, "Hint", font, FontSize, TextAnchor.MiddleCenter, new Color(0.85f, 0.78f, 0.62f));
+            hint.enabled = false;
             // Başlığın altında (kartların altı HUD'a denk gelir).
             Place(hint.rectTransform, new Vector2(0f, CardY + CardSize.y * 0.5f + 12f), new Vector2(600f, 10f));
-            LocalizedText.Set(hint, "upgrades.hint");
             hintText = hint;
 
             cards = new Button[CardCount];

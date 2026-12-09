@@ -438,7 +438,7 @@ namespace ShardsOfTheRealm.UI
             {
                 cardIcon.enabled = false;
                 cardName.text = string.Empty;
-                cardEffect.text = Loc.Get("camp.hint.touch");
+                cardEffect.text = string.Empty;
                 cardState.text = string.Empty;
                 SetCardPips(0, 0);
                 SetBuy(false, Loc.Get("camp.buy"), -1);

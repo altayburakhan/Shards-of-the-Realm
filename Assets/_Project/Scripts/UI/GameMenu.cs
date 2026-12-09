@@ -1021,9 +1021,6 @@ namespace ShardsOfTheRealm.UI
                 var name = Loc.Get(DollNames[id]);
                 tipTitle = name;
                 Paragraph(tipBody, Colored(name, SectionColor), SectionColor);
-                Paragraph(tipBody, SlotOf((DollSlot)id).HasValue
-                    ? Loc.Format("gamemenu.slot_drag", name.ToLower(Loc.Culture))
-                    : Loc.Get("gamemenu.slot_soon"), DimText);
                 return true;
             }
             return false;
@@ -1578,6 +1575,7 @@ namespace ShardsOfTheRealm.UI
         {
             WatchMaterials();
             EnsureBuilt();
+            LocalizedText.HideRetired(this);
             // Sahneye kurulmuş yazılar seçili dilde: bölüm çizgileri ve harita açıklaması yeniden ölçülür.
             FitSectionLines();
             foreach (var text in GetComponentsInChildren<Text>(true))
@@ -2030,10 +2028,6 @@ namespace ShardsOfTheRealm.UI
             LocalizedText.Set(scrollEmpty, "gamemenu.no_scrolls");
             Place(scrollEmpty.rectTransform, new Vector2(0f, 1f), new Vector2(left, scrollsTop - 32f), new Vector2(gridWidth, 10f));
 
-            var hint = HudFactory.Label(bagArea, "Hint", font, BodySize, TextAnchor.LowerLeft, DimText);
-            hint.lineSpacing = 1.4f;
-            LocalizedText.Set(hint, "gamemenu.bag_hint");
-            Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(left, 12f), new Vector2(gridWidth, 30f));
 
             BuildMaterialsView(bagColumn, bagWidth);
             ShowBagPage(false);
@@ -2403,9 +2397,7 @@ namespace ShardsOfTheRealm.UI
             $"<color=#{ColorUtility.ToHtmlStringRGB(PlayerColor)}>■</color> {Loc.Get("gamemenu.map.you")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(ExitColor)}>■</color> {Loc.Get("gamemenu.map.exit")}   " +
             $"<color=#{ColorUtility.ToHtmlStringRGB(RelicColor)}>■</color> {Loc.Get("gamemenu.map.relic")}   " +
-            $"<color=#{ColorUtility.ToHtmlStringRGB(AngelColor)}>■</color> {Loc.Get("gamemenu.map.angel")}   " +
-            // Telefonda tekerlek ve M tuşu yok (kapatmak için köşedeki çarpı).
-            (PlatformInfo.IsMobile ? string.Empty : Loc.Get("gamemenu.map.zoom") + "   " + Loc.Get("gamemenu.map.close"));
+            $"<color=#{ColorUtility.ToHtmlStringRGB(AngelColor)}>■</color> {Loc.Get("gamemenu.map.angel")}";
 
         /// <summary>Ses satırı, menünün renklerinde: mor kristal dolgu, gümüş tutamaç, çivit oluk (ana menüdeki altın kalır).</summary>
         private Slider VolumeRow(RectTransform page, string name, string labelKey, float y)

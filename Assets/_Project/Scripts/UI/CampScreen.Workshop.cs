@@ -37,7 +37,6 @@ namespace ShardsOfTheRealm.UI
         private Image showcaseGlow;
         private Text showcaseName;
         private Text showcaseTier;
-        private Text showcaseNext;
         private readonly List<Image> trackCells = new List<Image>();
         private readonly List<Image> tierGems = new List<Image>();
         private Image trackCrystal;
@@ -276,11 +275,6 @@ namespace ShardsOfTheRealm.UI
                 tierGems.Add(gem);
             }
 
-            showcaseNext = HudFactory.Label(area, "NextStage", font, 12, TextAnchor.MiddleCenter, SmithyInk);
-            showcaseNext.supportRichText = true;
-            showcaseNext.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(showcaseNext.rectTransform, new Vector2(0.5f, 1f), column + new Vector2(0f, -226f), new Vector2(470f, 20f));
-
             // Örsün üstündeki parça: yeri her karede arka planın kaymasına göre (UpdateWorkshopShowcase).
             showcase = HudFactory.Rect(area, "Showcase", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * ShowcaseIcon);
             // Seviye atlayınca örsten yükselen ışık sütunu (parçanın arkasında) ve dışa açılan iki halka (önünde).
@@ -422,7 +416,6 @@ namespace ShardsOfTheRealm.UI
                 tierGems[t].color = reached ? c : new Color(c.r * 0.5f, c.g * 0.5f, c.b * 0.5f, 0.75f);
                 tierGems[t].rectTransform.sizeDelta = Vector2.one * (crafted && t == tierIndex ? 16f : 11f);
             }
-            showcaseNext.text = NextStageText(piece, progress);
 
             infoNow.text = NowText(piece, progress);
             var opened = CraftedGear.FeatureCount(progress);
@@ -474,7 +467,7 @@ namespace ShardsOfTheRealm.UI
         private static string HaveNeed(string name, int have, int need) =>
             name + "  " + $"<color={(have >= need ? AffordHexWorkshop : CantAffordHexWorkshop)}>{Mathf.Min(have, 9999)}/{need}</color>";
 
-        /// <summary>Şu anki değerler (aşamaların toplamı); hiç yoksa "-".</summary>
+        /// <summary>Şu anki değerler (aşamaların toplamı); hiç yoksa boş.</summary>
         public static string NowText(CraftedGear.Piece piece, int level)
         {
             var stats = new List<StatModifier>();
@@ -485,7 +478,7 @@ namespace ShardsOfTheRealm.UI
                 if (Mathf.Abs(amount) >= 0.0005f)
                     stats.Add(stage.ToModifier(amount));
             }
-            return stats.Count > 0 ? string.Join("\n", StatLines(stats)) : Loc.Get("smithy.nothing_yet");
+            return string.Join("\n", StatLines(stats));
         }
 
         /// <summary>
@@ -503,29 +496,6 @@ namespace ShardsOfTheRealm.UI
                 text.Append(EquipmentTiers.Colored("■", unlockTier)).Append(' ').Append(StatsText(piece.Features[i]));
             }
             return text.ToString();
-        }
-
-        /// <summary>İzin altındaki satır: sıradaki aşama ya da tier atlatma.</summary>
-        public static string NextStageText(CraftedGear.Piece piece, int level)
-        {
-            if (level <= 0)
-                return Loc.Get("smithy.craft_first");
-            if (level >= CraftedGear.MaxProgress)
-                return Loc.Get("smithy.complete");
-            var tierIndex = CraftedGear.TierIndex(level);
-            var inTier = CraftedGear.LevelInTier(level);
-            if (inTier >= CraftedGear.LevelsPerTier)
-                return Loc.Format("smithy.ready_ascend", TierName(tierIndex + 1));
-            var tierEnd = tierIndex * CraftedGear.LevelsPerTier + CraftedGear.LevelsPerTier;
-            foreach (var stage in piece.Stages)
-            {
-                if (stage.From <= inTier)
-                    continue;
-                var gain = stage.AmountAt(tierEnd) - stage.AmountAt(tierEnd - CraftedGear.LevelsPerTier);
-                return Loc.Format("camp.craft_stage", stage.From, StatText(stage.ToModifier(gain)));
-            }
-            return Loc.Format("smithy.toward_ascend", CraftedGear.LevelsPerTier,
-                tierIndex < CraftedGear.TierCount - 1 ? TierName(tierIndex + 1) : TierName(tierIndex));
         }
 
         private static string TierName(int tier) =>

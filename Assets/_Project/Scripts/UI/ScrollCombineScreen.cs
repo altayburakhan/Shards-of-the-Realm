@@ -22,7 +22,7 @@ namespace ShardsOfTheRealm.UI
         public static string HintNoSelection =>
             Loc.Format("scrolls.hint_no_selection", Loc.Number(ScrollInventory.MinCombine), Loc.Number(ScrollInventory.MaxCombine));
         public static string HintOneMore => Loc.Get("scrolls.hint_one_more");
-        public static string HintHover => Loc.Get("scrolls.hint_hover");
+        public static string HintHover => string.Empty;
         public static string NoChange => Loc.Get("scrolls.no_change");
         /// <summary>Kanvasın referans yüksekliği (CanvasScaler 640x360); ekran buna sığmalı.</summary>
         public const float ReferenceHeight = 360f;

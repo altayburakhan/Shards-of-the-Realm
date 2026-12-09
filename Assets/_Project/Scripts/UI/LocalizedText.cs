@@ -15,6 +15,22 @@ namespace ShardsOfTheRealm.UI
 
         public string Key => key;
 
+        /// <summary>
+        /// Kaldırılmış kullanım yazıları (SHA-173): sahnelerde kurulu kalan eski etiketleri açılışta gizlenir, çünkü
+        /// anahtarları dil dosyasında artık yok.
+        /// </summary>
+        public static readonly string[] RetiredKeys = { "gamemenu.bag_hint", "upgrades.hint" };
+
+        /// <summary>Kökün altındaki kaldırılmış anahtarlı etiketleri kapatır.</summary>
+        public static void HideRetired(Component root)
+        {
+            if (root == null)
+                return;
+            foreach (var label in root.GetComponentsInChildren<LocalizedText>(true))
+                if (System.Array.IndexOf(RetiredKeys, label.key) >= 0)
+                    label.gameObject.SetActive(false);
+        }
+
         /// <summary>Yazıya anahtarı bağlar ve metnini hemen gösterir.</summary>
         public static Text Set(Text label, string textKey)
         {

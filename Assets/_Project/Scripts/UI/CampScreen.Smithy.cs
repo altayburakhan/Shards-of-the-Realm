@@ -71,7 +71,6 @@ namespace ShardsOfTheRealm.UI
         private RectTransform backdrop;
         private RectTransform fxLayer;
         private Text smithyTitle;
-        private Text smithyHint;
         private Text smithyBank;
         private Text backLabel;
         private Sprite smithyPanel;
@@ -119,13 +118,6 @@ namespace ShardsOfTheRealm.UI
             SmithyTab.Materials => Loc.Get("smithy.shelf"),
             SmithyTab.Items => Loc.Get("smithy.crucible"),
             _ => Loc.Get("smithy.anvil"),
-        };
-
-        private static string StationHint(SmithyTab tab) => tab switch
-        {
-            SmithyTab.Materials => Loc.Get("camp.materials_hint"),
-            SmithyTab.Items => Loc.Get("camp.items_hint"),
-            _ => Loc.Format("camp.workshop_hint", CraftedGear.LevelsPerTier),
         };
 
         // Arka planda istasyonun durduğu nokta: arka plan bu noktayı ekranın neresine getirsin (x, ekran genişliğinin
@@ -197,10 +189,6 @@ namespace ShardsOfTheRealm.UI
             smithyTitle = HudFactory.Label(smithyStage, "Title", UiFonts.Title, 32, TextAnchor.MiddleCenter, Color.white);
             PixelTextEffect.ApplyGold(smithyTitle);
             Place(smithyTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(800f, 36f));
-            smithyHint = HudFactory.Label(smithyStage, "Hint", font, DetailFontSize, TextAnchor.MiddleCenter, SmithyInk);
-            smithyHint.horizontalOverflow = HorizontalWrapMode.Wrap;
-            PixelTextEffect.Apply(smithyHint);
-            Place(smithyHint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -56f), new Vector2(1200f, 20f));
 
             // Alt şerit: solda Geri, ortada istasyon levhaları, sağda kasa (üst şerit başlık ve ipucuna kalır).
             var close = ForgedButton(smithyStage, UiSfx.BackButtonName, Loc.Get("common.back"), ButtonFontSize, Vector2.zero,
@@ -371,7 +359,6 @@ namespace ShardsOfTheRealm.UI
                 fade.transform.SetAsLastSibling();
             backLabel.text = Loc.Get(closeSmithyToMenu ? "smithy.back_menu" : "smithy.back_camp");
             smithyTitle.text = Loc.Get("camp.smithy") + " · " + StationLabel(tab);
-            smithyHint.text = StationHint(tab);
             foreach (var pair in stations)
             {
                 var active = pair.Key == tab;

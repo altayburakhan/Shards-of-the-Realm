@@ -96,7 +96,6 @@ namespace ShardsOfTheRealm.UI
 
         // Pota.
         private RectTransform mItemGrid;
-        private Text mItemsEmpty;
         private Text mMeltAll;
         private int mItem = -1;
 
@@ -391,13 +390,13 @@ namespace ShardsOfTheRealm.UI
             mBarFill.color = color;
             mBarFill.rectTransform.anchorMax = new Vector2(crafted ? (float)inTier / CraftedGear.LevelsPerTier : 0f, 1f);
 
+            // Yalnızca değerler: şu an ne verdiği ve açılmış özellikleri (açıklama cümlesi yok).
             var body = new StringBuilder();
             if (crafted)
-                body.Append(NowText(piece, progress)).Append('\n');
-            body.Append(Colored(NextStageText(piece, progress), MutedHex));
+                body.Append(NowText(piece, progress));
             var opened = CraftedGear.FeatureCount(progress);
             if (opened > 0)
-                body.Append('\n').Append(FeaturesText(piece, opened));
+                body.Append(body.Length > 0 ? "\n" : string.Empty).Append(FeaturesText(piece, opened));
             mCardBody.text = body.ToString();
 
             var row = 0;
@@ -466,13 +465,6 @@ namespace ShardsOfTheRealm.UI
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Elastic;
 
-            mItemsEmpty = HudFactory.Label(view, "Empty", font, 20, TextAnchor.MiddleCenter, new Color(0.62f, 0.58f, 0.7f));
-            mItemsEmpty.text = Loc.Get("camp.items_empty");
-            mItemsEmpty.horizontalOverflow = HorizontalWrapMode.Wrap;
-            mItemsEmpty.raycastTarget = false;
-            UiFactory.Stretch(mItemsEmpty.rectTransform);
-            PixelTextEffect.Apply(mItemsEmpty);
-
             var all = HudFactory.Rect(page, "MeltAll", new Vector2(1f, 0f), new Vector2(-28f, PieceRowY + 154f), new Vector2(240f, 40f));
             all.pivot = new Vector2(1f, 0f);
             var hit = HudFactory.Fill(all, "Hit", Color.clear);
@@ -524,11 +516,20 @@ namespace ShardsOfTheRealm.UI
                     RefreshMobileCrucible();
                 });
             }
-            mItemsEmpty.enabled = items.Count == 0;
             mMeltAll.transform.parent.gameObject.SetActive(items.Count > 0);
 
             if (mTab != SmithyTab.Items)
                 return;
+            // Eşya yoksa pota boş durur: kart ve düğme de yok.
+            var any = items.Count > 0;
+            mCard.gameObject.SetActive(any);
+            mAction.gameObject.SetActive(any);
+            if (!any)
+            {
+                if (mMeltAt < 0f)
+                    ShowOnPedestal(null, true);
+                return;
+            }
             var selectedStored = mItem >= 0 ? items[mItem] : null;
             var selectedDef = selectedStored != null ? EquipmentIndex.Find(selectedStored.id) : null;
             if (mMeltAt < 0f)
@@ -547,7 +548,7 @@ namespace ShardsOfTheRealm.UI
             {
                 mCardTitle.text = Loc.Get("smithy.crucible");
                 mCardSub.text = string.Empty;
-                mCardBody.text = Loc.Get(items.Count > 0 ? "camp.items_pick" : "camp.items_hint");
+                mCardBody.text = string.Empty;
             }
             mAction.gameObject.SetActive(true);
             mActionLabel.text = Loc.Get("camp.melt");

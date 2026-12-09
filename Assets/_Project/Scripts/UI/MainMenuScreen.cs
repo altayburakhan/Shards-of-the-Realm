@@ -662,7 +662,7 @@ namespace ShardsOfTheRealm.UI
         private static float BannersCenterX => -(DetailBoxSize.x - DetailBoxRight) * 0.5f;
         /// <summary>Ayrıntı kutusunun demir çerçevesi: çizimin 1 pikseli 1 birim (Demirci panelleriyle aynı).</summary>
         private const float PanelPixelScale = 1f;
-        public static string DescriptionHint => Loc.Get("menu.class_hint");
+        public static string DescriptionHint => string.Empty;
         private static readonly Color CardGold = new Color(1f, 0.85f, 0.4f);
         private static readonly Color DescriptionColor = new Color(0.9f, 0.86f, 0.78f);
         private static readonly Color RoleColor = new Color(0.66f, 0.61f, 0.58f);
@@ -709,7 +709,7 @@ namespace ShardsOfTheRealm.UI
                 index = System.Array.FindIndex(ClassCatalog.All, option => option.Unlocked);
             if (index < 0 || index >= ClassCatalog.All.Length)
             {
-                classDescription.text = $"<color=#9a8f86>{DescriptionHint}</color>";
+                classDescription.text = string.Empty;
                 SetDetails(string.Empty, false);
                 return;
             }
