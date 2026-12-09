@@ -507,6 +507,8 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < pages.Count; i++)
             {
                 pages[i].SetActive(i == (int)tab);
+                if (mobileShell)
+                    continue;
                 var label = tabButtons[i].GetComponentInChildren<Text>();
                 if (label != null)
                     label.color = i == (int)tab ? ActiveTab : MenuWidgets.ButtonText;
@@ -515,7 +517,9 @@ namespace ShardsOfTheRealm.UI
                     background.color = i == (int)tab ? InventoryStyle.ButtonFill : InventoryStyle.PanelFill;
                 tabEdges[i].color = i == (int)tab ? InventoryStyle.Gold : InventoryStyle.PanelEdge;
             }
-            if (PlatformInfo.IsPortrait && windowTitle != null)
+            if (mobileShell)
+                SyncMobileTabs(tab);
+            else if (PlatformInfo.IsPortrait && windowTitle != null)
                 LocalizedText.Set(windowTitle, TabLabels[(int)tab]);
             switch (tab)
             {
@@ -1666,6 +1670,7 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
+            WatchMobileLayout();
             // Tuşlar penceresi açıkken (ya da Esc ile bu karede kapandıysa) kısayollar ve Esc / B ona ait.
             if (KeyBindingsWindow.BlocksBack)
             {
@@ -1806,6 +1811,18 @@ namespace ShardsOfTheRealm.UI
             panel = dim.gameObject;
             panelGroup = panel.AddComponent<CanvasGroup>();
             HudFactory.Fill(dim, "Dim", new Color(0f, 0f, 0f, 0.6f)).raycastTarget = true;
+            tabButtons.Clear();
+            tabEdges.Clear();
+            pages.Clear();
+            mobileShell = false;
+            if (PlatformInfo.IsPortrait)
+            {
+                // Telefonda tam ekran mobil menü (SHA-195).
+                BuildMobileShell(dim);
+                BuildInventoryOverlay();
+                panel.SetActive(false);
+                return;
+            }
 
             window = HudFactory.Rect(dim, "Window", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(WindowWidth, WindowHeight));
             InventoryStyle.Window(window);

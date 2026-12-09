@@ -277,6 +277,26 @@ namespace ShardsOfTheRealm.UI
 
         public static Sprite PauseGlyph => Pattern("pause", PausePattern, Outline);
 
+        // Kapatma işareti: kalın çarpı, alt kolları gölgeli.
+        private static readonly string[] CrossPattern =
+        {
+            "OOO.....OOO",
+            "OWWO...OWWO",
+            "OWWWO.OWWWO",
+            ".OWWWOWWWO.",
+            "..OWWWWWO..",
+            "...OWWWO...",
+            "..OWWWWWO..",
+            ".OWWWOWWWO.",
+            "OWWSO.OWWSO",
+            "OWSO...OWSO",
+            "OOO.....OOO",
+        };
+
+        public static Vector2 CrossPixels => new Vector2(CrossPattern[0].Length, CrossPattern.Length);
+
+        public static Sprite CrossGlyph => Pattern("cross", CrossPattern, Outline);
+
         /// <summary>Kalıptan sprite: O kontur, W beyaz, S açık gri-mor gölge, nokta saydam.</summary>
         private static Sprite Pattern(string key, string[] pattern, Color outline)
         {

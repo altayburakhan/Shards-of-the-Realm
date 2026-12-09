@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a5dc7f1307fd1b49a3fdf4f9bd3da9b, type: 3}
+  m_Name: InventoryLayout
+  m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.InventoryLayout
+  headerHeight: 150
+  titleSize: 40
+  closeSize: 104
+  navHeight: 184
+  navButtonSize: {x: 168, y: 128}
+  navIconSize: 76
+  activeLift: 14
+  sideMargin: 24
+  sectionGap: 24
+  heroHeight: 600
+  slotSize: 136
+  slotGap: 24
+  accessorySize: 88
+  silhouettePixel: 3.2
+  statHeight: 68
+  statTextSize: 32
+  slotLabelSize: 24
+  bagTabHeight: 76
+  bagTabTextSize: 28
+  bagColumns: 6
+  cellGap: 13
+  countTextSize: 24
+  sheetTextScale: 2.2
+  sheetButtonHeight: 124
+  sheetButtonTextSize: 40
+  dragLift: 110
