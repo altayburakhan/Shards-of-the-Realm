@@ -38,6 +38,14 @@ namespace ShardsOfTheRealm.UI
         private const float MeltSeconds = 0.45f;
         private const float RiseSeconds = 1.4f;
         private const float ItemGridCell = 92f;
+        /// <summary>
+        /// Pota ızgarası envanter gibi sabit yuvalı (SHA-187): 7 sütun, en az 2 sıra; eşyalar baştan dolar, kalanı boş yuva.
+        /// Eşya çoksa sıra eklenir, ızgara kayar.
+        /// </summary>
+        private const int CrucibleColumns = 7;
+        private const int CrucibleMinRows = 2;
+        private static readonly Color EmptySlot = new Color(0.5f, 0.46f, 0.58f, 1f);
+        private static readonly Color SlotHollowColor = new Color(0.03f, 0.015f, 0.05f, 0.9f);
         private static readonly SmithyTab[] MobileTabOrder = { SmithyTab.Items, SmithyTab.Workshop, SmithyTab.Materials };
 
         private RectTransform mArea;
@@ -458,6 +466,8 @@ namespace ShardsOfTheRealm.UI
             grid.cellSize = Vector2.one * ItemGridCell;
             grid.spacing = new Vector2(10f, 10f);
             grid.childAlignment = TextAnchor.UpperCenter;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = CrucibleColumns;
             grid.padding = new RectOffset(4, 4, 4, 4);
             mItemGrid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var scroll = view.gameObject.AddComponent<ScrollRect>();
@@ -497,6 +507,7 @@ namespace ShardsOfTheRealm.UI
                 var stored = items[i];
                 var item = EquipmentIndex.Find(stored.id);
                 var cell = HudFactory.Rect(mItemGrid, "Item" + i, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * ItemGridCell);
+                SlotHollow(cell, size);
                 var socket = HudFactory.Icon(cell, "Socket", i == mItem ? socketSelectedSprite : socketSprite, size);
                 socket.raycastTarget = true;
                 if (item != null && i != mItem)
@@ -515,6 +526,16 @@ namespace ShardsOfTheRealm.UI
                     SfxPlayer.Play(SfxId.UiClick);
                     RefreshMobileCrucible();
                 });
+            }
+            // Boş yuvalar: üzerimizde eşya olmadığı (ya da ne kadar yer kaldığı) bir bakışta görünür.
+            var rows = Mathf.Max(CrucibleMinRows, Mathf.CeilToInt(items.Count / (float)CrucibleColumns));
+            for (var i = items.Count; i < rows * CrucibleColumns; i++)
+            {
+                var cell = HudFactory.Rect(mItemGrid, "Empty" + i, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * ItemGridCell);
+                SlotHollow(cell, size);
+                var socket = HudFactory.Icon(cell, "Socket", socketSprite, size);
+                socket.color = EmptySlot;
+                socket.raycastTarget = false;
             }
             mMeltAll.transform.parent.gameObject.SetActive(items.Count > 0);
 
@@ -554,6 +575,15 @@ namespace ShardsOfTheRealm.UI
             mActionLabel.text = Loc.Get("camp.melt");
             mActionButton.interactable = selectedStored != null;
             StackMobileCard();
+        }
+
+        /// <summary>Yuvanın içi koyu çukur: arkadaki ateş yuvadan görünmez, yuva oyulmuş gibi durur.</summary>
+        private static void SlotHollow(RectTransform cell, Vector2 size)
+        {
+            var hollow = HudFactory.Icon(cell, "Hollow", MainMenuScreen.SoftGlow, size * 0.95f);
+            hollow.preserveAspect = false;
+            hollow.color = SlotHollowColor;
+            hollow.raycastTarget = false;
         }
 
         private void MeltSelectedPortrait()
@@ -694,12 +724,12 @@ namespace ShardsOfTheRealm.UI
 
             const float left = 56f;
             var width = size.x - left * 2f;
-            mCardTitle = HudFactory.Label(mCardContent, "Title", font, 28, TextAnchor.MiddleLeft, GoldText);
+            mCardTitle = HudFactory.Label(mCardContent, "Title", font, 24, TextAnchor.MiddleLeft, GoldText);
             mCardTitle.supportRichText = true;
             mCardTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(mCardTitle.rectTransform, new Vector2(0f, 1f), new Vector2(left, -52f), new Vector2(width, 36f));
             PixelTextEffect.Apply(mCardTitle);
-            mCardSub = HudFactory.Label(mCardContent, "Sub", font, 18, TextAnchor.MiddleLeft, CardText);
+            mCardSub = HudFactory.Label(mCardContent, "Sub", font, 16, TextAnchor.MiddleLeft, CardText);
             mCardSub.supportRichText = true;
             mCardSub.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(mCardSub.rectTransform, new Vector2(0f, 1f), new Vector2(left, -88f), new Vector2(width, 26f));
@@ -714,7 +744,7 @@ namespace ShardsOfTheRealm.UI
             mBarFill.rectTransform.anchorMax = new Vector2(0f, 1f);
             mBarFill.rectTransform.offsetMin = mBarFill.rectTransform.offsetMax = Vector2.zero;
 
-            mCardBody = HudFactory.Label(mCardContent, "Body", font, 19, TextAnchor.UpperLeft, CardText);
+            mCardBody = HudFactory.Label(mCardContent, "Body", font, 17, TextAnchor.UpperLeft, CardText);
             mCardBody.supportRichText = true;
             mCardBody.horizontalOverflow = HorizontalWrapMode.Wrap;
             mCardBody.verticalOverflow = VerticalWrapMode.Overflow;
@@ -724,9 +754,9 @@ namespace ShardsOfTheRealm.UI
 
             for (var i = 0; i < 5; i++)
             {
-                var icon = HudFactory.Icon(mCardContent, "CostIcon" + i, null, Vector2.one * 28f);
+                var icon = HudFactory.Icon(mCardContent, "CostIcon" + i, null, Vector2.one * 26f);
                 icon.raycastTarget = false;
-                var label = HudFactory.Label(mCardContent, "Cost" + i, font, 18, TextAnchor.MiddleLeft, CardText);
+                var label = HudFactory.Label(mCardContent, "Cost" + i, font, 16, TextAnchor.MiddleLeft, CardText);
                 label.supportRichText = true;
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 PixelTextEffect.Apply(label);
@@ -743,7 +773,7 @@ namespace ShardsOfTheRealm.UI
             colors.pressedColor = new Color(0.78f, 0.72f, 0.9f, 1f);
             colors.disabledColor = new Color(0.5f, 0.48f, 0.56f, 1f);
             mActionButton.colors = colors;
-            mActionLabel = HudFactory.Label(mAction, "Label", font, 28, TextAnchor.MiddleCenter, Color.white);
+            mActionLabel = HudFactory.Label(mAction, "Label", font, 24, TextAnchor.MiddleCenter, Color.white);
             mActionLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
             mActionLabel.raycastTarget = false;
             UiFactory.Stretch(mActionLabel.rectTransform);
@@ -797,19 +827,26 @@ namespace ShardsOfTheRealm.UI
             var bodyHeight = string.IsNullOrEmpty(mCardBody.text) ? 0f : mCardBody.preferredHeight;
             body.sizeDelta = new Vector2(width, bodyHeight);
             var y = top - bodyHeight - 10f;
+            // İki sütun; bir bedel yazısı yarım sütuna sığmıyorsa (uzun malzeme adı) hepsi tek sütun, alt alta (SHA-187).
+            var columnWidth = width / 2f - 40f;
+            var columns = 2;
+            foreach (var (_, label) in mCost)
+                if (label.enabled && label.preferredWidth > columnWidth)
+                    columns = 1;
             var shown = 0;
             for (var i = 0; i < mCost.Count; i++)
             {
                 if (!mCost[i].label.enabled)
                     continue;
-                var column = shown % 2;
+                var column = shown % columns;
                 var x = left + column * (width / 2f);
-                var rowY = y - (shown / 2) * 34f;
-                Place(mCost[i].icon.rectTransform, new Vector2(0f, 1f), new Vector2(x, rowY), Vector2.one * 28f);
-                Place(mCost[i].label.rectTransform, new Vector2(0f, 1f), new Vector2(x + 36f, rowY), new Vector2(width / 2f - 40f, 28f));
+                var rowY = y - (shown / columns) * 34f;
+                Place(mCost[i].icon.rectTransform, new Vector2(0f, 1f), new Vector2(x, rowY), Vector2.one * 26f);
+                Place(mCost[i].label.rectTransform, new Vector2(0f, 1f), new Vector2(x + 36f, rowY),
+                    new Vector2(columns == 1 ? width - 40f : columnWidth, 28f));
                 shown++;
             }
-            var end = -y + (shown > 0 ? ((shown + 1) / 2) * 34f : 0f) + CardBottomPad;
+            var end = -y + (shown > 0 ? ((shown + columns - 1) / columns) * 34f : 0f) + CardBottomPad;
             var tile = CardTilePixels * CardScale;
             var tiles = Mathf.Clamp(Mathf.CeilToInt((end - mCardBase) / tile - 0.01f), 0, 3);
             mCardTarget = mCardBase + tiles * tile;
