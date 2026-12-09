@@ -71,22 +71,22 @@ menu.back_to_quit = Çıkmak için tekrar geri bas
 class.warrior.name = Savaşçı
 class.warrior.description = Kılıç ve kalkan kuşanır. Hem saldırı hem de savunma konusunda iyidir.
 class.warrior.role = Yakın dövüş · Savunma ve karşı saldırı
-class.warrior.overview = Kılıç ve kalkan kuşanır. Hem saldırıda hem savunmada güçlüdür: vuruşları kalkanıyla karşılar, biriktirdiği gücü düşmana geri çevirir.
+class.warrior.overview = Kılıç ve kalkanla dövüşür. Vuruşları karşılar, biriktirdiği gücü geri çevirir.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Kılıçla vur\n<color=#ffd966>[[block]]</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>[[dodge]]</color>  Takla at
-class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Ekranda sürükle; gerisi kendiliğinden\n<color=#ffd966>Saldırı ve kalkan</color>  Yakındaki düşmana vurursun, kalkan darbeden önce kalkar\n<color=#ffd966>Takla</color>  Sol alttaki tuş; boss vuruşundan kendiliğinden de kaçarsın; dikeni ve çukuru bununla geç\n<color=#ffd966>İksir</color>  Can eksikken Taklanın üstünde çıkan küçük tuş\n<color=#ffd966>Yetenekler, Kullan</color>  Kendiliğinden
+class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Saldırı ve kalkan</color>  Otomatik\n<color=#ffd966>Takla</color>  Sol alttaki tuş\n<color=#ffd966>İksir</color>  Taklanın üstündeki tuş
 class.warrior.feature_title = Sınıf özelliği: Gerilim
-class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanla kestiğin hasar Gerilim olarak birikir.\n<color=#c8b0ff>Zamanla:</color> vuruştan hemen önce kaldırılan kalkan (kusursuz blok) çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>[[attack]]</color> ile Kalkan Darbesi. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
-class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olarak birikir; kalkan darbeden hemen önce kendiliğinden kalkar.\n<color=#c8b0ff>Vur:</color> Gerilim dolunca kalkan kalktığında Kalkan Darbesi kendiliğinden patlar. Bütün Gerilimi harcar; önündekilere vurur, sersemletir ve kısa süre kalkan verir.\nGerilim, can küresinin iki yanındaki hilallerde dolar; darbe hazır olunca parlar.
+class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olur; tam zamanında blok çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>[[attack]]</color>: Kalkan Darbesi. Bütün Gerilimi harcar, önündekileri sersemletir.
+class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olur.\n<color=#c8b0ff>Vur:</color> Gerilim dolunca Kalkan Darbesi patlar, önündekileri sersemletir.
 class.controls_title = Kontroller
 class.mage.name = Büyücü
 class.mage.description = Elementleri dizip birleştirerek büyü kurar. Uzaktan vurur, düşmanları birbirine düşürür.
 class.mage.role = Uzak menzil · Element türetme ve tepkimeler
-class.mage.overview = Büyüleri hazır gelmez: Ateş, Su, Yıldırım ve Toprak'ı dizer, birleştirir ve atar. İki element yeni bir element olur (Su + Toprak = Zehir); düşmanın üstündeki elementle buluşan büyü tepkimeye girer. Canı azdır, ışınlanarak kaçar.
+class.mage.overview = Ateş, Su, Yıldırım ve Toprak'ı birleştirerek büyü yapar. Uzaktan vurur; canı azdır, ışınlanarak kaçar.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>[[attack]]</color>  İleri at\n<color=#ffd966>[[block]]</color>  Çevrene at\n<color=#ffd966>[[dodge]]</color>  Işınlan\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Tarifi at (basılı tut: çubuğu kaydet)
-class.mage.controls.touch = <color=#ffd966>Yürü</color>  Ekranda sürükle; gerisi kendiliğinden\n<color=#ffd966>Ok ve büyü</color>  Menzildeki düşmana ok atarsın, her ok çubuğa element ekler; çubuk dolunca büyü kendiliğinden (kuşatılınca çevrene)\n<color=#ffd966>Element Yolu</color>  Sandık kartlarıyla hangi büyünün dolacağını seç\n<color=#ffd966>Işınlanma</color>  Sol alttaki tuş; darbeden kendiliğinden de, dikeni ve çukuru bununla geç\n<color=#ffd966>İksir</color>  Can eksikken ışınlanma tuşunun üstünde çıkan küçük tuş
+class.mage.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Ok ve büyü</color>  Otomatik\n<color=#ffd966>Işınlanma</color>  Sol alttaki tuş\n<color=#ffd966>İksir</color>  Işınlanmanın üstündeki tuş
 class.mage.feature_title = Sınıf özelliği: Yankı
-class.mage.feature = <color=#c8b0ff>Birleştir:</color> elementleri türetip tepkimeye soktukça Yankı birikir; aynı elementi tekrar tekrar atmak doldurmaz.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, can küresinin çevresindeki halkada dolar.
-class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> elementler tepkimeye girdikçe Yankı birikir.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride bir hayalet kalır; birkaç saniye attığın her büyüyü kendi yerinden tekrar atar.\nYankı, karakterinin tepesindeki camgöbeği şeritte dolar.
+class.mage.feature = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride büyülerini tekrarlayan bir hayalet kalır.
+class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride büyülerini tekrarlayan bir hayalet kalır.
 class.ranger.name = Okçu
 class.locked = Yakında.
 class.unknown = Sınıf
@@ -164,8 +164,8 @@ boss.Minotaur.name = Dev Minotor
 boss.Minotaur.encounter = Baltasıyla sık saldırır; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.
 boss.Minotaur.tip = Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur.
 boss.CursedKnight.name = Lanetli Şövalye
-boss.CursedKnight.encounter = Kalkanı önden gelen vuruşları keser. Kılıcının hayalet yankısı aynı yere bir kez daha iner. Çevrene hayalet şövalyeler çağırır, üstüne lanetli kılıçlar yağdırır, ruh zinciriyle seni kendine bağlar. Canı yarıya inince kalkanını fırlatır ve hızlanır.
-boss.CursedKnight.tip = Savurduktan sonra kalkanı iniktir ama yankı gelmeden içeri dalma. Kılıç yağmurunda durma, hayaletlerin çizgileri arasından kaç.
+boss.CursedKnight.encounter = Kalkanı önden gelen vuruşları keser, kılıcının yankısı aynı yere ikinci kez iner. Hayalet şövalyeler çağırır, lanetli kılıçlar yağdırır. Canı yarıya inince kalkanını fırlatır.
+boss.CursedKnight.tip = Savurduktan sonra kalkanı iniktir; yankıyı bekle, sonra vur.
 
 # ------------------------------------------------------------
 # Ekipman adları
@@ -333,12 +333,12 @@ upgrade.healing.name = İyileşme
 upgrade.healing.description = Azami canının %{0} kadarını hemen yenilersin
 upgrade.heavy_blow.name = Ağır Darbe
 upgrade.heavy_blow.tier1 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim
-upgrade.heavy_blow.tier2 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim\nİtilip herhangi bir yapıya (duvarlar dahil) çarpan düşman {3} ek hasar alır
-upgrade.heavy_blow.tier3 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim\nİtilip yapıya çarpan düşman {3} ek hasar alır
+upgrade.heavy_blow.tier2 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim\nİtilip duvara çarpan düşman {3} ek hasar alır
+upgrade.heavy_blow.tier3 = Kılıç hasarı +%{0}\nSaldırı hızı -%{1}\nİtme +{2} birim\nİtilip duvara çarpan düşman {3} ek hasar alır
 upgrade.perfect_block.name = Kusursuz Blok
-upgrade.perfect_block.tier1 = Kalkanı vuruştan hemen önce kaldırırsan bir şok dalgası çıkar:\nyakındaki düşmanlar geri itilir (itme {0}) ve {1} sn sersemler
-upgrade.perfect_block.tier2 = Kalkanı vuruştan hemen önce kaldırırsan bir şok dalgası çıkar:\nyakındaki düşmanlar geri itilir (itme {0}) ve {1} sn sersemler
-upgrade.perfect_block.tier3 = Kalkanı vuruştan hemen önce kaldırırsan bir şok dalgası çıkar:\nyakındaki düşmanlar geri itilir (itme {0}), {1} sn sersemler ve kılıç hasarının %{2} kadar hasar alır\nYuvarlanma bekleme süren sıfırlanır ve Gerilim barın dolar
+upgrade.perfect_block.tier1 = Kusursuz blok şok dalgası çıkarır:\nyakındaki düşmanlar geri itilir (itme {0}) ve {1} sn sersemler
+upgrade.perfect_block.tier2 = Kusursuz blok şok dalgası çıkarır:\nyakındaki düşmanlar geri itilir (itme {0}) ve {1} sn sersemler
+upgrade.perfect_block.tier3 = Kusursuz blok şok dalgası çıkarır:\nyakındaki düşmanlar geri itilir (itme {0}), {1} sn sersemler ve kılıç hasarının %{2} kadar hasar alır\nTakla beklemesi sıfırlanır, Gerilim dolar
 upgrade.whirlwind.name = Kasırga
 upgrade.whirlwind.tier1 = Her {0}. savurman etrafında döner, çevrendeki herkese vurur
 upgrade.whirlwind.tier2 = Her {0}. savurman etrafında döner, çevrendeki herkese vurur
@@ -572,15 +572,15 @@ scroll.war.description = Düşman yoğunluğunu ve tuzakları artırır, çukurl
 # Sinerjiler
 # ------------------------------------------------------------
 synergy.dangerous_labyrinth.name = Tehlikeli Labirent
-synergy.dangerous_labyrinth.description = Büyük, dallanan bir bölge; bütün düşmanlar yerini bilir. Öldürülemeyen bir Gölge Avcı seni kovalar: {0} vuruşta yok olur, altın düşürür ve bir süre sonra döner.
+synergy.dangerous_labyrinth.description = Büyük, dallanan bir bölge. Öldürülemeyen bir Gölge Avcı seni kovalar; {0} vuruşta çekilir, altın düşürür.
 synergy.dangerous_mystery.name = Tehlikeli Gizem
-synergy.dangerous_mystery.description = Elit düşmanlar biraz artar ve bir Lanetli Arena: içine girince kızıl halka kapanır, {0} dalga gelir. Bitirirsen en az yeşil bir silah ve {1} altın.
+synergy.dangerous_mystery.description = Daha çok elit ve bir Lanetli Arena: {0} dalga. Ödül: en az yeşil bir silah ve {1} altın.
 synergy.guarded_treasure.name = Korunan Hazine
-synergy.guarded_treasure.description = Her sandığı elit bir muhafız bekler; muhafız ölene kadar sandık kilitli. Açınca ayrıca en az yeşil bir parça.
+synergy.guarded_treasure.description = Her sandığı elit bir muhafız bekler. Ödül: en az yeşil bir parça.
 synergy.hidden_riches.name = Saklı Zenginlik
-synergy.hidden_riches.description = Yadigârlar harita parçasına döner (her biri {0} altın). Hepsi saklı sandığın yerini haritada gösterir; sandık kılıçla açılır.
+synergy.hidden_riches.description = Yadigârlar harita parçası olur ({0} altın). Hepsi saklı sandığı gösterir.
 synergy.lost_ruins.name = Kayıp Harabeler
-synergy.lost_ruins.description = Haritada birbirine bağlı ışınlanma kapıları: uzak uçları yakına bağlar. En uzak kapının yanında harabenin sandığı bekler.
+synergy.lost_ruins.description = Birbirine bağlı ışınlanma kapıları. En uzak kapının yanında bir sandık.
 
 # ------------------------------------------------------------
 # Kamp
@@ -599,7 +599,7 @@ camp.need_gold = {0} altın daha gerek
 camp.reset_button = Sıfırla ({0})
 camp.reset_title = Gelişimleri sıfırla?
 camp.reset_confirm = Sıfırla
-camp.reset_summary = Bu sınıfın bütün gelişimleri sıfırlanır.\nÜcret: {0}. Harcadığının yarısı döner: {1}\nKasa: {2}  →  {3}
+camp.reset_summary = Ücret: {0}. Geri dönen: {1}\nKasa: {2}  →  {3}
 camp.reset_not_enough = Sıfırlamak için {0} altının olmalı.
 camp.reset_done = Gelişimler sıfırlandı: {0} altın ödendi, {1} geri döndü.
 camp.nothing_to_reset = Sıfırlanacak gelişim yok.
@@ -830,7 +830,7 @@ effect.dwarf_slam_damage = [[special]]: önüne yer vuruşu, {0} hasar
 effect.dwarf_slam_stun = Yer vuruşu boss olmayanları {0} sn sersemletir
 effect.shield_slam_stun = [[shield_special]]: kalkanla yer vuruşu, önündekiler {0} sn sersemler
 effect.set_stunned_damage_bonus = sersemlemiş düşmanlara verilen hasar +%{0}
-effect.arcane_circle = Saldırı koni yerine bütün çevrene vurur (açı artışı dairenin çapını büyütür)
+effect.arcane_circle = Saldırı koni yerine bütün çevrene vurur
 effect.arcane_swing_damage = Saldırı hasarının %{0}'ini verir
 effect.arcane_wave_damage = [[special]]: imlece büyü dalgası, içinden geçtiği her düşmana {0} hasar
 effect.arcane_wave_slow = Dalga isabet edenleri {0} sn yavaşlatır
@@ -846,10 +846,10 @@ effect.burn_immunity = Yanmaya bağışıklık
 effect.burn_heals = Yanmak hasar yerine aynı miktarda iyileştirir
 effect.set_fire_heal = ateş hasarı almak {0} iyileştirir
 effect.flying_damage_bonus = Uçan yaratıklara verilen hasar +%{0}
-effect.flying_slow = Bütün uçan yaratıklar %{0} yavaş (uzaklık fark etmez)
+effect.flying_slow = Bütün uçan yaratıklar %{0} yavaş
 effect.flying_extra_gold = Uçan yaratıklar fazladan {0} altın düşürür
 effect.flying_damage_reduction = Uçan yaratıklardan alınan hasar -%{0}
-effect.flying_flat_reduction = Uçan yaratıkların hasarı -{0} (uzaklık fark etmez)
+effect.flying_flat_reduction = Uçan yaratıkların hasarı -{0}
 effect.power_orb_chance = Uçan yaratıklar %{0} olasılıkla güç küresi düşürür ({1} sn rastgele güçlenme)
 effect.set_flying_damage_reduction = uçan yaratıkların hasarı -%{0}
 effect.phoenix_flame_max = İsabet eden her saldırı bir Alev (en fazla {0}); dolunca sonraki saldırı patlar
@@ -862,7 +862,7 @@ effect.phoenix_bolt_burn = Anka {0} sn saniyede {1} yakar
 effect.phoenix_bolt_triggers = Anka, Alevler doluysa patlamayı tetikler
 effect.phoenix_revive = Ölünce bir kez dirilirsin (sonraki boss yenilince yeniden)
 effect.phoenix_death_blast_damage = Ölümcül hasarda çevreye {0} ateş hasarı
-effect.phoenix_death_blast_radius = Ölüm patlaması {0} birim (ölenlerin altını toplanır)
+effect.phoenix_death_blast_radius = Ölüm patlaması {0} birim
 effect.phoenix_ash_energy = Aldığın her hasar bir Kül Enerjisi (en fazla {0})
 effect.ash_reflect_seconds = [[shield_special]]: bütün Kül Enerjisini harca, {0} sn yansıma
 effect.ash_reflect_per_energy = enerji başına +{0} sn
@@ -983,7 +983,7 @@ stat.max_health = Azami can +{0}
 stat.max_health_percent = Azami can +%{0}
 stat.move_speed_percent = Hareket hızı +%{0}
 stat.crit_chance = Kritik ihtimali +%{0}
-stat.armor = Zırh +{0} (fiziksel hasara direnç)
+stat.armor = Zırh +{0}
 stat.resistance = {0} direnci +%{1}
 stat.weakness = {0} zayıflığı +%{1}
 equipment.damage_type = Hasar tipi: {0}
@@ -1003,7 +1003,7 @@ skill.ice_wave.freezes = zaten yavaş olanlar donar
 skill.vine_lash = Sarmaşık: imlece doğru {0} birim uzanır,\nisabet edenleri {1} sn sabitler
 skill.magma_spray = Magma: önüne koni şeklinde magma, {0} hasar ve {1} sn yanma
 skill.magma_spray.extends = yananın süresine eklenir
-skill.void_step = Işınlanma: imlece doğru {0} birim\n(duvarın önünde durur)
+skill.void_step = Işınlanma: imlece doğru {0} birim
 skill.elf_dash = Atılma: imlece doğru {0} birim atılır,\nyoldaki düşmanlara {1} hasar
 skill.storm_surge = Fırtına: {0} sn yıldırım olasılıkları +%{1}
 skill.blood_wave = Kan dalgası: önüne {0} hasar,\nhasarın %{1} kadarı can olur
@@ -1019,7 +1019,7 @@ skill.phoenix_bolt = Anka: imlece doğru uçar, yolundakilere {0} hasar,\n{1} sn
 skill.phoenix_bolt.triggers = Alevler doluysa patlamayı tetikler
 skill.knight_charge = Hücum (bloklarken): duvara çarpana kadar düz koşarsın,\nönündekilere {0} hasar ve {1} sn sersemletme
 skill.knight_charge.invulnerable = koşarken hasar almazsın
-skill.ghost_phase = Hayalet geçişi: {0} sn duvarların içinden geçersin\n(süre bitince en yakın boş zemine çıkarsın)
+skill.ghost_phase = Hayalet geçişi: {0} sn duvarların içinden geçersin
 skill.ghost_phase.damage = içinden geçtiğin düşmana {0} hasar
 skill.fire_aura = Alev halkası: {0} sn etrafını alev sarar,\n{1} birim içindeki düşmanlar her saniye yanar
 skill.ghost_dash = Hayalet atılması: {0} birim ileri atılırsın, geride hayaletin kalır;\n{1} sn sonra ona dönersin
@@ -1086,7 +1086,7 @@ lesson.block.title = Kalkan
 encounter.kind.lesson_mage = Büyücü dersi
 lesson.mage.title = Element Büyüsü
 lesson.mage.tip = Ateş + Yıldırım = <color=#5a3c8c>Gök Gürültüsü</color>. Sandıktaki <color=#5a3c8c>Element Yolu</color> kartları bu birleşimi değiştirir.
-lesson.block.tip = Blokladığın hasar <color=#5a3c8c>Gerilim</color> olarak birikir: karakterinin tepesindeki altın şerit. Dolunca Kalkan Darbesi kendiliğinden patlar.
+lesson.block.tip = Blokladığın hasar <color=#5a3c8c>Gerilim</color> olur. Dolunca Kalkan Darbesi patlar.
 elite.title = Elit
 elite.common = Elitler daha iri ve {0} kat canlıdır.
 elite.fire.name = Ateş
@@ -1181,11 +1181,11 @@ skillbar.shield.values = Bloklanan hasar -%{0}
 skillbar.grit.tip = Sağ tık basılıyken sol tık: Kalkan Darbesi\nBütün Gerilimi harcar (en az {0}): önündekilere vurur ve sersemletir,\nharcananın %{1} kadarı kısa süre kalkan olur
 skillbar.grit.values = Gerilim {0}/{1}  Darbe hasarı {2}
 skillbar.dodge.tip = [[dodge]]: hareket yönüne takla\nkısa bir an hasar almaz
-skillbar.dodge.charges = Yük: {0}/{1} (her biri ayrı dolar)
-skillbar.special.none = [[special]]: kılıcın özel yeteneği\n(takılı eşyada yok)
-skillbar.shield_special.none = [[shield_special]]: kalkanın özel yeteneği\n(takılı eşyada yok)
-skillbar.potion.tip = [[potion]]: iç, azami canın %{0} kadarını yeniler\nKemerde {1}/{2}\nDüşmanlardan ve sandıklardan düşer
-skillbar.wall.take_back = [[shield_special]]: dikili duvarı geri alır\n(kalkan ele döner)
+skillbar.dodge.charges = Yük: {0}/{1}
+skillbar.special.none = [[special]]: kılıç yeteneği yok
+skillbar.shield_special.none = [[shield_special]]: kalkan yeteneği yok
+skillbar.potion.tip = [[potion]]: azami canın %{0} kadarını yeniler\nKemerde {1}/{2}
+skillbar.wall.take_back = [[shield_special]]: duvarı geri al
 skillbar.wall.place = [[shield_special]]: kalkanı önüne duvar olarak diker\nGenişlik {0} birim
 skillbar.mage.cast = Büyü
 skillbar.mage.cast.tip = Sol tık: çubuktaki elementlerle büyüyü nişana atar\nÇubuk boşsa temel ok atar
@@ -1249,28 +1249,28 @@ hud.health = Can {0}/{1}
 hud.health_shield = Can {0}/{1} +{2}
 hud.grit.name = Gerilim
 hud.grit.class = Savaşçının sınıf özelliği
-hud.grit.tip = Kalkanla blokladığın hasar burada birikir.\nVuruştan hemen önce kalkanı kaldırırsan (kusursuz blok) {0} katı dolar.\nEn az {1} Gerilim olunca kalkan tutarken Sol Tık: Kalkan Darbesi.\nUzun süre bloklamazsan yavaşça erir.
-hud.grit.tip.touch = Kalkanla blokladığın hasar burada birikir.\nKalkan vuruştan hemen önce kalkarsa (kusursuz blok) {0} katı dolar.\nDolunca kalkan kalktığında Kalkan Darbesi kendiliğinden vurulur (en az {1}).\nUzun süre bloklamazsan yavaşça erir.
-hint.warrior.block = <color=#ffd966>[[block]]</color> basılı tut: kalkanını kaldırırsın.\nÖnünden gelen vuruşların hasarını keser.
-hint.warrior.block.touch = Kalkanın kendiliğinden kalkar: bir düşman vurmak üzereyken o yöne döner.\nÖnünden gelen vuruşların hasarını keser; sen saldırmaya ve kaçmaya bak.
-hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olarak birikir (kürenin yanındaki hilaller).\nVuruştan hemen önce kalkanı kaldırırsan {0} katı dolar.
-hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>[[attack]]</color>: bütün Gerilimi harcar, önündekileri sersemletir.
-hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nGerilim dolunca kalkan kalktığı an kendiliğinden patlar: önündekileri sersemletir.
-hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.\nÖnce düşman vuruşlarını blokla.
-hint.trap_dodge = Dikenlere basınca hasar alırsın.\n<color=#ffd966>[[dodge]]</color> ile takla atarsan dikenlerin üstünden hasar almadan geçersin.
-hint.trap_dodge.touch = Dikenlere basınca hasar alırsın.\nSol alttaki <color=#ffd966>Takla</color> tuşuyla (büyücüde ışınlanma) üstlerinden hasar almadan geçersin.
-hint.mage.element = Element çubuğa eklendi. <color=#ffd966>[[attack]]</color> ile ileri, <color=#ffd966>[[block]]</color> ile çevrene at.\nBirkaç element dizip birlikte atabilirsin.
-hint.mage.element.touch = Okun çubuğa element ekledi. Çubuk dolunca büyü kendiliğinden atılır:\nen güçlü düşmana gider, etrafın sarılıysa çevrene patlar.
-hint.mage.combine = Elementler birleşti! Örneğin Ateş + Su = <color=#c8b0ff>Buhar</color>.\nİki farklı element yeni bir element olur; menüde Yetenekler'deki <color=#ffd966>Büyü Kitabı</color>'nda hepsi var.
-hint.mage.reaction = <color=#c8b0ff>Tepkime!</color> Büyün düşmanda iz bırakır (başındaki küçük simge).\nİzli düşmana başka element değince birleşip patlar: ıslak düşmana yıldırım zincirlenir.
-hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> Şimdi <color=#ffd966>[[dodge]]</color> ile ışınlan:\nbıraktığın hayalet bir süre bütün büyülerini kendi yerinden tekrarlar.
-hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Bir sonraki ışınlanmanda geride bir hayalet kalır:\nbir süre bütün büyülerini kendi yerinden tekrarlar.
-hint.mage.recipe = Çubuk dolu. Bu dizilimi saklamak için <color=#ffd966>[[special]]</color> ya da <color=#ffd966>[[shield_special]]</color> tuşuna basılı tut;\nsonra kısa basınca aynı büyüyü çubuğu bozmadan atarsın.
-hint.mage.recipe.touch = Çubuk doldu, büyü kendiliğinden atıldı!\nSandıklarda çıkan <color=#ffd966>Element Yolu</color> kartları hangi büyünün dolacağını değiştirir.
-hint.mage.start = Büyücü elementlerle savaşır: <color=#ffd966>[[fire]]</color> Ateş, <color=#ffd966>[[water]]</color> Su, <color=#ffd966>[[lightning]]</color> Yıldırım, <color=#ffd966>[[earth]]</color> Toprak.\nBasınca element usturlabın üstündeki çubuğa girer, <color=#ffd966>[[attack]]</color> ile atarsın. Çubuk boşsa yalnız zayıf ok çıkar.
-hint.mage.start.touch = Okların menzildeki düşmana kendiliğinden atılır; her ok çubuğa bir element koyar.\nÇubuk dolunca büyü kendiliğinden patlar; sen kaçmaya bak.
-hint.mage.try_combine = Şimdi iki farklı elementi art arda koy, birleşip güçlensin:\n<color=#ffd966>[[fire]]</color> sonra <color=#ffd966>[[water]]</color>: Ateş + Su = <color=#c8b0ff>Buhar</color>. Sonra <color=#ffd966>[[attack]]</color>.
-hint.mage.try_combine.touch = Sandıkta <color=#ffd966>Element Yolu</color> kartı çıkarsa seç: çubuğa başka elementler dolar.\nÖrneğin <color=#ffd966>Ateş</color> + <color=#ffd966>Su</color> = <color=#c8b0ff>Buhar</color>; düşmanlar ıskalar.
+hud.grit.tip = Blokladığın hasar burada birikir; tam zamanında blok {0} katı.\nEn az {1} Gerilim: kalkanı tutarken Sol Tık, Kalkan Darbesi.\nBloklamayınca yavaşça erir.
+hud.grit.tip.touch = Blokladığın hasar burada birikir; tam zamanında blok {0} katı.\nDolunca kalkan kalkınca Kalkan Darbesi (en az {1}).\nBloklamayınca yavaşça erir.
+hint.warrior.block = <color=#ffd966>[[block]]</color> basılı tut: kalkan önden gelen hasarı keser.
+hint.warrior.block.touch = Kalkanın, vurmak üzere olan düşmana döner ve önden gelen hasarı keser.
+hint.warrior.grit = Blokladığın hasar <color=#c8b0ff>Gerilim</color> olur. Tam zamanında blok {0} katı doldurur.
+hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkanı tutarken <color=#ffd966>[[attack]]</color>.
+hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkan kalkınca patlar.
+hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.
+hint.trap_dodge = Dikenlerin üstünden <color=#ffd966>[[dodge]]</color> ile hasarsız geçersin.
+hint.trap_dodge.touch = Dikenlerin üstünden <color=#ffd966>Takla</color> ile hasarsız geçersin.
+hint.mage.element = Element çubuğa girdi. <color=#ffd966>[[attack]]</color> ileri, <color=#ffd966>[[block]]</color> çevrene atar.
+hint.mage.element.touch = Her ok çubuğa bir element koyar; çubuk dolunca büyü patlar.
+hint.mage.combine = Elementler birleşti: Ateş + Su = <color=#c8b0ff>Buhar</color>.
+hint.mage.reaction = <color=#c8b0ff>Tepkime!</color> İzli düşmana başka element değince patlar.
+hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> <color=#ffd966>[[dodge]]</color> ile ışınlan: hayaletin büyülerini tekrarlar.
+hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Sonraki ışınlanmanda hayaletin büyülerini tekrarlar.
+hint.mage.recipe = Çubuk dolu. <color=#ffd966>[[special]]</color> ya da <color=#ffd966>[[shield_special]]</color> basılı tut: dizilim kaydedilir.
+hint.mage.recipe.touch = Çubuk doldu, büyü patladı!
+hint.mage.start = <color=#ffd966>[[fire]]</color> Ateş, <color=#ffd966>[[water]]</color> Su, <color=#ffd966>[[lightning]]</color> Yıldırım, <color=#ffd966>[[earth]]</color> Toprak.\nElementleri çubuğa diz, <color=#ffd966>[[attack]]</color> ile at.
+hint.mage.start.touch = Okların kendiliğinden atılır; her ok çubuğa bir element koyar.\nÇubuk dolunca büyü patlar.
+hint.mage.try_combine = İki farklı element birleşir: <color=#ffd966>[[fire]]</color> sonra <color=#ffd966>[[water]]</color> = <color=#c8b0ff>Buhar</color>.
+hint.mage.try_combine.touch = <color=#ffd966>Element Yolu</color> kartları çubuğa dolan elementleri değiştirir.
 spellbook.section = Büyüler
 spellbook.title = Büyü Kitabı
 spellbook.row_hint = Elementler ve birleşmeler
@@ -1280,7 +1280,7 @@ spellbook.pairs = Birleşmeler: iki farklı element yeni bir element olur
 spellbook.triples = Üçlü birleşmeler (Simya)
 spellbook.triples_locked = Üçlü birleşmeler (Simya ile açılır)
 spellbook.reactions = Tepkimeler
-spellbook.reactions_text = Büyün vurduğu düşmanda kendi elementinin izini bırakır. İzli düşmana başka bir element değince ikisi yukarıdaki tabloya göre düşmanın üstünde birleşir ve patlar (ıslak düşmana yıldırım: zincir). Aynı element izi güçlendirir. Tepkimeler ve birleşmeler Yankı barını doldurur.
+spellbook.reactions_text = İzli düşmana başka element değince ikisi birleşip patlar. Aynı element izi güçlendirir.
 element.fire = Ateş
 element.water = Su
 element.lightning = Yıldırım
@@ -1337,9 +1337,9 @@ mystery.treasure = Gizem Sandığı: değerli bir parça!
 mystery.gold_rain = Gizem Sandığı: altın yağmuru! (+{0})
 mystery.orb = Gizem Sandığı: özellik küresi!
 mystery.mimic = Gizem Sandığı: mimik!
-mystery.curse = Gizem Sandığı: lanet! Ama yanında en az yeşil bir silah var.
-rules.treasure_map = Hazine haritası tamam: saklı sandığın yeri haritada!
-rules.vault = Kasa açıldı! Çıkışın yanında sandıklar ve bir iksir seni bekliyor.
+mystery.curse = Gizem Sandığı: lanet! Yanında en az yeşil bir silah.
+rules.treasure_map = Hazine haritası tamam!
+rules.vault = Kasa açıldı: çıkışın yanında.
 rules.oracle_announce = Kehanet: {0}! Temizlersen ödülü iki kat.
 rules.oracle_result = Kehanet: {0}
 rules.map_fragment = Harita parçası: +{0} altın  ({1}/{2})
@@ -1602,7 +1602,7 @@ effect.arrow_return = Seken ok atana çarpar
 effect.front_block_grit = Önden blokladığın vuruşlar %{0} fazla Gerilim verir
 effect.wear_set_back_plate = arkadan gelen vuruşlar %{0} az hasar verir
 effect.iron_bash_damage = Demir Pençe: Kalkan Darbesi +{0} hasar
-effect.iron_bash_stun = Kalkan Darbesi +{0} sn sersemletir (saldırı hazırlığını keser)
+effect.iron_bash_stun = Kalkan Darbesi +{0} sn sersemletir
 effect.iron_bash_heal = Kalkan Darbesi'nin vurduğu her düşman {0} can yeniler
 effect.wear_set_deflect_grit = Ön Levha'dan seken her ok +{0} Gerilim verir
 effect.wear_set_deflect_chance = ok sekme ihtimali +%{0}
@@ -1712,7 +1712,7 @@ reaction.crystal = KRİSTAL!
 # Yankı (büyücünün sınıf özelliği, HUD halkası)
 hud.echo.name = Yankı
 hud.echo.class = Büyücünün sınıf özelliği
-hud.echo.tip = Elementleri birleştirdikçe ve düşmanlarda tepkime yarattıkça dolar; aynı elementi tekrar tekrar atmak doldurmaz.\nHer ışınlanma çıktığın yerde soluk bir Yankı bırakır.\nDoluyken ışınlanırsan Yankı hayalete döner: {0} sn boyunca attığın her büyüyü kendi yerinden tekrar atar.
+hud.echo.tip = Türetme ve tepkimelerle dolar.\nDoluyken ışınlanırsan hayaletin {0} sn büyülerini tekrarlar.
 hud.echo.values = Yankı {0}/{1}
 
 # Crafting malzemeleri (SHA-95)
@@ -1831,7 +1831,7 @@ settings.keys = Tuşlar
 settings.keys.open = Değiştir
 keys.title = Tuşlar
 keys.press = Bir tuşa bas...
-keys.hint = Değiştirmek için tıkla, sonra yeni tuşa bas. Esc: vazgeç. Başka eylemin tuşunu seçersen ikisi yer değiştirir.
+keys.hint = Tıkla ve yeni tuşa bas. Esc: vazgeç.
 keys.reset = Varsayılana dön
 keys.section.move = Hareket ve savaş
 keys.section.mage = Yetenekler ve menüler

@@ -69,22 +69,22 @@ menu.back_to_quit = Press back again to quit
 class.warrior.name = Warrior
 class.warrior.description = Wields sword and shield. Excels at both attack and defense.
 class.warrior.role = Melee · Defense and counterattack
-class.warrior.overview = Wields sword and shield. Strong in both attack and defense: meets blows with the shield and turns the stored power back on the enemy.
+class.warrior.overview = Fights with sword and shield. Meets blows head-on and turns the stored power back.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Sword strike\n<color=#ffd966>[[block]]</color>  Raise shield (hold)\n<color=#ffd966>[[dodge]]</color>  Dodge roll
-class.warrior.controls.touch = <color=#ffd966>Move</color>  Drag on screen; the rest is automatic\n<color=#ffd966>Attack and shield</color>  You strike nearby enemies, your shield rises before a hit\n<color=#ffd966>Roll</color>  Bottom-left button; you also dodge boss blows on your own; use it to cross spikes and pits\n<color=#ffd966>Potion</color>  Small button above Roll when you're hurt\n<color=#ffd966>Skills, Use</color>  Automatic
+class.warrior.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Attack and shield</color>  Automatic\n<color=#ffd966>Roll</color>  Bottom-left button\n<color=#ffd966>Potion</color>  Button above Roll
 class.warrior.feature_title = Class feature: Grit
-class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit.\n<color=#c8b0ff>Time it:</color> raising the shield right before a hit (perfect block) fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>[[attack]]</color> while holding the shield for a Shield Strike. Spends all Grit; hits and stuns enemies in front and gives a brief shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
-class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops builds up as Grit; the shield rises on its own right before a hit.\n<color=#c8b0ff>Strike:</color> with full Grit, a Shield Strike bursts out as soon as the shield rises. Spends all Grit; hits enemies in front, stuns them and gives a short shield.\nGrit fills the crescents beside the health orb; they glow when the strike is ready.
+class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops becomes Grit; a perfectly timed block fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>[[attack]]</color> while holding the shield: Shield Strike. Spends all Grit, stuns enemies in front.
+class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops becomes Grit.\n<color=#c8b0ff>Strike:</color> with full Grit a Shield Strike bursts out, stunning enemies in front.
 class.controls_title = Controls
 class.mage.name = Mage
 class.mage.description = Builds spells by queuing and combining elements. Strikes from afar and turns enemies against each other.
 class.mage.role = Ranged · Element fusion and reactions
-class.mage.overview = Spells are not handed to you: queue Fire, Water, Lightning and Earth, combine them and cast. Two elements fuse into a new one (Water + Earth = Poison); a spell that meets the element already on an enemy reacts. Low health, escapes by teleporting.
+class.mage.overview = Fuses Fire, Water, Lightning and Earth into spells. Strikes from afar; low health, escapes by blinking.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>[[attack]]</color>  Cast forward\n<color=#ffd966>[[block]]</color>  Cast around you\n<color=#ffd966>[[dodge]]</color>  Teleport\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Cast recipe (hold: save the bar)
-class.mage.controls.touch = <color=#ffd966>Move</color>  Drag on screen; the rest is automatic\n<color=#ffd966>Bolts and spells</color>  You fire at enemies in range, each bolt adds an element to the bar; a full bar casts on its own (around you when surrounded)\n<color=#ffd966>Element Path</color>  Chest cards choose which spell fills up\n<color=#ffd966>Blink</color>  Bottom-left button; also away from hits on your own, use it to cross spikes and pits\n<color=#ffd966>Potion</color>  Small button above Blink when you're hurt
+class.mage.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Bolts and spells</color>  Automatic\n<color=#ffd966>Blink</color>  Bottom-left button\n<color=#ffd966>Potion</color>  Button above Blink
 class.mage.feature_title = Class feature: Echo
-class.mage.feature = <color=#c8b0ff>Combine:</color> fusing elements and triggering reactions builds Echo; casting the same element over and over does not.\n<color=#c8b0ff>Teleport:</color> teleport with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the ring around the health orb.
-class.mage.feature.touch = <color=#c8b0ff>Combine:</color> elements reacting with each other build Echo.\n<color=#c8b0ff>Teleport:</color> blink with full Echo to leave a ghost behind; for a few seconds it recasts every spell you cast from where it stands.\nEcho fills the cyan strip above your character.
+class.mage.feature = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Blink:</color> blink with full Echo to leave a ghost that recasts your spells.
+class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Blink:</color> blink with full Echo to leave a ghost that recasts your spells.
 class.ranger.name = Ranger
 class.locked = Coming soon.
 class.unknown = Class
@@ -162,8 +162,8 @@ boss.Minotaur.name = Giant Minotaur
 boss.Minotaur.encounter = Strikes often with his axe; now and then he spins after you, charges, or sends shockwaves through the ground.
 boss.Minotaur.tip = He is stunned after spinning and charging: deal your heaviest damage then.
 boss.CursedKnight.name = Cursed Knight
-boss.CursedKnight.encounter = His shield stops frontal hits. A ghostly echo of his sword strikes the same spot once more. He summons phantom knights around you, rains cursed blades on you and binds you to him with a soul chain. At half health he throws his shield and speeds up.
-boss.CursedKnight.tip = His shield is down after a swing, but don't rush in before the echo. Keep moving in the blade rain; slip between the phantoms' lines.
+boss.CursedKnight.encounter = His shield stops frontal hits and his sword's echo strikes the same spot twice. He summons phantom knights and rains cursed blades. At half health he throws his shield.
+boss.CursedKnight.tip = His shield drops after a swing; wait for the echo, then strike.
 
 # ------------------------------------------------------------
 # Equipment names
@@ -331,12 +331,12 @@ upgrade.healing.name = Healing
 upgrade.healing.description = Instantly heal {0}% of your max health
 upgrade.heavy_blow.name = Heavy Blow
 upgrade.heavy_blow.tier1 = Sword damage +{0}%\nAttack speed -{1}%\nKnockback +{2} units
-upgrade.heavy_blow.tier2 = Sword damage +{0}%\nAttack speed -{1}%\nKnockback +{2} units\nEnemies knocked into any structure (walls included) take {3} extra damage
-upgrade.heavy_blow.tier3 = Sword damage +{0}%\nAttack speed -{1}%\nKnockback +{2} units\nEnemies knocked into a structure take {3} extra damage
+upgrade.heavy_blow.tier2 = Sword damage +{0}%\nAttack speed -{1}%\nKnockback +{2} units\nEnemies knocked into walls take {3} extra damage
+upgrade.heavy_blow.tier3 = Sword damage +{0}%\nAttack speed -{1}%\nKnockback +{2} units\nEnemies knocked into walls take {3} extra damage
 upgrade.perfect_block.name = Perfect Block
-upgrade.perfect_block.tier1 = Raise your shield just before a hit lands to release a shockwave:\nnearby enemies are pushed back (knockback {0}) and stunned for {1} s
-upgrade.perfect_block.tier2 = Raise your shield just before a hit lands to release a shockwave:\nnearby enemies are pushed back (knockback {0}) and stunned for {1} s
-upgrade.perfect_block.tier3 = Raise your shield just before a hit lands to release a shockwave:\nnearby enemies are pushed back (knockback {0}), stunned for {1} s and take {2}% of your sword damage\nYour roll cooldown is reset and your Grit bar fills
+upgrade.perfect_block.tier1 = A perfect block releases a shockwave:\nnearby enemies are pushed back (knockback {0}) and stunned for {1} s
+upgrade.perfect_block.tier2 = A perfect block releases a shockwave:\nnearby enemies are pushed back (knockback {0}) and stunned for {1} s
+upgrade.perfect_block.tier3 = A perfect block releases a shockwave:\nnearby enemies are pushed back (knockback {0}), stunned for {1} s and take {2}% of your sword damage\nRoll cooldown resets and Grit fills
 upgrade.whirlwind.name = Whirlwind
 upgrade.whirlwind.tier1 = One in every {0} swings spins all the way around, hitting everyone near you
 upgrade.whirlwind.tier2 = One in every {0} swings spins all the way around, hitting everyone near you
@@ -570,15 +570,15 @@ scroll.war.description = More enemies and traps, fewer pits. Enemies hit {0}% ha
 # Synergies
 # ------------------------------------------------------------
 synergy.dangerous_labyrinth.name = Dangerous Labyrinth
-synergy.dangerous_labyrinth.description = A large, branching area; every enemy knows where you are. An unkillable Shadow Hunter chases you: it retreats after {0} hits, drops gold, and returns after a while.
+synergy.dangerous_labyrinth.description = A large, branching area. An unkillable Shadow Hunter chases you; it retreats after {0} hits and drops gold.
 synergy.dangerous_mystery.name = Dangerous Mystery
-synergy.dangerous_mystery.description = A few more elite enemies and a Cursed Arena: step inside and a crimson ring closes, then {0} waves arrive (one at a time). Finish it for a weapon of at least green tier and {1} gold.
+synergy.dangerous_mystery.description = More elites and a Cursed Arena: {0} waves. Reward: a green-or-better weapon and {1} gold.
 synergy.guarded_treasure.name = Guarded Treasure
-synergy.guarded_treasure.description = An elite guardian waits by every chest; the chest stays locked until it dies. Opening it also gives an item of at least green tier.
+synergy.guarded_treasure.description = An elite guardian waits by every chest. Reward: a green-or-better item.
 synergy.hidden_riches.name = Hidden Riches
-synergy.hidden_riches.description = Relics become map pieces ({0} gold each). Together they reveal the hidden chest on the map; open it with your sword.
+synergy.hidden_riches.description = Relics become map pieces ({0} gold). Together they reveal the hidden chest.
 synergy.lost_ruins.name = Lost Ruins
-synergy.lost_ruins.description = Linked teleport gates on the map: they connect distant ends to nearby ones. The ruin's chest waits by the farthest gate.
+synergy.lost_ruins.description = Linked teleport gates. A chest waits by the farthest one.
 
 # ------------------------------------------------------------
 # Camp
@@ -597,7 +597,7 @@ camp.need_gold = Need {0} more gold
 camp.reset_button = Reset ({0})
 camp.reset_title = Reset upgrades?
 camp.reset_confirm = Reset
-camp.reset_summary = All upgrades of this class will be reset.\nFee: {0}. Half of what you spent is returned: {1}\nVault: {2}  →  {3}
+camp.reset_summary = Fee: {0}. Returned: {1}\nVault: {2}  →  {3}
 camp.reset_not_enough = You need {0} gold in the vault to reset.
 camp.reset_done = Upgrades reset: paid {0} gold, {1} returned.
 camp.nothing_to_reset = There are no upgrades to reset.
@@ -828,7 +828,7 @@ effect.dwarf_slam_damage = [[special]]: a ground slam ahead, {0} damage
 effect.dwarf_slam_stun = The ground slam stuns non-boss enemies for {0} s
 effect.shield_slam_stun = [[shield_special]]: slam the ground with your shield, enemies in front are stunned for {0} s
 effect.set_stunned_damage_bonus = damage to stunned enemies +{0}%
-effect.arcane_circle = Attacks hit all around you instead of a cone (more angle means a wider circle)
+effect.arcane_circle = Attacks hit all around you instead of a cone
 effect.arcane_swing_damage = Deals {0}% of attack damage
 effect.arcane_wave_damage = [[special]]: an arcane wave toward the cursor, {0} damage to every enemy it passes through
 effect.arcane_wave_slow = The wave slows enemies it hits for {0} s
@@ -844,10 +844,10 @@ effect.burn_immunity = Immune to burning
 effect.burn_heals = Burning heals you by the same amount instead of hurting
 effect.set_fire_heal = taking fire damage heals {0}
 effect.flying_damage_bonus = Damage to flying creatures +{0}%
-effect.flying_slow = All flying creatures are {0}% slower (regardless of distance)
+effect.flying_slow = All flying creatures are {0}% slower
 effect.flying_extra_gold = Flying creatures drop {0} extra gold
 effect.flying_damage_reduction = Damage from flying creatures -{0}%
-effect.flying_flat_reduction = Flying creatures' damage -{0} (regardless of distance)
+effect.flying_flat_reduction = Flying creatures' damage -{0}
 effect.power_orb_chance = Flying creatures have a {0}% chance to drop a power orb ({1} s random boost)
 effect.set_flying_damage_reduction = flying creatures' damage -{0}%
 effect.phoenix_flame_max = Each attack that hits gives a Flame (up to {0}); when full, the next attack bursts
@@ -860,7 +860,7 @@ effect.phoenix_bolt_burn = The phoenix burns for {1} per second for {0} s
 effect.phoenix_bolt_triggers = The phoenix triggers the burst if Flames are full
 effect.phoenix_revive = You revive once when you die (again after the next boss is defeated)
 effect.phoenix_death_blast_damage = On lethal damage, {0} fire damage around you
-effect.phoenix_death_blast_radius = Death blast of {0} units (gold of the slain is collected)
+effect.phoenix_death_blast_radius = Death blast of {0} units
 effect.phoenix_ash_energy = Every hit you take gives an Ash Energy (up to {0})
 effect.ash_reflect_seconds = [[shield_special]]: spend all Ash Energy to reflect for {0} s
 effect.ash_reflect_per_energy = +{0} s per energy
@@ -981,7 +981,7 @@ stat.max_health = Max health +{0}
 stat.max_health_percent = Max health +{0}%
 stat.move_speed_percent = Movement speed +{0}%
 stat.crit_chance = Critical chance +{0}%
-stat.armor = Armor +{0} (resists physical damage)
+stat.armor = Armor +{0}
 stat.resistance = {0} resistance +{1}%
 stat.weakness = {0} weakness +{1}%
 equipment.damage_type = Damage type: {0}
@@ -1001,7 +1001,7 @@ skill.ice_wave.freezes = enemies already slowed freeze
 skill.vine_lash = Vine: reaches {0} units toward the cursor,\nroots enemies it hits for {1} s
 skill.magma_spray = Magma: a cone of magma ahead, {0} damage and {1} s of burning
 skill.magma_spray.extends = adds to the burning time
-skill.void_step = Void step: {0} units toward the cursor\n(stops in front of walls)
+skill.void_step = Void step: {0} units toward the cursor
 skill.elf_dash = Dash: dashes {0} units toward the cursor,\n{1} damage to enemies in the way
 skill.storm_surge = Storm: lightning chances +{1}% for {0} s
 skill.blood_wave = Blood wave: {0} damage ahead,\n{1}% of the damage becomes health
@@ -1017,7 +1017,7 @@ skill.phoenix_bolt = Phoenix: flies toward the cursor, {0} damage to enemies in 
 skill.phoenix_bolt.triggers = triggers the burst if Flames are full
 skill.knight_charge = Charge (while blocking): run straight until you hit a wall,\n{0} damage and a {1} s stun to enemies in front
 skill.knight_charge.invulnerable = you take no damage while charging
-skill.ghost_phase = Ghost phase: pass through walls for {0} s\n(when it ends you come out on the nearest free ground)
+skill.ghost_phase = Ghost phase: pass through walls for {0} s
 skill.ghost_phase.damage = {0} damage to enemies you pass through
 skill.fire_aura = Ring of fire: flames surround you for {0} s,\nenemies within {1} units burn every second
 skill.ghost_dash = Ghost dash: dash {0} units forward, leaving your ghost behind;\nyou return to it after {1} s
@@ -1084,7 +1084,7 @@ lesson.block.title = Shield
 encounter.kind.lesson_mage = Mage lesson
 lesson.mage.title = Elemental Magic
 lesson.mage.tip = Fire + Lightning = <color=#5a3c8c>Thunder</color>. <color=#5a3c8c>Element Path</color> cards from chests change the mix.
-lesson.block.tip = Damage you block builds <color=#5a3c8c>Grit</color>: the gold strip above your hero. When it's full, Shield Bash fires on its own.
+lesson.block.tip = Blocked damage becomes <color=#5a3c8c>Grit</color>. When it's full, Shield Strike bursts out.
 elite.title = Elite
 elite.common = Elites are bigger and have {0}x health.
 elite.fire.name = Fire
@@ -1179,11 +1179,11 @@ skillbar.shield.values = Blocked damage -{0}%
 skillbar.grit.tip = Left click while holding right click: Shield Strike\nSpends all your Grit (at least {0}): hits and stuns enemies in front,\n{1}% of what you spent becomes a short shield
 skillbar.grit.values = Grit {0}/{1}  Strike damage {2}
 skillbar.dodge.tip = [[dodge]]: roll in your movement direction\nbriefly invulnerable
-skillbar.dodge.charges = Charges: {0}/{1} (each refills separately)
-skillbar.special.none = [[special]]: the sword's special ability\n(none on the equipped item)
-skillbar.shield_special.none = [[shield_special]]: the shield's special ability\n(none on the equipped item)
-skillbar.potion.tip = [[potion]]: drink, restores {0}% of max health\nIn belt: {1}/{2}\nDropped by enemies and chests
-skillbar.wall.take_back = [[shield_special]]: takes back the planted wall\n(the shield returns to your hand)
+skillbar.dodge.charges = Charges: {0}/{1}
+skillbar.special.none = [[special]]: no sword ability
+skillbar.shield_special.none = [[shield_special]]: no shield ability
+skillbar.potion.tip = [[potion]]: restores {0}% of max health\nIn belt: {1}/{2}
+skillbar.wall.take_back = [[shield_special]]: take back the wall
 skillbar.wall.place = [[shield_special]]: plants the shield as a wall in front of you\nWidth {0} units
 skillbar.mage.cast = Spell
 skillbar.mage.cast.tip = Left click: casts the spell on your bar at the cursor\nWith an empty bar, fires a basic bolt
@@ -1247,28 +1247,28 @@ hud.health = HP {0}/{1}
 hud.health_shield = HP {0}/{1} +{2}
 hud.grit.name = Grit
 hud.grit.class = Warrior class feature
-hud.grit.tip = Damage you block with your shield builds up here.\nRaise the shield right before a hit (perfect block) to gain {0}x as much.\nWith at least {1} Grit, left click while holding your shield: Shield Strike.\nIt slowly fades if you stop blocking.
-hud.grit.tip.touch = Damage you block with the shield builds up here.\nIf the shield rises right before a hit (perfect block) it fills {0}x as much.\nWhen full, a Shield Strike fires on its own as the shield rises (at least {1}).\nIt slowly fades if you stop blocking.
-hint.warrior.block = Hold <color=#ffd966>[[block]]</color> to raise your shield.\nIt cuts the damage of hits coming from the front.
-hint.warrior.block.touch = Your shield rises on its own, turning toward an enemy about to strike.\nIt cuts the damage of hits from the front; you focus on attacking and dodging.
-hint.warrior.grit = Damage you block builds up as <color=#c8b0ff>Grit</color> (the crescents beside the orb).\nRaise the shield right before a hit to gain {0}x as much.
-hint.warrior.bash_ready = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>[[attack]]</color> while holding your shield: spends all Grit, stuns enemies in front.
-hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\nWith full Grit it bursts out the moment your shield rises, stunning enemies in front.
-hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.\nBlock enemy hits first.
-hint.trap_dodge = Stepping on spikes hurts.\nPress <color=#ffd966>[[dodge]]</color> to dodge roll over them without taking damage.
-hint.trap_dodge.touch = Stepping on spikes hurts.\nTap the bottom-left <color=#ffd966>Roll</color> button (Blink for the mage) to cross them unharmed.
-hint.mage.element = Element added to the bar. <color=#ffd966>[[attack]]</color> casts forward, <color=#ffd966>[[block]]</color> casts around you.\nStack several elements and cast them together.
-hint.mage.element.touch = Your bolt added an element to the bar. When the bar fills, the spell casts on its own:\nit hits the strongest enemy, or bursts around you when surrounded.
-hint.mage.combine = Elements combined! For example Fire + Water = <color=#c8b0ff>Steam</color>.\nTwo different elements make a new one; the <color=#ffd966>Spellbook</color> under Skills in the menu lists them all.
-hint.mage.reaction = <color=#c8b0ff>Reaction!</color> Your spells leave a mark on enemies (the small icon above them).\nHit a marked enemy with another element and they combine: lightning chains through wet enemies.
-hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>[[dodge]]</color> now:\nthe ghost you leave repeats all your spells from its spot for a while.
-hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> Your next blink leaves a ghost behind:\nit repeats all your spells from its spot for a while.
-hint.mage.recipe = The bar is full. Hold <color=#ffd966>[[special]]</color> or <color=#ffd966>[[shield_special]]</color> to save this combo;\na short press then casts it again without touching the bar.
-hint.mage.recipe.touch = The bar filled and the spell cast on its own!\n<color=#ffd966>Element Path</color> cards from chests change which spell fills up.
-hint.mage.start = The mage fights with elements: <color=#ffd966>[[fire]]</color> Fire, <color=#ffd966>[[water]]</color> Water, <color=#ffd966>[[lightning]]</color> Lightning, <color=#ffd966>[[earth]]</color> Earth.\nEach press puts an element on the bar above the astrolabe; <color=#ffd966>[[attack]]</color> casts it. With an empty bar you only fire a weak bolt.
-hint.mage.start.touch = Your bolts fire at enemies in range on their own; each bolt puts an element on the bar.\nWhen the bar is full the spell fires on its own; you focus on dodging.
-hint.mage.try_combine = Now put two different elements in a row to fuse them into a stronger one:\n<color=#ffd966>[[fire]]</color> then <color=#ffd966>[[water]]</color>: Fire + Water = <color=#c8b0ff>Steam</color>. Then <color=#ffd966>[[attack]]</color>.
-hint.mage.try_combine.touch = If a chest offers an <color=#ffd966>Element Path</color> card, take it: other elements fill the bar.\nFor example <color=#ffd966>Fire</color> + <color=#ffd966>Water</color> = <color=#c8b0ff>Steam</color>; enemies miss.
+hud.grit.tip = Blocked damage builds up here; a perfectly timed block gives {0}x.\nWith at least {1} Grit: left click while holding the shield for a Shield Strike.\nFades slowly when you stop blocking.
+hud.grit.tip.touch = Blocked damage builds up here; a perfectly timed block gives {0}x.\nWhen full, Shield Strike fires as the shield rises (at least {1}).\nFades slowly when you stop blocking.
+hint.warrior.block = Hold <color=#ffd966>[[block]]</color>: your shield cuts damage from the front.
+hint.warrior.block.touch = Your shield turns to an enemy about to strike and cuts damage from the front.
+hint.warrior.grit = Blocked damage becomes <color=#c8b0ff>Grit</color>. A perfectly timed block gives {0}x.
+hint.warrior.bash_ready = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#ffd966>[[attack]]</color> while holding your shield.
+hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\nIt bursts out as your shield rises.
+hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.
+hint.trap_dodge = Roll over spikes with <color=#ffd966>[[dodge]]</color> to take no damage.
+hint.trap_dodge.touch = Roll over spikes with <color=#ffd966>Roll</color> to take no damage.
+hint.mage.element = Element on the bar. <color=#ffd966>[[attack]]</color> casts forward, <color=#ffd966>[[block]]</color> around you.
+hint.mage.element.touch = Each bolt puts an element on the bar; a full bar casts the spell.
+hint.mage.combine = Elements fused: Fire + Water = <color=#c8b0ff>Steam</color>.
+hint.mage.reaction = <color=#c8b0ff>Reaction!</color> Another element on a marked enemy makes it burst.
+hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>[[dodge]]</color>: your ghost repeats your spells.
+hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> After your next blink, your ghost repeats your spells.
+hint.mage.recipe = Bar full. Hold <color=#ffd966>[[special]]</color> or <color=#ffd966>[[shield_special]]</color> to save the combo.
+hint.mage.recipe.touch = Bar full, spell cast!
+hint.mage.start = <color=#ffd966>[[fire]]</color> Fire, <color=#ffd966>[[water]]</color> Water, <color=#ffd966>[[lightning]]</color> Lightning, <color=#ffd966>[[earth]]</color> Earth.\nQueue elements on the bar, cast with <color=#ffd966>[[attack]]</color>.
+hint.mage.start.touch = Your bolts fire on their own; each one puts an element on the bar.\nA full bar casts the spell.
+hint.mage.try_combine = Two different elements fuse: <color=#ffd966>[[fire]]</color> then <color=#ffd966>[[water]]</color> = <color=#c8b0ff>Steam</color>.
+hint.mage.try_combine.touch = <color=#ffd966>Element Path</color> cards change the elements on your bar.
 spellbook.section = Spells
 spellbook.title = Spellbook
 spellbook.row_hint = Elements and combos
@@ -1278,7 +1278,7 @@ spellbook.pairs = Combos: two different elements make a new one
 spellbook.triples = Triple combos (Alchemy)
 spellbook.triples_locked = Triple combos (unlocked by Alchemy)
 spellbook.reactions = Reactions
-spellbook.reactions_text = Your spells leave their element's mark on enemies. Hit a marked enemy with another element and the two combine on it by the table above and burst (lightning on a wet enemy: chain). The same element strengthens the mark. Reactions and combos fill your Echo bar.
+spellbook.reactions_text = A different element on a marked enemy fuses with the mark and bursts. The same element strengthens it.
 element.fire = Fire
 element.water = Water
 element.lightning = Lightning
@@ -1335,9 +1335,9 @@ mystery.treasure = Mystery Chest: a valuable item!
 mystery.gold_rain = Mystery Chest: gold rain! (+{0})
 mystery.orb = Mystery Chest: a trait orb!
 mystery.mimic = Mystery Chest: a mimic!
-mystery.curse = Mystery Chest: a curse! But a weapon of at least green tier lies beside it.
-rules.treasure_map = Treasure map complete: the hidden chest is marked on the map!
-rules.vault = The vault is open! Chests and a potion await you by the exit.
+mystery.curse = Mystery Chest: a curse! A green-or-better weapon lies beside it.
+rules.treasure_map = Treasure map complete!
+rules.vault = The vault is open by the exit.
 rules.oracle_announce = Prophecy: {0}! Clear the floor for a double reward.
 rules.oracle_result = Prophecy: {0}
 rules.map_fragment = Map piece: +{0} gold  ({1}/{2})
@@ -1600,7 +1600,7 @@ effect.arrow_return = Deflected arrows hit the shooter
 effect.front_block_grit = Hits you block from the front give {0}% more Grit
 effect.wear_set_back_plate = hits from behind deal {0}% less damage
 effect.iron_bash_damage = Iron Grip: Shield Bash +{0} damage
-effect.iron_bash_stun = Shield Bash stuns +{0} s (interrupts attacks)
+effect.iron_bash_stun = Shield Bash stuns +{0} s
 effect.iron_bash_heal = Each enemy hit by Shield Bash heals {0}
 effect.wear_set_deflect_grit = each deflected arrow gives +{0} Grit
 effect.wear_set_deflect_chance = arrow deflect chance +{0}%
@@ -1710,7 +1710,7 @@ reaction.crystal = CRYSTAL!
 # Echo (mage class feature, HUD ring)
 hud.echo.name = Echo
 hud.echo.class = Mage class feature
-hud.echo.tip = Fills as you fuse elements and trigger reactions on enemies; casting the same element over and over does not.\nEvery teleport leaves a faint Echo where you left.\nTeleport while it is full and the Echo becomes a ghost: for {0} s it recasts every spell you cast from where it stands.
+hud.echo.tip = Fills with fusions and reactions.\nBlink while full and your ghost repeats your spells for {0} s.
 hud.echo.values = Echo {0}/{1}
 
 # Crafting materials (SHA-95)
@@ -1829,7 +1829,7 @@ settings.keys = Keys
 settings.keys.open = Change
 keys.title = Keys
 keys.press = Press a key...
-keys.hint = Click to change, then press the new key. Esc: cancel. Picking another action's key swaps the two.
+keys.hint = Click, then press the new key. Esc: cancel.
 keys.reset = Reset to defaults
 keys.section.move = Movement and combat
 keys.section.mage = Abilities and menus
