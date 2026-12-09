@@ -2028,7 +2028,10 @@ namespace ShardsOfTheRealm.UI
             barTip.transform.localScale = Vector3.one / BarScale;
             barTip.text = string.Empty;
 
-            if (!PlatformInfo.IsMobile)
+            // Telefonda envantere duraklatma tuşundan ulaşılır: bu düğme hiç görünmez (menü yeniden kurulunca da).
+            if (PlatformInfo.IsMobile)
+                bar.gameObject.SetActive(false);
+            else
                 MakeRoomForMenuButton();
         }
 
