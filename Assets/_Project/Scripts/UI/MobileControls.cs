@@ -121,8 +121,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Takla (büyücüde ışınlanma): sol altta, sağ başparmak çubuktayken sol başparmak basar. Önde diken / çukur varken
-        /// otomatik takla da sürer (PlayerInputReader.AutoHazardDodge).
+        /// Takla (büyücüde ışınlanma): sol altta, sağ başparmak çubuktayken sol başparmak basar. Diken ve çukur da bu
+        /// düğmeyle geçilir (kendiliğinden takla yok).
         /// </summary>
         public static readonly ButtonSpec DodgeButton = new ButtonSpec("Dodge", Core.Localization.Loc.Key("mobile.dodge"),
             "<Gamepad>/buttonSouth", new Vector2(44f, 40f), new Vector2(56f, 84f), 20f, SkillBar.Dodge);
