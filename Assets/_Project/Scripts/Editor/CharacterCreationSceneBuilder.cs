@@ -78,6 +78,7 @@ namespace ShardsOfTheRealm.EditorTools
             LoadHair(out var styles, out var hair);
             screen.SetCharacter(idle, bob, styles, hair);
             screen.SetHairTuning(CharacterLookEditor.GetOrCreateTuning());
+            screen.SetLayout(GetOrCreateLayout());
             screen.Bind(DungeonSceneBuilder.ScenePath(root), MainMenuSceneBuilder.ScenePath(root), HudBuilder.PixelFont());
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
@@ -85,6 +86,22 @@ namespace ShardsOfTheRealm.EditorTools
             CursorBuilder.AddMenuCursor();
             AudioBuilder.AddPlayer();
             return scene;
+        }
+
+        public const string LayoutPath = "Assets/_Project/Data/UI/CreationLayout.asset";
+
+        /// <summary>Telefon düzeni ayar asset'i; yoksa varsayılanlarla oluşturulur (var olana dokunulmaz).</summary>
+        public static CreationLayout GetOrCreateLayout()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<CreationLayout>(LayoutPath);
+            if (asset != null)
+                return asset;
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/UI"))
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "UI");
+            asset = ScriptableObject.CreateInstance<CreationLayout>();
+            AssetDatabase.CreateAsset(asset, LayoutPath);
+            AssetDatabase.SaveAssets();
+            return asset;
         }
 
         /// <summary>

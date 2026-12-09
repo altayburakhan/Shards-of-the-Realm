@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685cfa6f9be97845b79612e29abfba6, type: 3}
+  m_Name: CreationLayout
+  m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.CreationLayout
+  cardWidth: 784
+  topSpace: 125
+  bottomSpace: 40
+  cardTopPad: 80
+  cardBottomPad: 96
+  characterZoom: 8
+  rotateArrowScale: 2
+  rotateArrowX: 250
+  labelSize: 34
+  styleNameSize: 44
+  styleArrowScale: 2
+  styleArrowX: 270
+  swatchScale: 8
+  swatchGap: 18
+  swatchesPerRow: 6
+  swatchRowStep: 108
+  labelToSwatch: 82
+  rowSpacing: 112
+  startScale: 3
+  startTextSize: 32
+  diceScale: 2.8

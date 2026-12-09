@@ -6,10 +6,10 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Karakter yaratmanın telefon düzeni (SHA-188; PC düzeni aynı kalır). Ana ekran ve Kamp'ın çizim takımıyla:
-    /// - Arka planda zindan odası ekranı kaplar, kenarları kararır; ortada ana ekranın runlu kaidesi, üstünde karakter
-    ///   (arkasında nefes alan mor ışık), iki yanında yuvarlak döndürme okları.
-    /// - Altta Kamp'ın mor metal kartı: saç stili (küçük oklar), saç / göz / ten rengi yuvarlak piksel taşlar (seçilenin
-    ///   çevresinde altın halka).
+    /// - Kamp'ın mor metal kartı başlığın altından Başla'ya kadar ekranı doldurur. Üst kısmında karakter (ayak gölgesi,
+    ///   arkasında nefes alan mor ışık, iki yanında döndürme okları), çizginin altında saç stili ve saç / göz / ten rengi
+    ///   yuvarlak piksel taşlar (seçilenin çevresinde altın halka).
+    /// - Ölçüler CreationLayout asset'inde (Data/UI/CreationLayout); Play modunda değiştirilince ekran yeniden kurulur.
     /// - En altta Başla (Kamp'ın Al düğmesi çizimi) ve solunda yazısız zar (Rastgele). Sol üstte geri oku.
     /// Sahnenin tuvali dikte 400 birim: düzen 800 birimlik iki kat büyük bir kapta kurulur (öteki telefon ekranlarıyla aynı
     /// piksel ölçüsü).
@@ -20,33 +20,40 @@ namespace ShardsOfTheRealm.UI
         private const string HomeArt = "MainMenu/Home/";
         private const float KitScale = 2f;
         private const float CardScale = 3.5f;
-        private const float BuyScale = 3f;
-        /// <summary>Önizleme: sprite pikseli başına 8 birim (PreviewScale 3 × 8/3); sahne boş alana göre küçülür.</summary>
-        private const float PreviewZoom = 8f / 3f;
         /// <summary>Karakterin ayaklarından tepesine (topuz dahil) sprite pikseli.</summary>
         private const float CharacterPixels = 74f;
-        /// <summary>Üstte geri oku ve başlığa bırakılan yer.</summary>
-        private const float TopReserve = 125f;
         /// <summary>Kart çiziminin kenarları (Kamp ile aynı) ve döşenen desen boyu.</summary>
         private static readonly Vector4 CardBorder = new Vector4(14f, 20f, 14f, 22f);
-        private const float CardWidth = 784f;
-        private const float CardBottomPad = 96f;
-        /// <summary>Kartın üst kenarındaki süs (mor taş) ile karakter arasındaki pay.</summary>
-        private const float CardTopPad = 80f;
-        private const float BottomMargin = 40f;
         private const float BuyOverlap = 30f;
         /// <summary>Renk taşı 11 piksel, 4 katı; aralarında boşluk.</summary>
         private const int SwatchPixels = 11;
-        private const float SwatchUnit = 8f;
-        private const float SwatchGap = 18f;
-        private const int SwatchesPerRow = 6;
-        private const float SwatchRowStep = 108f;
-        /// <summary>Başlıktan taşların ortasına, taşın ortasından bir sonraki başlığa.</summary>
-        private const float LabelToSwatch = 82f;
-        private const float RowAfterSwatch = 112f;
         /// <summary>Sahnede ayakların yüksekliği (gölge burada).</summary>
         private const float FeetY = 40f;
-        private const float RotateArrowX = 250f;
+
+        // Ayarlar CreationLayout asset'inden (Inspector'da değiştirilebilir); asset yoksa varsayılanlar.
+        [Tooltip("Telefon düzeninin ayarları (Data/UI/CreationLayout).")]
+        [SerializeField] private CreationLayout layout;
+        private CreationLayout defaultLayout;
+        private CreationLayout L => layout != null ? layout : defaultLayout != null ? defaultLayout
+            : defaultLayout = ScriptableObject.CreateInstance<CreationLayout>();
+        private float BuyScale => L.startScale;
+        /// <summary>Önizleme kabının büyütmesi: sprite pikseli başına characterZoom birim (gövde zaten PreviewScale katı).</summary>
+        private float PreviewZoom => L.characterZoom / PreviewScale;
+        private float TopReserve => L.topSpace;
+        private float CardWidth => L.cardWidth;
+        private float CardBottomPad => L.cardBottomPad;
+        private float CardTopPad => L.cardTopPad;
+        private float BottomMargin => L.bottomSpace;
+        private float SwatchUnit => L.swatchScale;
+        private float SwatchGap => L.swatchGap;
+        private int SwatchesPerRow => L.swatchesPerRow;
+        private float SwatchRowStep => L.swatchRowStep;
+        private float LabelToSwatch => L.labelToSwatch;
+        private float RowAfterSwatch => L.rowSpacing;
+        private float RotateArrowX => L.rotateArrowX;
+
+        /// <summary>Sahne kurulurken: telefon düzeni ayarları.</summary>
+        public void SetLayout(CreationLayout creationLayout) => layout = creationLayout;
 
         private static readonly Color CardText = new Color(0.9f, 0.88f, 0.96f);
         private static readonly Color RowLabel = new Color(0.7f, 0.64f, 0.82f);
@@ -61,12 +68,17 @@ namespace ShardsOfTheRealm.UI
         private RectTransform portraitCard;
         private float rowsHeight;
         private float cardBottom;
+        private GameObject landscapePanel;
+        private int builtVersion;
 
         /// <summary>Telefon düzenini kurar: sahnedeki yatay paneli gizler, önizleme ve seçimler yeni öğelere bağlanır.</summary>
         private void BuildPortrait()
         {
             if (transform.Find("PortraitPanel") != null)
                 return;
+            if (landscapePanel == null)
+                landscapePanel = panel;
+            builtVersion = CreationLayout.Version;
             panel.SetActive(false);
             var holder = HudFactory.Rect(transform, "PortraitPanel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(holder);
@@ -177,8 +189,8 @@ namespace ShardsOfTheRealm.UI
             var arrowY = FeetY + 22f * unit;
             rotateArrows = new[]
             {
-                KitArrow(stage, "RotateLeft", "home_arrow_left", new Vector2(-RotateArrowX, arrowY), KitScale),
-                KitArrow(stage, "RotateRight", "home_arrow_right", new Vector2(RotateArrowX, arrowY), KitScale),
+                KitArrow(stage, "RotateLeft", "home_arrow_left", new Vector2(-RotateArrowX, arrowY), L.rotateArrowScale),
+                KitArrow(stage, "RotateRight", "home_arrow_right", new Vector2(RotateArrowX, arrowY), L.rotateArrowScale),
             };
             FitStage();
         }
@@ -208,15 +220,15 @@ namespace ShardsOfTheRealm.UI
             var y = -64f;
             RowTitle(rows, "StyleLabel", "creation.hair", y);
             y -= 76f;
-            styleName = HudFactory.Label(rows, "StyleName", font, 44, TextAnchor.MiddleCenter, CardText);
+            styleName = HudFactory.Label(rows, "StyleName", font, L.styleNameSize, TextAnchor.MiddleCenter, CardText);
             styleName.horizontalOverflow = HorizontalWrapMode.Overflow;
             styleName.raycastTarget = false;
             Anchor(styleName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(420f, 64f));
             PixelTextEffect.Apply(styleName);
             styleArrows = new[]
             {
-                KitArrow(rows, "StylePrev", "home_arrow_left", new Vector2(-270f, y), 2f, new Vector2(0.5f, 1f)),
-                KitArrow(rows, "StyleNext", "home_arrow_right", new Vector2(270f, y), 2f, new Vector2(0.5f, 1f)),
+                KitArrow(rows, "StylePrev", "home_arrow_left", new Vector2(-L.styleArrowX, y), L.styleArrowScale, new Vector2(0.5f, 1f)),
+                KitArrow(rows, "StyleNext", "home_arrow_right", new Vector2(L.styleArrowX, y), L.styleArrowScale, new Vector2(0.5f, 1f)),
             };
 
             y -= 110f;
@@ -255,7 +267,7 @@ namespace ShardsOfTheRealm.UI
             var colors = startButton.colors;
             colors.pressedColor = new Color(0.78f, 0.72f, 0.9f, 1f);
             startButton.colors = colors;
-            var label = HudFactory.Label(start, "Label", font, 32, TextAnchor.MiddleCenter, Color.white);
+            var label = HudFactory.Label(start, "Label", font, L.startTextSize, TextAnchor.MiddleCenter, Color.white);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.raycastTarget = false;
             UiFactory.Stretch(label.rectTransform);
@@ -265,7 +277,7 @@ namespace ShardsOfTheRealm.UI
 
             // Rastgele: yuvada zar (yazısız).
             var socketArt = Resources.Load<Sprite>(CampArt + "camp_socket");
-            var socketSize = socketArt != null ? socketArt.rect.size * 2.8f : new Vector2(75f, 81f);
+            var socketSize = socketArt != null ? socketArt.rect.size * L.diceScale : new Vector2(75f, 81f);
             var dice = HudFactory.Rect(area, "Random", new Vector2(0.5f, 0f),
                 new Vector2(-size.x * 0.5f - 80f, bottom + size.y * 0.5f), socketSize);
             dice.pivot = new Vector2(0.5f, 0.5f);
@@ -281,7 +293,7 @@ namespace ShardsOfTheRealm.UI
 
         private void RowTitle(RectTransform parent, string name, string key, float y)
         {
-            var text = HudFactory.Label(parent, name, font, 34, TextAnchor.MiddleCenter, RowLabel);
+            var text = HudFactory.Label(parent, name, font, L.labelSize, TextAnchor.MiddleCenter, RowLabel);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.raycastTarget = false;
             Anchor(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(600f, 44f));
@@ -355,6 +367,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Karakterin arkasındaki ışık yavaşça nefes alır.</summary>
         private void UpdatePortrait(float time)
         {
+            if (Application.isPlaying && landscapePanel != null && builtVersion != CreationLayout.Version)
+                RebuildPortrait();
             if (stageGlow == null)
                 return;
             FitStage();
@@ -363,9 +377,28 @@ namespace ShardsOfTheRealm.UI
             stageGlow.rectTransform.localScale = Vector3.one * (0.95f + 0.07f * breath);
         }
 
+        /// <summary>Ayar asset'i değişti (Play modunda): telefon düzenini baştan kurar, seçimler korunur.</summary>
+        private void RebuildPortrait()
+        {
+            var old = transform.Find("PortraitPanel");
+            if (old != null)
+            {
+                old.name = "PortraitPanel (old)";
+                Destroy(old.gameObject);
+            }
+            if (bodyMaterial != null)
+                Destroy(bodyMaterial);
+            if (hairMaterial != null)
+                Destroy(hairMaterial);
+            panel = landscapePanel;
+            BuildPortrait();
+            Wire();
+            Refresh();
+        }
+
         /// <summary>
-        /// Sahne (kaide, karakter, oklar) kart ile başlık arasındaki boşluğu doldurur: sığmazsa küçülür, boşluk fazlaysa
-        /// ortalanır. Ekran oranı her telefonda farklı (9:16 ... 9:21), her karede bakılır.
+        /// Kart başlığın altından düğmelere kadar uzanır; sahne (karakter, oklar) seçimlerin üstündeki yeri doldurur:
+        /// sığmazsa küçülür, boşluk fazlaysa ortalanır. Ekran oranı her telefonda farklı (9:16 ... 9:21), her karede bakılır.
         /// </summary>
         private void FitStage()
         {
