@@ -34,8 +34,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Mermi oyuncunun bu kadar yakınından geçecekse tehdit sayılır (birim).</summary>
         public const float ProjectileHitRadius = 0.6f;
         /// <summary>
-        /// Otomatik blok yalnızca bakılan yöndeki tehdide: tehdit bakış yönünden en çok bu kadar sapmışsa
-        /// (derece, iki yana) kalkan kalkar; arkadan / yandan gelen darbe yenir. Kalkan oraya kendiliğinden dönmez.
+        /// Otomatik blok yalnızca hedef alınan düşmana (SHA-196): karakter her yöne dönüp saldırır (nişan en yakın
+        /// düşmana), kalkan ise yalnız nişan yönünden en çok bu kadar (derece, iki yana) sapan tehdide kalkar. Kuşatılınca
+        /// tek düşman bloklanır, ötekilerin darbeleri iner; kalkan başka düşmana kendiliğinden dönmez.
         /// </summary>
         public const float GuardArcDegrees = 60f;
 
@@ -66,25 +67,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             BestTarget(from, range, false, out distance);
 
         /// <summary>
-        /// Savaşçının otomatik nişanı yalnızca önündeki düşmana (SHA-196): bakış yönünden en çok bu kadar (derece, iki
-        /// yana) sapan düşmana döner. Arkadaki düşmana kendiliğinden dönüp vurmaz / bloklamaz; oyuncu yürüyerek döner.
-        /// </summary>
-        public const float AimArcDegrees = 75f;
-
-        /// <summary>facing yönündeki AimArcDegrees konisinde, görüşteki en yakın düşmana yön (yoksa null).</summary>
-        public static Vector2? NearestEnemyInFront(Vector2 from, float range, Vector2 facing, out float distance) =>
-            BestTarget(from, range, false, out distance, facing.sqrMagnitude > 0.0001f ? facing.normalized : Vector2.down,
-                Mathf.Cos(AimArcDegrees * Mathf.Deg2Rad));
-
-        /// <summary>
         /// Büyünün hedefi (SHA-150): menzilde ve görüşte en güçlü düşman (boss, sonra seçkin, sonra sıradan); aynı
         /// güçtekilerden en yakını.
         /// </summary>
         public static Vector2? PriorityTargetDirection(Vector2 from, float range, out float distance) =>
             BestTarget(from, range, true, out distance);
 
-        private static Vector2? BestTarget(Vector2 from, float range, bool byRank, out float distance,
-            Vector2 facing = default, float minDot = -2f)
+        private static Vector2? BestTarget(Vector2 from, float range, bool byRank, out float distance)
         {
             distance = float.PositiveInfinity;
             var bestRank = -1;
@@ -95,8 +84,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 var delta = (Vector2)target.position - from;
                 var squared = delta.sqrMagnitude;
                 if (squared > range * range || squared < 0.0001f)
-                    continue;
-                if (minDot > -1.5f && Vector2.Dot(delta / Mathf.Sqrt(squared), facing) < minDot)
                     continue;
                 var better = byRank && rank != bestRank ? rank > bestRank : squared < bestDistance;
                 if (!better)

@@ -381,13 +381,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
             var aimStick = Vector(aimStickAction);
             var enemyDistance = float.PositiveInfinity;
-            // Savaşçı yalnızca önündeki düşmana döner (yürüyorsa yürüdüğü, duruyorsa baktığı yön; SHA-196); büyücü her yöne.
-            var front = move.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone ? move : combat.Aim;
-            var nearestEnemy = !TouchControls
-                ? null
-                : combat.MeleeEnabled
-                    ? TouchCombatAssist.NearestEnemyInFront(transform.position, TouchCombatAssist.AimRange, front, out enemyDistance)
-                    : TouchCombatAssist.NearestEnemyDirection(transform.position, AutoTargetRange, out enemyDistance);
+            var nearestEnemy = TouchControls
+                ? TouchCombatAssist.NearestEnemyDirection(transform.position,
+                    combat.MeleeEnabled ? TouchCombatAssist.AimRange : AutoTargetRange, out enemyDistance)
+                : null;
             var aim = TouchControls
                 ? ResolveTouchAim(aimStick, nearestEnemy, move)
                 : ResolveAim(transform.position, aimStick, MouseWorldPosition());
@@ -401,6 +398,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (dodge != null && dodge.IsDodging)
                     assist.Release();
                 else
+                    // Nişan (en yakın düşman) yukarıda verildi: kalkan yalnız o yöndeki tehdide kalkar (SHA-196).
                     guard = assist.GuardDirection(transform, combat.Aim);
             }
             if (guard.HasValue)
