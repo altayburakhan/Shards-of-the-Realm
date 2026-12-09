@@ -32,9 +32,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Yatay ekranda yürüme bölgesi: ekranın alt bu oranı (genişliğin tamamı; tuş yok).</summary>
         public const float MoveZoneHeight = 0.6f;
 
-        private static readonly Color FillColor = new Color(0.08f, 0.06f, 0.1f, 0.55f);
-        private static readonly Color RimColor = new Color(1f, 0.85f, 0.45f, 0.75f);
-        private static readonly Color KnobColor = new Color(1f, 0.85f, 0.45f, 0.65f);
         private static readonly Vector2 BottomLeft = Vector2.zero;
         private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
 
@@ -135,11 +132,12 @@ namespace ShardsOfTheRealm.UI
             "<Gamepad>/dpad/up", new Vector2(44f, 88f), new Vector2(56f, 148f), 16f, SkillBar.Potion);
 
         /// <summary>Dik ekranda tuşlar bu kat büyük (uzun ekranda başparmağa daha kolay).</summary>
-        public const float PortraitButtonScale = 1.3f;
+        public const float PortraitButtonScale = 1.6f;
 
-        private static readonly Color PressedColor = new Color(1f, 0.85f, 0.45f, 0.35f);
-        private static readonly Color DimRimColor = new Color(1f, 0.85f, 0.45f, 0.3f);
-        private static readonly Color CooldownColor = new Color(0f, 0f, 0f, 0.6f);
+        private static readonly Color DimBody = new Color(0.55f, 0.52f, 0.62f, 1f);
+        private static readonly Color ActiveBody = new Color(1f, 0.9f, 0.65f, 1f);
+        private static readonly Color CooldownColor = new Color(0.03f, 0.01f, 0.06f, 0.65f);
+        private static readonly Color StickBase = new Color(1f, 1f, 1f, 0.95f);
         private static readonly Color UnavailableIcon = new Color(1f, 1f, 1f, 0.35f);
 
         /// <summary>Bir tuşun görüntüsü: SkillBar kutusundan simge, bekleme, süre ve sayı kopyalanır.</summary>
@@ -149,6 +147,7 @@ namespace ShardsOfTheRealm.UI
             public GameObject Root;
             public Image Fill;
             public Image Rim;
+            public GameObject Badge;
             public Image Icon;
             public Image Cooldown;
             public Text Label;
@@ -219,51 +218,75 @@ namespace ShardsOfTheRealm.UI
             view.Label.enabled = icon == null;
             var available = skillBar.IsAvailable(slot);
             view.Icon.color = available ? Color.white : UnavailableIcon;
-            view.Rim.color = available ? RimColor : DimRimColor;
+            // Rim: düğmenin tombul gövdesi (SHA-189). Kullanılamazken sönük, etkinken (ör. takla sürerken) altına çalar.
+            view.Rim.color = !available ? DimBody : skillBar.IsActive(slot) ? ActiveBody : Color.white;
             view.Cooldown.fillAmount = skillBar.FillOf(slot);
             view.Timer.text = skillBar.TimerOf(slot);
-            view.Fill.color = view.Press.IsDown || skillBar.IsActive(slot) ? PressedColor : FillColor;
             if (view.Count != null)
-                view.Count.text = skillBar.CountOf(slot);
+            {
+                var count = skillBar.CountOf(slot);
+                view.Count.text = count;
+                var showBadge = !string.IsNullOrEmpty(count);
+                if (view.Badge != null && view.Badge.activeSelf != showBadge)
+                    view.Badge.SetActive(showBadge);
+            }
         }
 
+        /// <summary>
+        /// Tombul mor düğme (SHA-189, ChunkyArt): görünmez dokunma alanı (Fill: sanal gamepad tuşu ve PressBounce), içinde
+        /// gövde (Rim), simge, bekleme dilimi, süre ve sayı rozeti.
+        /// </summary>
         private ButtonView BuildButton(RectTransform root, ButtonSpec spec)
         {
             var portrait = PlatformInfo.IsPortrait;
             var radius = spec.Radius;
-            var rect = HudFactory.Rect(root, spec.Name, BottomLeft, portrait ? spec.PortraitPosition : spec.Position,
-                Vector2.one * radius * 2f);
+            var size = Vector2.one * radius * 2f;
+            var rect = HudFactory.Rect(root, spec.Name, BottomLeft, portrait ? spec.PortraitPosition : spec.Position, size);
             rect.pivot = new Vector2(0.5f, 0.5f);
             if (portrait)
                 rect.localScale = Vector3.one * PortraitButtonScale;
             built.Add(rect.gameObject);
             var view = new ButtonView { Spec = spec, Root = rect.gameObject };
-            view.Fill = Circle(rect, "Fill", radius, FillColor);
+            view.Fill = Circle(rect, "Fill", radius, Color.clear);
             view.Fill.raycastTarget = true;
 
-            // Simge 16 px'lik pikseller tam kat büyüsün.
-            view.Icon = HudFactory.Icon(rect, "Icon", null, Vector2.one * 16f);
+            var face = ChunkyArt.Face(rect, size, ChunkyArt.Violet, true, size.x / ChunkyArt.RoundPixels);
+            view.Rim = face.Find("Body").GetComponent<Image>();
+            // Simge yüzün ortasında (dudağın üstü), 16 px'lik pikseller tam kat.
+            view.Icon = HudFactory.Icon(face, "Icon", null, Vector2.one * 16f * (radius >= 20f ? 2f : 1.5f));
             view.Icon.raycastTarget = false;
             view.Icon.enabled = false;
             Center(view.Icon.rectTransform);
+            view.Icon.rectTransform.anchoredPosition = new Vector2(0f, radius * 0.12f);
 
-            view.Cooldown = Circle(rect, "Cooldown", radius, CooldownColor);
+            view.Cooldown = Circle(face, "Cooldown", radius * 0.86f, CooldownColor);
             view.Cooldown.type = Image.Type.Filled;
             view.Cooldown.fillMethod = Image.FillMethod.Radial360;
             view.Cooldown.fillOrigin = (int)Image.Origin360.Top;
             view.Cooldown.fillClockwise = false;
             view.Cooldown.fillAmount = 0f;
-            view.Rim = Circle(rect, "Rim", radius, RimColor, ring: true);
+            view.Cooldown.rectTransform.anchoredPosition = new Vector2(0f, radius * 0.1f);
 
-            view.Label = HudFactory.Label(rect, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
+            view.Label = HudFactory.Label(face, "Label", font, 10, TextAnchor.MiddleCenter, Color.white);
             LocalizedText.Set(view.Label, spec.Label);
             UiFactory.Stretch(view.Label.rectTransform);
-            view.Timer = HudFactory.Label(rect, "Timer", font, 8, TextAnchor.MiddleCenter, Color.white);
+            ChunkyArt.StyleText(PixelTextEffect.Apply(view.Label), 10, null, 1.5f);
+            view.Timer = HudFactory.Label(face, "Timer", font, 14, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(view.Timer.rectTransform);
-            view.Count = HudFactory.Label(rect, "Count", font, 8, TextAnchor.LowerRight, HudFactory.KeyText);
+            ChunkyArt.StyleText(PixelTextEffect.Apply(view.Timer), 14, null, 2f);
+
+            // Sayı rozeti: sağ altta küçük altın hap.
+            var badge = HudFactory.Rect(rect, "Badge", new Vector2(1f, 0f), new Vector2(0f, 4f), new Vector2(24f, 18f));
+            badge.pivot = new Vector2(0.5f, 0.5f);
+            var badgeBody = HudFactory.Sliced(badge, "Body", ChunkyArt.Pill(ChunkyArt.Gold), false, 0.75f);
+            badgeBody.raycastTarget = false;
+            view.Badge = badge.gameObject;
+            view.Count = HudFactory.Label(badge, "Count", font, 11, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(view.Count.rectTransform);
-            foreach (var text in rect.GetComponentsInChildren<Text>(true))
-                Shrink(text.rectTransform);
+            view.Count.rectTransform.offsetMin = new Vector2(0f, 2f);
+            view.Count.horizontalOverflow = HorizontalWrapMode.Overflow;
+            ChunkyArt.StyleText(PixelTextEffect.Apply(view.Count), 11, ChunkyArt.GoldInk, 1f);
+            badge.gameObject.SetActive(false);
 
             var go = view.Fill.gameObject;
             go.SetActive(false);
@@ -271,6 +294,7 @@ namespace ShardsOfTheRealm.UI
             // Oyuncu basışı aynı karede okusun (sanal gamepad bir kare geç işler).
             view.Press = go.AddComponent<TouchButtonBridge>();
             view.Press.Configure(spec.ControlPath);
+            PressBounce.Add(go, face, ChunkyArt.LipPixels * size.x / ChunkyArt.RoundPixels * 0.5f);
             go.SetActive(true);
             return view;
         }
@@ -312,14 +336,17 @@ namespace ShardsOfTheRealm.UI
 
             var visual = HudFactory.Rect(zone, "Stick", BottomRight, StickRest * ControlScale, Vector2.one * StickRadius * 2f * ControlScale);
             visual.pivot = new Vector2(0.5f, 0.5f);
-            Circle(visual, "Base", StickRadius * ControlScale, FillColor);
-            Circle(visual, "Rim", StickRadius * ControlScale, RimColor, ring: true);
-            var knob = Circle(visual, "Knob", KnobRadius * ControlScale, KnobColor).rectTransform;
+            // Çukur yuva ve tombul mor topuz (SHA-189).
+            var socket = Circle(visual, "Base", StickRadius * ControlScale, StickBase);
+            socket.sprite = ChunkyArt.RoundField;
+            var knob = Circle(visual, "Knob", KnobRadius * ControlScale * 1.4f, Color.white);
+            knob.sprite = ChunkyArt.Round(ChunkyArt.Violet);
+            var knobRect = knob.rectTransform;
 
             var go = zone.gameObject;
             go.SetActive(false);
             var stick = go.AddComponent<TouchStick>();
-            stick.Configure("<Gamepad>/leftStick", visual, knob, StickRange * ControlScale, isFloating: true);
+            stick.Configure("<Gamepad>/leftStick", visual, knobRect, StickRange * ControlScale, isFloating: true);
             go.SetActive(true);
             return stick;
         }
@@ -335,17 +362,16 @@ namespace ShardsOfTheRealm.UI
         private void MenuButton(RectTransform root)
         {
             var rect = SmallButton(root, "Menu", PausePosition, PauseButtonRadius, out var fill);
-            for (var i = 0; i < 2; i++)
-            {
-                var bar = HudFactory.Fill(rect, "Bar" + i, Color.white);
-                Center(bar.rectTransform);
-                bar.rectTransform.sizeDelta = new Vector2(5f, 16f);
-                bar.rectTransform.anchoredPosition = new Vector2(i == 0 ? -5f : 5f, 0f);
-                bar.raycastTarget = false;
-            }
+            var size = PauseButtonRadius * 2f;
+            var face = ChunkyArt.Face(rect, Vector2.one * size, ChunkyArt.Violet, true, size / ChunkyArt.RoundPixels);
+            var glyph = HudFactory.Icon(face, "Pause", ChunkyArt.PauseGlyph, ChunkyArt.PausePixels * (size / 24f));
+            glyph.raycastTarget = false;
+            glyph.rectTransform.anchoredPosition = new Vector2(0f, size * 0.07f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = fill;
+            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(OpenPause);
+            PressBounce.Add(rect.gameObject, face, ChunkyArt.LipPixels * size / ChunkyArt.RoundPixels * 0.5f);
         }
 
         /// <summary>Oyunu durdurur: duraklatma penceresi (yoksa oyun menüsü).</summary>
@@ -370,9 +396,9 @@ namespace ShardsOfTheRealm.UI
             rect.pivot = new Vector2(0.5f, 0.5f);
             if (parent == transform)
                 built.Add(rect.gameObject);
-            fill = Circle(rect, "Fill", radius, FillColor);
+            // Görünmez dokunma alanı; görseli çağıran kurar (SHA-189: tombul düğme).
+            fill = Circle(rect, "Fill", radius, Color.clear);
             fill.raycastTarget = true;
-            Circle(rect, "Rim", radius, RimColor, ring: true);
             return rect;
         }
 
@@ -439,6 +465,7 @@ namespace ShardsOfTheRealm.UI
                         break;
                 }
             }
+            StylePlaque(canvas);
             if (panel == null)
                 return;
             // Yükseltme simgeleri duraklatma tuşunun sağında, satır dolunca alta iner (SHA-175: tuşla çakışıyordu);
@@ -458,6 +485,45 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        /// <summary>Bölüm levhasının yazı boyu (telefonda; PC'de 8).</summary>
+        public const int PlaqueFontSize = 12;
+
+        /// <summary>
+        /// Sağ üstteki "Bölüm · Düşman · altın" levhası telefonda (SHA-189): ahşap şerit yerine koyu mor levha (ChunkyArt),
+        /// yazılar iri ve kalın konturlu, para simgesi büyük. Bir kez uygulanır.
+        /// </summary>
+        private static void StylePlaque(Transform canvas)
+        {
+            var plaque = canvas.Find("RoomPlaque") as RectTransform;
+            if (plaque == null || plaque.Find("ChunkyStyled") != null)
+                return;
+            new GameObject("ChunkyStyled", typeof(RectTransform)).transform.SetParent(plaque, false);
+            var background = plaque.Find("Background");
+            if (background != null && background.GetComponent<Image>() is Image image)
+                HudFactory.SetSliced(image, ChunkyArt.PlateSprite, false, 1.5f);
+            if (plaque.GetComponent<HorizontalLayoutGroup>() is HorizontalLayoutGroup row)
+            {
+                row.padding = new RectOffset(16, 16, 8, 10);
+                row.spacing = 7f;
+            }
+            foreach (Transform child in plaque)
+            {
+                if (child.GetComponent<Text>() is Text text)
+                {
+                    text.fontSize = PlaqueFontSize;
+                    ChunkyArt.StyleText(PixelTextEffect.Apply(text), PlaqueFontSize, null, 1.5f);
+                }
+                else if (child.name == "Coin" && child.GetComponent<LayoutElement>() is LayoutElement coin)
+                    coin.preferredWidth = coin.preferredHeight = 13f;
+                else if (child.name == "Divider" && child.GetComponent<Image>() is Image divider)
+                {
+                    divider.color = new Color(0.42f, 0.32f, 0.6f, 0.8f);
+                    if (child.GetComponent<LayoutElement>() is LayoutElement line)
+                        line.preferredHeight = 14f;
+                }
+            }
+        }
+
         private static T Ensure<T>(Component owner) where T : Component
         {
             var existing = owner.GetComponent<T>();
@@ -469,15 +535,6 @@ namespace ShardsOfTheRealm.UI
             rect.anchorMin = rect.anchorMax = anchor;
             rect.pivot = new Vector2(rect.pivot.x, anchor.y);
             rect.anchoredPosition = position;
-        }
-
-        /// <summary>Ebeveynini dolduran yazıyı ControlScale oranında küçültür (yine ebeveynini doldurur).</summary>
-        private static void Shrink(RectTransform rect)
-        {
-            rect.localScale = Vector3.one * ControlScale;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = ((RectTransform)rect.parent).sizeDelta / ControlScale;
         }
 
         private static void Center(RectTransform rect)
