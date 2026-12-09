@@ -23,6 +23,8 @@ namespace ShardsOfTheRealm.UI
             MageElement, MageCombine, MageReaction, MageEcho, MageRecipe,
             // Büyücü rehberi (baştan, sırayla): element tuşları, sonra birleştirmeyi denemek.
             MageStart, MageTryCombine,
+            // Telefonda büyücünün oyun başı dersi (oyunu durduran pencere; SHA-171).
+            MageLesson,
             // Keşif (her sınıfta, ilk karşılaşmada bir kez): gizli şeyler kırılınca/canlanınca, ötekiler yaklaşınca.
             DiscoverSecretPassage, DiscoverHiddenChest, DiscoverMimic, DiscoverMysteryChest, DiscoverCursedChest,
             DiscoverOracle, DiscoverRuinPortal, DiscoverShadowHunter, DiscoverShrine, DiscoverCursedArena,
@@ -50,7 +52,7 @@ namespace ShardsOfTheRealm.UI
         public static bool IsGeneral(Hint hint) => hint == Hint.TrapDodge || IsDiscovery(hint);
 
         /// <summary>Büyücünün ipucu mu?</summary>
-        public static bool IsMageHint(Hint hint) => hint >= Hint.MageElement && hint <= Hint.MageTryCombine;
+        public static bool IsMageHint(Hint hint) => hint >= Hint.MageElement && hint <= Hint.MageLesson;
 
         public const string PrefPrefix = "hint.seen.";
         public const float FadeSeconds = 0.3f;
@@ -106,6 +108,7 @@ namespace ShardsOfTheRealm.UI
                 Hint.MageEcho => "hint.mage.echo",
                 Hint.MageRecipe => "hint.mage.recipe",
                 Hint.MageStart => "hint.mage.start",
+                Hint.MageLesson => "hint.mage.start",
                 Hint.MageTryCombine => "hint.mage.try_combine",
                 _ => "hint.warrior.need_grit",
             };
@@ -339,7 +342,9 @@ namespace ShardsOfTheRealm.UI
         {
             if (caster == null || caster.Queue.IsEmpty)
                 return;
-            Learned(Hint.MageStart);
+            // Telefonda ders penceresi oyun başında çıkar; ilk ok onu atlatmasın.
+            if (!BlockAsWindow)
+                Learned(Hint.MageStart);
             Request(Hint.MageElement);
             if (caster.Queue.IsFull)
                 Request(Hint.MageRecipe);
@@ -379,7 +384,12 @@ namespace ShardsOfTheRealm.UI
                 if (startedAt < 0f)
                     startedAt = now;
                 if (now - startedAt >= firstDelay)
-                    Request(Hint.MageStart);
+                {
+                    if (BlockAsWindow)
+                        OfferMageWindow();
+                    else
+                        Request(Hint.MageStart);
+                }
             }
             if (Applies)
             {
@@ -438,6 +448,35 @@ namespace ShardsOfTheRealm.UI
                 Loc.Get("encounter.kind.lesson"), Loc.Get("hint.warrior.block.touch"), Loc.Get("lesson.block.tip"),
                 icon, Color.white, BlockPortraitScale));
             Learned(Hint.Block);
+        }
+
+        public const string MageWindowId = "lesson:mage";
+
+        /// <summary>
+        /// Telefonda büyücünün oyun başı dersi (SHA-171): küçük kutu yerine kalkan dersi gibi oyunu durduran pencere;
+        /// okun kendiliğinden atıldığını, çubuğun dolunca kendiliğinden patladığını, Element Yolu kartlarını ve ışınlanma
+        /// tuşunu anlatır. Portrede takılı asa.
+        /// </summary>
+        private void OfferMageWindow()
+        {
+            if (Seen(Hint.MageLesson))
+                return;
+            if (encounters == null && (encounters = FindFirstObjectByType<EncounterScreen>(FindObjectsInactive.Include)) == null)
+            {
+                Request(Hint.MageStart);
+                return;
+            }
+            var bar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include);
+            var icon = bar != null ? bar.IconOf(SkillBar.Sword) : null;
+            encounters.Offer(new EncounterScreen.Encounter(MageWindowId, Loc.Get("lesson.mage.title"),
+                Loc.Get("encounter.kind.lesson_mage"), Loc.Get("hint.mage.start.touch"), Loc.Get("lesson.mage.tip"),
+                icon, Color.white, BlockPortraitScale));
+            Learned(Hint.MageLesson);
+            // Ders bunları anlatıyor: aynı şeyi söyleyen küçük kutular sonra çıkmasın.
+            Learned(Hint.MageStart);
+            Learned(Hint.MageElement);
+            Learned(Hint.MageRecipe);
+            Learned(Hint.MageTryCombine);
         }
 
         /// <summary>Saydamlık: önce belirir, bekler, sonra solar.</summary>
