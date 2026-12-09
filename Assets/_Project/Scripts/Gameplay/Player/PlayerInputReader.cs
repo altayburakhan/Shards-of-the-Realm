@@ -456,12 +456,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // (boss > seçkin > en yakın). O kare temel ok atılmaz.
             if (TouchControls && mage && caster.Queue.IsFull && TryAutoCastCharged())
                 attack = false;
-            // Telefonda büyücünün kalkanı yok: darbe ya da mermi inmek üzereyken tehditten uzağa kendiliğinden ışınlanır.
-            if (TouchControls && mage && dodge != null && dodge.enabled &&
-                TouchCombatAssist.ThreatIncoming(transform, TouchCombatAssist.EvadeLead, out var threat))
-                dodge.TryDodge(EvadeDirection(threat, move));
-            else if (TouchControls && mage && nearestEnemy.HasValue && enemyDistance <= caster.BoltRange)
-                AutoEchoBlink(nearestEnemy.Value, move);
+            // Telefonda ışınlanma ve takla hep oyuncunun tuşunda (SHA-192): kendiliğinden kaçış yok.
             if (attack && mage && TouchControls)
                 caster.TryCastBasic();
             else if (attack && mage)
@@ -493,7 +488,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (PressedNow(shieldSpecialAction))
                 ShieldSpecialPressed?.Invoke();
             if (TouchControls)
-                AutoWarrior(move, nearestEnemy.HasValue ? enemyDistance : float.PositiveInfinity);
+                AutoWarrior(nearestEnemy.HasValue ? enemyDistance : float.PositiveInfinity);
         }
 
         /// <summary>Telefonda kullanılabilir bir şeyin yanında bu kadar durunca (yürümeden) kendiliğinden kullanılır (sn).</summary>
@@ -538,20 +533,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private IAutoSpecialBlocker[] specialBlockers;
 
         /// <summary>
-        /// Telefonda savaşçı (SHA-152; tuşu yok): boss vurmak üzereyken (bloklanmaz) kendiliğinden yana takla atar; kılıç
-        /// ve kalkan yetenekleri yakında düşman varken kendiliğinden. Kalkan yeteneği geri alma / geri dönme gibi ikinci
-        /// basışlarda tetiklenmez (dikilen duvar kendiliğinden sökülmez, hayalet görüntüye kendiliğinden dönülmez).
+        /// Telefonda savaşçı (SHA-152; tuşu yok): kılıç ve kalkan yetenekleri yakında düşman varken kendiliğinden. Kalkan
+        /// yeteneği geri alma / geri dönme gibi ikinci basışlarda tetiklenmez (dikilen duvar kendiliğinden sökülmez, hayalet
+        /// görüntüye kendiliğinden dönülmez). Takla oyuncunun tuşunda (SHA-192).
         /// </summary>
-        private void AutoWarrior(Vector2 move, float enemyDistance)
+        private void AutoWarrior(float enemyDistance)
         {
-            if (dodge != null && dodge.enabled && !dodge.IsDodging &&
-                TouchCombatAssist.BossAboutToHit(transform.position, TouchCombatAssist.EvadeLead, out var boss))
-            {
-                var side = new Vector2(-boss.y, boss.x);
-                if (Vector2.Dot(side, move) < 0f)
-                    side = -side;
-                dodge.TryDodge(((side - boss) * 0.5f).normalized);
-            }
             if (enemyDistance > AutoSkillRange || Time.time < nextAutoSkillAt)
                 return;
             nextAutoSkillAt = Time.time + AutoSkillInterval;
@@ -570,26 +557,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Yörünge kartı varken telefonda çevreye atış bu kadar düşmanda (SHA-156; yoksa SurroundCount).</summary>
         public const int OrbitSurroundCount = 2;
 
-        private MageEcho echo;
-
-        /// <summary>
-        /// Telefonda (SHA-156): Yankı dolunca savaşta ilk fırsatta yana ışınlanır, hayalet hemen kalır (Ayna Rünü işe yarasın).
-        /// Yan, yürünen yöne göre seçilir; düşmana doğru gidilmez.
-        /// </summary>
-        private void AutoEchoBlink(Vector2 towardEnemy, Vector2 move)
-        {
-            if (dodge == null || !dodge.enabled || dodge.IsDodging)
-                return;
-            if (echo == null && (echo = GetComponent<MageEcho>()) == null)
-                return;
-            if (!echo.isActiveAndEnabled || !echo.IsFull)
-                return;
-            var side = new Vector2(-towardEnemy.y, towardEnemy.x).normalized;
-            if (Vector2.Dot(side, move) < 0f)
-                side = -side;
-            dodge.TryDodge(EvadeDirection(towardEnemy, side));
-        }
-
         private bool TryAutoCastCharged()
         {
             var from = (Vector2)transform.position;
@@ -601,19 +568,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return false;
             combat.SetAim(target.Value);
             return caster.TryCastCharged(false);
-        }
-
-        /// <summary>
-        /// Kaçış yönü: tehditten uzağa; oyuncu yürüyorsa yürüdüğü yönle harmanlanır (duvara değil, gittiği yere kaçsın),
-        /// ama asla tehdide doğru değil.
-        /// </summary>
-        public static Vector2 EvadeDirection(Vector2 towardThreat, Vector2 move)
-        {
-            var away = -towardThreat.normalized;
-            if (move.sqrMagnitude < 0.01f)
-                return away;
-            var blended = (away + move.normalized).normalized;
-            return Vector2.Dot(blended, towardThreat) > 0f || blended.sqrMagnitude < 0.01f ? away : blended;
         }
 
         /// <summary>Saldırı tuşu oyun alanında basıldı ve hâlâ basılı (arayüz tıklaması değil).</summary>

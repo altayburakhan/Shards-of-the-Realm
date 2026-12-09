@@ -104,46 +104,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return count;
         }
 
-        /// <summary>Telefonda kendiliğinden kaçış (büyücü ışınlanma, savaşçı boss'a takla) vuruşa bu kadar kala (sn).</summary>
-        public const float EvadeLead = 0.2f;
-
-        /// <summary>Boss uyarısı bitmek üzereyse (vuruşa en çok lead sn) ve oyuncu bu kadar yakınsa tehdit (birim).</summary>
-        public const float BossThreatRange = 9f;
-
-        /// <summary>
-        /// Bir boss vurmak üzere mi (uyarısının bitmesine en çok lead sn, oyuncu BossThreatRange içinde)? Öyleyse
-        /// boss'a doğru yön. Boss vuruşları bloklanmaz: savaşçı takla atar, büyücü ışınlanır (SHA-150/152).
-        /// </summary>
-        public static bool BossAboutToHit(Vector2 from, float lead, out Vector2 direction)
-        {
-            direction = default;
-            foreach (var boss in BossController.Active)
-            {
-                if (!IsHostile(boss))
-                    continue;
-                var remaining = boss.TelegraphRemaining;
-                if (remaining < 0f || remaining > lead)
-                    continue;
-                var delta = (Vector2)boss.transform.position - from;
-                if (delta.sqrMagnitude > BossThreatRange * BossThreatRange)
-                    continue;
-                direction = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.up;
-                return true;
-            }
-            return false;
-        }
-
-        /// <summary>
-        /// Yakın dövüş darbesi inmek ya da mermi çarpmak üzere mi (en çok lead sn)? Öyleyse tehdidin yönü. Büyücünün
-        /// kendiliğinden ışınlanması bakar.
-        /// </summary>
-        public static bool ThreatIncoming(Transform player, float lead, out Vector2 direction)
-        {
-            if (TryFindThreat(player, player.position, lead, out direction, out var landsIn) && landsIn <= lead)
-                return true;
-            return BossAboutToHit(player.position, lead, out direction);
-        }
-
         private static bool IsHostile(BossController boss) =>
             boss != null && boss.isActiveAndEnabled && boss.State != BossState.Dead &&
             !(boss.TryGetComponent(out Health health) && health.IsDead);
