@@ -81,7 +81,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                 }
             }
             frame = default;
-            return body != null && (lookup.TryGetValue(body, out frame) || nameLookup.TryGetValue(body.name, out frame));
+            return body != null && (lookup.TryGetValue(body, out frame) || nameLookup.TryGetValue(Core.NameCache.Of(body), out frame));
         }
 
         /// <summary>Karedeki piksel konumunu (sol üstten, y aşağı) karenin ortasına göre birim konuma çevirir.</summary>

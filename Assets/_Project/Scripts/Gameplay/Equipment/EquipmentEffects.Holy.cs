@@ -34,16 +34,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Ölümsüzlerin iyileşme engeli ve korkusu takılı eşyaya göre (her karede).</summary>
         public void UpdateHoly()
         {
-            var block = Equipment.Effect(EquipmentEffect.UndeadHealBlockRadius);
-            Health.HealBlocked = block > 0f
-                ? h => IsUndead(h) && Vector2.Distance(h.transform.position, transform.position) <= block
-                : null;
-            var fear = Equipment.Effect(EquipmentEffect.UndeadFearRadius);
-            EnemyController.FearSource = fear > 0f
-                ? e => e.IsUndead && Vector2.Distance(e.transform.position, transform.position) < fear
-                    ? (Vector2?)transform.position : null
-                : null;
+            // Yarıçaplar alana yazılır, delegeler bir kez kurulur (yakalayan lambda her kare çöp üretiyordu).
+            holyBlockRadius = Equipment.Effect(EquipmentEffect.UndeadHealBlockRadius);
+            holyHealBlock ??= h => IsUndead(h) && Vector2.Distance(h.transform.position, transform.position) <= holyBlockRadius;
+            Health.HealBlocked = holyBlockRadius > 0f ? holyHealBlock : null;
+            holyFearRadius = Equipment.Effect(EquipmentEffect.UndeadFearRadius);
+            holyFear ??= e => e.IsUndead && Vector2.Distance(e.transform.position, transform.position) < holyFearRadius
+                ? (Vector2?)transform.position : null;
+            EnemyController.FearSource = holyFearRadius > 0f ? holyFear : null;
         }
+
+        private float holyBlockRadius;
+        private float holyFearRadius;
+        private System.Func<Health, bool> holyHealBlock;
+        private System.Func<EnemyController, Vector2?> holyFear;
 
         private static void ClearHoly()
         {

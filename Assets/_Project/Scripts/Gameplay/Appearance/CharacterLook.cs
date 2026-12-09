@@ -57,7 +57,7 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
         {
             if (frame == null || bodyColors == null)
                 return null;
-            return armor.TryGetValue(bodyColors.SourceOf(frame).name, out var layer) ? layer : null;
+            return armor.TryGetValue(Core.NameCache.Of(bodyColors.SourceOf(frame)), out var layer) ? layer : null;
         }
         public SpriteRenderer Hair => hair;
         public SpriteRenderer Body => body;
@@ -128,7 +128,7 @@ namespace ShardsOfTheRealm.Gameplay.Appearance
         {
             if (hair == null)
                 return;
-            if (frame == null || styleSprites == null || anchors == null || !anchors.TryGet(frame.name, out var anchor) ||
+            if (frame == null || styleSprites == null || anchors == null || !anchors.TryGet(Core.NameCache.Of(frame), out var anchor) ||
                 !anchor.visible)
             {
                 hair.enabled = false;

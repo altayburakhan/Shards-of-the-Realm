@@ -57,6 +57,8 @@ namespace ShardsOfTheRealm.UI
 
         private readonly List<Status> shown = new List<Status>();
         private readonly List<(Image icon, Text count, GameObject root)> slots = new List<(Image, Text, GameObject)>();
+        /// <summary>Her yuvada en son yazılan durum ve sayı: değişmeyen yuvaya her kare yazılmaz (yazı ve çöp üretmesin).</summary>
+        private readonly List<(Status status, int count, int max, int index, int total)> drawn = new List<(Status, int, int, int, int)>();
 
         public PlayerEquipment Equipment => equipment;
         public EquipmentEffects Effects => effects;
@@ -146,8 +148,11 @@ namespace ShardsOfTheRealm.UI
         {
             if (upgrades == null || string.IsNullOrEmpty(status.Upgrade))
                 return null;
-            foreach (var upgrade in upgrades.Owned)
+            // Arayüz listesinde foreach sayacı kutulayıp her kare çöp üretiyordu.
+            var owned = upgrades.Owned;
+            for (var i = 0; i < owned.Count; i++)
             {
+                var upgrade = owned[i];
                 if (upgrade != null && upgrade.id == status.Upgrade)
                     return upgrade;
             }
@@ -184,7 +189,10 @@ namespace ShardsOfTheRealm.UI
             }
 
             while (slots.Count < shown.Count)
+            {
                 slots.Add(CreateSlot(slots.Count));
+                drawn.Add((null, -1, -1, -1, -1));
+            }
             var start = -(shown.Count * IconSize + Mathf.Max(0, shown.Count - 1) * Gap) / 2f + IconSize / 2f;
             for (var i = 0; i < slots.Count; i++)
             {
@@ -195,6 +203,13 @@ namespace ShardsOfTheRealm.UI
                 if (!visible)
                     continue;
                 var status = shown[i];
+                var countNow = status.Count(this);
+                var maxNow = status.Max(this);
+                var last = drawn[i];
+                if (last.status == status && last.count == countNow && last.max == maxNow && last.index == i &&
+                    last.total == shown.Count)
+                    continue;
+                drawn[i] = (status, countNow, maxNow, i, shown.Count);
                 ((RectTransform)root.transform).anchoredPosition = new Vector2(start + i * (IconSize + Gap), 0f);
                 var sprite = IconOf(status);
                 icon.sprite = sprite;
@@ -203,7 +218,7 @@ namespace ShardsOfTheRealm.UI
                 var isSword = SourceItem(status)?.slot == EquipmentSlot.Weapon;
                 icon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isSword ? -45f : 0f);
                 icon.rectTransform.sizeDelta = Vector2.one * (IconSize - 2f * IconInset) * (isSword ? SwordScale : 1f);
-                count.text = CountText(status, status.Count(this), status.Max(this));
+                count.text = CountText(status, countNow, maxNow);
             }
         }
 

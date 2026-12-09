@@ -342,8 +342,12 @@ namespace ShardsOfTheRealm.UI
         {
             if (view == null)
                 return;
-            foreach (var enemy in FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude))
+            // Etkin düşman ve boss listeleri (sahneyi baştan aramak yerine; her tarama dizi üretiyordu).
+            for (var i = 0; i < EnemyController.Active.Count; i++)
             {
+                var enemy = EnemyController.Active[i];
+                if (enemy == null)
+                    continue;
                 if (EnemyController.Allies.Contains(enemy) || !OnScreen(view, enemy.transform.position))
                     continue;
                 if (enemy.TryGetComponent(out Health health) && health.IsDead)
@@ -355,9 +359,10 @@ namespace ShardsOfTheRealm.UI
                         out var eliteEncounter))
                     Offer(eliteEncounter);
             }
-            foreach (var boss in FindObjectsByType<BossController>(FindObjectsInactive.Exclude))
+            for (var i = 0; i < BossController.Active.Count; i++)
             {
-                if (!OnScreen(view, boss.transform.position))
+                var boss = BossController.Active[i];
+                if (boss == null || !OnScreen(view, boss.transform.position))
                     continue;
                 var body = boss.GetComponentInChildren<SpriteRenderer>();
                 if (TryCreate(boss.Definition, body != null ? body.sprite : null, out var encounter))

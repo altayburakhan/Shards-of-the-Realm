@@ -46,8 +46,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             IInteractable best = null;
             var bestDistance = float.MaxValue;
-            foreach (var candidate in candidates)
+            // Dizinle: arayüz listesinde foreach sayacı kutulayıp her kare çöp üretiyordu.
+            for (var i = 0; i < candidates.Count; i++)
             {
+                var candidate = candidates[i];
                 if (candidate == null || !candidate.CanInteract)
                     continue;
                 var distance = (candidate.Position - from).sqrMagnitude;

@@ -60,12 +60,44 @@ namespace ShardsOfTheRealm.UI
         public string Text => label != null ? label.text : string.Empty;
         public int Pending => queue.Count;
 
-        public static string PrefKey(Hint hint) =>
-            PrefPrefix + (IsGeneral(hint) ? "general." : IsMageHint(hint) ? "mage." : "warrior.") + hint;
-        public static bool Seen(Hint hint) => PlayerPrefs.GetInt(PrefKey(hint), 0) == 1;
+        private static readonly System.Collections.Generic.Dictionary<Hint, string> prefKeys =
+            new System.Collections.Generic.Dictionary<Hint, string>();
+        private static readonly System.Collections.Generic.HashSet<Hint> seenCache =
+            new System.Collections.Generic.HashSet<Hint>();
+
+        /// <summary>Kayıt anahtarı (bir kez kurulur: her kare yeni yazı üretmesin).</summary>
+        public static string PrefKey(Hint hint)
+        {
+            if (!prefKeys.TryGetValue(hint, out var key))
+            {
+                key = PrefPrefix + (IsGeneral(hint) ? "general." : IsMageHint(hint) ? "mage." : "warrior.") + hint;
+                prefKeys[hint] = key;
+            }
+            return key;
+        }
+
+        /// <summary>
+        /// Görüldü mü. Görülen ipucu akılda tutulur: her kare sorulan PlayerPrefs telefonda (Android) yavaş bir çağrı.
+        /// </summary>
+        public static bool Seen(Hint hint)
+        {
+            if (seenCache.Contains(hint))
+                return true;
+            if (PlayerPrefs.GetInt(PrefKey(hint), 0) != 1)
+                return false;
+            seenCache.Add(hint);
+            return true;
+        }
+
+        private static void MarkSeen(Hint hint)
+        {
+            PlayerPrefs.SetInt(PrefKey(hint), 1);
+            seenCache.Add(hint);
+        }
 
         public static void ResetSeen()
         {
+            seenCache.Clear();
             foreach (Hint hint in System.Enum.GetValues(typeof(Hint)))
                 PlayerPrefs.DeleteKey(PrefKey(hint));
         }
@@ -121,7 +153,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Oyuncu ipucunun öğrettiğini yaptı: ekrandaysa hemen söner, sıradaysa hiç çıkmaz.</summary>
         public void Learned(Hint hint)
         {
-            PlayerPrefs.SetInt(PrefKey(hint), 1);
+            MarkSeen(hint);
             if (hasCurrent && current == hint)
                 hideAt = Mathf.Min(hideAt, lastNow);
         }
@@ -418,7 +450,7 @@ namespace ShardsOfTheRealm.UI
             hasCurrent = true;
             shownAt = now;
             hideAt = now + (hint == Hint.Block || hint == Hint.MageStart ? 2f * holdSeconds : holdSeconds);
-            PlayerPrefs.SetInt(PrefKey(hint), 1);
+            MarkSeen(hint);
             if (label != null)
                 label.text = TextFor(hint);
         }

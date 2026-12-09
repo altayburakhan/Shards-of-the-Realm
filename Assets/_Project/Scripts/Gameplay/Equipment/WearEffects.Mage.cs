@@ -274,34 +274,36 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var ward = HasWard;
 
             var flowSpeed = Wear(EquipmentEffect.FlowCastSpeed);
-            MageGroup("flow", flowSpeed > 0f ? flow : 0,
-                () => new[] { StatModifier.Multiply(PlayerStat.AttackSpeed, 1f + flowSpeed * flow) });
+            MageGroup("flow", flowSpeed > 0f ? flow : 0, PlayerStat.AttackSpeed, true, 1f + flowSpeed * flow);
             var mindSpeed = WearSet(EquipmentEffect.WearSetMindCastSpeed);
-            MageGroup("mind-full", mindSpeed > 0f && MindFull ? 1 : 0,
-                () => new[] { StatModifier.Multiply(PlayerStat.AttackSpeed, 1f + mindSpeed) });
+            MageGroup("mind-full", mindSpeed > 0f && MindFull ? 1 : 0, PlayerStat.AttackSpeed, true, 1f + mindSpeed);
             var wardCrit = Wear(EquipmentEffect.WardCritChance);
-            MageGroup("ward-crit", wardCrit > 0f && ward ? 1 : 0,
-                () => new[] { StatModifier.Add(PlayerStat.CritChance, wardCrit) });
+            MageGroup("ward-crit", wardCrit > 0f && ward ? 1 : 0, PlayerStat.CritChance, false, wardCrit);
             var wardBlink = WearSet(EquipmentEffect.WearSetWardBlinkCooldown);
-            MageGroup("ward-blink", wardBlink > 0f && ward ? 1 : 0,
-                () => new[] { StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - wardBlink) });
+            MageGroup("ward-blink", wardBlink > 0f && ward ? 1 : 0, PlayerStat.DodgeCooldown, true, 1f - wardBlink);
             var starCrit = Wear(EquipmentEffect.StarChargeCrit);
-            MageGroup("star-crit", starCrit > 0f ? starCharges : 0,
-                () => new[] { StatModifier.Add(PlayerStat.CritChance, starCrit * starCharges) });
+            MageGroup("star-crit", starCrit > 0f ? starCharges : 0, PlayerStat.CritChance, false, starCrit * starCharges);
             var phaseSpeed = WearSet(EquipmentEffect.WearSetPhaseSpeed);
-            MageGroup("phase-speed", phaseSpeed > 0f && Phasing ? 1 : 0,
-                () => new[] { StatModifier.Multiply(PlayerStat.MoveSpeed, 1f + phaseSpeed) });
+            MageGroup("phase-speed", phaseSpeed > 0f && Phasing ? 1 : 0, PlayerStat.MoveSpeed, true, 1f + phaseSpeed);
         }
 
-        /// <summary>Durumu (0 = kapalı) değişince değer grubunu yeniler; her karede yeniden hesaplatmaz.</summary>
-        private void MageGroup(string key, int state, System.Func<StatModifier[]> modifiers)
+        private static readonly StatModifier[] NoModifiers = new StatModifier[0];
+
+        /// <summary>
+        /// Durumu (0 = kapalı) değişince değer grubunu yeniler; her karede yeniden hesaplatmaz. Değer doğrudan verilir
+        /// (yakalayan lambda her kare çöp üretiyordu); değiştirici yalnız durum değişince kurulur.
+        /// </summary>
+        private void MageGroup(string key, int state, PlayerStat stat, bool multiply, float value)
         {
             mageGroupState.TryGetValue(key, out var was);
             if (was == state)
                 return;
             mageGroupState[key] = state;
-            if (upgrades != null && upgrades.Stats != null)
-                upgrades.SetTemporaryModifiers("wear:" + key, state != 0 ? modifiers() : new StatModifier[0]);
+            if (upgrades == null || upgrades.Stats == null)
+                return;
+            var modifiers = state == 0 ? NoModifiers
+                : new[] { multiply ? StatModifier.Multiply(stat, value) : StatModifier.Add(stat, value) };
+            upgrades.SetTemporaryModifiers("wear:" + key, modifiers);
         }
     }
 }

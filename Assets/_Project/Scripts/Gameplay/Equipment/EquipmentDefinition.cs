@@ -154,15 +154,29 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             get
             {
-                if (string.IsNullOrEmpty(id))
-                    return string.Empty;
-                foreach (var suffix in new[] { "_sword", "_shield", "_staff", "_focus" })
-                {
-                    if (id.EndsWith(suffix, System.StringComparison.Ordinal))
-                        return id.Substring(0, id.Length - suffix.Length);
-                }
-                return id;
+                // Her karede çağrılıyor (durum şeridi, takım etkileri): id değişmedikçe önceki sonuç (çöp üretmesin).
+                if (setKeyFor == id && setKey != null)
+                    return setKey;
+                setKeyFor = id;
+                setKey = ComputeSetKey(id);
+                return setKey;
             }
+        }
+
+        [System.NonSerialized] private string setKey;
+        [System.NonSerialized] private string setKeyFor;
+        private static readonly string[] SetSuffixes = { "_sword", "_shield", "_staff", "_focus" };
+
+        private static string ComputeSetKey(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return string.Empty;
+            foreach (var suffix in SetSuffixes)
+            {
+                if (id.EndsWith(suffix, System.StringComparison.Ordinal))
+                    return id.Substring(0, id.Length - suffix.Length);
+            }
+            return id;
         }
 
         /// <summary>Silah görselinin ortasının tutma noktasına göre konumu (birim): kabza pivotta olsun diye görsel kaydırılır.</summary>

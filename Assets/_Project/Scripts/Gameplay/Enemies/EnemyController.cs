@@ -351,7 +351,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             seesTarget = canSee;
 
             // Gizlenen hedef (Gölge takımı): beklerken daha geç fark edilir, okçu yeni ok atamaz.
-            var stealth = hasTarget ? Target.GetComponent<IStealth>() : null;
+            IStealth stealth = null;
+            if (hasTarget)
+                Target.TryGetComponent(out stealth);
             if (stealth != null && brain.State == EnemyState.Idle && stealth.AwarenessScale > 0f)
                 distance /= stealth.AwarenessScale;
             var mayShoot = !definition.ranged || (canSee && (stealth == null || !stealth.HiddenFromRanged));
@@ -377,7 +379,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 body.linearVelocity = advancing ? QueueStep(direction) * MoveSpeed : Vector2.zero;
             }
             else if (brain.State == EnemyState.Idle && wander != null)
-                body.linearVelocity = wander.Tick(Time.time, body.position, CanWander) *
+                body.linearVelocity = wander.Tick(Time.time, body.position, canWander ??= CanWander) *
                                       (MoveSpeed * EnemyWander.SpeedFraction);
             else
                 body.linearVelocity = Vector2.zero;
@@ -503,6 +505,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         }
 
         /// <summary>Dolaşırken buradan oraya gövdesiyle yürünür mü? (Arada duvar, çukur ya da tuzak yoksa.)</summary>
+        /// <summary>CanWander'ın tek seferlik delegesi: yöntem adı her fizik adımında yeni delege (çöp) üretiyordu.</summary>
+        private System.Func<Vector2, Vector2, bool> canWander;
+
         private bool CanWander(Vector2 from, Vector2 to)
         {
             var path = to - from;

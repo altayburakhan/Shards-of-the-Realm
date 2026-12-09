@@ -452,8 +452,11 @@ namespace ShardsOfTheRealm.UI
             {
                 // Çevre ve tarifler de büyü bekleme sayacını kullanır.
                 if (combat != null)
-                    foreach (var slot in new[] { Shield, Special, ShieldSpecial })
-                        Show(slot, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
+                {
+                    Show(Shield, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
+                    Show(Special, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
+                    Show(ShieldSpecial, combat.AttackCooldownRemaining, combat.AttackCooldownSeconds);
+                }
                 return;
             }
             if (input != null)
@@ -507,13 +510,19 @@ namespace ShardsOfTheRealm.UI
             RefreshPotion();
         }
 
+        private int shownPotionCount = -1;
+
         /// <summary>İksir kutusu: kalan sayı, bitince soluk, içtikten sonra bekleme.</summary>
         private void RefreshPotion()
         {
             var belt = Potions;
             var count = belt != null ? belt.Count : 0;
-            if (potionCount != null)
+            // Yalnız değişince yazılır (her kare yeni yazı üretip metni kirletmesin).
+            if (potionCount != null && (count != shownPotionCount || potionCount.text.Length == 0))
+            {
+                shownPotionCount = count;
                 potionCount.text = count.ToString();
+            }
             SetAvailable(Potion, count > 0);
             if (belt != null)
                 Show(Potion, belt.CooldownRemaining, PotionBelt.CooldownSeconds);

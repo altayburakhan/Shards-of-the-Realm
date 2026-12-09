@@ -84,7 +84,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
                         lookup[m.body.name] = m;
                 }
             }
-            return lookup.TryGetValue(body.name, out mask);
+            return lookup.TryGetValue(Core.NameCache.Of(body), out mask);
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ namespace ShardsOfTheRealm.Gameplay.Animation
             // Yumruğu öne çizilmeyen karenin (pikselsiz) yalnızca kabza düzeltmesi vardır.
             if (body == null || !TryGet(body, out var mask) || mask.pixels == null || mask.pixels.Length == 0)
                 return null;
-            if (sprites.TryGetValue(body.name, out var cached) && cached != null)
+            if (sprites.TryGetValue(Core.NameCache.Of(body), out var cached) && cached != null)
                 return cached;
             var rect = body.rect;
             var width = Mathf.RoundToInt(rect.width);

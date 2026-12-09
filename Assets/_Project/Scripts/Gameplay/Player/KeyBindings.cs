@@ -217,14 +217,27 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return control != null && control.wasPressedThisFrame;
         }
 
+        /// <summary>Tuş yolunun cihaz adı atılmış hali ("&lt;Keyboard&gt;/tab" → "tab"); her kare kesilip çöp üretmesin.</summary>
+        private static readonly Dictionary<string, string> controlNames = new Dictionary<string, string>();
+
+        private static string ControlName(string path, string prefix)
+        {
+            if (!controlNames.TryGetValue(path, out var name))
+            {
+                name = path.Substring(prefix.Length);
+                controlNames[path] = name;
+            }
+            return name;
+        }
+
         private static ButtonControl Control(string path)
         {
             if (string.IsNullOrEmpty(path))
                 return null;
             if (path.StartsWith("<Keyboard>/", StringComparison.OrdinalIgnoreCase))
-                return Keyboard.current?.TryGetChildControl<ButtonControl>(path.Substring("<Keyboard>/".Length));
+                return Keyboard.current?.TryGetChildControl<ButtonControl>(ControlName(path, "<Keyboard>/"));
             if (path.StartsWith("<Mouse>/", StringComparison.OrdinalIgnoreCase))
-                return Mouse.current?.TryGetChildControl<ButtonControl>(path.Substring("<Mouse>/".Length));
+                return Mouse.current?.TryGetChildControl<ButtonControl>(ControlName(path, "<Mouse>/"));
             return null;
         }
 
