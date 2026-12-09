@@ -432,7 +432,7 @@ namespace ShardsOfTheRealm.UI
                 node.Frame.color = new Color(tint.r, tint.g, tint.b, dim);
                 node.Icon.color = new Color(dim, dim, dim, state == NodeState.Locked ? 0.6f : 1f);
                 for (var i = 0; i < node.Pips.Length; i++)
-                    node.Pips[i].color = i < level ? GoldText : new Color(0.25f, 0.22f, 0.2f, 0.9f);
+                    SetPip(node.Pips[i], i, level, node.Pips.Length);
             }
             foreach (var (line, parent) in lines)
                 line.color = MetaShop.LevelOf(parent, data) > 0 ? LineOpen : LineLocked;
@@ -631,13 +631,8 @@ namespace ShardsOfTheRealm.UI
             Place(node.Icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(IconSize, IconSize));
 
             node.Pips = new Image[upgrade.MaxLevel];
-            const float pip = 5f;
             for (var i = 0; i < node.Pips.Length; i++)
-            {
-                node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, Color.gray);
-                Place(node.Pips[i].rectTransform, new Vector2(0.5f, 0f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 2f), -4f), new Vector2(pip, pip));
-            }
+                node.Pips[i] = MakePip(rect, i, node.Pips.Length, PipPixels, 0f, -3f, 0f);
 
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = node.Frame;

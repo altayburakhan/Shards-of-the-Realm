@@ -32,7 +32,8 @@ namespace ShardsOfTheRealm.UI
         private const float SocketScale = 4f;
         private const float PortraitNodeSize = 136f;
         private const float PortraitIconSize = 96f;
-        private const float PortraitPip = 12f;
+        /// <summary>Seviye taşı: 9 piksellik çizimin 3 katı.</summary>
+        private const float PortraitPip = PipPixels * 3f;
         private const float PortraitBadge = 40f;
         private const float CardScale = 3.5f;
         /// <summary>
@@ -79,6 +80,8 @@ namespace ShardsOfTheRealm.UI
         private RectTransform buyRect;
         private Text buyWord;
         private Image buyCoin;
+        /// <summary>Tamamlanan gelişimde yazı yerine yeşil onay (SHA-186).</summary>
+        private Image buyCheck;
         private Text buyPrice;
         private RectTransform cardContent;
         private CanvasGroup cardGroup;
@@ -252,6 +255,11 @@ namespace ShardsOfTheRealm.UI
             Place(buyPrice.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140f, 40f));
             buyPrice.rectTransform.pivot = new Vector2(0f, 0.5f);
             PixelTextEffect.Apply(buyPrice).OutlineColor = new Color(0.08f, 0.03f, 0.14f, 1f);
+            var checkSize = new Vector2(CheckPattern[0].Length, CheckPattern.Length) * 5f;
+            buyCheck = HudFactory.Icon(buyRect, "Check", CheckSprite, checkSize);
+            buyCheck.raycastTarget = false;
+            buyCheck.rectTransform.anchoredPosition = new Vector2(0f, 3f);
+            buyCheck.enabled = false;
             buyButton.onClick.AddListener(BuySelected);
             return below + size.y;
         }
@@ -340,14 +348,10 @@ namespace ShardsOfTheRealm.UI
             node.Icon = HudFactory.Icon(rect, "Icon", upgrade.icon, Vector2.one * PortraitIconSize);
             node.Icon.rectTransform.anchoredPosition = new Vector2(0f, 2f);
 
+            // Seviye taşları yuvanın altında hafif bir yay çizer (CampScreen.Pips).
             node.Pips = new Image[upgrade.MaxLevel];
-            const float pip = PortraitPip;
             for (var i = 0; i < node.Pips.Length; i++)
-            {
-                node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, PipEmpty);
-                Place(node.Pips[i].rectTransform, new Vector2(0.5f, 0f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 5f), -20f), new Vector2(pip, pip));
-            }
+                node.Pips[i] = MakePip(rect, i, node.Pips.Length, PortraitPip, 1f, -22f, PipArc);
 
             node.Badge = HudFactory.Icon(rect, "Badge", Art(HomeArt + "home_coin") ?? coin, Vector2.one * PortraitBadge);
             Place(node.Badge.rectTransform, Vector2.one, new Vector2(8f, 6f), Vector2.one * PortraitBadge);
@@ -430,7 +434,7 @@ namespace ShardsOfTheRealm.UI
                     node.Badge.enabled = state == NodeState.Affordable;
                 var level = MetaShop.LevelOf(node.Upgrade, data);
                 for (var i = 0; i < node.Pips.Length; i++)
-                    node.Pips[i].color = i < level ? GoldText : PipEmpty;
+                    SetPip(node.Pips[i], i, level, node.Pips.Length);
             }
 
             if (tabletShown)
@@ -481,7 +485,8 @@ namespace ShardsOfTheRealm.UI
                 case NodeState.Maxed:
                     cardEffect.text = EffectAt(upgrade, current);
                     cardState.text = Colored(Loc.Get("camp.max_level"), GoldHex);
-                    SetBuy(false, Loc.Get("camp.maxed_short"), -1);
+                    SetBuy(false, string.Empty, -1);
+                    buyCheck.enabled = true;
                     break;
                 default:
                     var cost = MetaShop.NextCost(upgrade, data);
@@ -501,11 +506,13 @@ namespace ShardsOfTheRealm.UI
         {
             for (var i = cardPips.childCount - 1; i >= 0; i--)
                 Destroy(cardPips.GetChild(i).gameObject);
-            const float size = 12f;
+            const float size = PipPixels * 3f;
             for (var i = 0; i < total; i++)
             {
-                var pip = HudFactory.Fill(cardPips, "Pip" + i, i < filled ? GoldText : PipEmpty);
-                Place(pip.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(total - 1 - i) * (size + 5f), 0f), Vector2.one * size);
+                var pip = HudFactory.Icon(cardPips, "Pip" + i, PipEmptySprite, Vector2.one * size);
+                pip.raycastTarget = false;
+                SetPip(pip, i, filled, total);
+                Place(pip.rectTransform, new Vector2(1f, 0.5f), new Vector2(-(total - 1 - i) * (size + 1f), 0f), Vector2.one * size);
             }
         }
 
@@ -526,11 +533,13 @@ namespace ShardsOfTheRealm.UI
             cardTargetHeight = cardBaseHeight + tiles * tile;
         }
 
-        /// <summary>"Al [altın] 120" ya da tek kelime (Kilitli, Tamamlandı); fiyat varsa yazı ile altın yan yana ortalanır.</summary>
+        /// <summary>"Al [altın] 120" ya da tek kelime (Kilitli; tamamlanınca onay işareti); fiyat varsa yazı ile altın yan yana ortalanır.</summary>
         private void SetBuy(bool enabled, string word, int price)
         {
             buyButton.interactable = enabled;
             buyWord.text = word;
+            if (buyCheck != null)
+                buyCheck.enabled = false;
             var hasPrice = price >= 0;
             buyCoin.enabled = hasPrice;
             buyPrice.enabled = hasPrice;

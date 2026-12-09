@@ -590,7 +590,6 @@ camp.max_level = Max level
 camp.price = Price: {0} gold
 camp.buy = Buy
 camp.locked_short = Locked
-camp.maxed_short = Maxed
 camp.need_gold = Need {0} more gold
 camp.reset_button = Reset ({0})
 camp.reset_title = Reset upgrades?
