@@ -10,8 +10,8 @@ namespace ShardsOfTheRealm.EditorTools
     /// <summary>
     /// Sprite atlasları (SHA-193): aynı atlastaki sprite'lar tek çizim çağrısında birleşir (telefonda en büyük çizim
     /// kazancı). Zindan karoları ve eşyaları tek atlas, her düşman türü kendi atlası (aynı türden düşmanlar birlikte
-    /// çizilir), efektler, silah / kalkan / odak ve HUD ayrı. Karakter gövdesi, saç, zırh ve cüppe atlasa girmez:
-    /// görünüme göre çalışırken boyanır (SpriteRecolor tüm dokuyu okur). Arayüz resimleri (Kamp, menü) de girmez.
+    /// çizilir), efektler, silah / kalkan / odak, HUD ve ana menü ayrı. Karakter gövdesi, saç, zırh ve cüppe atlasa girmez:
+    /// görünüme göre çalışırken boyanır (SpriteRecolor tüm dokuyu okur). Kamp kartları girmez (kodda dokudan döşenir).
     /// Ayarlar piksel sanatı için: sıkıştırma yok, point filtre, mipmap yok, döndürme ve sıkı paketleme yok (düşman
     /// resimleri arayüz kartlarında da gösterilir; sıkı paketlemede komşu kareler taşardı). Var olan atlasın içeriği
     /// ve ayarları her kurulumda eşitlenir.
@@ -38,6 +38,8 @@ namespace ShardsOfTheRealm.EditorTools
             Make("Items", built, Art + "Characters/Weapons", Art + "Characters/Shields", Art + "Characters/Foci",
                 Art + "Characters/Pickups");
             Make("Hud", built, Art + "UI/Hud", "Assets/_Project/Resources/Hud");
+            // Ana menü (ana ekran sahnesi, kaideler, sınıf armaları; Kamp ve karakter yaratma da ana ekran resimlerini kullanır).
+            Make("Menu", built, "Assets/_Project/Resources/MainMenu", Art + "UI/MainMenu", Art + "UI/Menu");
             foreach (var enemy in AssetDatabase.GetSubFolders(Art + "Characters/Enemies"))
                 Make("Enemy_" + Path.GetFileName(enemy), built, enemy);
             AssetDatabase.SaveAssets();
