@@ -430,7 +430,7 @@ upgrade.physical_resistance.description = Alınan fiziksel hasar -%{0}
 # Kamp gelişimleri
 # ------------------------------------------------------------
 meta.attack.name = Saldırı
-meta.attack.description = +{0} kılıç hasarı
+meta.attack.description = +%{0} kılıç hasarı
 meta.blast_roll.name = Patlayan Takla
 meta.blast_roll.description = Takla bitince çevreye {0} hasar
 meta.blood_leech.name = Kan Emici
@@ -438,11 +438,11 @@ meta.blood_leech.description = Kombo: verdiğin hasarın %{0} kadarı can yenile
 meta.damage_reduction.name = Hasar Azaltma
 meta.damage_reduction.description = %{0} az hasar al
 meta.giant_heart.name = Dev Yürek
-meta.giant_heart.description = +{0} azami can
+meta.giant_heart.description = +%{0} azami can
 meta.gold_scent.name = Altın Kokusu
 meta.gold_scent.description = +%{0} altın
 meta.health.name = Dayanıklılık
-meta.health.description = +{0} azami can
+meta.health.description = +%{0} azami can
 meta.keen_eye.name = Keskin Göz
 meta.keen_eye.description = +%{0} kritik vuruş şansı
 meta.last_breath.name = Son Nefes
@@ -452,11 +452,11 @@ meta.lucky_chest.description = Sandıkta %{0} şansla fazladan bir seçenek
 meta.lucky_escape.name = Şanslı Kaçış
 meta.lucky_escape.description = Düşman vuruşunu taklayla atlatınca {1} sn içindeki öldürmeler +{0} altın
 meta.master_blade.name = Usta Kılıç
-meta.master_blade.description = +{0} kılıç hasarı
+meta.master_blade.description = +%{0} kılıç hasarı
 meta.nimble_body.name = Çevik Beden
 meta.nimble_body.description = Yuvarlanma bekleme -{0} sn
 meta.spell_power.name = Büyü Gücü
-meta.spell_power.description = +{0} büyü hasarı
+meta.spell_power.description = +%{0} büyü hasarı
 meta.triple_array.name = Üçlü Dizilim
 meta.triple_array.description = 3 ya da daha çok elementli atış %{0} güçlü
 meta.wall_spell.name = Duvardan Geçen Büyü
@@ -466,7 +466,7 @@ meta.soul_leech.description = Tepkime hasarının %{0} kadarı can yenilersin
 meta.reaction_wave.name = Tepkime Dalgası
 meta.reaction_wave.description = Tepkime çevresine hasarının %{0} kadarıyla dalga yollar
 meta.master_staff.name = Usta Asa
-meta.master_staff.description = +{0} büyü hasarı
+meta.master_staff.description = +%{0} büyü hasarı
 meta.blink_master.name = Işınlanma Ustası
 meta.blink_master.description = Işınlanma bekleme -{0} sn
 meta.echo_time.name = Uzun Yankı
@@ -544,7 +544,7 @@ meta.star_eye.description = +%{0} kritik vuruş şansı
 meta.quick_word.name = Hızlı Söz
 meta.quick_word.description = +%{0} atış hızı
 meta.star_heart.name = Yıldız Yürek
-meta.star_heart.description = +{0} azami can
+meta.star_heart.description = +%{0} azami can
 
 # ------------------------------------------------------------
 # Parşömenler

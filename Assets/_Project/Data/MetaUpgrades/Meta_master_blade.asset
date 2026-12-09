@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: master_blade
   displayName: "Usta K\u0131l\u0131\xE7"
-  description: "+{0} k\u0131l\u0131\xE7 hasar\u0131"
-  effect: 1
-  valuePerLevel: 3
+  description: '+%{0} kılıç hasarı'
+  effect: 34
+  valuePerLevel: 0.15
   costs: af000000130100009001000026020000d50200009d030000i
   branch: 1
   tier: 3

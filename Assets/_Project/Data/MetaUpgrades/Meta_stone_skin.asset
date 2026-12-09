@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "Ta\u015F Beden"
   description: '%{0} az hasar al'
   effect: 4
-  valuePerLevel: 0.03
+  valuePerLevel: 0.04
   costs: 96000000fa000000770100000d020000bc020000i
   branch: 0
   tier: 3

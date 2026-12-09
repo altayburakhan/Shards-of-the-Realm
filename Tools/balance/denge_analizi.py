@@ -81,6 +81,8 @@ CLASSES = {"savasci": "warrior", "buyucu": "mage"}
 META_TRIPLE_CAST, META_REACTION_LEECH, META_REACTION_WAVE, META_ECHO_DURATION, META_BLINK_PATH = 24, 25, 26, 27, 28
 # SHA-90: Mana Kalkanı (+ Kristal Kalkan), Toprak Zırhı, Su Şifası.
 META_MANA_WARD, META_EARTH_ARMOR, META_WATER_MEND = 29, 30, 31
+# SHA-179: Dayanıklılık / Dev Yürek ve Saldırı / Usta Kılıç oransal (+%can, +%hasar).
+META_HEALTH_PERCENT, META_DAMAGE_PERCENT = 33, 34
 # Yaklaşık: Toprak / Su içeren atışların payı (temel + türetilmiş), Toprak Zırhı'nın açık kalma oranı, kalkanın dövüş
 # başına dolma sayısı (3 sn vurulmayınca dolar).
 EARTH_UPTIME, WATER_SHARE, WARD_REFILLS = 0.5, 0.45, 2.0
@@ -508,6 +510,10 @@ class Build:
                 out.append((S["CritChance"], 0, value, False))
             elif effect == 23:
                 out.append((S["AttackSpeed"], 0, value, False))
+            elif effect == META_HEALTH_PERCENT:
+                out.append((S["MaxHealth"], 1, 1 + value, False))
+            elif effect == META_DAMAGE_PERCENT:
+                out.append((S["AttackDamage"], 1, 1 + value, False))
         return out
 
     def stats(self):

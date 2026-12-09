@@ -61,6 +61,12 @@ namespace ShardsOfTheRealm.World
                     case MetaEffect.AttackDamage:
                         modifiers.Add(new StatModifier(PlayerStat.AttackDamage, StatOperation.Add, value));
                         break;
+                    case MetaEffect.MaxHealthPercent:
+                        modifiers.Add(new StatModifier(PlayerStat.MaxHealth, StatOperation.Multiply, 1f + value));
+                        break;
+                    case MetaEffect.AttackDamagePercent:
+                        modifiers.Add(new StatModifier(PlayerStat.AttackDamage, StatOperation.Multiply, 1f + value));
+                        break;
                     case MetaEffect.DodgeCooldown:
                         modifiers.Add(new StatModifier(PlayerStat.DodgeCooldown, StatOperation.Add, value));
                         break;

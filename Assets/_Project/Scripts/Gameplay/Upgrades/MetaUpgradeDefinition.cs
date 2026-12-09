@@ -69,6 +69,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         WaterMend,
         /// <summary>Yankı Kaçışı: bölüm başına bir ölümcül vuruşu savuşturur, yerinde büyü tekrarlayan Yankı hayaleti kalır.</summary>
         EchoEscape,
+        // SHA-179: sabit değerler oyun sonunda eriyordu (bölüm 24'te vuruş ~60, can ~220); temel değerler artık oransal.
+        /// <summary>Azami can (+oran; 0.08 = %8).</summary>
+        MaxHealthPercent,
+        /// <summary>Saldırı / büyü hasarı (+oran; 0.08 = %8).</summary>
+        AttackDamagePercent,
     }
 
     /// <summary>
@@ -88,7 +93,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public float valuePerLevel = 1f;
         [Tooltip("Seviye fiyatları: ilk eleman 1. seviye. Seviye sayısı bu listenin uzunluğu.")]
         public List<int> costs = new List<int>();
-        [Tooltip("Ağaçtaki sütun (0 Dayanıklılık, 1 Saldırı, 2 Hazine, 3 Takla).")]
+        [Tooltip("Ağaçtaki sütun (0 Dayanıklılık, 1 Saldırı, 2 Hazine).")]
         public int branch;
         [Tooltip("Ağaçtaki satır: 0 dalın temeli, 1 temelin üstü, 2 ve 3 kesişimler.")]
         public int tier;
@@ -115,7 +120,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                                  effect == MetaEffect.ComboShockwave || effect == MetaEffect.CritChance ||
                                  effect == MetaEffect.MoveSpeed || effect == MetaEffect.AttackSpeed ||
                                  effect == MetaEffect.EarthArmor || effect == MetaEffect.TripleCastDamage ||
-                                 effect == MetaEffect.ReactionLifesteal || effect == MetaEffect.ReactionWave;
+                                 effect == MetaEffect.ReactionLifesteal || effect == MetaEffect.ReactionWave ||
+                                 effect == MetaEffect.MaxHealthPercent || effect == MetaEffect.AttackDamagePercent;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);

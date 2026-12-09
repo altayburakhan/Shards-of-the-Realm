@@ -428,7 +428,7 @@ upgrade.wide_range.tier3 = Swing angle +{0}°\nAttack range +{1} units
 # Camp upgrades
 # ------------------------------------------------------------
 meta.attack.name = Attack
-meta.attack.description = +{0} sword damage
+meta.attack.description = +{0}% sword damage
 meta.blast_roll.name = Blast Roll
 meta.blast_roll.description = {0} damage around you when a roll ends
 meta.blood_leech.name = Blood Leech
@@ -436,11 +436,11 @@ meta.blood_leech.description = Combo: heal for {0}% of the damage dealt
 meta.damage_reduction.name = Damage Reduction
 meta.damage_reduction.description = Take {0}% less damage
 meta.giant_heart.name = Giant Heart
-meta.giant_heart.description = +{0} max health
+meta.giant_heart.description = +{0}% max health
 meta.gold_scent.name = Scent of Gold
 meta.gold_scent.description = +{0}% gold
 meta.health.name = Vitality
-meta.health.description = +{0} max health
+meta.health.description = +{0}% max health
 meta.keen_eye.name = Keen Eye
 meta.keen_eye.description = +{0}% critical hit chance
 meta.last_breath.name = Last Breath
@@ -450,11 +450,11 @@ meta.lucky_chest.description = {0}% chance for an extra choice in chests
 meta.lucky_escape.name = Lucky Escape
 meta.lucky_escape.description = Dodge an enemy hit with a roll: kills within {1} s drop +{0} gold
 meta.master_blade.name = Master Blade
-meta.master_blade.description = +{0} sword damage
+meta.master_blade.description = +{0}% sword damage
 meta.nimble_body.name = Nimble Body
 meta.nimble_body.description = Roll cooldown -{0} s
 meta.spell_power.name = Spell Power
-meta.spell_power.description = +{0} spell damage
+meta.spell_power.description = +{0}% spell damage
 meta.triple_array.name = Triple Array
 meta.triple_array.description = Casts with 3 or more elements deal {0}% more
 meta.wall_spell.name = Wall-Piercing Magic
@@ -464,7 +464,7 @@ meta.soul_leech.description = Heal {0}% of reaction damage
 meta.reaction_wave.name = Reaction Wave
 meta.reaction_wave.description = Reactions send out a wave dealing {0}% of their damage
 meta.master_staff.name = Master Staff
-meta.master_staff.description = +{0} spell damage
+meta.master_staff.description = +{0}% spell damage
 meta.blink_master.name = Blink Master
 meta.blink_master.description = Blink cooldown -{0} s
 meta.echo_time.name = Lasting Echo
@@ -542,7 +542,7 @@ meta.star_eye.description = +{0}% critical hit chance
 meta.quick_word.name = Quick Word
 meta.quick_word.description = +{0}% casting speed
 meta.star_heart.name = Star Heart
-meta.star_heart.description = +{0} max health
+meta.star_heart.description = +{0}% max health
 
 # ------------------------------------------------------------
 # Scrolls

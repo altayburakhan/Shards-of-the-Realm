@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: attack
   displayName: "Sald\u0131r\u0131"
-  description: "+{0} k\u0131l\u0131\xE7 hasar\u0131"
-  effect: 1
-  valuePerLevel: 1
+  description: '+%{0} kılıç hasarı'
+  effect: 34
+  valuePerLevel: 0.08
   costs: 2800000073000000d200000040010000c2010000i
   branch: 1
   tier: 0
