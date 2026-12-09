@@ -23,7 +23,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Dock ve yazı levhalarında bir sanat pikseli bu kadar tuval birimi (dik tuval 800 genişlik).</summary>
         public const float DockScale = 1.5f;
         public const float KitScale = 2f;
-        public const float CrestScale = 5f;
+        public const float CrestScale = 3.75f;
         public const float IconScale = 3f;
         public const float HubIconScale = 5f;
         /// <summary>Geri tuşuna ikinci basışın çıkış sayıldığı süre.</summary>
@@ -46,12 +46,13 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Dock çiziminde göbeğin ortası (sol üstten piksel).</summary>
         private static readonly Vector2 DockHub = new Vector2(260f, 90.5f);
         /// <summary>Sınıf sahnesinin içeriğinin sığması için gereken yükseklik (daha kısa ekranda küçülür).</summary>
-        private const float StageNeed = 680f;
+        private const float StageNeed = 600f;
         /// <summary>Armanın ortası (sahne içeriğinin ortasına göre); kaide altında, levha onun altında.</summary>
-        private const float CrestY = 120f;
-        public const float PedestalScale = 3f;
+        private const float CrestY = 95f;
+        public const float PedestalScale = 2.25f;
         private const float LogoBottom = 430f;
-        private static readonly Color HomeVeil = new Color(0.02f, 0.01f, 0.05f, 0.42f);
+        // SHA-184: perde ince; asıl karartma kenar kararması (MainMenuScreen.HomeLight).
+        private static readonly Color HomeVeil = new Color(0.02f, 0.01f, 0.05f, 0.2f);
         private static readonly Color TabLabel = new Color(0.86f, 0.82f, 0.95f);
 
         private RectTransform home;
@@ -100,6 +101,7 @@ namespace ShardsOfTheRealm.UI
             // Güvenli alanın dışını da örtsün.
             veilRect.offsetMin = new Vector2(0f, -400f);
             veilRect.offsetMax = new Vector2(0f, 400f);
+            BuildHomeLight(veil);
 
             BuildTopBar();
             MoveLogoToHome();
@@ -241,7 +243,7 @@ namespace ShardsOfTheRealm.UI
             playRect = HudFactory.Rect(home, "Hub", new Vector2(0.5f, 0f), Vector2.zero, size);
             playRect.pivot = new Vector2(0.5f, 0.5f);
             playRect.anchoredPosition = new Vector2(0f, HubCenterY);
-            playGlow = HudFactory.Icon(playRect, "Glow", HomeGlow, size * 1.45f);
+            playGlow = HudFactory.Icon(playRect, "Glow", SoftGlow, size * 1.3f);
             playGlow.preserveAspect = false;
             playGlow.raycastTarget = false;
             playGlow.rectTransform.anchoredPosition = Vector2.zero;
@@ -291,14 +293,14 @@ namespace ShardsOfTheRealm.UI
             {
                 var pedestal = HudFactory.Icon(stageContent, "Pedestal", pedestalArt, pedestalArt.rect.size * PedestalScale);
                 pedestal.raycastTarget = false;
-                pedestal.rectTransform.anchoredPosition = new Vector2(0f, -120f);
+                pedestal.rectTransform.anchoredPosition = new Vector2(0f, -95f);
             }
-            pedestalGlow = HudFactory.Icon(stageContent, "PedestalGlow", HomeGlow, new Vector2(400f, 110f));
+            pedestalGlow = HudFactory.Icon(stageContent, "PedestalGlow", HomeGlow, new Vector2(300f, 82f));
             pedestalGlow.preserveAspect = false;
             pedestalGlow.raycastTarget = false;
-            pedestalGlow.rectTransform.anchoredPosition = new Vector2(0f, -40f);
+            pedestalGlow.rectTransform.anchoredPosition = new Vector2(0f, -35f);
 
-            crestGlow = HudFactory.Icon(stageContent, "Glow", HomeGlow, Vector2.one * 470f);
+            crestGlow = HudFactory.Icon(stageContent, "Glow", SoftGlow, Vector2.one * 380f);
             crestGlow.preserveAspect = false;
             crestGlow.raycastTarget = false;
             crestGlow.rectTransform.anchoredPosition = new Vector2(0f, CrestY);
@@ -306,20 +308,20 @@ namespace ShardsOfTheRealm.UI
             homeCrest = HudFactory.Icon(stageContent, "Crest", null, Vector2.one * 64f * CrestScale);
             homeCrest.raycastTarget = false;
             crestRect = homeCrest.rectTransform;
-            homeLock = HudFactory.Icon(crestRect, "Lock", padlockSprite, Vector2.one * 64f * 2f);
+            homeLock = HudFactory.Icon(crestRect, "Lock", padlockSprite, Vector2.one * 64f * 1.5f);
             homeLock.raycastTarget = false;
             homeLock.rectTransform.anchoredPosition = Vector2.zero;
 
-            var left = ArrowButton("Prev", "home_arrow_left", new Vector2(-300f, 60f));
+            var left = ArrowButton("Prev", "home_arrow_left", new Vector2(-250f, 45f));
             left.onClick.AddListener(() => ShowHomeClass(-1));
-            var right = ArrowButton("Next", "home_arrow_right", new Vector2(300f, 60f));
+            var right = ArrowButton("Next", "home_arrow_right", new Vector2(250f, 45f));
             right.onClick.AddListener(() => ShowHomeClass(1));
 
             var plateSprite = HomeSprite("home_plate");
             var plateSize = plateSprite != null ? plateSprite.rect.size * KitScale : new Vector2(290f, 82f);
             var plate = HudFactory.Icon(stageContent, "Plate", plateSprite, plateSize);
             plate.raycastTarget = false;
-            plate.rectTransform.anchoredPosition = new Vector2(0f, -262f);
+            plate.rectTransform.anchoredPosition = new Vector2(0f, -205f);
             homeName = HudFactory.Label(plate.rectTransform, "Name", font, 32, TextAnchor.MiddleCenter, Color.white);
             homeName.raycastTarget = false;
             UiFactory.Stretch(homeName.rectTransform);
@@ -329,7 +331,7 @@ namespace ShardsOfTheRealm.UI
             homeRole = HudFactory.Label(stageContent, "Role", font, 24, TextAnchor.UpperCenter, RoleColor);
             homeRole.raycastTarget = false;
             homeRole.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Center(homeRole.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -340f), new Vector2(680f, 70f));
+            Center(homeRole.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -280f), new Vector2(680f, 70f));
             PixelTextEffect.Apply(homeRole);
         }
 
@@ -391,8 +393,9 @@ namespace ShardsOfTheRealm.UI
                 homeLock.gameObject.SetActive(!option.Unlocked);
                 homeName.text = option.Name;
                 homeRole.text = option.Unlocked ? option.Detail("role") : option.Description;
-                crestGlow.color = WithAlpha(Color.Lerp(CrystalViolet, option.Accent, 0.45f), 1f);
-                pedestalGlow.color = WithAlpha(Color.Lerp(CrystalViolet, option.Accent, 0.3f), 1f);
+                crestGlow.color = WithAlpha(Color.Lerp(CrystalViolet, option.Accent, 0.45f), 0.55f);
+                pedestalGlow.color = WithAlpha(Color.Lerp(CrystalViolet, option.Accent, 0.3f), 0.8f);
+                TintHomeLight(option.Accent);
             }
             if (playButton != null)
                 playButton.interactable = option.Unlocked;
@@ -448,15 +451,18 @@ namespace ShardsOfTheRealm.UI
             crestSlide = Mathf.MoveTowards(crestSlide, 0f, delta * 5f);
             lockedShake = Mathf.MoveTowards(lockedShake, 0f, delta * 2.5f);
             var shake = Mathf.Sin(time * 60f) * 14f * lockedShake;
-            crestRect.anchoredPosition = new Vector2(crestSlide * 180f + shake, CrestY + Mathf.Sin(time * 1.6f) * 8f);
+            // Ritimler ayrı: arma 1,1, hale 0,8, kaide 0,6 hızında (aynı nabız sabit görüntü gibi algılanıyordu).
+            crestRect.anchoredPosition = new Vector2(crestSlide * 180f + shake, CrestY + Mathf.Sin(time * 1.1f) * 7f);
             var crestColor = homeCrest.color;
             crestColor.a = 1f - Mathf.Abs(crestSlide) * 0.9f;
             homeCrest.color = crestColor;
-            crestGlow.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(time * 1.6f));
-            pedestalGlow.rectTransform.localScale = new Vector3(1f + 0.05f * Mathf.Sin(time * 1.6f), 1f, 1f);
+            crestGlow.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(time * 0.8f + 0.9f));
+            pedestalGlow.rectTransform.localScale = new Vector3(1f + 0.05f * Mathf.Sin(time * 0.6f + 2.1f), 1f, 1f);
             var beat = playButton.interactable ? 0.03f * Mathf.Max(0f, Mathf.Sin(time * 3.2f)) : 0f;
             playRect.localScale = Vector3.one * (1f + beat);
-            playGlow.color = WithAlpha(CrystalViolet, playButton.interactable ? 0.75f + 0.25f * Mathf.Sin(time * 3.2f) : 0f);
+            playGlow.color = WithAlpha(Color.Lerp(CrystalViolet, HubGold, 0.3f),
+                playButton.interactable ? 0.38f + 0.14f * Mathf.Sin(time * 3.2f) : 0f);
+            UpdateHomeLight(time);
 
             // Kısa ekranda sınıf sahnesi sığacak kadar küçülür.
             var height = stage.rect.height;
