@@ -1446,6 +1446,11 @@ namespace ShardsOfTheRealm.UI
 
         public void RefreshSkills()
         {
+            if (mobileShell)
+            {
+                RefreshMobileSkills();
+                return;
+            }
             shownSkills.Clear();
             skillBackgrounds.Clear();
             Clear(skillList.Content);
@@ -1510,6 +1515,8 @@ namespace ShardsOfTheRealm.UI
             if (shownSkills.Count == 0)
                 return;
             selectedSkill = Mathf.Clamp(index, 0, shownSkills.Count - 1);
+            if (mobileShell)
+                HighlightMobileSkills(selectedSkill, false);
             for (var i = 0; i < skillBackgrounds.Count; i++)
                 Highlight(skillBackgrounds[i], i == selectedSkill);
             if (spellbookBackground != null)
@@ -1582,6 +1589,8 @@ namespace ShardsOfTheRealm.UI
                 Highlight(skillBackgrounds[i], false);
             if (spellbookBackground != null)
                 Highlight(spellbookBackground, true);
+            if (mobileShell)
+                HighlightMobileSkills(-1, true);
             var content = skillDetail.Content;
             Clear(content);
             Header(content, MageCasting.ElementIcon(MagicElement.Steam), Loc.Get("spellbook.title"), TitleColor,
@@ -1699,6 +1708,10 @@ namespace ShardsOfTheRealm.UI
             WatchMobileLayout();
             if (mobileShell && IsOpen && CurrentTab == Tab.Inventory)
                 FitMobileInventory();
+            if (mobileShell && IsOpen && CurrentTab == Tab.Map)
+                MobileMapInput();
+            if (mobileShell && IsOpen && CurrentTab == Tab.Skills)
+                FitMobileSkills();
             // Tuşlar penceresi açıkken (ya da Esc ile bu karede kapandıysa) kısayollar ve Esc / B ona ait.
             if (KeyBindingsWindow.BlocksBack)
             {

@@ -398,6 +398,34 @@ namespace ShardsOfTheRealm.UI
 
         public static Sprite CrossGlyph => Pattern("cross", CrossPattern, Outline);
 
+        // Yakınlaştırma işaretleri (harita, SHA-195): kalın artı ve eksi.
+        private static readonly string[] PlusPattern =
+        {
+            "...OOOOO...",
+            "...OWWWO...",
+            "...OWWWO...",
+            "OOOOWWWOOOO",
+            "OWWWWWWWWWO",
+            "OWWWWWWWWWO",
+            "OSSSWWWSSSO",
+            "OOOOWWWOOOO",
+            "...OWWWO...",
+            "...OSSSO...",
+            "...OOOOO...",
+        };
+
+        private static readonly string[] MinusPattern =
+        {
+            "OOOOOOOOOOO",
+            "OWWWWWWWWWO",
+            "OWWWWWWWWWO",
+            "OSSSSSSSSSO",
+            "OOOOOOOOOOO",
+        };
+
+        public static Sprite PlusGlyph => Pattern("plus", PlusPattern, Outline);
+        public static Sprite MinusGlyph => Pattern("minus", MinusPattern, Outline);
+
         /// <summary>Kalıptan sprite: O kontur, W beyaz, S açık gri-mor gölge, nokta saydam.</summary>
         private static Sprite Pattern(string key, string[] pattern, Color outline)
         {

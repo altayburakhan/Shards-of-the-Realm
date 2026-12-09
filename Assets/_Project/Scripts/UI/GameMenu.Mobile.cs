@@ -16,9 +16,6 @@ namespace ShardsOfTheRealm.UI
         private const float MobileArtUnit = 4f;
         /// <summary>Dik düzenin genişliği (Fine birimi).</summary>
         private const float MobileWidth = 800f;
-        /// <summary>Harita / yetenek / ayar sayfalarının eski (pencere içi) boyu: bölgeye sığacak şekilde küçülür.</summary>
-        private static readonly Vector2 LegacyPageSize =
-            new Vector2(PortraitWindowWidth * Fine - 2f * ContentInset, PortraitWindowHeight * Fine - ContentTop - ContentBottom);
         private static readonly Color MobileBackdrop = new Color(0.035f, 0.024f, 0.06f, 0.94f);
 
         /// <summary>Menü telefon düzeninde mi kuruldu (kurulurken bakılır; ekran dönerse yeniden kurulur).</summary>
@@ -67,29 +64,13 @@ namespace ShardsOfTheRealm.UI
             // Sekme çubuğu sayfaların önünde (yükselen altın düğme içeriğin kenarına binebilir).
             mobileRegion.SetSiblingIndex(inner.Find("Nav").GetSiblingIndex());
 
+            // Her sayfa bölgenin tam boyunda, içerik genişliğinde; hepsi aynı mobil dilde.
             for (var i = 0; i < TabLabels.Length; i++)
-            {
-                if ((Tab)i == Tab.Inventory)
-                {
-                    // Envanter bölgenin tamamını kullanır (kendi düzeni).
-                    var full = HudFactory.Rect(mobileRegion, "Page" + (Tab)i, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-                    full.anchorMin = new Vector2(0.5f, 0f);
-                    full.anchorMax = new Vector2(0.5f, 1f);
-                    full.sizeDelta = new Vector2(MobileContentWidth, 0f);
-                    pages.Add(full.gameObject);
-                    continue;
-                }
-                var page = HudFactory.Rect(mobileRegion, "Page" + (Tab)i, new Vector2(0.5f, 0.5f), Vector2.zero, LegacyPageSize);
-                page.gameObject.AddComponent<FitInParent>().Size = LegacyPageSize;
-                pages.Add(page.gameObject);
-            }
-
+                pages.Add(MobilePage((Tab)i).gameObject);
             BuildMobileInventory((RectTransform)pages[(int)Tab.Inventory].transform);
-            BuildMap((RectTransform)pages[(int)Tab.Map].transform);
-            BuildSkills((RectTransform)pages[(int)Tab.Skills].transform);
-            BuildSettings((RectTransform)pages[(int)Tab.Settings].transform);
-            foreach (var page in pages)
-                page.GetComponent<FitInParent>()?.Fit();
+            BuildMobileMap((RectTransform)pages[(int)Tab.Map].transform);
+            BuildMobileSkills((RectTransform)pages[(int)Tab.Skills].transform);
+            BuildMobileSettings((RectTransform)pages[(int)Tab.Settings].transform);
         }
 
         /// <summary>Üst şerit: ortada altın yazılı koyu levha (açık sekmenin adı), sağda yuvarlak mor kapatma düğmesi.</summary>
