@@ -20,21 +20,25 @@ namespace ShardsOfTheRealm.UI
         private const string HomeArt = "MainMenu/Home/";
         private const float KitScale = 2f;
         private const float CardScale = 3.5f;
-        private const float BuyScale = 2.5f;
-        private const float PedestalScale = 3f;
-        /// <summary>Önizleme: sprite pikseli başına 5 birim (PreviewScale 3 × 5/3).</summary>
-        private const float PreviewZoom = 5f / 3f;
+        private const float BuyScale = 3f;
+        private const float PedestalScale = 4f;
+        /// <summary>Önizleme: sprite pikseli başına 8 birim (PreviewScale 3 × 8/3); sahne boş alana göre küçülür.</summary>
+        private const float PreviewZoom = 8f / 3f;
+        /// <summary>Karakterin ayaklarından tepesine (topuz dahil) sprite pikseli.</summary>
+        private const float CharacterPixels = 74f;
+        /// <summary>Üstte geri oku ve başlığa bırakılan yer.</summary>
+        private const float TopReserve = 125f;
         /// <summary>Kart çiziminin kenarları (Kamp ile aynı) ve döşenen desen boyu.</summary>
         private static readonly Vector4 CardBorder = new Vector4(14f, 20f, 14f, 22f);
-        private const float CardTiles = 5f;
+        private const float CardTiles = 6f;
         private const float CardTilePixels = 22f;
         private const float BottomMargin = 40f;
         private const float BuyOverlap = 30f;
         /// <summary>Renk taşı 11 piksel, 4 katı; aralarında boşluk.</summary>
         private const int SwatchPixels = 11;
-        private const float SwatchUnit = 4f;
-        private const float SwatchGap = 14f;
-        private const float RowGap = 122f;
+        private const float SwatchUnit = 6f;
+        private const float SwatchGap = 10f;
+        private const float RowGap = 140f;
 
         private static readonly Color CardText = new Color(0.9f, 0.88f, 0.96f);
         private static readonly Color RowLabel = new Color(0.7f, 0.64f, 0.82f);
@@ -42,6 +46,10 @@ namespace ShardsOfTheRealm.UI
         private static readonly Color Outline = new Color(0.07f, 0.04f, 0.11f, 1f);
 
         private Image stageGlow;
+        private RectTransform portraitArea;
+        private RectTransform portraitStage;
+        private float stageBase;
+        private float stageNeed;
 
         /// <summary>Telefon düzenini kurar: sahnedeki yatay paneli gizler, önizleme ve seçimler yeni öğelere bağlanır.</summary>
         private void BuildPortrait()
@@ -120,10 +128,10 @@ namespace ShardsOfTheRealm.UI
             var pedestalArt = Resources.Load<Sprite>(HomeArt + "home_pedestal");
             var pedestalSize = pedestalArt != null ? pedestalArt.rect.size * PedestalScale : new Vector2(300f, 120f);
 
-            stageGlow = HudFactory.Icon(stage, "Glow", MainMenuScreen.SoftGlow, new Vector2(540f, 540f));
+            stageGlow = HudFactory.Icon(stage, "Glow", MainMenuScreen.SoftGlow, new Vector2(760f, 760f));
             stageGlow.preserveAspect = false;
             stageGlow.raycastTarget = false;
-            stageGlow.rectTransform.anchoredPosition = new Vector2(0f, pedestalSize.y + 190f);
+            stageGlow.rectTransform.anchoredPosition = new Vector2(0f, pedestalSize.y + 280f);
             stageGlow.color = WithAlpha(StageGlow, 0.3f);
 
             var pedestal = HudFactory.Icon(stage, "Pedestal", pedestalArt, pedestalSize);
@@ -148,11 +156,16 @@ namespace ShardsOfTheRealm.UI
             hairMaterial = null;
 
             // Oklar karakterin gövdesi hizasında.
-            var arrowY = feet.y + 20f;
+            var arrowY = feet.y - 90f;
+            portraitArea = area;
+            portraitStage = stage;
+            stageBase = cardTop + 30f;
+            stageNeed = pedestalSize.y * 0.78f + CharacterPixels * PreviewScale * PreviewZoom + 20f;
+            FitStage();
             rotateArrows = new[]
             {
-                KitArrow(stage, "RotateLeft", "home_arrow_left", new Vector2(-290f, arrowY), KitScale),
-                KitArrow(stage, "RotateRight", "home_arrow_right", new Vector2(290f, arrowY), KitScale),
+                KitArrow(stage, "RotateLeft", "home_arrow_left", new Vector2(-380f, arrowY), KitScale * 1.3f),
+                KitArrow(stage, "RotateRight", "home_arrow_right", new Vector2(380f, arrowY), KitScale * 1.3f),
             };
         }
 
@@ -172,17 +185,17 @@ namespace ShardsOfTheRealm.UI
                 HudFactory.Sliced(card, "Face", tiled, true, CardScale);
             }
 
-            var y = -80f;
+            var y = -78f;
             RowTitle(card, "StyleLabel", "creation.hair", y);
-            styleName = HudFactory.Label(card, "StyleName", font, 24, TextAnchor.MiddleCenter, CardText);
+            styleName = HudFactory.Label(card, "StyleName", font, 32, TextAnchor.MiddleCenter, CardText);
             styleName.horizontalOverflow = HorizontalWrapMode.Overflow;
             styleName.raycastTarget = false;
-            Anchor(styleName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y - 44f), new Vector2(320f, 40f));
+            Anchor(styleName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y - 54f), new Vector2(360f, 48f));
             PixelTextEffect.Apply(styleName);
             styleArrows = new[]
             {
-                KitArrow(card, "StylePrev", "home_arrow_left", new Vector2(-190f, y - 44f), 1f, new Vector2(0.5f, 1f)),
-                KitArrow(card, "StyleNext", "home_arrow_right", new Vector2(190f, y - 44f), 1f, new Vector2(0.5f, 1f)),
+                KitArrow(card, "StylePrev", "home_arrow_left", new Vector2(-215f, y - 54f), 1.4f, new Vector2(0.5f, 1f)),
+                KitArrow(card, "StyleNext", "home_arrow_right", new Vector2(215f, y - 54f), 1.4f, new Vector2(0.5f, 1f)),
             };
 
             y -= RowGap;
@@ -190,15 +203,15 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(hairRow);
             hairColorRow = hairRow.gameObject.AddComponent<CanvasGroup>();
             RowTitle(hairRow, "HairColorLabel", "creation.hair_color", y);
-            hairSwatches = PortraitSwatches(hairRow, "Hair", AppearancePalette.HairColors, y - 46f);
+            hairSwatches = PortraitSwatches(hairRow, "Hair", AppearancePalette.HairColors, y - 56f);
 
             y -= RowGap;
             RowTitle(card, "EyeColorLabel", "creation.eye_color", y);
-            eyeSwatches = PortraitSwatches(card, "Eye", AppearancePalette.EyeColors, y - 46f);
+            eyeSwatches = PortraitSwatches(card, "Eye", AppearancePalette.EyeColors, y - 56f);
 
             y -= RowGap;
             RowTitle(card, "SkinColorLabel", "creation.skin_color", y);
-            skinSwatches = PortraitSwatches(card, "Skin", AppearancePalette.SkinTones, y - 46f);
+            skinSwatches = PortraitSwatches(card, "Skin", AppearancePalette.SkinTones, y - 56f);
             return below + size.y;
         }
 
@@ -217,7 +230,7 @@ namespace ShardsOfTheRealm.UI
             var colors = startButton.colors;
             colors.pressedColor = new Color(0.78f, 0.72f, 0.9f, 1f);
             startButton.colors = colors;
-            var label = HudFactory.Label(start, "Label", font, 26, TextAnchor.MiddleCenter, Color.white);
+            var label = HudFactory.Label(start, "Label", font, 32, TextAnchor.MiddleCenter, Color.white);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.raycastTarget = false;
             UiFactory.Stretch(label.rectTransform);
@@ -227,13 +240,13 @@ namespace ShardsOfTheRealm.UI
 
             // Rastgele: yuvada zar (yazısız).
             var socketArt = Resources.Load<Sprite>(CampArt + "camp_socket");
-            var socketSize = socketArt != null ? socketArt.rect.size * 2.2f : new Vector2(75f, 81f);
+            var socketSize = socketArt != null ? socketArt.rect.size * 2.8f : new Vector2(75f, 81f);
             var dice = HudFactory.Rect(area, "Random", new Vector2(0.5f, 0f),
-                new Vector2(-size.x * 0.5f - 70f, bottom + size.y * 0.5f), socketSize);
+                new Vector2(-size.x * 0.5f - 80f, bottom + size.y * 0.5f), socketSize);
             dice.pivot = new Vector2(0.5f, 0.5f);
             var socket = HudFactory.Icon(dice, "Socket", socketArt, socketSize);
             socket.raycastTarget = true;
-            var icon = HudFactory.Icon(dice, "Dice", DiceSprite, new Vector2(DicePattern[0].Length, DicePattern.Length) * 4f);
+            var icon = HudFactory.Icon(dice, "Dice", DiceSprite, new Vector2(DicePattern[0].Length, DicePattern.Length) * 5f);
             icon.raycastTarget = false;
             icon.rectTransform.anchoredPosition = new Vector2(0f, 2f);
             randomButton = dice.gameObject.AddComponent<Button>();
@@ -243,7 +256,7 @@ namespace ShardsOfTheRealm.UI
 
         private void RowTitle(RectTransform parent, string name, string key, float y)
         {
-            var text = HudFactory.Label(parent, name, font, 20, TextAnchor.MiddleCenter, RowLabel);
+            var text = HudFactory.Label(parent, name, font, 26, TextAnchor.MiddleCenter, RowLabel);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.raycastTarget = false;
             Anchor(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(500f, 30f));
@@ -308,9 +321,26 @@ namespace ShardsOfTheRealm.UI
         {
             if (stageGlow == null)
                 return;
+            FitStage();
             var breath = 0.5f + 0.5f * Mathf.Sin(time * 1.2f);
             stageGlow.color = WithAlpha(StageGlow, 0.22f + 0.12f * breath);
             stageGlow.rectTransform.localScale = Vector3.one * (0.95f + 0.07f * breath);
+        }
+
+        /// <summary>
+        /// Sahne (kaide, karakter, oklar) kart ile başlık arasındaki boşluğu doldurur: sığmazsa küçülür, boşluk fazlaysa
+        /// ortalanır. Ekran oranı her telefonda farklı (9:16 ... 9:21), her karede bakılır.
+        /// </summary>
+        private void FitStage()
+        {
+            if (portraitStage == null || portraitArea == null)
+                return;
+            var free = portraitArea.rect.height - TopReserve - SafeTop() - stageBase;
+            if (free <= 1f)
+                return;
+            var scale = Mathf.Min(1f, free / stageNeed);
+            portraitStage.localScale = Vector3.one * scale;
+            portraitStage.anchoredPosition = new Vector2(0f, stageBase + (free - stageNeed * scale) * 0.5f);
         }
 
         private float SafeTop() => SafeInset(Screen.height - Screen.safeArea.yMax);
