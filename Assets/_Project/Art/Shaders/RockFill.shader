@@ -1,7 +1,7 @@
 // Duvar ve kaya karoları için ışıklı sprite: görseldeki anahtar renkli (tam magenta, 255,0,255) pikseller, dünya
 // konumuna göre tek bir kesintisiz kaya dokusundan (_RockTex, _RockSize birimde bir tekrar) boyanır. Böylece duvar
 // üstleri, derindeki kaya ve köşe dolguları karo sınırı göstermeden aynı kaya kütlesi olur; kenar çizgileri ve tuğla yüz
-// karonun kendi renginde kalır. URP'nin Sprite-Lit-Default'u örnek alındı (ışık, aynalama ve renk aynı).
+// karonun kendi renginde kalır. _RockTint kaya dokusunu tonlar (atmosfer katmanı derindeki kayayı koyulaştırır, SHA-190). URP'nin Sprite-Lit-Default'u örnek alındı (ışık, aynalama ve renk aynı).
 Shader "Shards/RockFill"
 {
     Properties
@@ -11,6 +11,7 @@ Shader "Shards/RockFill"
         _NormalMap("Normal Map", 2D) = "bump" {}
         _RockTex("Rock", 2D) = "gray" {}
         _RockSize("Rock Size (units)", Float) = 12
+        _RockTint("Rock Tint", Color) = (1,1,1,1)
         [HideInInspector] _Color("Tint", Color) = (1,1,1,1)
     }
 
@@ -64,6 +65,7 @@ Shader "Shards/RockFill"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float _RockSize;
+                half4 _RockTint;
             CBUFFER_END
 
             Varyings RockVertex(Attributes input)
@@ -85,7 +87,7 @@ Shader "Shards/RockFill"
             {
                 half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 if (texel.a > 0.5 && texel.r > 0.99 && texel.g < 0.01 && texel.b > 0.99)
-                    texel.rgb = SAMPLE_TEXTURE2D(_RockTex, sampler_RockTex, frac(input.worldXY / _RockSize)).rgb;
+                    texel.rgb = SAMPLE_TEXTURE2D(_RockTex, sampler_RockTex, frac(input.worldXY / _RockSize)).rgb * _RockTint.rgb;
                 const half4 main = input.color * texel;
                 const half4 mask = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, input.uv);
 
