@@ -37,13 +37,16 @@ namespace ShardsOfTheRealm.UI
         private const float PageSwapDistance = 260f;
         private const float MeltSeconds = 0.45f;
         private const float RiseSeconds = 1.4f;
-        private const float ItemGridCell = 92f;
+        private const float ItemGridCell = 84f;
         /// <summary>
-        /// Pota ızgarası envanter gibi sabit yuvalı (SHA-187): 7 sütun, en az 2 sıra; eşyalar baştan dolar, kalanı boş yuva.
-        /// Eşya çoksa sıra eklenir, ızgara kayar.
+        /// Pota ızgarası envanter gibi sabit yuvalı (SHA-187): 8 sütun, en az 5 sıra (40 yuva); eşyalar baştan dolar, kalanı
+        /// boş yuva. Pencerede ~3,5 sıra görünür, ızgara kayar; eşya çoksa sıra eklenir.
         /// </summary>
-        private const int CrucibleColumns = 7;
-        private const int CrucibleMinRows = 2;
+        private const int CrucibleColumns = 8;
+        private const int CrucibleMinRows = 5;
+        /// <summary>Izgara penceresi: kaidenin altından kartın üstüne kadar.</summary>
+        private const float CrucibleViewBottom = 525f;
+        private const float CrucibleViewHeight = 320f;
         private static readonly Color EmptySlot = new Color(0.5f, 0.46f, 0.58f, 1f);
         private static readonly Color SlotHollowColor = new Color(0.03f, 0.015f, 0.05f, 0.9f);
         private static readonly SmithyTab[] MobileTabOrder = { SmithyTab.Items, SmithyTab.Workshop, SmithyTab.Materials };
@@ -456,7 +459,8 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildMobileCrucible(RectTransform page)
         {
-            var view = HudFactory.Rect(page, "View", new Vector2(0.5f, 0f), new Vector2(0f, PieceRowY - 50f), new Vector2(760f, 200f));
+            var view = HudFactory.Rect(page, "View", new Vector2(0.5f, 0f), new Vector2(0f, CrucibleViewBottom),
+                new Vector2(760f, CrucibleViewHeight));
             view.pivot = new Vector2(0.5f, 0f);
             HudFactory.Fill(view, "Catch", Color.clear).raycastTarget = true;
             view.gameObject.AddComponent<RectMask2D>();
@@ -464,7 +468,7 @@ namespace ShardsOfTheRealm.UI
             mItemGrid.pivot = new Vector2(0.5f, 1f);
             var grid = mItemGrid.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = Vector2.one * ItemGridCell;
-            grid.spacing = new Vector2(10f, 10f);
+            grid.spacing = new Vector2(8f, 8f);
             grid.childAlignment = TextAnchor.UpperCenter;
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = CrucibleColumns;
@@ -500,7 +504,7 @@ namespace ShardsOfTheRealm.UI
             var items = data?.storedItems ?? new List<StoredItem>();
             if (mItem >= items.Count)
                 mItem = -1;
-            var size = (socketSprite != null ? socketSprite.rect.size : new Vector2(34f, 37f)) * 2.4f;
+            var size = (socketSprite != null ? socketSprite.rect.size : new Vector2(34f, 37f)) * 2.2f;
             for (var i = 0; i < items.Count; i++)
             {
                 var index = i;
@@ -515,7 +519,7 @@ namespace ShardsOfTheRealm.UI
                     var c = EquipmentTiers.ColorOf(item, (EquipmentTier)stored.tier);
                     socket.color = Color.Lerp(Color.white, c, 0.45f);
                 }
-                var icon = HudFactory.Icon(cell, "Icon", item != null ? EquipmentPickup.IconOf(item) : null, Vector2.one * 56f);
+                var icon = HudFactory.Icon(cell, "Icon", item != null ? EquipmentPickup.IconOf(item) : null, Vector2.one * 50f);
                 icon.raycastTarget = false;
                 var button = cell.gameObject.AddComponent<Button>();
                 button.targetGraphic = socket;
