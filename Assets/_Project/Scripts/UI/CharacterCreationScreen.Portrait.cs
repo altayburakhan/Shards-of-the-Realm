@@ -24,7 +24,6 @@ namespace ShardsOfTheRealm.UI
         private const float CharacterPixels = 74f;
         /// <summary>Kart çiziminin kenarları (Kamp ile aynı) ve döşenen desen boyu.</summary>
         private static readonly Vector4 CardBorder = new Vector4(14f, 20f, 14f, 22f);
-        private const float BuyOverlap = 30f;
         /// <summary>Renk taşı 11 piksel, 4 katı; aralarında boşluk.</summary>
         private const int SwatchPixels = 11;
         /// <summary>Sahnede ayakların yüksekliği (gölge burada).</summary>
@@ -36,7 +35,6 @@ namespace ShardsOfTheRealm.UI
         private CreationLayout defaultLayout;
         private CreationLayout L => layout != null ? layout : defaultLayout != null ? defaultLayout
             : defaultLayout = ScriptableObject.CreateInstance<CreationLayout>();
-        private float BuyScale => L.startScale;
         /// <summary>Önizleme kabının büyütmesi: sprite pikseli başına characterZoom birim (gövde zaten PreviewScale katı).</summary>
         private float PreviewZoom => L.characterZoom / PreviewScale;
         private float TopReserve => L.topSpace;
@@ -55,7 +53,6 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Sahne kurulurken: telefon düzeni ayarları.</summary>
         public void SetLayout(CreationLayout creationLayout) => layout = creationLayout;
 
-        private static readonly Color CardText = new Color(0.9f, 0.88f, 0.96f);
         private static readonly Color RowLabel = new Color(0.7f, 0.64f, 0.82f);
         private static readonly Color StageGlow = new Color(0.62f, 0.42f, 1f);
         private static readonly Color Outline = new Color(0.07f, 0.04f, 0.11f, 1f);
@@ -89,7 +86,7 @@ namespace ShardsOfTheRealm.UI
 
             BuildPortraitBackdrop(area);
             var buyTop = BuildPortraitButtons(area);
-            var card = BuildPortraitCard(area, buyTop - BuyOverlap);
+            var card = BuildPortraitCard(area, buyTop + L.cardGap);
             BuildPortraitStage(area, card);
             BuildPortraitTopBar(area);
 
@@ -135,9 +132,11 @@ namespace ShardsOfTheRealm.UI
             art.raycastTarget = true;
             backButton = back.gameObject.AddComponent<Button>();
             backButton.targetGraphic = art;
+            backButton.transition = Selectable.Transition.None;
+            PressBounce.Add(back.gameObject, art.rectTransform);
 
-            var title = HudFactory.Label(area, "Title", UiFonts.Title, 40, TextAnchor.MiddleCenter, Color.white);
-            PixelTextEffect.ApplyGold(title);
+            var title = HudFactory.Label(area, "Title", UiFonts.Title, 44, TextAnchor.MiddleCenter, Color.white);
+            ChunkyText(PixelTextEffect.ApplyGold(title), 44);
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             title.raycastTarget = false;
             Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(20f, -62f - SafeTop()), new Vector2(480f, 56f));
@@ -189,8 +188,8 @@ namespace ShardsOfTheRealm.UI
             var arrowY = FeetY + 22f * unit;
             rotateArrows = new[]
             {
-                KitArrow(stage, "RotateLeft", "home_arrow_left", new Vector2(-RotateArrowX, arrowY), L.rotateArrowScale),
-                KitArrow(stage, "RotateRight", "home_arrow_right", new Vector2(RotateArrowX, arrowY), L.rotateArrowScale),
+                ChunkyArrow(stage, "RotateLeft", -1, new Vector2(-RotateArrowX, arrowY), 45f * L.rotateArrowScale),
+                ChunkyArrow(stage, "RotateRight", 1, new Vector2(RotateArrowX, arrowY), 45f * L.rotateArrowScale),
             };
             FitStage();
         }
@@ -220,15 +219,17 @@ namespace ShardsOfTheRealm.UI
             var y = -64f;
             RowTitle(rows, "StyleLabel", "creation.hair", y);
             y -= 76f;
-            styleName = HudFactory.Label(rows, "StyleName", font, L.styleNameSize, TextAnchor.MiddleCenter, CardText);
+            Field(rows, "StyleField", new Vector2(0f, y),
+                new Vector2(2f * L.styleArrowX - 45f * L.styleArrowScale - 28f, L.styleNameSize + 44f));
+            styleName = HudFactory.Label(rows, "StyleName", font, L.styleNameSize, TextAnchor.MiddleCenter, Color.white);
             styleName.horizontalOverflow = HorizontalWrapMode.Overflow;
             styleName.raycastTarget = false;
-            Anchor(styleName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(420f, 64f));
-            PixelTextEffect.Apply(styleName);
+            Anchor(styleName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y + 2f), new Vector2(420f, L.styleNameSize + 20f));
+            ChunkyText(PixelTextEffect.Apply(styleName), L.styleNameSize);
             styleArrows = new[]
             {
-                KitArrow(rows, "StylePrev", "home_arrow_left", new Vector2(-L.styleArrowX, y), L.styleArrowScale, new Vector2(0.5f, 1f)),
-                KitArrow(rows, "StyleNext", "home_arrow_right", new Vector2(L.styleArrowX, y), L.styleArrowScale, new Vector2(0.5f, 1f)),
+                ChunkyArrow(rows, "StylePrev", -1, new Vector2(-L.styleArrowX, y), 45f * L.styleArrowScale, new Vector2(0.5f, 1f)),
+                ChunkyArrow(rows, "StyleNext", 1, new Vector2(L.styleArrowX, y), 45f * L.styleArrowScale, new Vector2(0.5f, 1f)),
             };
 
             y -= 110f;
@@ -252,54 +253,41 @@ namespace ShardsOfTheRealm.UI
             return card;
         }
 
-        /// <summary>Başla (ortada) ve zar (solunda); Başla'nın üst kenarının yüksekliğini döner.</summary>
+        /// <summary>
+        /// Alt sıra: solda kare mor zar düğmesi (Rastgele), yanında geniş altın Başla (yavaşça nefes alır). Sıranın üst
+        /// kenarının yüksekliğini döner.
+        /// </summary>
         private float BuildPortraitButtons(RectTransform area)
         {
             var bottom = BottomMargin + SafeBottom();
-            var art = Resources.Load<Sprite>(CampArt + "camp_buy");
-            var size = art != null ? art.rect.size * BuyScale : new Vector2(250f, 103f);
-            var start = HudFactory.Rect(area, "Start", new Vector2(0.5f, 0f), new Vector2(0f, bottom + size.y * 0.5f), size);
-            start.pivot = new Vector2(0.5f, 0.5f);
-            var face = HudFactory.Icon(start, "Face", art, size);
-            face.raycastTarget = true;
-            startButton = start.gameObject.AddComponent<Button>();
-            startButton.targetGraphic = face;
-            var colors = startButton.colors;
-            colors.pressedColor = new Color(0.78f, 0.72f, 0.9f, 1f);
-            startButton.colors = colors;
-            var label = HudFactory.Label(start, "Label", font, L.startTextSize, TextAnchor.MiddleCenter, Color.white);
+            var height = L.startHeight;
+            var total = height + L.buttonGap + L.startWidth;
+            var left = -total * 0.5f;
+
+            startButton = ChunkyButton(area, "Start", new Vector2(0.5f, 0f),
+                new Vector2(left + height + L.buttonGap + L.startWidth * 0.5f, bottom + height * 0.5f),
+                new Vector2(L.startWidth, height), GoldButton, false, out var startFace, 0.025f);
+            var label = HudFactory.Label(startFace, "Label", font, L.startLabelSize, TextAnchor.MiddleCenter, Color.white);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.raycastTarget = false;
             UiFactory.Stretch(label.rectTransform);
-            label.rectTransform.offsetMin = new Vector2(0f, 4f);
-            PixelTextEffect.Apply(label).OutlineColor = new Color(0.08f, 0.03f, 0.14f, 1f);
+            // Yazı dudağın üstündeki yüzün ortasında.
+            label.rectTransform.offsetMin = new Vector2(0f, LipPixels * ArtUnit);
+            ChunkyText(PixelTextEffect.Apply(label), L.startLabelSize, GoldInk);
             LocalizedText.Set(label, "creation.start");
 
-            // Rastgele: yuvada zar (yazısız).
-            var socketArt = Resources.Load<Sprite>(CampArt + "camp_socket");
-            var socketSize = socketArt != null ? socketArt.rect.size * L.diceScale : new Vector2(75f, 81f);
-            var dice = HudFactory.Rect(area, "Random", new Vector2(0.5f, 0f),
-                new Vector2(-size.x * 0.5f - 80f, bottom + size.y * 0.5f), socketSize);
-            dice.pivot = new Vector2(0.5f, 0.5f);
-            var socket = HudFactory.Icon(dice, "Socket", socketArt, socketSize);
-            socket.raycastTarget = true;
-            var icon = HudFactory.Icon(dice, "Dice", DiceSprite, new Vector2(DicePattern[0].Length, DicePattern.Length) * 5f);
+            randomButton = ChunkyButton(area, "Random", new Vector2(0.5f, 0f),
+                new Vector2(left + height * 0.5f, bottom + height * 0.5f), Vector2.one * height, VioletButton, false,
+                out var diceFace);
+            var icon = HudFactory.Icon(diceFace, "Dice", DiceSprite,
+                new Vector2(DicePattern[0].Length, DicePattern.Length) * ArtUnit * 1.5f);
             icon.raycastTarget = false;
-            icon.rectTransform.anchoredPosition = new Vector2(0f, 2f);
-            randomButton = dice.gameObject.AddComponent<Button>();
-            randomButton.targetGraphic = socket;
-            return bottom + size.y;
+            icon.rectTransform.anchoredPosition = new Vector2(0f, LipPixels * ArtUnit * 0.5f);
+            return bottom + height;
         }
 
-        private void RowTitle(RectTransform parent, string name, string key, float y)
-        {
-            var text = HudFactory.Label(parent, name, font, L.labelSize, TextAnchor.MiddleCenter, RowLabel);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.raycastTarget = false;
-            Anchor(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(600f, 44f));
-            PixelTextEffect.Apply(text);
-            LocalizedText.Set(text, key);
-        }
+        private void RowTitle(RectTransform parent, string name, string key, float y) =>
+            HeaderPlate(parent, name, key, y, L.labelSize);
 
         /// <summary>Yuvarlak piksel renk taşları; seçilenin çevresinde altın halka ("Selected", MarkSwatches açar).</summary>
         /// <summary>
@@ -340,28 +328,6 @@ namespace ShardsOfTheRealm.UI
             }
             y = top - (rows - 1) * SwatchRowStep - RowAfterSwatch;
             return buttons;
-        }
-
-        private static Button KitArrow(RectTransform parent, string name, string sprite, Vector2 position, float scale,
-            Vector2? anchor = null)
-        {
-            var art = Resources.Load<Sprite>(HomeArt + sprite);
-            var size = art != null ? art.rect.size * scale : Vector2.one * 45f * scale;
-            var rect = HudFactory.Rect(parent, name, anchor ?? new Vector2(0.5f, 0f), position, size);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            var image = HudFactory.Icon(rect, "Face", art, size);
-            image.raycastTarget = true;
-            var hit = HudFactory.Fill(rect, "Hit", Color.clear);
-            hit.raycastTarget = true;
-            UiFactory.Stretch(hit.rectTransform);
-            hit.rectTransform.offsetMin = new Vector2(-24f, -24f);
-            hit.rectTransform.offsetMax = new Vector2(24f, 24f);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            var colors = button.colors;
-            colors.pressedColor = new Color(0.75f, 0.7f, 0.85f, 1f);
-            button.colors = colors;
-            return button;
         }
 
         /// <summary>Karakterin arkasındaki ışık yavaşça nefes alır.</summary>

@@ -52,6 +52,13 @@ namespace ShardsOfTheRealm.UI
             set { outlineColor = value; Refresh(); }
         }
 
+        /// <summary>Kontur kalınlığı, yazının kendi birimiyle (0: tuvalden, bir sanat pikseli).</summary>
+        public float OutlineThickness
+        {
+            get => thicknessOverride;
+            set { thicknessOverride = value; Refresh(); }
+        }
+
         public bool Shadow
         {
             get => shadow;

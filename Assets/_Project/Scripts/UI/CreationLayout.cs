@@ -55,12 +55,16 @@ namespace ShardsOfTheRealm.UI
         public float rowSpacing = 112f;
 
         [Header("Düğmeler")]
-        [Tooltip("Başla düğmesinin büyütmesi.")]
-        public float startScale = 3f;
+        [Tooltip("Başla düğmesinin genişliği.")]
+        public float startWidth = 440f;
+        [Tooltip("Başla ve zar düğmesinin yüksekliği (zar kare).")]
+        public float startHeight = 120f;
         [Tooltip("Başla yazısının boyu.")]
-        public int startTextSize = 32;
-        [Tooltip("Zar (Rastgele) yuvasının büyütmesi.")]
-        public float diceScale = 2.8f;
+        public int startLabelSize = 44;
+        [Tooltip("Zar ile Başla arası.")]
+        public float buttonGap = 24f;
+        [Tooltip("Düğmeler ile çerçevenin alt kenarı arası.")]
+        public float cardGap = 20f;
 
         private void OnValidate()
         {
