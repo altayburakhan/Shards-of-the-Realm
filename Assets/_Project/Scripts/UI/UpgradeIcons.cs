@@ -133,10 +133,27 @@ namespace ShardsOfTheRealm.UI
                 CreateIcon(groups[i].upgrade, groups[i].count, i);
         }
 
+        /// <summary>Bir satırda en çok bu kadar simge, fazlası alt satıra (0: sınırsız; telefonda duraklatma tuşunun yanı dar).</summary>
+        public int MaxPerRow
+        {
+            get => maxPerRow;
+            set
+            {
+                if (maxPerRow == value)
+                    return;
+                maxPerRow = value;
+                Refresh();
+            }
+        }
+
+        private int maxPerRow;
+
         private void CreateIcon(UpgradeDefinition upgrade, int count, int index)
         {
+            var column = maxPerRow > 0 ? index % maxPerRow : index;
+            var line = maxPerRow > 0 ? index / maxPerRow : 0;
             var icon = HudFactory.Rect(row, "Upgrade_" + upgrade.id, new Vector2(0f, 1f),
-                new Vector2(index * (IconSize + Gap), 0f), new Vector2(IconSize, IconSize));
+                new Vector2(column * (IconSize + Gap), -line * (IconSize + Gap)), new Vector2(IconSize, IconSize));
             // Kategori rengi kenarda, içi koyu: simge okunur kalır.
             HudFactory.Fill(icon, "Border", ColorFor(upgrade.category));
             var face = HudFactory.Fill(icon, "Face", HudFactory.Panel, 1f);

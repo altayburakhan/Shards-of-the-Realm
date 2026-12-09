@@ -324,105 +324,71 @@ namespace ShardsOfTheRealm.UI
             return stick;
         }
 
-        /// <summary>Sol üstteki menü tuşunun altında açılan düğmeler: envanter, harita, yetenek ağacı, ayarlar, duraklat.</summary>
-        public const string MenuItemsName = "MenuItems";
-        private const float MenuItemGap = 4f;
-        private RectTransform menuItems;
-
-        /// <summary>Menü açık mı (sol üstteki tuşa basınca açılır, bir düğmeye basınca ya da tuşa yeniden basınca kapanır)?</summary>
-        public bool IsMenuOpen => menuItems != null && menuItems.gameObject.activeSelf;
-
-        public void ToggleMenu() => SetMenuOpen(!IsMenuOpen);
-
-        public void SetMenuOpen(bool open)
-        {
-            if (menuItems != null)
-                menuItems.gameObject.SetActive(open);
-        }
+        /// <summary>Duraklatma tuşunun yarıçapı (tuval birimi; SHA-175: eski 16 parmağa küçüktü).</summary>
+        public const float PauseButtonRadius = 24f;
 
         /// <summary>
-        /// Sol üstte menü tuşu (üç çizgi). Basınca altında bir sütun açılır: GameMenu'nün sekmeleri (envanter, harita,
-        /// yetenek ağacı, ayarlar; simgeleri menü kanadınınki) ve duraklatma. Telefonda sağ üstteki menü kanadının yerini alır.
+        /// Sol üstte duraklatma tuşu (iki çubuk). Basınca oyun durur ve ortada duraklatma penceresi açılır (SHA-175):
+        /// Oyuna Dön, Karakter, Harita, Yetenekler, Ayarlar, Oyundan Çık. Yan sütun yok. Telefonda sağ üstteki menü
+        /// kanadının yerini alır. Duraklatma menüsü olmayan sahnede (Sandbox) oyun menüsü açılır.
         /// </summary>
         private void MenuButton(RectTransform root)
         {
-            var rect = SmallButton(root, "Menu", PausePosition, out var fill);
-            for (var i = -1; i <= 1; i++)
+            var rect = SmallButton(root, "Menu", PausePosition, PauseButtonRadius, out var fill);
+            for (var i = 0; i < 2; i++)
             {
-                var line = HudFactory.Fill(rect, "Line" + (i + 2), Color.white);
-                Center(line.rectTransform);
-                line.rectTransform.sizeDelta = new Vector2(12f, 2f);
-                line.rectTransform.anchoredPosition = new Vector2(0f, 4f * i);
+                var bar = HudFactory.Fill(rect, "Bar" + i, Color.white);
+                Center(bar.rectTransform);
+                bar.rectTransform.sizeDelta = new Vector2(5f, 16f);
+                bar.rectTransform.anchoredPosition = new Vector2(i == 0 ? -5f : 5f, 0f);
+                bar.raycastTarget = false;
             }
-            rect.gameObject.AddComponent<Button>().targetGraphic = fill;
-            rect.GetComponent<Button>().onClick.AddListener(ToggleMenu);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = fill;
+            button.onClick.AddListener(OpenPause);
+        }
 
-            menuItems = HudFactory.Rect(root, MenuItemsName, new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
-            built.Add(menuItems.gameObject);
-            var gameMenu = FindFirstObjectByType<GameMenu>(FindObjectsInactive.Include);
-            var count = System.Enum.GetValues(typeof(GameMenu.Tab)).Length;
-            for (var i = 0; i <= count; i++)
+        /// <summary>Oyunu durdurur: duraklatma penceresi (yoksa oyun menüsü).</summary>
+        public void OpenPause()
+        {
+            var pause = FindFirstObjectByType<PauseMenu>();
+            if (pause != null)
             {
-                var position = PausePosition + Vector2.down * (i + 1) * (SmallButtonRadius * 2f + MenuItemGap);
-                var isPause = i == count;
-                var item = SmallButton(menuItems, isPause ? "Pause" : "Tab" + (GameMenu.Tab)i, position, out var itemFill);
-                var icon = isPause || gameMenu == null ? null : gameMenu.BarIcon(i);
-                if (icon != null)
-                {
-                    var image = HudFactory.Icon(item, "Icon", icon, Vector2.one * 16f);
-                    image.preserveAspect = true;
-                    image.raycastTarget = false;
-                    Center(image.rectTransform);
-                }
-                else
-                {
-                    var label = HudFactory.Label(item, "Label", font, 8, TextAnchor.MiddleCenter, Color.white);
-                    label.text = isPause ? "II" : Core.Localization.Loc.Get(GameMenu.BarTips[i]).Substring(0, 1);
-                    UiFactory.Stretch(label.rectTransform);
-                }
-                var button = item.gameObject.AddComponent<Button>();
-                button.targetGraphic = itemFill;
-                var tab = (GameMenu.Tab)i;
-                button.onClick.AddListener(() =>
-                {
-                    SetMenuOpen(false);
-                    if (isPause)
-                    {
-                        var pause = FindFirstObjectByType<PauseMenu>();
-                        if (pause != null && !pause.IsOpen)
-                            pause.Open();
-                    }
-                    else if (gameMenu != null)
-                        gameMenu.Toggle(tab);
-                });
+                if (!pause.IsOpen)
+                    pause.Open();
+                return;
             }
-            menuItems.gameObject.SetActive(false);
+            var gameMenu = FindFirstObjectByType<GameMenu>(FindObjectsInactive.Include);
+            if (gameMenu != null && !gameMenu.IsOpen)
+                gameMenu.Open(GameMenu.Tab.Inventory);
         }
 
         /// <summary>Sol üstteki küçük yuvarlak tuş (ölçeksiz): dolgu ve kenar.</summary>
-        private RectTransform SmallButton(RectTransform parent, string name, Vector2 position, out Image fill)
+        private RectTransform SmallButton(RectTransform parent, string name, Vector2 position, float radius, out Image fill)
         {
-            var rect = HudFactory.Rect(parent, name, new Vector2(0f, 1f), position, Vector2.one * SmallButtonRadius * 2f);
+            var rect = HudFactory.Rect(parent, name, new Vector2(0f, 1f), position, Vector2.one * radius * 2f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             if (parent == transform)
                 built.Add(rect.gameObject);
-            fill = Circle(rect, "Fill", SmallButtonRadius, FillColor);
+            fill = Circle(rect, "Fill", radius, FillColor);
             fill.raycastTarget = true;
-            Circle(rect, "Rim", SmallButtonRadius, RimColor, ring: true);
+            Circle(rect, "Rim", radius, RimColor, ring: true);
             return rect;
         }
 
-        public static readonly Vector2 PausePosition = new Vector2(22f, -22f);
+        public static readonly Vector2 PausePosition = new Vector2(30f, -30f);
         /// <summary>Telefonda HUD şeridi sol üstte, duraklatma tuşunun sağında.</summary>
         public static readonly Vector2 TopPanelPosition = new Vector2(44f, -14f);
         /// <summary>Şerit (ölçeksiz birimde) en az bu kadar geniş ve yüksek: içinde yalnızca can çubuğu olsa da okunsun.</summary>
         /// <summary>Telefonda kanatlar gizli: panel yalnızca küreyi ve hilalleri çevreler.</summary>
         public static readonly Vector2 PanelSize = new Vector2(116f, 116f);
         public const float RulesBannerY = -96f;
-        private const float CurseBelowIcons = 18f;
 
-        /// <summary>Gizli can panelinin yerine: menü tuşunun altı (tuval birimi, üstten).</summary>
-        public const float HiddenPanelTop = -40f;
+        /// <summary>Yükseltme simgeleri duraklatma tuşundan bu kadar sağda; bir satırda en çok bu kadar simge.</summary>
+        private const float IconsGap = 8f;
+        public const int IconsPerRow = 12;
+        /// <summary>Lanet yazısının üstü: duraklatma tuşunun altı (tuval birimi, üstten).</summary>
+        public const float CurseLabelTop = -64f;
 
         /// <summary>
         /// Telefon yerleşimi: can paneli gizli (can karakterin tepesinde, SHA-148); yetenek şeridi gizlenir (simgeleri ve
@@ -475,14 +441,20 @@ namespace ShardsOfTheRealm.UI
             }
             if (panel == null)
                 return;
-            // Panel görünmediği için yükseltme simgeleri ve lanet yazısı menü tuşunun hemen altında.
-            var below = HiddenPanelTop;
+            // Yükseltme simgeleri duraklatma tuşunun sağında, satır dolunca alta iner (SHA-175: tuşla çakışıyordu);
+            // lanet yazısı tuşun altında.
+            var iconsLeft = PausePosition.x + PauseButtonRadius + IconsGap;
             foreach (var rect in canvas.GetComponentsInChildren<RectTransform>(true))
             {
                 if (rect.name == "UpgradeIcons")
-                    rect.anchoredPosition = new Vector2(8f, below);
+                {
+                    rect.anchoredPosition = new Vector2(iconsLeft, PausePosition.y + PauseButtonRadius - IconsGap);
+                    var icons = rect.GetComponent<UpgradeIcons>();
+                    if (icons != null)
+                        icons.MaxPerRow = IconsPerRow;
+                }
                 else if (rect.name == "CurseLabel")
-                    rect.anchoredPosition = new Vector2(8f, below - CurseBelowIcons);
+                    rect.anchoredPosition = new Vector2(8f, CurseLabelTop);
             }
         }
 

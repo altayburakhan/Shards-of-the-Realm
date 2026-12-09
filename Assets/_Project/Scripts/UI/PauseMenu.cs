@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.UI
     /// açar. Açıkken oyuncunun girişi kapalı (düğmeye tıklamak kılıç savurmasın). Run bitmişse (oyun başka ekranla
     /// durmuşsa) ya da oyuncu ölmüşse açılmaz.
     /// </summary>
-    public class PauseMenu : MonoBehaviour
+    public partial class PauseMenu : MonoBehaviour
     {
         public const int SortingOrder = 90;
         public static string ResumeLabel => Core.Localization.Loc.Get("pause.resume");
@@ -164,6 +164,8 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            if (Core.PlatformInfo.IsMobile)
+                BuildMobileMenu();
             OnClick(resumeButton, Close);
             OnClick(settingsButton, ShowSettings);
             OnClick(mainMenuButton, () => ReturnToMainMenu());
@@ -177,6 +179,7 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
+            ReturnFromGameMenu();
             // Esc ve Start açar/kapatır; kolun B'si yalnız açıkken geri götürür (oyunda B büyücünün Su elementi).
             var back = UiInput.BackPressed && IsOpen;
             if ((!UiInput.PausePressed && !back) || GameMenu.BlocksPause || KeyBindingsWindow.BlocksBack)
@@ -209,7 +212,7 @@ namespace ShardsOfTheRealm.UI
         {
             var label = mainMenuButton.GetComponentInChildren<Text>();
             if (label != null)
-                label.text = confirmingMainMenu ? ConfirmLabel : MainMenuLabel;
+                label.text = confirmingMainMenu ? ConfirmLabel : Core.PlatformInfo.IsMobile ? QuitLabel : MainMenuLabel;
         }
 
         private void EnsureBuilt()

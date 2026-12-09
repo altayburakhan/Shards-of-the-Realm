@@ -1202,6 +1202,8 @@ pause.title = Paused
 pause.resume = Resume
 pause.main_menu = Back to Main Menu
 pause.confirm = Are you sure?
+pause.character = Character
+pause.quit = Quit Run
 
 # ------------------------------------------------------------
 # Floor rules
