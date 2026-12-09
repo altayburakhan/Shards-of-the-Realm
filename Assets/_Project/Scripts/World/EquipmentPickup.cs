@@ -11,6 +11,8 @@ namespace ShardsOfTheRealm.World
     /// tuşa basınca oyuncunun çantasına girer (EquipmentBag; doluysa "Çanta dolu" yazar). Çantası olmayan oyuncu
     /// doğrudan takar; o yuvadaki eski parçası yere bırakılır (bu nesne o parçaya dönüşür).
     /// Düşmandan düşerken (DropToss) yere inene kadar alınamaz.
+    /// Telefonda (dokunmatik kontrol) tuş yok: oyuncu üstüne gelince kendiliğinden alınır. Çanta doluysa ya da takas
+    /// olduysa oyuncu üstünden çekilene kadar yeniden denenmez (takasta eski parça geri alınıp durmasın).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class EquipmentPickup : MonoBehaviour, IInteractable
@@ -34,6 +36,7 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private float bobSpeed = 3f;
 
         private DropToss toss;
+        private bool touchRefused;
 
         public EquipmentDefinition Item => item;
         public EquipmentTier Tier => tier;
@@ -150,6 +153,30 @@ namespace ShardsOfTheRealm.World
             SetItem(item, tier);
             SetFocused(false);
         }
+
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            if (touchRefused || !CanInteract || !ExitPortal.IsPlayer(other))
+                return;
+            var player = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
+            var reader = player.GetComponentInParent<PlayerInputReader>();
+            if (reader == null || !reader.TouchControls)
+                return;
+            Interact(player);
+            // Hâlâ yerdeyse (çanta dolu ya da takasla eski parça bırakıldı) oyuncu çekilene kadar bekler.
+            if (isActiveAndEnabled && item != null)
+                touchRefused = true;
+        }
+
+        private void OnTriggerEnter2D(Collider2D other) => OnTriggerStay2D(other);
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (ExitPortal.IsPlayer(other))
+                touchRefused = false;
+        }
+
+        private void OnEnable() => touchRefused = false;
 
         private void Update()
         {
