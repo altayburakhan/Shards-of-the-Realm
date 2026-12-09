@@ -31,6 +31,8 @@ namespace ShardsOfTheRealm.UI
         private static readonly Vector4 CardBorder = new Vector4(14f, 20f, 14f, 22f);
         private const float CardWidth = 784f;
         private const float CardBottomPad = 96f;
+        /// <summary>Kartın üst kenarındaki süs (mor taş) ile karakter arasındaki pay.</summary>
+        private const float CardTopPad = 80f;
         private const float BottomMargin = 40f;
         private const float BuyOverlap = 30f;
         /// <summary>Renk taşı 11 piksel, 4 katı; aralarında boşluk.</summary>
@@ -56,6 +58,9 @@ namespace ShardsOfTheRealm.UI
         private RectTransform portraitStage;
         private float stageBase;
         private float stageNeed;
+        private RectTransform portraitCard;
+        private float rowsHeight;
+        private float cardBottom;
 
         /// <summary>Telefon düzenini kurar: sahnedeki yatay paneli gizler, önizleme ve seçimler yeni öğelere bağlanır.</summary>
         private void BuildPortrait()
@@ -72,8 +77,8 @@ namespace ShardsOfTheRealm.UI
 
             BuildPortraitBackdrop(area);
             var buyTop = BuildPortraitButtons(area);
-            var cardTop = BuildPortraitCard(area, buyTop - BuyOverlap);
-            BuildPortraitStage(area, cardTop);
+            var card = BuildPortraitCard(area, buyTop - BuyOverlap);
+            BuildPortraitStage(area, card);
             BuildPortraitTopBar(area);
 
             // Kart düğmelerin arkasında.
@@ -128,9 +133,10 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Kaide kartın üstünde; karakter kaidenin üstünde, iki yanında döndürme okları.</summary>
-        private void BuildPortraitStage(RectTransform area, float cardTop)
+        /// <summary>Karakter kartın üst kısmında, seçimlerin üstünde kalan yerde.</summary>
+        private void BuildPortraitStage(RectTransform area, RectTransform card)
         {
-            var stage = HudFactory.Rect(area, "Stage", new Vector2(0.5f, 0f), new Vector2(0f, cardTop + 60f), Vector2.zero);
+            var stage = HudFactory.Rect(card, "Stage", new Vector2(0.5f, 0f), new Vector2(0f, rowsHeight), Vector2.zero);
             var unit = PreviewScale * PreviewZoom;
 
             stageGlow = HudFactory.Icon(stage, "Glow", MainMenuScreen.SoftGlow, new Vector2(760f, 760f));
@@ -165,7 +171,7 @@ namespace ShardsOfTheRealm.UI
 
             portraitArea = area;
             portraitStage = stage;
-            stageBase = cardTop + 10f;
+            stageBase = rowsHeight;
             stageNeed = FeetY + CharacterPixels * unit + 20f;
             // Oklar karakterin gövdesi hizasında.
             var arrowY = FeetY + 22f * unit;
@@ -181,7 +187,7 @@ namespace ShardsOfTheRealm.UI
         /// Seçim kartı (alt kenarı below'da): ekranın ana parçası, neredeyse tam genişlik, boyu içeriğe göre. Üst kenarının
         /// yüksekliğini döner.
         /// </summary>
-        private float BuildPortraitCard(RectTransform area, float below)
+        private RectTransform BuildPortraitCard(RectTransform area, float below)
         {
             var art = Resources.Load<Sprite>(CampArt + "camp_card");
             var card = HudFactory.Rect(area, "Card", new Vector2(0.5f, 0f), new Vector2(0f, below), new Vector2(CardWidth, 100f));
@@ -194,36 +200,44 @@ namespace ShardsOfTheRealm.UI
                 HudFactory.Sliced(card, "Face", tiled, true, CardScale);
             }
 
-            var y = -100f;
-            RowTitle(card, "StyleLabel", "creation.hair", y);
+            // Seçimler kartın altında sabit boylu kapta; üstte kalan yer karakterin (sahne kartın içinde).
+            var rows = HudFactory.Rect(card, "Rows", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(CardWidth, 100f));
+            rows.pivot = new Vector2(0.5f, 0f);
+            var divider = HudFactory.Rect(rows, "Divider", new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(CardWidth - 160f, 4f));
+            HudFactory.Fill(divider, "Line", WithAlpha(RowLabel, 0.25f));
+            var y = -64f;
+            RowTitle(rows, "StyleLabel", "creation.hair", y);
             y -= 76f;
-            styleName = HudFactory.Label(card, "StyleName", font, 44, TextAnchor.MiddleCenter, CardText);
+            styleName = HudFactory.Label(rows, "StyleName", font, 44, TextAnchor.MiddleCenter, CardText);
             styleName.horizontalOverflow = HorizontalWrapMode.Overflow;
             styleName.raycastTarget = false;
             Anchor(styleName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(420f, 64f));
             PixelTextEffect.Apply(styleName);
             styleArrows = new[]
             {
-                KitArrow(card, "StylePrev", "home_arrow_left", new Vector2(-270f, y), 2f, new Vector2(0.5f, 1f)),
-                KitArrow(card, "StyleNext", "home_arrow_right", new Vector2(270f, y), 2f, new Vector2(0.5f, 1f)),
+                KitArrow(rows, "StylePrev", "home_arrow_left", new Vector2(-270f, y), 2f, new Vector2(0.5f, 1f)),
+                KitArrow(rows, "StyleNext", "home_arrow_right", new Vector2(270f, y), 2f, new Vector2(0.5f, 1f)),
             };
 
             y -= 110f;
-            var hairRow = HudFactory.Rect(card, "HairColorRow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var hairRow = HudFactory.Rect(rows, "HairColorRow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(hairRow);
             hairColorRow = hairRow.gameObject.AddComponent<CanvasGroup>();
             RowTitle(hairRow, "HairColorLabel", "creation.hair_color", y);
             hairSwatches = PortraitSwatches(hairRow, "Hair", AppearancePalette.HairColors, ref y);
 
-            RowTitle(card, "EyeColorLabel", "creation.eye_color", y);
-            eyeSwatches = PortraitSwatches(card, "Eye", AppearancePalette.EyeColors, ref y);
+            RowTitle(rows, "EyeColorLabel", "creation.eye_color", y);
+            eyeSwatches = PortraitSwatches(rows, "Eye", AppearancePalette.EyeColors, ref y);
 
-            RowTitle(card, "SkinColorLabel", "creation.skin_color", y);
-            skinSwatches = PortraitSwatches(card, "Skin", AppearancePalette.SkinTones, ref y);
+            RowTitle(rows, "SkinColorLabel", "creation.skin_color", y);
+            skinSwatches = PortraitSwatches(rows, "Skin", AppearancePalette.SkinTones, ref y);
 
-            var height = -y - RowAfterSwatch + CardBottomPad;
-            card.sizeDelta = new Vector2(CardWidth, height);
-            return below + height;
+            rowsHeight = -y - RowAfterSwatch + CardBottomPad;
+            rows.sizeDelta = new Vector2(CardWidth, rowsHeight);
+            card.sizeDelta = new Vector2(CardWidth, rowsHeight + 400f);
+            portraitCard = card;
+            cardBottom = below;
+            return card;
         }
 
         /// <summary>Başla (ortada) ve zar (solunda); Başla'nın üst kenarının yüksekliğini döner.</summary>
@@ -357,7 +371,11 @@ namespace ShardsOfTheRealm.UI
         {
             if (portraitStage == null || portraitArea == null)
                 return;
-            var free = portraitArea.rect.height - TopReserve - SafeTop() - stageBase;
+            // Kart başlığın altından düğmelere kadar ekranı doldurur; karakter seçimlerin üstündeki yerde.
+            var cardHeight = Mathf.Max(rowsHeight + 100f, portraitArea.rect.height - TopReserve - SafeTop() - cardBottom);
+            if (portraitCard != null && Mathf.Abs(portraitCard.sizeDelta.y - cardHeight) > 0.5f)
+                portraitCard.sizeDelta = new Vector2(CardWidth, cardHeight);
+            var free = cardHeight - stageBase - CardTopPad;
             if (free <= 1f)
                 return;
             var scale = Mathf.Min(1f, free / stageNeed);
