@@ -63,7 +63,9 @@ namespace ShardsOfTheRealm.UI
         private float stageBase;
         private float stageNeed;
         private RectTransform portraitCard;
+        private RectTransform portraitRows;
         private float rowsHeight;
+        private float rowsWidth;
         private float cardBottom;
         private GameObject landscapePanel;
         private int builtVersion;
@@ -76,6 +78,7 @@ namespace ShardsOfTheRealm.UI
             if (landscapePanel == null)
                 landscapePanel = panel;
             builtVersion = CreationLayout.Version;
+            rowsWidth = 0f;
             panel.SetActive(false);
             var holder = HudFactory.Rect(transform, "PortraitPanel", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(holder);
@@ -218,7 +221,8 @@ namespace ShardsOfTheRealm.UI
             HudFactory.Fill(divider, "Line", WithAlpha(RowLabel, 0.25f));
             var y = -64f;
             RowTitle(rows, "StyleLabel", "creation.hair", y);
-            y -= 76f;
+            // Aralıklar yazı boyuyla büyür (varsayılanda 76 ve 110), büyük başlık alttakine binmez.
+            y -= 42f + L.labelSize;
             Field(rows, "StyleField", new Vector2(0f, y),
                 new Vector2(2f * L.styleArrowX - 45f * L.styleArrowScale - 28f, L.styleNameSize + 44f));
             styleName = HudFactory.Label(rows, "StyleName", font, L.styleNameSize, TextAnchor.MiddleCenter, Color.white);
@@ -232,7 +236,7 @@ namespace ShardsOfTheRealm.UI
                 ChunkyArrow(rows, "StyleNext", 1, new Vector2(L.styleArrowX, y), 45f * L.styleArrowScale, new Vector2(0.5f, 1f)),
             };
 
-            y -= 110f;
+            y -= 66f + L.styleNameSize;
             var hairRow = HudFactory.Rect(rows, "HairColorRow", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(hairRow);
             hairColorRow = hairRow.gameObject.AddComponent<CanvasGroup>();
@@ -247,6 +251,8 @@ namespace ShardsOfTheRealm.UI
 
             rowsHeight = -y - RowAfterSwatch + CardBottomPad;
             rows.sizeDelta = new Vector2(CardWidth, rowsHeight);
+            portraitRows = rows;
+            rowsWidth = Mathf.Max(rowsWidth, 2f * L.styleArrowX + 45f * L.styleArrowScale);
             card.sizeDelta = new Vector2(CardWidth, rowsHeight + 400f);
             portraitCard = card;
             cardBottom = below;
@@ -306,6 +312,7 @@ namespace ShardsOfTheRealm.UI
             var rows = Mathf.CeilToInt(options.Length / (float)SwatchesPerRow);
             var perRow = Mathf.CeilToInt(options.Length / (float)rows);
             var top = y - LabelToSwatch;
+            rowsWidth = Mathf.Max(rowsWidth, (perRow - 1) * step + (SwatchPixels + 4) * SwatchUnit);
             for (var i = 0; i < options.Length; i++)
             {
                 var row = i / perRow;
@@ -374,26 +381,55 @@ namespace ShardsOfTheRealm.UI
         {
             if (portraitStage == null || portraitArea == null)
                 return;
-            // Kart başlığın altından düğmelere kadar ekranı doldurur; karakter seçimlerin üstündeki yerde.
-            var cardHeight = Mathf.Max(rowsHeight + 100f, portraitArea.rect.height - TopReserve - SafeTop() - cardBottom);
+            var area = portraitArea.rect.size;
+            // Başlığın altından kartın alt kenarına kadar olan yer: kart, seçimler ve karakter hep bunun içinde kalır.
+            var avail = area.y - TitleBlock - SafeTop() - cardBottom;
+            if (avail <= 1f || rowsHeight <= 0f)
+                return;
+            // Ayarlar daha uzun / geniş bir ekrana göre yapılmış olabilir: seçimler sığmazsa oranı bozulmadan küçülür,
+            // karaktere en az MinStageShare kadar yer kalır. Sığıyorsa ayar olduğu gibi (ölçek 1).
+            var minStage = Mathf.Min(stageNeed, avail * MinStageShare);
+            var rowsScale = Mathf.Min(1f, (avail - minStage) / rowsHeight);
+            if (rowsWidth > 0f)
+                rowsScale = Mathf.Min(rowsScale, (area.x - 2f * SideMargin) / rowsWidth);
+            rowsScale = Mathf.Max(0.1f, rowsScale);
+            if (portraitRows != null && Mathf.Abs(portraitRows.localScale.x - rowsScale) > 0.0001f)
+                portraitRows.localScale = Vector3.one * rowsScale;
+            var rows = rowsHeight * rowsScale;
+
+            // Kart düğmelerden başlığa doğru uzanır (topSpace kadar boşluk bırakır) ama başlığın üstüne çıkmaz.
+            var minCard = rows + 100f * rowsScale;
+            var cardHeight = Mathf.Clamp(area.y - TopReserve - SafeTop() - cardBottom, minCard, Mathf.Max(avail, minCard));
             if (portraitCard != null && Mathf.Abs(portraitCard.sizeDelta.y - cardHeight) > 0.5f)
                 portraitCard.sizeDelta = new Vector2(CardWidth, cardHeight);
-            var free = cardHeight - stageBase - CardTopPad;
+
+            // Karakter seçimlerin üstünde; cardTopPad eksiyse kartın üstüne taşabilir, yine de başlığın altında kalır.
+            stageBase = rows;
+            var free = Mathf.Min(cardHeight - rows - CardTopPad, avail - rows);
             if (free <= 1f)
                 return;
             var scale = Mathf.Min(1f, free / stageNeed);
             portraitStage.localScale = Vector3.one * scale;
-            // Oklar sahneyle küçülmez, ekran kenarında kalır.
+            // Oklar sahneyle değil, seçimlerle birlikte küçülür (karakterin üstüne binmez); ekranın içinde kalır.
+            var arrowHalf = 45f * L.rotateArrowScale * rowsScale * 0.5f;
+            var arrowX = Mathf.Min(RotateArrowX, area.x * 0.5f - arrowHalf - SideMargin * 0.5f);
             for (var i = 0; i < rotateArrows.Length; i++)
             {
                 if (rotateArrows[i] == null)
                     continue;
                 var arrow = (RectTransform)rotateArrows[i].transform;
-                arrow.localScale = Vector3.one / scale;
-                arrow.anchoredPosition = new Vector2((i == 0 ? -1f : 1f) * RotateArrowX / scale, arrow.anchoredPosition.y);
+                arrow.localScale = Vector3.one * (rowsScale / scale);
+                arrow.anchoredPosition = new Vector2((i == 0 ? -1f : 1f) * arrowX / scale, arrow.anchoredPosition.y);
             }
             portraitStage.anchoredPosition = new Vector2(0f, stageBase + (free - stageNeed * scale) * 0.5f);
         }
+
+        /// <summary>Geri oku ve başlığın kapladığı üst şerit (güvenli alanın altında).</summary>
+        private const float TitleBlock = 150f;
+        /// <summary>Seçimler sığmazken karaktere bırakılan en az pay (başlık ile kart altı arası).</summary>
+        private const float MinStageShare = 0.32f;
+        /// <summary>Seçimler küçülürken ekran kenarında bırakılan boşluk.</summary>
+        private const float SideMargin = 24f;
 
         private float SafeTop() => SafeInset(Screen.height - Screen.safeArea.yMax);
         private float SafeBottom() => SafeInset(Screen.safeArea.yMin);
