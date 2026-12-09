@@ -41,36 +41,45 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Catalog_HasSevenIntersections_BetweenNeighbours()
+        public void Catalog_SingleTrunk_AtMostTwoPerRow_SplitsThreeTimes()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
-            var top = catalog.upgrades.FindAll(u => u != null && u.tier == 2);
-            Assert.AreEqual(7, top.Count, "Üst sıra: 5 kesişim, 2 uç (SHA-178: 3 dal)");
-            Assert.AreEqual(5, top.FindAll(u => u.requiresAlso != null).Count);
-            var leech = catalog.Find(MetaUpgradeBuilder.BloodLeech);
-            Assert.AreEqual(MetaUpgradeBuilder.Recovery, leech.requires.id, "Toparlanma'nın sağ üstü");
-            Assert.AreEqual(MetaUpgradeBuilder.ThirdHit, leech.requiresAlso.id, "3. Darbe'nin sol üstü");
-            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.LastBreath).requiresAlso, "Sol uç tek komşulu");
-            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.LuckyEscape).requiresAlso, "Sağ uç tek komşulu");
+            var rows = new Dictionary<int, List<MetaUpgradeDefinition>>();
+            foreach (var upgrade in catalog.upgrades)
+            {
+                if (upgrade == null)
+                    continue;
+                if (!rows.TryGetValue(upgrade.tier, out var row))
+                    rows[upgrade.tier] = row = new List<MetaUpgradeDefinition>();
+                row.Add(upgrade);
+            }
+            Assert.AreEqual(1, rows[0].Count, "Tek kök (SHA-185)");
+            Assert.AreEqual(MetaUpgradeBuilder.Health, rows[0][0].id);
+            var singles = 0;
+            foreach (var pair in rows)
+            {
+                Assert.LessOrEqual(pair.Value.Count, 2, "Sıra " + pair.Key);
+                if (pair.Value.Count == 1)
+                    singles++;
+                foreach (var upgrade in pair.Value)
+                {
+                    if (pair.Key == 0)
+                        continue;
+                    Assert.AreEqual(pair.Key - 1, upgrade.requires.tier, upgrade.id + " alttaki sıraya bağlı");
+                    if (upgrade.requiresAlso != null)
+                        Assert.AreEqual(pair.Key - 1, upgrade.requiresAlso.tier, upgrade.id);
+                }
+            }
+            Assert.AreEqual(4, singles, "Kök, iki birleşim, tepe");
+            Assert.AreEqual(MetaUpgradeBuilder.MasterBlade, rows[rows.Count - 1][0].id, "Tepede Usta Kılıç");
             Assert.IsNull(catalog.Find(MetaUpgradeBuilder.Roll), "Takla dalı kalktı");
         }
 
         [Test]
-        public void Catalog_FourthRow_MergesNeighbouringIntersections_WithStrongBaseStats()
+        public void Catalog_StrongBaseStats_HaveDesignValues()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
-            var row = catalog.upgrades.FindAll(u => u != null && u.tier == 3);
-            Assert.AreEqual(6, row.Count, "Yedi kesişimin arasında altı");
-            foreach (var upgrade in row)
-            {
-                Assert.IsNotNull(upgrade.requiresAlso, upgrade.id);
-                Assert.AreEqual(2, upgrade.requires.tier, upgrade.id);
-                Assert.AreEqual(2, upgrade.requiresAlso.tier, upgrade.id);
-                Assert.GreaterOrEqual(upgrade.MaxLevel, 4, "Çok seviyeli");
-            }
             var heart = catalog.Find(MetaUpgradeBuilder.GiantHeart);
-            Assert.AreEqual(MetaUpgradeBuilder.LastBreath, heart.requires.id, "Son Nefes ile İkinci Rüzgâr birleşir");
-            Assert.AreEqual(MetaUpgradeBuilder.SecondWind, heart.requiresAlso.id);
             Assert.AreEqual(MetaEffect.MaxHealthPercent, heart.effect);
             Assert.AreEqual(0.3f, heart.ValueAt(heart.MaxLevel), 0.001f, "5 seviyede +%30 can");
             var blade = catalog.Find(MetaUpgradeBuilder.MasterBlade);

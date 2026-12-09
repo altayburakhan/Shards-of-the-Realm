@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: Meta_recovery
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: recovery
+  textId: 
   displayName: Toparlanma
   description: "Boss sonras\u0131 +%{0} iyile\u015Fme"
   effect: 5
   valuePerLevel: 0.1
   costs: 3c000000aa00000036010000i
   branch: 0
-  tier: 1
-  requires: {fileID: 11400000, guid: 580317237642cd14793202d53b28eca2, type: 2}
-  requiresLevel: 3
+  tier: 4
+  requires: {fileID: 11400000, guid: 62cb0f935283db3418e859c123773b13, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 11400000, guid: d41b8dc8c44f9f3488d5dfd08823baa2, type: 2}
+  requiresAlsoLevel: 1
   icon: {fileID: 21300000, guid: 6dc4d9a54ff96274c93f42c697a70a8d, type: 3}

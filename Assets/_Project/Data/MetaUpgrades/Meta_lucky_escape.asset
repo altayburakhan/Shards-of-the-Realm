@@ -19,9 +19,9 @@ MonoBehaviour:
   effect: 35
   valuePerLevel: 2
   costs: fa000000c2010000i
-  branch: 2
-  tier: 2
-  requires: {fileID: 11400000, guid: 784704c788a4a634ebb3ba5b51a63f9c, type: 2}
+  branch: 1
+  tier: 7
+  requires: {fileID: 11400000, guid: d1942ffb68654294dae1ae2bb35f85df, type: 2}
   requiresLevel: 1
   requiresAlso: {fileID: 0}
   requiresAlsoLevel: 0

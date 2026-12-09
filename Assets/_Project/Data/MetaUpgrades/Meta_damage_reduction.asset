@@ -20,9 +20,9 @@ MonoBehaviour:
   valuePerLevel: 0.35
   costs: 82000000fa0000005e010000i
   branch: 0
-  tier: 1
-  requires: {fileID: 11400000, guid: 580317237642cd14793202d53b28eca2, type: 2}
-  requiresLevel: 3
+  tier: 3
+  requires: {fileID: 11400000, guid: 5e8a9f5eec01a5b47a1d5c9eda64e190, type: 2}
+  requiresLevel: 1
   requiresAlso: {fileID: 0}
-  requiresAlsoLevel: 1
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 55ccd03cda235a3429ecdd44d51f4bd6, type: 3}

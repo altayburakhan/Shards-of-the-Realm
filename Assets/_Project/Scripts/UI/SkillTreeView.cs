@@ -45,23 +45,43 @@ namespace ShardsOfTheRealm.UI
         }
 
         private bool fitted;
+        /// <summary>Son ortalamadaki pencere boyu: tuval sonradan ölçeklenince (ilk kare) yeniden ortalanır.</summary>
+        private Vector2 fittedView;
+
+        /// <summary>
+        /// Görünen alan değişince (Kamp ağacı yukarı açıldı, SHA-185) sınırı günceller. İlk kez ya da henüz ortalanmadıysa
+        /// ortalar; sonra yalnızca yeni sınıra çeker (görüş yerinde kalır).
+        /// </summary>
+        public void SetBounds(Rect treeBounds, bool refit)
+        {
+            bounds = treeBounds;
+            if (content == null)
+                return;
+            if (refit || !fitted)
+                Fit();
+            else
+                Clamp();
+        }
 
         /// <summary>Pencerenin boyu belli olunca (tuval ilk karede ölçeklenir) ağacı ortalar.</summary>
         private void Fit()
         {
             var view = Viewport.rect.size;
             fitted = view.x > 1f && view.y > 1f;
+            fittedView = view;
             if (!fitted)
                 return;
             var fitWidth = (view.x - Margin) / Mathf.Max(1f, bounds.width);
             var fit = ScrollMode ? 1f : Mathf.Min(1f, fitWidth, (view.y - Margin) / Mathf.Max(1f, bounds.height));
             SetZoom(Mathf.Clamp(fit, MinZoom, 1f));
             content.anchoredPosition = -bounds.center * Zoom;
-            // Açılışta en alt (temel sıra) görünür; yukarı kaydırınca üst sıralar gelir.
+            // Açılışta seçili yuva ortada (yoksa en alt, temel sıra); sınır onu kenara çeker.
             if (ScrollMode)
             {
-                var x = Focus != null && Focus.IsChildOf(content) ? -Focus.anchoredPosition.x * Zoom : content.anchoredPosition.x;
-                content.anchoredPosition = new Vector2(x, -view.y / 2f + ScrollPad - bounds.yMin * Zoom);
+                var focused = Focus != null && Focus.IsChildOf(content);
+                var x = focused ? -Focus.anchoredPosition.x * Zoom : content.anchoredPosition.x;
+                var y = focused ? -Focus.anchoredPosition.y * Zoom : -view.y / 2f + ScrollPad - bounds.yMin * Zoom;
+                content.anchoredPosition = new Vector2(x, y);
             }
             Clamp();
         }
@@ -74,7 +94,7 @@ namespace ShardsOfTheRealm.UI
 
         private void LateUpdate()
         {
-            if (!fitted && content != null)
+            if (content != null && (!fitted || (Viewport.rect.size - fittedView).sqrMagnitude > 1f))
                 Fit();
             if (content == null || !fitted)
                 return;

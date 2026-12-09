@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_stone_skin
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: stone_skin
+  textId: 
   displayName: "Ta\u015F Beden"
   description: '%{0} az hasar al'
   effect: 4
   valuePerLevel: 0.04
   costs: 96000000fa000000770100000d020000bc020000i
-  branch: 0
-  tier: 3
-  requires: {fileID: 11400000, guid: cf24369d28bfecd4d9ea17ddd3e904f4, type: 2}
+  branch: 1
+  tier: 10
+  requires: {fileID: 11400000, guid: ab6ca7dc8ab506c4b9b685f2b7db0d97, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: 09c63d393a8aff249802ed895f5ea841, type: 2}
-  requiresAlsoLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 58612fa750bf4454e824630e1295d165, type: 3}

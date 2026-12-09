@@ -85,7 +85,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
     /// <summary>
     /// Kamp'ta altınla alınan kalıcı gelişim: seviyeleri, seviye fiyatları, etkisi ve ön koşulu (başka bir gelişimin belli
-    /// bir seviyesi). Yetenek ağacında branch sütununda, tier sırasında durur (tier 0 = dalın temeli).
+    /// bir seviyesi). Yetenek ağacı tek gövde (SHA-185): tier sırasında, branch kolunda durur (tier 0 = kök).
     /// </summary>
     [CreateAssetMenu(menuName = "Shards/Meta Upgrade", fileName = "MetaUpgrade")]
     public class MetaUpgradeDefinition : ScriptableObject
@@ -100,9 +100,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public float valuePerLevel = 1f;
         [Tooltip("Seviye fiyatları: ilk eleman 1. seviye. Seviye sayısı bu listenin uzunluğu.")]
         public List<int> costs = new List<int>();
-        [Tooltip("Ağaçtaki sütun (0 Dayanıklılık, 1 Saldırı, 2 Hazine).")]
+        [Tooltip("Sıradaki kol: 0 sol, 1 sağ (sırada tek düğümse ortada durur).")]
         public int branch;
-        [Tooltip("Ağaçtaki satır: 0 dalın temeli, 1 temelin üstü, 2 ve 3 kesişimler.")]
+        [Tooltip("Ağaçtaki sıra: 0 kök, yukarı doğru artar (bir sırada en çok iki düğüm).")]
         public int tier;
         [Tooltip("Açılmak için gereken gelişim (boş: hep açık).")]
         public MetaUpgradeDefinition requires;

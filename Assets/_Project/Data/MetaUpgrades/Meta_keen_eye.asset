@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_keen_eye
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: keen_eye
+  textId: 
   displayName: "Keskin G\xF6z"
   description: "+%{0} kritik vuru\u015F \u015Fans\u0131"
   effect: 21
   valuePerLevel: 0.05
   costs: 96000000fa000000770100000d020000bc020000i
-  branch: 1
-  tier: 3
-  requires: {fileID: 11400000, guid: a31de6ff4fac1eb4b8adb70ef6700b2a, type: 2}
+  branch: 0
+  tier: 9
+  requires: {fileID: 11400000, guid: 496eb15b589a4ca4eb4f4087ce253f6c, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: ec0035ed820470b458f733cd9b8124b6, type: 2}
-  requiresAlsoLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: bb1095bf0c1f1cd418c1a9d58ad19b69, type: 3}

@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_wall_spell
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: wall_spell
+  textId: 
   displayName: "Duvardan Ge\xE7en B\xFCy\xFC"
   description: "P\xFCsk\xFCrtme, \u0131\u015F\u0131n ve halka duvar\u0131n arkas\u0131ndakilere de vurur"
   effect: 7
   valuePerLevel: 1
   costs: c2010000i
-  branch: 1
-  tier: 1
-  requires: {fileID: 11400000, guid: b9b6429afc701f14eb5ea11bbf40b74e, type: 2}
-  requiresLevel: 3
+  branch: 0
+  tier: 7
+  requires: {fileID: 11400000, guid: 386b0156bca62ca4ba1bfe49d207faf0, type: 2}
+  requiresLevel: 1
   requiresAlso: {fileID: 0}
-  requiresAlsoLevel: 1
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: e5b371fb6292a5d49a955571ce0f3f3a, type: 3}

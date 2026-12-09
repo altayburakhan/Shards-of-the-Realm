@@ -112,9 +112,7 @@ namespace ShardsOfTheRealm.Tests
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
             foreach (var (id, parent) in new[]
                      {
-                         (MetaUpgradeBuilder.DamageReduction, MetaUpgradeBuilder.Health),
-                         (MetaUpgradeBuilder.Recovery, MetaUpgradeBuilder.Health),
-                         (MetaUpgradeBuilder.Prepared, MetaUpgradeBuilder.Treasure),
+                         (MetaUpgradeBuilder.ThirdHit, MetaUpgradeBuilder.Attack),
                          (MetaUpgradeBuilder.LuckyChest, MetaUpgradeBuilder.Treasure),
                      })
             {
@@ -122,7 +120,7 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsNotNull(node, id);
                 Assert.AreEqual(parent, node.requires.id, id);
                 Assert.AreEqual(3, node.requiresLevel, id);
-                Assert.AreEqual(1, node.tier, id);
+                Assert.AreEqual(2, node.tier, id);
                 Assert.IsNotNull(node.icon, id + " simgesi");
             }
             Assert.AreEqual("Sandıkta %25 şansla fazladan bir seçenek", catalog.Find(MetaUpgradeBuilder.LuckyChest).Describe());
@@ -161,7 +159,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(MetaUpgradeBuilder.Treasure, catalog.Find(MetaUpgradeBuilder.LuckyChest).requires.id);
             Assert.IsNull(catalog.Find(MetaUpgradeBuilder.RollGuard), "Takla dalı kalktı (SHA-178)");
             Assert.IsNull(catalog.Find(MetaUpgradeBuilder.RollTackle));
-            Assert.IsEmpty(catalog.upgrades.FindAll(u => u != null && u.branch > 2), "3 dal: 0, 1, 2");
+            Assert.IsEmpty(catalog.upgrades.FindAll(u => u != null && u.branch > 1), "Sırada en çok iki kol (SHA-185)");
         }
 
         [Test]
@@ -173,7 +171,7 @@ namespace ShardsOfTheRealm.Tests
             CollectionAssert.AreEqual(new[] { 30, 85, 155, 240, 335 }, health.costs);
             Assert.AreEqual("+10 azami can", health.Describe());
             Assert.AreEqual("+%10 altın", catalog.Find(MetaUpgradeBuilder.Treasure).Describe());
-            Assert.AreEqual(3, catalog.upgrades.FindAll(u => u != null && u.tier == 0).Count, "Can, Saldırı, Hazine");
+            Assert.AreEqual(1, catalog.upgrades.FindAll(u => u != null && u.tier == 0).Count, "Tek kök: Dayanıklılık (SHA-185)");
             Assert.AreEqual(5, catalog.Find(MetaUpgradeBuilder.Attack).MaxLevel);
         }
     }

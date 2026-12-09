@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: Meta_treasure
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: treasure
+  textId: 
   displayName: "Hazine Avc\u0131s\u0131"
   description: "+%{0} alt\u0131n"
   effect: 2
   valuePerLevel: 0.1
   costs: 320000007d0000003b010000i
-  branch: 2
-  tier: 0
-  requires: {fileID: 0}
-  requiresLevel: 3
+  branch: 1
+  tier: 1
+  requires: {fileID: 11400000, guid: 580317237642cd14793202d53b28eca2, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 8289106dd3eb7a046991a15668068e41, type: 3}

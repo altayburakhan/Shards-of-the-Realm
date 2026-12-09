@@ -34,21 +34,19 @@ namespace ShardsOfTheRealm.UI
         public static readonly Color LineLocked = new Color(0.35f, 0.3f, 0.26f, 0.7f);
         public static readonly Color LineOpen = new Color(0.95f, 0.78f, 0.4f, 0.9f);
 
-        // Sıralar RowStep aralıklı; üst sıradaki 8 düğüm eşit aralıklı (2 × UpperSpread, sütun 4 × UpperSpread), kesişimler
-        // iki komşunun tam ortasında, uçtakiler dışa bir adım. Ağaç pencereden büyürse kaydırılır.
-        private const float ColumnWidth = 160f;
+        // Sıralar RowStep aralıklı; ikili sırada düğümler ortanın iki yanında (PairSpread). Ağaç pencereden büyürse kaydırılır.
         private const float BaseRowY = 0f;
         private const float RowStep = 84f;
-        private const float UpperSpread = 40f;
+        /// <summary>İkili sırada düğümün ortadan uzaklığı.</summary>
+        private const float PairSpread = 70f;
         private const float NodeSize = 52f;
         private const float IconSize = 36f;
         private const float TooltipWidth = 420f;
         private const float TooltipMinHeight = 56f;
 
         // Ağacın ölçüleri: yatayda sabitler, dik ekranda (CampScreen.Portrait) büyük düğümler.
-        private float Column => portrait ? PortraitColumnWidth : ColumnWidth;
         private float Row => portrait ? PortraitRowStep : RowStep;
-        private float Spread => portrait ? PortraitColumnWidth / 4f : UpperSpread;
+        private float PairOffset => portrait ? PortraitPairOffset : PairSpread;
         private float NodeExtent => portrait ? PortraitNodeSize : NodeSize;
         public static readonly Color FrameAffordable = new Color(0.55f, 1f, 0.5f);
         private const float PunchSeconds = 0.25f;
@@ -72,6 +70,8 @@ namespace ShardsOfTheRealm.UI
 
         private readonly List<Node> nodes = new List<Node>();
         private readonly List<(Image line, MetaUpgradeDefinition parent)> lines = new List<(Image, MetaUpgradeDefinition)>();
+        /// <summary>Her çizginin üstteki ucu (lines ile aynı sırada): sisli / gizli sırada çizgi de söner (CampScreen.Reveal).</summary>
+        private readonly List<MetaUpgradeDefinition> lineChildren = new List<MetaUpgradeDefinition>();
         private ProgressData data;
         private Text bankLabel;
         private Text detail;
@@ -395,6 +395,7 @@ namespace ShardsOfTheRealm.UI
             }
             if (portrait)
                 UpdatePortrait();
+            UpdateMist();
             // Kolun B'si / Esc: Demirci açıksa onu kapatır (UpdateSmithy), değilse onay penceresini, o da yoksa menüye döner.
             var back = UiInput.BackPressed && Application.isPlaying;
             var smithyWasOpen = IsSmithyOpen;
@@ -437,6 +438,7 @@ namespace ShardsOfTheRealm.UI
                 line.color = MetaShop.LevelOf(parent, data) > 0 ? LineOpen : LineLocked;
             if (portrait)
                 RefreshCard();
+            ApplyReveal();
         }
 
         private void Build()
@@ -543,6 +545,7 @@ namespace ShardsOfTheRealm.UI
                         var line = BuildLine(parent.Rect.anchoredPosition, node.Rect.anchoredPosition);
                         line.transform.SetAsFirstSibling();
                         lines.Add((line, parent.Upgrade));
+                        lineChildren.Add(node.Upgrade);
                     }
                 }
             }
@@ -603,40 +606,14 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>
-        /// Ağaçtaki yer: dal sütunu, temel altta; üst satırdaki düğümler sütunda yan yana. Kesişimler (tier 2 ve 3) iki
-        /// ön koşulunun ortasında; tek ön koşulluysa (uç) onun bir adım dışında (sol dal sola, sağ dal sağa).
+        /// Ağaçtaki yer (SHA-185, tek gövde): sıra aşağıdan yukarı; sırada iki düğüm varsa branch 0 solda, 1 sağda, tek
+        /// düğüm ortada.
         /// </summary>
         private Vector2 NodePosition(MetaUpgradeDefinition upgrade)
         {
-            // Dallar ortalı (SHA-178'den beri 3 dal).
-            var x = (upgrade.branch - BranchCenter()) * Column;
-            if (upgrade.tier <= 0)
-                return new Vector2(x, BaseRowY);
             var y = BaseRowY + upgrade.tier * Row;
-            if (upgrade.tier >= 2 && upgrade.requires != null)
-            {
-                var a = NodePosition(upgrade.requires).x;
-                var mid = upgrade.requiresAlso != null
-                    ? (a + NodePosition(upgrade.requiresAlso).x) / 2f
-                    : a + (upgrade.branch < 2 ? -Spread : Spread);
-                return new Vector2(mid, y);
-            }
-
-            var siblings = catalog.upgrades.FindAll(u => u != null && u.branch == upgrade.branch && u.tier == upgrade.tier);
-            var index = siblings.IndexOf(upgrade);
-            var offset = (index - (siblings.Count - 1) / 2f) * Spread * 2f;
-            return new Vector2(x + offset, y);
-        }
-
-        /// <summary>Dalların ortası (dal numaralarının en büyüğünün yarısı).</summary>
-        private float BranchCenter()
-        {
-            var max = 0;
-            if (catalog != null)
-                foreach (var u in catalog.upgrades)
-                    if (u != null && u.branch > max)
-                        max = u.branch;
-            return max / 2f;
+            var paired = catalog.upgrades.Exists(u => u != null && u != upgrade && u.tier == upgrade.tier);
+            return new Vector2(paired ? (upgrade.branch == 0 ? -PairOffset : PairOffset) : 0f, y);
         }
 
         private Node BuildNode(MetaUpgradeDefinition upgrade, Vector2 position)
@@ -672,7 +649,10 @@ namespace ShardsOfTheRealm.UI
             return node;
         }
 
-        /// <summary>Düğümlerin ağaçta kapladığı alan (pencere sınırı ve ilk ortalama için).</summary>
+        /// <summary>
+        /// Düğümlerin ağaçta kapladığı alan (pencere sınırı ve ilk ortalama için). Genişlik bütün ağacın; yükseklik yalnız
+        /// görünen sıraların (gizli sıralara kaydırılamaz, CampScreen.Reveal).
+        /// </summary>
         private Rect Bounds()
         {
             if (nodes.Count == 0)
@@ -681,8 +661,13 @@ namespace ShardsOfTheRealm.UI
             var max = min;
             foreach (var node in nodes)
             {
-                min = Vector2.Min(min, node.Rect.anchoredPosition);
-                max = Vector2.Max(max, node.Rect.anchoredPosition);
+                var position = node.Rect.anchoredPosition;
+                min.x = Mathf.Min(min.x, position.x);
+                max.x = Mathf.Max(max.x, position.x);
+                if (revealedTier >= 0 && IsHidden(node.Upgrade))
+                    continue;
+                min.y = Mathf.Min(min.y, position.y);
+                max.y = Mathf.Max(max.y, position.y);
             }
             var pad = Vector2.one * NodeExtent * (portrait ? 0.6f : 1f);
             return Rect.MinMaxRect(min.x - pad.x, min.y - pad.y, max.x + pad.x, max.y + pad.y);
@@ -749,7 +734,7 @@ namespace ShardsOfTheRealm.UI
             rect.pivot = new Vector2(0.5f, 0.5f);
             var delta = to - from;
             rect.anchoredPosition = (from + to) / 2f;
-            rect.sizeDelta = new Vector2(delta.magnitude, portrait ? 4f : 3f);
+            rect.sizeDelta = new Vector2(delta.magnitude, portrait ? 6f : 3f);
             rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             return line;
         }

@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: Meta_lucky_chest
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: lucky_chest
+  textId: 
   displayName: "\u015Eansl\u0131 Sand\u0131k"
   description: "Sand\u0131kta %{0} \u015Fansla 4. se\xE7enek"
   effect: 9
   valuePerLevel: 0.25
   costs: 96000000a9010000i
-  branch: 2
-  tier: 1
+  branch: 1
+  tier: 2
   requires: {fileID: 11400000, guid: c8b365f444997c94c81a7904be72c35a, type: 2}
   requiresLevel: 3
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 1a57327b42239204fa34f885984f7ca1, type: 3}

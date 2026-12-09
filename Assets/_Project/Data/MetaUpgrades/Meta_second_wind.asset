@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_second_wind
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: second_wind
+  textId: 
   displayName: "\u0130kinci R\xFCzg\xE2r"
   description: "Can azal\u0131nca 3 sn'de %{0} iyile\u015F"
   effect: 13
   valuePerLevel: 0.15
   costs: 2c01000026020000i
-  branch: 0
-  tier: 2
-  requires: {fileID: 11400000, guid: 62cb0f935283db3418e859c123773b13, type: 2}
+  branch: 1
+  tier: 5
+  requires: {fileID: 11400000, guid: 8465f8c4ed7e24748bf74cd9ef94938b, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: 8465f8c4ed7e24748bf74cd9ef94938b, type: 2}
-  requiresAlsoLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 9431d69e7a5e281489af246501a94457, type: 3}

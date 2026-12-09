@@ -23,17 +23,17 @@ namespace ShardsOfTheRealm.UI
         private const string HomeArt = "MainMenu/Home/";
         private const float PortraitShade = 0.5f;
         /// <summary>
-        /// Ağaç ekrana sığdırılmaz (SHA-177/178): 3 dal genişliğe sığar (en geniş sırada 7 yuva), sıralar arası geniş;
-        /// yalnız aşağı-yukarı kaydırılır (SkillTreeView.ScrollMode). En geniş sırada yuvalar arası Column/2.
+        /// Ağaç tek gövde (SHA-185): bir sırada en çok iki yuva, ortanın iki yanında PortraitPairOffset uzakta; yalnız
+        /// aşağı-yukarı kaydırılır (SkillTreeView.ScrollMode). Sırada az yuva olduğu için yuvalar ve simgeler iri.
         /// </summary>
-        private const float PortraitColumnWidth = 210f;
-        private const float PortraitRowStep = 300f;
-        /// <summary>Yuva çizimi (34 piksel) 2,5 katı; simge 32 piksellik çizimden.</summary>
-        private const float SocketScale = 2.5f;
-        private const float PortraitNodeSize = 85f;
-        private const float PortraitIconSize = 56f;
-        private const float PortraitPip = 10f;
-        private const float PortraitBadge = 34f;
+        private const float PortraitPairOffset = 150f;
+        private const float PortraitRowStep = 250f;
+        /// <summary>Yuva çizimi (34 piksel) 4 katı; simge 32 piksellik çizimin 3 katı.</summary>
+        private const float SocketScale = 4f;
+        private const float PortraitNodeSize = 136f;
+        private const float PortraitIconSize = 96f;
+        private const float PortraitPip = 12f;
+        private const float PortraitBadge = 40f;
         private const float CardScale = 3.5f;
         /// <summary>
         /// Kart çiziminin ortasındaki kafes deseni 22 pikselde bir tekrar eder: uzun açıklama ve kilit yazısı sığmazsa kart
@@ -238,15 +238,15 @@ namespace ShardsOfTheRealm.UI
             colors.pressedColor = new Color(0.78f, 0.72f, 0.9f, 1f);
             colors.disabledColor = new Color(0.5f, 0.48f, 0.56f, 1f);
             buyButton.colors = colors;
-            buyWord = HudFactory.Label(buyRect, "Word", font, 30, TextAnchor.MiddleCenter, Color.white);
+            buyWord = HudFactory.Label(buyRect, "Word", font, 24, TextAnchor.MiddleCenter, Color.white);
             buyWord.horizontalOverflow = HorizontalWrapMode.Overflow;
             buyWord.raycastTarget = false;
             Place(buyWord.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 3f), new Vector2(120f, 40f));
             buyWord.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             PixelTextEffect.Apply(buyWord).OutlineColor = new Color(0.08f, 0.03f, 0.14f, 1f);
-            buyCoin = HudFactory.Icon(buyRect, "Coin", Art(HomeArt + "home_coin") ?? coin, Vector2.one * 32f);
+            buyCoin = HudFactory.Icon(buyRect, "Coin", Art(HomeArt + "home_coin") ?? coin, Vector2.one * 26f);
             buyCoin.raycastTarget = false;
-            buyPrice = HudFactory.Label(buyRect, "Price", font, 30, TextAnchor.MiddleLeft, GoldText);
+            buyPrice = HudFactory.Label(buyRect, "Price", font, 24, TextAnchor.MiddleLeft, GoldText);
             buyPrice.horizontalOverflow = HorizontalWrapMode.Overflow;
             buyPrice.raycastTarget = false;
             Place(buyPrice.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140f, 40f));
@@ -287,7 +287,7 @@ namespace ShardsOfTheRealm.UI
 
             const float left = 182f;
             var width = size.x - left - 56f;
-            cardName = HudFactory.Label(cardContent, "Name", font, 30, TextAnchor.MiddleLeft, GoldText);
+            cardName = HudFactory.Label(cardContent, "Name", font, 24, TextAnchor.MiddleLeft, GoldText);
             cardName.horizontalOverflow = HorizontalWrapMode.Overflow;
             Place(cardName.rectTransform, new Vector2(0f, 1f), new Vector2(left, -62f), new Vector2(width - 140f, 38f));
             PixelTextEffect.Apply(cardName);
@@ -296,14 +296,14 @@ namespace ShardsOfTheRealm.UI
             cardPips = HudFactory.Rect(cardContent, "Pips", Vector2.one, new Vector2(-48f, -81f), new Vector2(width, 16f));
             cardPips.pivot = new Vector2(1f, 0.5f);
 
-            cardEffect = HudFactory.Label(cardContent, "Effect", font, 20, TextAnchor.UpperLeft, CardText);
+            cardEffect = HudFactory.Label(cardContent, "Effect", font, 17, TextAnchor.UpperLeft, CardText);
             cardEffect.supportRichText = true;
             cardEffect.horizontalOverflow = HorizontalWrapMode.Wrap;
             cardEffect.verticalOverflow = VerticalWrapMode.Overflow;
             Place(cardEffect.rectTransform, new Vector2(0f, 1f), new Vector2(left, -108f), new Vector2(width, 50f));
             PixelTextEffect.Apply(cardEffect);
 
-            cardState = HudFactory.Label(cardContent, "State", font, 17, TextAnchor.UpperLeft, CardText);
+            cardState = HudFactory.Label(cardContent, "State", font, 15, TextAnchor.UpperLeft, CardText);
             cardState.supportRichText = true;
             cardState.horizontalOverflow = HorizontalWrapMode.Wrap;
             cardState.verticalOverflow = VerticalWrapMode.Overflow;
@@ -319,7 +319,7 @@ namespace ShardsOfTheRealm.UI
             toastGroup = rect.gameObject.AddComponent<CanvasGroup>();
             toastGroup.blocksRaycasts = false;
             toastGroup.alpha = 0f;
-            detail = HudFactory.Label(rect, "Text", font, 20, TextAnchor.MiddleCenter, CardText);
+            detail = HudFactory.Label(rect, "Text", font, 18, TextAnchor.MiddleCenter, CardText);
             detail.supportRichText = true;
             detail.horizontalOverflow = HorizontalWrapMode.Wrap;
             UiFactory.Stretch(detail.rectTransform);
@@ -338,7 +338,7 @@ namespace ShardsOfTheRealm.UI
             node.Frame.rectTransform.anchoredPosition = Vector2.zero;
             node.Frame.raycastTarget = true;
             node.Icon = HudFactory.Icon(rect, "Icon", upgrade.icon, Vector2.one * PortraitIconSize);
-            node.Icon.rectTransform.anchoredPosition = new Vector2(0f, 1f);
+            node.Icon.rectTransform.anchoredPosition = new Vector2(0f, 2f);
 
             node.Pips = new Image[upgrade.MaxLevel];
             const float pip = PortraitPip;
@@ -346,7 +346,7 @@ namespace ShardsOfTheRealm.UI
             {
                 node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, PipEmpty);
                 Place(node.Pips[i].rectTransform, new Vector2(0.5f, 0f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 4f), -16f), new Vector2(pip, pip));
+                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 5f), -20f), new Vector2(pip, pip));
             }
 
             node.Badge = HudFactory.Icon(rect, "Badge", Art(HomeArt + "home_coin") ?? coin, Vector2.one * PortraitBadge);
@@ -360,14 +360,21 @@ namespace ShardsOfTheRealm.UI
             return node;
         }
 
-        /// <summary>Açılışta seçilen: alınabilen ilk gelişim, yoksa açık ilk, yoksa ilk.</summary>
+        /// <summary>Açılışta seçilen: açık ucun en üstündeki alınabilen gelişim, yoksa açık olan, yoksa dolmuş, yoksa ilk.</summary>
         private Node FirstPick()
         {
             if (nodes.Count == 0)
                 return null;
-            var open = nodes.Find(n => StateOf(n.Upgrade, data) == NodeState.Affordable);
-            open ??= nodes.Find(n => StateOf(n.Upgrade, data) == NodeState.TooExpensive);
-            return open ?? nodes[0];
+            // Açık ucun en üstündeki (SHA-185: ağaç yukarı uzar, açılış oraya odaklanır).
+            Node Highest(NodeState state)
+            {
+                Node best = null;
+                foreach (var n in nodes)
+                    if (StateOf(n.Upgrade, data) == state && (best == null || n.Upgrade.tier > best.Upgrade.tier))
+                        best = n;
+                return best;
+            }
+            return Highest(NodeState.Affordable) ?? Highest(NodeState.TooExpensive) ?? Highest(NodeState.Maxed) ?? nodes[0];
         }
 
         public void SelectNode(MetaUpgradeDefinition upgrade) => SelectNode(nodes.Find(n => n.Upgrade == upgrade), true);
@@ -536,7 +543,7 @@ namespace ShardsOfTheRealm.UI
             buyWord.color = Color.white;
             buyPrice.text = price.ToString("N0");
             buyPrice.color = enabled ? GoldText : CantAfford;
-            const float coinSize = 32f;
+            const float coinSize = 26f;
             const float gap = 10f;
             var wordWidth = buyWord.preferredWidth;
             var priceWidth = buyPrice.preferredWidth;

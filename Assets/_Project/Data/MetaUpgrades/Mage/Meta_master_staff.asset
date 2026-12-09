@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_master_staff
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: master_staff
+  textId: 
   displayName: Usta Asa
-  description: '+%{0} büyü hasarı'
+  description: "+%{0} b\xFCy\xFC hasar\u0131"
   effect: 34
   valuePerLevel: 0.07
   costs: af000000130100009001000026020000d50200009d030000i
-  branch: 1
-  tier: 3
-  requires: {fileID: 11400000, guid: 43e2f586ada576b4eb564ca3c0a408a8, type: 2}
+  branch: 0
+  tier: 12
+  requires: {fileID: 11400000, guid: 82feed44ee2b8314a8462bbee1d338ee, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: 386b0156bca62ca4ba1bfe49d207faf0, type: 2}
+  requiresAlso: {fileID: 11400000, guid: 76a516b15a64fc142ae9493bda686aa3, type: 2}
   requiresAlsoLevel: 1
   icon: {fileID: 21300000, guid: b89ffd8ca9276f148894c7fceeca3c13, type: 3}

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Meta_health
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: health
+  textId: 
   displayName: "Dayan\u0131kl\u0131l\u0131k"
-  description: '+%{0} azami can'
+  description: +%{0} azami can
   effect: 33
   valuePerLevel: 0.06
   costs: 1e000000550000009b000000f00000004f010000i
@@ -22,4 +23,6 @@ MonoBehaviour:
   tier: 0
   requires: {fileID: 0}
   requiresLevel: 3
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 5f82b66c5fcb6cc4d99ffa2d68317d95, type: 3}

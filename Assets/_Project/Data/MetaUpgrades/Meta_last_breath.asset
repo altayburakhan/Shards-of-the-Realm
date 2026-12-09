@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_last_breath
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: last_breath
+  textId: 
   displayName: Son Nefes
   description: "B\xF6l\xFCm ba\u015F\u0131na bir \xF6l\xFCmc\xFCl vuru\u015Fu savu\u015Fturur"
   effect: 12
   valuePerLevel: 1
   costs: f4010000i
-  branch: 0
-  tier: 2
-  requires: {fileID: 11400000, guid: 62cb0f935283db3418e859c123773b13, type: 2}
+  branch: 1
+  tier: 6
+  requires: {fileID: 11400000, guid: cf24369d28bfecd4d9ea17ddd3e904f4, type: 2}
   requiresLevel: 1
   requiresAlso: {fileID: 0}
-  requiresAlsoLevel: 1
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: afa8c68562757ed4eb4d86977669908d, type: 3}

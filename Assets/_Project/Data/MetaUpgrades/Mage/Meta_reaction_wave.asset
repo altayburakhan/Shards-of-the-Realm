@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_reaction_wave
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: reaction_wave
+  textId: 
   displayName: "Tepkime Dalgas\u0131"
   description: "Tepkime \xE7evresine hasar\u0131n\u0131n %{0} kadar\u0131yla dalga yollar"
   effect: 26
   valuePerLevel: 0.5
   costs: 90010000bc020000i
-  branch: 1
-  tier: 2
-  requires: {fileID: 11400000, guid: 77f022a5dbf3bbb48a59032e0e8ec902, type: 2}
+  branch: 0
+  tier: 6
+  requires: {fileID: 11400000, guid: 43e2f586ada576b4eb564ca3c0a408a8, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: 14c78a8ab34f3ac40804c6e4f22fc328, type: 2}
-  requiresAlsoLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: a0da2157a2c0f5142ba4457d15a23c56, type: 3}

@@ -17,7 +17,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string Health = "health";
         public const string Attack = "attack";
         public const string Treasure = "treasure";
-        /// <summary>Takla dalı SHA-178'de kalktı (ağaç 3 dal); kimlikler eski kayıtların iadesi ve testler için.</summary>
+        /// <summary>Takla dalı SHA-178'de kalktı (ağaç SHA-185'ten beri tek gövde); kimlikler eski kayıtların iadesi ve testler için.</summary>
         public const string Roll = "roll";
         public const string DamageReduction = "damage_reduction";
         public const string Recovery = "recovery";
@@ -27,7 +27,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string WallStrike = "wall_strike";
         public const string RollGuard = "roll_guard";
         public const string RollTackle = "roll_tackle";
-        // Kesişimler (üçüncü sıra), soldan sağa.
+        // Gövdenin orta kısmı.
         public const string LastBreath = "last_breath";
         public const string SecondWind = "second_wind";
         public const string BloodLeech = "blood_leech";
@@ -37,7 +37,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string LuckyEscape = "lucky_escape";
         public const string ShadowStep = "shadow_step";
         public const string BlastRoll = "blast_roll";
-        // Dördüncü sıra: iki komşu kesişimin ortası, temel değerlerin güçlü hâlleri; soldan sağa.
+        // Gövdenin üst kısmı: temel değerlerin güçlü hâlleri.
         public const string GiantHeart = "giant_heart";
         public const string StoneSkin = "stone_skin";
         public const string MasterBlade = "master_blade";
@@ -71,93 +71,99 @@ namespace ShardsOfTheRealm.EditorTools
 
         private static readonly Spec[] Specs =
         {
+            // Gövde (SHA-185): tek kök, bir sırada en çok iki düğüm (Branch 0 sol, 1 sağ). Üç kez ikiye ayrılır,
+            // aralardaki tek düğümde (Toparlanma, Kâhin) iki kol birleşir; en üstte Usta Kılıç. Ön koşul hep alttaki düğüm.
             new Spec { Id = Health, Name = "Dayanıklılık", Description = "+%{0} azami can", Effect = MetaEffect.MaxHealthPercent,
-                Value = 0.06f, Costs = new[] { 30, 85, 155, 240, 335 }, Branch = 0, Icon = UpgradeIconFolder + "upgrade_vitality.png" },
+                Value = 0.06f, Costs = new[] { 30, 85, 155, 240, 335 },
+                Tier = 0, Branch = 0,
+                Icon = UpgradeIconFolder + "upgrade_vitality.png" },
             new Spec { Id = Attack, Name = "Saldırı", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
-                Value = 0.06f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1, Icon = UpgradeIconFolder + "upgrade_strength.png" },
+                Value = 0.06f, Costs = new[] { 40, 115, 210, 320, 450 },
+                Tier = 1, Branch = 0, Requires = Health, RequiresLevel = 1,
+                Icon = UpgradeIconFolder + "upgrade_strength.png" },
             new Spec { Id = Treasure, Name = "Hazine Avcısı", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
-                Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2, Icon = IconFolder + "meta_treasure.png" },
-
-
-            // Dayanıklılık dalı (Dayanıklılık sv.3).
-            new Spec { Id = DamageReduction, TextId = "thorn_armor", Name = "Dikenli Zırh", Description = "Sana yakından vuran düşman kılıç hasarının %{0} kadarını yer",
-                Effect = MetaEffect.Thorns, Value = 0.35f, Costs = new[] { 130, 250, 350 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
-                Icon = IconFolder + "meta_thorn_armor.png" },
-            new Spec { Id = Recovery, Name = "Toparlanma", Description = "Boss sonrası +%{0} iyileşme", Effect = MetaEffect.BossHeal,
-                Value = 0.1f, Costs = new[] { 60, 170, 310 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
-                Icon = IconFolder + "meta_recovery.png" },
-
-            // Hazine dalı (Hazine Avcısı sv.3).
-            new Spec { Id = Prepared, Name = "Hazırlıklı", Description = "Run'a +{0} rastgele parşömenle başla", Effect = MetaEffect.StartingScroll,
-                Value = 1f, Costs = new[] { 120, 340 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
-                Icon = IconFolder + "meta_prepared.png" },
-            new Spec { Id = LuckyChest, Name = "Şanslı Sandık", Description = "Sandıkta %{0} şansla fazladan bir seçenek", Effect = MetaEffect.ExtraChestOption,
-                Value = 0.25f, Costs = new[] { 150, 425 }, Branch = 2, Tier = 1, Requires = Treasure, RequiresLevel = 3,
-                Icon = IconFolder + "meta_lucky_chest.png" },
-
-            // Saldırı dalı (Saldırı sv.3).
+                Value = 0.1f, Costs = new[] { 50, 125, 315 },
+                Tier = 1, Branch = 1, Requires = Health, RequiresLevel = 1,
+                Icon = IconFolder + "meta_treasure.png" },
             new Spec { Id = ThirdHit, TextId = "ember_mark", Name = "Yanık İz", Description = "Kombo vuruşu {1} sn boyunca saniyede kılıç hasarının %{0} kadar yakar",
-                Effect = MetaEffect.ComboBurn, Value = 0.06f, Costs = new[] { 150, 300, 500 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
+                Effect = MetaEffect.ComboBurn, Value = 0.06f, Costs = new[] { 150, 300, 500 },
+                Tier = 2, Branch = 0, Requires = Attack, RequiresLevel = 3,
                 Icon = IconFolder + "meta_ember_mark.png" },
-            new Spec { Id = WallStrike, Name = "Duvar Arkası", Description = "Kılıç duvarların arkasına ulaşır", Effect = MetaEffect.AttackThroughWalls,
-                Value = 1f, Costs = new[] { 450 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
-                Icon = IconFolder + "meta_wall_strike.png" },
-
-            // Kesişimler: iki komşu gelişimin ikisi de en az 1. seviyede; uçlardaki ikisi tek komşuya bağlı.
-            new Spec { Id = LastBreath, Name = "Son Nefes", Description = "Bölüm başına bir ölümcül vuruşu savuşturur",
-                Effect = MetaEffect.LastBreath, Value = 1f, Costs = new[] { 500 }, Branch = 0, Tier = 2,
-                Requires = DamageReduction, RequiresLevel = 1, Icon = IconFolder + "meta_last_breath.png" },
-            new Spec { Id = SecondWind, Name = "İkinci Rüzgâr", Description = "Can %{1} altına inince {2} sn içinde %{0} iyileş",
-                Effect = MetaEffect.SecondWind, Value = 0.15f, Costs = new[] { 300, 550 }, Branch = 0, Tier = 2,
-                Requires = DamageReduction, RequiresLevel = 1, RequiresAlso = Recovery, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_second_wind.png" },
+            new Spec { Id = LuckyChest, Name = "Şanslı Sandık", Description = "Sandıkta %{0} şansla fazladan bir seçenek", Effect = MetaEffect.ExtraChestOption,
+                Value = 0.25f, Costs = new[] { 150, 425 },
+                Tier = 2, Branch = 1, Requires = Treasure, RequiresLevel = 3,
+                Icon = IconFolder + "meta_lucky_chest.png" },
+            new Spec { Id = DamageReduction, TextId = "thorn_armor", Name = "Dikenli Zırh", Description = "Sana yakından vuran düşman kılıç hasarının %{0} kadarını yer",
+                Effect = MetaEffect.Thorns, Value = 0.35f, Costs = new[] { 130, 250, 350 },
+                Tier = 3, Branch = 0, Requires = ThirdHit, RequiresLevel = 1,
+                Icon = IconFolder + "meta_thorn_armor.png" },
+            new Spec { Id = Prepared, Name = "Hazırlıklı", Description = "Run'a +{0} rastgele parşömenle başla", Effect = MetaEffect.StartingScroll,
+                Value = 1f, Costs = new[] { 120, 340 },
+                Tier = 3, Branch = 1, Requires = LuckyChest, RequiresLevel = 1,
+                Icon = IconFolder + "meta_prepared.png" },
+            // Birinci birleşim.
+            new Spec { Id = Recovery, Name = "Toparlanma", Description = "Boss sonrası +%{0} iyileşme", Effect = MetaEffect.BossHeal,
+                Value = 0.1f, Costs = new[] { 60, 170, 310 },
+                Tier = 4, Branch = 0, Requires = DamageReduction, RequiresLevel = 1, RequiresAlso = Prepared, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_recovery.png" },
             new Spec { Id = BloodLeech, Name = "Kan Emici", Description = "Kombo: verdiğin hasarın %{0} kadarı can olur",
-                Effect = MetaEffect.ComboLifesteal, Value = 0.1f, Costs = new[] { 350, 600 }, Branch = 1, Tier = 2,
-                Requires = Recovery, RequiresLevel = 1, RequiresAlso = ThirdHit, RequiresAlsoLevel = 1,
+                Effect = MetaEffect.ComboLifesteal, Value = 0.1f, Costs = new[] { 350, 600 },
+                Tier = 5, Branch = 0, Requires = Recovery, RequiresLevel = 1,
                 Icon = IconFolder + "meta_blood_leech.png" },
+            new Spec { Id = SecondWind, Name = "İkinci Rüzgâr", Description = "Can %{1} altına inince {2} sn içinde %{0} iyileş",
+                Effect = MetaEffect.SecondWind, Value = 0.15f, Costs = new[] { 300, 550 },
+                Tier = 5, Branch = 1, Requires = Recovery, RequiresLevel = 1,
+                Icon = IconFolder + "meta_second_wind.png" },
             new Spec { Id = Shockwave, Name = "Şok Dalgası", Description = "Kombo, duvardan geçen bir dalga yollar (%{0} hasar)",
-                Effect = MetaEffect.ComboShockwave, Value = 0.25f, Costs = new[] { 400, 700 }, Branch = 1, Tier = 2,
-                Requires = ThirdHit, RequiresLevel = 1, RequiresAlso = WallStrike, RequiresAlsoLevel = 1,
+                Effect = MetaEffect.ComboShockwave, Value = 0.25f, Costs = new[] { 400, 700 },
+                Tier = 6, Branch = 0, Requires = BloodLeech, RequiresLevel = 1,
                 Icon = IconFolder + "meta_shockwave.png" },
-            new Spec { Id = SecretSense, Name = "Gizli Bilgi", Description = "Gizli duvarlar haritada görünür",
-                Effect = MetaEffect.SecretSense, Value = 1f, Costs = new[] { 350 }, Branch = 2, Tier = 2,
-                Requires = WallStrike, RequiresLevel = 1, RequiresAlso = Prepared, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_secret_sense.png" },
-            new Spec { Id = Oracle, Name = "Kâhin", Description = "Sandık seçimini bölümde {0} kez yeniden at",
-                Effect = MetaEffect.OfferReroll, Value = 1f, Costs = new[] { 500 }, Branch = 2, Tier = 2,
-                Requires = Prepared, RequiresLevel = 1, RequiresAlso = LuckyChest, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_oracle.png" },
-            // Sağ uç (SHA-178: Takla dalı kalktı): yalnız Şanslı Sandık'a bağlı.
+            new Spec { Id = LastBreath, Name = "Son Nefes", Description = "Bölüm başına bir ölümcül vuruşu savuşturur",
+                Effect = MetaEffect.LastBreath, Value = 1f, Costs = new[] { 500 },
+                Tier = 6, Branch = 1, Requires = SecondWind, RequiresLevel = 1,
+                Icon = IconFolder + "meta_last_breath.png" },
+            new Spec { Id = WallStrike, Name = "Duvar Arkası", Description = "Kılıç duvarların arkasına ulaşır", Effect = MetaEffect.AttackThroughWalls,
+                Value = 1f, Costs = new[] { 450 },
+                Tier = 7, Branch = 0, Requires = Shockwave, RequiresLevel = 1,
+                Icon = IconFolder + "meta_wall_strike.png" },
             new Spec { Id = LuckyEscape, TextId = "gold_magnet", Name = "Altın Mıknatısı", Description = "Paralar +{0} birim uzaktan sana uçar, her para {1} can yeniler",
-                Effect = MetaEffect.GoldMagnet, Value = 2f, Costs = new[] { 250, 450 }, Branch = 2, Tier = 2,
-                Requires = LuckyChest, RequiresLevel = 1, Icon = IconFolder + "meta_gold_magnet.png" },
-
-
-            // Dördüncü sıra: iki komşu kesişimin ikisi de en az 1. seviyede; çok seviyeli, temel değerlerin güçlü hâlleri.
-            new Spec { Id = GiantHeart, Name = "Dev Yürek", Description = "+%{0} azami can", Effect = MetaEffect.MaxHealthPercent,
-                Value = 0.06f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 0, Tier = 3,
-                Requires = LastBreath, RequiresLevel = 1, RequiresAlso = SecondWind, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_giant_heart.png" },
-            new Spec { Id = StoneSkin, Name = "Taş Beden", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
-                Value = 0.04f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 0, Tier = 3,
-                Requires = SecondWind, RequiresLevel = 1, RequiresAlso = BloodLeech, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_stone_skin.png" },
-            new Spec { Id = MasterBlade, Name = "Usta Kılıç", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
-                Value = 0.07f, Costs = new[] { 175, 275, 400, 550, 725, 925 }, Branch = 1, Tier = 3,
-                Requires = BloodLeech, RequiresLevel = 1, RequiresAlso = Shockwave, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_master_blade.png" },
+                Effect = MetaEffect.GoldMagnet, Value = 2f, Costs = new[] { 250, 450 },
+                Tier = 7, Branch = 1, Requires = LastBreath, RequiresLevel = 1,
+                Icon = IconFolder + "meta_gold_magnet.png" },
+            // İkinci birleşim.
+            new Spec { Id = Oracle, Name = "Kâhin", Description = "Sandık seçimini bölümde {0} kez yeniden at",
+                Effect = MetaEffect.OfferReroll, Value = 1f, Costs = new[] { 500 },
+                Tier = 8, Branch = 0, Requires = WallStrike, RequiresLevel = 1, RequiresAlso = LuckyEscape, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_oracle.png" },
             new Spec { Id = KeenEye, Name = "Keskin Göz", Description = "+%{0} kritik vuruş şansı", Effect = MetaEffect.CritChance,
-                Value = 0.05f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 1, Tier = 3,
-                Requires = Shockwave, RequiresLevel = 1, RequiresAlso = SecretSense, RequiresAlsoLevel = 1,
+                Value = 0.05f, Costs = new[] { 150, 250, 375, 525, 700 },
+                Tier = 9, Branch = 0, Requires = Oracle, RequiresLevel = 1,
                 Icon = IconFolder + "meta_keen_eye.png" },
+            new Spec { Id = GiantHeart, Name = "Dev Yürek", Description = "+%{0} azami can", Effect = MetaEffect.MaxHealthPercent,
+                Value = 0.06f, Costs = new[] { 150, 250, 375, 525, 700 },
+                Tier = 9, Branch = 1, Requires = Oracle, RequiresLevel = 1,
+                Icon = IconFolder + "meta_giant_heart.png" },
             new Spec { Id = GoldScent, Name = "Altın Kokusu", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
-                Value = 0.15f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 2, Tier = 3,
-                Requires = SecretSense, RequiresLevel = 1, RequiresAlso = Oracle, RequiresAlsoLevel = 1,
+                Value = 0.15f, Costs = new[] { 150, 250, 375, 525, 700 },
+                Tier = 10, Branch = 0, Requires = KeenEye, RequiresLevel = 1,
                 Icon = IconFolder + "meta_gold_scent.png" },
+            new Spec { Id = StoneSkin, Name = "Taş Beden", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
+                Value = 0.04f, Costs = new[] { 150, 250, 375, 525, 700 },
+                Tier = 10, Branch = 1, Requires = GiantHeart, RequiresLevel = 1,
+                Icon = IconFolder + "meta_stone_skin.png" },
+            new Spec { Id = SecretSense, Name = "Gizli Bilgi", Description = "Gizli duvarlar haritada görünür",
+                Effect = MetaEffect.SecretSense, Value = 1f, Costs = new[] { 350 },
+                Tier = 11, Branch = 0, Requires = GoldScent, RequiresLevel = 1,
+                Icon = IconFolder + "meta_secret_sense.png" },
             new Spec { Id = WindStride, Name = "Rüzgâr Adımı", Description = "+%{0} hareket hızı", Effect = MetaEffect.MoveSpeed,
-                Value = 0.04f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 2, Tier = 3,
-                Requires = Oracle, RequiresLevel = 1, RequiresAlso = LuckyEscape, RequiresAlsoLevel = 1,
+                Value = 0.04f, Costs = new[] { 150, 250, 375, 525, 700 },
+                Tier = 11, Branch = 1, Requires = StoneSkin, RequiresLevel = 1,
                 Icon = IconFolder + "meta_wind_stride.png" },
+            // Tepe.
+            new Spec { Id = MasterBlade, Name = "Usta Kılıç", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
+                Value = 0.07f, Costs = new[] { 175, 275, 400, 550, 725, 925 },
+                Tier = 12, Branch = 0, Requires = SecretSense, RequiresLevel = 1, RequiresAlso = WindStride, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_master_blade.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)
@@ -178,30 +184,8 @@ namespace ShardsOfTheRealm.EditorTools
             foreach (var spec in Specs)
             {
                 var upgrade = byId[spec.Id];
-                if (!string.IsNullOrEmpty(spec.Requires) && upgrade.requires == null)
-                {
-                    upgrade.requires = byId[spec.Requires];
-                    upgrade.requiresLevel = spec.RequiresLevel;
-                    EditorUtility.SetDirty(upgrade);
-                }
-                if (!string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso == null)
-                {
-                    upgrade.requiresAlso = byId[spec.RequiresAlso];
-                    upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
-                    EditorUtility.SetDirty(upgrade);
-                }
-                // Ağaç yapısı değişince (SHA-178) dal ve kalkan ikinci ön koşul eşitlenir.
-                if (upgrade.branch != spec.Branch)
-                {
-                    upgrade.branch = spec.Branch;
-                    EditorUtility.SetDirty(upgrade);
-                }
-                if (string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso != null)
-                {
-                    upgrade.requiresAlso = null;
-                    upgrade.requiresAlsoLevel = 0;
-                    EditorUtility.SetDirty(upgrade);
-                }
+                SyncLayout(upgrade, spec, string.IsNullOrEmpty(spec.Requires) ? null : byId[spec.Requires],
+                    string.IsNullOrEmpty(spec.RequiresAlso) ? null : byId[spec.RequiresAlso]);
                 // Simge sonradan gelebilir (PixelLab): eksikse her kurulumda yeniden denenir.
                 if (upgrade.icon == null && !string.IsNullOrEmpty(spec.Icon))
                 {
@@ -318,33 +302,8 @@ namespace ShardsOfTheRealm.EditorTools
             foreach (var spec in specs)
             {
                 var upgrade = byId[spec.Id];
-                // Ön koşul eksikse ya da büyücüye özel karşılığı gelen eski düğümü gösteriyorsa düzeltilir (seviye korunur).
-                if (!string.IsNullOrEmpty(spec.Requires) && upgrade.requires != byId[idOf[spec.Requires]])
-                {
-                    if (upgrade.requires == null)
-                        upgrade.requiresLevel = spec.RequiresLevel;
-                    upgrade.requires = byId[idOf[spec.Requires]];
-                    EditorUtility.SetDirty(upgrade);
-                }
-                if (!string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso != byId[idOf[spec.RequiresAlso]])
-                {
-                    if (upgrade.requiresAlso == null)
-                        upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
-                    upgrade.requiresAlso = byId[idOf[spec.RequiresAlso]];
-                    EditorUtility.SetDirty(upgrade);
-                }
-                // Ağaç yapısı değişince (SHA-178) dal ve kalkan ikinci ön koşul eşitlenir.
-                if (upgrade.branch != spec.Branch)
-                {
-                    upgrade.branch = spec.Branch;
-                    EditorUtility.SetDirty(upgrade);
-                }
-                if (string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso != null)
-                {
-                    upgrade.requiresAlso = null;
-                    upgrade.requiresAlsoLevel = 0;
-                    EditorUtility.SetDirty(upgrade);
-                }
+                SyncLayout(upgrade, spec, string.IsNullOrEmpty(spec.Requires) ? null : byId[idOf[spec.Requires]],
+                    string.IsNullOrEmpty(spec.RequiresAlso) ? null : byId[idOf[spec.RequiresAlso]]);
                 if (!string.IsNullOrEmpty(spec.TextId) && upgrade.textId != spec.TextId)
                 {
                     upgrade.textId = spec.TextId;
@@ -365,6 +324,27 @@ namespace ShardsOfTheRealm.EditorTools
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             return catalog;
+        }
+
+        /// <summary>
+        /// Ağaç yapısı (sıra, kol, ön koşullar ve seviyeleri) her kurulumda tanıma eşitlenir (SHA-185: ağaç tek gövdeye
+        /// geçti). Fiyat ve değer gibi ayarlara dokunulmaz.
+        /// </summary>
+        private static void SyncLayout(MetaUpgradeDefinition upgrade, Spec spec, MetaUpgradeDefinition requires,
+            MetaUpgradeDefinition requiresAlso)
+        {
+            var level = requires != null ? spec.RequiresLevel : upgrade.requiresLevel;
+            var alsoLevel = requiresAlso != null ? spec.RequiresAlsoLevel : 0;
+            if (upgrade.tier == spec.Tier && upgrade.branch == spec.Branch && upgrade.requires == requires &&
+                upgrade.requiresAlso == requiresAlso && upgrade.requiresLevel == level && upgrade.requiresAlsoLevel == alsoLevel)
+                return;
+            upgrade.tier = spec.Tier;
+            upgrade.branch = spec.Branch;
+            upgrade.requires = requires;
+            upgrade.requiresLevel = level;
+            upgrade.requiresAlso = requiresAlso;
+            upgrade.requiresAlsoLevel = alsoLevel;
+            EditorUtility.SetDirty(upgrade);
         }
 
         private static MetaUpgradeDefinition GetOrCreate(string root, Spec spec, string folder = null)

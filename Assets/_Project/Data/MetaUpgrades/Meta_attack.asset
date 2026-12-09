@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: Meta_attack
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: attack
+  textId: 
   displayName: "Sald\u0131r\u0131"
-  description: '+%{0} kılıç hasarı'
+  description: "+%{0} k\u0131l\u0131\xE7 hasar\u0131"
   effect: 34
   valuePerLevel: 0.06
   costs: 2800000073000000d200000040010000c2010000i
-  branch: 1
-  tier: 0
-  requires: {fileID: 0}
-  requiresLevel: 3
+  branch: 0
+  tier: 1
+  requires: {fileID: 11400000, guid: 580317237642cd14793202d53b28eca2, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 6ae4471defd4ca342bc14c1554237df9, type: 3}

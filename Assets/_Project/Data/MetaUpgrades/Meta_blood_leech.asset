@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Meta_blood_leech
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: blood_leech
+  textId: 
   displayName: Kan Emici
   description: "Kombo: verdi\u011Fin hasar\u0131n %{0} kadar\u0131 can olur"
   effect: 14
   valuePerLevel: 0.1
   costs: 5e01000058020000i
-  branch: 1
-  tier: 2
+  branch: 0
+  tier: 5
   requires: {fileID: 11400000, guid: 8465f8c4ed7e24748bf74cd9ef94938b, type: 2}
   requiresLevel: 1
-  requiresAlso: {fileID: 11400000, guid: 5e8a9f5eec01a5b47a1d5c9eda64e190, type: 2}
-  requiresAlsoLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
   icon: {fileID: 21300000, guid: 89963a3a92bb17b40953c8db10cbd084, type: 3}
