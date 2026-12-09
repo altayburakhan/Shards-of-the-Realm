@@ -70,7 +70,7 @@ namespace ShardsOfTheRealm.UI
             var view = HudFactory.Rect(column, "MaterialsView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(view);
             materialsView = view.gameObject;
-            var columns = EquipmentBag.Columns;
+            var columns = BagColumnsFor(Core.PlatformInfo.IsPortrait);
             var cellSize = CellSizeFor(Core.PlatformInfo.IsPortrait);
             var gridWidth = columns * (cellSize + CellGap) - CellGap;
             var left = (width - gridWidth) / 2f;

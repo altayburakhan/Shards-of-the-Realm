@@ -107,12 +107,41 @@ namespace ShardsOfTheRealm.UI
         // 72 birim = 54 çizim pikseli: hücre çerçevesi keskin kalır.
         private const float CellSize = 72f;
         /// <summary>Dikte çanta kutuları daha büyük (parmakla dokunulur; 6 sütun tam genişliğe yayılır).</summary>
-        private const float PortraitCellSize = 96f;
+        /// <summary>Dikte çanta 4 sütun, kutular büyük; sayfa ekrana sığmaz, aşağı kaydırılır (SHA-176).</summary>
+        private const float PortraitCellSize = 156f;
+        private const int PortraitBagColumns = 4;
         /// <summary>Dikte ekipman panelinin yüksekliği (Fine birimi): siluet, yuvalar ve karakter bilgisi şeridi.</summary>
-        private const float PortraitEquipHeight = 590f;
-        /// <summary>Dikte siluet ve yuvalar bu kat büyük (geniş panelde küçük kalıyordu, parmağa da küçüktü).</summary>
-        public const float PortraitDollScale = 1.2f;
+        private const float PortraitEquipHeight = 760f;
+        /// <summary>Dikte siluet ve yuvalar bu kat büyük (parmakla dokunulur).</summary>
+        public const float PortraitDollScale = 1.6f;
         private static float CellSizeFor(bool portrait) => portrait ? PortraitCellSize : CellSize;
+        private static int BagColumnsFor(bool portrait) => portrait ? PortraitBagColumns : EquipmentBag.Columns;
+
+        /// <summary>
+        /// Dikte envanter sayfası: parmakla dikey kaydırılan görünüm (yaylanarak durur); içerik verilen yükseklikte, sayfa
+        /// genişliğinde. Sütunlar içine kurulur.
+        /// </summary>
+        private static RectTransform ScrollPage(RectTransform page, float height)
+        {
+            var viewport = HudFactory.Rect(page, "ScrollView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var catcher = HudFactory.Fill(viewport, "Catcher", Color.clear);
+            catcher.raycastTarget = true;
+            var content = HudFactory.Rect(viewport, "Content", new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, height);
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.scrollSensitivity = 40f;
+            return content;
+        }
         /// <summary>Çanta hücreleri arasında ince boşluk: her hücre kendi kenarlı kutusu.</summary>
         private const float CellGap = 6f;
         /// <summary>Ayrıntı kutusu: genişliği, kutuya ve pencere kenarına uzaklığı, başındaki simgenin boyu, belirme süresi.</summary>
@@ -2011,12 +2040,19 @@ namespace ShardsOfTheRealm.UI
             var pageHeight = WindowHeight * Fine - ContentTop - ContentBottom;
             var pageWidth = WindowWidth * Fine - 2f * ContentInset;
             var portrait = PlatformInfo.IsPortrait;
-            // Dikte (SHA-176) ekipman üstte tam genişlikte, çanta altında; yatayda yan yana.
+            var cellSize = CellSizeFor(portrait);
+            var bagColumns = BagColumnsFor(portrait);
+            var bagRows = (EquipmentBag.Size + bagColumns - 1) / bagColumns;
+            // Dikte (SHA-176) ekipman üstte tam genişlikte, çanta altında; yatayda yan yana. Dikte sayfa ekrana
+            // sığdırılmaz: büyük kutular, parmakla aşağı kaydırılır (SHA-176).
             var equipWidth = portrait ? pageWidth : EquipWidth;
             var equipHeight = portrait ? PortraitEquipHeight : pageHeight;
             var bagWidth = portrait ? pageWidth : pageWidth - EquipWidth - ColumnGap;
-            var bagHeight = portrait ? pageHeight - equipHeight - ColumnGap : pageHeight;
-            var cellSize = CellSizeFor(portrait);
+            var bagHeight = portrait
+                ? 40f + bagRows * (cellSize + CellGap) + 6f + 30f + ScrollCell + 24f
+                : pageHeight;
+            if (portrait)
+                page = ScrollPage(page, equipHeight + ColumnGap + bagHeight);
 
             // Ekipman: yuvarlak yuvalar siluetin üstünde, en altta küçük takı üçlüsü.
             var equip = Column(page, "Equipment", 0f, equipWidth, equipHeight, "gamemenu.section.equipment");
@@ -2065,17 +2101,17 @@ namespace ShardsOfTheRealm.UI
             bagView = bagArea.gameObject;
             bagCount = HudFactory.Label(bagColumn, "Count", font, BodySize, TextAnchor.MiddleRight, TitleColor);
             Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(-16f, -10f), new Vector2(80f, 16f));
-            var gridWidth = EquipmentBag.Columns * (cellSize + CellGap) - CellGap;
+            var gridWidth = bagColumns * (cellSize + CellGap) - CellGap;
             var left = (bagWidth - gridWidth) / 2f;
             for (var i = 0; i < EquipmentBag.Size; i++)
             {
-                var column = i % EquipmentBag.Columns;
-                var row = i / EquipmentBag.Columns;
+                var column = i % bagColumns;
+                var row = i / bagColumns;
                 bagSlots[i] = CreateSlot(bagArea, "Cell" + i, BagId(i), new Vector2(0f, 1f),
                     new Vector2(left + column * (cellSize + CellGap), -40f - row * (cellSize + CellGap)), cellSize, null);
             }
 
-            var scrollsTop = -40f - EquipmentBag.Rows * (cellSize + CellGap) - 6f;
+            var scrollsTop = -40f - bagRows * (cellSize + CellGap) - 6f;
             ColumnTitle(bagArea, "gamemenu.section.scrolls", scrollsTop);
             scrollRow = HudFactory.Rect(bagArea, "Scrolls", new Vector2(0f, 1f), new Vector2(left, scrollsTop - 30f),
                 new Vector2(gridWidth, ScrollCell));

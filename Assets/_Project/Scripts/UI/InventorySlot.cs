@@ -134,11 +134,44 @@ namespace ShardsOfTheRealm.UI
                 Owner?.OnSlotRightClick(this);
         }
 
-        public void OnBeginDrag(PointerEventData eventData) => Owner?.OnSlotBeginDrag(this, eventData);
+        /// <summary>
+        /// Kaydırılan sayfadaki kutu (dik telefonda envanter, SHA-176): dikey sürükleme sayfayı kaydırır, yatay sürükleme
+        /// parçayı taşır.
+        /// </summary>
+        private ScrollRect scroll;
+        private bool scrolling;
 
-        public void OnDrag(PointerEventData eventData) => Owner?.OnSlotDrag(eventData);
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            scroll = GetComponentInParent<ScrollRect>();
+            scrolling = scroll != null && Mathf.Abs(eventData.delta.y) > Mathf.Abs(eventData.delta.x);
+            if (scrolling)
+            {
+                scroll.OnInitializePotentialDrag(eventData);
+                scroll.OnBeginDrag(eventData);
+                return;
+            }
+            Owner?.OnSlotBeginDrag(this, eventData);
+        }
 
-        public void OnEndDrag(PointerEventData eventData) => Owner?.OnSlotEndDrag(eventData);
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (scrolling)
+                scroll.OnDrag(eventData);
+            else
+                Owner?.OnSlotDrag(eventData);
+        }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            if (scrolling)
+            {
+                scrolling = false;
+                scroll.OnEndDrag(eventData);
+                return;
+            }
+            Owner?.OnSlotEndDrag(eventData);
+        }
 
         public void OnDrop(PointerEventData eventData) => Owner?.OnSlotDrop(this);
     }
