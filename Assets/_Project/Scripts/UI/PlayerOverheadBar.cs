@@ -12,10 +12,10 @@ namespace ShardsOfTheRealm.UI
     /// </summary>
     public class PlayerOverheadBar : MonoBehaviour
     {
-        /// <summary>Çubuğun iç genişliği ve satırları (sanat pikseli).</summary>
-        public const int InnerWidth = 22;
-        public const int HealthRows = 2;
-        public const int StripRows = 1;
+        /// <summary>Çubuğun iç genişliği ve satırları (sanat pikseli; SHA-197: 22x2+1 çok küçüktü).</summary>
+        public const int InnerWidth = 30;
+        public const int HealthRows = 4;
+        public const int StripRows = 2;
         /// <summary>Kafanın üstünde bırakılan boşluk (sanat pikseli).</summary>
         public const int HeadGap = 3;
         /// <summary>Can azalınca iz bu kadar bekler, sonra bu hızla (oran/sn) iner.</summary>
