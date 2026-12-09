@@ -5,8 +5,8 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Telefonda duraklatma penceresi (SHA-175): sol üstteki tuşa basınca oyun durur ve ortada tek pencere açılır (yan
-    /// sütun yok): Oyuna Dön, Karakter, Harita, Yetenekler, Ayarlar, Oyundan Çık. Karakter / Harita / Yetenekler oyun
-    /// menüsünü o sekmede açar; menü kapanınca bu pencereye dönülür. Düğmeler dokunmaya uygun büyüklükte.
+    /// sütun yok): Oyuna Dön, Karakter, Ayarlar, Oyundan Çık. Karakter oyun menüsünü açar (harita ve yetenekler onun
+    /// sekmelerinde); menü kapanınca bu pencereye dönülür. Düğmeler dokunmaya uygun büyüklükte.
     /// Sahnede kayıtlı üç düğmeli pencere telefonda gizlenir, bu pencere çalışırken kurulur (sahne kaydı gerekmez).
     /// </summary>
     public partial class PauseMenu
@@ -42,8 +42,6 @@ namespace ShardsOfTheRealm.UI
             {
                 ("Resume", "pause.resume", null),
                 ("Character", "pause.character", () => OpenGameMenu(GameMenu.Tab.Inventory)),
-                ("Map", "gamemenu.tab.map", () => OpenGameMenu(GameMenu.Tab.Map)),
-                ("Skills", "gamemenu.tab.skills", () => OpenGameMenu(GameMenu.Tab.Skills)),
                 ("Settings", "settings.title", null),
                 ("MainMenu", "pause.quit", null),
             };
@@ -66,8 +64,8 @@ namespace ShardsOfTheRealm.UI
                 buttons[i] = button;
             }
             resumeButton = buttons[0];
-            settingsButton = buttons[4];
-            mainMenuButton = buttons[5];
+            settingsButton = buttons[2];
+            mainMenuButton = buttons[3];
             mainMenuButton.GetComponentInChildren<Text>().color = WarningText;
             MobileButtons = buttons;
             SetMainMenuLabel();

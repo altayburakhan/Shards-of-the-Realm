@@ -329,7 +329,7 @@ namespace ShardsOfTheRealm.UI
 
         /// <summary>
         /// Sol üstte duraklatma tuşu (iki çubuk). Basınca oyun durur ve ortada duraklatma penceresi açılır (SHA-175):
-        /// Oyuna Dön, Karakter, Harita, Yetenekler, Ayarlar, Oyundan Çık. Yan sütun yok. Telefonda sağ üstteki menü
+        /// Oyuna Dön, Karakter, Ayarlar, Oyundan Çık. Yan sütun yok. Telefonda sağ üstteki menü
         /// kanadının yerini alır. Duraklatma menüsü olmayan sahnede (Sandbox) oyun menüsü açılır.
         /// </summary>
         private void MenuButton(RectTransform root)
