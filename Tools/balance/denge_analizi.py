@@ -375,7 +375,13 @@ class Game:
 
         self.meta = []
         meta_folder = DATA / "MetaUpgrades" / ("Mage" if self.mage else "")
+        # Yalnız katalogdaki düğümler (SHA-178'de kalkan Takla düğümlerinin dosyaları hâlâ klasörde).
+        catalog = meta_folder / ("MetaUpgradeCatalog_Mage.asset" if self.mage else "MetaUpgradeCatalog.asset")
+        listed = set(re.findall(r"guid: ([0-9a-f]{32})", catalog.read_text(encoding="utf-8").split("upgrades:")[1]))
         for path in sorted(meta_folder.glob("Meta_*.asset")):
+            guid = re.search(r"guid: ([0-9a-f]{32})", Path(str(path) + ".meta").read_text(encoding="utf-8"))
+            if not guid or guid.group(1) not in listed:
+                continue
             a = load_asset(path)
             self.meta.append({
                 "id": a.get("id", path.stem),
@@ -384,6 +390,8 @@ class Game:
                 "per": float(a.get("valuePerLevel", 0)),
                 "levels": len(hex_ints(a.get("costs"))) or 1,
                 "cost": sum(hex_ints(a.get("costs"))),
+                "costs": hex_ints(a.get("costs")),
+                "tier": int(a.get("tier", 0)),
             })
 
     def _tier_brackets(self):

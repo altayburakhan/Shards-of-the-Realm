@@ -166,3 +166,9 @@ Değerler C#'tan okunur: düşme olasılıkları `CraftMaterials.cs` (MaterialDr
 `ItemStash.cs`, altın `GoldDrops.cs`; düşman sayısı, elit, tür ağırlıkları ve tier tablosu `denge_analizi.Game`'den.
 Sınırlar: kırılan eşyalar, gizli sandıklar, oda kuralları sayılmaz; bulunan her eşya koşu sonunda eritilir; oyuncu
 Atölye'de çalıştığı alt sınıfla oynar.
+
+## Altın verimi (SHA-181)
+
+`python3 Tools/balance/altin_verimi.py` — Kamp ve Atölye'ye (Demirci) verilen altının güç verimi: koşu başına gelir, her Kamp
+düğümünün 100 altın başına güç artışı (bölüm 1 / 8 / 16 / 24), Kamp ve Atölye eğrileri (altın → güç çarpanı, kaç koşu),
+yükseltmesiz koşunun Kamp'la nereye kadar gittiği ve aynı altına Kamp mı Atölye mi. Kamp/Atölye ayarı değişince çalıştır.

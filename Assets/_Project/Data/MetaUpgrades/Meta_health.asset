@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "Dayan\u0131kl\u0131l\u0131k"
   description: '+%{0} azami can'
   effect: 33
-  valuePerLevel: 0.04
+  valuePerLevel: 0.06
   costs: 1e000000550000009b000000f00000004f010000i
   branch: 0
   tier: 0

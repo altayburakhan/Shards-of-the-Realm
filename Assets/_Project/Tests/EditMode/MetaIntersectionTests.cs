@@ -76,7 +76,7 @@ namespace ShardsOfTheRealm.Tests
             var blade = catalog.Find(MetaUpgradeBuilder.MasterBlade);
             Assert.AreEqual(6, blade.MaxLevel);
             Assert.AreEqual(MetaEffect.AttackDamagePercent, blade.effect);
-            Assert.AreEqual(0.05f, blade.valuePerLevel, 0.001f, "Seviye başına +%5 hasar");
+            Assert.AreEqual(0.07f, blade.valuePerLevel, 0.001f, "Seviye başına +%7 hasar");
         }
 
         [Test]

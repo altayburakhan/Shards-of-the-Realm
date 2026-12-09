@@ -72,9 +72,9 @@ namespace ShardsOfTheRealm.EditorTools
         private static readonly Spec[] Specs =
         {
             new Spec { Id = Health, Name = "Dayanıklılık", Description = "+%{0} azami can", Effect = MetaEffect.MaxHealthPercent,
-                Value = 0.04f, Costs = new[] { 30, 85, 155, 240, 335 }, Branch = 0, Icon = UpgradeIconFolder + "upgrade_vitality.png" },
+                Value = 0.06f, Costs = new[] { 30, 85, 155, 240, 335 }, Branch = 0, Icon = UpgradeIconFolder + "upgrade_vitality.png" },
             new Spec { Id = Attack, Name = "Saldırı", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
-                Value = 0.04f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1, Icon = UpgradeIconFolder + "upgrade_strength.png" },
+                Value = 0.06f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1, Icon = UpgradeIconFolder + "upgrade_strength.png" },
             new Spec { Id = Treasure, Name = "Hazine Avcısı", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
                 Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2, Icon = IconFolder + "meta_treasure.png" },
 
@@ -139,15 +139,15 @@ namespace ShardsOfTheRealm.EditorTools
                 Requires = LastBreath, RequiresLevel = 1, RequiresAlso = SecondWind, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_giant_heart.png" },
             new Spec { Id = StoneSkin, Name = "Taş Beden", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
-                Value = 0.02f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 0, Tier = 3,
+                Value = 0.04f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 0, Tier = 3,
                 Requires = SecondWind, RequiresLevel = 1, RequiresAlso = BloodLeech, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_stone_skin.png" },
             new Spec { Id = MasterBlade, Name = "Usta Kılıç", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
-                Value = 0.05f, Costs = new[] { 175, 275, 400, 550, 725, 925 }, Branch = 1, Tier = 3,
+                Value = 0.07f, Costs = new[] { 175, 275, 400, 550, 725, 925 }, Branch = 1, Tier = 3,
                 Requires = BloodLeech, RequiresLevel = 1, RequiresAlso = Shockwave, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_master_blade.png" },
             new Spec { Id = KeenEye, Name = "Keskin Göz", Description = "+%{0} kritik vuruş şansı", Effect = MetaEffect.CritChance,
-                Value = 0.02f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 1, Tier = 3,
+                Value = 0.05f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 1, Tier = 3,
                 Requires = Shockwave, RequiresLevel = 1, RequiresAlso = SecretSense, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_keen_eye.png" },
             new Spec { Id = GoldScent, Name = "Altın Kokusu", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
@@ -230,19 +230,19 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         private static readonly Dictionary<string, Spec> MageSwaps = new Dictionary<string, Spec>
         {
-            [Attack] = new Spec { Id = "spell_power", Name = "Büyü Gücü", Description = "+%{0} büyü hasarı", Effect = MetaEffect.AttackDamagePercent, Value = 0.04f },
+            [Attack] = new Spec { Id = "spell_power", Name = "Büyü Gücü", Description = "+%{0} büyü hasarı", Effect = MetaEffect.AttackDamagePercent, Value = 0.06f },
             [ThirdHit] = new Spec { Id = "triple_array", Name = "Üçlü Dizilim", Description = "3 ya da daha çok elementli atış %{0} güçlü", Effect = MetaEffect.TripleCastDamage, Value = 0.1f },
             [WallStrike] = new Spec { Id = "wall_spell", Name = "Duvardan Geçen Büyü", Description = "Püskürtme, ışın ve halka duvarın arkasındakilere de vurur", Effect = MetaEffect.AttackThroughWalls, Value = 1f },
             [BloodLeech] = new Spec { Id = "soul_leech", Name = "Ruh Emici", Description = "Tepkime hasarının %{0} kadarı can yenilersin", Effect = MetaEffect.ReactionLifesteal, Value = 0.1f },
             [Shockwave] = new Spec { Id = "reaction_wave", Name = "Tepkime Dalgası", Description = "Tepkime çevresine hasarının %{0} kadarıyla dalga yollar", Effect = MetaEffect.ReactionWave, Value = 0.5f },
-            [MasterBlade] = new Spec { Id = "master_staff", Name = "Usta Asa", Description = "+%{0} büyü hasarı", Effect = MetaEffect.AttackDamagePercent, Value = 0.05f },
+            [MasterBlade] = new Spec { Id = "master_staff", Name = "Usta Asa", Description = "+%{0} büyü hasarı", Effect = MetaEffect.AttackDamagePercent, Value = 0.07f },
             // SHA-90: savaşçının can, zırh ve takla düğümlerinin büyücü mekanikleri.
             [Health] = new Spec { Id = "mana_ward", Name = "Mana Kalkanı", Description = "{1} sn hasar almazsan {0} puanlık kalkan dolar", Effect = MetaEffect.ManaWard, Value = 4f },
             [DamageReduction] = new Spec { Id = "earth_armor", Name = "Toprak Zırhı", Description = "Toprak elementli atıştan sonra {1} sn %{0} az hasar al", Effect = MetaEffect.EarthArmor, Value = 0.07f },
             [Recovery] = new Spec { Id = "water_mend", Name = "Su Şifası", Description = "Su elementli her atış {0} can yeniler", Effect = MetaEffect.WaterMend, Value = 1f },
             [LastBreath] = new Spec { Id = "echo_escape", Name = "Yankı Kaçışı", Description = "Bölüm başına bir ölümcül vuruşu savuşturur; yerinde Yankı hayaleti kalır", Effect = MetaEffect.EchoEscape, Value = 1f },
             [SecondWind] = new Spec { Id = "crystal_cocoon", Name = "Kristal Koza", Description = "Can %{1} altına inince Mana Kalkanı dolar ve {2} sn içinde %{0} iyileşirsin", Effect = MetaEffect.SecondWind, Value = 0.15f },
-            [StoneSkin] = new Spec { Id = "crystal_ward", Name = "Kristal Kalkan", Description = "Mana Kalkanı +{0} puan", Effect = MetaEffect.ManaWard, Value = 2f },
+            [StoneSkin] = new Spec { Id = "crystal_ward", Name = "Kristal Kalkan", Description = "Mana Kalkanı +{0} puan", Effect = MetaEffect.ManaWard, Value = 4f },
             [LuckyEscape] = new Spec { Id = "lucky_blink", TextId = "gold_magnet", Name = "Altın Mıknatısı", Description = "Paralar +{0} birim uzaktan sana uçar, her para {1} can yeniler", Effect = MetaEffect.GoldMagnet, Value = 2f },
         };
 

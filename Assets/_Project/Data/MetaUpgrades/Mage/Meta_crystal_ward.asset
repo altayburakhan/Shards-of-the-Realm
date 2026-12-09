@@ -17,7 +17,7 @@ MonoBehaviour:
   displayName: Kristal Kalkan
   description: "Mana Kalkan\u0131 +{0} puan"
   effect: 29
-  valuePerLevel: 2
+  valuePerLevel: 4
   costs: 96000000fa000000770100000d020000bc020000i
   branch: 0
   tier: 3

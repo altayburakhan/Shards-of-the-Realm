@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "B\xFCy\xFC G\xFCc\xFC"
   description: '+%{0} büyü hasarı'
   effect: 34
-  valuePerLevel: 0.04
+  valuePerLevel: 0.06
   costs: 2800000073000000d200000040010000c2010000i
   branch: 1
   tier: 0
