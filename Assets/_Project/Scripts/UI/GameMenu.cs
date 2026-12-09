@@ -1554,6 +1554,8 @@ namespace ShardsOfTheRealm.UI
             }
             else
                 Paragraph(content, Loc.Get("gamemenu.max_tier"), TitleColor);
+            if (mobileShell)
+                StyleMobileDetail(content);
             Rebuild(skillDetail);
         }
 
@@ -1615,6 +1617,8 @@ namespace ShardsOfTheRealm.UI
                     MageCasting.ElementColor(result));
             Section(content, Loc.Get("spellbook.reactions"), SectionColor);
             Paragraph(content, Loc.Get("spellbook.reactions_text"), BodyColor);
+            if (mobileShell)
+                StyleMobileDetail(content);
             Rebuild(skillDetail);
         }
 

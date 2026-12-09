@@ -36,6 +36,7 @@ namespace ShardsOfTheRealm.UI
         private RectTransform mobileSkillsDetailScaled;
         private readonly List<(Image rim, Color color)> mobileSkillTiles = new List<(Image, Color)>();
         private Image mobileSpellbookRim;
+        private int mobileSkillRows = 1;
         private Vector2? touchPanFrom;
         private float pinchFrom;
 
@@ -266,6 +267,28 @@ namespace ShardsOfTheRealm.UI
         {
             if (mobileSkillsDetailScaled == null)
                 return;
+            // Kutu paneli satır sayısı kadar (en çok sayfanın %42'si); kalan yer kartın: büyücüde tek kutu varken kitap
+            // geniş okunur.
+            var pageHeight = ((RectTransform)mobileSkillsList.parent).rect.height;
+            if (pageHeight > 1f)
+            {
+                var tile = MobileSkillTile;
+                var wanted = mobileSkillRows * (tile + SkillTileGap) - SkillTileGap + 2f * PanelPad;
+                var listHeight = Mathf.Min(wanted, pageHeight * 0.42f);
+                var gap = 24f;
+                if (Mathf.Abs(mobileSkillsList.sizeDelta.y - listHeight) > 0.5f)
+                {
+                    mobileSkillsList.anchorMin = new Vector2(0f, 1f);
+                    mobileSkillsList.anchorMax = Vector2.one;
+                    mobileSkillsList.pivot = new Vector2(0.5f, 1f);
+                    mobileSkillsList.offsetMin = new Vector2(0f, -listHeight);
+                    mobileSkillsList.offsetMax = Vector2.zero;
+                    mobileSkillsDetail.anchorMin = Vector2.zero;
+                    mobileSkillsDetail.anchorMax = Vector2.one;
+                    mobileSkillsDetail.offsetMin = Vector2.zero;
+                    mobileSkillsDetail.offsetMax = new Vector2(0f, -listHeight - gap);
+                }
+            }
             var size = mobileSkillsDetail.rect.size;
             if (size.x <= 1f || size.y <= 1f)
                 return;
@@ -301,8 +324,7 @@ namespace ShardsOfTheRealm.UI
             mobileSkillsDetail.gameObject.SetActive(hasSkills || spellbook);
             FitMobileSkills();
 
-            var width = MobileContentWidth - 2f * PanelPad;
-            var tile = Mathf.Floor((width - (SkillColumns - 1) * SkillTileGap) / SkillColumns);
+            var tile = MobileSkillTile;
             var index = 0;
             if (spellbook)
             {
@@ -325,7 +347,9 @@ namespace ShardsOfTheRealm.UI
                 mobileSkillTiles.Add((rim, color));
                 summary.Append(upgrade.Name).Append(' ').Append(level).Append('/').Append(max).Append('\n');
             }
-            var rows = (index + SkillColumns - 1) / SkillColumns;
+            var rows = Mathf.Max(1, (index + SkillColumns - 1) / SkillColumns);
+            mobileSkillRows = rows;
+            FitMobileSkills();
             mobileSkillsContent.sizeDelta = new Vector2(0f, rows * (tile + SkillTileGap));
             mobileSkillsContent.anchoredPosition = Vector2.zero;
 
@@ -338,6 +362,53 @@ namespace ShardsOfTheRealm.UI
             }
             skillsSummary = summary.ToString().TrimEnd();
             SelectSkill(selectedSkill);
+        }
+
+        private static float MobileSkillTile =>
+            Mathf.Floor((MobileContentWidth - 2f * PanelPad - (SkillColumns - 1) * SkillTileGap) / SkillColumns);
+
+        /// <summary>
+        /// Telefon kartının yazıları (yetenek ve Büyü Kitabı): hepsi kalın konturlu; başlık altyazıya binmez, satırlar ve
+        /// bölümler arası ferah.
+        /// </summary>
+        private void StyleMobileDetail(RectTransform content)
+        {
+            if (content.TryGetComponent(out VerticalLayoutGroup layout))
+            {
+                layout.spacing = 9f;
+                layout.padding = new RectOffset(2, 6, 0, 10);
+            }
+            foreach (var text in content.GetComponentsInChildren<Text>(true))
+            {
+                ChunkyArt.StyleText(PixelTextEffect.Apply(text), text.fontSize, null, 1.3f);
+                text.lineSpacing = 1.15f;
+            }
+            foreach (Transform child in content)
+            {
+                if (child.name == "Header" && child.TryGetComponent(out LayoutElement header))
+                {
+                    var title = child.Find("Title") as RectTransform;
+                    if (title != null)
+                        Stretch(title, 70f, 0f, 30f);
+                    // Altyazı sığmazsa alta sarılır; satır başı simgenin hizasında kalır, başlık uzar.
+                    var height = 70f;
+                    if (child.Find("Subtitle") is RectTransform sub && sub.TryGetComponent(out Text subText))
+                    {
+                        subText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                        subText.verticalOverflow = VerticalWrapMode.Overflow;
+                        var width = content.rect.width - 70f - 8f;
+                        var lines = width > 1f
+                            ? subText.cachedTextGeneratorForLayout.GetPreferredHeight(subText.text,
+                                subText.GetGenerationSettings(new Vector2(width, 0f))) / subText.pixelsPerUnit
+                            : 16f;
+                        Stretch(sub, 70f, -38f, Mathf.Max(16f, lines));
+                        height = Mathf.Max(70f, 40f + lines);
+                    }
+                    header.minHeight = header.preferredHeight = height;
+                }
+                else if (child.name == "Section" && child.TryGetComponent(out LayoutElement section))
+                    section.minHeight = section.preferredHeight = 30f;
+            }
         }
 
         /// <summary>Yetenek kutusu: çukur zemin, kategori renginde kalın kenar (seçiliyken altın), simge, köşede kademe.</summary>
