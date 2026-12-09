@@ -398,7 +398,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (dodge != null && dodge.IsDodging)
                     assist.Release();
                 else
-                    guard = assist.GuardDirection(transform);
+                    guard = assist.GuardDirection(transform, combat.Aim);
             }
             if (guard.HasValue)
                 combat.SetAim(guard.Value);

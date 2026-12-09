@@ -33,6 +33,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public const float ProjectileWarnSeconds = 0.3f;
         /// <summary>Mermi oyuncunun bu kadar yakınından geçecekse tehdit sayılır (birim).</summary>
         public const float ProjectileHitRadius = 0.6f;
+        /// <summary>
+        /// Otomatik blok yalnızca bakılan yöndeki tehdide: tehdit bakış yönünden en çok bu kadar sapmışsa
+        /// (derece, iki yana) kalkan kalkar; arkadan / yandan gelen darbe yenir. Kalkan oraya kendiliğinden dönmez.
+        /// </summary>
+        public const float GuardArcDegrees = 60f;
 
         private float guardUntil = float.NegativeInfinity;
         private Vector2 guardDirection;
@@ -123,14 +128,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Kalkan şu an kalkmalı mı; kalkmalıysa yönü. Her kare çağrılır: yeni bir tehdit görünce kalkanı darbe
         /// sonrasına kadar tutar.
         /// </summary>
-        public Vector2? GuardDirection(Transform player)
+        public Vector2? GuardDirection(Transform player, Vector2 facing)
         {
             var now = Time.time;
             var from = (Vector2)player.position;
             // Kalkan inikken her yeni blok için zamanlama yeniden seçilir: ara sıra kusursuz.
             if (now > guardUntil)
                 guardLead = Random.value < PerfectChance ? GuardLead : EarlyGuardLead;
-            if (TryFindThreat(player, from, guardLead, out var direction, out var landsIn))
+            if (TryFindThreat(player, from, facing, guardLead, out var direction, out var landsIn))
             {
                 guardDirection = direction;
                 guardUntil = Mathf.Max(guardUntil, now + landsIn + GuardHold);
@@ -141,8 +146,11 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Kalkanı hemen indirir (ör. takla atınca).</summary>
         public void Release() => guardUntil = float.NegativeInfinity;
 
-        private static bool TryFindThreat(Transform player, Vector2 from, float lead, out Vector2 direction, out float landsIn)
+        private static bool TryFindThreat(Transform player, Vector2 from, Vector2 facing, float lead, out Vector2 direction,
+            out float landsIn)
         {
+            var minDot = Mathf.Cos(GuardArcDegrees * Mathf.Deg2Rad);
+            facing = facing.sqrMagnitude > 0.0001f ? facing.normalized : Vector2.down;
             direction = default;
             landsIn = float.MaxValue;
             foreach (var enemy in EnemyController.Active)
@@ -156,12 +164,16 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 var reach = enemy.Definition.attackRange + GuardReachMargin;
                 if (delta.sqrMagnitude > reach * reach)
                     continue;
-                direction = delta.sqrMagnitude > 0.0001f ? delta.normalized : enemy.Facing * -1f;
+                var toEnemy = delta.sqrMagnitude > 0.0001f ? delta.normalized : enemy.Facing * -1f;
+                if (Vector2.Dot(toEnemy, facing) < minDot)
+                    continue;
+                direction = toEnemy;
                 landsIn = remaining;
             }
             foreach (var projectile in Projectile.Live)
             {
-                if (!IsIncoming(projectile, from, out var seconds) || seconds >= landsIn)
+                if (!IsIncoming(projectile, from, out var seconds) || seconds >= landsIn ||
+                    Vector2.Dot(-projectile.Direction, facing) < minDot)
                     continue;
                 direction = -projectile.Direction;
                 landsIn = seconds;
