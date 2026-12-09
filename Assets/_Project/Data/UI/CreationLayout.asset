@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4685cfa6f9be97845b79612e29abfba6, type: 3}
   m_Name: CreationLayout
   m_EditorClassIdentifier: ShardsOfTheRealm.UI::ShardsOfTheRealm.UI.CreationLayout
-  cardWidth: 784
-  topSpace: 125
-  bottomSpace: 40
-  cardTopPad: 80
-  cardBottomPad: 96
-  characterZoom: 8
-  rotateArrowScale: 2
-  rotateArrowX: 250
-  labelSize: 34
-  styleNameSize: 44
-  styleArrowScale: 2
-  styleArrowX: 270
-  swatchScale: 8
-  swatchGap: 18
+  cardWidth: 1379
+  topSpace: 932
+  bottomSpace: 135.9
+  cardTopPad: -960
+  cardBottomPad: 193.3
+  characterZoom: 7.63
+  rotateArrowScale: 5.57
+  rotateArrowX: 464.4
+  labelSize: 51
+  styleNameSize: 56
+  styleArrowScale: 4.77
+  styleArrowX: 491.4
+  swatchScale: 11.5
+  swatchGap: 96
   swatchesPerRow: 6
-  swatchRowStep: 108
-  labelToSwatch: 82
-  rowSpacing: 112
-  startScale: 3
-  startTextSize: 32
-  diceScale: 2.8
+  swatchRowStep: 166.8
+  labelToSwatch: 193.3
+  rowSpacing: 191
+  startWidth: 546.7
+  startHeight: 166.2
+  startLabelSize: 44
+  buttonGap: 24
+  cardGap: 20
