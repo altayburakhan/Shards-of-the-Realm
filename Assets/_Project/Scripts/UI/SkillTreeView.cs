@@ -8,7 +8,7 @@ namespace ShardsOfTheRealm.UI
     /// kalarak yakınlaşır/uzaklaşır (MinZoom-MaxZoom). Ağaç pencereden tümüyle kaçamaz: sınırlarının en az Margin kadarı
     /// görünür kalır. Düğüme basıp sürüklemek de kaydırır (tıklama sayılmaz).
     /// </summary>
-    public class SkillTreeView : MonoBehaviour, IBeginDragHandler, IDragHandler, IScrollHandler
+    public class SkillTreeView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler
     {
         public const float MinZoom = 0.5f;
         public const float MaxZoom = 1.8f;
@@ -17,6 +17,20 @@ namespace ShardsOfTheRealm.UI
 
         [SerializeField] private RectTransform content;
         private Rect bounds;
+
+        /// <summary>
+        /// Telefon (dik Kamp, SHA-177): ağaç tek sayfaya sığdırılmaz, küçültülmez. Açılışta en altı (temel sıra) ortada
+        /// görünür; parmakla her yöne sürükleyince kayar ve bırakınca süzülerek durur. Kenarları pencere kenarından içeri
+        /// kaçmaz.
+        /// </summary>
+        public bool ScrollMode;
+        /// <summary>Kaydırma modunda açılışta yatayda ortalanan yuva (seçili gelişim).</summary>
+        public RectTransform Focus;
+        /// <summary>Kaydırma modunda kenarlarda bırakılan pay ve süzülmenin sönme hızı.</summary>
+        public const float ScrollPad = 24f;
+        public const float FlingDamping = 5f;
+        private Vector2 velocity;
+        private bool dragging;
 
         private RectTransform Viewport => (RectTransform)transform;
         public float Zoom => content != null ? content.localScale.x : 1f;
@@ -39,9 +53,16 @@ namespace ShardsOfTheRealm.UI
             fitted = view.x > 1f && view.y > 1f;
             if (!fitted)
                 return;
-            var fit = Mathf.Min(1f, (view.x - Margin) / Mathf.Max(1f, bounds.width), (view.y - Margin) / Mathf.Max(1f, bounds.height));
+            var fitWidth = (view.x - Margin) / Mathf.Max(1f, bounds.width);
+            var fit = ScrollMode ? 1f : Mathf.Min(1f, fitWidth, (view.y - Margin) / Mathf.Max(1f, bounds.height));
             SetZoom(Mathf.Clamp(fit, MinZoom, 1f));
             content.anchoredPosition = -bounds.center * Zoom;
+            // Açılışta en alt (temel sıra) görünür; yukarı kaydırınca üst sıralar gelir.
+            if (ScrollMode)
+            {
+                var x = Focus != null && Focus.IsChildOf(content) ? -Focus.anchoredPosition.x * Zoom : content.anchoredPosition.x;
+                content.anchoredPosition = new Vector2(x, -view.y / 2f + ScrollPad - bounds.yMin * Zoom);
+            }
             Clamp();
         }
 
@@ -57,6 +78,12 @@ namespace ShardsOfTheRealm.UI
                 Fit();
             if (content == null || !fitted)
                 return;
+            if (ScrollMode && !dragging && velocity.sqrMagnitude > 1f)
+            {
+                var dt = Time.unscaledDeltaTime;
+                Pan(velocity * dt);
+                velocity *= Mathf.Exp(-FlingDamping * dt);
+            }
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (pad != null && GamepadNavigator.Active)
             {
@@ -86,7 +113,11 @@ namespace ShardsOfTheRealm.UI
                 Pan(shift * (1f - Mathf.Exp(-Time.unscaledDeltaTime * 12f)));
         }
 
-        public void OnBeginDrag(PointerEventData eventData) { }
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            dragging = true;
+            velocity = Vector2.zero;
+        }
 
         public void OnDrag(PointerEventData eventData)
         {
@@ -95,8 +126,14 @@ namespace ShardsOfTheRealm.UI
             if (!Local(eventData.position, eventData.pressEventCamera, out var now) ||
                 !Local(eventData.position - eventData.delta, eventData.pressEventCamera, out var before))
                 return;
-            Pan(now - before);
+            var delta = now - before;
+            var at = content.anchoredPosition;
+            Pan(delta);
+            var dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
+            velocity = Vector2.Lerp(velocity, (content.anchoredPosition - at) / dt, 0.5f);
         }
+
+        public void OnEndDrag(PointerEventData eventData) => dragging = false;
 
         public void OnScroll(PointerEventData eventData)
         {
@@ -129,6 +166,15 @@ namespace ShardsOfTheRealm.UI
 
         private void SetZoom(float zoom) => content.localScale = new Vector3(zoom, zoom, 1f);
 
+        /// <summary>Kaydırma modunda bir eksen: içerik sığıyorsa ortalı, sığmıyorsa kenarı pencere kenarından içeri girmez.</summary>
+        private static float ClampAxis(float offset, float half, float min, float max)
+        {
+            var size = max - min;
+            if (size + 2f * ScrollPad <= half * 2f)
+                return -(min + max) / 2f;
+            return Mathf.Clamp(offset, half - ScrollPad - max, -half + ScrollPad - min);
+        }
+
         private bool Local(Vector2 screen, Camera eventCamera, out Vector2 local) =>
             RectTransformUtility.ScreenPointToLocalPointInRectangle(Viewport, screen, eventCamera, out local);
 
@@ -138,6 +184,17 @@ namespace ShardsOfTheRealm.UI
             var half = Viewport.rect.size / 2f;
             var s = Zoom;
             var p = content.anchoredPosition;
+            if (ScrollMode)
+            {
+                p.x = ClampAxis(p.x, half.x, bounds.xMin * s, bounds.xMax * s);
+                p.y = ClampAxis(p.y, half.y, bounds.yMin * s, bounds.yMax * s);
+                if (!Mathf.Approximately(p.y, content.anchoredPosition.y))
+                    velocity.y = 0f;
+                if (!Mathf.Approximately(p.x, content.anchoredPosition.x))
+                    velocity.x = 0f;
+                content.anchoredPosition = p;
+                return;
+            }
             p.x = Mathf.Clamp(p.x, -half.x + Margin - bounds.xMax * s, half.x - Margin - bounds.xMin * s);
             p.y = Mathf.Clamp(p.y, -half.y + Margin - bounds.yMax * s, half.y - Margin - bounds.yMin * s);
             content.anchoredPosition = p;

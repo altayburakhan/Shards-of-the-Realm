@@ -22,12 +22,18 @@ namespace ShardsOfTheRealm.UI
         public const string PortraitArt = "CampMobile/";
         private const string HomeArt = "MainMenu/Home/";
         private const float PortraitShade = 0.5f;
-        private const float PortraitColumnWidth = 172f;
-        private const float PortraitRowStep = 216f;
-        /// <summary>Yuva çizimi (34 piksel) 2 katı; simge 32 piksellik çizimden.</summary>
-        private const float SocketScale = 2f;
-        private const float PortraitNodeSize = 68f;
-        private const float PortraitIconSize = 44f;
+        /// <summary>
+        /// Ağaç ekrana sığdırılmaz (SHA-177): yuvalar büyük, aralar geniş; parmakla sürüklenir (SkillTreeView.ScrollMode).
+        /// En üst sırada yuvalar arası Column/2.
+        /// </summary>
+        private const float PortraitColumnWidth = 260f;
+        private const float PortraitRowStep = 280f;
+        /// <summary>Yuva çizimi (34 piksel) 3 katı; simge 32 piksellik çizimin 2 katı.</summary>
+        private const float SocketScale = 3f;
+        private const float PortraitNodeSize = 102f;
+        private const float PortraitIconSize = 64f;
+        private const float PortraitPip = 10f;
+        private const float PortraitBadge = 34f;
         private const float CardScale = 3.5f;
         /// <summary>
         /// Kart çiziminin ortasındaki kafes deseni 22 pikselde bir tekrar eder: uzun açıklama ve kilit yazısı sığmazsa kart
@@ -131,7 +137,11 @@ namespace ShardsOfTheRealm.UI
             // Kart, düğme ve toast ağacın önünde.
             viewport.SetSiblingIndex(1);
 
-            SelectNode(FirstPick(), false);
+            var first = FirstPick();
+            SelectNode(first, false);
+            var view = viewport.GetComponent<SkillTreeView>();
+            if (view != null && first != null)
+                view.Focus = first.Rect;
             bankTarget = data != null ? data.bank : 0;
             shownBank = bankTarget;
         }
@@ -331,16 +341,16 @@ namespace ShardsOfTheRealm.UI
             node.Icon.rectTransform.anchoredPosition = new Vector2(0f, 1f);
 
             node.Pips = new Image[upgrade.MaxLevel];
-            const float pip = 7f;
+            const float pip = PortraitPip;
             for (var i = 0; i < node.Pips.Length; i++)
             {
                 node.Pips[i] = HudFactory.Fill(rect, "Pip" + i, PipEmpty);
                 Place(node.Pips[i].rectTransform, new Vector2(0.5f, 0f),
-                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 3f), -12f), new Vector2(pip, pip));
+                    new Vector2((i - (node.Pips.Length - 1) / 2f) * (pip + 4f), -16f), new Vector2(pip, pip));
             }
 
-            node.Badge = HudFactory.Icon(rect, "Badge", Art(HomeArt + "home_coin") ?? coin, Vector2.one * 26f);
-            Place(node.Badge.rectTransform, Vector2.one, new Vector2(8f, 6f), Vector2.one * 26f);
+            node.Badge = HudFactory.Icon(rect, "Badge", Art(HomeArt + "home_coin") ?? coin, Vector2.one * PortraitBadge);
+            Place(node.Badge.rectTransform, Vector2.one, new Vector2(8f, 6f), Vector2.one * PortraitBadge);
             node.Badge.raycastTarget = false;
 
             var button = rect.gameObject.AddComponent<Button>();

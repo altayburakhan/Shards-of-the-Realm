@@ -546,7 +546,10 @@ namespace ShardsOfTheRealm.UI
                     }
                 }
             }
-            viewport.gameObject.AddComponent<SkillTreeView>().Bind(tree, Bounds());
+            var view = viewport.gameObject.AddComponent<SkillTreeView>();
+            // Telefonda ağaç tek sayfaya sığdırılmaz, parmakla kaydırılır (SHA-177).
+            view.ScrollMode = portrait;
+            view.Bind(tree, Bounds());
         }
 
         /// <summary>Sıfırlama onayı: ekranı karartan perde, ortada çerçeveli pencere, [Sıfırla] ve [Vazgeç].</summary>
