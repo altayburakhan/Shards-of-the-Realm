@@ -71,24 +71,25 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(view);
             materialsView = view.gameObject;
             var columns = EquipmentBag.Columns;
-            var gridWidth = columns * (CellSize + CellGap) - CellGap;
+            var cellSize = CellSizeFor(Core.PlatformInfo.IsPortrait);
+            var gridWidth = columns * (cellSize + CellGap) - CellGap;
             var left = (width - gridWidth) / 2f;
             for (var i = 0; i < CraftMaterials.Count; i++)
             {
                 var material = (CraftMaterial)i;
                 var slot = CreateSlot(view, "Material_" + CraftMaterials.Key(material), MaterialIdStart + i, new Vector2(0f, 1f),
-                    new Vector2(left + (i % columns) * (CellSize + CellGap), -40f - (i / columns) * (CellSize + CellGap)),
-                    CellSize, null);
+                    new Vector2(left + (i % columns) * (cellSize + CellGap), -40f - (i / columns) * (cellSize + CellGap)),
+                    cellSize, null);
                 slot.Icon.sprite = CraftMaterials.Icon(material);
                 slot.Icon.enabled = slot.Icon.sprite != null;
-                slot.Icon.rectTransform.sizeDelta = Vector2.one * CellSize * IconScale;
+                slot.Icon.rectTransform.sizeDelta = Vector2.one * cellSize * IconScale;
                 materialSlots[i] = slot;
                 materialCounts[i] = Badge(slot.Rect, "Count", TextAnchor.LowerRight, TitleColor);
                 materialGains[i] = Badge(slot.Rect, "Gain", TextAnchor.UpperRight, GainColor);
             }
 
             var rows = (CraftMaterials.Count + columns - 1) / columns;
-            var summaryTop = -40f - rows * (CellSize + CellGap) - 6f;
+            var summaryTop = -40f - rows * (cellSize + CellGap) - 6f;
             ColumnTitle(view, "gamemenu.section.run_materials", summaryTop);
             runMaterials = HudFactory.Label(view, "RunMaterials", font, BodySize, TextAnchor.UpperLeft, BodyColor);
             runMaterials.supportRichText = true;

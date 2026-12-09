@@ -62,12 +62,24 @@ namespace ShardsOfTheRealm.UI
             Loc.Key("gamemenu.tab.inventory"), Loc.Key("gamemenu.tab.map"), Loc.Key("gamemenu.tab.skills"),
             Loc.Key("gamemenu.tab.settings"),
         };
-        private const float WindowWidth = 560f;
-        private const float WindowHeight = 320f;
+        private const float LandscapeWindowWidth = 560f;
+        private const float LandscapeWindowHeight = 320f;
+        /// <summary>
+        /// Dik telefonda pencere (SHA-176): dik HUD tuvaline (400 genişlik) sığar, ekranın çoğunu doldurur. Envanterde
+        /// ekipman üstte, çanta altta; kutular dokunmaya uygun büyüklükte.
+        /// </summary>
+        public const float PortraitWindowWidth = 384f;
+        public const float PortraitWindowHeight = 660f;
+        private static float WindowWidth => PlatformInfo.IsPortrait ? PortraitWindowWidth : LandscapeWindowWidth;
+        private static float WindowHeight => PlatformInfo.IsPortrait ? PortraitWindowHeight : LandscapeWindowHeight;
 
         /// <summary>Pencerenin içi bu kat çözünürlükte kurulur (aşağıdaki ölçüler bu birimde): yazılar yarı boyda.</summary>
         public const float Fine = 2f;
-        private const float TabWidth = 184f;
+        private const float LandscapeTabWidth = 184f;
+        /// <summary>Dikte sekmeler soldan dizilir, sağda kapatma tuşuna yer kalır.</summary>
+        private static float TabWidth => PlatformInfo.IsPortrait
+            ? (WindowWidth * Fine - 2f * ContentInset - TabHeight - TabLabels.Length * TabGap) / TabLabels.Length
+            : LandscapeTabWidth;
         private const float TitlePlaqueWidth = 110f;
         private const float TitlePlaqueHeight = 18f;
         private const float TabHeight = 36f;
@@ -94,6 +106,13 @@ namespace ShardsOfTheRealm.UI
         private const float StatsTop = -414f;
         // 72 birim = 54 çizim pikseli: hücre çerçevesi keskin kalır.
         private const float CellSize = 72f;
+        /// <summary>Dikte çanta kutuları daha büyük (parmakla dokunulur; 6 sütun tam genişliğe yayılır).</summary>
+        private const float PortraitCellSize = 96f;
+        /// <summary>Dikte ekipman panelinin yüksekliği (Fine birimi): siluet, yuvalar ve karakter bilgisi şeridi.</summary>
+        private const float PortraitEquipHeight = 590f;
+        /// <summary>Dikte siluet ve yuvalar bu kat büyük (geniş panelde küçük kalıyordu, parmağa da küçüktü).</summary>
+        public const float PortraitDollScale = 1.2f;
+        private static float CellSizeFor(bool portrait) => portrait ? PortraitCellSize : CellSize;
         /// <summary>Çanta hücreleri arasında ince boşluk: her hücre kendi kenarlı kutusu.</summary>
         private const float CellGap = 6f;
         /// <summary>Ayrıntı kutusu: genişliği, kutuya ve pencere kenarına uzaklığı, başındaki simgenin boyu, belirme süresi.</summary>
@@ -270,6 +289,8 @@ namespace ShardsOfTheRealm.UI
         }
 
         private GameObject panel;
+        /// <summary>Pencerenin başlığı: dikte açık sekmenin adı (sekmelerde yalnız simge var).</summary>
+        private Text windowTitle;
         private readonly List<Button> barButtons = new List<Button>();
         private Text barTip;
         private readonly List<Button> tabButtons = new List<Button>();
@@ -465,6 +486,8 @@ namespace ShardsOfTheRealm.UI
                     background.color = i == (int)tab ? InventoryStyle.ButtonFill : InventoryStyle.PanelFill;
                 tabEdges[i].color = i == (int)tab ? InventoryStyle.Gold : InventoryStyle.PanelEdge;
             }
+            if (PlatformInfo.IsPortrait && windowTitle != null)
+                LocalizedText.Set(windowTitle, TabLabels[(int)tab]);
             switch (tab)
             {
                 case Tab.Inventory:
@@ -962,6 +985,14 @@ namespace ShardsOfTheRealm.UI
             var x = slot.xMax + TipGap;
             if (x + size.x > area.xMax - TipMargin)
                 x = slot.xMin - TipGap - size.x;
+            if (x < area.xMin + TipMargin)
+            {
+                // İki yana da sığmıyor (dar, dik pencere): kutunun altında (yer yoksa üstünde), yatayda pencerenin içinde.
+                x = Mathf.Clamp(slot.center.x - size.x / 2f, area.xMin + TipMargin, area.xMax - TipMargin - size.x);
+                var below = slot.yMin - TipGap;
+                var top = below - size.y >= area.yMin + TipMargin ? below : slot.yMax + TipGap + size.y;
+                return new Vector2(x, Mathf.Min(top, area.yMax - TipMargin));
+            }
             var y = Mathf.Min(slot.yMax, area.yMax - TipMargin);
             y = Mathf.Max(y, area.yMin + TipMargin + size.y);
             return new Vector2(x, y);
@@ -1746,6 +1777,7 @@ namespace ShardsOfTheRealm.UI
             var plaque = InventoryStyle.TitlePlaque(window, new Vector2(TitlePlaqueWidth, TitlePlaqueHeight));
             var title = HudFactory.Label(plaque, "Title", font, 8, TextAnchor.MiddleCenter, TitleColor);
             LocalizedText.Set(title, "gamemenu.title");
+            windowTitle = title;
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             UiFactory.Stretch(title.rectTransform);
             title.rectTransform.offsetMin = new Vector2(0f, 1f);
@@ -1758,11 +1790,12 @@ namespace ShardsOfTheRealm.UI
             BuildCloseButton();
 
             var tabsWidth = TabLabels.Length * TabWidth + (TabLabels.Length - 1) * TabGap;
+            var tabsLeft = PlatformInfo.IsPortrait ? -WindowWidth * Fine / 2f + ContentInset : -tabsWidth / 2f;
             for (var i = 0; i < TabLabels.Length; i++)
             {
                 var tab = (Tab)i;
                 var button = MenuWidgets.FramedButton(inner, "Tab" + tab, Loc.Get(TabLabels[i]), font, BodySize, null, null, Fine,
-                    new Vector2(0.5f, 1f), new Vector2(-tabsWidth / 2f + TabWidth / 2f + i * (TabWidth + TabGap), TabY),
+                    new Vector2(0.5f, 1f), new Vector2(tabsLeft + TabWidth / 2f + i * (TabWidth + TabGap), TabY),
                     new Vector2(TabWidth, TabHeight));
                 // Sekme: kabartmalı yüz (seçiliyken kırmızı-kahve, kenarı altın).
                 Reface(button);
@@ -1771,7 +1804,14 @@ namespace ShardsOfTheRealm.UI
                 LocalizedText.Set(label, TabLabels[i]);
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 label.rectTransform.offsetMax = new Vector2(-TabLabelPadding, 0f);
-                if (i < barIcons.Length && barIcons[i] != null)
+                if (PlatformInfo.IsPortrait && i < barIcons.Length && barIcons[i] != null)
+                {
+                    // Dikte sekme dar: yalnız simge, ortada; açık sekmenin adı başlık plakasında.
+                    var icon = HudFactory.Icon(button.transform, "Icon", barIcons[i], Vector2.one * 28f);
+                    Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 28f);
+                    label.enabled = false;
+                }
+                else if (i < barIcons.Length && barIcons[i] != null)
                 {
                     // Sekmede şeritteki simgesi ve yanında adı.
                     var icon = HudFactory.Icon(button.transform, "Icon", barIcons[i], Vector2.one * 24f);
@@ -1969,58 +2009,73 @@ namespace ShardsOfTheRealm.UI
         private void BuildInventory(RectTransform page)
         {
             var pageHeight = WindowHeight * Fine - ContentTop - ContentBottom;
-            var bagWidth = WindowWidth * Fine - 2f * ContentInset - EquipWidth - ColumnGap;
+            var pageWidth = WindowWidth * Fine - 2f * ContentInset;
+            var portrait = PlatformInfo.IsPortrait;
+            // Dikte (SHA-176) ekipman üstte tam genişlikte, çanta altında; yatayda yan yana.
+            var equipWidth = portrait ? pageWidth : EquipWidth;
+            var equipHeight = portrait ? PortraitEquipHeight : pageHeight;
+            var bagWidth = portrait ? pageWidth : pageWidth - EquipWidth - ColumnGap;
+            var bagHeight = portrait ? pageHeight - equipHeight - ColumnGap : pageHeight;
+            var cellSize = CellSizeFor(portrait);
 
             // Ekipman: yuvarlak yuvalar siluetin üstünde, en altta küçük takı üçlüsü.
-            var equip = Column(page, "Equipment", 0f, EquipWidth, pageHeight, "gamemenu.section.equipment");
+            var equip = Column(page, "Equipment", 0f, equipWidth, equipHeight, "gamemenu.section.equipment");
+            // Siluet ve yuvalar bir kapta: dikte üst kenarından büyütülür.
+            var doll = HudFactory.Rect(equip, "Doll", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(equipWidth, -StatsTop));
+            doll.pivot = new Vector2(0.5f, 1f);
+            var dollScale = portrait ? PortraitDollScale : 1f;
+            doll.localScale = Vector3.one * dollScale;
+            var statsTop = StatsTop * dollScale;
             // Arkada soluk insan silueti: yuvalar onun başına, göğsüne ve ellerine oturur; takılar ayakların üstünde.
-            var figure = HudFactory.Icon(equip, "Silhouette", silhouette, new Vector2(96f, 128f) * SilhouettePixel);
+            var figure = HudFactory.Icon(doll, "Silhouette", silhouette, new Vector2(96f, 128f) * SilhouettePixel);
             figure.enabled = silhouette != null;
             figure.color = SilhouetteTint;
             Place(figure.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, SilhouetteTop), new Vector2(96f, 128f) * SilhouettePixel);
             for (var i = 0; i < DollNames.Length; i++)
             {
-                var doll = (DollSlot)i;
-                var accessory = IsAccessory(doll);
-                dollSlots[i] = CreateSlot(equip, doll.ToString(), i, new Vector2(0.5f, 1f), DollPosition(doll), DollSizeOf(doll),
+                var slot = (DollSlot)i;
+                var accessory = IsAccessory(slot);
+                dollSlots[i] = CreateSlot(doll, slot.ToString(), i, new Vector2(0.5f, 1f), DollPosition(slot), DollSizeOf(slot),
                     accessory ? null : DollNames[i], true,
-                    accessory ? InventoryStyle.Art(doll == DollSlot.Necklace ? "inv_glyph_necklace" : "inv_glyph_ring") : null);
+                    accessory ? InventoryStyle.Art(slot == DollSlot.Necklace ? "inv_glyph_necklace" : "inv_glyph_ring") : null);
                 dollSlots[i].Rect.pivot = new Vector2(0.5f, 0.5f);
             }
             // Karakter bilgisi: yan yana üç değer, üstte adı altta değeri.
-            ColumnTitle(equip, "gamemenu.section.character", StatsTop + CharacterTitleLift);
-            var cellWidth = (EquipWidth - 32f) / StatNames.Length;
+            ColumnTitle(equip, "gamemenu.section.character", statsTop + CharacterTitleLift);
+            var cellWidth = (equipWidth - 32f) / StatNames.Length;
             for (var i = 0; i < StatNames.Length; i++)
             {
                 var x = 16f + i * cellWidth;
                 var name = HudFactory.Label(equip, "Stat" + i, font, BodySize, TextAnchor.MiddleCenter, DimText);
                 LocalizedText.Set(name, StatNames[i]);
                 // Başlığın altına (Karakter yazısı adın üstüne binmesin); uzun ad (Kritik ihtimali) hücreye sığana dek küçülür.
-                Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(x + 2f, StatsTop - 28f), new Vector2(cellWidth - 4f, OneLine));
+                Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(x + 2f, statsTop - 28f), new Vector2(cellWidth - 4f, OneLine));
                 UiFactory.ShrinkToFit(name, MinLabelSize);
                 statValues[i] = HudFactory.Label(equip, "Value" + i, font, BodySize, TextAnchor.MiddleCenter, BodyColor);
-                Place(statValues[i].rectTransform, new Vector2(0f, 1f), new Vector2(x, StatsTop - 50f), new Vector2(cellWidth, 16f));
+                Place(statValues[i].rectTransform, new Vector2(0f, 1f), new Vector2(x, statsTop - 50f), new Vector2(cellWidth, 16f));
             }
 
             // Çanta: başlıkta Çanta / Malzemeler sekmeleri ve doluluk, 6x4 hücre; altında parşömenler ve kullanım notu.
-            var bagColumn = Column(page, "Bag", EquipWidth + ColumnGap, bagWidth, pageHeight, null);
+            var bagColumn = portrait
+                ? Column(page, "Bag", 0f, bagWidth, bagHeight, null, -(equipHeight + ColumnGap))
+                : Column(page, "Bag", EquipWidth + ColumnGap, bagWidth, bagHeight, null);
             BuildBagTabs(bagColumn);
             var bagArea = HudFactory.Rect(bagColumn, "BagView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(bagArea);
             bagView = bagArea.gameObject;
             bagCount = HudFactory.Label(bagColumn, "Count", font, BodySize, TextAnchor.MiddleRight, TitleColor);
             Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(-16f, -10f), new Vector2(80f, 16f));
-            var gridWidth = EquipmentBag.Columns * (CellSize + CellGap) - CellGap;
+            var gridWidth = EquipmentBag.Columns * (cellSize + CellGap) - CellGap;
             var left = (bagWidth - gridWidth) / 2f;
             for (var i = 0; i < EquipmentBag.Size; i++)
             {
                 var column = i % EquipmentBag.Columns;
                 var row = i / EquipmentBag.Columns;
                 bagSlots[i] = CreateSlot(bagArea, "Cell" + i, BagId(i), new Vector2(0f, 1f),
-                    new Vector2(left + column * (CellSize + CellGap), -40f - row * (CellSize + CellGap)), CellSize, null);
+                    new Vector2(left + column * (cellSize + CellGap), -40f - row * (cellSize + CellGap)), cellSize, null);
             }
 
-            var scrollsTop = -40f - EquipmentBag.Rows * (CellSize + CellGap) - 6f;
+            var scrollsTop = -40f - EquipmentBag.Rows * (cellSize + CellGap) - 6f;
             ColumnTitle(bagArea, "gamemenu.section.scrolls", scrollsTop);
             scrollRow = HudFactory.Rect(bagArea, "Scrolls", new Vector2(0f, 1f), new Vector2(left, scrollsTop - 30f),
                 new Vector2(gridWidth, ScrollCell));
@@ -2033,10 +2088,11 @@ namespace ShardsOfTheRealm.UI
             ShowBagPage(false);
         }
 
-        /// <summary>Envanterin bir sütunu: düz panel ve (titleKey varsa) sol üstte başlığı.</summary>
-        private RectTransform Column(RectTransform page, string name, float left, float width, float height, string titleKey)
+        /// <summary>Envanterin bir sütunu: düz panel ve (titleKey varsa) sol üstte başlığı (top: sayfanın üstünden, dikte çanta).</summary>
+        private RectTransform Column(RectTransform page, string name, float left, float width, float height, string titleKey,
+            float top = 0f)
         {
-            var rect = HudFactory.Rect(page, name, new Vector2(0f, 1f), new Vector2(left, 0f), new Vector2(width, height));
+            var rect = HudFactory.Rect(page, name, new Vector2(0f, 1f), new Vector2(left, top), new Vector2(width, height));
             InventoryStyle.Panel(rect).raycastTarget = true;
             if (titleKey != null)
             {
@@ -2149,13 +2205,31 @@ namespace ShardsOfTheRealm.UI
             skillList = BuildDetail(page, "List", 0f, ListWidth, false);
             skillList.Content.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 4);
             skillDetail = BuildDetail(page, "Details", ListWidth + ListGap, 0f, true);
+            if (PlatformInfo.IsPortrait)
+            {
+                // Dikte (SHA-176) liste üstte, ayrıntı kartı altında; ikisi de tam genişlik.
+                Split((RectTransform)page.Find("List"), 0.5f, 1f, ListGap / 2f, 0f);
+                Split((RectTransform)page.Find("Details"), 0f, 0.5f, 0f, -ListGap / 2f);
+            }
             skillsEmpty = HudFactory.Label(page, "Empty", font, BodySize, TextAnchor.MiddleCenter, DimText);
             LocalizedText.Set(skillsEmpty, "gamemenu.no_skills");
             UiFactory.Stretch(skillsEmpty.rectTransform);
         }
 
+        private static void Split(RectTransform rect, float bottom, float top, float bottomInset, float topInset)
+        {
+            rect.anchorMin = new Vector2(0f, bottom);
+            rect.anchorMax = new Vector2(1f, top);
+            rect.offsetMin = new Vector2(0f, bottomInset);
+            rect.offsetMax = new Vector2(0f, topInset);
+        }
+
         /// <summary>Ayarlar iki sütun: solda ses, sağda görüntü (HUD ölçeği, küçük harita, bilgisayarda ekran; SHA-73).</summary>
         private const float SettingsColumnX = 256f;
+        /// <summary>Dikte (SHA-176) ses ve görüntü bölümleri ortada alt alta; yatayda yan yana iki sütun.</summary>
+        private static float SoundX => PlatformInfo.IsPortrait ? 0f : -SettingsColumnX;
+        private static float DisplayX => PlatformInfo.IsPortrait ? 0f : SettingsColumnX;
+        private static float DisplayDrop => PlatformInfo.IsPortrait ? -300f : 0f;
 
         private Slider hudScaleSlider;
         private Button minimapButton;
@@ -2164,21 +2238,21 @@ namespace ShardsOfTheRealm.UI
 
         private void BuildSettings(RectTransform page)
         {
-            Heading(page, "SoundTitle", "settings.section.sound", -SettingsColumnX);
+            Heading(page, "SoundTitle", "settings.section.sound", SoundX);
             masterSlider = VolumeRow(page, "Master", "settings.master", -56f);
             effectsSlider = VolumeRow(page, "Effects", "settings.effects", -120f);
             enemiesSlider = VolumeRow(page, "Enemies", "settings.enemies", -184f);
             musicSlider = VolumeRow(page, "Music", "settings.music", -248f);
             foreach (var slider in new[] { masterSlider, effectsSlider, enemiesSlider, musicSlider })
-                Column(slider.transform.parent, -SettingsColumnX);
+                Column(slider.transform.parent, SoundX);
             Listen(masterSlider, v => AudioPrefs.Master = v);
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
             Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
             Listen(musicSlider, v => AudioPrefs.Music = v);
 
-            Heading(page, "DisplayTitle", "settings.section.display", SettingsColumnX);
+            Heading(page, "DisplayTitle", "settings.section.display", DisplayX, DisplayDrop);
             hudScaleSlider = VolumeRow(page, "HudScale", "settings.hud_scale", -56f);
-            Column(hudScaleSlider.transform.parent, SettingsColumnX);
+            Column(hudScaleSlider.transform.parent, DisplayX, DisplayDrop);
             hudScaleSlider.onValueChanged.AddListener(v =>
             {
                 DisplaySettings.HudScale = Mathf.Lerp(DisplaySettings.HudScaleMin, DisplaySettings.HudScaleMax, v);
@@ -2188,7 +2262,7 @@ namespace ShardsOfTheRealm.UI
             if (!PlatformInfo.IsMobile)
             {
                 minimapButton = MenuWidgets.ButtonRow(page, "Minimap", "settings.minimap", font, y, Fine, null);
-                Column(minimapButton.transform.parent, SettingsColumnX);
+                Column(minimapButton.transform.parent, DisplayX, DisplayDrop);
                 minimapButton.onClick.AddListener(() =>
                 {
                     DisplaySettings.ShowMinimap = !DisplaySettings.ShowMinimap;
@@ -2196,7 +2270,7 @@ namespace ShardsOfTheRealm.UI
                 });
                 y -= 52f;
                 screenModeButton = MenuWidgets.ButtonRow(page, "ScreenMode", "settings.screen_mode", font, y, Fine, null);
-                Column(screenModeButton.transform.parent, SettingsColumnX);
+                Column(screenModeButton.transform.parent, DisplayX, DisplayDrop);
                 screenModeButton.onClick.AddListener(() =>
                 {
                     DisplaySettings.ToggleFullscreen();
@@ -2204,7 +2278,7 @@ namespace ShardsOfTheRealm.UI
                 });
                 y -= 52f;
                 resolutionButton = MenuWidgets.ButtonRow(page, "Resolution", "settings.resolution", font, y, Fine, null);
-                Column(resolutionButton.transform.parent, SettingsColumnX);
+                Column(resolutionButton.transform.parent, DisplayX, DisplayDrop);
                 resolutionButton.onClick.AddListener(() =>
                 {
                     DisplaySettings.NextResolution();
@@ -2212,24 +2286,24 @@ namespace ShardsOfTheRealm.UI
                 });
                 y -= 52f;
                 var keysButton = MenuWidgets.ButtonRow(page, "Keys", "settings.keys", font, y, Fine, null);
-                Column(keysButton.transform.parent, SettingsColumnX);
+                Column(keysButton.transform.parent, DisplayX, DisplayDrop);
                 LocalizedText.Set(keysButton, "settings.keys.open");
                 keysButton.onClick.AddListener(() => KeyBindingsWindow.Open());
             }
             RefreshDisplaySettings();
         }
 
-        private void Heading(RectTransform page, string name, string key, float x)
+        private void Heading(RectTransform page, string name, string key, float x, float drop = 0f)
         {
             var title = HudFactory.Label(page, name, font, HeadingSize, TextAnchor.MiddleLeft, SectionColor);
             LocalizedText.Set(title, key);
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, -18f), new Vector2(340f, 24f));
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, -18f + drop), new Vector2(340f, 24f));
         }
 
-        private static void Column(Transform row, float x)
+        private static void Column(Transform row, float x, float drop = 0f)
         {
             var rect = (RectTransform)row;
-            rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
+            rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y + drop);
         }
 
         /// <summary>Görüntü ayarlarının değerlerini yazar (sekme açılınca ve değişince).</summary>
