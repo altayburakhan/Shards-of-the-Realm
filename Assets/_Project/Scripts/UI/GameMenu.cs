@@ -870,6 +870,9 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Fare kutuya gelince ayrıntısı yanında açılır.</summary>
         internal void OnSlotEnter(InventorySlot view)
         {
+            // Telefonda üstüne gelme yok: dokunuş kartı açar (OnSlotClick).
+            if (mobileShell)
+                return;
             view.Hovered = true;
             ShowTip(view.Id);
         }
@@ -885,6 +888,11 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Aynı kutuya DoubleClickSeconds içinde ikinci tıklama QuickMove.</summary>
         internal void OnSlotClick(InventorySlot view)
         {
+            if (mobileShell)
+            {
+                MobileSlotTap(view);
+                return;
+            }
             var now = Time.unscaledTime;
             if (view.Id == lastClickId && now - lastClickTime <= DoubleClickSeconds)
             {
@@ -920,12 +928,15 @@ namespace ShardsOfTheRealm.UI
                 eventData.pointerDrag = null;
                 return;
             }
+            if (mobileShell)
+                ShowTip(-1);
             dragSource = view;
             dropped = false;
             RefreshTip();
             var item = ItemAt(view.Id);
             dragGhost.sprite = view.Icon.sprite;
-            FitIcon(dragGhost, item, CellSize);
+            // Telefonda hayalet iri (parmağın üstünde, OnSlotDrag).
+            FitIcon(dragGhost, item, mobileShell ? view.Rect.sizeDelta.x * 1.3f : CellSize);
             dragGhost.enabled = true;
             dragGhost.transform.SetAsLastSibling();
             view.Icon.color = new Color(1f, 1f, 1f, 0.3f);
@@ -946,7 +957,7 @@ namespace ShardsOfTheRealm.UI
                 return;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(inner, eventData.position, eventData.pressEventCamera,
                     out var local))
-                dragGhost.rectTransform.anchoredPosition = local;
+                dragGhost.rectTransform.anchoredPosition = local + (mobileShell ? new Vector2(0f, ML.dragLift) : Vector2.zero);
         }
 
         internal void OnSlotDrop(InventorySlot target)
@@ -988,6 +999,10 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kutunun ayrıntısını yanında açar (-1 ya da boş çanta hücresi: kapatır).</summary>
         public void ShowTip(int id)
         {
+            if (mobileShell && id >= 0 && !SheetShows(id))
+                id = -1;
+            if (mobileShell && id >= 0 && !IsSheetOpen)
+                sheetOpenedAt = Application.isPlaying ? Time.unscaledTime : -1f;
             if (id != tipId)
                 tipShownAt = Application.isPlaying ? Time.unscaledTime : -1f;
             tipId = id;
@@ -1004,9 +1019,17 @@ namespace ShardsOfTheRealm.UI
             if (dragSource != null || !FillTip(tipId))
             {
                 tip.gameObject.SetActive(false);
+                if (mobileShell)
+                    HighlightSelected();
                 return;
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(tipBody);
+            if (mobileShell)
+            {
+                LayoutMobileSheet();
+                tipGroup.alpha = tipShownAt >= 0f ? 0f : 1f;
+                return;
+            }
             var size = new Vector2(TipWidth, Mathf.Ceil(tipBody.rect.height));
             tip.sizeDelta = size;
             var corners = new Vector3[4];
@@ -1732,6 +1755,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Açılış ve ayrıntı kutusunun belirmesi (oyun durmuşken de: Time.unscaledTime).</summary>
         private void Animate()
         {
+            if (mobileShell)
+                AnimateMobileSheet();
             var now = Time.unscaledTime;
             if (openedAt >= 0f && panel != null)
             {
@@ -2219,6 +2244,12 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Ayrıntı kutusu ve sürüklenen parçanın hayaleti (her şeyin üstünde; fareyi kapmazlar).</summary>
         private void BuildInventoryOverlay()
         {
+            if (mobileShell)
+            {
+                // Telefonda ayrıntı kutusu yerine alttan kayan eşya kartı (SHA-195).
+                BuildMobileSheet();
+                return;
+            }
             tip = HudFactory.Rect(inner, "ItemTip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TipWidth, 0f));
             tip.pivot = new Vector2(0f, 1f);
             InventoryStyle.Panel(tip);
