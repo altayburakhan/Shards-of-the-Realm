@@ -30,6 +30,8 @@ namespace ShardsOfTheRealm.UI
         private const float PieceSocketScale = 2.2f;
         private const float PieceRowY = 690f;
         private const float ShowcaseItemSize = 160f;
+        // Parça kaidenin üstünde havada süzülür (kaideye değmez).
+        private const float ShowcaseHover = 115f;
         private const float PedestalArtScale = 3f;
         private const float PageSwapSeconds = 0.35f;
         private const float PageSwapDistance = 260f;
@@ -257,7 +259,7 @@ namespace ShardsOfTheRealm.UI
                 image.raycastTarget = false;
                 image.rectTransform.anchoredPosition = new Vector2(0f, -70f);
             }
-            mShowItem = HudFactory.Rect(mShowcase, "Item", new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), Vector2.one * ShowcaseItemSize);
+            mShowItem = HudFactory.Rect(mShowcase, "Item", new Vector2(0.5f, 0.5f), new Vector2(0f, ShowcaseHover), Vector2.one * ShowcaseItemSize);
             mShowIcon = HudFactory.Icon(mShowItem, "Icon", null, Vector2.one * ShowcaseItemSize);
             mShowIcon.raycastTarget = false;
         }
@@ -993,7 +995,7 @@ namespace ShardsOfTheRealm.UI
             var pop = Mathf.Clamp01((time - mShowPoppedAt) / 0.35f);
             var punch = (time - mShowPunchAt) / 0.3f;
             var scale = (pop < 1f ? EaseOutBack(pop) : 1f) * (punch >= 0f && punch < 1f ? 1f + 0.22f * Mathf.Sin(punch * Mathf.PI) : 1f);
-            var hover = new Vector2(0f, 60f + Mathf.Sin(time * 2f) * 6f);
+            var hover = new Vector2(0f, ShowcaseHover + Mathf.Sin(time * 2f) * 6f);
             if (mMeltAt > 0f)
             {
                 var m = (time - mMeltAt) / MeltSeconds;
@@ -1063,7 +1065,7 @@ namespace ShardsOfTheRealm.UI
             mRise.enabled = r >= 0f && r < 1f;
             if (mRise.enabled)
             {
-                mRise.rectTransform.anchoredPosition = mShowcase.anchoredPosition + new Vector2(0f, 150f + 70f * r);
+                mRise.rectTransform.anchoredPosition = mShowcase.anchoredPosition + new Vector2(0f, ShowcaseHover + 140f + 70f * r);
                 mRiseGroup.alpha = r < 0.7f ? 1f : (1f - r) / 0.3f;
             }
 
