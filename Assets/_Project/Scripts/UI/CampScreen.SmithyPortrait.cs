@@ -439,7 +439,7 @@ namespace ShardsOfTheRealm.UI
             }
             Burst(at, EmberColor, 24);
             SfxPlayer.Play(SfxId.Purchase, 0.6f);
-            Rise(System.Array.Exists(selectedPiece.Stages, s => s.From == inTier)
+            Rise(CraftedGear.OpensStage(selectedPiece, after)
                 ? level + "\n" + Loc.Get("smithy.stage_opened")
                 : level);
         }

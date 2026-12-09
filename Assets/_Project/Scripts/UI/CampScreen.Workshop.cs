@@ -401,7 +401,7 @@ namespace ShardsOfTheRealm.UI
             {
                 var level = i + 1;
                 var filled = crafted && level <= inTier;
-                var gate = System.Array.Exists(piece.Stages, s => s.From == level);
+                var gate = CraftedGear.OpensStage(piece, tierIndex * CraftedGear.LevelsPerTier + level);
                 trackCells[i].color = filled ? color : gate ? new Color(0.85f, 0.65f, 0.3f, 0.9f) : new Color(0.16f, 0.13f, 0.13f, 0.9f);
                 trackCells[i].rectTransform.sizeDelta = new Vector2(TrackCell, gate ? 18f : 10f);
                 trackBase.Add(trackCells[i].color);
@@ -584,7 +584,7 @@ namespace ShardsOfTheRealm.UI
             }
             Burst(at, EmberColor, 26);
             SfxPlayer.Play(SfxId.Purchase, 0.6f);
-            if (System.Array.Exists(selectedPiece.Stages, s => s.From == inTier))
+            if (CraftedGear.OpensStage(selectedPiece, after))
             {
                 Burst(at, new Color(1f, 0.85f, 0.4f), 20, 420f);
                 ShowFloatText(level + "\n" + Loc.Get("smithy.stage_opened"));

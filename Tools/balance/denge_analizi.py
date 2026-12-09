@@ -133,15 +133,16 @@ def load_crafted_gear():
     return result
 
 
+def crafted_weight(start, end):
+    """CraftedGear.Weight: start..end seviyelerinin ağırlığı (her seviye kendi tierinin çarpanı)."""
+    return sum(CRAFT_TIER_SCALE[crafted_tier(level)] for level in range(max(1, start), end + 1))
+
+
 def crafted_stage_amount(start, total, progress):
-    """CraftedGear.Stage.AmountAt: önceki tierler tam, bu tier seviyesine kadar (tier çarpanıyla)."""
-    if progress <= 0:
+    """CraftedGear.Stage.AmountAt (SHA-183): start (1..200) ilerlemesinden 200'e dek birikerek büyür."""
+    if progress < start:
         return 0.0
-    tier = crafted_tier(progress)
-    level = (progress - 1) % CRAFT_LEVELS_PER_TIER + 1
-    span = CRAFT_LEVELS_PER_TIER - start + 1
-    share = sum(CRAFT_TIER_SCALE[:tier]) + CRAFT_TIER_SCALE[tier] * max(0, level - start + 1) / span
-    return total * share / sum(CRAFT_TIER_SCALE)
+    return total * crafted_weight(start, min(progress, CRAFT_MAX)) / crafted_weight(start, CRAFT_MAX)
 
 
 def crafted_piece_mods(piece, progress):
