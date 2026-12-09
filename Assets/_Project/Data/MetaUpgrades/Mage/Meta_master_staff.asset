@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Usta Asa
   description: '+%{0} büyü hasarı'
   effect: 34
-  valuePerLevel: 0.15
+  valuePerLevel: 0.05
   costs: af000000130100009001000026020000d50200009d030000i
   branch: 1
   tier: 3

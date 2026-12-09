@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "Dev Y\xFCrek"
   description: '+%{0} azami can'
   effect: 33
-  valuePerLevel: 0.2
+  valuePerLevel: 0.06
   costs: 96000000fa000000770100000d020000bc020000i
   branch: 0
   tier: 3

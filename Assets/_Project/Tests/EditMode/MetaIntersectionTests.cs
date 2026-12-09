@@ -72,11 +72,11 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(MetaUpgradeBuilder.LastBreath, heart.requires.id, "Son Nefes ile İkinci Rüzgâr birleşir");
             Assert.AreEqual(MetaUpgradeBuilder.SecondWind, heart.requiresAlso.id);
             Assert.AreEqual(MetaEffect.MaxHealthPercent, heart.effect);
-            Assert.AreEqual(1f, heart.ValueAt(heart.MaxLevel), 0.001f, "5 seviyede +%100 can");
+            Assert.AreEqual(0.3f, heart.ValueAt(heart.MaxLevel), 0.001f, "5 seviyede +%30 can");
             var blade = catalog.Find(MetaUpgradeBuilder.MasterBlade);
             Assert.AreEqual(6, blade.MaxLevel);
             Assert.AreEqual(MetaEffect.AttackDamagePercent, blade.effect);
-            Assert.AreEqual(0.15f, blade.valuePerLevel, 0.001f, "Seviye başına +%15 hasar");
+            Assert.AreEqual(0.05f, blade.valuePerLevel, 0.001f, "Seviye başına +%5 hasar");
         }
 
         [Test]

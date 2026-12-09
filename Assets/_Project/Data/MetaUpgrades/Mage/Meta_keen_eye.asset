@@ -17,7 +17,7 @@ MonoBehaviour:
   displayName: "Y\u0131ld\u0131z G\xF6z\xFC"
   description: "+%{0} kritik vuru\u015F \u015Fans\u0131"
   effect: 21
-  valuePerLevel: 0.04
+  valuePerLevel: 0.02
   costs: 96000000fa000000770100000d020000bc020000i
   branch: 1
   tier: 3

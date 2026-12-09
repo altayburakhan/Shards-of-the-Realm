@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hasar Azaltma
   description: '%{0} az hasar al'
   effect: 4
-  valuePerLevel: 0.05
+  valuePerLevel: 0.04
   costs: 82000000fa0000005e010000i
   branch: 0
   tier: 1
