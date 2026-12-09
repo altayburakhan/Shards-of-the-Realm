@@ -438,6 +438,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 else
                     attack = enemyDistance <= combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
             }
+            // Telefonda yakında düşman yoksa kırılabilir eşyalara (fıçı, küp, vazo) da kendiliğinden vurulur.
+            else if (TouchControls && !combat.IsBlocking && !guard.HasValue)
+            {
+                var propRange = mage ? TouchCombatAssist.PropCastRange : combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
+                var prop = Combat.AutoTargetProps.Nearest(transform.position, propRange, out _);
+                if (prop.HasValue)
+                {
+                    combat.SetAim(prop.Value);
+                    attack = true;
+                }
+            }
             // Büyücü: sağ tık (blok tuşu) çevrene atar; kalkanı yok.
             if (mage && PressedNow(blockAction))
                 caster.TryCastAround();

@@ -55,6 +55,7 @@ namespace ShardsOfTheRealm.World
                 collider.enabled = false;
             if (spriteRenderer != null)
                 spriteRenderer.enabled = false;
+            AutoTargetProps.Unregister(GetComponent<Health>());
 
             Broken?.Invoke(this);
         }
@@ -66,9 +67,21 @@ namespace ShardsOfTheRealm.World
             health.CountsAsKill = false;
         }
 
-        private void OnEnable() => GetComponent<Health>().Died += Break;
+        private void OnEnable()
+        {
+            var health = GetComponent<Health>();
+            health.Died += Break;
+            // Telefonda saldırı tuşu yok: yakında düşman yoksa oyuncu kendiliğinden bunlara vurur.
+            if (!IsBroken)
+                AutoTargetProps.Register(health);
+        }
 
-        private void OnDisable() => GetComponent<Health>().Died -= Break;
+        private void OnDisable()
+        {
+            var health = GetComponent<Health>();
+            health.Died -= Break;
+            AutoTargetProps.Unregister(health);
+        }
 
         /// <summary>Kırılma parçacıkları: kısa bir patlamayla yukarı-yana saçılıp düşen küçük kareler.</summary>
         public static ParticleSystem CreateDebris(Transform parent, Material material, Color color, int sortingOrder)

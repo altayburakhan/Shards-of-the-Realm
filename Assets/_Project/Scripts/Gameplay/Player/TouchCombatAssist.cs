@@ -150,6 +150,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Savaşçı düşman kılıç menzilinin bu kadar fazlasına kadar yakınsa kendiliğinden savurur (birim).</summary>
         public const float AutoAttackMargin = 0.35f;
+        /// <summary>Büyücü yakında düşman yokken kırılabilir eşyaya bu kadar yakınsa ok atar (birim).</summary>
+        public const float PropCastRange = 2.5f;
         /// <summary>Büyücü düşman temel okun menzilinin bu oranı kadar yakınsa kendiliğinden atar.</summary>
         public const float AutoCastRangeFraction = 0.85f;
         /// <summary>Büyücünün çevresinde bu yarıçap içinde (birim) ...</summary>
