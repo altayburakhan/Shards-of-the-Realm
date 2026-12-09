@@ -70,6 +70,20 @@ namespace ShardsOfTheRealm.UI
         private Text goldLabel;
         private Text toast;
         private Button playButton;
+        private UIShine[] hubShines;
+        private const float HubShinePhase = 0.15f;
+
+        /// <summary>Başla kilitliyken (sınıf açılmamış) parıltı durur.</summary>
+        private void SyncHubShine()
+        {
+            if (hubShines == null || playButton == null)
+                return;
+            foreach (var shine in hubShines)
+            {
+                if (shine != null)
+                    shine.enabled = playButton.interactable;
+            }
+        }
         private readonly Button[] dockButtons = new Button[5];
         private int homeClass;
         private float crestSlide;
@@ -253,6 +267,13 @@ namespace ShardsOfTheRealm.UI
             face.gameObject.AddComponent<CircleHitArea>();
             var icon = HudFactory.Icon(playRect, "Icon", HomeSprite("home_tab_adventure"), Vector2.one * 32f * HubIconScale);
             icon.rectTransform.anchoredPosition = new Vector2(0f, 26f);
+            // Çerçeve ve kılıçların üstünden tek parıltı birlikte süzülür (SHA-194): ortak alan ve faz, ızgara çizim pikseli.
+            var hubPixels = size / DockScale;
+            hubShines = new[]
+            {
+                UIShine.Set(face, true, playRect, hubPixels, HubShinePhase),
+                UIShine.Set(icon, true, playRect, hubPixels, HubShinePhase),
+            };
             playButton = playRect.gameObject.AddComponent<Button>();
             playButton.targetGraphic = face;
             var colors = playButton.colors;
@@ -269,7 +290,10 @@ namespace ShardsOfTheRealm.UI
             playButton.onClick.AddListener(() => HomeLaunch(ClassSelectFor.Adventure));
             dockButtons[2] = playButton;
             if (homeCrest != null)
+            {
                 playButton.interactable = ClassCatalog.All[homeClass].Unlocked;
+                SyncHubShine();
+            }
         }
 
         private void BuildStage()
@@ -398,7 +422,10 @@ namespace ShardsOfTheRealm.UI
                 TintHomeLight(option.Accent);
             }
             if (playButton != null)
+            {
                 playButton.interactable = option.Unlocked;
+                SyncHubShine();
+            }
             if (!option.Unlocked)
                 return;
             ClassCatalog.Select(option.Id);

@@ -619,6 +619,10 @@ namespace ShardsOfTheRealm.UI
 
         private static bool IsScroll(int id) => id >= ScrollIdStart && id < MaterialIdStart;
 
+        /// <summary>Simgesi parlayan parça: efsane (tier'siz) ya da en üst tier (turuncu).</summary>
+        public static bool IsShiny(EquipmentDefinition item, EquipmentTier tier) =>
+            item != null && (!item.hasTiers || tier == EquipmentTier.Orange);
+
         private static void ShowItem(InventorySlot view, EquipmentDefinition item, EquipmentTier tier)
         {
             view.Icon.sprite = item != null ? EquipmentPickup.IconOf(item) : null;
@@ -627,6 +631,8 @@ namespace ShardsOfTheRealm.UI
             FitIcon(view.Icon, item, view.Rect.sizeDelta.x);
             tier = item != null ? item.TierFor(tier) : tier;
             Color? rarity = item != null ? InventoryStyle.RarityOf(item.hasTiers, EquipmentTiers.ColorOf(tier)) : (Color?)null;
+            // En üst tier (turuncu) ve efsane (tier'siz) parçaların simgesinde ara sıra parıltı süzülür (SHA-194).
+            UIShine.Set(view.Icon, view.Icon.enabled && IsShiny(item, tier));
             view.Rarity.enabled = rarity.HasValue;
             if (rarity.HasValue)
                 view.Rarity.color = new Color(rarity.Value.r, rarity.Value.g, rarity.Value.b, InventoryStyle.RarityAlpha);

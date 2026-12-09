@@ -267,6 +267,10 @@ namespace ShardsOfTheRealm.UI
             startButton = ChunkyButton(area, "Start", new Vector2(0.5f, 0f),
                 new Vector2(left + height + L.buttonGap + L.startWidth * 0.5f, bottom + height * 0.5f),
                 new Vector2(L.startWidth, height), GoldButton, false, out var startFace, 0.025f);
+            // Altın düğmenin üstünden ara sıra parıltı süzülür (SHA-194); ızgara düğmenin çizim pikseli.
+            var startBody = startFace.Find("Body");
+            if (startBody != null)
+                UIShine.Set(startBody.GetComponent<Image>(), true, null, new Vector2(L.startWidth, height) / ArtUnit);
             var label = HudFactory.Label(startFace, "Label", font, L.startLabelSize, TextAnchor.MiddleCenter, Color.white);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.raycastTarget = false;
