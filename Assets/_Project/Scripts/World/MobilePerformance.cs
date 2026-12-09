@@ -10,6 +10,7 @@ namespace ShardsOfTheRealm.World
     /// gerçek cihazda çalışır):
     /// - Çizim çözünürlüğü kısa kenarda en fazla 720 piksel (piksel sanatı 180 satır; fark görünmez, ekran kartı ~4 kat az boyar).
     /// - HDR kapalı, Bloom (parlama taşması) kapalı; kararma ve renk ayarı kalır.
+    /// - 2D ışık dokuları oyunun piksel çözünürlüğünde (ScaleLightTextures); yavaş kareden sonra fizik en çok 0,1 sn yetişir.
     /// - Duvar meşaleleri gölge düşürmez (her biri bütün duvarın gölgesini her kare yeniden çiziyordu); oyuncunun
     ///   meşalesi gölgeli kalır.
     /// </summary>
@@ -95,8 +96,38 @@ namespace ShardsOfTheRealm.World
             if (size.x != Screen.width || size.y != Screen.height)
                 Screen.SetResolution(size.x, size.y, FullScreenMode.FullScreenWindow);
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipeline)
+            {
                 pipeline.supportsHDR = false;
+                ScaleLightTextures(pipeline);
+            }
+            // Yavaş bir kareden sonra fizik en çok 0,1 sn yetişir (0,33 sn'de takılmanın ardından üst üste 20 adım atıp
+            // takılmayı uzatıyordu).
+            Time.maximumDeltaTime = MaxCatchUpSeconds;
             SceneManager.sceneLoaded += (_, _) => DisableBloom();
+        }
+
+        public const float MaxCatchUpSeconds = 0.1f;
+
+        /// <summary>
+        /// Telefonda 2D ışık dokuları çizimin çeyreği: 720 piksellik çizimde 180, yani oyunun piksel çözünürlüğü (bir ışık
+        /// pikseli bir oyun pikseli; ışık zaten yumuşak, fark görünmez). Işık ve gölge boyaması ~4 kat az. Asset'in
+        /// kendisi değil, yalnız cihazdaki kopyası değişir.
+        /// </summary>
+        public const float MobileLightTextureScale = 0.25f;
+
+        private static void ScaleLightTextures(UniversalRenderPipelineAsset pipeline)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            if (!(typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", flags)?.GetValue(pipeline) is ScriptableRendererData[] list))
+                return;
+            var scale = typeof(Renderer2DData).GetField("m_LightRenderTextureScale", flags);
+            if (scale == null)
+                return;
+            foreach (var data in list)
+            {
+                if (data is Renderer2DData renderer2D)
+                    scale.SetValue(renderer2D, MobileLightTextureScale);
+            }
         }
 
         /// <summary>Sahnedeki son işlem ayarlarında Bloom'u kapatır (profilin kopyasında; asset değişmez).</summary>
