@@ -17,6 +17,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const string Health = "health";
         public const string Attack = "attack";
         public const string Treasure = "treasure";
+        /// <summary>Takla dalı SHA-178'de kalktı (ağaç 3 dal); kimlikler eski kayıtların iadesi ve testler için.</summary>
         public const string Roll = "roll";
         public const string DamageReduction = "damage_reduction";
         public const string Recovery = "recovery";
@@ -76,8 +77,7 @@ namespace ShardsOfTheRealm.EditorTools
                 Value = 1f, Costs = new[] { 40, 115, 210, 320, 450 }, Branch = 1, Icon = UpgradeIconFolder + "upgrade_strength.png" },
             new Spec { Id = Treasure, Name = "Hazine Avcısı", Description = "+%{0} altın", Effect = MetaEffect.GoldBonus,
                 Value = 0.1f, Costs = new[] { 50, 125, 315 }, Branch = 2, Icon = IconFolder + "meta_treasure.png" },
-            new Spec { Id = Roll, Name = "Takla Ustası", Description = "Yuvarlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown,
-                Value = -0.2f, Costs = new[] { 45, 125, 235 }, Branch = 3, Icon = UpgradeIconFolder + "upgrade_agility.png" },
+
 
             // Dayanıklılık dalı (Dayanıklılık sv.3).
             new Spec { Id = DamageReduction, Name = "Hasar Azaltma", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
@@ -103,14 +103,6 @@ namespace ShardsOfTheRealm.EditorTools
                 Value = 1f, Costs = new[] { 450 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
                 Icon = IconFolder + "meta_wall_strike.png" },
 
-            // Takla dalı (Takla Ustası sv.3).
-            new Spec { Id = RollGuard, Name = "Hasar Görmeme", Description = "Taklada +{0} sn dokunulmazlık", Effect = MetaEffect.DodgeInvulnerability,
-                Value = 0.1f, Costs = new[] { 120, 200, 250 }, Branch = 3, Tier = 1, Requires = Roll, RequiresLevel = 3,
-                Icon = IconFolder + "meta_roll_guard.png" },
-            new Spec { Id = RollTackle, Name = "Takla Hasarı", Description = "Taklada çarptığın düşmana {0} hasar", Effect = MetaEffect.DodgeDamage,
-                Value = 5f, Costs = new[] { 150, 250, 350 }, Branch = 3, Tier = 1, Requires = Roll, RequiresLevel = 3,
-                Icon = IconFolder + "meta_roll_tackle.png" },
-
             // Kesişimler: iki komşu gelişimin ikisi de en az 1. seviyede; uçlardaki ikisi tek komşuya bağlı.
             new Spec { Id = LastBreath, Name = "Son Nefes", Description = "Bölüm başına bir ölümcül vuruşu savuşturur",
                 Effect = MetaEffect.LastBreath, Value = 1f, Costs = new[] { 500 }, Branch = 0, Tier = 2,
@@ -135,17 +127,11 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect = MetaEffect.OfferReroll, Value = 1f, Costs = new[] { 500 }, Branch = 2, Tier = 2,
                 Requires = Prepared, RequiresLevel = 1, RequiresAlso = LuckyChest, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_oracle.png" },
+            // Sağ uç (SHA-178: Takla dalı kalktı): yalnız Şanslı Sandık'a bağlı.
             new Spec { Id = LuckyEscape, Name = "Şanslı Kaçış", Description = "Düşman vuruşunu taklayla atlatınca {1} sn içindeki öldürmeler +{0} altın",
-                Effect = MetaEffect.DodgeGold, Value = 1f, Costs = new[] { 250, 450 }, Branch = 3, Tier = 2,
-                Requires = LuckyChest, RequiresLevel = 1, RequiresAlso = RollGuard, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_lucky_escape.png" },
-            new Spec { Id = ShadowStep, Name = "Gölge Adım", Description = "Takladan sonra {0} sn içindeki ilk vuruş kritik",
-                Effect = MetaEffect.DodgeCrit, Value = 1f, Costs = new[] { 450 }, Branch = 3, Tier = 2,
-                Requires = RollGuard, RequiresLevel = 1, RequiresAlso = RollTackle, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_shadow_step.png" },
-            new Spec { Id = BlastRoll, Name = "Patlayan Takla", Description = "Takla bitince çevreye {0} hasar",
-                Effect = MetaEffect.DodgeBlast, Value = 10f, Costs = new[] { 300, 550 }, Branch = 3, Tier = 2,
-                Requires = RollTackle, RequiresLevel = 1, Icon = IconFolder + "meta_blast_roll.png" },
+                Effect = MetaEffect.DodgeGold, Value = 1f, Costs = new[] { 250, 450 }, Branch = 2, Tier = 2,
+                Requires = LuckyChest, RequiresLevel = 1, Icon = IconFolder + "meta_lucky_escape.png" },
+
 
             // Dördüncü sıra: iki komşu kesişimin ikisi de en az 1. seviyede; çok seviyeli, temel değerlerin güçlü hâlleri.
             new Spec { Id = GiantHeart, Name = "Dev Yürek", Description = "+{0} azami can", Effect = MetaEffect.MaxHealth,
@@ -172,14 +158,6 @@ namespace ShardsOfTheRealm.EditorTools
                 Value = 0.04f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 2, Tier = 3,
                 Requires = Oracle, RequiresLevel = 1, RequiresAlso = LuckyEscape, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_wind_stride.png" },
-            new Spec { Id = SwiftHand, Name = "Seri El", Description = "+%{0} saldırı hızı", Effect = MetaEffect.AttackSpeed,
-                Value = 0.05f, Costs = new[] { 150, 250, 375, 525, 700 }, Branch = 3, Tier = 3,
-                Requires = LuckyEscape, RequiresLevel = 1, RequiresAlso = ShadowStep, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_swift_hand.png" },
-            new Spec { Id = NimbleBody, Name = "Çevik Beden", Description = "Yuvarlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown,
-                Value = -0.1f, Costs = new[] { 150, 275, 425, 600 }, Branch = 3, Tier = 3,
-                Requires = ShadowStep, RequiresLevel = 1, RequiresAlso = BlastRoll, RequiresAlsoLevel = 1,
-                Icon = IconFolder + "meta_nimble_body.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)
@@ -212,6 +190,18 @@ namespace ShardsOfTheRealm.EditorTools
                     upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
                     EditorUtility.SetDirty(upgrade);
                 }
+                // Ağaç yapısı değişince (SHA-178) dal ve kalkan ikinci ön koşul eşitlenir.
+                if (upgrade.branch != spec.Branch)
+                {
+                    upgrade.branch = spec.Branch;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso != null)
+                {
+                    upgrade.requiresAlso = null;
+                    upgrade.requiresAlsoLevel = 0;
+                    EditorUtility.SetDirty(upgrade);
+                }
                 // Simge sonradan gelebilir (PixelLab): eksikse her kurulumda yeniden denenir.
                 if (upgrade.icon == null && !string.IsNullOrEmpty(spec.Icon))
                 {
@@ -221,6 +211,8 @@ namespace ShardsOfTheRealm.EditorTools
                 if (!catalog.upgrades.Contains(upgrade))
                     catalog.upgrades.Add(upgrade);
             }
+            // Ağaçtan kalkan düğümler (SHA-178: Takla dalı) katalogdan çıkar.
+            catalog.upgrades.RemoveAll(u => u == null || !byId.ContainsKey(u.id) || byId[u.id] != u);
 
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
@@ -244,12 +236,6 @@ namespace ShardsOfTheRealm.EditorTools
             [BloodLeech] = new Spec { Id = "soul_leech", Name = "Ruh Emici", Description = "Tepkime hasarının %{0} kadarı can yenilersin", Effect = MetaEffect.ReactionLifesteal, Value = 0.1f },
             [Shockwave] = new Spec { Id = "reaction_wave", Name = "Tepkime Dalgası", Description = "Tepkime çevresine hasarının %{0} kadarıyla dalga yollar", Effect = MetaEffect.ReactionWave, Value = 0.5f },
             [MasterBlade] = new Spec { Id = "master_staff", Name = "Usta Asa", Description = "+{0} büyü hasarı", Effect = MetaEffect.AttackDamage, Value = 1.2f },
-            [Roll] = new Spec { Id = "blink_master", Name = "Işınlanma Ustası", Description = "Işınlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown, Value = -0.2f },
-            [RollGuard] = new Spec { Id = "echo_time", Name = "Uzun Yankı", Description = "Yankı hayaleti +{0} sn kalır", Effect = MetaEffect.EchoDuration, Value = 0.5f },
-            [RollTackle] = new Spec { Id = "blink_strike", Name = "Işınlanma Darbesi", Description = "Işınlandığın yoldaki düşmanlara {0} hasar", Effect = MetaEffect.BlinkPathDamage, Value = 5f },
-            [BlastRoll] = new Spec { Id = "blink_blast", Name = "Patlayan Varış", Description = "Işınlanınca vardığın yerde {0} hasarlık patlama", Effect = MetaEffect.DodgeBlast, Value = 10f },
-            [ShadowStep] = new Spec { Id = "shadow_blink", Name = "Gölge Geçiş", Description = "Işınlandıktan sonra {0} sn içindeki ilk büyü kesin kritik", Effect = MetaEffect.DodgeCrit, Value = 1f },
-            [NimbleBody] = new Spec { Id = "swift_blink", Name = "Çevik Ruh", Description = "Işınlanma bekleme -{0} sn", Effect = MetaEffect.DodgeCooldown, Value = -0.1f },
             // SHA-90: savaşçının can, zırh ve takla düğümlerinin büyücü mekanikleri.
             [Health] = new Spec { Id = "mana_ward", Name = "Mana Kalkanı", Description = "{1} sn hasar almazsan {0} puanlık kalkan dolar", Effect = MetaEffect.ManaWard, Value = 4f },
             [DamageReduction] = new Spec { Id = "earth_armor", Name = "Toprak Zırhı", Description = "Toprak elementli atıştan sonra {1} sn %{0} az hasar al", Effect = MetaEffect.EarthArmor, Value = 0.07f },
@@ -274,7 +260,6 @@ namespace ShardsOfTheRealm.EditorTools
             [GoldScent] = new Spec { TextId = "gold_alchemy", Name = "Altın Simya", Description = "+%{0} altın" },
             [WindStride] = new Spec { TextId = "breeze", Name = "Esinti", Description = "+%{0} hareket hızı" },
             [KeenEye] = new Spec { TextId = "star_eye", Name = "Yıldız Gözü", Description = "+%{0} kritik vuruş şansı" },
-            [SwiftHand] = new Spec { TextId = "quick_word", Name = "Hızlı Söz", Description = "+%{0} atış hızı" },
             [GiantHeart] = new Spec { TextId = "star_heart", Name = "Yıldız Yürek", Description = "+{0} azami can" },
         };
 
@@ -345,6 +330,18 @@ namespace ShardsOfTheRealm.EditorTools
                     if (upgrade.requiresAlso == null)
                         upgrade.requiresAlsoLevel = spec.RequiresAlsoLevel;
                     upgrade.requiresAlso = byId[idOf[spec.RequiresAlso]];
+                    EditorUtility.SetDirty(upgrade);
+                }
+                // Ağaç yapısı değişince (SHA-178) dal ve kalkan ikinci ön koşul eşitlenir.
+                if (upgrade.branch != spec.Branch)
+                {
+                    upgrade.branch = spec.Branch;
+                    EditorUtility.SetDirty(upgrade);
+                }
+                if (string.IsNullOrEmpty(spec.RequiresAlso) && upgrade.requiresAlso != null)
+                {
+                    upgrade.requiresAlso = null;
+                    upgrade.requiresAlsoLevel = 0;
                     EditorUtility.SetDirty(upgrade);
                 }
                 if (!string.IsNullOrEmpty(spec.TextId) && upgrade.textId != spec.TextId)

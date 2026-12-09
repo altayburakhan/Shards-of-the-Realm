@@ -61,23 +61,6 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void RollUpgrades_ShortenTheDodgeCooldown()
-        {
-            var dodge = Player().GetComponent<PlayerDodge>();
-            var baseCooldown = dodge.CooldownSeconds;
-            var catalog = AssetDatabase.LoadAssetAtPath<MetaUpgradeCatalog>(MetaUpgradeBuilder.CatalogPath(SandboxSceneBuilder.DefaultRoot));
-            var roll = catalog.Find(MetaUpgradeBuilder.Roll);
-            var nimble = catalog.Find(MetaUpgradeBuilder.NimbleBody);
-
-            Apply((roll.id, roll.MaxLevel), (nimble.id, nimble.MaxLevel));
-
-            var expected = Mathf.Max(PlayerDodge.MinCooldown, baseCooldown + roll.ValueAt(roll.MaxLevel) + nimble.ValueAt(nimble.MaxLevel));
-            Assert.Less(roll.valuePerLevel, 0f, "Takla Ustası beklemeyi azaltır");
-            Assert.AreEqual(expected, dodge.CooldownSeconds, 0.001f, "Takla Ustası ve Çevik Beden yuvarlanma beklemesini kısaltır");
-            Assert.Less(dodge.CooldownSeconds, baseCooldown);
-        }
-
-        [Test]
         public void ShadowStep_OpensACritWindow_WithoutCancellingAnotherForcedCrit()
         {
             var go = Player();

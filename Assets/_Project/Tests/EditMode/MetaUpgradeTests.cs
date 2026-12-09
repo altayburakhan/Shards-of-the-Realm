@@ -154,17 +154,18 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Catalog_AttackAndRollBranches()
+        public void Catalog_AttackAndTreasureBranches_NoRollBranch()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
             Assert.AreEqual(MetaUpgradeBuilder.Attack, catalog.Find(MetaUpgradeBuilder.ThirdHit).requires.id);
-            Assert.AreEqual(MetaUpgradeBuilder.Roll, catalog.Find(MetaUpgradeBuilder.RollGuard).requires.id);
-            Assert.AreEqual(MetaUpgradeBuilder.Roll, catalog.Find(MetaUpgradeBuilder.RollTackle).requires.id);
-            Assert.AreEqual("Taklada +0.1 sn dokunulmazlık", catalog.Find(MetaUpgradeBuilder.RollGuard).Describe());
+            Assert.AreEqual(MetaUpgradeBuilder.Treasure, catalog.Find(MetaUpgradeBuilder.LuckyChest).requires.id);
+            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.RollGuard), "Takla dalı kalktı (SHA-178)");
+            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.RollTackle));
+            Assert.IsEmpty(catalog.upgrades.FindAll(u => u != null && u.branch > 2), "3 dal: 0, 1, 2");
         }
 
         [Test]
-        public void Catalog_HasFourBaseUpgrades_WithDesignValues()
+        public void Catalog_HasThreeBaseUpgrades_WithDesignValues()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
             var health = catalog.Find(MetaUpgradeBuilder.Health);
@@ -172,7 +173,7 @@ namespace ShardsOfTheRealm.Tests
             CollectionAssert.AreEqual(new[] { 30, 85, 155, 240, 335 }, health.costs);
             Assert.AreEqual("+10 azami can", health.Describe());
             Assert.AreEqual("+%10 altın", catalog.Find(MetaUpgradeBuilder.Treasure).Describe());
-            Assert.AreEqual("Yuvarlanma bekleme -0.2 sn", catalog.Find(MetaUpgradeBuilder.Roll).Describe());
+            Assert.AreEqual(3, catalog.upgrades.FindAll(u => u != null && u.tier == 0).Count, "Can, Saldırı, Hazine");
             Assert.AreEqual(5, catalog.Find(MetaUpgradeBuilder.Attack).MaxLevel);
         }
     }

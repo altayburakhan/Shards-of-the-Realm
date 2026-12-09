@@ -203,6 +203,44 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Yarıda kalmış run'ın altını ölüm kuralıyla kasaya geçirir. Bir şey geçtiyse true.</summary>
+        /// <summary>
+        /// Kamp ağacından kaldırılan gelişimler (SHA-178: Takla / Işınlanma dalı) ve seviye fiyatları. Kayıtta seviyesi varsa
+        /// silinir, harcanan altının tamamı kasaya döner.
+        /// </summary>
+        public static readonly Dictionary<string, int[]> RetiredUpgrades = new Dictionary<string, int[]>
+        {
+            ["roll"] = new[] { 45, 125, 235 },
+            ["roll_guard"] = new[] { 120, 200, 250 },
+            ["roll_tackle"] = new[] { 150, 250, 350 },
+            ["shadow_step"] = new[] { 450 },
+            ["blast_roll"] = new[] { 300, 550 },
+            ["swift_hand"] = new[] { 150, 250, 375, 525, 700 },
+            ["nimble_body"] = new[] { 150, 275, 425, 600 },
+            ["blink_master"] = new[] { 45, 125, 235 },
+            ["echo_time"] = new[] { 120, 200, 250 },
+            ["blink_strike"] = new[] { 150, 250, 350 },
+            ["shadow_blink"] = new[] { 450 },
+            ["blink_blast"] = new[] { 300, 550 },
+            ["swift_blink"] = new[] { 150, 275, 425, 600 },
+        };
+
+        /// <summary>Kaldırılan gelişimlerin parasını iade eder (SHA-178). Bir şey değiştiyse true; kaydetmek çağıranın işi.</summary>
+        public bool RefundRetiredUpgrades()
+        {
+            var changed = false;
+            for (var i = upgrades.Count - 1; i >= 0; i--)
+            {
+                var entry = upgrades[i];
+                if (entry == null || !RetiredUpgrades.TryGetValue(entry.id, out var costs))
+                    continue;
+                for (var level = 0; level < entry.level && level < costs.Length; level++)
+                    bank += costs[level];
+                upgrades.RemoveAt(i);
+                changed = true;
+            }
+            return changed;
+        }
+
         public bool SettlePendingRun()
         {
             if (!runPending)
@@ -271,7 +309,8 @@ namespace ShardsOfTheRealm.World
         public static ProgressData LoadSettled()
         {
             var data = Load();
-            if (data.SettlePendingRun())
+            var refunded = data.RefundRetiredUpgrades();
+            if (data.SettlePendingRun() | refunded)
                 Save(data);
             return data;
         }

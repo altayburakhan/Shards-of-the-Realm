@@ -23,15 +23,15 @@ namespace ShardsOfTheRealm.UI
         private const string HomeArt = "MainMenu/Home/";
         private const float PortraitShade = 0.5f;
         /// <summary>
-        /// Ağaç ekrana sığdırılmaz (SHA-177): yuvalar büyük, aralar geniş; parmakla sürüklenir (SkillTreeView.ScrollMode).
-        /// En üst sırada yuvalar arası Column/2.
+        /// Ağaç ekrana sığdırılmaz (SHA-177/178): 3 dal genişliğe sığar (en geniş sırada 7 yuva), sıralar arası geniş;
+        /// yalnız aşağı-yukarı kaydırılır (SkillTreeView.ScrollMode). En geniş sırada yuvalar arası Column/2.
         /// </summary>
-        private const float PortraitColumnWidth = 260f;
-        private const float PortraitRowStep = 280f;
-        /// <summary>Yuva çizimi (34 piksel) 3 katı; simge 32 piksellik çizimin 2 katı.</summary>
-        private const float SocketScale = 3f;
-        private const float PortraitNodeSize = 102f;
-        private const float PortraitIconSize = 64f;
+        private const float PortraitColumnWidth = 210f;
+        private const float PortraitRowStep = 300f;
+        /// <summary>Yuva çizimi (34 piksel) 2,5 katı; simge 32 piksellik çizimden.</summary>
+        private const float SocketScale = 2.5f;
+        private const float PortraitNodeSize = 85f;
+        private const float PortraitIconSize = 56f;
         private const float PortraitPip = 10f;
         private const float PortraitBadge = 34f;
         private const float CardScale = 3.5f;

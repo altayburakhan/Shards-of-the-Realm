@@ -608,7 +608,8 @@ namespace ShardsOfTheRealm.UI
         /// </summary>
         private Vector2 NodePosition(MetaUpgradeDefinition upgrade)
         {
-            var x = (upgrade.branch - 1.5f) * Column;
+            // Dallar ortalı (SHA-178'den beri 3 dal).
+            var x = (upgrade.branch - BranchCenter()) * Column;
             if (upgrade.tier <= 0)
                 return new Vector2(x, BaseRowY);
             var y = BaseRowY + upgrade.tier * Row;
@@ -625,6 +626,17 @@ namespace ShardsOfTheRealm.UI
             var index = siblings.IndexOf(upgrade);
             var offset = (index - (siblings.Count - 1) / 2f) * Spread * 2f;
             return new Vector2(x + offset, y);
+        }
+
+        /// <summary>Dalların ortası (dal numaralarının en büyüğünün yarısı).</summary>
+        private float BranchCenter()
+        {
+            var max = 0;
+            if (catalog != null)
+                foreach (var u in catalog.upgrades)
+                    if (u != null && u.branch > max)
+                        max = u.branch;
+            return max / 2f;
         }
 
         private Node BuildNode(MetaUpgradeDefinition upgrade, Vector2 position)

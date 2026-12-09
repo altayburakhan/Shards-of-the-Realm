@@ -41,17 +41,18 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void Catalog_HasNineIntersections_BetweenNeighbours()
+        public void Catalog_HasSevenIntersections_BetweenNeighbours()
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
             var top = catalog.upgrades.FindAll(u => u != null && u.tier == 2);
-            Assert.AreEqual(9, top.Count, "Üst sıra: 7 kesişim, 2 uç");
-            Assert.AreEqual(7, top.FindAll(u => u.requiresAlso != null).Count);
+            Assert.AreEqual(7, top.Count, "Üst sıra: 5 kesişim, 2 uç (SHA-178: 3 dal)");
+            Assert.AreEqual(5, top.FindAll(u => u.requiresAlso != null).Count);
             var leech = catalog.Find(MetaUpgradeBuilder.BloodLeech);
             Assert.AreEqual(MetaUpgradeBuilder.Recovery, leech.requires.id, "Toparlanma'nın sağ üstü");
             Assert.AreEqual(MetaUpgradeBuilder.ThirdHit, leech.requiresAlso.id, "3. Darbe'nin sol üstü");
             Assert.IsNull(catalog.Find(MetaUpgradeBuilder.LastBreath).requiresAlso, "Sol uç tek komşulu");
-            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.BlastRoll).requiresAlso, "Sağ uç tek komşulu");
+            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.LuckyEscape).requiresAlso, "Sağ uç tek komşulu");
+            Assert.IsNull(catalog.Find(MetaUpgradeBuilder.Roll), "Takla dalı kalktı");
         }
 
         [Test]
@@ -59,7 +60,7 @@ namespace ShardsOfTheRealm.Tests
         {
             var catalog = MetaUpgradeBuilder.GetOrCreateCatalog(SandboxSceneBuilder.DefaultRoot);
             var row = catalog.upgrades.FindAll(u => u != null && u.tier == 3);
-            Assert.AreEqual(8, row.Count, "Dokuz kesişimin arasında sekiz");
+            Assert.AreEqual(6, row.Count, "Yedi kesişimin arasında altı");
             foreach (var upgrade in row)
             {
                 Assert.IsNotNull(upgrade.requiresAlso, upgrade.id);
