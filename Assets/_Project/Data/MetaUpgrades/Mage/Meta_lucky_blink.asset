@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Meta_lucky_blink
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
   id: lucky_blink
-  textId: 
-  displayName: "\u015Eansl\u0131 I\u015F\u0131nlanma"
-  description: "D\xFC\u015Fman vuru\u015Funu \u0131\u015F\u0131nlanarak atlat\u0131nca {1} sn i\xE7indeki \xF6ld\xFCrmeler +{0} alt\u0131n"
-  effect: 18
-  valuePerLevel: 1
+  textId: gold_magnet
+  displayName: "Alt\u0131n M\u0131knat\u0131s\u0131"
+  description: "Paralar +{0} birim uzaktan sana u\xE7ar, her para {1} can yeniler"
+  effect: 35
+  valuePerLevel: 2
   costs: fa000000c2010000i
   branch: 2
   tier: 2
@@ -25,4 +25,4 @@ MonoBehaviour:
   requiresLevel: 1
   requiresAlso: {fileID: 0}
   requiresAlsoLevel: 0
-  icon: {fileID: 21300000, guid: 992a01db048756c409368a40d5b362c5, type: 3}
+  icon: {fileID: 21300000, guid: ab392b1241566d84c9924316f8f0fadd, type: 3}

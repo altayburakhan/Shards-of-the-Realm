@@ -15,7 +15,8 @@ namespace ShardsOfTheRealm.World
     /// kombo ileri, duvardan geçen bir dalga yollar. Şanslı Kaçış: taklayla düşman vuruşu
     /// atlatılınca, takla bitiminden LuckyEscapeSeconds sonrasına dek öldürülen düşman altın düşürür (tuzaklar açmaz). Gölge Adım: takla
     /// bitince kısa süre ilk vuruş kesin kritik. Patlayan Takla: takla bitince çevreye hasar. (Gizli Bilgi ve Kâhin harita
-    /// ve run'da.) DungeonRun her bölüm başında ResetRoom çağırır.
+    /// ve run'da.) SHA-180: Altın Mıknatısı (çekilen para can yeniler, alanı GoldPickup.MagnetBonus), Dikenli Zırh
+    /// (yakından vurana vuruşun oranı), Yanık İz (kombo vuruşu yakar). DungeonRun her bölüm başında ResetRoom çağırır.
     /// </summary>
     public class MetaPerks : MonoBehaviour, ILethalDamageGuard
     {
@@ -45,6 +46,12 @@ namespace ShardsOfTheRealm.World
         public int DodgeGold { get; set; }
         public float DodgeCritSeconds { get; set; }
         public int DodgeBlast { get; set; }
+        /// <summary>Altın Mıknatısı: çekilen her para bu kadar can yeniler.</summary>
+        public int GoldMagnetHeal { get; set; }
+        /// <summary>Dikenli Zırh: yakından vuran düşmana kılıç hasarının bu oranı.</summary>
+        public float Thorns { get; set; }
+        /// <summary>Yanık İz: kombo vuruşunun yanması, saniyede kılıç hasarının bu oranı.</summary>
+        public float ComboBurn { get; set; }
 
         public bool LastBreathUsed { get; private set; }
         public bool SecondWindUsed { get; private set; }
@@ -77,6 +84,7 @@ namespace ShardsOfTheRealm.World
                 health.Evaded += OnEvaded;
             }
             Health.AnyDamaged += OnAnyDamaged;
+            GoldPickup.AnyPulled += OnCoinPulled;
             if (combat != null)
             {
                 combat.HitLanded += OnHitLanded;
@@ -94,6 +102,7 @@ namespace ShardsOfTheRealm.World
                 health.Evaded -= OnEvaded;
             }
             Health.AnyDamaged -= OnAnyDamaged;
+            GoldPickup.AnyPulled -= OnCoinPulled;
             if (combat != null)
             {
                 combat.HitLanded -= OnHitLanded;
@@ -161,9 +170,12 @@ namespace ShardsOfTheRealm.World
 
         private void Update() => Tick(Time.time);
 
-        // ---- Kan Emici ----
+        // ---- Kan Emici ve Yanık İz ----
         private void OnHitLanded(Health target, Vector2 direction, float knockback, int dealt)
         {
+            if (ComboBurn > 0f && combat != null && target != null && PlayerCombat.IsCombo(combat.AttackStreak))
+                Burn.Ignite(target, MetaUpgradeDefinition.ComboBurnSeconds,
+                    Mathf.Max(1, Mathf.RoundToInt(combat.AttackDamage * ComboBurn)), gameObject);
             if (ComboLifesteal <= 0f || dealt <= 0 || combat == null || !PlayerCombat.IsCombo(combat.AttackStreak) ||
                 health == null)
                 return;
@@ -250,8 +262,30 @@ namespace ShardsOfTheRealm.World
         public static bool IsEnemyHit(DamageInfo hit) =>
             hit.Source != null && hit.Source.GetComponentInParent<IHazardZone>() == null;
 
+        // ---- Altın Mıknatısı ----
+        private void OnCoinPulled(int value)
+        {
+            if (GoldMagnetHeal > 0 && health != null && !health.IsDead)
+                health.Heal(GoldMagnetHeal);
+        }
+
+        // ---- Dikenli Zırh ----
+        /// <summary>Oyuncuya yakından vuran düşman (mermi ve tuzak değil) kılıç hasarının Thorns oranı kadar hasar alır. Verilen hasar.</summary>
+        public int ReflectThorns(DamageInfo hit)
+        {
+            if (Thorns <= 0f || hit.Amount <= 0 || combat == null || !IsEnemyHit(hit))
+                return 0;
+            var attacker = hit.Source.GetComponentInParent<Health>();
+            if (attacker == null || attacker == health || attacker.IsDead || attacker.Faction != Faction.Enemy)
+                return 0;
+            var push = ((Vector2)(attacker.transform.position - transform.position)).normalized;
+            return attacker.TakeDamage(new DamageInfo(Mathf.Max(1, Mathf.RoundToInt(combat.AttackDamage * Thorns)), push, 0f, gameObject));
+        }
+
         private void OnAnyDamaged(Health target, DamageInfo hit, int dealt)
         {
+            if (target == health && dealt > 0)
+                ReflectThorns(hit);
             if (DodgeGold <= 0 || Time.time > luckyUntil || dealt <= 0 || !target.IsDead ||
                 target.Faction != Faction.Enemy || !target.CountsAsKill)
                 return;

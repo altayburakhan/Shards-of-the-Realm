@@ -83,6 +83,9 @@ META_TRIPLE_CAST, META_REACTION_LEECH, META_REACTION_WAVE, META_ECHO_DURATION, M
 META_MANA_WARD, META_EARTH_ARMOR, META_WATER_MEND = 29, 30, 31
 # SHA-179: Dayanıklılık / Dev Yürek ve Saldırı / Usta Kılıç oransal (+%can, +%hasar).
 META_HEALTH_PERCENT, META_DAMAGE_PERCENT = 33, 34
+# SHA-180: Altın Mıknatısı (çekilen para can; sayılmaz, küçük), Dikenli Zırh (vurana yansıma), Yanık İz (kombo yakar, 3 sn).
+META_GOLD_MAGNET, META_THORNS, META_COMBO_BURN = 35, 36, 37
+COMBO_BURN_SECONDS, COMBO_LENGTH = 3.0, 3
 # Yaklaşık: Toprak / Su içeren atışların payı (temel + türetilmiş), Toprak Zırhı'nın açık kalma oranı, kalkanın dövüş
 # başına dolma sayısı (3 sn vurulmayınca dolar).
 EARTH_UPTIME, WATER_SHARE, WARD_REFILLS = 0.5, 0.45, 2.0
@@ -766,6 +769,9 @@ def evaluate(build, floor, hit_rate, blood_moon=False):
     hit_dps = hit_avg * swings
     # Kan Tutkusu: kanama Kan tipidir (iskeletler bağışık); savaşta ortalama yarı yüklü sayılır.
     bleed_dps = st[S["BleedDamage"]] * max(1, st[S["BleedMaxStacks"]]) * 0.5 if st[S["BleedSeconds"]] > 0 else 0.0
+    # Yanık İz: her COMBO_LENGTH. savuruş vurduklarını COMBO_BURN_SECONDS yakar (saniyede kılıç hasarının oranı).
+    burn_dps = build.meta_total(META_COMBO_BURN) * hit * COMBO_BURN_SECONDS * swings / COMBO_LENGTH
+    hit_dps += burn_dps
     dps = hit_dps + bleed_dps
     armor = st[S["Armor"]]
     armor_frac = armor / (armor + g.armor_scale) if armor > 0 else 0
@@ -796,7 +802,9 @@ def evaluate(build, floor, hit_rate, blood_moon=False):
     avg_mult /= total_w
     avg_cycle /= total_w
     avg_blood /= total_w
-    eff_dps = max(0.01, hit_dps * max(0.05, avg_mult) + bleed_dps * avg_blood)
+    # Dikenli Zırh: isabet eden her yakın düşman vuruşu kılıç hasarının oranı kadar geri (aynı anda ~2 düşman vurur sayılır).
+    thorns_dps = build.meta_total(META_THORNS) * hit / avg_cycle * hit_rate * 2
+    eff_dps = max(0.01, hit_dps * max(0.05, avg_mult) + bleed_dps * avg_blood + thorns_dps)
     eff_hit = hit * max(0.05, avg_mult)
     ttk = avg_hp / eff_dps
     htk = math.ceil(avg_hp / max(0.01, eff_hit))

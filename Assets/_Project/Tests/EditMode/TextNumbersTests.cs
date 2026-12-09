@@ -79,8 +79,7 @@ namespace ShardsOfTheRealm.Tests
         /// {0} ile koddan doldur.
         /// </summary>
         private static bool MayHaveTypedNumbers(string key) =>
-            key == "meta.third_hit.name"      // gelişimin adı ("3. Darbe"), değer değil
-            || key.StartsWith("sandbox.");    // geliştirici paneli: tuş adı (F1) ve hile düğmeleri
+            key.StartsWith("sandbox.");        // geliştirici paneli: tuş adı (F1) ve hile düğmeleri
 
         [Test]
         public void AllTexts_HaveNoTypedNumbers()

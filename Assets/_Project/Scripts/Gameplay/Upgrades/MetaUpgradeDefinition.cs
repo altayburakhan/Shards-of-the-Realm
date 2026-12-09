@@ -74,6 +74,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         MaxHealthPercent,
         /// <summary>Saldırı / büyü hasarı (+oran; 0.08 = %8).</summary>
         AttackDamagePercent,
+        // SHA-180: yaratıcı kesişimler.
+        /// <summary>Altın Mıknatısı: paralar bu kadar birim daha uzaktan çekilir; çekilen her para GoldMagnetHeal can yeniler.</summary>
+        GoldMagnet,
+        /// <summary>Dikenli Zırh: sana yakından vuran düşman, kılıç hasarının bu oranı kadar hasar alır.</summary>
+        Thorns,
+        /// <summary>Yanık İz: kombo vuruşu vurduklarını ComboBurnSeconds boyunca saniyede kılıç hasarının bu oranı kadar yakar.</summary>
+        ComboBurn,
     }
 
     /// <summary>
@@ -121,7 +128,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                                  effect == MetaEffect.MoveSpeed || effect == MetaEffect.AttackSpeed ||
                                  effect == MetaEffect.EarthArmor || effect == MetaEffect.TripleCastDamage ||
                                  effect == MetaEffect.ReactionLifesteal || effect == MetaEffect.ReactionWave ||
-                                 effect == MetaEffect.MaxHealthPercent || effect == MetaEffect.AttackDamagePercent;
+                                 effect == MetaEffect.MaxHealthPercent || effect == MetaEffect.AttackDamagePercent ||
+                                 effect == MetaEffect.Thorns || effect == MetaEffect.ComboBurn;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);
@@ -145,6 +153,12 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
         /// <summary>Şanslı Kaçış: taklayla düşman vuruşu atlatılınca, takla bittikten sonra bu kadar saniye öldürmeler altın düşürür.</summary>
         public const float LuckyEscapeSeconds = 1f;
+
+        /// <summary>Altın Mıknatısı: mıknatısla çekilen her paranın yenilediği can.</summary>
+        public const int GoldMagnetHeal = 1;
+
+        /// <summary>Yanık İz: kombo vuruşunun yanması bu kadar saniye sürer.</summary>
+        public const float ComboBurnSeconds = 3f;
 
         /// <summary>Mana Kalkanı: hasar almadan bu kadar saniye geçince kalkan tam dolar.</summary>
         public const float WardRechargeSeconds = 3f;
@@ -173,6 +187,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 return new object[] { FormatValue(shown), Core.Localization.Loc.Number(WardRechargeSeconds) };
             if (effect == MetaEffect.EarthArmor)
                 return new object[] { FormatValue(shown), Core.Localization.Loc.Number(EarthArmorSeconds) };
+            if (effect == MetaEffect.GoldMagnet)
+                return new object[] { FormatValue(shown), Core.Localization.Loc.Number(GoldMagnetHeal) };
+            if (effect == MetaEffect.ComboBurn)
+                return new object[] { FormatValue(shown), Core.Localization.Loc.Number(ComboBurnSeconds) };
             return new object[] { FormatValue(shown) };
         }
 

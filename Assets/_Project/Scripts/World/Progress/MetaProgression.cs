@@ -181,7 +181,8 @@ namespace ShardsOfTheRealm.World
             float Of(MetaEffect effect) => Total(catalog, effect, data.LevelOf);
             var any = Of(MetaEffect.LastBreath) > 0f || Of(MetaEffect.EchoEscape) > 0f || Of(MetaEffect.SecondWind) > 0f || Of(MetaEffect.ComboLifesteal) > 0f ||
                       Of(MetaEffect.ComboShockwave) > 0f || Of(MetaEffect.DodgeGold) > 0f || Of(MetaEffect.DodgeCrit) > 0f ||
-                      Of(MetaEffect.DodgeBlast) > 0f;
+                      Of(MetaEffect.DodgeBlast) > 0f || Of(MetaEffect.GoldMagnet) > 0f || Of(MetaEffect.Thorns) > 0f ||
+                      Of(MetaEffect.ComboBurn) > 0f;
             if (any && perks == null)
                 perks = player.gameObject.AddComponent<MetaPerks>();
             if (perks != null)
@@ -194,9 +195,13 @@ namespace ShardsOfTheRealm.World
                 perks.DodgeGold = Mathf.RoundToInt(Of(MetaEffect.DodgeGold));
                 perks.DodgeCritSeconds = Of(MetaEffect.DodgeCrit);
                 perks.DodgeBlast = Mathf.RoundToInt(Of(MetaEffect.DodgeBlast));
+                perks.GoldMagnetHeal = Of(MetaEffect.GoldMagnet) > 0f ? MetaUpgradeDefinition.GoldMagnetHeal : 0;
+                perks.Thorns = Of(MetaEffect.Thorns);
+                perks.ComboBurn = Of(MetaEffect.ComboBurn);
                 perks.ResetRoom();
             }
             MetaPerks.SecretSenseActive = Of(MetaEffect.SecretSense) > 0f;
+            GoldPickup.MagnetBonus = Of(MetaEffect.GoldMagnet);
             if (run != null)
                 run.RerollsPerRoom = Mathf.RoundToInt(Of(MetaEffect.OfferReroll));
         }

@@ -80,9 +80,9 @@ namespace ShardsOfTheRealm.EditorTools
 
 
             // Dayanıklılık dalı (Dayanıklılık sv.3).
-            new Spec { Id = DamageReduction, Name = "Hasar Azaltma", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
-                Value = 0.04f, Costs = new[] { 130, 250, 350 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
-                Icon = IconFolder + "meta_damage_reduction.png" },
+            new Spec { Id = DamageReduction, TextId = "thorn_armor", Name = "Dikenli Zırh", Description = "Sana yakından vuran düşman kılıç hasarının %{0} kadarını yer",
+                Effect = MetaEffect.Thorns, Value = 0.35f, Costs = new[] { 130, 250, 350 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
+                Icon = IconFolder + "meta_thorn_armor.png" },
             new Spec { Id = Recovery, Name = "Toparlanma", Description = "Boss sonrası +%{0} iyileşme", Effect = MetaEffect.BossHeal,
                 Value = 0.1f, Costs = new[] { 60, 170, 310 }, Branch = 0, Tier = 1, Requires = Health, RequiresLevel = 3,
                 Icon = IconFolder + "meta_recovery.png" },
@@ -96,9 +96,9 @@ namespace ShardsOfTheRealm.EditorTools
                 Icon = IconFolder + "meta_lucky_chest.png" },
 
             // Saldırı dalı (Saldırı sv.3).
-            new Spec { Id = ThirdHit, Name = "3. Darbe", Description = "Kombo vuruşu +{0} hasar", Effect = MetaEffect.ThirdHitDamage,
-                Value = 2f, Costs = new[] { 150, 300, 500 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
-                Icon = IconFolder + "meta_third_hit.png" },
+            new Spec { Id = ThirdHit, TextId = "ember_mark", Name = "Yanık İz", Description = "Kombo vuruşu {1} sn boyunca saniyede kılıç hasarının %{0} kadar yakar",
+                Effect = MetaEffect.ComboBurn, Value = 0.06f, Costs = new[] { 150, 300, 500 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
+                Icon = IconFolder + "meta_ember_mark.png" },
             new Spec { Id = WallStrike, Name = "Duvar Arkası", Description = "Kılıç duvarların arkasına ulaşır", Effect = MetaEffect.AttackThroughWalls,
                 Value = 1f, Costs = new[] { 450 }, Branch = 1, Tier = 1, Requires = Attack, RequiresLevel = 3,
                 Icon = IconFolder + "meta_wall_strike.png" },
@@ -128,9 +128,9 @@ namespace ShardsOfTheRealm.EditorTools
                 Requires = Prepared, RequiresLevel = 1, RequiresAlso = LuckyChest, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_oracle.png" },
             // Sağ uç (SHA-178: Takla dalı kalktı): yalnız Şanslı Sandık'a bağlı.
-            new Spec { Id = LuckyEscape, Name = "Şanslı Kaçış", Description = "Düşman vuruşunu taklayla atlatınca {1} sn içindeki öldürmeler +{0} altın",
-                Effect = MetaEffect.DodgeGold, Value = 1f, Costs = new[] { 250, 450 }, Branch = 2, Tier = 2,
-                Requires = LuckyChest, RequiresLevel = 1, Icon = IconFolder + "meta_lucky_escape.png" },
+            new Spec { Id = LuckyEscape, TextId = "gold_magnet", Name = "Altın Mıknatısı", Description = "Paralar +{0} birim uzaktan sana uçar, her para {1} can yeniler",
+                Effect = MetaEffect.GoldMagnet, Value = 2f, Costs = new[] { 250, 450 }, Branch = 2, Tier = 2,
+                Requires = LuckyChest, RequiresLevel = 1, Icon = IconFolder + "meta_gold_magnet.png" },
 
 
             // Dördüncü sıra: iki komşu kesişimin ikisi de en az 1. seviyede; çok seviyeli, temel değerlerin güçlü hâlleri.
@@ -243,7 +243,7 @@ namespace ShardsOfTheRealm.EditorTools
             [LastBreath] = new Spec { Id = "echo_escape", Name = "Yankı Kaçışı", Description = "Bölüm başına bir ölümcül vuruşu savuşturur; yerinde Yankı hayaleti kalır", Effect = MetaEffect.EchoEscape, Value = 1f },
             [SecondWind] = new Spec { Id = "crystal_cocoon", Name = "Kristal Koza", Description = "Can %{1} altına inince Mana Kalkanı dolar ve {2} sn içinde %{0} iyileşirsin", Effect = MetaEffect.SecondWind, Value = 0.15f },
             [StoneSkin] = new Spec { Id = "crystal_ward", Name = "Kristal Kalkan", Description = "Mana Kalkanı +{0} puan", Effect = MetaEffect.ManaWard, Value = 2f },
-            [LuckyEscape] = new Spec { Id = "lucky_blink", Name = "Şanslı Işınlanma", Description = "Düşman vuruşunu ışınlanarak atlatınca {1} sn içindeki öldürmeler +{0} altın", Effect = MetaEffect.DodgeGold, Value = 1f },
+            [LuckyEscape] = new Spec { Id = "lucky_blink", TextId = "gold_magnet", Name = "Altın Mıknatısı", Description = "Paralar +{0} birim uzaktan sana uçar, her para {1} can yeniler", Effect = MetaEffect.GoldMagnet, Value = 2f },
         };
 
         /// <summary>
@@ -290,11 +290,12 @@ namespace ShardsOfTheRealm.EditorTools
                 if (MageSwaps.TryGetValue(warrior.Id, out var swap))
                 {
                     spec.Id = swap.Id;
+                    spec.TextId = swap.TextId;
                     spec.Name = swap.Name;
                     spec.Description = swap.Description;
                     spec.Effect = swap.Effect;
                     spec.Value = swap.Value;
-                    spec.Icon = IconFolder + "meta_" + swap.Id + ".png";
+                    spec.Icon = IconFolder + "meta_" + (string.IsNullOrEmpty(swap.TextId) ? swap.Id : swap.TextId) + ".png";
                 }
                 else
                 {

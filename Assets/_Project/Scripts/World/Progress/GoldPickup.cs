@@ -12,6 +12,12 @@ namespace ShardsOfTheRealm.World
     public class GoldPickup : MonoBehaviour
     {
         public const float MagnetRadius = 2f;
+
+        /// <summary>Altın Mıknatısı (Kamp): çekim alanına eklenen birim (MetaProgression yazar; 0 = yok).</summary>
+        public static float MagnetBonus { get; set; }
+
+        /// <summary>Mıknatısla çekilip oyuncuya değen para (bölüm sonu toplaması sayılmaz): değeri.</summary>
+        public static event Action<int> AnyPulled;
         public const float CollectRadius = 0.3f;
         public const float StartSpeed = 3f;
         public const float Acceleration = 18f;
@@ -111,7 +117,7 @@ namespace ShardsOfTheRealm.World
                 return;
             var toPlayer = playerPosition - (Vector2)transform.position;
             var distance = toPlayer.magnitude;
-            if (!attracted && distance <= MagnetRadius)
+            if (!attracted && distance <= MagnetRadius + MagnetBonus)
             {
                 attracted = true;
                 speed = StartSpeed;
@@ -123,6 +129,7 @@ namespace ShardsOfTheRealm.World
             var move = speed * deltaTime;
             if (distance <= CollectRadius || move >= distance)
             {
+                AnyPulled?.Invoke(value);
                 Collect();
                 return;
             }
