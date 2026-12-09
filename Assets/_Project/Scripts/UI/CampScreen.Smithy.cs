@@ -157,8 +157,13 @@ namespace ShardsOfTheRealm.UI
         private void BuildSmithy(RectTransform root)
         {
             smithyBackground = Resources.Load<Sprite>(SmithyResources + "forge_background");
-            smithyPanel = Resources.Load<Sprite>(SmithyResources + "smithy_panel");
             glowSprite = PixelSprites.Glow;
+            if (portrait)
+            {
+                BuildSmithyPortrait(root);
+                return;
+            }
+            smithyPanel = Resources.Load<Sprite>(SmithyResources + "smithy_panel");
             buttonNormal = Resources.Load<Sprite>(SmithyResources + "smithy_button");
             buttonHover = Resources.Load<Sprite>(SmithyResources + "smithy_button_hover");
             buttonPress = Resources.Load<Sprite>(SmithyResources + "smithy_button_press");
@@ -354,6 +359,11 @@ namespace ShardsOfTheRealm.UI
         public void OpenSmithy(SmithyTab tab)
         {
             data ??= ProgressStore.LoadSettled();
+            if (portrait)
+            {
+                OpenSmithyPortrait(tab);
+                return;
+            }
             var wasOpen = IsSmithyOpen;
             smithy.SetActive(true);
             smithy.transform.SetAsLastSibling();
@@ -397,6 +407,11 @@ namespace ShardsOfTheRealm.UI
             if (closeSmithyToMenu)
             {
                 Back();
+                return;
+            }
+            if (portrait)
+            {
+                CloseSmithyPortrait();
                 return;
             }
             ClearSparks();
@@ -540,6 +555,11 @@ namespace ShardsOfTheRealm.UI
         {
             if (!IsSmithyOpen)
                 return;
+            if (portrait)
+            {
+                UpdateSmithyPortrait();
+                return;
+            }
             var size = BackdropSize();
             backdrop.sizeDelta = size;
             var k = 1f - Mathf.Exp(-PanSpeed * Time.unscaledDeltaTime);

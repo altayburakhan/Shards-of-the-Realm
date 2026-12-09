@@ -305,7 +305,7 @@ namespace ShardsOfTheRealm.UI
             if (selectedPiece == null)
             {
                 var active = CraftedGear.ActiveKit(data, ClassCatalog.SelectedClassId);
-                foreach (var row in rackRows)
+                foreach (var row in portrait ? PortraitPieceRows() : rackRows)
                 {
                     if (selectedPiece == null || row.Piece.Subclass == active && selectedPiece.Subclass != active)
                         selectedPiece = row.Piece;
@@ -324,6 +324,11 @@ namespace ShardsOfTheRealm.UI
 
         private void RefreshWorkshop()
         {
+            if (portrait)
+            {
+                RefreshSmithyPortrait();
+                return;
+            }
             var classId = ClassCatalog.SelectedClassId;
             var active = CraftedGear.ActiveKit(data, classId);
             shownSubclass = selectedPiece != null ? selectedPiece.Subclass : shownSubclass ?? active;
@@ -577,7 +582,9 @@ namespace ShardsOfTheRealm.UI
             var after = CraftedGear.LevelOf(data, piece);
             Refresh();
             RefreshWorkshop();
-            if (IsSmithyOpen && piece == selectedPiece)
+            if (IsSmithyOpen && piece == selectedPiece && portrait)
+                CelebrateForgePortrait(before, after);
+            else if (IsSmithyOpen && piece == selectedPiece)
                 CelebrateForge(before, after);
             else
                 PlayBuy();
