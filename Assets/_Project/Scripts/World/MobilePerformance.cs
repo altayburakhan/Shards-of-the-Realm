@@ -39,9 +39,10 @@ namespace ShardsOfTheRealm.World
         /// <summary>
         /// Telefonda ekranın kısa kenarında görünen piksel (PC'de yükseklik 180). SHA-165: dik ekranın genişliği PC'nin
         /// yüksekliği kadar dünya gösterir (11,25 birim); önceki ~5,2 birimin 2,2 katı. 720 piksellik çizimde tam 4 kat
-        /// büyür, pikseller net.
+        /// büyür, pikseller net. SHA-197: kamera çok uzaktı; 144 piksel (9 birim), 720 piksellik çizimde tam 5 kat:
+        /// pikseller yine net.
         /// </summary>
-        public const int MobileShortSide = 180;
+        public const int MobileShortSide = 144;
 
         /// <summary>
         /// Telefonda kameranın gösterdiği alan (yalnızca Dungeon ve Sandbox'ta piksel kamera var). Görünen alanı
