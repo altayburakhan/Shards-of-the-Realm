@@ -41,7 +41,7 @@ namespace ShardsOfTheRealm.World
         public int fogCount = 7;
         [Tooltip("Bulut boyu (birim).")]
         public float fogSize = 6f;
-        public Color fogColor = new Color(0.55f, 0.45f, 0.85f, 0.11f);
+        public Color fogColor = new Color(0.55f, 0.45f, 0.85f, 0.07f);
         [Tooltip("Sürüklenme hızı (birim/sn).")]
         public float fogDrift = 0.18f;
 

@@ -25,10 +25,6 @@ namespace ShardsOfTheRealm.World
         private const float ViewMargin = 3f;
         private const string EmbersName = "Embers";
 
-        private static Material litMaterial;
-        private static Material unlitMaterial;
-        private static Texture2D pixelTexture;
-        private static Texture2D fogTexture;
 
         private AtmosphereSettings settings;
         private ParticleSystem dust;
@@ -58,7 +54,12 @@ namespace ShardsOfTheRealm.World
                     break;
                 }
             }
-            return hasTorch ? new GameObject("Atmosphere").AddComponent<DungeonAtmosphere>() : null;
+            if (!hasTorch)
+                return null;
+            var go = new GameObject("Atmosphere");
+            // Vuruş hissi de burada (SHA-191): aynı sahnelerde.
+            go.AddComponent<HitFeel>();
+            return go.AddComponent<DungeonAtmosphere>();
         }
 
         private void LateUpdate()
@@ -117,7 +118,7 @@ namespace ShardsOfTheRealm.World
 
         private ParticleSystem BuildDust()
         {
-            var system = NewSystem("Dust", transform, Lit, PixelTexture, DustOrder);
+            var system = NewSystem("Dust", transform, AtmosphereArt.Lit, AtmosphereArt.Pixel, DustOrder);
             var main = system.main;
             main.prewarm = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 10f);
@@ -146,7 +147,7 @@ namespace ShardsOfTheRealm.World
 
         private ParticleSystem BuildFog()
         {
-            var system = NewSystem("Fog", transform, Lit, FogTexture, FogOrder);
+            var system = NewSystem("Fog", transform, AtmosphereArt.Lit, AtmosphereArt.Soft, FogOrder);
             var main = system.main;
             main.prewarm = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(14f, 20f);
@@ -174,7 +175,7 @@ namespace ShardsOfTheRealm.World
         /// <summary>Duvar meşalesinin alevinden yükselen kıvılcımlar (meşalenin çocuğu: meşaleyle birlikte gider).</summary>
         private void AddEmbers(Transform torch)
         {
-            var system = NewSystem(EmbersName, torch, Unlit, PixelTexture, EmberOrder);
+            var system = NewSystem(EmbersName, torch, AtmosphereArt.Unlit, AtmosphereArt.Pixel, EmberOrder);
             system.transform.localPosition = new Vector3(0f, 0.85f, 0f);
             var main = system.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.5f);
@@ -326,54 +327,6 @@ namespace ShardsOfTheRealm.World
                     new GradientAlphaKey(0f, 1f),
                 });
             color.color = gradient;
-        }
-
-        private static Material Lit => litMaterial != null ? litMaterial
-            : litMaterial = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default")) { name = "AtmosphereLit" };
-
-        private static Material Unlit => unlitMaterial != null ? unlitMaterial
-            : unlitMaterial = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")) { name = "AtmosphereUnlit" };
-
-        private static Texture2D PixelTexture
-        {
-            get
-            {
-                if (pixelTexture != null)
-                    return pixelTexture;
-                pixelTexture = new Texture2D(4, 4, TextureFormat.RGBA32, false)
-                    { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "AtmospherePixel" };
-                var pixels = new Color[16];
-                for (var i = 0; i < pixels.Length; i++)
-                    pixels[i] = Color.white;
-                pixelTexture.SetPixels(pixels);
-                pixelTexture.Apply();
-                return pixelTexture;
-            }
-        }
-
-        /// <summary>Yumuşak yuvarlak bulut (kenara doğru söner).</summary>
-        private static Texture2D FogTexture
-        {
-            get
-            {
-                if (fogTexture != null)
-                    return fogTexture;
-                const int size = 64;
-                fogTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-                    { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "AtmosphereFog" };
-                var center = (size - 1) * 0.5f;
-                for (var y = 0; y < size; y++)
-                {
-                    for (var x = 0; x < size; x++)
-                    {
-                        var d = Mathf.Clamp01(Vector2.Distance(new Vector2(x, y), new Vector2(center, center)) / center);
-                        var alpha = 1f - Mathf.SmoothStep(0f, 1f, d);
-                        fogTexture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha * alpha));
-                    }
-                }
-                fogTexture.Apply();
-                return fogTexture;
-            }
         }
     }
 }

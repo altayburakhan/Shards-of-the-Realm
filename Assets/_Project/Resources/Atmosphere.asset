@@ -26,5 +26,5 @@ MonoBehaviour:
   fog: 1
   fogCount: 7
   fogSize: 6
-  fogColor: {r: 0.55, g: 0.45, b: 0.85, a: 0.11}
+  fogColor: {r: 0.55, g: 0.45, b: 0.85, a: 0.07}
   fogDrift: 0.18

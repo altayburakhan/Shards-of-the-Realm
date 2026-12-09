@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d99dd7d8a78904b9e6ef8a8b39c1ae, type: 3}
+  m_Name: HitFeel
+  m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.HitFeelSettings
+  sparks: 6
+  criticalSparks: 11
+  sparkSpeed: 4.5
+  sparkSpread: 55
+  sparkColor: {r: 1, g: 0.93, b: 0.7, a: 1}
+  criticalSparkColor: {r: 1, g: 0.72, b: 0.3, a: 1}
+  impactFlashSize: 0.9
+  deathBurst: 16
+  deathColor: {r: 0.78, g: 0.62, b: 1, a: 1}
+  hitKick: 0.05
+  criticalKick: 0.1
+  killKick: 0.09
+  hurtKick: 0.14

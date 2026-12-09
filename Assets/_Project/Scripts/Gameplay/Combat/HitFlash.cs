@@ -40,6 +40,17 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         private SpriteFrameAnimator animator;
         private SpriteJuice juice;
 
+        /// <summary>
+        /// Düşman vurulunca ilk an bembeyaz parlar (SHA-191): sprite'ın siluetini çizen ikinci bir görsel (beyaz), sonra
+        /// kırmızıya döner. Oyuncuda yok (kırmızı yanıp sönme hasar aldığını anlatır).
+        /// </summary>
+        public const float WhiteSeconds = 0.06f;
+        public const string SilhouetteMaterialPath = "Materials/HitSilhouette";
+        private static Material silhouetteMaterial;
+        private static bool silhouetteLoaded;
+        private SpriteRenderer whiteOverlay;
+        private float whiteUntil = float.NegativeInfinity;
+
         public bool IsFlashing => Time.time < flashUntil;
 
         /// <summary>Şu an gösterilmesi gereken normal renk (sersemse mavimsi, yanıyorsa turuncumsu, zehirliyse yeşilimsi).</summary>
@@ -126,6 +137,8 @@ namespace ShardsOfTheRealm.Gameplay.Combat
             // Yalnız doğrudan vuruşta (yanma, zehir gibi süreğen hasar her tikte sarsmasın).
             if (hit.Kind != DamageKind.Hit)
                 return;
+            if (health.Faction != Faction.Player)
+                whiteUntil = Time.time + WhiteSeconds;
             if (juice != null)
                 juice.Punch();
             if (animator != null)
@@ -142,6 +155,42 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         {
             if (target != null && !IsFlashing && target.color == flashColor)
                 target.color = RestingColor;
+        }
+
+        private void LateUpdate()
+        {
+            var white = Time.time < whiteUntil && target != null;
+            if (!white)
+            {
+                if (whiteOverlay != null && whiteOverlay.enabled)
+                    whiteOverlay.enabled = false;
+                return;
+            }
+            if (whiteOverlay == null && !CreateWhiteOverlay())
+                return;
+            whiteOverlay.sprite = target.sprite;
+            whiteOverlay.flipX = target.flipX;
+            whiteOverlay.flipY = target.flipY;
+            whiteOverlay.sortingLayerID = target.sortingLayerID;
+            whiteOverlay.sortingOrder = target.sortingOrder + 1;
+            whiteOverlay.enabled = true;
+        }
+
+        private bool CreateWhiteOverlay()
+        {
+            if (!silhouetteLoaded)
+            {
+                silhouetteLoaded = true;
+                silhouetteMaterial = Resources.Load<Material>(SilhouetteMaterialPath);
+            }
+            if (silhouetteMaterial == null)
+                return false;
+            var go = new GameObject("WhiteFlash");
+            go.transform.SetParent(target.transform, false);
+            whiteOverlay = go.AddComponent<SpriteRenderer>();
+            whiteOverlay.sharedMaterial = silhouetteMaterial;
+            whiteOverlay.color = new Color(1f, 1f, 1f, 0.92f);
+            return true;
         }
     }
 }

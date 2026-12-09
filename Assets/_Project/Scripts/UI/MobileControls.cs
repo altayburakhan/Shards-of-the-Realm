@@ -170,6 +170,7 @@ namespace ShardsOfTheRealm.UI
 
         private void Update()
         {
+            FitPlaque();
             if (views.Count == 0)
                 return;
             if (skillBar == null && (skillBar = FindFirstObjectByType<SkillBar>(FindObjectsInactive.Include)) == null)
@@ -483,6 +484,28 @@ namespace ShardsOfTheRealm.UI
                 else if (rect.name == "CurseLabel")
                     rect.anchoredPosition = new Vector2(8f, CurseLabelTop);
             }
+        }
+
+        private RectTransform plaque;
+
+        /// <summary>
+        /// Levha sağ üstten sola doğru uzar (altın "+8" gibi eklerle); duraklatma tuşuna değmesin diye sığmayınca küçülür.
+        /// </summary>
+        private void FitPlaque()
+        {
+            if (plaque == null)
+            {
+                if (transform.parent == null || (plaque = transform.parent.Find("RoomPlaque") as RectTransform) == null)
+                    return;
+            }
+            var canvas = transform.parent as RectTransform;
+            if (canvas == null)
+                return;
+            var available = canvas.rect.width - (PausePosition.x + PauseButtonRadius + IconsGap) - 14f;
+            var width = plaque.rect.width;
+            var scale = width > available && width > 0f ? available / width : 1f;
+            if (!Mathf.Approximately(plaque.localScale.x, scale))
+                plaque.localScale = new Vector3(scale, scale, 1f);
         }
 
         /// <summary>Bölüm levhasının yazı boyu (telefonda; PC'de 8).</summary>
