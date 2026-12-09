@@ -381,10 +381,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Nişan saldırıdan önce güncellenir: tıklanan karede de doğru yöne vurulsun.
             var aimStick = Vector(aimStickAction);
             var enemyDistance = float.PositiveInfinity;
-            var nearestEnemy = TouchControls
-                ? TouchCombatAssist.NearestEnemyDirection(transform.position,
-                    combat.MeleeEnabled ? TouchCombatAssist.AimRange : AutoTargetRange, out enemyDistance)
-                : null;
+            // Savaşçı yalnızca önündeki düşmana döner (yürüyorsa yürüdüğü, duruyorsa baktığı yön; SHA-196); büyücü her yöne.
+            var front = move.sqrMagnitude >= AimStickDeadZone * AimStickDeadZone ? move : combat.Aim;
+            var nearestEnemy = !TouchControls
+                ? null
+                : combat.MeleeEnabled
+                    ? TouchCombatAssist.NearestEnemyInFront(transform.position, TouchCombatAssist.AimRange, front, out enemyDistance)
+                    : TouchCombatAssist.NearestEnemyDirection(transform.position, AutoTargetRange, out enemyDistance);
             var aim = TouchControls
                 ? ResolveTouchAim(aimStick, nearestEnemy, move)
                 : ResolveAim(transform.position, aimStick, MouseWorldPosition());
