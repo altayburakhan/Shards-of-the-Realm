@@ -56,7 +56,7 @@ namespace ShardsOfTheRealm.World
         {
             value = Mathf.Max(1, coinValue);
             source = goldSource;
-            transform.localScale = Vector3.one * (value >= GoldDrops.BigCoin ? BigCoinScale : 1f);
+            transform.localScale = Vector3.one * (value >= GoldDrops.BigCoin ? BigCoinScale : 1f) * Core.MobileTuning.LootScale;
         }
 
         /// <summary>Yerdeki bütün paraları toplar (bölüm biterken); sesi bir kez çalar. Toplanan altını döner.</summary>
@@ -163,6 +163,7 @@ namespace ShardsOfTheRealm.World
         {
             toss = GetComponent<DropToss>();
             spinOffset = UnityEngine.Random.value;
+            transform.localScale = Vector3.one * (value >= GoldDrops.BigCoin ? BigCoinScale : 1f) * Core.MobileTuning.LootScale;
         }
 
         private void Update()

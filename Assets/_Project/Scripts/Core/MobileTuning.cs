@@ -30,6 +30,15 @@ namespace ShardsOfTheRealm.Core
         public const float MoveAccelerationSeconds = 0.03f;
         public const float MoveDecelerationSeconds = 0.03f;
 
+        /// <summary>
+        /// Telefonda yere düşen ganimet (altın, eşya, malzeme, parşömen, iksir, kalıntı, küre) bu kat büyük (SHA-201):
+        /// küçük ekranda zor fark ediliyordu.
+        /// </summary>
+        public const float LootScaleMultiplier = 1.4f;
+
+        /// <summary>Yerdeki ganimetin boyut çarpanı (PC'de 1).</summary>
+        public static float LootScale => Active ? LootScaleMultiplier : 1f;
+
         /// <summary>Telefonda kameranın oyuncuya yetişme gecikmesi (Cinemachine damping; PC'de 0,3).</summary>
         public const float CameraDamping = 0.08f;
 

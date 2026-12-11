@@ -62,7 +62,12 @@ namespace ShardsOfTheRealm.World
             return true;
         }
 
-        private void Awake() => GetComponent<Collider2D>().isTrigger = true;
+        private void Awake()
+        {
+            GetComponent<Collider2D>().isTrigger = true;
+            // Telefonda yerdeki ganimet daha iri (SHA-201).
+            transform.localScale *= Core.MobileTuning.LootScale;
+        }
 
         private void Update()
         {

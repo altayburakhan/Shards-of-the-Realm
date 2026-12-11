@@ -43,6 +43,7 @@ namespace ShardsOfTheRealm.World
             origin.z = 0f;
             var go = new GameObject("MaterialPickup_" + CraftMaterials.Key(drop.Material));
             go.transform.position = origin;
+            go.transform.localScale = Vector3.one * Core.MobileTuning.LootScale;
             var collider = go.AddComponent<CircleCollider2D>();
             collider.isTrigger = true;
             collider.radius = PickupRadius;

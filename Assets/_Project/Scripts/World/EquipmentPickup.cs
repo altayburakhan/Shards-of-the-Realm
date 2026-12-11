@@ -150,6 +150,9 @@ namespace ShardsOfTheRealm.World
         {
             GetComponent<Collider2D>().isTrigger = true;
             TryGetComponent(out toss);
+            // Telefonda yerdeki parça daha iri (SHA-201); yalnız görsel, yazı aynı boyda.
+            if (icon != null)
+                icon.transform.localScale *= Core.MobileTuning.LootScale;
             SetItem(item, tier);
             SetFocused(false);
         }
