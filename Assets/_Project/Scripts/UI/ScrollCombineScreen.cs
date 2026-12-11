@@ -16,7 +16,7 @@ namespace ShardsOfTheRealm.UI
     /// Kartın üstüne gelince parşömenin ne yaptığı yazar. Arayüzünü kendisi kurar (prefab gerekmez); buton ve fare
     /// geri çağrıları sahneye kaydedilmediği için her açılışta (Awake) yeniden bağlanır.
     /// </summary>
-    public class ScrollCombineScreen : MonoBehaviour
+    public partial class ScrollCombineScreen : MonoBehaviour
     {
         // Piksel fontta büyük "İ" yok: başlıklar büyük-küçük harfle.
         public static string HintNoSelection =>
@@ -158,7 +158,7 @@ namespace ShardsOfTheRealm.UI
             WireButtons();
             selection = new ScrollSelection(run.Inventory);
             // Sahnede kayıtlı eski kurulumda kutu daha küçüktü: yerini ve boyunu her açılışta düzeltir.
-            if (descriptionText != null)
+            if (descriptionText != null && !portrait)
                 Place(descriptionText.rectTransform, DescriptionCenter, new Vector2(ColumnWidth, DescriptionHeight));
             panel.SetActive(true);
             ShowDescription(null);
@@ -222,8 +222,9 @@ namespace ShardsOfTheRealm.UI
             // Küçük kartlarda ad kartın altında yazmaz: açıklamanın başında. Kart yokken seçimde sinerji varsa onu anlatır.
             descriptionText.text = scroll == null
                 ? ActiveSynergyText() ?? HintHover
-                : (types.Count > CompactAfter ? $"{scroll.Name}: {scroll.Description}" : scroll.Description) + CardSynergies(scroll);
-            Fit(descriptionText, DescriptionHeight, FontSize, MinFontSize);
+                : (types.Count > CompactAfter ? $"{scroll.Name}: {scroll.Description}" : scroll.Description) +
+                  (portrait ? string.Empty : CardSynergies(scroll));
+            Fit(descriptionText, DescriptionBox, InkSize, MinInkSize);
         }
 
         // ---- Sinerji rehberi ----
@@ -435,6 +436,10 @@ namespace ShardsOfTheRealm.UI
 
         private void Awake()
         {
+            // Telefonda (dik) kendi düzeni (SHA-203): sahnede kayıtlı yatay pencere yeniden kurulur.
+            portrait = Core.PlatformInfo.IsPortrait;
+            if (portrait && panel != null && panel.name != PortraitPanelName)
+                Rebuild();
             EnsureBuilt();
             WireButtons();
             // Sahnede kurulurken yazılan ipucu seçili dilde.
@@ -489,8 +494,10 @@ namespace ShardsOfTheRealm.UI
             if (selection.Count == 0)
             {
                 // Seçim yokken bütün sinerjilerin tarifi: hangi parşömenler birlikte ek etki verir (elindekiler yeşil).
-                previewText.text = HintNoSelection + "\n" + SynergyGuide(run.Synergies, OwnedCount, NameOf);
-                Fit(previewText, PreviewHeight, FontSize, MinFontSize);
+                // Telefonda talimat cümlesi yok (SHA-203), yalnız sinerji tarifleri.
+                var guide = SynergyGuide(run.Synergies, OwnedCount, NameOf);
+                previewText.text = portrait ? guide : HintNoSelection + "\n" + guide;
+                Fit(previewText, PreviewBox, InkSize, MinInkSize);
             }
             else
             {
@@ -498,14 +505,14 @@ namespace ShardsOfTheRealm.UI
                 // satırlarından önce elinde olmayanlar, sonra hepsi düşer; hiçbiri sığmazsa aynı sıra bir punto küçük
                 // denenir. Etkin sinerjinin tam açıklaması soldaki kutuda.
                 var fitted = false;
-                for (var size = FontSize; size >= MinFontSize && !fitted; size--)
+                for (var size = InkSize; size >= MinInkSize && !fitted; size--)
                 {
                     foreach (var near in new[] { NearMode.All, NearMode.Owned, NearMode.None })
                     {
                         foreach (var compact in new[] { false, true })
                         {
                             previewText.text = Effects(compact, near);
-                            if (Fit(previewText, PreviewHeight, size, size))
+                            if (Fit(previewText, PreviewBox, size, size))
                             {
                                 fitted = true;
                                 break;
@@ -518,9 +525,14 @@ namespace ShardsOfTheRealm.UI
             }
             if (hovered == null)
                 ShowDescription(null);
+            if (portrait)
+                ResetPreviewScroll();
 
             combineButton.interactable = selection.CanSubmit;
-            combineButton.GetComponentInChildren<Text>().color = WithAlpha(Gold, selection.CanSubmit ? 1f : 0.4f);
+            if (portrait)
+                MobileCombineState(selection.CanSubmit);
+            else
+                combineButton.GetComponentInChildren<Text>().color = WithAlpha(Gold, selection.CanSubmit ? 1f : 0.4f);
         }
 
         private enum NearMode { All, Owned, None }
@@ -535,6 +547,8 @@ namespace ShardsOfTheRealm.UI
                     nearMode == NearMode.Owned);
             if (near.Length > 0)
                 effects += "\n" + near;
+            if (portrait)
+                return effects;
             return selection.CanSubmit ? effects : effects + "\n\n" + HintOneMore;
         }
 
@@ -543,8 +557,20 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < cardButtons.Length && i < types.Count; i++)
             {
                 var scroll = types[i];
-                Wire(cardButtons[i], () => ClickInventory(scroll.id));
                 var hover = cardButtons[i].GetComponent<HoverRelay>();
+                if (portrait)
+                {
+                    // Dokunmatikte üstüne gelme yok: dokununca hem seçilir hem açıklaması yazar (parmak kalkınca silinmez).
+                    Wire(cardButtons[i], () =>
+                    {
+                        ClickInventory(scroll.id);
+                        ShowDescription(scroll);
+                    });
+                    if (hover != null)
+                        hover.Entered = hover.Exited = null;
+                    continue;
+                }
+                Wire(cardButtons[i], () => ClickInventory(scroll.id));
                 hover.Entered = () => ShowDescription(scroll);
                 hover.Exited = () => ShowDescription(null);
             }
@@ -585,6 +611,11 @@ namespace ShardsOfTheRealm.UI
 
             if (font == null)
                 font = UiFactory.DefaultFont();
+            if (portrait)
+            {
+                BuildPortrait();
+                return;
+            }
 
             panel = new GameObject("Panel", typeof(RectTransform));
             panel.transform.SetParent(transform, false);
