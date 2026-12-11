@@ -323,6 +323,12 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
+        /// <summary>
+        /// Yürüme çubuğu hayalet mi (SHA-206): görüntüsü yok, merkez dokunulan yerde sabit. false: eski görünür, parmağı
+        /// izleyen çubuk.
+        /// </summary>
+        public const bool GhostMoveStick = true;
+
         /// <summary>Yürüme çubuğu: görünmez geniş bölge; dokunulan yerde çubuk açılır, bırakınca dinlenme yerine döner.</summary>
         private TouchStick BuildMoveStick(RectTransform root)
         {
@@ -348,6 +354,16 @@ namespace ShardsOfTheRealm.UI
             go.SetActive(false);
             var stick = go.AddComponent<TouchStick>();
             stick.Configure("<Gamepad>/leftStick", visual, knobRect, StickRange * ControlScale, isFloating: true);
+            if (GhostMoveStick)
+            {
+                // Hayalet çubuk (SHA-206): ekranda çubuk görünmez; parmağın değdiği yer merkez olur ve parmak kalkana dek
+                // orada sabit kalır, yön parmağın o noktaya göre konumundan okunur.
+                var group = visual.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0f;
+                group.blocksRaycasts = false;
+                group.interactable = false;
+                stick.FollowFinger = false;
+            }
             go.SetActive(true);
             return stick;
         }

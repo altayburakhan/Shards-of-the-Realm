@@ -19,6 +19,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private RectTransform knob;
         [SerializeField] private float range = 34f;
         [SerializeField] private bool floating;
+        [SerializeField] private bool followFinger = true;
 
         private Vector2 restPosition;
         private Vector2 origin;
@@ -38,6 +39,16 @@ namespace ShardsOfTheRealm.UI
         public Vector2 Value { get; private set; }
 
         public float Range => range;
+
+        /// <summary>
+        /// Yüzen çubukta merkez, menzili aşan parmağın peşinden gelsin mi (SHA-199). false: merkez dokunulan yerde sabit
+        /// kalır (SHA-206, hayalet çubuk).
+        /// </summary>
+        public bool FollowFinger
+        {
+            get => followFinger;
+            set => followFinger = value;
+        }
 
         /// <summary>visual: taşınan çubuk görüntüsü (yüzen modda); knob: parmağı izleyen topuz.</summary>
         public void Configure(string path, RectTransform stickVisual, RectTransform stickKnob, float stickRange, bool isFloating)
@@ -138,7 +149,7 @@ namespace ShardsOfTheRealm.UI
             // Yüzen çubukta merkez parmağın peşinden gelir (SHA-199): parmak menzili aşınca merkez menzil uzaklığında
             // kalır. Yoksa ileri taşan parmak ters yöne dönmek için önce taştığı yolu geri gelmek zorundaydı; dönüş
             // gecikiyor, karakter buzda kayıyor gibiydi.
-            if (floating && visual != null)
+            if (floating && followFinger && visual != null)
             {
                 var offset = local - origin;
                 if (offset.sqrMagnitude > range * range)
