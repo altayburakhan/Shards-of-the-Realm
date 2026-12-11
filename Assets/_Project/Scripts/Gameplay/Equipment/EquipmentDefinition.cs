@@ -123,7 +123,24 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 foreach (var modifier in tiers[index].modifiers)
                     result.Add(ItemLevel.Apply(modifier, level));
             }
+            var blockChance = ShieldBlockChance(tier);
+            if (blockChance > 0f)
+                result.Add(StatModifier.Add(PlayerStat.AutoBlockChance, blockChance));
             return result;
+        }
+
+        /// <summary>
+        /// Kalkanın telefondaki otomatik blok şansına eklemesi (SHA-200), tier'a göre: beyazdan turuncuya +%5..+%18.
+        /// Tahta (başlangıç) kalkan eklemez. PC'de blok elle olduğu için bu değer kullanılmaz.
+        /// </summary>
+        public static readonly float[] ShieldBlockChanceByTier = { 0.05f, 0.08f, 0.11f, 0.14f, 0.18f };
+
+        public float ShieldBlockChance(EquipmentTier tier)
+        {
+            if (slot != EquipmentSlot.Shield || IsStarter)
+                return 0f;
+            var index = Mathf.Clamp((int)tier, 0, ShieldBlockChanceByTier.Length - 1);
+            return ShieldBlockChanceByTier[index];
         }
 
         /// <summary>Bu tierde etkinin değeri: temel değer + tierin eklemesi (yoksa 0).</summary>
