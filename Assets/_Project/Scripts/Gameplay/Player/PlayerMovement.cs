@@ -129,11 +129,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
             var speed = moveSpeed * speedMultiplier;
             var target = MovementMath.ComputeVelocity(moveInput, speed);
-            // Telefonda daha keskin başlar ve durur (SHA-164: joystick'le kayıyor gibiydi).
+            // Telefonda daha keskin başlar, durur ve döner (SHA-164, SHA-199: joystick'le kayıyor gibiydi).
             var mobile = Core.MobileTuning.Active;
             body.linearVelocity = MovementMath.Approach(body.linearVelocity, target, speed,
                 mobile ? Core.MobileTuning.MoveAccelerationSeconds : accelerationSeconds,
-                mobile ? Core.MobileTuning.MoveDecelerationSeconds : decelerationSeconds, Time.fixedDeltaTime);
+                mobile ? Core.MobileTuning.MoveDecelerationSeconds : decelerationSeconds, Time.fixedDeltaTime,
+                snapTurn: mobile);
             if (Step(ref stepTravel, body.linearVelocity.magnitude * Time.fixedDeltaTime))
                 SfxPlayer.Play(SfxId.Footstep);
         }

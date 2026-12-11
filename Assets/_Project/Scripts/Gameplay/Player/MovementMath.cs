@@ -15,9 +15,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// decelSeconds'ta tam hıza çıkar / sıfıra iner (fullSpeed'e göre); anında başlama ve durma robotik görünüyordu.
         /// </summary>
         public static Vector2 Approach(Vector2 current, Vector2 target, float fullSpeed, float accelSeconds,
-            float decelSeconds, float deltaTime)
+            float decelSeconds, float deltaTime, bool snapTurn = false)
         {
             var stopping = target.sqrMagnitude < 0.0001f;
+            // Keskin dönüş (SHA-199, telefon): yürürken yön anında yeni yöne geçer, yalnız hız büyüklüğü yumuşar.
+            // Eski hız yeni yöne yavaşça bükülünce karakter buzda kayıyor gibiydi.
+            if (snapTurn && !stopping && current.sqrMagnitude > 0.0001f)
+                current = target.normalized * current.magnitude;
             var seconds = stopping ? decelSeconds : accelSeconds;
             if (seconds <= 0f || fullSpeed <= 0f)
                 return target;

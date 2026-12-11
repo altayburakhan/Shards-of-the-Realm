@@ -135,6 +135,18 @@ namespace ShardsOfTheRealm.UI
 
         private void Move(Vector2 local)
         {
+            // Yüzen çubukta merkez parmağın peşinden gelir (SHA-199): parmak menzili aşınca merkez menzil uzaklığında
+            // kalır. Yoksa ileri taşan parmak ters yöne dönmek için önce taştığı yolu geri gelmek zorundaydı; dönüş
+            // gecikiyor, karakter buzda kayıyor gibiydi.
+            if (floating && visual != null)
+            {
+                var offset = local - origin;
+                if (offset.sqrMagnitude > range * range)
+                {
+                    origin = local - offset.normalized * range;
+                    visual.anchoredPosition = LocalToVisualParent(origin);
+                }
+            }
             Value = ValueFor(local - origin, range);
             if (knob != null)
                 knob.anchoredPosition = Value * range;
