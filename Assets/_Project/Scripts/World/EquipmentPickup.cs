@@ -178,6 +178,12 @@ namespace ShardsOfTheRealm.World
 
         private void OnEnable() => touchRefused = false;
 
+        /// <summary>
+        /// Oyuncu bu parçanın üstünden çekilene kadar telefonda kendiliğinden alınmaz (SHA-202): envanterden ayağının
+        /// dibine atılan parça menü kapanınca hemen geri toplanıyordu.
+        /// </summary>
+        public void RefuseUntilPlayerLeaves() => touchRefused = true;
+
         private void Update()
         {
             if (icon != null)

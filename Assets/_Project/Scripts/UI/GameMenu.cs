@@ -834,6 +834,7 @@ namespace ShardsOfTheRealm.UI
             pickup.SetItem(entry.item, entry.tier, entry.level);
             // Hemen geri alınmasın: yerinde küçük bir zıplama.
             pickup.Toss().Begin(position, position, EquipmentPickup.SwapHopSeconds, EquipmentPickup.SwapHopHeight);
+            pickup.RefuseUntilPlayerLeaves();
             return true;
         }
 
