@@ -75,7 +75,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
 
             owned.Add(upgrade);
             if (upgrade.IsTiered)
-                stats.SetGroup(PlayerStats.UpgradeGroupPrefix + upgrade.id, upgrade.ModifiersAt(CountOf(upgrade)));
+                stats.SetGroup(PlayerStats.UpgradeGroupPrefix + upgrade.id, MobileBlockCards.ModifiersAt(upgrade, CountOf(upgrade)));
             else
                 stats.AddModifiers(upgrade.modifiers);
             Push();

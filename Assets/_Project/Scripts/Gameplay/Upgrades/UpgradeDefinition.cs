@@ -144,7 +144,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             var text = Core.Localization.Loc.Fill(DescriptionFormatAt(level), DescriptionArgs(level));
             // Telefonda büyücünün element kartları yolu da seçer (SHA-155).
             var note = ElementPaths.MobileNote(this);
-            return string.IsNullOrEmpty(note) ? text : text + "\n" + note;
+            if (!string.IsNullOrEmpty(note))
+                text += "\n" + note;
+            // Telefonda kalkan kartı blok şansı da verir (SHA-200).
+            var block = MobileBlockCards.Note(this, level);
+            return string.IsNullOrEmpty(block) ? text : text + "\n" + block;
         }
 
         /// <summary>Doldurulmamış açıklama ({0}, {1}... ile).</summary>
