@@ -5,23 +5,25 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Telefonda duraklatma penceresi (SHA-175): sol üstteki tuşa basınca oyun durur ve ortada tek pencere açılır (yan
-    /// sütun yok): Oyuna Dön, Karakter, Ayarlar, Oyundan Çık. Karakter oyun menüsünü açar (harita ve yetenekler onun
-    /// sekmelerinde); menü kapanınca bu pencereye dönülür. Düğmeler dokunmaya uygun büyüklükte.
+    /// sütun yok): Oyuna Dön, Karakter, Ayarlar, Oyundan Çık. Karakter ve Ayarlar oyun menüsünü açar (envanter / ayarlar
+    /// sekmesinde; SHA-203: PC'nin küçük ses penceresi telefonda açılmaz); menü kapanınca bu pencereye dönülür.
     /// Sahnede kayıtlı üç düğmeli pencere telefonda gizlenir, bu pencere çalışırken kurulur (sahne kaydı gerekmez).
     /// </summary>
     public partial class PauseMenu
     {
         public static string QuitLabel => Core.Localization.Loc.Get("pause.quit");
 
-        private const float MobileButtonWidth = 220f;
-        private const float MobileButtonHeight = 30f;
-        private const float MobileButtonStep = 38f;
-        private const float MobileWidth = 280f;
-        private const float MobileTitleSpace = 34f;
-        private const float MobilePadding = 20f;
-        private const int MobileFontSize = 10;
-        /// <summary>Alt kenarda pencere çerçevesine ek pay (son düğme çerçeveye yapışmasın).</summary>
-        private const float MobileBottomExtra = 14f;
+        // Ölçüler duraklatma tuvalinin biriminde (dikte 400 genişlik); çizim pikseli MobileArtUnit (oyun menüsünün
+        // telefon sayfalarıyla aynı görünür boyda).
+        private const float MobileArtUnit = 2f;
+        private const float MobileWidth = 330f;
+        private const float MobileButtonWidth = 270f;
+        private const float MobileButtonHeight = 54f;
+        private const float MobileButtonStep = 66f;
+        private const float MobileTop = 62f;
+        private const float MobileBottom = 26f;
+        private const int MobileTitleSize = 22;
+        private const int MobileFontSize = 17;
 
         /// <summary>Oyun menüsü bu pencereden açıldı: kapanınca duraklatma penceresi yeniden açılır.</summary>
         private bool returnToPause;
@@ -29,6 +31,10 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Telefondaki pencerenin düğmeleri (yukarıdan aşağı; testler ve önizleme için).</summary>
         public Button[] MobileButtons { get; private set; } = new Button[0];
 
+        /// <summary>
+        /// Telefon penceresi (SHA-203): oyun menüsünün telefon sayfaları gibi tombul koyu levha, üstte başlık levhası,
+        /// iri basılır düğmeler (Oyuna Dön altın, ötekiler mor). Ayarlar oyun menüsünün telefon Ayarlar sayfasını açar.
+        /// </summary>
         private void BuildMobileMenu()
         {
             if (menuWindow == null || menuWindow.name == "MobileMenu")
@@ -38,32 +44,56 @@ namespace ShardsOfTheRealm.UI
             old.SetActive(false);
             Destroy(old);
 
-            var entries = new (string name, string key, System.Action action)[]
+            var entries = new (string name, string key, bool gold)[]
             {
-                ("Resume", "pause.resume", null),
-                ("Character", "pause.character", () => OpenGameMenu(GameMenu.Tab.Inventory)),
-                ("Settings", "settings.title", null),
-                ("MainMenu", "pause.quit", null),
+                ("Resume", "pause.resume", true),
+                ("Character", "pause.character", false),
+                ("Settings", "settings.title", false),
+                ("MainMenu", "pause.quit", false),
             };
-            var height = MobileTitleSpace + (entries.Length - 1) * MobileButtonStep + MobileButtonHeight + 2f * MobilePadding + MobileBottomExtra;
-            var window = Window(parent, "MobileMenu", "pause.title", new Vector2(MobileWidth, height));
+            var height = MobileTop + (entries.Length - 1) * MobileButtonStep + MobileButtonHeight + MobileBottom;
+            var window = HudFactory.Rect(parent, "MobileMenu", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(MobileWidth, height));
+            var body = ChunkyArt.Plate(window, "Body", MobileArtUnit);
+            UiFactory.Stretch(body.rectTransform);
+            body.raycastTarget = true;
             menuWindow = window.gameObject;
+
+            // Başlık levhası pencerenin üst kenarına oturur.
+            var plate = HudFactory.Rect(window, "TitlePlate", new Vector2(0.5f, 1f), new Vector2(0f, 0f), Vector2.zero);
+            plate.pivot = new Vector2(0.5f, 0.5f);
+            ChunkyArt.Plate(plate, "Body", MobileArtUnit);
+            var title = HudFactory.Label(plate, "Title", font, MobileTitleSize, TextAnchor.MiddleCenter, Color.white);
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            title.raycastTarget = false;
+            UiFactory.Stretch(title.rectTransform);
+            title.rectTransform.offsetMin = new Vector2(0f, 2f);
+            ChunkyArt.StyleText(PixelTextEffect.ApplyGold(title), MobileTitleSize);
+            LocalizedText.Set(title, "pause.title");
+            plate.sizeDelta = new Vector2(Mathf.Max(150f, title.preferredWidth + 48f), MobileTitleSize + 22f);
+
             var buttons = new Button[entries.Length];
             for (var i = 0; i < entries.Length; i++)
             {
-                var (name, key, action) = entries[i];
-                var button = MenuWidgets.FramedButton(window, name, Core.Localization.Loc.Get(key), font, MobileFontSize,
-                    buttonFrame, null, 1f, new Vector2(0.5f, 1f),
-                    new Vector2(0f, -(MobileTitleSpace + MobilePadding) - i * MobileButtonStep),
-                    new Vector2(MobileButtonWidth, MobileButtonHeight));
+                var (name, key, gold) = entries[i];
+                var button = ChunkyArt.MakeButton(window, name, new Vector2(0.5f, 1f),
+                    new Vector2(0f, -MobileTop - MobileButtonHeight * 0.5f - i * MobileButtonStep),
+                    new Vector2(MobileButtonWidth, MobileButtonHeight), gold ? ChunkyArt.Gold : ChunkyArt.Violet, false,
+                    MobileArtUnit, out var face);
+                var label = HudFactory.Label(face, "Label", font, MobileFontSize, TextAnchor.MiddleCenter, Color.white);
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                label.raycastTarget = false;
+                UiFactory.Stretch(label.rectTransform);
+                // Yazı dudağın üstündeki yüzün ortasında.
+                label.rectTransform.offsetMin = new Vector2(0f, ChunkyArt.LipPixels * MobileArtUnit);
+                ChunkyArt.StyleText(PixelTextEffect.Apply(label), MobileFontSize, gold ? ChunkyArt.GoldInk : (Color?)null);
+                label.text = Core.Localization.Loc.Get(key);
+                // Çıkış düğmesinin yazısını SetMainMenuLabel yönetir (onay sorusu).
                 if (name != "MainMenu")
-                    LocalizedText.Set(button, key);
-                NoWrap(button);
-                if (action != null)
-                    button.onClick.AddListener(() => action());
+                    LocalizedText.Set(label, key);
                 buttons[i] = button;
             }
             resumeButton = buttons[0];
+            buttons[1].onClick.AddListener(() => OpenGameMenu(GameMenu.Tab.Inventory));
             settingsButton = buttons[2];
             mainMenuButton = buttons[3];
             mainMenuButton.GetComponentInChildren<Text>().color = WarningText;

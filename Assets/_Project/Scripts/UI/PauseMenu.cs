@@ -174,6 +174,9 @@ namespace ShardsOfTheRealm.UI
             Listen(effectsSlider, v => AudioPrefs.Effects = v);
             Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
             Listen(musicSlider, v => AudioPrefs.Music = v);
+            // Telefonda Ayarlar oyun menüsünün telefon Ayarlar sayfasını açar (SHA-203).
+            if (Core.PlatformInfo.IsMobile)
+                OnClick(settingsButton, () => OpenGameMenu(GameMenu.Tab.Settings));
             panel.SetActive(false);
         }
 
