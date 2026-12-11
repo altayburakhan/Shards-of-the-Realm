@@ -160,12 +160,12 @@ namespace ShardsOfTheRealm.EditorTools
                 Tier(T("reflect_shield.tier2"), Add(PlayerStat.ReflectDamage, 2f)),
                 Tier(T("reflect_shield.tier3"), Add(PlayerStat.ReflectDamage, 3f), Add(PlayerStat.ReflectPierce, 1f)));
 
-            Upgrade("shield_throw", "Kalkan Fırlatma", null, UpgradeEffect.ShieldThrow,
+            Upgrade("shield_throw", "Kalkan Fırlatma", Sentinel, UpgradeEffect.ShieldThrow,
                 Tier(T("shield_throw.tier1"), Add(PlayerStat.ShieldThrowDamage, 0.8f), Add(PlayerStat.ShieldThrowBounces, 1f)),
                 Tier(T("shield_throw.tier2"), Add(PlayerStat.ShieldThrowDamage, 1f), Add(PlayerStat.ShieldThrowBounces, 2f)),
                 Tier(T("shield_throw.tier3"), Add(PlayerStat.ShieldThrowDamage, 1.2f), Add(PlayerStat.ShieldThrowBounces, 4f)));
 
-            Upgrade("spirit_swords", "Ruh Kılıçları", null, UpgradeEffect.SpiritSwords,
+            Upgrade("spirit_swords", "Ruh Kılıçları", Fighter, UpgradeEffect.SpiritSwords,
                 Tier(T("spirit_swords.tier1"), Add(PlayerStat.SpiritSwordDamage, 0.5f), Add(PlayerStat.SpiritSwordCount, 1f)),
                 Tier(T("spirit_swords.tier2"), Add(PlayerStat.SpiritSwordDamage, 0.8f), Add(PlayerStat.SpiritSwordCount, 1f)),
                 Tier(T("spirit_swords.tier3"), Add(PlayerStat.SpiritSwordDamage, 0.8f), Add(PlayerStat.SpiritSwordCount, 2f)));
