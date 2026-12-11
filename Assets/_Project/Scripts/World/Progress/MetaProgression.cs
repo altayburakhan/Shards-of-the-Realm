@@ -83,6 +83,10 @@ namespace ShardsOfTheRealm.World
                         modifiers.Add(new StatModifier(PlayerStat.MirrorSeconds, StatOperation.Add, value));
                         break;
                 }
+                // Telefonda Taş Beden otomatik blok şansı da verir (SHA-200).
+                var blockChance = MobileBlockCards.MetaChanceAt(upgrade, levelOf(upgrade.id));
+                if (blockChance > 0f)
+                    modifiers.Add(StatModifier.Add(PlayerStat.AutoBlockChance, blockChance));
             }
             return modifiers;
         }

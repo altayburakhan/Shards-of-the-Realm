@@ -170,8 +170,13 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         /// Açıklama, {0} = verilen değer; bazı gelişimlerde ek değerler de gelir (İkinci Rüzgâr: {1} can eşiği yüzdesi,
         /// {2} süre; Şanslı Kaçış: {1} süre).
         /// </summary>
-        public string DescribeValue(float shown) =>
-            Core.Localization.Loc.Fill(DescriptionFormat, DescriptionArgs(shown));
+        public string DescribeValue(float shown)
+        {
+            var text = Core.Localization.Loc.Fill(DescriptionFormat, DescriptionArgs(shown));
+            // Telefonda Taş Beden blok şansı da verir (SHA-200).
+            var block = MobileBlockCards.MetaNote(this, shown);
+            return string.IsNullOrEmpty(block) ? text : text + "\n" + block;
+        }
 
         public object[] DescriptionArgs(float shown)
         {
