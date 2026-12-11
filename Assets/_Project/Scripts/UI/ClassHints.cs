@@ -98,6 +98,7 @@ namespace ShardsOfTheRealm.UI
         public static void ResetSeen()
         {
             seenCache.Clear();
+            MoveLesson.ResetSeen();
             foreach (Hint hint in System.Enum.GetValues(typeof(Hint)))
                 PlayerPrefs.DeleteKey(PrefKey(hint));
         }

@@ -71,6 +71,8 @@ namespace ShardsOfTheRealm.UI
             if (PlatformInfo.IsPortrait)
                 ApplyPortraitLayout();
             AttachHealth();
+            // İlk girişte hareket dersi (SHA-207): oyun donar, el hayalet çubuğu gösterir.
+            MoveLesson.AddTo(root, MoveStick);
 
             var reader = FindFirstObjectByType<PlayerInputReader>();
             if (reader != null)

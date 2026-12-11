@@ -426,6 +426,70 @@ namespace ShardsOfTheRealm.UI
         public static Sprite PlusGlyph => Pattern("plus", PlusPattern, Outline);
         public static Sprite MinusGlyph => Pattern("minus", MinusPattern, Outline);
 
+        // Yol gösteren el (SHA-207, hareket dersi): işaret parmağı yukarıda, altın kolluk. Parmak ucu dokunma noktası.
+        private static readonly string[] PointerHandPattern =
+        {
+            "....OO.......",
+            "...OWWO......",
+            "...OWWO......",
+            "...OWWO......",
+            "...OWWOOO....",
+            "...OWWOWWOO..",
+            ".OOOWWOWWOWWO",
+            "OWWOWWOWWOWWO",
+            "OWWOWWWWWWWWO",
+            "OWWWWWWWWWWWO",
+            "OWWWWWWWWWWSO",
+            ".OWWWWWWWWWSO",
+            ".OWWWWWWWWSSO",
+            "..OSWWWWWWSO.",
+            "...OGGGGGGGO.",
+            "...OHHHHHHHO.",
+            "...OgggggggO.",
+            "...OOOOOOOOO.",
+        };
+
+        public static Vector2 PointerHandPixels => new Vector2(PointerHandPattern[0].Length, PointerHandPattern.Length);
+
+        /// <summary>Parmak ucunun sprite içindeki yeri (0..1; RectTransform pivotu için).</summary>
+        public static Vector2 PointerHandTip => new Vector2(5f / 13f, 1f - 1.5f / 18f);
+
+        /// <summary>Yol gösteren el: sıcak beyaz el, gri-mor gölge, altın kolluk (G gövde, H ışık, g dudak).</summary>
+        public static Sprite PointerHand
+        {
+            get
+            {
+                const string key = "pointer_hand";
+                if (Cache.TryGetValue(key, out var cached) && cached != null)
+                    return cached;
+                var pattern = PointerHandPattern;
+                var h = pattern.Length;
+                var w = pattern[0].Length;
+                var texture = NewTexture(w, h, key);
+                var skin = new Color(1f, 0.96f, 0.88f);
+                var shade = new Color(0.82f, 0.74f, 0.84f);
+                for (var row = 0; row < h; row++)
+                {
+                    for (var x = 0; x < w; x++)
+                    {
+                        var color = pattern[row][x] switch
+                        {
+                            'O' => Outline,
+                            'W' => skin,
+                            'S' => shade,
+                            'G' => Gold.Body,
+                            'H' => Gold.Light,
+                            'g' => Gold.Lip,
+                            _ => Color.clear,
+                        };
+                        texture.SetPixel(x, h - 1 - row, color);
+                    }
+                }
+                texture.Apply();
+                return Cache[key] = ToSprite(texture);
+            }
+        }
+
         /// <summary>Kalıptan sprite: O kontur, W beyaz, S açık gri-mor gölge, nokta saydam.</summary>
         private static Sprite Pattern(string key, string[] pattern, Color outline)
         {

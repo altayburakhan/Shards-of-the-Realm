@@ -19,6 +19,9 @@ namespace ShardsOfTheRealm.UI
 
         public float Alpha => Group.alpha;
 
+        /// <summary>Ekran açık mı (kararma / açılma sürmüyor, siyah yok). Oyunu donduran ders bunu bekler (SHA-207).</summary>
+        public bool IsClear => routine == null && Group.alpha <= 0.01f;
+
         public float FadeInOnStart
         {
             get => fadeInOnStart;
