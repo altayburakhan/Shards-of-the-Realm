@@ -14,11 +14,11 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Düşmanların yürüme hızı çarpanı.</summary>
         public const float EnemySpeedMultiplier = 0.9f;
 
-        /// <summary>Düşmanın saldırı hazırlığı (vurmadan önceki duraksama) bu kat uzun.</summary>
-        public const float EnemyWindupMultiplier = 1.5f;
+        /// <summary>Düşmanın saldırı hazırlığı (vurmadan önceki duraksama) bu kat uzun (SHA-205'te 1,5'ten kısaldı).</summary>
+        public const float EnemyWindupMultiplier = 1.2f;
 
-        /// <summary>Düşman yanına gelince saldırıya hazırlanmadan önce bu kadar bekler (sn).</summary>
-        public const float EnemyEngageDelaySeconds = 0.5f;
+        /// <summary>Düşman yanına gelince saldırıya hazırlanmadan önce bu kadar bekler (sn; SHA-205'te 0,5'ten kısaldı).</summary>
+        public const float EnemyEngageDelaySeconds = 0.1f;
 
         /// <summary>
         /// Telefonda hareket (SHA-164): joystick'le karakter kayıyor gibiydi. Çubuk bu kadar itilince tam hız (yön analog,
