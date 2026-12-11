@@ -171,6 +171,8 @@ namespace ShardsOfTheRealm.UI
                 campButton.gameObject.SetActive(HasCamp);
             panel.SetActive(true);
             Time.timeScale = 0f;
+            // Ana ekrana dönünce Kamp ve Demirci tanıtılır (SHA-208; bir kez).
+            MainMenuScreen.MarkTourPending();
         }
 
         public void Hide()

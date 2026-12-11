@@ -370,12 +370,15 @@ namespace ShardsOfTheRealm.UI
             IsFading = true;
             yield return UiFactory.Fade(fade, 1f, 0f, SceneFadeSeconds);
             IsFading = false;
+            // İlk koşudan dönüşte Kamp ve Demirci tanıtımı (SHA-208).
+            TryStartTour();
         }
 
         // Başlık hafifçe süzülür, yazının parıltısı nefes alır.
         private void Update()
         {
             var time = Time.unscaledTime;
+            TickTour(time);
             if (titleGroup != null)
                 titleGroup.anchoredPosition = titleRest + new Vector2(0f, Mathf.Sin(time * 0.9f) * TitleBob);
             if (titleGlow != null)

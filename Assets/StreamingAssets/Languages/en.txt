@@ -1882,3 +1882,7 @@ upgrade.element_path_prism.name = Path of the Prism
 upgrade.element_path_prism.description = Alchemy: <color=#ffd966>Earth</color>, <color=#ffd966>Lightning</color>, <color=#ffd966>Fire</color>. The <color=#c8b0ff>Prism</color> beam pierces every enemy.
 mobile.path_note.element = <color=#8fc8ff>Taking it switches you to {0}.</color>
 mobile.path_note.alchemy = <color=#8fc8ff>Your path rises to its triple.</color>
+tour.camp.body = Spend the gold you earn on runs here. Permanent upgrades make every new run start stronger.
+tour.smithy.body = Forge weapons and armor for your subclass from the materials you gather on runs. Forged gear comes with you on every run.
+tour.next = Next
+tour.done = Got it

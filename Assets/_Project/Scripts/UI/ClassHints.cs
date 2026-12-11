@@ -99,6 +99,7 @@ namespace ShardsOfTheRealm.UI
         {
             seenCache.Clear();
             MoveLesson.ResetSeen();
+            MainMenuScreen.ResetTour();
             foreach (Hint hint in System.Enum.GetValues(typeof(Hint)))
                 PlayerPrefs.DeleteKey(PrefKey(hint));
         }
