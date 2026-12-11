@@ -65,6 +65,30 @@ namespace ShardsOfTheRealm.Core
             return stick / magnitude * Mathf.Clamp01(magnitude / StickFullSpeedAt);
         }
 
+        /// <summary>
+        /// Telefonda yürüme yalnız 8 yöne (SHA-205): sağ, sol, yukarı, aşağı ve dört çapraz. Analog çubukta her açıya gidilince
+        /// kontrol zorlaşıyordu. Sınır açısında titrememek için yön, komşu dilime 22,5 + SnapHysteresisDegrees derece geçmeden
+        /// değişmez (sector: son yön, 0 = sağ, saat yönünün tersine 45'er derece; -1 = yok). Hız (uzunluk) korunur.
+        /// </summary>
+        public static Vector2 SnapToEightDirections(Vector2 move, ref int sector)
+        {
+            var magnitude = move.magnitude;
+            if (!Active || magnitude < 0.0001f)
+            {
+                sector = -1;
+                return move;
+            }
+            var angle = Mathf.Atan2(move.y, move.x) * Mathf.Rad2Deg;
+            var nearest = ((Mathf.RoundToInt(angle / 45f) % 8) + 8) % 8;
+            if (sector < 0 || Mathf.Abs(Mathf.DeltaAngle(angle, sector * 45f)) > 22.5f + SnapHysteresisDegrees)
+                sector = nearest;
+            var radians = sector * 45f * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * magnitude;
+        }
+
+        /// <summary>8 yön kilidinin sınır payı (derece).</summary>
+        public const float SnapHysteresisDegrees = 6f;
+
         private static bool? cached;
 
         /// <summary>Kolaylık açık mı (telefon ya da editörde mobil önizlemeyle Play; oyun başında bir kez okunur).</summary>

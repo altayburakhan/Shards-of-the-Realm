@@ -21,6 +21,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
     public class PlayerInputReader : MonoBehaviour
     {
         private PlayerMovement movement;
+        private int moveSector = -1;
         private PlayerCombat combat;
         private PlayerDodge dodge;
         private Combat.Stagger stagger;
@@ -359,7 +360,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void Update()
         {
             // Telefonda çubuk az itilse de tam hız (SHA-164): kayma hissi yok, yön analog kalır.
-            var move = TouchControls ? Core.MobileTuning.StickToMove(Vector(moveAction)) : Vector(moveAction);
+            // Telefonda yürüme 8 yöne kilitli (SHA-205).
+            var move = TouchControls
+                ? Core.MobileTuning.SnapToEightDirections(Core.MobileTuning.StickToMove(Vector(moveAction)), ref moveSector)
+                : Vector(moveAction);
             movement.SetMoveInput(move);
             if (PressedNow(interactAction) && (interactor == null || !interactor.TryInteract()))
                 interactFallback?.TryUse();
