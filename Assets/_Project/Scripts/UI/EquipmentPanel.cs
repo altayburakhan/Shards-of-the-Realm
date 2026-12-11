@@ -181,6 +181,9 @@ namespace ShardsOfTheRealm.UI
                     return add ? null : Loc.Format("stat.move_speed_percent", Percent(modifier.value - 1f));
                 case PlayerStat.CritChance:
                     return add ? Loc.Format("stat.crit_chance", Percent(modifier.value)) : null;
+                case PlayerStat.AutoBlockChance:
+                    // Yalnız telefonda anlamlı (otomatik blok, SHA-200); PC'de blok elle, satır gösterilmez.
+                    return add && Core.MobileTuning.Active ? Loc.Format("stat.auto_block_chance", Percent(modifier.value)) : null;
                 case PlayerStat.Armor:
                     return add ? Loc.Format("stat.armor", Number(modifier.value)) : null;
                 case PlayerStat.DodgeCooldown:

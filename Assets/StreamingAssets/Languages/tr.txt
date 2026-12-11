@@ -983,6 +983,7 @@ stat.max_health = Azami can +{0}
 stat.max_health_percent = Azami can +%{0}
 stat.move_speed_percent = Hareket hızı +%{0}
 stat.crit_chance = Kritik ihtimali +%{0}
+stat.auto_block_chance = Blok şansı +%{0}
 stat.armor = Zırh +{0}
 stat.resistance = {0} direnci +%{1}
 stat.weakness = {0} zayıflığı +%{1}

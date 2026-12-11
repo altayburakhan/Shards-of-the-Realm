@@ -31,6 +31,15 @@ namespace ShardsOfTheRealm.Core
         public const float MoveDecelerationSeconds = 0.03f;
 
         /// <summary>
+        /// Telefonda otomatik bloğun başlangıç şansı (SHA-200): kalkan her düşman saldırısına bu olasılıkla kalkar, her
+        /// darbe bloklanmaz (sabit durup kazanılmasın). Kalkan, sandık kartı ve Kamp artırır (PlayerStat.AutoBlockChance).
+        /// </summary>
+        public const float AutoBlockBaseChance = 0.5f;
+
+        /// <summary>Otomatik blok şansının üst sınırı: en güçlü yapıda da her darbe bloklanmaz.</summary>
+        public const float AutoBlockMaxChance = 0.9f;
+
+        /// <summary>
         /// Telefonda yere düşen ganimet (altın, eşya, malzeme, parşömen, iksir, kalıntı, küre) bu kat büyük (SHA-201):
         /// küçük ekranda zor fark ediliyordu.
         /// </summary>

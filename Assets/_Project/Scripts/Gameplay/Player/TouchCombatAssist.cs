@@ -12,6 +12,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
     ///   kendiliğinden o yöne kalkar. Çoğu zaman darbeden EarlyGuardLead önce kalkar (Kusursuz Blok penceresinin, 0,2 sn,
     ///   dışında); PerfectChance olasılıkla GuardLead önce kalkıp kusursuz bloğa denk gelir (SHA-157: ara sıra, her
     ///   seferinde değil). Darbeden sonra GuardHold kadar tutulup iner. Ekranda Blok tuşu yoktur.
+    /// - Blok şansı (SHA-200): kalkan her saldırıya değil, BlockChance olasılıkla kalkar. Zar her düşman saldırısı ve
+    ///   her mermi için bir kez atılır; tutmazsa o darbe iner. Kalkan, sandık kartı ve Kamp şansı artırır.
     /// </summary>
     public sealed class TouchCombatAssist
     {
@@ -42,6 +44,40 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private float guardUntil = float.NegativeInfinity;
         private Vector2 guardDirection;
+
+        /// <summary>Kalkanın bir saldırıya kalkma şansı (0..1; PlayerCombat.AutoBlockChance'tan her kare yazılır).</summary>
+        public float BlockChance { get; set; } = 1f;
+
+        /// <summary>Saldırı (düşman ya da mermi) başına atılan zar: o darbe inene kadar geçerli.</summary>
+        private readonly Dictionary<Object, (float until, bool blocks)> rolls = new Dictionary<Object, (float, bool)>();
+        private readonly List<Object> expiredRolls = new List<Object>();
+
+        /// <summary>
+        /// Bu saldırı bloklanacak mı: ilk görüldüğünde zar atılır, darbe inip GuardHold geçene kadar aynı sonuç döner
+        /// (her kare yeniden atılsa er geç tutardı).
+        /// </summary>
+        private bool Blocks(Object attacker, float landsIn)
+        {
+            var now = Time.time;
+            if (rolls.TryGetValue(attacker, out var roll) && now <= roll.until)
+                return roll.blocks;
+            var blocks = BlockChance >= 1f || Random.value < BlockChance;
+            rolls[attacker] = (now + landsIn + GuardHold, blocks);
+            return blocks;
+        }
+
+        private void ForgetExpiredRolls()
+        {
+            if (rolls.Count == 0)
+                return;
+            var now = Time.time;
+            expiredRolls.Clear();
+            foreach (var pair in rolls)
+                if (pair.Key == null || now > pair.Value.until)
+                    expiredRolls.Add(pair.Key);
+            foreach (var key in expiredRolls)
+                rolls.Remove(key);
+        }
 
         /// <summary>Hedef: düşman ya da boss; öncelik boss 2, seçkin 1, sıradan 0.</summary>
         private static readonly List<(Transform transform, int rank)> Targets = new List<(Transform, int)>();
@@ -136,6 +172,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // Kalkan inikken her yeni blok için zamanlama yeniden seçilir: ara sıra kusursuz.
             if (now > guardUntil)
                 guardLead = Random.value < PerfectChance ? GuardLead : EarlyGuardLead;
+            ForgetExpiredRolls();
             if (TryFindThreat(player, from, facing, guardLead, out var direction, out var landsIn))
             {
                 guardDirection = direction;
@@ -147,7 +184,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Kalkanı hemen indirir (ör. takla atınca).</summary>
         public void Release() => guardUntil = float.NegativeInfinity;
 
-        private static bool TryFindThreat(Transform player, Vector2 from, Vector2 facing, float lead, out Vector2 direction,
+        private bool TryFindThreat(Transform player, Vector2 from, Vector2 facing, float lead, out Vector2 direction,
             out float landsIn)
         {
             var minDot = Mathf.Cos(GuardArcDegrees * Mathf.Deg2Rad);
@@ -166,7 +203,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (delta.sqrMagnitude > reach * reach)
                     continue;
                 var toEnemy = delta.sqrMagnitude > 0.0001f ? delta.normalized : enemy.Facing * -1f;
-                if (Vector2.Dot(toEnemy, facing) < minDot)
+                if (Vector2.Dot(toEnemy, facing) < minDot || !Blocks(enemy, remaining))
                     continue;
                 direction = toEnemy;
                 landsIn = remaining;
@@ -174,7 +211,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             foreach (var projectile in Projectile.Live)
             {
                 if (!IsIncoming(projectile, from, out var seconds) || seconds >= landsIn ||
-                    Vector2.Dot(-projectile.Direction, facing) < minDot)
+                    Vector2.Dot(-projectile.Direction, facing) < minDot || !Blocks(projectile, seconds))
                     continue;
                 direction = -projectile.Direction;
                 landsIn = seconds;

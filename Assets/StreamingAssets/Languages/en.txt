@@ -981,6 +981,7 @@ stat.max_health = Max health +{0}
 stat.max_health_percent = Max health +{0}%
 stat.move_speed_percent = Movement speed +{0}%
 stat.crit_chance = Critical chance +{0}%
+stat.auto_block_chance = Block chance +{0}%
 stat.armor = Armor +{0}
 stat.resistance = {0} resistance +{1}%
 stat.weakness = {0} weakness +{1}%

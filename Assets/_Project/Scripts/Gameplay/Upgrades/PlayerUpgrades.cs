@@ -198,6 +198,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             stats.SetBase(PlayerStat.BlockMoveMultiplier, combat.BaseBlockMoveMultiplier);
             stats.SetBase(PlayerStat.BlockArc, combat.BaseBlockArc);
             stats.SetBase(PlayerStat.CleaveFalloff, combat.BaseCleaveFalloff);
+            stats.SetBase(PlayerStat.AutoBlockChance, Core.MobileTuning.AutoBlockBaseChance);
             dodge = GetComponent<PlayerDodge>();
             if (dodge != null)
                 stats.SetBase(PlayerStat.DodgeCooldown, dodge.CooldownSeconds);
@@ -225,6 +226,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.BlockStunSeconds),
                 stats.Get(PlayerStat.BlockReflectDamage) + stats.Get(PlayerStat.BlockReflectMaxHealth) * health.Max);
             combat.CleaveFalloff = stats.Get(PlayerStat.CleaveFalloff);
+            combat.AutoBlockChance = stats.Get(PlayerStat.AutoBlockChance);
             if (dodge != null)
                 dodge.CooldownSeconds = stats.Get(PlayerStat.DodgeCooldown);
             if (TryGetComponent(out PlayerGrit grit))

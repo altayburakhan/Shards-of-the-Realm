@@ -398,8 +398,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 if (dodge != null && dodge.IsDodging)
                     assist.Release();
                 else
-                    // Nişan (en yakın düşman) yukarıda verildi: kalkan yalnız o yöndeki tehdide kalkar (SHA-196).
+                {
+                    // Nişan (en yakın düşman) yukarıda verildi: kalkan yalnız o yöndeki tehdide kalkar (SHA-196),
+                    // her saldırıya değil, blok şansıyla (SHA-200).
+                    assist.BlockChance = combat.AutoBlockChance;
                     guard = assist.GuardDirection(transform, combat.Aim);
+                }
             }
             if (guard.HasValue)
                 combat.SetAim(guard.Value);

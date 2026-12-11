@@ -193,6 +193,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public static int CleaveDamage(int damage, int hitIndex, float falloff) =>
             Mathf.Max(1, Mathf.RoundToInt(damage * Mathf.Pow(1f - Mathf.Clamp01(falloff), Mathf.Max(0, hitIndex))));
         public float BaseBlockReduction => blockReduction;
+
+        /// <summary>Telefonda otomatik bloğun bir saldırıya kalkma şansı (SHA-200; PlayerUpgrades yazar).</summary>
+        public float AutoBlockChance { get; set; } = Core.MobileTuning.AutoBlockBaseChance;
         public float BaseKnockback => attackKnockback;
         public float BaseAttackArc => attackArc;
         public float BaseAttackRange => attackRange;

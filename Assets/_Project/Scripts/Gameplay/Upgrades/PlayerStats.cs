@@ -170,6 +170,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         SpiritSwordDamage,
         /// <summary>Ruh Kılıçları: öldürülen düşmandan çıkan hayalet kılıç sayısı.</summary>
         SpiritSwordCount,
+        /// <summary>
+        /// Telefonda otomatik bloğun bir düşman saldırısına kalkma şansı (SHA-200; 0.5 = %50). PC'de blok elle,
+        /// bu değer kullanılmaz.
+        /// </summary>
+        AutoBlockChance,
     }
 
     public enum StatOperation
@@ -201,6 +206,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             switch (stat)
             {
                 case PlayerStat.CritChance:
+                case PlayerStat.AutoBlockChance:
                 case PlayerStat.GritCapBonus:
                 case PlayerStat.GritGainBonus:
                 case PlayerStat.BlockReduction:
@@ -383,6 +389,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             {
                 case PlayerStat.MaxHealth: return Mathf.Max(1f, value);
                 case PlayerStat.CritChance: return Mathf.Clamp01(value);
+                case PlayerStat.AutoBlockChance: return Mathf.Clamp(value, 0f, Core.MobileTuning.AutoBlockMaxChance);
                 case PlayerStat.BlockReduction: return Mathf.Clamp01(value);
                 case PlayerStat.KillShieldReduction: return Mathf.Clamp01(value);
                 case PlayerStat.BlockMoveMultiplier: return Mathf.Clamp01(value);
