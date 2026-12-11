@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.UI
     /// Ana Ses, Müzik, Efekt Sesi, Düşman Sesi (kalıcı, AudioPrefs; Esc menüsündekilerle aynı ayarlar) ve Dil (Languages
     /// klasöründeki dosyalar arasında sırayla geçer, sahne yeniden yüklenir). "Geri" ya da Esc kapatır. Oyunu durdurmaz. 1280x720 menü tuvalinde: Esc menüsünün ölçüleri Scale katı.
     /// </summary>
-    public class MenuSettings : MonoBehaviour
+    public partial class MenuSettings : MonoBehaviour
     {
         public const float Scale = 2f;
         /// <summary>Çark çizimi 26 piksel: tuvalde 52 birim.</summary>
@@ -65,6 +65,9 @@ namespace ShardsOfTheRealm.UI
         {
             EnsureBuilt();
             Refresh();
+            // Telefonda ana ekranın sonradan kurulan parçaları (göbek, dock) karartmanın üstünde kalmasın (SHA-203).
+            if (Core.PlatformInfo.IsPortrait)
+                transform.SetAsLastSibling();
             panel.SetActive(true);
         }
 
@@ -140,6 +143,9 @@ namespace ShardsOfTheRealm.UI
         private void Awake()
         {
             EnsureBuilt();
+            // Telefonda (dik) mobil oyun düzeni: tombul çark ve iri pencere (SHA-203).
+            if (Core.PlatformInfo.IsPortrait)
+                BuildMobile();
             OnClick(gearButton, Open);
             OnClick(backButton, Close);
             if (languageButton != null)
