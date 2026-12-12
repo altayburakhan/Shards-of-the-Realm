@@ -73,7 +73,7 @@ class.warrior.description = Kılıç ve kalkan kuşanır. Hem saldırı hem de s
 class.warrior.role = Yakın dövüş · Savunma ve karşı saldırı
 class.warrior.overview = Kılıç ve kalkanla dövüşür. Vuruşları karşılar, biriktirdiği gücü geri çevirir.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Kılıçla vur\n<color=#ffd966>[[block]]</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>[[dodge]]</color>  Takla at
-class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Saldırı ve kalkan</color>  Otomatik\n<color=#ffd966>Takla</color>  Sol alttaki tuş\n<color=#ffd966>İksir</color>  Taklanın üstündeki tuş
+class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Saldırı, kalkan ve yetenekler</color>  Otomatik\n<color=#ffd966>İksir</color>  Can azalınca kendiliğinden
 class.warrior.feature_title = Sınıf özelliği: Gerilim
 class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olur; tam zamanında blok çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>[[attack]]</color>: Kalkan Darbesi. Bütün Gerilimi harcar, önündekileri sersemletir.
 class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olur.\n<color=#c8b0ff>Vur:</color> Gerilim dolunca Kalkan Darbesi patlar, önündekileri sersemletir.
@@ -82,11 +82,12 @@ class.mage.name = Büyücü
 class.mage.description = Elementleri dizip birleştirerek büyü kurar. Uzaktan vurur, düşmanları birbirine düşürür.
 class.mage.role = Uzak menzil · Element türetme ve tepkimeler
 class.mage.overview = Ateş, Su, Yıldırım ve Toprak'ı birleştirerek büyü yapar. Uzaktan vurur; canı azdır, ışınlanarak kaçar.
+class.mage.overview.touch = Ateş, Su, Yıldırım ve Toprak'ı birleştirerek büyü yapar. Uzaktan vurur; canı azdır, Yankı hayaletleriyle ayakta kalır.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>[[attack]]</color>  İleri at\n<color=#ffd966>[[block]]</color>  Çevrene at\n<color=#ffd966>[[dodge]]</color>  Işınlan\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Tarifi at (basılı tut: çubuğu kaydet)
-class.mage.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Ok ve büyü</color>  Otomatik\n<color=#ffd966>Işınlanma</color>  Sol alttaki tuş\n<color=#ffd966>İksir</color>  Işınlanmanın üstündeki tuş
+class.mage.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Ok, büyü ve yetenekler</color>  Otomatik\n<color=#ffd966>İksir</color>  Can azalınca kendiliğinden
 class.mage.feature_title = Sınıf özelliği: Yankı
 class.mage.feature = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride büyülerini tekrarlayan bir hayalet kalır.
-class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride büyülerini tekrarlayan bir hayalet kalır.
+class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Yankı:</color> dolunca, düşman yakınken geride büyülerini tekrarlayan bir hayalet kalır.
 class.ranger.name = Okçu
 class.locked = Yakında.
 class.unknown = Sınıf
@@ -1286,13 +1287,13 @@ hint.warrior.bash_ready = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkan�
 hint.warrior.bash_ready.touch = <color=#c8b0ff>Kalkan Darbesi hazır!</color>\nKalkan kalkınca patlar.
 hint.warrior.need_grit = Kalkan Darbesi için en az {0} <color=#c8b0ff>Gerilim</color> gerek.
 hint.trap_dodge = Dikenlerin üstünden <color=#ffd966>[[dodge]]</color> ile hasarsız geçersin.
-hint.trap_dodge.touch = Dikenlerin üstünden <color=#ffd966>Takla</color> ile hasarsız geçersin.
+hint.trap_dodge.touch = Dikenler arada bir yere iner; <color=#ffd966>indiklerinde</color> geç, kalkmadan önce kırmızı yanıp sönerler.
 hint.mage.element = Element çubuğa girdi. <color=#ffd966>[[attack]]</color> ileri, <color=#ffd966>[[block]]</color> çevrene atar.
 hint.mage.element.touch = Her ok çubuğa bir element koyar; çubuk dolunca büyü patlar.
 hint.mage.combine = Elementler birleşti: Ateş + Su = <color=#c8b0ff>Buhar</color>.
 hint.mage.reaction = <color=#c8b0ff>Tepkime!</color> İzli düşmana başka element değince patlar.
 hint.mage.echo = <color=#8fc8ff>Yankı dolu!</color> <color=#ffd966>[[dodge]]</color> ile ışınlan: hayaletin büyülerini tekrarlar.
-hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Sonraki ışınlanmanda hayaletin büyülerini tekrarlar.
+hint.mage.echo.touch = <color=#8fc8ff>Yankı dolu!</color> Düşman yakınken hayaletin kendiliğinden kalır ve büyülerini tekrarlar.
 hint.mage.recipe = Çubuk dolu. <color=#ffd966>[[special]]</color> ya da <color=#ffd966>[[shield_special]]</color> basılı tut: dizilim kaydedilir.
 hint.mage.recipe.touch = Çubuk doldu, büyü patladı!
 hint.mage.start = <color=#ffd966>[[fire]]</color> Ateş, <color=#ffd966>[[water]]</color> Su, <color=#ffd966>[[lightning]]</color> Yıldırım, <color=#ffd966>[[earth]]</color> Toprak.\nElementleri çubuğa diz, <color=#ffd966>[[attack]]</color> ile at.
@@ -1535,6 +1536,7 @@ effect.dodge_distance = Takla mesafesi %{0} uzun
 effect.wear_set_evade_fills_padding = taklayla bir vuruştan kaçınca Kapitone Dolgu hemen dolar
 effect.wear_set_evade_attack_speed = taklayla kaçınca {0} sn %{1} saldırı hızı
 stat.dodge_cooldown_percent = Takla bekleme süresi -%{0}
+stat.dodge_cooldown_percent.touch = Atılım anı beklemesi -%{0}
 equipment.wear_set_line = Takım ({0}): {1}
 effect.hunt_kill_heal = Av Kokusu: her öldürme {0} can yeniler
 effect.hunt_clear_heal = Odadaki son düşmanı öldürünce {0} can
@@ -1834,6 +1836,7 @@ craftstat.BlockReflectMaxHealth = blokta saldırana azami canının %{0} kadarı
 craftstat.GritCapBonus = Gerilim sınırı +{0}
 craftstat.BlockMoveMultiplier = blokta yürüme +%{0}
 craftstat.PerfectBlockDodgeReset = kusursuz blok taklayı yeniler
+craftstat.PerfectBlockDodgeReset.touch = kusursuz blok atılım anını yeniler
 craftstat.BurnStacks = yanık +{0} yük
 craftstat.DerivedDamageBonus = türetilmiş element +%{0} hasar
 craftstat.BurnSpread = yanık yayılır

@@ -71,7 +71,7 @@ class.warrior.description = Wields sword and shield. Excels at both attack and d
 class.warrior.role = Melee · Defense and counterattack
 class.warrior.overview = Fights with sword and shield. Meets blows head-on and turns the stored power back.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Sword strike\n<color=#ffd966>[[block]]</color>  Raise shield (hold)\n<color=#ffd966>[[dodge]]</color>  Dodge roll
-class.warrior.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Attack and shield</color>  Automatic\n<color=#ffd966>Roll</color>  Bottom-left button\n<color=#ffd966>Potion</color>  Button above Roll
+class.warrior.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Attack, shield and skills</color>  Automatic\n<color=#ffd966>Potion</color>  Drunk on its own when health runs low
 class.warrior.feature_title = Class feature: Grit
 class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops becomes Grit; a perfectly timed block fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>[[attack]]</color> while holding the shield: Shield Strike. Spends all Grit, stuns enemies in front.
 class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops becomes Grit.\n<color=#c8b0ff>Strike:</color> with full Grit a Shield Strike bursts out, stunning enemies in front.
@@ -80,11 +80,12 @@ class.mage.name = Mage
 class.mage.description = Builds spells by queuing and combining elements. Strikes from afar and turns enemies against each other.
 class.mage.role = Ranged · Element fusion and reactions
 class.mage.overview = Fuses Fire, Water, Lightning and Earth into spells. Strikes from afar; low health, escapes by blinking.
+class.mage.overview.touch = Combines Fire, Water, Lightning and Earth into spells. Strikes from afar; frail, survives with Echo ghosts.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>[[attack]]</color>  Cast forward\n<color=#ffd966>[[block]]</color>  Cast around you\n<color=#ffd966>[[dodge]]</color>  Teleport\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Cast recipe (hold: save the bar)
-class.mage.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Bolts and spells</color>  Automatic\n<color=#ffd966>Blink</color>  Bottom-left button\n<color=#ffd966>Potion</color>  Button above Blink
+class.mage.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Bolts, spells and skills</color>  Automatic\n<color=#ffd966>Potion</color>  Drunk on its own when health runs low
 class.mage.feature_title = Class feature: Echo
 class.mage.feature = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Blink:</color> blink with full Echo to leave a ghost that recasts your spells.
-class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Blink:</color> blink with full Echo to leave a ghost that recasts your spells.
+class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Echo:</color> when full, with enemies near, a ghost that recasts your spells stays behind.
 class.ranger.name = Ranger
 class.locked = Coming soon.
 class.unknown = Class
@@ -1284,13 +1285,13 @@ hint.warrior.bash_ready = <color=#c8b0ff>Shield Strike ready!</color>\n<color=#f
 hint.warrior.bash_ready.touch = <color=#c8b0ff>Shield Strike ready!</color>\nIt bursts out as your shield rises.
 hint.warrior.need_grit = Shield Strike needs at least {0} <color=#c8b0ff>Grit</color>.
 hint.trap_dodge = Roll over spikes with <color=#ffd966>[[dodge]]</color> to take no damage.
-hint.trap_dodge.touch = Roll over spikes with <color=#ffd966>Roll</color> to take no damage.
+hint.trap_dodge.touch = Spikes sink now and then; cross <color=#ffd966>while they are down</color>. They flash red before rising.
 hint.mage.element = Element on the bar. <color=#ffd966>[[attack]]</color> casts forward, <color=#ffd966>[[block]]</color> around you.
 hint.mage.element.touch = Each bolt puts an element on the bar; a full bar casts the spell.
 hint.mage.combine = Elements fused: Fire + Water = <color=#c8b0ff>Steam</color>.
 hint.mage.reaction = <color=#c8b0ff>Reaction!</color> Another element on a marked enemy makes it burst.
 hint.mage.echo = <color=#8fc8ff>Echo is full!</color> Blink with <color=#ffd966>[[dodge]]</color>: your ghost repeats your spells.
-hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> After your next blink, your ghost repeats your spells.
+hint.mage.echo.touch = <color=#8fc8ff>Echo is full!</color> With enemies near, your ghost stays behind on its own and repeats your spells.
 hint.mage.recipe = Bar full. Hold <color=#ffd966>[[special]]</color> or <color=#ffd966>[[shield_special]]</color> to save the combo.
 hint.mage.recipe.touch = Bar full, spell cast!
 hint.mage.start = <color=#ffd966>[[fire]]</color> Fire, <color=#ffd966>[[water]]</color> Water, <color=#ffd966>[[lightning]]</color> Lightning, <color=#ffd966>[[earth]]</color> Earth.\nQueue elements on the bar, cast with <color=#ffd966>[[attack]]</color>.
@@ -1533,6 +1534,7 @@ effect.dodge_distance = Dodge distance {0}% longer
 effect.wear_set_evade_fills_padding = dodging through a hit fills Quilted Padding instantly
 effect.wear_set_evade_attack_speed = dodging through a hit gives {1}% attack speed for {0} s
 stat.dodge_cooldown_percent = Dodge cooldown -{0}%
+stat.dodge_cooldown_percent.touch = Surge cooldown -{0}%
 equipment.wear_set_line = Set ({0}): {1}
 effect.hunt_kill_heal = Scent of the Hunt: each kill heals {0}
 effect.hunt_clear_heal = Killing the last enemy in the room heals {0}
@@ -1832,6 +1834,7 @@ craftstat.BlockReflectMaxHealth = blocking deals {0}% of max health to the attac
 craftstat.GritCapBonus = Grit cap +{0}
 craftstat.BlockMoveMultiplier = move +{0}% while blocking
 craftstat.PerfectBlockDodgeReset = perfect block resets the roll
+craftstat.PerfectBlockDodgeReset.touch = a perfect block resets the surge
 craftstat.BurnStacks = burn +{0} stacks
 craftstat.DerivedDamageBonus = derived elements +{0}% damage
 craftstat.BurnSpread = burn spreads
