@@ -44,7 +44,9 @@ namespace ShardsOfTheRealm.World
                     renderer.sprite = icon;
                     renderer.color = Color.white;
                     // Simge arayüz için çizildi (32 piksel = 2 karo); yerde 1 karo boyunda.
-                    renderer.transform.localScale = Vector3.one * (IconWorldSize / Mathf.Max(icon.bounds.size.x, icon.bounds.size.y));
+                    // Telefonda (SHA-218) kök ganimet boyuyla büyür ama simge küçük: görünen ~0,7 karo, alma alanı yine geniş.
+                    var size = Core.MobileTuning.Active ? Core.MobileTuning.ScrollIconWorldSize : IconWorldSize;
+                    renderer.transform.localScale = Vector3.one * (size / Mathf.Max(icon.bounds.size.x, icon.bounds.size.y));
                 }
                 else
                     renderer.color = color;

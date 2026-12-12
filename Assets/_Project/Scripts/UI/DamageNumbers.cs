@@ -165,7 +165,7 @@ namespace ShardsOfTheRealm.UI
                 position += (Vector3)(Random.insideUnitCircle * 0.06f);
 
             entry.Text.transform.position = position;
-            entry.Text.transform.localScale = Vector3.one * (entry.Scale * DamageNumberStyle.PopScale(entry.Time));
+            entry.Text.transform.localScale = Vector3.one * (entry.Scale * DamageNumberStyle.PopScale(entry.Time) * Core.MobileTuning.WorldTextScale);
             var color = entry.Color;
             color.a = DamageNumberStyle.Alpha(entry.Time);
             entry.Text.color = color;

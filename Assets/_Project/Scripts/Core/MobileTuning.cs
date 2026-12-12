@@ -45,6 +45,18 @@ namespace ShardsOfTheRealm.Core
         /// </summary>
         public const float LootScaleMultiplier = 1.4f;
 
+        /// <summary>
+        /// Telefonda yerdeki parşömenin simge boyu (karo; PC'de 1). Kök LootScale ile büyüdüğünden görünen boy bunun 1,4 katı
+        /// (~0,7 karo): 9 birimlik dik ekranda 1,4 karo fazla iri duruyordu (SHA-218). Alma alanı kökle büyük kalır.
+        /// </summary>
+        public const float ScrollIconWorldSize = 0.5f;
+
+        /// <summary>Telefonda uçan hasar / tepkime / can yazılarının boy çarpanı (SHA-218; PC'de 1).</summary>
+        public const float WorldTextScaleValue = 0.75f;
+
+        /// <summary>Uçan yazıların boy çarpanı (PC'de 1).</summary>
+        public static float WorldTextScale => Active ? WorldTextScaleValue : 1f;
+
         /// <summary>Yerdeki ganimetin boyut çarpanı (PC'de 1).</summary>
         public static float LootScale => Active ? LootScaleMultiplier : 1f;
 
