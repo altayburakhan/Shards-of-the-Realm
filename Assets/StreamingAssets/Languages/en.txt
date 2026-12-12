@@ -802,6 +802,7 @@ effect.water_burst_damage = When the stacks are full, the attack deals {0} extra
 effect.water_regen_per_second = Water Renewal restores {0} health per second
 effect.water_regen_seconds = Water Renewal lasts {0} s
 effect.water_jet_damage = [[special]]: a piercing water jet toward the cursor, {0} damage, every hit starts Water Renewal
+effect.water_jet_damage.touch = [[special]]: a piercing water jet where you face, {0} damage, every hit starts Water Renewal
 effect.set_water_regen_seconds = Water Renewal lasts {0} s longer
 effect.block_push_distance = Blocked attackers are pushed back {0} units
 effect.ember_burst_damage = Each hit adds an ember stack; at {0} stacks the target bursts: {1} damage
@@ -963,6 +964,7 @@ ability.shield_bash = Shield bash: left click while holding right click
 ability.shield_bash.touch = Shield strike: automatic when Grit is full and the shield rises
 ability.break_traps = Breaks the traps your sword touches
 ability.placeable_wall = [[shield_special]]: plant it as a wall, take it back with [[shield_special]]
+ability.placeable_wall.touch = [[shield_special]]: planted as a wall when enemies close in; stand by it with no enemy near to take it back
 
 # ------------------------------------------------------------
 # Item descriptions
@@ -1010,6 +1012,7 @@ skill.summon_skeletons = Summon skeletons: {0}\nthey stay until they die; Z resu
 skill.star_fall = Star fall: a star falls at the cursor,\n{0} damage
 skill.sound_wave = Sound wave: a wide wave ahead, {0} damage,\nstuns for {1} s
 skill.water_jet = Water jet: pierces toward the cursor, {0} damage,\nevery hit starts Water Renewal
+skill.water_jet.touch = Water jet: pierces where you face, {0} damage,\nevery hit starts Water Renewal
 skill.dwarf_slam = Ground slam: {0} damage in a small area ahead,\nnon-boss enemies are stunned for {1} s
 skill.arcane_wave = Arcane wave: passes through enemies toward the cursor,\n{0} damage to each
 skill.arcane_wave.slow = , slows for {0} s
@@ -1844,6 +1847,21 @@ craftstat.OrbitLaunch = orbs launch
 # Key bindings (settings > Keys). [[id]] in texts is written as that action's key.
 settings.keys = Keys
 settings.keys.open = Change
+# Telefonda [[tuş]] yerine (SHA-221)
+keys.touch.attack = Attack
+keys.touch.block = Shield
+keys.touch.dodge = Dodge
+keys.touch.interact = Use
+keys.touch.special = Auto
+keys.touch.shield_special = Auto
+keys.touch.potion = Potion button
+keys.touch.fire = Fire
+keys.touch.water = Water
+keys.touch.lightning = Lightning
+keys.touch.earth = Earth
+keys.touch.inventory = Menu
+keys.touch.map = Menu
+keys.touch.skills = Menu
 keys.title = Keys
 keys.press = Press a key...
 keys.hint = Click, then press the new key. Esc: cancel.

@@ -264,12 +264,34 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
 
         /// <summary>Loc yer tutucusu: [[special]] → "Z"; [[attack.short]] gibi kısa ad (dar HUD kutuları) varsa o.</summary>
+        private static bool OnTouch
+        {
+            get
+            {
+                try
+                {
+                    return Core.PlatformInfo.IsMobile;
+                }
+                catch (UnityEngine.UnityException)
+                {
+                    return false;
+                }
+            }
+        }
+
         private static string TokenName(string token)
         {
             var shortForm = token.EndsWith(".short", StringComparison.Ordinal);
             var id = shortForm ? token.Substring(0, token.Length - ".short".Length) : token;
             if (!Has(id))
                 return null;
+            // Telefonda klavye tuşu yok (SHA-221): yetenekler kendiliğinden, takla ve iksir kendi tuşunda.
+            if (OnTouch)
+            {
+                var touch = Loc.GetOr("keys.touch." + id, null);
+                if (!string.IsNullOrEmpty(touch))
+                    return touch;
+            }
             var path = Path(id);
             if (shortForm)
             {

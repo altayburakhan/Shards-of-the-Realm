@@ -804,6 +804,7 @@ effect.water_burst_damage = Yükler dolunca saldırı {0} ek hasar verir
 effect.water_regen_per_second = Su Yenilemesi saniyede {0} can
 effect.water_regen_seconds = Su Yenilemesi {0} sn sürer
 effect.water_jet_damage = [[special]]: imleç yönünde delip geçen su jeti, {0} hasar, her isabet Su Yenilemesi
+effect.water_jet_damage.touch = [[special]]: baktığın yönde delip geçen su jeti, {0} hasar, her isabet Su Yenilemesi
 effect.set_water_regen_seconds = Su Yenilemesi {0} sn uzar
 effect.block_push_distance = Bloklanan saldırgan {0} birim geri itilir
 effect.ember_burst_damage = Her vuruş bir köz yükü, {0} yükte hedef patlar: {1} hasar
@@ -965,6 +966,7 @@ ability.shield_bash = Kalkan vuruşu: sağ tık basılıyken sol tık
 ability.shield_bash.touch = Kalkan vuruşu: Gerilim dolunca kalkan kalktığında kendiliğinden
 ability.break_traps = Kılıcın değdiği tuzakları kırar
 ability.placeable_wall = [[shield_special]]: yere duvar olarak dikilir, [[shield_special]] ile geri alınır
+ability.placeable_wall.touch = [[shield_special]]: düşman yaklaşınca duvar olarak dikilir; yakında düşman yokken yanında durunca geri alırsın
 
 # ------------------------------------------------------------
 # Eşya açıklamaları
@@ -1012,6 +1014,7 @@ skill.summon_skeletons = İskelet çağır: {0}\nölene kadar kalır, Z ölenler
 skill.star_fall = Yıldız düşüşü: imlecin olduğu yere yıldız düşer,\n{0} hasar
 skill.sound_wave = Ses dalgası: önüne geniş dalga, {0} hasar,\n{1} sn sersemletir
 skill.water_jet = Su jeti: imleç yönünde delip geçer, {0} hasar,\nher isabet Su Yenilemesi başlatır
+skill.water_jet.touch = Su jeti: baktığın yönde delip geçer, {0} hasar,\nher isabet Su Yenilemesi başlatır
 skill.dwarf_slam = Yer vuruşu: önündeki küçük alana {0} hasar,\nboss olmayanlar {1} sn sersemler
 skill.arcane_wave = Büyü dalgası: imlece doğru düşmanların içinden geçer,\nher birine {0} hasar
 skill.arcane_wave.slow = , {0} sn yavaşlatır
@@ -1846,6 +1849,21 @@ craftstat.OrbitLaunch = küreler fırlatılır
 # Tuş atama (ayarlar > Tuşlar). [[kimlik]] metinlerde o eylemin tuşuyla yazılır.
 settings.keys = Tuşlar
 settings.keys.open = Değiştir
+# Telefonda [[tuş]] yerine (SHA-221)
+keys.touch.attack = Saldırı
+keys.touch.block = Kalkan
+keys.touch.dodge = Takla
+keys.touch.interact = Kullan
+keys.touch.special = Otomatik
+keys.touch.shield_special = Otomatik
+keys.touch.potion = İksir tuşu
+keys.touch.fire = Ateş
+keys.touch.water = Su
+keys.touch.lightning = Yıldırım
+keys.touch.earth = Toprak
+keys.touch.inventory = Menü
+keys.touch.map = Menü
+keys.touch.skills = Menü
 keys.title = Tuşlar
 keys.press = Bir tuşa bas...
 keys.hint = Tıkla ve yeni tuşa bas. Esc: vazgeç.
