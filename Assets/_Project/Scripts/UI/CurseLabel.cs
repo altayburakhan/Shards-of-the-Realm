@@ -19,6 +19,29 @@ namespace ShardsOfTheRealm.UI
             $"<color=#B07CFF>{Core.Localization.Loc.Format("hud.curse", PlayerCurse.NameOf(id))}</color> ({PlayerCurse.DescriptionOf(id)}) · " +
             Core.Localization.Loc.Format("hud.curse_rooms", roomsLeft);
 
+        /// <summary>Telefonda iki satır: "Lanet: Kırılganlık · 3 bölüm", altında ne yaptığı (SHA-224).</summary>
+        public static string FormatMobile(CurseId id, int roomsLeft) =>
+            $"<color=#B07CFF>{Core.Localization.Loc.Format("hud.curse", PlayerCurse.NameOf(id))}</color> · " +
+            Core.Localization.Loc.Format("hud.curse_rooms", roomsLeft) + "\n" + PlayerCurse.DescriptionOf(id);
+
+        /// <summary>Telefonda lanet yazısının boyu (PC'de 6; dik ekranda okunmuyordu).</summary>
+        public const int MobileFontSize = 9;
+
+        private bool styled;
+
+        private void Start()
+        {
+            if (!Core.MobileTuning.Active || label == null || styled)
+                return;
+            styled = true;
+            label.fontSize = MobileFontSize;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            label.lineSpacing = 1.15f;
+            PixelTextEffect.Apply(label);
+            Show();
+        }
+
         public void Bind(PlayerCurse playerCurse, Text text)
         {
             if (isActiveAndEnabled)
@@ -55,7 +78,7 @@ namespace ShardsOfTheRealm.UI
             var cursed = curse != null && curse.IsCursed;
             label.gameObject.SetActive(cursed);
             if (cursed)
-                label.text = Format(curse.Current, curse.RoomsLeft);
+                label.text = styled ? FormatMobile(curse.Current, curse.RoomsLeft) : Format(curse.Current, curse.RoomsLeft);
         }
     }
 }
