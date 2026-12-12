@@ -112,6 +112,11 @@ namespace ShardsOfTheRealm.World
         {
             if (wall == null)
                 return;
+            if (wall.IsEcho)
+            {
+                Remove(wall);
+                return;
+            }
             if (Equipment.Shield == null && wall.Item != null)
                 Equipment.Equip(wall.Item, wall.ItemTier, wall.ItemLevel);
             else
@@ -122,7 +127,7 @@ namespace ShardsOfTheRealm.World
         /// <summary>Duvarı geri alır: elde kalkan varsa o yere bırakılır, duvarın kalkanı takılır.</summary>
         public void Retrieve(ShieldWall wall)
         {
-            if (wall == null || wall.Item == null)
+            if (wall == null || wall.Item == null || wall.IsEcho)
                 return;
             if (Equipment.Shield != null)
                 Drop(Equipment.Shield, Equipment.ShieldTier, wall.transform.position, Equipment.ShieldLevel);
@@ -135,6 +140,11 @@ namespace ShardsOfTheRealm.World
         {
             if (wall == null)
                 return;
+            if (wall.IsEcho)
+            {
+                Remove(wall);
+                return;
+            }
             Drop(wall.Item, wall.ItemTier, wall.transform.position, wall.ItemLevel);
             Remove(wall);
         }
@@ -144,7 +154,7 @@ namespace ShardsOfTheRealm.World
         {
             if (Wall == null)
                 return;
-            if (Equipment.Shield == null && Wall.Item != null)
+            if (Equipment.Shield == null && Wall.Item != null && !Wall.IsEcho)
                 Equipment.Equip(Wall.Item, Wall.ItemTier, Wall.ItemLevel);
             Remove(Wall);
         }
@@ -188,7 +198,69 @@ namespace ShardsOfTheRealm.World
                 input.ShieldSpecialPressed -= OnShieldSpecial;
         }
 
-        private void OnShieldSpecial() => UseSpecial();
+        // Telefonda kalkan yeteneği tuşu yok (SHA-228): duvar kendiliğinden, arkaya (Update).
+        private void OnShieldSpecial()
+        {
+            if (!Core.MobileTuning.Active)
+                UseSpecial();
+        }
+
+        // ---- Telefon: arkaya yansıma duvar (SHA-228) ----
+
+        /// <summary>Telefonda yakında düşman varken bu aralıkla arkaya duvar dikilir (sn).</summary>
+        public const float MobileInterval = 10f;
+        /// <summary>Telefondaki duvarın ömrü (sn).</summary>
+        public const float MobileWallSeconds = 6f;
+        /// <summary>Duvar bu yarıçapta düşman varken dikilir (birim).</summary>
+        public const float MobileEnemyRange = 4f;
+
+        private float nextMobileWallAt;
+        private float mobileWallEndsAt;
+
+        private void Update()
+        {
+            if (!Core.MobileTuning.Active)
+                return;
+            if (Wall != null && Wall.IsEcho && Time.time >= mobileWallEndsAt)
+            {
+                Remove(Wall);
+                return;
+            }
+            if (Wall != null || Time.time < nextMobileWallAt || !CanPlace ||
+                Gameplay.Player.TouchCombatAssist.EnemiesWithin(transform.position, MobileEnemyRange) == 0)
+                return;
+            nextMobileWallAt = Time.time + MobileInterval;
+            TryPlaceEcho();
+        }
+
+        /// <summary>
+        /// Telefonda: kalkanın yansıması oyuncunun arkasına (nişanın tersine) duvar olur; kalkan elde kalır, oyuncu içinden
+        /// geçer, MobileWallSeconds sonra kaybolur. Tier etkileri (yavaşlatma, set, patlama) aynı.
+        /// </summary>
+        public bool TryPlaceEcho()
+        {
+            if (!CanPlace)
+                return false;
+            var back = -Aim;
+            var vertical = IsVertical(back) && DesiredWidth > WallSize.x;
+            var position = PlacePosition(transform.position, back, distance + (vertical ? 0.2f : 0f));
+            var width = FitWidth(position, DesiredWidth, vertical);
+            if (width <= 0f)
+                return false;
+            var instance = Instantiate(wallPrefab, position, Quaternion.identity);
+            Adopt(instance);
+            Wall = instance.GetComponent<ShieldWall>();
+            Wall.IsEcho = true;
+            Wall.Place(Equipment.Shield, Equipment.ShieldTier, this, width, vertical, Equipment.ShieldLevel);
+            mobileWallEndsAt = Time.time + MobileWallSeconds;
+            // Oyuncu duvarın içinden geçer, düşmanlar durur.
+            foreach (var own in GetComponentsInChildren<Collider2D>())
+                foreach (var part in instance.GetComponentsInChildren<Collider2D>())
+                    Physics2D.IgnoreCollision(own, part, true);
+            if (TryGetComponent(out EquipmentEffects effects))
+                effects.OnWallPlaced();
+            return true;
+        }
 
         private void Drop(EquipmentDefinition item, EquipmentTier tier, Vector3 position, int level)
         {

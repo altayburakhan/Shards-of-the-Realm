@@ -964,7 +964,7 @@ ability.shield_bash = Shield bash: left click while holding right click
 ability.shield_bash.touch = Shield strike: automatic when Grit is full and the shield rises
 ability.break_traps = Breaks the traps your sword touches
 ability.placeable_wall = [[shield_special]]: plant it as a wall, take it back with [[shield_special]]
-ability.placeable_wall.touch = [[shield_special]]: planted as a wall when enemies close in; stand by it with no enemy near to take it back
+ability.placeable_wall.touch = [[shield_special]]: with enemies near, now and then raises a short-lived wall behind you; you walk through it, enemies cannot
 
 # ------------------------------------------------------------
 # Item descriptions

@@ -966,7 +966,7 @@ ability.shield_bash = Kalkan vuruşu: sağ tık basılıyken sol tık
 ability.shield_bash.touch = Kalkan vuruşu: Gerilim dolunca kalkan kalktığında kendiliğinden
 ability.break_traps = Kılıcın değdiği tuzakları kırar
 ability.placeable_wall = [[shield_special]]: yere duvar olarak dikilir, [[shield_special]] ile geri alınır
-ability.placeable_wall.touch = [[shield_special]]: düşman yaklaşınca duvar olarak dikilir; yakında düşman yokken yanında durunca geri alırsın
+ability.placeable_wall.touch = [[shield_special]]: düşman yakındayken arada bir arkana geçici duvar diker; sen içinden geçersin, düşmanlar geçemez
 
 # ------------------------------------------------------------
 # Eşya açıklamaları

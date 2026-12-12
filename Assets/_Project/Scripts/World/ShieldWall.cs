@@ -58,7 +58,13 @@ namespace ShardsOfTheRealm.World
         public Health Health => health != null ? health : health = GetComponent<Health>();
         public int ContactDamage => contactDamage;
         public bool IsFocused { get; private set; }
-        public bool CanInteract => Item != null && isActiveAndEnabled && !Health.IsDead;
+        public bool CanInteract => Item != null && !IsEcho && isActiveAndEnabled && !Health.IsDead;
+
+        /// <summary>
+        /// Telefondaki yansıma duvar (SHA-228): kalkan elde kalır, duvar süresi dolunca kaybolur; alınmaz, yıkılınca bir şey
+        /// düşmez. Oyuncu içinden geçer.
+        /// </summary>
+        public bool IsEcho { get; set; }
         public Vector2 Position => transform.position;
         public string PromptText => Item != null
             ? string.Format(EquipmentPickup.PromptFormat, EquipmentTiers.Colored(Item.Name, ItemTier))
