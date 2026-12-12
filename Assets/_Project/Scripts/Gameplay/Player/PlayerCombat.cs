@@ -222,7 +222,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public bool SwingIsCounter { get; private set; }
         public float Knockback => effectiveKnockback >= 0f ? effectiveKnockback : attackKnockback;
         public float AttackRange => (effectiveRange >= 0f ? effectiveRange : attackRange) *
-                                    (HitsAllAround ? 1f + ArcToRadius * Mathf.Max(0f, RawSwingArc / attackArc - 1f) : 1f);
+                                    (HitsAllAround ? 1f + ArcToRadius * Mathf.Max(0f, RawSwingArc / attackArc - 1f) : 1f) *
+                                    Core.MobileTuning.WarriorRangeMultiplier;
         public float BlockMoveMultiplier => effectiveBlockMove >= 0f ? effectiveBlockMove : blockMoveMultiplier;
         public float AttackDamage => effectiveDamage >= 0f ? effectiveDamage : attackDamage;
         public float BlockReduction => Mathf.Clamp01((effectiveBlockReduction >= 0f ? effectiveBlockReduction : blockReduction) *

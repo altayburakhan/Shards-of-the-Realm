@@ -48,6 +48,15 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Yerdeki ganimetin boyut çarpanı (PC'de 1).</summary>
         public static float LootScale => Active ? LootScaleMultiplier : 1f;
 
+        /// <summary>
+        /// Telefonda savaşçının kılıç savurma menzili bu kat uzun (SHA-215): dokunmatikte düşmana tam yanaşmak zor, savurma
+        /// kısa kalıyordu. Otomatik saldırı, vuruş alanı ve savurma izi aynı menzili kullanır.
+        /// </summary>
+        public const float WarriorRangeMultiplierValue = 1.3f;
+
+        /// <summary>Savaşçının savurma menzili çarpanı (PC'de 1).</summary>
+        public static float WarriorRangeMultiplier => Active ? WarriorRangeMultiplierValue : 1f;
+
         /// <summary>Telefonda kameranın oyuncuya yetişme gecikmesi (Cinemachine damping; PC'de 0,3).</summary>
         public const float CameraDamping = 0.08f;
 
