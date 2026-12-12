@@ -492,6 +492,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
             if (dodge != null && dodge.enabled && PressedNow(dodgeAction))
                 dodge.TryDodge(move);
+            // Telefonda takla yok (SHA-227): düşman yakındayken bekleme her dolduğunda yerinde atılım anı.
+            else if (TouchControls && dodge != null && dodge.enabled && enemyDistance <= AutoPulseRange)
+                dodge.TryPulse(nearestEnemy ?? move);
             // Telefonda büyücünün tuşu yok: büyü dolunca kendiliğinden, yol sandık kartlarıyla (SHA-150/151).
             if (mage && TouchControls)
                 return;
@@ -524,6 +527,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Telefonda kullanılabilir bir şeyin yanında bu kadar durunca (yürümeden) kendiliğinden kullanılır (sn).</summary>
         public const float AutoInteractDelay = 0.45f;
+
+        /// <summary>Telefonda atılım anı bu yakınlıkta düşman varken (birim; SHA-227).</summary>
+        public const float AutoPulseRange = 2.5f;
 
         /// <summary>Kalkan duvarı gibi şeyler telefonda bu yarıçapta düşman yokken kendiliğinden alınır (birim; SHA-222).</summary>
         public const float CalmRadius = 5f;

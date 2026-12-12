@@ -172,6 +172,37 @@ namespace ShardsOfTheRealm.Gameplay.Player
             return true;
         }
 
+        /// <summary>
+        /// Telefonda takla yok (SHA-227): "atılım anı". Hak varsa yer değiştirmeden takla / ışınlanma olaylarını tetikler:
+        /// kısa dokunulmazlık, Dodged ve (büyücüde) yerinde Blinked; taklaya bağlı eşya, Kamp, kart ve Yankı etkileri aynen
+        /// çalışır. Takla animasyonu oynamaz, IsDodging açılmaz (saldırı ve otomatik blok kesilmez).
+        /// </summary>
+        public bool TryPulse(Vector2 direction)
+        {
+            if (IsDodging || Charges <= 0)
+                return false;
+            refills.Add((refills.Count > 0 ? refills[refills.Count - 1] : Time.time) + cooldown);
+            var aim = direction.sqrMagnitude > 0.0001f ? direction.normalized
+                : combat != null ? combat.Aim : movement.Facing;
+            health.GrantInvulnerability(InvulnerableSeconds);
+            IsPulse = true;
+            try
+            {
+                SfxPlayer.Play(blink ? SfxId.VoidStep : SfxId.Dodge);
+                if (blink)
+                    Blinked?.Invoke(transform.position, transform.position);
+                Dodged?.Invoke(aim, Duration);
+            }
+            finally
+            {
+                IsPulse = false;
+            }
+            return true;
+        }
+
+        /// <summary>Şu an atılım anı olayları dağıtılıyor (takla animasyonu oynamasın).</summary>
+        public bool IsPulse { get; private set; }
+
         /// <summary>Yöndeki ilk duvara kadar (en fazla BlinkDistance) anında yer değiştirir.</summary>
         private void Teleport(Vector2 direction)
         {

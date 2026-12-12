@@ -94,8 +94,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Taklayı yuvarlanma yönünde seconds sürede bir kez oynatır (PlayerDodge.Dodged; testlerde elle çağrılabilir).</summary>
         public void PlayRoll(Vector2 direction, float seconds)
         {
-            // Işınlanmada (büyücü) takla oynamaz.
-            if (dodge != null && dodge.Blinks)
+            // Işınlanmada (büyücü) ve telefondaki atılım anında (SHA-227) takla oynamaz.
+            if (dodge != null && (dodge.Blinks || dodge.IsPulse))
                 return;
             if (animator == null)
                 animator = GetComponent<SpriteFrameAnimator>();
