@@ -38,6 +38,22 @@ namespace ShardsOfTheRealm.World
         /// <summary>Herhangi bir tuzak oyuncuya gerçekten hasar verdi (takla ve dokunulmazlıkta değil; ipuçları dinler).</summary>
         public static event Action<Trap> PlayerHurt;
 
+        // Telefonda takla yok (SHA-230): dikenler ortak saatle inip kalkar (aynı tünelin dikenleri birlikte iner), oyuncu
+        // inikken geçer. Kalkmadan önce kırmızı yanıp söner.
+        public const float MobileUpSeconds = 1.8f;
+        public const float MobileDownSeconds = 1.6f;
+        public const float MobileWarnSeconds = 0.5f;
+        private static readonly Color RetractedTint = new Color(0.55f, 0.55f, 0.6f, 1f);
+        private static readonly Color WarnTint = new Color(1f, 0.45f, 0.4f, 1f);
+
+        /// <summary>Saatin o anki evresi (0..Up+Down; Up'tan küçükse dikenler yukarıda).</summary>
+        public static float MobilePhase(float time) => Mathf.Repeat(time, MobileUpSeconds + MobileDownSeconds);
+
+        /// <summary>Telefonda dikenler şu an aşağıda mı (geçilir). PC'de hep false.</summary>
+        public static bool IsRetracted(float time) => MobileTuning.Active && MobilePhase(time) >= MobileUpSeconds;
+
+        public bool Retracted => IsRetracted(Time.time);
+
         public int Damage => damage;
         public float RearmSeconds => rearmSeconds;
         public int TriggerCount { get; private set; }
@@ -83,7 +99,7 @@ namespace ShardsOfTheRealm.World
         public bool TryHit(Collider2D other)
         {
             var health = other.GetComponentInParent<Health>();
-            if (IsBroken || health == null || health.IsDead || health.IsHazardImmune || !Hurts(health))
+            if (IsBroken || Retracted || health == null || health.IsDead || health.IsHazardImmune || !Hurts(health))
                 return false;
             var now = Time.time;
             if (readyAt.TryGetValue(health, out var ready) && now < ready)
@@ -106,6 +122,24 @@ namespace ShardsOfTheRealm.World
             SfxPlayer.Play(SfxId.TrapFire, transform.position);
             Fired?.Invoke(this);
             return true;
+        }
+
+        /// <summary>Telefonda: yukarıdayken dikenler görünür, aşağıdayken soluk; kalkmadan önce yanıp söner.</summary>
+        private void ShowMobileCycle()
+        {
+            var phase = MobilePhase(Time.time);
+            if (phase < MobileUpSeconds)
+            {
+                if (firedSprite != null)
+                    spriteRenderer.sprite = firedSprite;
+                spriteRenderer.color = Time.time < flashUntil ? firedColor : baseColor;
+                return;
+            }
+            if (armedSprite != null)
+                spriteRenderer.sprite = armedSprite;
+            var untilUp = MobileUpSeconds + MobileDownSeconds - phase;
+            var warn = untilUp <= MobileWarnSeconds && Mathf.Repeat(Time.time * 8f, 1f) < 0.5f;
+            spriteRenderer.color = (warn ? WarnTint : RetractedTint) * baseColor;
         }
 
         private void Reset() => GetComponent<Collider2D>().isTrigger = true;
@@ -150,6 +184,11 @@ namespace ShardsOfTheRealm.World
         {
             if (spriteRenderer == null)
                 return;
+            if (MobileTuning.Active)
+            {
+                ShowMobileCycle();
+                return;
+            }
             if (Time.time >= flashUntil && spriteRenderer.color == firedColor)
                 spriteRenderer.color = baseColor;
             if (!SpikesUp && armedSprite != null && spriteRenderer.sprite != armedSprite)
