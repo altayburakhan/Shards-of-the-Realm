@@ -6,7 +6,7 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Ana ekran tanıtımı (SHA-208, onboarding 2. adım; telefon ana ekranı). İlk koşu bitip ana ekrana dönülünce ekran
-    /// hafifçe kararır; önce Kamp, sonra Demirci yuvası karartmanın üstünde kalır, çevresinde hafif altın bir parıltı atar,
+    /// iyice kararır (SHA-210: yumuşak açılarak, %86); önce Kamp, sonra Demirci yuvası karartmanın üstünde kalır, çevresinde hafif altın bir parıltı atar,
     /// üstünde ne işe yaradığını anlatan levha ve Devam / Tamam düğmesi çıkar. Bir kez görülür (PlayerPrefs); koşu sonu
     /// (RunEndScreen) bekleyen yapar, Sandbox'ta ipuçlarıyla sıfırlanır.
     /// </summary>
@@ -15,7 +15,8 @@ namespace ShardsOfTheRealm.UI
         public const string TourPendingKey = "tour.home.pending";
         public const string TourSeenKey = "tour.home.seen";
 
-        private const float TourDim = 0.6f;
+        private const float TourDim = 0.86f;
+        private const float TourDimFadeSeconds = 0.35f;
         private const float TourPanelWidth = 620f;
         private const float TourPanelPad = 34f;
         private const float TourTitleSize = 36;
@@ -82,6 +83,7 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(dim.rectTransform);
             dim.rectTransform.offsetMin = new Vector2(0f, -400f);
             dim.rectTransform.offsetMax = new Vector2(0f, 400f);
+            StartCoroutine(FadeTourDim(dim));
 
             tourPanel = HudFactory.Rect(tourRoot, "Panel", new Vector2(0.5f, 0f), Vector2.zero, Vector2.zero);
             tourPanel.pivot = new Vector2(0.5f, 0f);
@@ -114,6 +116,18 @@ namespace ShardsOfTheRealm.UI
 
             tourStep = -1;
             NextTourStep();
+        }
+
+        /// <summary>Karartma sıfırdan TourDim'e yumuşakça koyulaşır (ölçeksiz zamanla).</summary>
+        private System.Collections.IEnumerator FadeTourDim(Image dim)
+        {
+            for (var t = 0f; t < TourDimFadeSeconds && dim != null; t += Time.unscaledDeltaTime)
+            {
+                dim.color = new Color(0f, 0f, 0f, TourDim * Mathf.SmoothStep(0f, 1f, t / TourDimFadeSeconds));
+                yield return null;
+            }
+            if (dim != null)
+                dim.color = new Color(0f, 0f, 0f, TourDim);
         }
 
         private void NextTourStep()
