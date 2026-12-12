@@ -1453,6 +1453,7 @@ menu.story = Story
 # Credits (main menu, bottom right)
 credits.button = Credits
 credits.hint = Hold to speed up  -  Esc: Back
+credits.hint.touch = Hold to speed up  -  Tap at the end: Back
 credits.a_game_by = a game by
 credits.design = Design and Programming
 credits.music = Music

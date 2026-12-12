@@ -306,8 +306,16 @@ namespace ShardsOfTheRealm.UI
                 return;
             }
 
+            // Telefonda (SHA-225): basılı tutmak hızlandırır, akış bitince dokunmak geri döner; Android geri tuşu Esc'tir.
+            var touch = Touchscreen.current;
+            var touching = touch != null && touch.primaryTouch.press.isPressed;
+            if (touch != null && IsFinished && touch.primaryTouch.press.wasPressedThisFrame)
+            {
+                close?.Invoke();
+                return;
+            }
             var fast = (keyboard != null && (keyboard.spaceKey.isPressed || keyboard.enterKey.isPressed)) ||
-                       (mouse != null && mouse.leftButton.isPressed) || (pad != null && pad.buttonSouth.isPressed);
+                       (mouse != null && mouse.leftButton.isPressed) || (pad != null && pad.buttonSouth.isPressed) || touching;
             var speed = ScrollSpeed * (fast ? FastMultiplier : 1f);
             if (mouse != null)
                 scroll -= mouse.scroll.ReadValue().y * WheelStep;

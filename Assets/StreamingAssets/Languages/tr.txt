@@ -1455,6 +1455,7 @@ menu.story = Hikâye
 # Jenerik (ana menü, sağ alt)
 credits.button = Jenerik
 credits.hint = Hızlandırmak için basılı tut  -  Esc: Geri
+credits.hint.touch = Hızlandırmak için basılı tut  -  Bitince dokun: Geri
 credits.a_game_by = bir oyunu
 credits.design = Tasarım ve Programlama
 credits.music = Müzik
