@@ -23,6 +23,12 @@ namespace ShardsOfTheRealm.EditorTools
         };
 
         public const string Runesmith = "Runesmith";
+
+        /// <summary>
+        /// Büyücünün her sandık kartı iki alt sınıftan birine ait (SHA-216): Büyü Gücü Elementçi'nin, Hızlı Söz
+        /// Rünbilimci'nin; kartın köşesinde o alt sınıfın arması görünür.
+        /// </summary>
+        public static string SubclassOfCounterpart(string mageId) => mageId == "quick_word" ? Runesmith : Elementalist;
         public const string Elementalist = "Elementalist";
 
         private static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";
@@ -158,7 +164,7 @@ namespace ShardsOfTheRealm.EditorTools
                 }
                 mage.category = UpgradeCategory.General;
                 mage.classId = PlayerUpgrades.MageClassId;
-                mage.subclass = string.Empty;
+                mage.subclass = SubclassOfCounterpart(mageId);
                 if (mage.icon == null)
                     mage.icon = AssetDatabase.LoadAssetAtPath<Sprite>(DungeonSceneBuilder.UpgradeIconPath(mageId));
                 mage.Validate();

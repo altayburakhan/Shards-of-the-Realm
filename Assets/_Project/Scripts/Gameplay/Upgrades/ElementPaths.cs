@@ -15,6 +15,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public const string IdPrefix = "element_path_";
         /// <summary>Teklif ağırlığı çarpanı: her sandıkta değil, ara sıra.</summary>
         public const float OfferWeight = 0.5f;
+        /// <summary>Yol kartlarının alt sınıfı (UpgradeDefinition.subclass).</summary>
+        public const string Subclass = "Elementalist";
 
         private static readonly (string id, MagicElement[] combo, bool triple)[] Paths =
         {
@@ -128,6 +130,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     var card = UpgradeDefinition.Create(IdPrefix + id, id);
                     card.category = UpgradeCategory.Class;
                     card.classId = PlayerUpgrades.MageClassId;
+                    // Element birleşimi Elementçi'nin işi: kartta onun arması görünür (SHA-216).
+                    card.subclass = Subclass;
                     card.maxStacks = 1;
                     card.icon = MageCasting.ElementIcon(result);
                     card.description = string.Empty;

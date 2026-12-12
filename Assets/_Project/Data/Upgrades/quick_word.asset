@@ -18,7 +18,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 0919babc9bdee9a4b8f9c93351572ede, type: 3}
   category: 0
   classId: mage
-  subclass: 
+  subclass: Runesmith
   tiers: []
   modifiers:
   - stat: 3
