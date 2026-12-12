@@ -143,14 +143,17 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             return ShieldBlockChanceByTier[index];
         }
 
-        /// <summary>Bu tierde etkinin değeri: temel değer + tierin eklemesi (yoksa 0).</summary>
+        /// <summary>
+        /// Bu tierde etkinin değeri: temel değer + tierin eklemesi (yoksa 0). Sabit hasar etkileri bölümle büyür
+        /// (EffectDamageScale).
+        /// </summary>
         public float EffectValue(EquipmentEffect effect, EquipmentTier tier)
         {
             var total = Sum(effects, effect);
             var index = (int)tier;
             if (tiers != null && index >= 0 && index < tiers.Length && tiers[index] != null)
                 total += Sum(tiers[index].effects, effect);
-            return total;
+            return EffectDamageScale.Apply(effect, total);
         }
 
         private static float Sum(List<EquipmentEffectValue> list, EquipmentEffect effect)
