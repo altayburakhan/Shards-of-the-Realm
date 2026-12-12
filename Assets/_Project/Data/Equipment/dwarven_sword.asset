@@ -51,7 +51,7 @@ MonoBehaviour:
     - effect: 172
       value: -1
     - effect: 174
-      value: 15
+      value: 30
     - effect: 175
       value: 1
     - effect: 177
@@ -64,7 +64,7 @@ MonoBehaviour:
     - effect: 172
       value: -1
     - effect: 174
-      value: 40
+      value: 45
     - effect: 175
       value: 1.5
     - effect: 177

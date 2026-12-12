@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: studded_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: studded_boots
+  classId: 
   displayName: "\xC7ivili \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}
@@ -37,21 +38,21 @@ MonoBehaviour:
       value: 1.01
     effects:
     - effect: 275
-      value: 3
+      value: 6
   - modifiers:
     - stat: 1
       operation: 1
       value: 1.02
     effects:
     - effect: 275
-      value: 5
+      value: 8
   - modifiers:
     - stat: 1
       operation: 1
       value: 1.03
     effects:
     - effect: 275
-      value: 6
+      value: 10
     - effect: 278
       value: 2
   - modifiers:
@@ -60,11 +61,11 @@ MonoBehaviour:
       value: 1.04
     effects:
     - effect: 275
-      value: 8
+      value: 12
     - effect: 276
       value: 2
     - effect: 277
-      value: 2
+      value: 3
     - effect: 278
       value: 2
     - effect: 279

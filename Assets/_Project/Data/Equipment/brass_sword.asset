@@ -51,7 +51,7 @@ MonoBehaviour:
     - effect: 105
       value: 0.05
     - effect: 107
-      value: 10
+      value: 25
     - effect: 108
       value: 0.5
     - effect: 109
@@ -64,9 +64,9 @@ MonoBehaviour:
     - effect: 105
       value: 0.1
     - effect: 106
-      value: 10
+      value: 15
     - effect: 107
-      value: 35
+      value: 40
     - effect: 108
       value: 1
     - effect: 109

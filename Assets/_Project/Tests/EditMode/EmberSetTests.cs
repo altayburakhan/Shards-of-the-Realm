@@ -27,7 +27,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(3, effects.EmberStacks(main));
             Assert.AreEqual(0, effects.EmberStacks(other), "Yalnız ana hedef");
             Swing(effects, main, other);
-            Assert.AreEqual(94, main.Current, "4. yükte 6 hasarla patlar");
+            Assert.AreEqual(90, main.Current, "4. yükte 10 hasarla patlar");
             Assert.AreEqual(0, effects.EmberStacks(main), "Yükler sıfırlanır");
 
             equipment.Equip(Load("ember_sword"), EquipmentTier.Blue);
@@ -41,7 +41,7 @@ namespace ShardsOfTheRealm.Tests
             Player(out var equipment, out var effects);
             var enemy = Enemy(Origin + Vector2.right, 500);
             equipment.Equip(Load("ember_sword"), EquipmentTier.Orange);
-            Assert.AreEqual(40, effects.EmberBurst(enemy), "30 + azami canın %2'si (10)");
+            Assert.AreEqual(42, effects.EmberBurst(enemy), "32 + azami canın %2'si (10)");
         }
 
         [Test]

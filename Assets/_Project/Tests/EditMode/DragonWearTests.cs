@@ -32,7 +32,7 @@ namespace ShardsOfTheRealm.Tests
             var near = Enemy(Origin + new Vector2(2f, 0f));
             burning.TakeDamage(new DamageInfo(1000, Vector2.right));
             Invoke(wear, "DragonOnEnemyDeath", burning);
-            Assert.AreEqual(near.Max - 12, near.Current, "Patlama 12");
+            Assert.AreEqual(near.Max - 22, near.Current, "Patlama 22");
             Assert.IsTrue(Burn.IsBurningNow(near), "Turuncu: patlama yakar");
         }
 

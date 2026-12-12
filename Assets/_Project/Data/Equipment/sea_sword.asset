@@ -48,7 +48,7 @@ MonoBehaviour:
     - effect: 123
       value: 6
     - effect: 124
-      value: 8
+      value: 15
     - effect: 125
       value: 1
     - effect: 126
@@ -61,7 +61,7 @@ MonoBehaviour:
     - effect: 123
       value: 5
     - effect: 124
-      value: 15
+      value: 22
     - effect: 125
       value: 2
     - effect: 126
@@ -78,7 +78,7 @@ MonoBehaviour:
     - effect: 123
       value: 5
     - effect: 124
-      value: 30
+      value: 35
     - effect: 125
       value: 4
     - effect: 126

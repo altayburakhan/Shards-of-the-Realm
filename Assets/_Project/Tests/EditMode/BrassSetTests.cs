@@ -25,7 +25,7 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(Load("brass_sword"), EquipmentTier.Orange);
             effects.OnSwordHit(enemy, 100);
             Assert.AreEqual(89, enemy.Current, "Turuncuda %15: önceki 40 -> 6");
-            Assert.AreEqual(90, near.Current, "Turuncuda yakındakilere 10");
+            Assert.AreEqual(85, near.Current, "Turuncuda yakındakilere 15");
         }
 
         [Test]
@@ -39,7 +39,7 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(Load("brass_sword"), EquipmentTier.Purple);
             Assert.AreEqual(EquipmentEffects.SwordSpecial.SoundWave, effects.Special);
             Assert.AreEqual(1, effects.SoundWave(Origin, Vector2.right));
-            Assert.AreEqual(90, ahead.Current, "10 hasar");
+            Assert.AreEqual(75, ahead.Current, "25 hasar");
             Assert.IsTrue(ahead.GetComponent<Stagger>().IsStunned, "Sersemler");
             Assert.AreEqual(100, behind.Current);
         }

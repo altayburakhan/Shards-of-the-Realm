@@ -73,12 +73,12 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(Load("elven_sword"), EquipmentTier.Purple);
             Assert.AreEqual(EquipmentEffects.SwordSpecial.ElfDash, effects.Special);
             Assert.AreEqual(1, effects.ElfDash(Vector2.right), "3 birimlik yoldaki düşman");
-            Assert.AreEqual(90, onPath.Current, "10 hasar");
+            Assert.AreEqual(80, onPath.Current, "20 hasar");
             Assert.AreEqual(100, beyond.Current);
 
             equipment.Equip(Load("elven_sword"), EquipmentTier.Orange);
             Assert.AreEqual(2, effects.ElfDash(Vector2.right), "Turuncuda 4.5 birim");
-            Assert.AreEqual(70, onPath.Current, "20 hasar");
+            Assert.AreEqual(50, onPath.Current, "30 hasar");
         }
 
         [Test]

@@ -29,7 +29,7 @@ MonoBehaviour:
   modifiers: []
   effects:
   - effect: 89
-    value: 0.05
+    value: 0.1
   ability: 0
   chestChanceBonus: 0
   tierGlow: 1
@@ -43,6 +43,8 @@ MonoBehaviour:
     effects:
     - effect: 86
       value: 0.15
+    - effect: 89
+      value: 0.019999996
   - modifiers:
     - stat: 0
       operation: 0
@@ -50,6 +52,8 @@ MonoBehaviour:
     effects:
     - effect: 86
       value: 0.25
+    - effect: 89
+      value: 0.050000004
   - modifiers:
     - stat: 0
       operation: 0
@@ -59,6 +63,8 @@ MonoBehaviour:
       value: 0.4
     - effect: 87
       value: 0.6
+    - effect: 89
+      value: 0.080000006
   - modifiers:
     - stat: 0
       operation: 0
@@ -70,4 +76,6 @@ MonoBehaviour:
       value: 1
     - effect: 88
       value: 1
+    - effect: 89
+      value: 0.12
   hasTiers: 1

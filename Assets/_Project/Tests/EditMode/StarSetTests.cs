@@ -26,13 +26,13 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(5, effects.StarEnergy, "Her saldırı 1 enerji");
             Assert.AreEqual(100, target.Current, "Henüz patlama yok");
             Swing(effects, target);
-            Assert.AreEqual(95, target.Current, "Dolunca sonraki saldırı 5 ek hasar");
-            Assert.AreEqual(98, near.Current, "Yakındakilere yarısı (2)");
+            Assert.AreEqual(90, target.Current, "Dolunca sonraki saldırı 10 ek hasar");
+            Assert.AreEqual(95, near.Current, "Yakındakilere yarısı (5)");
             Assert.AreEqual(0, effects.StarEnergy);
 
             equipment.Equip(Load("star_sword"), EquipmentTier.Orange);
             Assert.AreEqual(3, effects.StarEnergyMax, "Turuncuda 3 saldırıda dolar");
-            Assert.AreEqual(30f, equipment.Effect(EquipmentEffect.StarBurstDamage), 0.01f);
+            Assert.AreEqual(32f, equipment.Effect(EquipmentEffect.StarBurstDamage), 0.01f);
         }
 
         [Test]

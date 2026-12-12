@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: studded_leather
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: studded_leather
+  classId: 
   displayName: "\xC7ivili Deri Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}
@@ -37,34 +38,34 @@ MonoBehaviour:
       value: 5
     effects:
     - effect: 265
-      value: 3
+      value: 5
   - modifiers:
     - stat: 39
       operation: 0
       value: 10
     effects:
     - effect: 265
-      value: 5
+      value: 7
   - modifiers:
     - stat: 39
       operation: 0
       value: 15
     effects:
     - effect: 265
-      value: 6
+      value: 9
     - effect: 266
       value: 0.5
     - effect: 268
       value: 2
     - effect: 269
-      value: 2
+      value: 3
   - modifiers:
     - stat: 39
       operation: 0
       value: 20
     effects:
     - effect: 265
-      value: 8
+      value: 12
     - effect: 266
       value: 1
     - effect: 267
@@ -72,5 +73,5 @@ MonoBehaviour:
     - effect: 268
       value: 3
     - effect: 269
-      value: 3
+      value: 4
   hasTiers: 1

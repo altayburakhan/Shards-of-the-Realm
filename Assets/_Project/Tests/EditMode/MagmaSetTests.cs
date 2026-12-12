@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.Tests
             var burn = enemy.GetComponent<Burn>();
             Assert.IsTrue(burn.IsBurning);
             Assert.AreEqual(2f, burn.Remaining, 0.01f, "Temel 2 sn");
-            Assert.AreEqual(2, burn.DamagePerTick, "Saniyede 2 hasar");
+            Assert.AreEqual(4, burn.DamagePerTick, "Saniyede 4 hasar");
 
             equipment.Equip(Load("magma_sword"), EquipmentTier.Blue);
             effects.OnSwordHit(enemy, 5);
@@ -37,14 +37,14 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(Load("magma_sword"), EquipmentTier.Purple);
             Assert.AreEqual(EquipmentEffects.SwordSpecial.MagmaSpray, effects.Special);
             Assert.AreEqual(1, effects.MagmaSpray(Origin, Vector2.right));
-            Assert.AreEqual(85, ahead.Current, "15 hasar");
+            Assert.AreEqual(75, ahead.Current, "25 hasar");
             Assert.AreEqual(3f, ahead.GetComponent<Burn>().Remaining, 0.01f, "3 sn yanar");
             Assert.AreEqual(100, behind.Current);
             Assert.IsNotNull(Object.FindAnyObjectByType<EffectFlipbook>(), "Magma efekti");
 
             equipment.Equip(Load("magma_sword"), EquipmentTier.Orange);
             effects.MagmaSpray(Origin, Vector2.right);
-            Assert.AreEqual(65, ahead.Current, "Turuncuda 20 hasar");
+            Assert.AreEqual(40, ahead.Current, "Turuncuda 35 hasar");
             Assert.AreEqual(6f, ahead.GetComponent<Burn>().Remaining, 0.01f, "Yanana eklenir: 3 + 3");
         }
 
@@ -57,7 +57,7 @@ namespace ShardsOfTheRealm.Tests
             effects.OnBlocked(HitFrom(attacker));
             var burn = attacker.GetComponent<Burn>();
             Assert.AreEqual(2f, burn.Remaining, 0.01f);
-            Assert.AreEqual(1, burn.DamagePerTick, "Saniyede 1 hasar");
+            Assert.AreEqual(3, burn.DamagePerTick, "Saniyede 3 hasar");
             equipment.Equip(Load("magma_shield"), EquipmentTier.Blue);
             effects.OnBlocked(HitFrom(attacker));
             Assert.AreEqual(3f, burn.Remaining, 0.01f, "Mavide 3 sn");

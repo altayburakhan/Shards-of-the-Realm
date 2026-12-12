@@ -53,7 +53,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(4f, equipment.Effect(EquipmentEffect.RiftEveryHits), "Turuncuda her 4. vuruş");
             effects.OpenRift(at);
             Assert.AreEqual(1, effects.CloseRiftsNow());
-            Assert.AreEqual(85, mid.Current, "Kapanırken 15 hasar");
+            Assert.AreEqual(75, mid.Current, "Kapanırken 25 hasar");
         }
 
         [Test]

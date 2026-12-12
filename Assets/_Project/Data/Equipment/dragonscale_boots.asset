@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: dragonscale_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: dragonscale_boots
+  classId: 
   displayName: "Ejder Pulu \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}
@@ -39,7 +40,7 @@ MonoBehaviour:
     - effect: 406
       value: 2
     - effect: 407
-      value: 2
+      value: 4
   - modifiers:
     - stat: 1
       operation: 1
@@ -51,7 +52,7 @@ MonoBehaviour:
     - effect: 406
       value: 2
     - effect: 407
-      value: 3
+      value: 5
   - modifiers:
     - stat: 1
       operation: 1
@@ -63,7 +64,7 @@ MonoBehaviour:
     - effect: 406
       value: 3
     - effect: 407
-      value: 3
+      value: 6
     - effect: 408
       value: 0.1
     - effect: 409
@@ -79,7 +80,7 @@ MonoBehaviour:
     - effect: 406
       value: 3
     - effect: 407
-      value: 4
+      value: 8
     - effect: 408
       value: 0.1
     - effect: 409

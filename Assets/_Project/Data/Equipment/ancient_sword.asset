@@ -74,7 +74,7 @@ MonoBehaviour:
     - effect: 147
       value: 0.25
     - effect: 146
-      value: 15
+      value: 20
     - effect: 148
       value: 5
   hasTiers: 1

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: plate_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: plate_boots
+  classId: 
   displayName: "Levha \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}
@@ -37,14 +38,14 @@ MonoBehaviour:
       value: 1.01
     effects:
     - effect: 352
-      value: 4
+      value: 8
   - modifiers:
     - stat: 1
       operation: 1
       value: 1.02
     effects:
     - effect: 352
-      value: 6
+      value: 11
     - effect: 353
       value: 0.2
   - modifiers:
@@ -53,7 +54,7 @@ MonoBehaviour:
       value: 1.03
     effects:
     - effect: 352
-      value: 8
+      value: 14
     - effect: 353
       value: 0.2
     - effect: 355
@@ -64,7 +65,7 @@ MonoBehaviour:
       value: 1.04
     effects:
     - effect: 352
-      value: 12
+      value: 18
     - effect: 354
       value: 0.3
     - effect: 355

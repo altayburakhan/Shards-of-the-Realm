@@ -48,7 +48,7 @@ MonoBehaviour:
     - effect: 63
       value: 0.15
     - effect: 64
-      value: 8
+      value: 12
     - effect: 65
       value: 2
   - modifiers:
@@ -61,7 +61,7 @@ MonoBehaviour:
     - effect: 63
       value: 0.25
     - effect: 64
-      value: 8
+      value: 15
     - effect: 65
       value: 3
     - effect: 66
@@ -80,7 +80,7 @@ MonoBehaviour:
     - effect: 63
       value: 0.35
     - effect: 64
-      value: 8
+      value: 20
     - effect: 65
       value: 5
     - effect: 66

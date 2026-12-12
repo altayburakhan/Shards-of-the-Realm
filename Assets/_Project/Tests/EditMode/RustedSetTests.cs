@@ -17,14 +17,14 @@ namespace ShardsOfTheRealm.Tests
             effects.OnSwordHit(enemy, 5);
             var rot = enemy.GetComponent<Rot>();
             Assert.AreEqual(2f, rot.Remaining, 0.01f, "Temel 2 sn");
-            Assert.AreEqual(1, rot.DamagePerTick);
+            Assert.AreEqual(3, rot.DamagePerTick);
 
             equipment.Equip(Load("rusted_sword"), EquipmentTier.Orange);
             effects.OnSwordHit(enemy, 5);
             Assert.AreEqual(6f, rot.Remaining, 0.01f, "Turuncuda 6 sn");
-            Assert.AreEqual(4, rot.DamagePerTick, "saniyede 4");
+            Assert.AreEqual(9, rot.DamagePerTick, "saniyede 9");
             rot.Tick(1f);
-            Assert.AreEqual(96, enemy.Current, "Çürüme hasarı");
+            Assert.AreEqual(91, enemy.Current, "Çürüme hasarı");
         }
 
         [Test]

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: iron_gauntlets
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: iron_gauntlets
+  classId: 
   displayName: Demir Eldiven
   slot: 4
   weaponSprite: {fileID: 0}
@@ -37,14 +38,14 @@ MonoBehaviour:
       value: 1.01
     effects:
     - effect: 330
-      value: 4
+      value: 8
   - modifiers:
     - stat: 3
       operation: 1
       value: 1.02
     effects:
     - effect: 330
-      value: 6
+      value: 11
     - effect: 331
       value: 0.2
   - modifiers:
@@ -53,7 +54,7 @@ MonoBehaviour:
       value: 1.03
     effects:
     - effect: 330
-      value: 8
+      value: 14
     - effect: 331
       value: 0.3
     - effect: 333
@@ -64,7 +65,7 @@ MonoBehaviour:
       value: 1.04
     effects:
     - effect: 330
-      value: 12
+      value: 18
     - effect: 331
       value: 0.5
     - effect: 332

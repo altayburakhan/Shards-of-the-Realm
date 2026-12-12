@@ -43,9 +43,9 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(Load("storm_sword"), EquipmentTier.Blue);
             Assert.AreEqual(0.20f, equipment.Effect(EquipmentEffect.ChainLightningChance), 0.001f, "Zincir %10 artar");
             Assert.AreEqual(3, effects.LightningStrike(row[0]), "Hedef ve en yakın 2 düşman");
-            Assert.AreEqual(92, row[0].Current, "8 ek hasar");
-            Assert.AreEqual(96, row[1].Current, "Yarısı");
-            Assert.AreEqual(96, row[2].Current);
+            Assert.AreEqual(88, row[0].Current, "12 ek hasar");
+            Assert.AreEqual(94, row[1].Current, "Yarısı");
+            Assert.AreEqual(94, row[2].Current);
             Assert.AreEqual(100, row[3].Current);
         }
 

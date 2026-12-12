@@ -31,6 +31,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             EquipmentEffect.WearSetRivetBleedDamage, EquipmentEffect.HoleBleedDamage, EquipmentEffect.SpikeStepDamage,
             EquipmentEffect.SpikeStepBleedDamage, EquipmentEffect.SparkDamage, EquipmentEffect.ArcDamage,
             EquipmentEffect.StaticDamage,
+            // SHA-214: unutulanlar.
+            EquipmentEffect.UndeadKillBlast, EquipmentEffect.IronBashDamage, EquipmentEffect.QuakeDamage,
+            EquipmentEffect.DragonBurnDamage, EquipmentEffect.FireTrailDamage, EquipmentEffect.BurnDeathBlast,
+            EquipmentEffect.RivetThorns, EquipmentEffect.ShardShatterDamage,
         };
 
         public static bool IsScaled(EquipmentEffect effect) => Scaled.Contains(effect);

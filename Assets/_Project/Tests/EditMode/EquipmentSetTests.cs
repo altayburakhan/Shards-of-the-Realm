@@ -178,7 +178,7 @@ namespace ShardsOfTheRealm.Tests
 
             equipment.Equip(Load("meteorite_sword"), EquipmentTier.Blue);
             Assert.AreEqual(1, effects.TrapBlast(center));
-            Assert.AreEqual(near.Max - 2, near.Current, "Mavi: 2 birimde 2 hasar");
+            Assert.AreEqual(near.Max - 15, near.Current, "Mavi: 2 birimde 15 hasar");
             Assert.AreEqual(far.Max, far.Current, "Menzil dışı hasar almaz");
         }
 

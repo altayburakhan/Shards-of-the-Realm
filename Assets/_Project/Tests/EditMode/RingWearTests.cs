@@ -20,8 +20,8 @@ namespace ShardsOfTheRealm.Tests
             var target = Enemy(Origin + Vector2.right);
             var near = Enemy(Origin + new Vector2(2f, 0f));
             Invoke(wear, "RingOnHit", target);
-            Assert.AreEqual(target.Max - 24, target.Current, "3 Kıvılcım x 8");
-            Assert.AreEqual(near.Max - 12, near.Current, "Yakındakine yarısı");
+            Assert.AreEqual(target.Max - 45, target.Current, "3 Kıvılcım x 15");
+            Assert.AreEqual(near.Max - 22, near.Current, "Yakındakine yarısı");
             Assert.AreEqual(0, wear.Sparks);
             Invoke(wear, "RingOnHurt", new DamageInfo(5, Vector2.down, kind: DamageKind.Lightning), false);
             Assert.AreEqual(1, wear.Sparks, "Yıldırım hasarı hemen Kıvılcım (sayaçta da biri)");
@@ -55,7 +55,7 @@ namespace ShardsOfTheRealm.Tests
                 Invoke(wear, "RingOnHit", target);
             Assert.AreEqual(near.Max, near.Current);
             Invoke(wear, "RingOnHit", target);
-            Assert.AreEqual(near.Max - 8, near.Current, "Turuncu: her 4. isabette 8");
+            Assert.AreEqual(near.Max - 15, near.Current, "Turuncu: her 4. isabette 15");
         }
     }
 }

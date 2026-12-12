@@ -38,7 +38,7 @@ namespace ShardsOfTheRealm.Tests
             effects.OnAttacked(1);
             effects.OnSwordHit(enemy, 5);
             Assert.AreEqual(100 - 40, enemy.Current);
-            Assert.AreEqual(100 - 15, near.Current, "Yakındakine 15");
+            Assert.AreEqual(100 - 20, near.Current, "Yakındakine 20");
             Assert.AreEqual(100, far.Current);
         }
 

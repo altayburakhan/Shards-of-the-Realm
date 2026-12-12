@@ -68,7 +68,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(EquipmentEffects.SwordSpecial.BloodWave, effects.Special);
             var before = health.Current;
             Assert.AreEqual(1, effects.BloodWave(Origin, Vector2.right));
-            Assert.AreEqual(80, ahead.Current, "20 hasar");
+            Assert.AreEqual(70, ahead.Current, "30 hasar");
             Assert.AreEqual(before + 2, health.Current, "Hasarın %10'u can");
         }
 

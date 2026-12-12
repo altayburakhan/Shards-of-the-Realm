@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: crystal_armor
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: crystal_armor
+  classId: 
   displayName: "Kristal Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}
@@ -71,7 +72,7 @@ MonoBehaviour:
     - effect: 413
       value: 15
     - effect: 414
-      value: 10
+      value: 15
     - effect: 416
       value: 1
   - modifiers:
@@ -89,7 +90,7 @@ MonoBehaviour:
     - effect: 413
       value: 12
     - effect: 414
-      value: 15
+      value: 22
     - effect: 415
       value: 0.3
     - effect: 416

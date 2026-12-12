@@ -20,7 +20,7 @@ namespace ShardsOfTheRealm.Tests
             effects.OnSwordHit(enemy, 5);
             var disease = enemy.GetComponent<Disease>();
             Assert.AreEqual(6f, disease.Remaining, 0.01f);
-            Assert.AreEqual(4, disease.DamagePerTick);
+            Assert.AreEqual(9, disease.DamagePerTick);
         }
 
         [Test]

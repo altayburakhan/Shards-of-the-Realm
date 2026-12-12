@@ -132,10 +132,10 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockCritChance, 0.05f)), ShadowShieldTiers());
                 case "magma_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.HitBurnSeconds, 2f),
-                        Effect(EquipmentEffect.HitBurnDamage, 2f)), MagmaSwordTiers());
+                        Effect(EquipmentEffect.HitBurnDamage, 4f)), MagmaSwordTiers());
                 case "magma_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockBurnSeconds, 2f),
-                        Effect(EquipmentEffect.BlockBurnDamage, 1f)), MagmaShieldTiers());
+                        Effect(EquipmentEffect.BlockBurnDamage, 3f)), MagmaShieldTiers());
                 case "void_sword":
                     return WithTiers(item, VoidSwordTiers());
                 case "void_shield":
@@ -161,14 +161,14 @@ namespace ShardsOfTheRealm.EditorTools
                 case "bone_sword":
                     return WithTiers(item, BoneSwordTiers());
                 case "bone_shield":
-                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.CorpseSkeletonChance, 0.05f)), BoneShieldTiers());
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.CorpseSkeletonChance, 0.1f)), BoneShieldTiers());
                 case "rusted_sword":
-                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 1f)),
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 3f)),
                         RustedSwordTiers());
                 case "rusted_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.RotDamageReduction, 0.05f)), RustedShieldTiers());
                 case "star_sword":
-                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.StarBurstDamage, 5f),
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.StarBurstDamage, 10f),
                         Effect(EquipmentEffect.StarEnergyMax, 5f)), StarSwordTiers());
                 case "star_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.KillShieldPoints, 1f),
@@ -186,7 +186,7 @@ namespace ShardsOfTheRealm.EditorTools
                 case "sea_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockPushDistance, 1f)), SeaShieldTiers());
                 case "ember_sword":
-                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.EmberBurstDamage, 6f)), EmberSwordTiers());
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.EmberBurstDamage, 10f)), EmberSwordTiers());
                 case "ember_shield":
                     return WithTiers(item, EmberShieldTiers());
                 case "swamp_sword":
@@ -231,10 +231,10 @@ namespace ShardsOfTheRealm.EditorTools
                 case "dwarven_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.DwarvenBlockStunEvery, 3f)), DwarvenShieldTiers());
                 case "thorn_sword":
-                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornDamage, 1f)), ThornSwordTiers());
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornDamage, 3f)), ThornSwordTiers());
                 case "thorn_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornBleedSeconds, 1f),
-                        Effect(EquipmentEffect.ThornBleedDamage, 1f)), ThornShieldTiers());
+                        Effect(EquipmentEffect.ThornBleedDamage, 2f)), ThornShieldTiers());
                 case "ghost_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.GhostPassEnemies, 1f)), GhostSwordTiers());
                 case "ghost_shield":
@@ -264,7 +264,7 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(Damage(22f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 2f),
                 Effect(EquipmentEffect.VoidStepDistance, 5f), Effect(EquipmentEffect.SetShieldPerPull, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RiftEveryHits, 4f), Effect(EquipmentEffect.RiftRadius, 2f),
-                Effect(EquipmentEffect.RiftCloseDamage, 15f), Effect(EquipmentEffect.VoidStepDistance, 5f),
+                Effect(EquipmentEffect.RiftCloseDamage, 25f), Effect(EquipmentEffect.VoidStepDistance, 5f),
                 Effect(EquipmentEffect.SetShieldPerPull, 5f)),
         };
 
@@ -297,10 +297,10 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(Damage(8f))),
             Tier(Mods(Damage(14f), AttackSpeed(0.08f))),
             Tier(Mods(Damage(21f), AttackSpeed(0.20f)), Effect(EquipmentEffect.ElfDashDistance, 3f),
-                Effect(EquipmentEffect.ElfDashDamage, 10f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
+                Effect(EquipmentEffect.ElfDashDamage, 20f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
             Tier(Mods(Damage(28f), AttackSpeed(0.30f)), Effect(EquipmentEffect.ElfDashDistance, 4.5f),
-                Effect(EquipmentEffect.ElfDashDamage, 20f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.25f),
+                Effect(EquipmentEffect.ElfDashDamage, 30f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.25f),
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 3f)),
         };
 
@@ -319,14 +319,14 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Tier(Mods(Damage(9f))),
             Tier(Mods(Damage(15f)), Effect(EquipmentEffect.ChainLightningChance, 0.10f),
-                Effect(EquipmentEffect.LightningStrikeChance, 0.15f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
+                Effect(EquipmentEffect.LightningStrikeChance, 0.15f), Effect(EquipmentEffect.LightningStrikeDamage, 12f),
                 Effect(EquipmentEffect.LightningStrikeJumps, 2f)),
             Tier(Mods(Damage(22f)), Effect(EquipmentEffect.ChainLightningChance, 0.20f),
-                Effect(EquipmentEffect.LightningStrikeChance, 0.25f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
+                Effect(EquipmentEffect.LightningStrikeChance, 0.25f), Effect(EquipmentEffect.LightningStrikeDamage, 15f),
                 Effect(EquipmentEffect.LightningStrikeJumps, 3f), Effect(EquipmentEffect.StormSurgeBonus, 0.20f),
                 Effect(EquipmentEffect.StormSurgeSeconds, 6f), Effect(EquipmentEffect.SetChainLinkSeconds, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ChainLightningChance, 0.30f),
-                Effect(EquipmentEffect.LightningStrikeChance, 0.35f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
+                Effect(EquipmentEffect.LightningStrikeChance, 0.35f), Effect(EquipmentEffect.LightningStrikeDamage, 20f),
                 Effect(EquipmentEffect.LightningStrikeJumps, 5f), Effect(EquipmentEffect.StormSurgeBonus, 0.30f),
                 Effect(EquipmentEffect.StormSurgeSeconds, 10f), Effect(EquipmentEffect.SetChainLinkSeconds, 5f)),
         };
@@ -350,10 +350,10 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Tier(Mods(Damage(9f))),
             Tier(Mods(Damage(15f)), Effect(EquipmentEffect.Lifesteal, 0.03f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.Lifesteal, 0.07f), Effect(EquipmentEffect.BloodWaveDamage, 20f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.Lifesteal, 0.07f), Effect(EquipmentEffect.BloodWaveDamage, 30f),
                 Effect(EquipmentEffect.BloodWaveHeal, 0.10f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.3f),
                 Effect(EquipmentEffect.SetLowHealthReduction, 0.10f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.Lifesteal, 0.10f), Effect(EquipmentEffect.BloodWaveDamage, 35f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.Lifesteal, 0.10f), Effect(EquipmentEffect.BloodWaveDamage, 45f),
                 Effect(EquipmentEffect.BloodWaveHeal, 0.15f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.5f),
                 Effect(EquipmentEffect.SetLowHealthReduction, 0.20f)),
         };
@@ -387,23 +387,23 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] BoneShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.15f)),
-            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.25f)),
-            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.40f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.CorpseSkeletonChance, 0.02f), Effect(EquipmentEffect.CompanionAttackSpeed, 0.15f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.CorpseSkeletonChance, 0.05f), Effect(EquipmentEffect.CompanionAttackSpeed, 0.25f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.CorpseSkeletonChance, 0.08f), Effect(EquipmentEffect.CompanionAttackSpeed, 0.40f),
                 Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.60f)),
-            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.50f),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CorpseSkeletonChance, 0.12f), Effect(EquipmentEffect.CompanionAttackSpeed, 0.50f),
                 Effect(EquipmentEffect.SetCompanionAttackSpeed, 1f), Effect(EquipmentEffect.SetCompanionHealth, 1f)),
         };
 
-        // Paslı: çürüme temel 2 sn, saniyede 1; tier değerleri temelin üstüne (listede toplam).
+        // Paslı: çürüme temel 2 sn, saniyede 3; tier değerleri temelin üstüne (listede toplam).
         public static TierValues[] RustedSwordTiers() => new[]
         {
-            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.RotSeconds, 1f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 1f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.RotDamage, 1f), Effect(EquipmentEffect.RotSeconds, 1f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 2f),
                 Effect(EquipmentEffect.RotSpreadTargets, 1f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.RotSeconds, 3f), Effect(EquipmentEffect.RotDamage, 2f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.RotSeconds, 3f), Effect(EquipmentEffect.RotDamage, 4f),
                 Effect(EquipmentEffect.RotSpreadTargets, 1f), Effect(EquipmentEffect.SetRotDamageReduction, 0.10f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RotSeconds, 4f), Effect(EquipmentEffect.RotDamage, 3f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RotSeconds, 4f), Effect(EquipmentEffect.RotDamage, 6f),
                 Effect(EquipmentEffect.RotSpreadTargets, 99f), Effect(EquipmentEffect.SetRotDamageReduction, 0.20f)),
         };
 
@@ -424,10 +424,10 @@ namespace ShardsOfTheRealm.EditorTools
         public static TierValues[] StarSwordTiers() => new[]
         {
             Tier(Mods(Damage(9f)), Effect(EquipmentEffect.StarBurstDamage, 3f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.StarBurstDamage, 5f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.StarBurstDamage, 15f), Effect(EquipmentEffect.StarEnergyMax, -1f),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.StarBurstDamage, 6f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.StarBurstDamage, 12f), Effect(EquipmentEffect.StarEnergyMax, -1f),
                 Effect(EquipmentEffect.StarFallDamage, 25f), Effect(EquipmentEffect.SetShieldPerStarBurst, 1f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.StarBurstDamage, 25f), Effect(EquipmentEffect.StarEnergyMax, -2f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.StarBurstDamage, 22f), Effect(EquipmentEffect.StarEnergyMax, -2f),
                 Effect(EquipmentEffect.StarFallDamage, 40f), Effect(EquipmentEffect.SetShieldPerStarBurst, 3f),
                 Effect(EquipmentEffect.SetShieldPointCap, 20f)),
         };
@@ -449,10 +449,10 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Tier(Mods(Damage(9f))),
             Tier(Mods(Damage(15f)), Effect(EquipmentEffect.EchoPercent, 0.03f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.EchoPercent, 0.05f), Effect(EquipmentEffect.SoundWaveDamage, 10f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.EchoPercent, 0.05f), Effect(EquipmentEffect.SoundWaveDamage, 25f),
                 Effect(EquipmentEffect.SoundWaveStun, 0.5f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 3f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EchoPercent, 0.10f), Effect(EquipmentEffect.EchoNearbyDamage, 10f),
-                Effect(EquipmentEffect.SoundWaveDamage, 35f), Effect(EquipmentEffect.SoundWaveStun, 1f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EchoPercent, 0.10f), Effect(EquipmentEffect.EchoNearbyDamage, 15f),
+                Effect(EquipmentEffect.SoundWaveDamage, 40f), Effect(EquipmentEffect.SoundWaveStun, 1f),
                 Effect(EquipmentEffect.SetEchoDisarmSeconds, 6f)),
         };
 
@@ -470,12 +470,12 @@ namespace ShardsOfTheRealm.EditorTools
         public static TierValues[] HolySwordTiers() => new[]
         {
             Tier(Mods(Damage(6f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 15f),
                 Effect(EquipmentEffect.UndeadKillHeal, 3f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 20f),
                 Effect(EquipmentEffect.UndeadKillHeal, 5f), Effect(EquipmentEffect.UndeadFearRadius, 6f),
                 Effect(EquipmentEffect.SetUndeadDamageReduction, 0.5f)),
-            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 25f),
                 Effect(EquipmentEffect.UndeadKillHeal, 10f), Effect(EquipmentEffect.UndeadFearRadius, 8f),
                 Effect(EquipmentEffect.SetUndeadDamageReduction, 1f)),
         };
@@ -498,12 +498,12 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Tier(Mods(Damage(8f)), Effect(EquipmentEffect.WaterStackMax, 8f), Effect(EquipmentEffect.WaterRegenPerSecond, 1f),
                 Effect(EquipmentEffect.WaterRegenSeconds, 3f)),
-            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.WaterStackMax, 6f), Effect(EquipmentEffect.WaterBurstDamage, 8f),
+            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.WaterStackMax, 6f), Effect(EquipmentEffect.WaterBurstDamage, 15f),
                 Effect(EquipmentEffect.WaterRegenPerSecond, 1f), Effect(EquipmentEffect.WaterRegenSeconds, 5f)),
-            Tier(Mods(Damage(19f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 15f),
+            Tier(Mods(Damage(19f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 22f),
                 Effect(EquipmentEffect.WaterRegenPerSecond, 2f), Effect(EquipmentEffect.WaterRegenSeconds, 5f),
                 Effect(EquipmentEffect.WaterJetDamage, 25f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
-            Tier(Mods(Damage(25f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 30f),
+            Tier(Mods(Damage(25f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 35f),
                 Effect(EquipmentEffect.WaterRegenPerSecond, 4f), Effect(EquipmentEffect.WaterRegenSeconds, 6f),
                 Effect(EquipmentEffect.WaterJetDamage, 40f), Effect(EquipmentEffect.SetWaterRegenSeconds, 3f)),
         };
@@ -519,11 +519,11 @@ namespace ShardsOfTheRealm.EditorTools
         // Kor: köz patlaması temel 6 (10/15/22/30).
         public static TierValues[] EmberSwordTiers() => new[]
         {
-            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.EmberBurstDamage, 4f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.EmberBurstDamage, 9f), Effect(EquipmentEffect.EmberAllTargets, 1f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.EmberBurstDamage, 16f), Effect(EquipmentEffect.EmberAllTargets, 1f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.EmberBurstDamage, 3f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.EmberBurstDamage, 7f), Effect(EquipmentEffect.EmberAllTargets, 1f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.EmberBurstDamage, 14f), Effect(EquipmentEffect.EmberAllTargets, 1f),
                 Effect(EquipmentEffect.SetEmberBoost, 0.10f), Effect(EquipmentEffect.SetEmberBoostSeconds, 3f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EmberBurstDamage, 24f), Effect(EquipmentEffect.EmberBurstMaxHealth, 0.02f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EmberBurstDamage, 22f), Effect(EquipmentEffect.EmberBurstMaxHealth, 0.02f),
                 Effect(EquipmentEffect.EmberAllTargets, 1f), Effect(EquipmentEffect.SetEmberBoost, 0.20f),
                 Effect(EquipmentEffect.SetEmberBoostSeconds, 4f)),
         };
@@ -540,13 +540,13 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] SwampSwordTiers() => new[]
         {
-            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.DiseaseSeconds, 3f), Effect(EquipmentEffect.DiseaseDamage, 1f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.DiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseDamage, 2f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.DiseaseSeconds, 3f), Effect(EquipmentEffect.DiseaseDamage, 4f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.DiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseDamage, 5f),
                 Effect(EquipmentEffect.DiseaseSpreadTargets, 1f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.DiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseDamage, 3f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.DiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseDamage, 7f),
                 Effect(EquipmentEffect.DiseaseSpreadTargets, 99f), Effect(EquipmentEffect.DiseaseSpreadRadius, 3f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseDamage, 4f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseDamage, 9f),
                 Effect(EquipmentEffect.DiseaseSpreadTargets, 99f), Effect(EquipmentEffect.DiseaseSpreadRadius, 5f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
         };
@@ -683,9 +683,9 @@ namespace ShardsOfTheRealm.EditorTools
         {
             Tier(Mods(Damage(9f))),
             Tier(Mods(Damage(15f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 15f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 30f),
                 Effect(EquipmentEffect.DwarfSlamStun, 1f), Effect(EquipmentEffect.SetStunnedDamageBonus, 0.15f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 40f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 45f),
                 Effect(EquipmentEffect.DwarfSlamStun, 1.5f), Effect(EquipmentEffect.SetStunnedDamageBonus, 0.25f)),
         };
 
@@ -702,24 +702,24 @@ namespace ShardsOfTheRealm.EditorTools
         // Diken: tier değerleri tabana eklenir (kalkan kanaması taban 1 sn, saniyede 1).
         public static TierValues[] ThornSwordTiers() => new[]
         {
-            Tier(Mods(Damage(9f))),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.ThornSlow, 0.15f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.ThornSlow, 0.50f), Effect(EquipmentEffect.ThornAttackerDamage, 3f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.ThornDamage, 1f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.ThornDamage, 2f), Effect(EquipmentEffect.ThornSlow, 0.15f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.ThornDamage, 3f), Effect(EquipmentEffect.ThornSlow, 0.50f), Effect(EquipmentEffect.ThornAttackerDamage, 8f),
                 Effect(EquipmentEffect.SetThornSpikeDamage, 10f), Effect(EquipmentEffect.SetThornPoisonSeconds, 2f),
                 Effect(EquipmentEffect.SetThornPoisonDamage, 2f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ThornSlow, 0.80f), Effect(EquipmentEffect.ThornAttackerDamage, 10f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ThornDamage, 5f), Effect(EquipmentEffect.ThornSlow, 0.80f), Effect(EquipmentEffect.ThornAttackerDamage, 12f),
                 Effect(EquipmentEffect.SetThornSpikeDamage, 20f), Effect(EquipmentEffect.SetThornPoisonSeconds, 4f),
                 Effect(EquipmentEffect.SetThornPoisonDamage, 6f)),
         };
 
         public static TierValues[] ThornShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f)),
-            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f), Effect(EquipmentEffect.ThornBleedAttackSlow, 0.50f)),
-            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.ThornBleedSeconds, 2f), Effect(EquipmentEffect.ThornBleedDamage, 1f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.ThornBleedDamage, 1f), Effect(EquipmentEffect.ThornBleedSeconds, 1f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.ThornBleedDamage, 1f), Effect(EquipmentEffect.ThornBleedSeconds, 1f), Effect(EquipmentEffect.ThornBleedAttackSlow, 0.50f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.ThornBleedSeconds, 2f), Effect(EquipmentEffect.ThornBleedDamage, 2f),
                 Effect(EquipmentEffect.ThornBleedAttackSlow, 0.60f), Effect(EquipmentEffect.SetThornSpikeDamage, 10f),
                 Effect(EquipmentEffect.SetThornPoisonSeconds, 2f), Effect(EquipmentEffect.SetThornPoisonDamage, 2f)),
-            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.ThornBleedSeconds, 4f), Effect(EquipmentEffect.ThornBleedDamage, 3f),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.ThornBleedSeconds, 4f), Effect(EquipmentEffect.ThornBleedDamage, 4f),
                 Effect(EquipmentEffect.ThornBleedAttackSlow, 0.80f), Effect(EquipmentEffect.SetThornSpikeDamage, 20f),
                 Effect(EquipmentEffect.SetThornPoisonSeconds, 4f), Effect(EquipmentEffect.SetThornPoisonDamage, 6f)),
         };
@@ -770,7 +770,7 @@ namespace ShardsOfTheRealm.EditorTools
             Tier(Mods(Damage(22f)), Effect(EquipmentEffect.AncientSwordSeconds, 3f), Effect(EquipmentEffect.AncientBonusDamage, 28f),
                 Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.SetAncientHazardImmunity, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.AncientSwordSeconds, 2f), Effect(EquipmentEffect.AncientBonusDamage, 40f),
-                Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.AncientSplashDamage, 15f),
+                Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.AncientSplashDamage, 20f),
                 Effect(EquipmentEffect.SetAncientHazardImmunity, 5f)),
         };
 
@@ -833,21 +833,21 @@ namespace ShardsOfTheRealm.EditorTools
         // Magma: yanma süresi temel 2 sn; maviden itibaren +1 (3 sn).
         public static TierValues[] MagmaSwordTiers() => new[]
         {
-            Tier(Mods(Damage(9f))),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitBurnSeconds, 1f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 15f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.HitBurnDamage, 1f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitBurnDamage, 2f), Effect(EquipmentEffect.HitBurnSeconds, 1f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.HitBurnDamage, 4f), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 25f),
                 Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.02f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 20f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitBurnDamage, 6f), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 35f),
                 Effect(EquipmentEffect.MagmaSprayExtends, 1f), Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.03f)),
         };
 
         public static TierValues[] MagmaShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(25f))),
-            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f)),
-            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BlockBurnDamage, 1f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockBurnDamage, 2f), Effect(EquipmentEffect.BlockBurnSeconds, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockBurnDamage, 3f), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
                 Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.02f)),
-            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockBurnDamage, 5f), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
                 Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.03f)),
         };
 
@@ -922,10 +922,10 @@ namespace ShardsOfTheRealm.EditorTools
         public static TierValues[] MeteoriteSwordTiers() => new[]
         {
             Tier(Mods(Damage(6f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.TrapBlastRadius, 2f), Effect(EquipmentEffect.TrapBlastDamage, 2f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 10f),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.TrapBlastRadius, 2f), Effect(EquipmentEffect.TrapBlastDamage, 15f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 25f),
                 Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.2f)),
-            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 20f),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 40f),
                 Effect(EquipmentEffect.TrapBlastChain, 1f), Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.3f)),
         };
 
@@ -1605,63 +1605,63 @@ namespace ShardsOfTheRealm.EditorTools
                 };
                 case "studded_leather": return new[]
                 {
-                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.RivetThorns, 3f)),
-                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.RivetThorns, 5f)),
-                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.RivetThorns, 6f), E(EquipmentEffect.RivetBlockFraction, 0.5f),
-                        E(EquipmentEffect.WearSetRivetBleedSeconds, 2f), E(EquipmentEffect.WearSetRivetBleedDamage, 2f)),
-                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.RivetThorns, 8f), E(EquipmentEffect.RivetBlockFraction, 1f),
+                    Tier(Mods(ArmorPoints(5f)), E(EquipmentEffect.RivetThorns, 5f)),
+                    Tier(Mods(ArmorPoints(10f)), E(EquipmentEffect.RivetThorns, 7f)),
+                    Tier(Mods(ArmorPoints(15f)), E(EquipmentEffect.RivetThorns, 9f), E(EquipmentEffect.RivetBlockFraction, 0.5f),
+                        E(EquipmentEffect.WearSetRivetBleedSeconds, 2f), E(EquipmentEffect.WearSetRivetBleedDamage, 3f)),
+                    Tier(Mods(ArmorPoints(20f)), E(EquipmentEffect.RivetThorns, 12f), E(EquipmentEffect.RivetBlockFraction, 1f),
                         E(EquipmentEffect.RivetArmorPierce, 0.15f),
-                        E(EquipmentEffect.WearSetRivetBleedSeconds, 3f), E(EquipmentEffect.WearSetRivetBleedDamage, 3f)),
+                        E(EquipmentEffect.WearSetRivetBleedSeconds, 3f), E(EquipmentEffect.WearSetRivetBleedDamage, 4f)),
                 };
                 case "studded_gloves": return new[]
                 {
                     Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.HolePierce, 0.03f), E(EquipmentEffect.HoleMax, 3f)),
                     Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.HolePierce, 0.04f), E(EquipmentEffect.HoleMax, 3f)),
                     Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.HolePierce, 0.05f), E(EquipmentEffect.HoleMax, 3f),
-                        E(EquipmentEffect.HoleBleedSeconds, 2f), E(EquipmentEffect.HoleBleedDamage, 2f), E(EquipmentEffect.WearSetHoleThorns, 2f)),
+                        E(EquipmentEffect.HoleBleedSeconds, 2f), E(EquipmentEffect.HoleBleedDamage, 3f), E(EquipmentEffect.WearSetHoleThorns, 2f)),
                     Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.HolePierce, 0.06f), E(EquipmentEffect.HoleMax, 4f),
-                        E(EquipmentEffect.HoleBleedSeconds, 3f), E(EquipmentEffect.HoleBleedDamage, 3f), E(EquipmentEffect.WearSetHoleThorns, 3f)),
+                        E(EquipmentEffect.HoleBleedSeconds, 3f), E(EquipmentEffect.HoleBleedDamage, 4f), E(EquipmentEffect.WearSetHoleThorns, 3f)),
                 };
                 case "studded_boots": return new[]
                 {
-                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.SpikeStepDamage, 3f)),
-                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.SpikeStepDamage, 5f)),
-                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.SpikeStepDamage, 6f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f)),
-                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.SpikeStepDamage, 8f), E(EquipmentEffect.SpikeStepBleedSeconds, 2f),
-                        E(EquipmentEffect.SpikeStepBleedDamage, 2f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f),
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.SpikeStepDamage, 6f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.SpikeStepDamage, 8f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.SpikeStepDamage, 10f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f)),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.SpikeStepDamage, 12f), E(EquipmentEffect.SpikeStepBleedSeconds, 2f),
+                        E(EquipmentEffect.SpikeStepBleedDamage, 3f), E(EquipmentEffect.WearSetSpikeThornsMultiplier, 2f),
                         E(EquipmentEffect.WearSetSpikeHoles, 1f)),
                 };
                 case "ring_mail": return new[]
                 {
                     Tier(Mods(ArmorPoints(5f), Resist(PlayerStat.LightningResistance, 0.10f)),
-                        E(EquipmentEffect.SparkEveryHits, 5f), E(EquipmentEffect.SparkDamage, 4f)),
+                        E(EquipmentEffect.SparkEveryHits, 5f), E(EquipmentEffect.SparkDamage, 8f)),
                     Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.LightningResistance, 0.15f)),
-                        E(EquipmentEffect.SparkEveryHits, 4f), E(EquipmentEffect.SparkDamage, 4f)),
+                        E(EquipmentEffect.SparkEveryHits, 4f), E(EquipmentEffect.SparkDamage, 10f)),
                     Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.LightningResistance, 0.20f)),
-                        E(EquipmentEffect.SparkEveryHits, 4f), E(EquipmentEffect.SparkDamage, 6f), E(EquipmentEffect.SparkJumps, 1f),
+                        E(EquipmentEffect.SparkEveryHits, 4f), E(EquipmentEffect.SparkDamage, 12f), E(EquipmentEffect.SparkJumps, 1f),
                         E(EquipmentEffect.WearSetSparkBlocks, 1f)),
                     Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.LightningResistance, 0.30f)),
-                        E(EquipmentEffect.SparkEveryHits, 3f), E(EquipmentEffect.SparkDamage, 8f), E(EquipmentEffect.SparkJumps, 2f),
+                        E(EquipmentEffect.SparkEveryHits, 3f), E(EquipmentEffect.SparkDamage, 15f), E(EquipmentEffect.SparkJumps, 2f),
                         E(EquipmentEffect.SparkOnLightningHurt, 1f), E(EquipmentEffect.WearSetSparkBlocks, 1f),
                         E(EquipmentEffect.WearSetSparkFullSpeed, 0.10f)),
                 };
                 case "ring_mail_gloves": return new[]
                 {
-                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.ArcEveryHits, 6f), E(EquipmentEffect.ArcDamage, 4f), E(EquipmentEffect.ArcTargets, 1f)),
-                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.ArcEveryHits, 5f), E(EquipmentEffect.ArcDamage, 5f), E(EquipmentEffect.ArcTargets, 1f)),
-                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.ArcEveryHits, 5f), E(EquipmentEffect.ArcDamage, 6f), E(EquipmentEffect.ArcTargets, 2f),
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.ArcEveryHits, 6f), E(EquipmentEffect.ArcDamage, 8f), E(EquipmentEffect.ArcTargets, 1f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.ArcEveryHits, 5f), E(EquipmentEffect.ArcDamage, 10f), E(EquipmentEffect.ArcTargets, 1f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.ArcEveryHits, 5f), E(EquipmentEffect.ArcDamage, 12f), E(EquipmentEffect.ArcTargets, 2f),
                         E(EquipmentEffect.WearSetArcSparkHits, 1f)),
-                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.ArcEveryHits, 4f), E(EquipmentEffect.ArcDamage, 8f), E(EquipmentEffect.ArcTargets, 2f),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.ArcEveryHits, 4f), E(EquipmentEffect.ArcDamage, 15f), E(EquipmentEffect.ArcTargets, 2f),
                         E(EquipmentEffect.ArcStunWeak, 0.3f), E(EquipmentEffect.WearSetArcSparks, 1f)),
                 };
                 case "ring_mail_boots": return new[]
                 {
-                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.StaticEveryUnits, 8f), E(EquipmentEffect.StaticDamage, 4f)),
-                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.StaticEveryUnits, 6f), E(EquipmentEffect.StaticDamage, 5f)),
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.StaticEveryUnits, 8f), E(EquipmentEffect.StaticDamage, 8f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.StaticEveryUnits, 6f), E(EquipmentEffect.StaticDamage, 10f)),
                     Tier(Mods(MoveSpeed(0.03f), Resist(PlayerStat.LightningResistance, 0.05f)), E(EquipmentEffect.StaticEveryUnits, 6f),
-                        E(EquipmentEffect.StaticDamage, 6f), E(EquipmentEffect.WearSetStaticSparks, 1f)),
+                        E(EquipmentEffect.StaticDamage, 12f), E(EquipmentEffect.WearSetStaticSparks, 1f)),
                     Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.LightningResistance, 0.10f)), E(EquipmentEffect.StaticEveryUnits, 5f),
-                        E(EquipmentEffect.StaticDamage, 8f), E(EquipmentEffect.StaticJumps, 1f), E(EquipmentEffect.WearSetStaticSparks, 1f),
+                        E(EquipmentEffect.StaticDamage, 15f), E(EquipmentEffect.StaticJumps, 1f), E(EquipmentEffect.WearSetStaticSparks, 1f),
                         E(EquipmentEffect.WearSetStaticSpeed, 0.10f)),
                 };
                 case "scale_mail": return new[]
@@ -1734,11 +1734,11 @@ namespace ShardsOfTheRealm.EditorTools
                 };
                 case "iron_gauntlets": return new[]
                 {
-                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.IronBashDamage, 4f)),
-                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.IronBashDamage, 6f), E(EquipmentEffect.IronBashStun, 0.2f)),
-                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.IronBashDamage, 8f), E(EquipmentEffect.IronBashStun, 0.3f),
+                    Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.IronBashDamage, 8f)),
+                    Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.IronBashDamage, 11f), E(EquipmentEffect.IronBashStun, 0.2f)),
+                    Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.IronBashDamage, 14f), E(EquipmentEffect.IronBashStun, 0.3f),
                         E(EquipmentEffect.WearSetDeflectGrit, 3f)),
-                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.IronBashDamage, 12f), E(EquipmentEffect.IronBashStun, 0.5f),
+                    Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.IronBashDamage, 18f), E(EquipmentEffect.IronBashStun, 0.5f),
                         E(EquipmentEffect.IronBashHeal, 2f), E(EquipmentEffect.WearSetDeflectGrit, 3f), E(EquipmentEffect.WearSetDeflectChance, 0.10f)),
                 };
                 case "iron_boots": return new[]
@@ -1776,11 +1776,11 @@ namespace ShardsOfTheRealm.EditorTools
                 };
                 case "plate_boots": return new[]
                 {
-                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.QuakeDamage, 4f)),
-                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.QuakeDamage, 6f), E(EquipmentEffect.QuakeSlow, 0.20f)),
-                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.QuakeDamage, 8f), E(EquipmentEffect.QuakeSlow, 0.20f),
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.QuakeDamage, 8f)),
+                    Tier(Mods(MoveSpeed(0.02f)), E(EquipmentEffect.QuakeDamage, 11f), E(EquipmentEffect.QuakeSlow, 0.20f)),
+                    Tier(Mods(MoveSpeed(0.03f)), E(EquipmentEffect.QuakeDamage, 14f), E(EquipmentEffect.QuakeSlow, 0.20f),
                         E(EquipmentEffect.WearSetBulwarkKeep, 0.5f)),
-                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.QuakeDamage, 12f), E(EquipmentEffect.QuakeStun, 0.3f),
+                    Tier(Mods(MoveSpeed(0.04f)), E(EquipmentEffect.QuakeDamage, 18f), E(EquipmentEffect.QuakeStun, 0.3f),
                         E(EquipmentEffect.WearSetBulwarkKeep, 1f)),
                 };
                 case "knight_armor": return new[]
@@ -1851,12 +1851,12 @@ namespace ShardsOfTheRealm.EditorTools
                 {
                     Tier(Mods(ArmorPoints(5f), Resist(PlayerStat.FireResistance, 0.20f))),
                     Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.FireResistance, 0.30f)), E(EquipmentEffect.DragonIgnite, 0.10f),
-                        E(EquipmentEffect.DragonBurnSeconds, 2f), E(EquipmentEffect.DragonBurnDamage, 3f)),
+                        E(EquipmentEffect.DragonBurnSeconds, 2f), E(EquipmentEffect.DragonBurnDamage, 4f)),
                     Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.FireResistance, 0.40f)), E(EquipmentEffect.DragonIgnite, 0.15f),
-                        E(EquipmentEffect.DragonBurnSeconds, 2f), E(EquipmentEffect.DragonBurnDamage, 3f), E(EquipmentEffect.BurningGuard, 0.10f),
+                        E(EquipmentEffect.DragonBurnSeconds, 2f), E(EquipmentEffect.DragonBurnDamage, 5f), E(EquipmentEffect.BurningGuard, 0.10f),
                         E(EquipmentEffect.WearSetBurnSpread, 1f)),
                     Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.FireResistance, 0.50f)), E(EquipmentEffect.DragonIgnite, 0.20f),
-                        E(EquipmentEffect.DragonBurnSeconds, 3f), E(EquipmentEffect.DragonBurnDamage, 3f), E(EquipmentEffect.BurningGuard, 0.10f),
+                        E(EquipmentEffect.DragonBurnSeconds, 3f), E(EquipmentEffect.DragonBurnDamage, 6f), E(EquipmentEffect.BurningGuard, 0.10f),
                         E(EquipmentEffect.DragonRoar, 25f), E(EquipmentEffect.WearSetBurnSpread, 2f)),
                 };
                 case "dragonscale_gauntlets": return new[]
@@ -1864,20 +1864,20 @@ namespace ShardsOfTheRealm.EditorTools
                     Tier(Mods(AttackSpeed(0.01f)), E(EquipmentEffect.BurningDamage, 0.08f)),
                     Tier(Mods(AttackSpeed(0.02f)), E(EquipmentEffect.BurningDamage, 0.12f), E(EquipmentEffect.BurnExtend, 1f)),
                     Tier(Mods(AttackSpeed(0.03f)), E(EquipmentEffect.BurningDamage, 0.15f), E(EquipmentEffect.BurnExtend, 1f),
-                        E(EquipmentEffect.BurnDeathBlast, 8f), E(EquipmentEffect.WearSetDragonIgnite, 0.05f)),
+                        E(EquipmentEffect.BurnDeathBlast, 15f), E(EquipmentEffect.WearSetDragonIgnite, 0.05f)),
                     Tier(Mods(AttackSpeed(0.04f)), E(EquipmentEffect.BurningDamage, 0.20f), E(EquipmentEffect.BurnExtend, 1f),
-                        E(EquipmentEffect.BurnDeathBlast, 12f), E(EquipmentEffect.BurnDeathIgnite, 1f),
+                        E(EquipmentEffect.BurnDeathBlast, 22f), E(EquipmentEffect.BurnDeathIgnite, 1f),
                         E(EquipmentEffect.WearSetDragonIgnite, 0.10f), E(EquipmentEffect.WearSetRoarDamage, 10f)),
                 };
                 case "dragonscale_boots": return new[]
                 {
-                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.FireTrailSeconds, 2f), E(EquipmentEffect.FireTrailDamage, 2f)),
+                    Tier(Mods(MoveSpeed(0.01f)), E(EquipmentEffect.FireTrailSeconds, 2f), E(EquipmentEffect.FireTrailDamage, 4f)),
                     Tier(Mods(MoveSpeed(0.02f), Resist(PlayerStat.FireResistance, 0.10f)), E(EquipmentEffect.FireTrailSeconds, 2f),
-                        E(EquipmentEffect.FireTrailDamage, 3f)),
+                        E(EquipmentEffect.FireTrailDamage, 5f)),
                     Tier(Mods(MoveSpeed(0.03f), Resist(PlayerStat.FireResistance, 0.10f)), E(EquipmentEffect.FireTrailSeconds, 3f),
-                        E(EquipmentEffect.FireTrailDamage, 3f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f)),
+                        E(EquipmentEffect.FireTrailDamage, 6f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f)),
                     Tier(Mods(MoveSpeed(0.04f), Resist(PlayerStat.FireResistance, 0.15f)), E(EquipmentEffect.FireTrailSeconds, 3f),
-                        E(EquipmentEffect.FireTrailDamage, 4f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f),
+                        E(EquipmentEffect.FireTrailDamage, 8f), E(EquipmentEffect.FireTrailSpeed, 0.10f), E(EquipmentEffect.WearSetDragonBurnSeconds, 1f),
                         E(EquipmentEffect.WearSetRoarRadius, 1f)),
                 };
                 case "crystal_armor": return new[]
@@ -1887,10 +1887,10 @@ namespace ShardsOfTheRealm.EditorTools
                     Tier(Mods(ArmorPoints(10f), Resist(PlayerStat.WaterResistance, 0.10f)), E(EquipmentEffect.ShardCount, 1f),
                         E(EquipmentEffect.ShardAbsorb, 0.5f), E(EquipmentEffect.ShardRegrow, 15f)),
                     Tier(Mods(ArmorPoints(15f), Resist(PlayerStat.WaterResistance, 0.15f)), E(EquipmentEffect.ShardCount, 2f),
-                        E(EquipmentEffect.ShardAbsorb, 0.5f), E(EquipmentEffect.ShardRegrow, 15f), E(EquipmentEffect.ShardShatterDamage, 10f),
+                        E(EquipmentEffect.ShardAbsorb, 0.5f), E(EquipmentEffect.ShardRegrow, 15f), E(EquipmentEffect.ShardShatterDamage, 15f),
                         E(EquipmentEffect.WearSetShardInvulnerable, 1f)),
                     Tier(Mods(ArmorPoints(20f), Resist(PlayerStat.WaterResistance, 0.20f)), E(EquipmentEffect.ShardCount, 2f),
-                        E(EquipmentEffect.ShardAbsorb, 1f), E(EquipmentEffect.ShardRegrow, 12f), E(EquipmentEffect.ShardShatterDamage, 15f),
+                        E(EquipmentEffect.ShardAbsorb, 1f), E(EquipmentEffect.ShardRegrow, 12f), E(EquipmentEffect.ShardShatterDamage, 22f),
                         E(EquipmentEffect.ShardShatterSlow, 0.30f), E(EquipmentEffect.WearSetShardInvulnerable, 1.5f)),
                 };
                 case "crystal_gauntlets": return new[]

@@ -39,8 +39,8 @@ namespace ShardsOfTheRealm.Tests
             var behind = Enemy(Origin + Vector2.left * 2f);
             equipment.Equip(Load("dwarven_sword"), EquipmentTier.Orange);
             Assert.AreEqual(2, effects.DwarfSlam(Origin, Vector2.right));
-            Assert.AreEqual(60, inFront.Current, "Turuncuda 40");
-            Assert.AreEqual(460, boss.Current);
+            Assert.AreEqual(55, inFront.Current, "Turuncuda 45");
+            Assert.AreEqual(455, boss.Current);
             Assert.IsTrue(EquipmentEffects.IsStunnedNow(inFront));
             Assert.IsFalse(EquipmentEffects.IsStunnedNow(boss), "Boss sersemlemez");
             Assert.AreEqual(100, behind.Current);

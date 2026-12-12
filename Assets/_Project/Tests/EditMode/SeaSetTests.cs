@@ -27,7 +27,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(6, effects.WaterStacks, "Mavide 6 yük");
             Assert.AreEqual(0, effects.WaterRegenPerSecondNow);
             Swing(effects, target);
-            Assert.AreEqual(92, target.Current, "Dolunca sonraki saldırı 8 ek hasar");
+            Assert.AreEqual(85, target.Current, "Dolunca sonraki saldırı 15 ek hasar");
             Assert.AreEqual(1, effects.WaterRegenPerSecondNow, "Su Yenilemesi saniyede 1");
             var before = health.Current;
             Assert.AreEqual(1, effects.TickWaterRegen(true));

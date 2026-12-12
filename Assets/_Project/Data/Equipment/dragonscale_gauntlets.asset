@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: dragonscale_gauntlets
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: dragonscale_gauntlets
+  classId: 
   displayName: Ejder Pulu Eldiven
   slot: 4
   weaponSprite: {fileID: 0}
@@ -57,7 +58,7 @@ MonoBehaviour:
     - effect: 401
       value: 1
     - effect: 402
-      value: 8
+      value: 15
     - effect: 404
       value: 0.05
   - modifiers:
@@ -70,7 +71,7 @@ MonoBehaviour:
     - effect: 401
       value: 1
     - effect: 402
-      value: 12
+      value: 22
     - effect: 403
       value: 1
     - effect: 404

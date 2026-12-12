@@ -34,7 +34,7 @@ MonoBehaviour:
   - effect: 36
     value: 2
   - effect: 37
-    value: 1
+    value: 3
   ability: 0
   chestChanceBonus: 0
   tierGlow: 1
@@ -45,7 +45,9 @@ MonoBehaviour:
     - stat: 0
       operation: 0
       value: 25
-    effects: []
+    effects:
+    - effect: 37
+      value: 1
   - modifiers:
     - stat: 0
       operation: 0
@@ -53,6 +55,8 @@ MonoBehaviour:
     effects:
     - effect: 36
       value: 1
+    - effect: 37
+      value: 2
   - modifiers:
     - stat: 0
       operation: 0
@@ -64,6 +68,8 @@ MonoBehaviour:
       value: 1
     - effect: 39
       value: 0.02
+    - effect: 37
+      value: 3
   - modifiers:
     - stat: 0
       operation: 0
@@ -75,4 +81,6 @@ MonoBehaviour:
       value: 1
     - effect: 39
       value: 0.03
+    - effect: 37
+      value: 5
   hasTiers: 1

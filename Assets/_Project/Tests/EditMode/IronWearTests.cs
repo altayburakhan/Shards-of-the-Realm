@@ -34,7 +34,7 @@ namespace ShardsOfTheRealm.Tests
             health.TakeDamageOverTime(10, null);
             var enemy = Enemy(Origin + Vector2.right);
             Invoke(wear, "OnBashHit", enemy, 5);
-            Assert.AreEqual(enemy.Max - 12, enemy.Current, "Turuncu: +12");
+            Assert.AreEqual(enemy.Max - 18, enemy.Current, "Turuncu: +18");
             Assert.AreEqual(92, health.Current, "Vurulan başına 2 can");
         }
 

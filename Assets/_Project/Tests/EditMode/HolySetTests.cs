@@ -63,7 +63,7 @@ namespace ShardsOfTheRealm.Tests
             var before = health.Current;
             var otherBefore = other.Current;
             Assert.AreEqual(1, effects.HolyOnKill(undead), "Çevredeki ölümsüze vurur");
-            Assert.AreEqual(otherBefore - 10, other.Current, "10 hasar");
+            Assert.AreEqual(otherBefore - 15, other.Current, "15 hasar");
             Assert.AreEqual(before + 3, health.Current, "Ölümsüz öldürmek 3 can");
         }
 

@@ -46,7 +46,7 @@ MonoBehaviour:
     - effect: 114
       value: 8
     - effect: 115
-      value: 10
+      value: 15
     - effect: 116
       value: 3
   - modifiers:
@@ -57,7 +57,7 @@ MonoBehaviour:
     - effect: 114
       value: 8
     - effect: 115
-      value: 10
+      value: 20
     - effect: 116
       value: 5
     - effect: 117
@@ -72,7 +72,7 @@ MonoBehaviour:
     - effect: 114
       value: 8
     - effect: 115
-      value: 10
+      value: 25
     - effect: 116
       value: 10
     - effect: 117

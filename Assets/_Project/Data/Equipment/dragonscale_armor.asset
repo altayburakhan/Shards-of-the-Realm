@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: dragonscale_armor
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: dragonscale_armor
+  classId: 
   displayName: "Ejder Pulu Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}
@@ -52,7 +53,7 @@ MonoBehaviour:
     - effect: 395
       value: 2
     - effect: 396
-      value: 3
+      value: 4
   - modifiers:
     - stat: 39
       operation: 0
@@ -66,7 +67,7 @@ MonoBehaviour:
     - effect: 395
       value: 2
     - effect: 396
-      value: 3
+      value: 5
     - effect: 397
       value: 0.1
     - effect: 399
@@ -84,7 +85,7 @@ MonoBehaviour:
     - effect: 395
       value: 3
     - effect: 396
-      value: 3
+      value: 6
     - effect: 397
       value: 0.1
     - effect: 398

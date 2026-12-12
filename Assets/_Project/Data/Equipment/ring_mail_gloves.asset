@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ring_mail_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: ring_mail_gloves
+  classId: 
   displayName: "Halkal\u0131 Eldiven"
   slot: 4
   weaponSprite: {fileID: 0}
@@ -39,7 +40,7 @@ MonoBehaviour:
     - effect: 286
       value: 6
     - effect: 287
-      value: 4
+      value: 8
     - effect: 288
       value: 1
   - modifiers:
@@ -50,7 +51,7 @@ MonoBehaviour:
     - effect: 286
       value: 5
     - effect: 287
-      value: 5
+      value: 10
     - effect: 288
       value: 1
   - modifiers:
@@ -61,7 +62,7 @@ MonoBehaviour:
     - effect: 286
       value: 5
     - effect: 287
-      value: 6
+      value: 12
     - effect: 288
       value: 2
     - effect: 290
@@ -74,7 +75,7 @@ MonoBehaviour:
     - effect: 286
       value: 4
     - effect: 287
-      value: 8
+      value: 15
     - effect: 288
       value: 2
     - effect: 289

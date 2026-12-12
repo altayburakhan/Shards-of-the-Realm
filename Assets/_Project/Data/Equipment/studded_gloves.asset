@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: studded_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: studded_gloves
+  classId: 
   displayName: "\xC7ivili Eldiven"
   slot: 4
   weaponSprite: {fileID: 0}
@@ -61,7 +62,7 @@ MonoBehaviour:
     - effect: 272
       value: 2
     - effect: 273
-      value: 2
+      value: 3
     - effect: 274
       value: 2
   - modifiers:
@@ -76,7 +77,7 @@ MonoBehaviour:
     - effect: 272
       value: 3
     - effect: 273
-      value: 3
+      value: 4
     - effect: 274
       value: 3
   hasTiers: 1

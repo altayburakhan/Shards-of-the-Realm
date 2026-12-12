@@ -37,7 +37,7 @@ MonoBehaviour:
     - effect: 137
       value: 3
     - effect: 138
-      value: 1
+      value: 4
   - modifiers:
     - stat: 2
       operation: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     - effect: 137
       value: 4
     - effect: 138
-      value: 2
+      value: 5
     - effect: 139
       value: 1
   - modifiers:
@@ -57,7 +57,7 @@ MonoBehaviour:
     - effect: 137
       value: 5
     - effect: 138
-      value: 3
+      value: 7
     - effect: 139
       value: 99
     - effect: 140
@@ -72,7 +72,7 @@ MonoBehaviour:
     - effect: 137
       value: 6
     - effect: 138
-      value: 4
+      value: 9
     - effect: 139
       value: 99
     - effect: 140

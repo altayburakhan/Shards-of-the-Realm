@@ -16,7 +16,7 @@ namespace ShardsOfTheRealm.Tests
             var wear = Wear(player);
             var enemy = Enemy(Origin + Vector2.right);
             Invoke(wear, "RivetOnHurt", new DamageInfo(10, Vector2.left, 0f, enemy.gameObject));
-            Assert.AreEqual(enemy.Max - 8, enemy.Current, "Turuncu: 8 geri teper");
+            Assert.AreEqual(enemy.Max - 12, enemy.Current, "Turuncu: 12 geri teper");
             Assert.Greater(DamageResistances.Of(enemy, DamageType.Physical) * -1f, 0.1f, "Zırh Delme: fiziksel direnç düşer");
 
             var far = Enemy(Origin + new Vector2(6f, 0f));
