@@ -155,6 +155,20 @@ namespace ShardsOfTheRealm.UI
             Center(goldLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(12f, 2f), new Vector2(size.x - 80f, size.y));
             PixelTextEffect.Apply(goldLabel);
             RefreshGold();
+            BuildBestiaryButton(size.y);
+        }
+
+        /// <summary>Altın çipinin altında tombul yuvarlak düğme, içinde canavar kitabı: Canavar Ansiklopedisi (SHA-212).</summary>
+        private void BuildBestiaryButton(float chipHeight)
+        {
+            const float size = 88f;
+            var button = ChunkyArt.MakeButton(home, "Bestiary", new Vector2(0f, 1f),
+                new Vector2(20f + size * 0.5f, -20f - chipHeight - 14f - size * 0.5f), Vector2.one * size, ChunkyArt.Violet, true,
+                size / ChunkyArt.RoundPixels, out var face);
+            var icon = HudFactory.Icon(face, "Icon", HomeSprite("home_tab_bestiary"), Vector2.one * 64f);
+            icon.raycastTarget = false;
+            icon.rectTransform.anchoredPosition = new Vector2(0f, size * 0.06f);
+            button.onClick.AddListener(() => BestiaryScreen.Open());
         }
 
         public void RefreshGold()

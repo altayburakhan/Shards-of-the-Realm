@@ -307,7 +307,9 @@ namespace ShardsOfTheRealm.UI
             foreach (var glow in glowImages)
                 if (glow != null)
                     glow.sprite = PixelSprites.Glow;
-            menuHovers = System.Array.ConvertAll(new[] { startButton, campButton, smithyButton, storyButton, quitButton, creditsButton },
+            EnsureBestiaryButton();
+            LayoutMenuButtons();
+            menuHovers = System.Array.ConvertAll(new[] { startButton, campButton, smithyButton, storyButton, bestiaryButton, quitButton, creditsButton },
                 b => b != null ? b.GetComponent<MenuButton>() : null);
             bannerHovers = System.Array.ConvertAll(classCards, c => c != null ? c.GetComponent<MenuButton>() : null);
             startButton.onClick.RemoveAllListeners();
@@ -534,6 +536,7 @@ namespace ShardsOfTheRealm.UI
                     if (fade != null)
                         fade.transform.SetAsLastSibling();
                 }
+                EnsureBestiaryButton();
                 LayoutMenuButtons();
                 return;
             }
@@ -625,13 +628,37 @@ namespace ShardsOfTheRealm.UI
             campButton = CreateMenuButton(panel, "Camp", "menu.camp", 1);
             smithyButton = CreateMenuButton(panel, "Smithy", "menu.smithy", 2);
             storyButton = CreateMenuButton(panel, "Story", "menu.story", 3);
-            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 4);
+            quitButton = CreateMenuButton(panel, "Quit", "menu.quit", 5);
+            EnsureBestiaryButton();
         }
+
+        /// <summary>
+        /// Canavar Ansiklopedisi düğmesi (SHA-212): Hikâye ile Çık arasında. Çalışma anında kurulur (sahnede kayıtlı
+        /// değilse); sahnede aynı adla varsa o kullanılır.
+        /// </summary>
+        private void EnsureBestiaryButton()
+        {
+            if (bestiaryButton != null || mainPanel == null && quitButton == null)
+                return;
+            var panel = (RectTransform)(mainPanel != null ? mainPanel.transform : quitButton.transform.parent);
+            var existing = panel.Find("Bestiary");
+            bestiaryButton = existing != null ? existing.GetComponent<Button>() : null;
+            if (bestiaryButton == null)
+            {
+                if (font == null)
+                    font = UiFactory.DefaultFont();
+                bestiaryButton = CreateMenuButton(panel, "Bestiary", "menu.bestiary", 4);
+            }
+            bestiaryButton.onClick.RemoveAllListeners();
+            bestiaryButton.onClick.AddListener(() => BestiaryScreen.Open());
+        }
+
+        private Button bestiaryButton;
 
         /// <summary>Düğmeleri sırasıyla dizer (sahnede eski yerlerinde kayıtlı olabilirler).</summary>
         private void LayoutMenuButtons()
         {
-            var order = new[] { startButton, campButton, smithyButton, storyButton, quitButton };
+            var order = new[] { startButton, campButton, smithyButton, storyButton, bestiaryButton, quitButton };
             for (var i = 0; i < order.Length; i++)
             {
                 if (order[i] != null)

@@ -1085,6 +1085,19 @@ encounter.resists = Dirençli: {0}
 encounter.kind.lesson = Savaşçı dersi
 lesson.block.title = Kalkan
 encounter.kind.lesson_mage = Büyücü dersi
+menu.bestiary = Ansiklopedi
+bestiary.title = Canavar Ansiklopedisi
+bestiary.count = {0} / {1}
+bestiary.close = Kapat
+bestiary.unknown = ???
+bestiary.locked = Kilitli
+bestiary.kind.monster = Canavar
+bestiary.tag.living = Canlı
+bestiary.tag.goblin = Goblin
+bestiary.tag.undead = Ölümsüz
+bestiary.tag.animal = Hayvan
+bestiary.tag.flying = Uçan
+bestiary.tag.ranged = Menzilli
 lesson.mage.title = Element Büyüsü
 lesson.mage.tip = Ateş + Yıldırım = <color=#5a3c8c>Gök Gürültüsü</color>. Sandıktaki <color=#5a3c8c>Element Yolu</color> kartları bu birleşimi değiştirir.
 lesson.block.tip = Blokladığın hasar <color=#5a3c8c>Gerilim</color> olur. Dolunca Kalkan Darbesi patlar.
@@ -1420,6 +1433,7 @@ camp.tablet_reward = Üç parça toplanınca açılır: {0}
 sandbox.give_shard = Kristal parçası ver
 sandbox.reset_shards = Parçaları sıfırla
 sandbox.reset_hints = Sınıf ipuçlarını sıfırla
+sandbox.fill_bestiary = Ansiklopediyi doldur
 sandbox.switch_class = Sınıfı değiştir: {0} → {1}
 sandbox.fill_echo = Yankıyı doldur
 sandbox.show_marks = İzleri göster

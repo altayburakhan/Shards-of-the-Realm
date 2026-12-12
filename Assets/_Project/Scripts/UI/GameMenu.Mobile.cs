@@ -107,6 +107,22 @@ namespace ShardsOfTheRealm.UI
             hit.rectTransform.offsetMax = Vector2.one * 24f;
             hit.transform.SetAsFirstSibling();
             close.onClick.AddListener(Close);
+
+            // Solda simetrik kitap düğmesi: Canavar Ansiklopedisi (SHA-212).
+            var book = ChunkyArt.MakeButton(header, "Bestiary", new Vector2(0f, 0.5f),
+                new Vector2(layout.sideMargin + size * 0.5f, 0f), Vector2.one * size, ChunkyArt.Violet, true,
+                size / ChunkyArt.RoundPixels, out var bookFace);
+            var bookIcon = HudFactory.Icon(bookFace, "Icon", Resources.Load<Sprite>(MainMenuScreen.HomeArt + "home_tab_bestiary"),
+                Vector2.one * size * 0.72f);
+            bookIcon.raycastTarget = false;
+            bookIcon.rectTransform.anchoredPosition = new Vector2(0f, size * 0.06f);
+            var bookHit = HudFactory.Fill(book.transform, "Hit", Color.clear);
+            bookHit.raycastTarget = true;
+            UiFactory.Stretch(bookHit.rectTransform);
+            bookHit.rectTransform.offsetMin = -Vector2.one * 24f;
+            bookHit.rectTransform.offsetMax = Vector2.one * 24f;
+            bookHit.transform.SetAsFirstSibling();
+            book.onClick.AddListener(() => BestiaryScreen.Open());
         }
 
         /// <summary>Alt sekme çubuğu: ekranın altına yaslanan koyu levha, üstünde simgeli tombul düğmeler.</summary>

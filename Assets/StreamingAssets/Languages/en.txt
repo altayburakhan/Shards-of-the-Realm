@@ -1083,6 +1083,19 @@ encounter.resists = Resists: {0}
 encounter.kind.lesson = Warrior lesson
 lesson.block.title = Shield
 encounter.kind.lesson_mage = Mage lesson
+menu.bestiary = Bestiary
+bestiary.title = Monster Bestiary
+bestiary.count = {0} / {1}
+bestiary.close = Close
+bestiary.unknown = ???
+bestiary.locked = Locked
+bestiary.kind.monster = Monster
+bestiary.tag.living = Living
+bestiary.tag.goblin = Goblin
+bestiary.tag.undead = Undead
+bestiary.tag.animal = Beast
+bestiary.tag.flying = Flying
+bestiary.tag.ranged = Ranged
 lesson.mage.title = Elemental Magic
 lesson.mage.tip = Fire + Lightning = <color=#5a3c8c>Thunder</color>. <color=#5a3c8c>Element Path</color> cards from chests change the mix.
 lesson.block.tip = Blocked damage becomes <color=#5a3c8c>Grit</color>. When it's full, Shield Strike bursts out.
@@ -1418,6 +1431,7 @@ camp.tablet_reward = Unlocks when all three shards are collected: {0}
 sandbox.give_shard = Give crystal shard
 sandbox.reset_shards = Reset shards
 sandbox.reset_hints = Reset class hints
+sandbox.fill_bestiary = Fill bestiary
 sandbox.switch_class = Switch class: {0} → {1}
 sandbox.fill_echo = Fill Echo
 sandbox.show_marks = Show marks

@@ -185,7 +185,7 @@ namespace ShardsOfTheRealm.UI
             ReturnFromGameMenu();
             // Esc ve Start açar/kapatır; kolun B'si yalnız açıkken geri götürür (oyunda B büyücünün Su elementi).
             var back = UiInput.BackPressed && IsOpen;
-            if ((!UiInput.PausePressed && !back) || GameMenu.BlocksPause || KeyBindingsWindow.BlocksBack)
+            if ((!UiInput.PausePressed && !back) || GameMenu.BlocksPause || KeyBindingsWindow.BlocksBack || BestiaryScreen.BlocksBack)
                 return;
             if (IsShowingSettings)
                 ShowMenu();

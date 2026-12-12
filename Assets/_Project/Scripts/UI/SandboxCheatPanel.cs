@@ -306,6 +306,12 @@ namespace ShardsOfTheRealm.UI
                 FindFirstObjectByType<EncounterScreen>()?.ResetSeen();
             if (GUILayout.Button(Loc.Get("sandbox.reset_hints"), Cell(1)))
                 ClassHints.ResetSeen();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Loc.Get("sandbox.fill_bestiary"), Cell(2)))
+                BestiaryScreen.MarkAllSeen();
+            if (GUILayout.Button(Loc.Get("menu.bestiary"), Cell(2)))
+                BestiaryScreen.Open();
+            GUILayout.EndHorizontal();
             DrawMage();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Loc.Get("sandbox.give_shard"), Cell(2)))

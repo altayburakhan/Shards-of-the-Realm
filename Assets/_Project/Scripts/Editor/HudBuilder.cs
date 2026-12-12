@@ -545,6 +545,7 @@ namespace ShardsOfTheRealm.EditorTools
         public static EncounterScreen BuildEncounterScreen(GameObject canvas, Font font)
         {
             EncounterTexts.FillMissing();
+            BestiaryBuilder.Refresh();
             var root = HudFactory.Rect(canvas.transform, "EncounterScreen", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(root);
             var screen = root.gameObject.AddComponent<EncounterScreen>();

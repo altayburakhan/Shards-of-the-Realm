@@ -33,20 +33,20 @@ namespace ShardsOfTheRealm.UI
 
         public static readonly Vector2 WindowSize = new Vector2(336f, 192f);
         // Çizimdeki bölgeler (sol üstten piksel; pencere tuvalde 1:1).
-        private static readonly Rect TitleArea = new Rect(100f, 8f, 136f, 18f);
-        private static readonly Rect PortraitArea = new Rect(47f, 43f, 70f, 120f);
-        private static readonly Rect KindArea = new Rect(130f, 34f, 168f, 12f);
-        private static readonly Rect BodyArea = new Rect(130f, 48f, 168f, 104f);
-        private static readonly Rect ButtonArea = new Rect(242f, 155f, 53f, 22f);
-        private static readonly Rect HintArea = new Rect(130f, 160f, 100f, 12f);
+        internal static readonly Rect TitleArea = new Rect(100f, 8f, 136f, 18f);
+        internal static readonly Rect PortraitArea = new Rect(47f, 43f, 70f, 120f);
+        internal static readonly Rect KindArea = new Rect(130f, 34f, 168f, 12f);
+        internal static readonly Rect BodyArea = new Rect(130f, 48f, 168f, 104f);
+        internal static readonly Rect ButtonArea = new Rect(242f, 155f, 53f, 22f);
+        internal static readonly Rect HintArea = new Rect(130f, 160f, 100f, 12f);
         /// <summary>Bundan uzun portre (boss kareleri) yarı boyda çizilir.</summary>
-        private const float TallPortrait = 140f;
+        internal const float TallPortrait = 140f;
 
-        private static readonly Color Ink = new Color(0.23f, 0.13f, 0.08f, 1f);
-        private static readonly Color Heading = new Color(0.5f, 0.12f, 0.08f, 1f);
-        private static readonly Color RibbonText = new Color(1f, 0.93f, 0.78f, 1f);
-        private static readonly Color ButtonText = new Color(1f, 0.9f, 0.68f, 1f);
-        private static readonly Color ButtonHover = new Color(1f, 0.84f, 0.45f, 1f);
+        internal static readonly Color Ink = new Color(0.23f, 0.13f, 0.08f, 1f);
+        internal static readonly Color Heading = new Color(0.5f, 0.12f, 0.08f, 1f);
+        internal static readonly Color RibbonText = new Color(1f, 0.93f, 0.78f, 1f);
+        internal static readonly Color ButtonText = new Color(1f, 0.9f, 0.68f, 1f);
+        internal static readonly Color ButtonHover = new Color(1f, 0.84f, 0.45f, 1f);
         private static readonly Color Veil = new Color(0f, 0f, 0f, 0.6f);
         public const string TipColor = "#2f5a1e";
         /// <summary>Gövde, tür satırı ve tuş ipucu bu boyda (piksel yazı 8'in 2/3'ü); başlık ve Devam tam boy.</summary>
@@ -482,7 +482,7 @@ namespace ShardsOfTheRealm.UI
             }
         }
 
-        private static readonly float[] LineSpacings = { 1.25f, 1.1f, 1f };
+        internal static readonly float[] LineSpacings = { 1.25f, 1.1f, 1f };
 
         /// <summary>Gövde yazısı alana sığıyor mu (testler).</summary>
         public bool BodyFits => bodyText != null && bodyText.preferredHeight * SmallTextScale <= BodyArea.height;

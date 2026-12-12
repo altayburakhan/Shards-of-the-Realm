@@ -1718,7 +1718,7 @@ namespace ShardsOfTheRealm.UI
             if (mobileShell && IsOpen && CurrentTab == Tab.Skills)
                 FitMobileSkills();
             // Tuşlar penceresi açıkken (ya da Esc ile bu karede kapandıysa) kısayollar ve Esc / B ona ait.
-            if (KeyBindingsWindow.BlocksBack)
+            if (KeyBindingsWindow.BlocksBack || BestiaryScreen.BlocksBack)
             {
                 Animate();
                 return;
@@ -1888,6 +1888,8 @@ namespace ShardsOfTheRealm.UI
             inner.localScale = Vector3.one / Fine;
 
             BuildCloseButton();
+            if (!PlatformInfo.IsPortrait)
+                BuildBestiaryButton();
 
             var tabsWidth = TabLabels.Length * TabWidth + (TabLabels.Length - 1) * TabGap;
             var tabsLeft = PlatformInfo.IsPortrait ? -WindowWidth * Fine / 2f + ContentInset : -tabsWidth / 2f;
@@ -1981,6 +1983,24 @@ namespace ShardsOfTheRealm.UI
             colors.pressedColor = new Color(0.7f, 0.6f, 0.6f, 1f);
             button.colors = colors;
             button.onClick.AddListener(Close);
+        }
+
+        /// <summary>Kapatma tuşunun solunda kitap: Canavar Ansiklopedisi'ni açar (SHA-212).</summary>
+        private void BuildBestiaryButton()
+        {
+            var rect = HudFactory.Rect(inner, "Bestiary", new Vector2(1f, 1f),
+                new Vector2(-ContentInset - TabHeight - TabGap, TabY), Vector2.one * TabHeight);
+            var background = InventoryStyle.ButtonFace(rect, new Color(0.16f, 0.1f, 0.2f, 1f), new Color(0.55f, 0.42f, 0.26f, 1f));
+            var icon = HudFactory.Icon(rect, "Icon", Resources.Load<Sprite>(MainMenuScreen.HomeArt + "home_tab_bestiary"),
+                Vector2.one * (TabHeight - 4f));
+            icon.raycastTarget = false;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.8f, 1.6f, 1.3f, 1f);
+            colors.pressedColor = new Color(0.7f, 0.6f, 0.6f, 1f);
+            button.colors = colors;
+            button.onClick.AddListener(() => BestiaryScreen.Open());
         }
 
         /// <summary>Sol üst köşedeki tek menü düğmesinin yeri (canvas birimi, düğmenin sol üstü).</summary>
