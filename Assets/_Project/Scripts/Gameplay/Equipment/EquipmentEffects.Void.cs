@@ -165,6 +165,21 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (distance <= 0f)
                 return origin;
             var direction = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
+            // Telefonda (SHA-229) ışınlanma yok: o mesafedeki düşmanlar hiçlikten oyuncunun önüne çekilir.
+            if (Core.MobileTuning.Active)
+            {
+                MeleeHitScanner.FindTargets(origin, Vector2.right, distance, 360f, Faction.Enemy, targets);
+                foreach (var target in targets.ToArray())
+                {
+                    var away = Vector2.Distance(target.transform.position, origin);
+                    if (LineOfSight.IsClear(origin, target.transform.position, target.transform))
+                        Pull.Apply(target, origin, RiftPullSeconds, Mathf.Max(1f, away / RiftPullSeconds), 0.8f);
+                }
+                if (voidStepFrames.Length > 0)
+                    EffectFlipbook.Play(voidStepFrames, origin, 0f, VoidStepFps, EffectMaterial, EquipmentVfx.SortingOrder);
+                SfxPlayer.Play(SfxId.VoidRift, origin);
+                return origin;
+            }
             var destination = origin + direction * ClearDistance(origin, direction, distance);
             if (voidStepFrames.Length > 0)
                 EffectFlipbook.Play(voidStepFrames, origin, 0f, VoidStepFps, EffectMaterial, EquipmentVfx.SortingOrder);

@@ -80,7 +80,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                     hits++;
                 }
             }
-            if (TryGetComponent(out PlayerMovement movement) && reach > 0f)
+            // Telefonda (SHA-229) oyuncu fırlamaz: yerinde ileri giden yel kesiği (hasar şeridi ve iz aynı).
+            if (!Core.MobileTuning.Active && TryGetComponent(out PlayerMovement movement) && reach > 0f)
                 movement.Dash(direction * ElfDashSpeed, reach / ElfDashSpeed);
             SfxPlayer.Play(SfxId.ElfDash, origin);
             var trail = EffectFlipbook.Play(elfDashFrames, origin, angle, ElfDashFps, EffectMaterial, EquipmentVfx.SortingOrder);

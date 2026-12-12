@@ -316,7 +316,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (special == SwordSpecial.None || Time.time < specialReadyAt)
                 return false;
             // Şövalye hücumu yalnız kalkanla bloklarken başlar.
-            if (special == SwordSpecial.KnightCharge && (Combat == null || !Combat.IsBlocking))
+            if (special == SwordSpecial.KnightCharge && !Core.MobileTuning.Active && (Combat == null || !Combat.IsBlocking))
                 return false;
             specialReadyAt = Time.time + SpecialCooldownSeconds;
             var aim = Combat != null ? Combat.Aim : Vector2.down;

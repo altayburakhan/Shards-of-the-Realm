@@ -18,6 +18,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const float KnightChargeWidth = 1f;
         public const float KnightChargeMaxSeconds = 2.5f;
         public const float KnightChargeCooldown = 8f;
+        /// <summary>Telefondaki kalkan darbesinin önde vurduğu şeridin boyu (birim; SHA-229).</summary>
+        public const float MobileKnightReach = 2.5f;
         public const float KnightTrailFps = 16f;
 
         [Tooltip("Hücumun izi (döngü; sağa koşarken arkada kalan toz ve hız çizgileri, çapa ortada).")]
@@ -41,6 +43,17 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         {
             if (Equipment.SetEffect(EquipmentEffect.SetKnightChargeDamage) <= 0f)
                 return false;
+            // Telefonda (SHA-229) koşu yok: kalkan şartı olmadan yerinde kalkan darbesi, önündeki şeritte hücumun hasarı ve
+            // sersemletmesi.
+            if (Core.MobileTuning.Active)
+            {
+                knightChargeDirection = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
+                knightChargeHits.Clear();
+                KnightChargeHit(transform.position, MobileKnightReach);
+                SfxPlayer.Play(SfxId.KnightCharge, transform.position);
+                EquipmentVfx.Cone(transform.position, knightChargeDirection, MobileKnightReach, 50f, EquipmentVfx.FrostColor, EffectMaterial);
+                return true;
+            }
             knightCharging = true;
             knightChargeDirection = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.down;
             knightChargeEnds = Time.time + KnightChargeMaxSeconds;

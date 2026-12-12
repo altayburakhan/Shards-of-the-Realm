@@ -59,9 +59,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         private bool PassesEnemies => Equipment.Effect(EquipmentEffect.GhostPassEnemies) > 0f;
 
         /// <summary>Hayalet geçişi (Z): GhostPhaseSeconds boyunca duvarların içinden geçilir; takımda hızlanılır.</summary>
-        public void StartGhostPhase()
+        /// <summary>Telefonda hayalet atılmasının yerine geçen hayalet halinin süresi (sn; SHA-229).</summary>
+        public const float MobileGhostSeconds = 1.5f;
+
+        public void StartGhostPhase() => StartGhostPhase(Equipment.Effect(EquipmentEffect.GhostPhaseSeconds));
+
+        /// <summary>Hayalet hali seconds sn (Z ya da telefonda hayalet atılması).</summary>
+        public void StartGhostPhase(float seconds)
         {
-            var seconds = Equipment.Effect(EquipmentEffect.GhostPhaseSeconds);
             if (seconds <= 0f)
                 return;
             ghostPhaseUntil = Time.time + seconds;
@@ -281,6 +286,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var distance = Equipment.Effect(EquipmentEffect.GhostDashDistance);
             if (distance <= 0f)
                 return;
+            // Telefonda (SHA-229) atılma ve geri dönüş yok: yerinde kısa hayalet hali (düşmanların içinden geçer, hasar almaz).
+            if (Core.MobileTuning.Active)
+            {
+                StartGhostPhase(MobileGhostSeconds);
+                if (TryGetComponent(out Health ownHealth))
+                    ownHealth.GrantInvulnerability(MobileGhostSeconds);
+                return;
+            }
             if (ghostImage != null)
                 DestroyImmediateOrLater(ghostImage);
             var origin = (Vector2)transform.position;
