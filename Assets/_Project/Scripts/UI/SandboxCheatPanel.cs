@@ -63,11 +63,18 @@ namespace ShardsOfTheRealm.UI
             set => selectedTier = value;
         }
 
-        /// <summary>Ekipman düğmelerinin takacağı eşya seviyesi.</summary>
+        /// <summary>
+        /// Ekipman düğmelerinin takacağı eşya seviyesi. Değişince Sandbox o bölümdeymiş gibi davranır
+        /// (EquipmentEffects.RoomNumber): eşya özelliklerinin bölümle büyüyen hasarı (EffectDamageScale) burada denenir.
+        /// </summary>
         public int SelectedLevel
         {
             get => selectedLevel;
-            set => selectedLevel = Mathf.Clamp(value, 1, ItemLevel.Full);
+            set
+            {
+                selectedLevel = Mathf.Clamp(value, 1, ItemLevel.Full);
+                EquipmentEffects.RoomNumber = selectedLevel;
+            }
         }
 
         public void SetProps(GameObject[] props) => propPrefabs = props ?? new GameObject[0];

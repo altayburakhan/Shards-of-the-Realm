@@ -7,9 +7,9 @@ using UnityEngine;
 namespace ShardsOfTheRealm.Gameplay.Equipment
 {
     /// <summary>
-    /// Anka takımı (efsane). Anka Kılıcı: düşmana isabet eden her savurma 1 Alev (en fazla 6, maviden itibaren 4); sınırdayken
+    /// Anka takımı (efsane). Anka Kılıcı: düşmana isabet eden her savurma 1 Alev (en fazla 4, maviden itibaren 3; SHA-211); sınırdayken
     /// sonraki savurma bütün Alevleri tüketir, ana hedefe ek ateş hasarı ve küçük alanda patlama. Yeşilden itibaren patlamada
-    /// ölen başına 1 Alev geri gelir ve patlama zırhı yoksayar; turuncuda patlamada ölen her düşman sonraki patlamaya %10.
+    /// ölen başına 1 Alev geri gelir ve patlama zırhı yoksayar; turuncuda patlamada ölen her düşman sonraki patlamaya %15.
     /// Mordan itibaren Z imlece Anka gönderir (yolundakilere hasar ve yanma; turuncuda Alevler doluysa patlamayı tetikler).
     /// Ölünce bir kez dirilir; yeniden hazır olması için bir sonraki boss yenilmelidir (çukura düşmek diriltmez).
     /// Anka Kalkanı: ölümcül hasarda çevresinde büyük bir patlama (ölenlerin altınları toplanır); alınan her hasar 1 Kül
@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// </summary>
     public partial class EquipmentEffects : ILethalDamageGuard
     {
-        public const float PhoenixBlastRadius = 1.5f;
+        public const float PhoenixBlastRadius = 2f;
         public const float PhoenixKillBoostSeconds = 10f;
         public const int PhoenixKillBoostMax = 10;
         /// <summary>Anka (Z): menzil ve genişlik (birim), hız (birim/sn), yanma süresi (sn), bekleme (sn).</summary>
@@ -26,7 +26,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const float PhoenixBoltWidth = 1f;
         public const float PhoenixBoltSpeed = 18f;
         public const float PhoenixBoltBurnSeconds = 3f;
-        public const float PhoenixBoltCooldown = 8f;
+        public const float PhoenixBoltCooldown = 6f;
         /// <summary>Diriliş: azami canın bu oranıyla, bu kadar sn dokunulmaz.</summary>
         public const float PhoenixReviveHealth = 0.5f;
         public const float PhoenixReviveInvulnerable = 2f;

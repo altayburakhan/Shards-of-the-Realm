@@ -208,8 +208,8 @@ namespace ShardsOfTheRealm.EditorTools
                 case "amethyst_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FlyingDamageReduction, 0.20f)), AmethystShieldTiers());
                 case "phoenix_sword":
-                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.PhoenixFlameMax, 6f),
-                        Effect(EquipmentEffect.PhoenixBlastDamage, 15f), Effect(EquipmentEffect.PhoenixRevive, 1f)),
+                    return WithTiers(WithEffects(item, Effect(EquipmentEffect.PhoenixFlameMax, 4f),
+                        Effect(EquipmentEffect.PhoenixBlastDamage, 25f), Effect(EquipmentEffect.PhoenixRevive, 1f)),
                         PhoenixSwordTiers());
                 case "phoenix_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.PhoenixDeathBlastDamage, 100f),
@@ -622,21 +622,21 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.SetFlyingDamageReduction, 0.60f)),
         };
 
-        // Anka (efsane): tier değerleri tabana eklenir; listedeki patlama hasarları toplamdır (yeşil 20 = 15 + 5).
-        // "Alev sınırı 4" maviden itibaren (6 - 2). Takım bonusu yok.
+        // Anka (efsane): tier değerleri tabana eklenir; patlama hasarı toplamda 25 / 35 / 45 / 60 / 85 (SHA-211; önce
+        // 15..50). Alev sınırı 4, maviden itibaren 3 (önce 6 / 4). Anka (Z) 90 / 130. Takım bonusu yok.
         public static TierValues[] PhoenixSwordTiers() => new[]
         {
-            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.PhoenixBlastDamage, 5f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.PhoenixBlastDamage, 10f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
                 Effect(EquipmentEffect.PhoenixIgnoreResist, 1f)),
-            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.PhoenixBlastDamage, 10f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
-                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f)),
-            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.PhoenixBlastDamage, 20f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
-                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f),
-                Effect(EquipmentEffect.PhoenixBoltDamage, 60f), Effect(EquipmentEffect.PhoenixBoltBurn, 10f)),
-            Tier(Mods(Damage(40f)), Effect(EquipmentEffect.PhoenixBlastDamage, 35f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
-                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f),
-                Effect(EquipmentEffect.PhoenixKillBoost, 0.10f), Effect(EquipmentEffect.PhoenixBoltDamage, 80f),
-                Effect(EquipmentEffect.PhoenixBoltBurn, 20f), Effect(EquipmentEffect.PhoenixBoltTriggers, 1f)),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.PhoenixBlastDamage, 20f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -1f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.PhoenixBlastDamage, 35f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -1f),
+                Effect(EquipmentEffect.PhoenixBoltDamage, 90f), Effect(EquipmentEffect.PhoenixBoltBurn, 15f)),
+            Tier(Mods(Damage(40f)), Effect(EquipmentEffect.PhoenixBlastDamage, 60f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+                Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -1f),
+                Effect(EquipmentEffect.PhoenixKillBoost, 0.15f), Effect(EquipmentEffect.PhoenixBoltDamage, 130f),
+                Effect(EquipmentEffect.PhoenixBoltBurn, 25f), Effect(EquipmentEffect.PhoenixBoltTriggers, 1f)),
         };
 
         // Ölüm patlaması 200/300/500/1000 (tabanı 100), turuncuda menzil 5 (tabanı 3).

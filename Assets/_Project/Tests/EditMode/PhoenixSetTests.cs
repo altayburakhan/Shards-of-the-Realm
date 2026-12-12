@@ -16,31 +16,31 @@ namespace ShardsOfTheRealm.Tests
         }
 
         [Test]
-        public void SixFlames_ThenNextSwingBlasts()
+        public void FourFlames_ThenNextSwingBlasts()
         {
             Player(out var equipment, out var effects);
             var target = Enemy(Origin + Vector2.right * 2f, 500);
             var near = Enemy(Origin + Vector2.right * 3f, 500);
             equipment.Equip(Load("phoenix_sword"), EquipmentTier.White);
-            for (var i = 1; i <= 6; i++)
+            for (var i = 1; i <= 4; i++)
                 Swing(effects, target, i);
-            Assert.AreEqual(6, effects.PhoenixFlames);
+            Assert.AreEqual(4, effects.PhoenixFlames);
             effects.OnSwordHit(target, 1);
-            Assert.AreEqual(6, effects.PhoenixFlames, "Aynı savurmada bir kez sayılır");
+            Assert.AreEqual(4, effects.PhoenixFlames, "Aynı savurmada bir kez sayılır");
             Assert.AreEqual(500, target.Current);
-            Swing(effects, target, 7);
+            Swing(effects, target, 5);
             Assert.AreEqual(0, effects.PhoenixFlames, "Patlama Alevleri tüketir");
-            Assert.AreEqual(485, target.Current, "Beyazda 15 ateş");
-            Assert.AreEqual(485, near.Current, "Çevresine de");
+            Assert.AreEqual(475, target.Current, "Beyazda 25 ateş");
+            Assert.AreEqual(475, near.Current, "Çevresine de");
         }
 
         [Test]
-        public void BlueCapsAtFour_KillsRefundFlames_OrangeBoostsNextBlast()
+        public void BlueCapsAtThree_KillsRefundFlames_OrangeBoostsNextBlast()
         {
             Player(out var equipment, out var effects);
             var weak = Enemy(Origin + Vector2.right * 2f, 10);
             equipment.Equip(Load("phoenix_sword"), EquipmentTier.Blue);
-            Assert.AreEqual(4, effects.PhoenixFlameMax);
+            Assert.AreEqual(3, effects.PhoenixFlameMax);
             Assert.AreEqual(1, effects.PhoenixBlast(weak));
             Assert.IsTrue(weak.IsDead);
             Assert.AreEqual(1, effects.PhoenixFlames, "Ölen başına 1 Alev geri");
@@ -51,7 +51,7 @@ namespace ShardsOfTheRealm.Tests
             Assert.AreEqual(1, effects.PhoenixKillBoosts);
             var big = Enemy(Origin + Vector2.right * 10f, 500);
             effects.PhoenixBlast(big);
-            Assert.AreEqual(500 - 55, big.Current, "Turuncu 50, bir yükle %10 fazla");
+            Assert.AreEqual(500 - 98, big.Current, "Turuncu 85, bir yükle %15 fazla");
             Assert.AreEqual(0, effects.PhoenixKillBoosts, "Yükler sonraki patlamada harcanır");
         }
 
@@ -65,10 +65,10 @@ namespace ShardsOfTheRealm.Tests
             equipment.Equip(Load("phoenix_sword"), EquipmentTier.Purple);
             Assert.AreEqual(EquipmentEffects.SwordSpecial.PhoenixBolt, effects.Special);
             Assert.AreEqual(2, effects.PhoenixBolt(Origin, Vector2.right));
-            Assert.AreEqual(140, a.Current);
-            Assert.AreEqual(140, b.Current);
+            Assert.AreEqual(110, a.Current);
+            Assert.AreEqual(110, b.Current);
             Assert.AreEqual(200, off.Current);
-            Assert.AreEqual(10, a.GetComponent<Burn>().DamagePerTick);
+            Assert.AreEqual(15, a.GetComponent<Burn>().DamagePerTick);
         }
 
         [Test]
