@@ -367,7 +367,10 @@ namespace ShardsOfTheRealm.UI
 
         private void Fill(int index, UpgradeDefinition upgrade, int owned)
         {
-            kinds[index].text = KindText(upgrade);
+            // Telefonda armanın bilgi kutusu açılmaz (üstüne gelme yok): tür satırı alt sınıfın adını yazar (SHA-223).
+            kinds[index].text = Core.MobileTuning.Active && !string.IsNullOrEmpty(upgrade.subclass)
+                ? SubclassCatalog.Find(upgrade.subclass).Name
+                : KindText(upgrade);
             icons[index].sprite = upgrade.icon;
             icons[index].enabled = upgrade.icon != null;
             names[index].text = upgrade.Name;
