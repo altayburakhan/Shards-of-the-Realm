@@ -18,6 +18,14 @@ namespace ShardsOfTheRealm.Gameplay.Player
     {
     }
 
+    /// <summary>
+    /// Telefonda yalnız yakında düşman yokken kendiliğinden kullanılır (SHA-222; ör. dikilmiş kalkan duvarı: savaşta
+    /// sökülmesin ama savaş bitince geri alınabilsin).
+    /// </summary>
+    public interface ICalmAutoInteract
+    {
+    }
+
     /// <summary>Yakında kullanılacak bir şey yokken etkileşim tuşunun yaptığı iş (ör. kalkanı duvar olarak dikmek).</summary>
     public interface IInteractFallback
     {

@@ -510,6 +510,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Telefonda kullanılabilir bir şeyin yanında bu kadar durunca (yürümeden) kendiliğinden kullanılır (sn).</summary>
         public const float AutoInteractDelay = 0.45f;
 
+        /// <summary>Kalkan duvarı gibi şeyler telefonda bu yarıçapta düşman yokken kendiliğinden alınır (birim; SHA-222).</summary>
+        public const float CalmRadius = 5f;
+
         private IInteractable lingerTarget;
         private float lingerSince;
 
@@ -522,7 +525,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
         {
             // Diken ve çukurun önünde kendiliğinden takla yok: takla telefonda düğmeyle.
             var target = interactor != null && interactor.isActiveAndEnabled ? interactor.Focused : null;
-            if (target is INoAutoInteract || move.sqrMagnitude > 0.04f || target == null || !target.CanInteract)
+            var blocked = target is INoAutoInteract &&
+                          !(target is ICalmAutoInteract && TouchCombatAssist.EnemiesWithin(transform.position, CalmRadius) == 0);
+            if (blocked || move.sqrMagnitude > 0.04f || target == null || !target.CanInteract)
             {
                 lingerTarget = null;
                 return;
