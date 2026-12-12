@@ -128,7 +128,7 @@ namespace ShardsOfTheRealm.UI
             if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
             encounter = new Encounter(definition.id, definition.Name, Loc.Get("encounter.kind.new_enemy"),
-                WithDamageTypes(definition.EncounterText, definition.id), definition.EncounterTip, definition.sprite, definition.tint);
+                definition.EncounterText, definition.EncounterTip, definition.sprite, definition.tint);
             return true;
         }
 
@@ -139,14 +139,109 @@ namespace ShardsOfTheRealm.UI
             if (definition == null || string.IsNullOrWhiteSpace(definition.EncounterText))
                 return false;
             encounter = new Encounter(BossPrefix + definition.name, definition.Name, Loc.Get("encounter.kind.boss"),
-                WithDamageTypes(definition.EncounterText, definition.name), definition.EncounterTip, bossSprite, Color.white);
+                definition.EncounterText, definition.EncounterTip, bossSprite, Color.white);
             return true;
         }
 
-        private static string WithDamageTypes(string text, string tableId)
+        /// <summary>Sayfanın hasar tablosundaki adı: boss'ta "boss:" öneki atılır (elitlerin girdisi yok).</summary>
+        public static string TableId(string pageId) =>
+            pageId != null && pageId.StartsWith(BossPrefix) ? pageId.Substring(BossPrefix.Length) : pageId;
+
+        // ---- Hasar tipi simgeleri (SHA-232) ----
+
+        internal const float TypeIconSize = 16f;
+        private const float TypeIconGap = 1f;
+        private const float TypeLabelGap = 2f;
+        private const float TypeGroupGap = 8f;
+        private const float TypeRowGap = 3f;
+
+        /// <summary>
+        /// Gövdenin altına simge satırı: "Saldırısı: [simge]  Zayıf: [simgeler]  Dirençli: [simgeler]"; sığmayan grup alt
+        /// satıra iner. Satırı kurar (ilk seferde), yerleştirir ve gövde yazısına kalan yüksekliği döner. Tabloda olmayan
+        /// sayfada (elit) ya da show false ise satır gizlenir, gövde tam boy.
+        /// </summary>
+        internal static float PlaceTypeIcons(RectTransform window, ref RectTransform row, Font font, string tableId, bool show)
         {
-            var line = DamageTypeLine(tableId);
-            return string.IsNullOrEmpty(line) ? text : text + "\n\n" + line;
+            if (row == null)
+            {
+                row = HudFactory.Rect(window, "DamageTypes", new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+                row.pivot = new Vector2(0f, 1f);
+            }
+            for (var i = row.childCount - 1; i >= 0; i--)
+            {
+                var child = row.GetChild(i).gameObject;
+                child.SetActive(false);
+                if (Application.isPlaying)
+                    Destroy(child);
+                else
+                    DestroyImmediate(child);
+            }
+            var entry = show ? EnemyDamageTable.Current?.Find(tableId) : null;
+            row.gameObject.SetActive(entry != null);
+            if (entry == null)
+                return BodyArea.height;
+
+            var weak = new List<DamageType>();
+            var strong = new List<DamageType>();
+            for (var i = 0; i < DamageTypes.Count; i++)
+            {
+                var type = (DamageType)i;
+                var value = entry.Resistance(type);
+                if (value < 0f)
+                    weak.Add(type);
+                else if (value > 0f)
+                    strong.Add(type);
+            }
+            var groups = new List<(string label, List<DamageType> types)>
+            {
+                (Loc.Format("encounter.attack_type", string.Empty).Trim(), new List<DamageType> { entry.attackType }),
+            };
+            if (weak.Count > 0)
+                groups.Add((Loc.Format("encounter.weak_to", string.Empty).Trim(), weak));
+            if (strong.Count > 0)
+                groups.Add((Loc.Format("encounter.resists", string.Empty).Trim(), strong));
+
+            var width = BodyArea.width;
+            var x = 0f;
+            var y = 0f;
+            foreach (var (label, types) in groups)
+            {
+                var text = HudFactory.Label(row, "Label", font, 8, TextAnchor.MiddleLeft, Heading);
+                text.raycastTarget = false;
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                foreach (var shadow in text.GetComponents<Shadow>())
+                    DestroyImmediate(shadow);
+                var effect = text.GetComponent<PixelTextEffect>();
+                if (effect != null)
+                    DestroyImmediate(effect);
+                text.text = label;
+                var labelWidth = Mathf.Ceil(text.preferredWidth * SmallTextScale);
+                var groupWidth = labelWidth + TypeLabelGap + types.Count * (TypeIconSize + TypeIconGap);
+                if (x > 0f && x + groupWidth > width)
+                {
+                    x = 0f;
+                    y += TypeIconSize + 1f;
+                }
+                var textRect = text.rectTransform;
+                textRect.anchorMin = textRect.anchorMax = textRect.pivot = new Vector2(0f, 1f);
+                textRect.anchoredPosition = new Vector2(x, -y);
+                textRect.sizeDelta = new Vector2(labelWidth, TypeIconSize) / SmallTextScale;
+                textRect.localScale = Vector3.one * SmallTextScale;
+                x += labelWidth + TypeLabelGap;
+                foreach (var type in types)
+                {
+                    var icon = HudFactory.Icon(row, type.ToString(), DamageTypeIcons.Icon(type), Vector2.one * TypeIconSize);
+                    var iconRect = icon.rectTransform;
+                    iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(0f, 1f);
+                    iconRect.anchoredPosition = new Vector2(x, -y);
+                    x += TypeIconSize + TypeIconGap;
+                }
+                x += TypeGroupGap;
+            }
+            var height = y + TypeIconSize;
+            row.anchoredPosition = new Vector2(BodyArea.x, -(BodyArea.yMax - height));
+            row.sizeDelta = new Vector2(width, height);
+            return BodyArea.height - height - TypeRowGap;
         }
 
         /// <summary>
@@ -459,6 +554,7 @@ namespace ShardsOfTheRealm.UI
             titleText.text = encounter.Title;
             kindText.text = encounter.Kind;
             bodyText.text = BodyText(encounter);
+            bodyHeight = PlaceTypeIcons((RectTransform)bodyText.transform.parent.parent, ref typeRow, font, TableId(encounter.Id), true);
             FitBody();
             portrait.sprite = encounter.Portrait;
             portrait.enabled = encounter.Portrait != null;
@@ -477,15 +573,18 @@ namespace ShardsOfTheRealm.UI
             foreach (var spacing in LineSpacings)
             {
                 bodyText.lineSpacing = spacing;
-                if (bodyText.preferredHeight * SmallTextScale <= BodyArea.height)
+                if (bodyText.preferredHeight * SmallTextScale <= bodyHeight)
                     return;
             }
         }
 
+        private RectTransform typeRow;
+        private float bodyHeight = BodyArea.height;
+
         internal static readonly float[] LineSpacings = { 1.25f, 1.1f, 1f };
 
         /// <summary>Gövde yazısı alana sığıyor mu (testler).</summary>
-        public bool BodyFits => bodyText != null && bodyText.preferredHeight * SmallTextScale <= BodyArea.height;
+        public bool BodyFits => bodyText != null && bodyText.preferredHeight * SmallTextScale <= bodyHeight;
 
         private void EnsureBuilt()
         {

@@ -82,6 +82,9 @@ namespace ShardsOfTheRealm.UI
         private Text bodyText;
         private Image portrait;
         private Text buttonLabel;
+        private RectTransform windowRect;
+        private RectTransform typeRow;
+        private float bodyHeight = EncounterScreen.BodyArea.height;
 
         public IReadOnlyList<Entry> Entries => entries;
         public int Selected => selected;
@@ -310,6 +313,8 @@ namespace ShardsOfTheRealm.UI
             var back = HudFactory.Icon(tile, "Back", ChunkyArt.SlotMask(false), Vector2.one * TileSize);
             HudFactory.SetSliced(back, back.sprite, false, 0.5f);
             back.color = entry.Seen ? TileBack : TileBackLocked;
+            // Dokunuşu kutunun arkası alır (HudFactory.Icon kapalı kurar; SHA-232).
+            back.raycastTarget = true;
             tile.gameObject.AddComponent<RectMask2D>();
             var sprite = entry.Page.Portrait;
             if (sprite != null)
@@ -346,7 +351,7 @@ namespace ShardsOfTheRealm.UI
             var window = HudFactory.Icon(page, "Window", BestiaryIndex.Current != null ? BestiaryIndex.Current.page : null,
                 EncounterScreen.WindowSize);
             window.raycastTarget = true;
-            var windowRect = window.rectTransform;
+            windowRect = window.rectTransform;
             windowRect.anchorMin = windowRect.anchorMax = windowRect.pivot = new Vector2(0.5f, 0.5f);
             windowRect.anchoredPosition = Vector2.zero;
 
@@ -389,6 +394,8 @@ namespace ShardsOfTheRealm.UI
             {
                 titleText.text = kindText.text = bodyText.text = string.Empty;
                 portrait.enabled = false;
+                if (typeRow != null)
+                    typeRow.gameObject.SetActive(false);
                 return;
             }
             var previous = selected;
@@ -402,6 +409,7 @@ namespace ShardsOfTheRealm.UI
             titleText.text = entry.Seen ? page.Title : Loc.Get("bestiary.unknown");
             kindText.text = entry.Seen ? entry.Kinds : Loc.Get("bestiary.locked");
             bodyText.text = entry.Seen ? EncounterScreen.BodyText(page) : string.Empty;
+            bodyHeight = EncounterScreen.PlaceTypeIcons(windowRect, ref typeRow, font, EncounterScreen.TableId(page.Id), entry.Seen);
             FitBody();
             portrait.sprite = page.Portrait;
             portrait.enabled = page.Portrait != null;
@@ -419,7 +427,7 @@ namespace ShardsOfTheRealm.UI
             foreach (var spacing in EncounterScreen.LineSpacings)
             {
                 bodyText.lineSpacing = spacing;
-                if (bodyText.preferredHeight * EncounterScreen.SmallTextScale <= EncounterScreen.BodyArea.height)
+                if (bodyText.preferredHeight * EncounterScreen.SmallTextScale <= bodyHeight)
                     return;
             }
         }
