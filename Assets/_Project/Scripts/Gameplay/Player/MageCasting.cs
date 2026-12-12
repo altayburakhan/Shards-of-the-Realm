@@ -221,6 +221,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 damage = Mathf.RoundToInt(Combat.AttackDamage * crit);
                 FeedCombo();
             }
+            // Hızlı Söz (Rünbilimci): rün açıkken her atış güçlü (SHA-217).
+            if (RunesActive)
+                damage = Mathf.RoundToInt(damage * (1f + Stat(Upgrades.PlayerStat.RunePower)));
             lastDamage = damage;
             lastCritical = critical;
             Release(spell, form.Value, transform.position, aim, damage, critical);
@@ -498,7 +501,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Tepkimenin hasarı (türetilmiş element kadar, Güç oranıyla).</summary>
         public int ReactionDamage =>
-            Mathf.Max(1, Mathf.RoundToInt(ElementSpell.DerivedDamage * (Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f)));
+            Mathf.Max(1, Mathf.RoundToInt(ElementSpell.DerivedDamage * ElementPowerFactor *
+                                          (Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f)));
+
+        /// <summary>Büyü Gücü (Elementçi, SHA-217): element büyüsü, tepkime, yanık ve zehir hasarı çarpanı.</summary>
+        public float ElementPowerFactor => 1f + Stat(Upgrades.PlayerStat.ElementPower);
+
+        /// <summary>Rün açık mı (Rünbilimci yükseltmelerinden biri alınmış): Hızlı Söz'ün hasarı buna bağlı.</summary>
+        public bool RunesActive =>
+            StatInt(Upgrades.PlayerStat.ForkCount) > 0 || StatInt(Upgrades.PlayerStat.BounceCount) > 0 ||
+            StatInt(Upgrades.PlayerStat.OrbitOrbs) > 0 || Stat(Upgrades.PlayerStat.DelaySeconds) > 0f ||
+            Stat(Upgrades.PlayerStat.MirrorSeconds) > 0f;
 
         // Tepkimenin kendi listesi (zincir/ışın döngüsünün içinden çağrılabilir).
         private readonly System.Collections.Generic.List<Health> reactionTargets = new System.Collections.Generic.List<Health>();
@@ -520,7 +533,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Büyünün etkileri, ardından iz: aynı element izi güçlendirir, başkası tepkimeye sokar.</summary>
         private void Affect(ElementSpell spell, Health target)
         {
-            ApplyEffects(spell, target, gameObject, BurnStackLimit, BurnDurationMultiplier);
+            ApplyEffects(spell, target, gameObject, BurnStackLimit, BurnDurationMultiplier, ElementPowerFactor);
             if (target == null || target.IsDead || target.Faction != Faction.Enemy)
                 return;
             if (spell.Has(MagicElement.RotFlame))
@@ -660,6 +673,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             }
         }
 
+        /// <summary>Saniye başı hasar çarpanla (en az 1).</summary>
+        private static int Scaled(int perSecond, float multiplier) => Mathf.Max(1, Mathf.RoundToInt(perSecond * multiplier));
+
         private static SfxId ReactionSound(MagicElement reaction) => reaction switch
         {
             MagicElement.Steam => SfxId.WaterJet,
@@ -675,12 +691,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// eder, Zehir birikir ve iyileşmeyi durdurur.
         /// </summary>
         public static void ApplyEffects(ElementSpell spell, Health target, GameObject source, int burnStacks = 1,
-            float burnDuration = 1f)
+            float burnDuration = 1f, float dotMultiplier = 1f)
         {
             if (target == null || target.IsDead)
                 return;
             if (spell.BurnDamagePerSecond > 0)
-                Burn.IgniteStacking(target, spell.BurnSeconds * burnDuration, spell.BurnDamagePerSecond, source, burnStacks);
+                Burn.IgniteStacking(target, spell.BurnSeconds * burnDuration, Scaled(spell.BurnDamagePerSecond, dotMultiplier), source,
+                    burnStacks);
             if (spell.Slow > 0f)
                 Chill.Apply(target, spell.Slow, spell.SlowSeconds);
             if (spell.ArmorBreak > 0f)
@@ -692,7 +709,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 // Zehir birikir: süren zehrin süresine eklenir; iyileşme durur.
                 var poison = target.TryGetComponent(out Poison existing) ? existing : target.gameObject.AddComponent<Poison>();
-                poison.Extend(spell.PoisonSeconds, spell.PoisonDamagePerSecond, 1f, source);
+                poison.Extend(spell.PoisonSeconds, Scaled(spell.PoisonDamagePerSecond, dotMultiplier), 1f, source);
                 target.BlockHealing(spell.HealBlock);
             }
         }

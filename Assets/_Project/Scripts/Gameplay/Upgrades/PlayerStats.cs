@@ -175,6 +175,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         /// bu değer kullanılmaz.
         /// </summary>
         AutoBlockChance,
+        /// <summary>Büyü Gücü (Elementçi, SHA-217): element büyüsü, tepkime, yanık ve zehir hasarı +(değer) oranında (0.2 = %20).</summary>
+        ElementPower,
+        /// <summary>Hızlı Söz (Rünbilimci, SHA-217): rün açıkken (çatal, sekme, yörünge, gecikme, ayna) büyü hasarı +(değer).</summary>
+        RunePower,
     }
 
     public enum StatOperation
@@ -207,6 +211,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             {
                 case PlayerStat.CritChance:
                 case PlayerStat.AutoBlockChance:
+                case PlayerStat.ElementPower:
+                case PlayerStat.RunePower:
                 case PlayerStat.GritCapBonus:
                 case PlayerStat.GritGainBonus:
                 case PlayerStat.BlockReduction:

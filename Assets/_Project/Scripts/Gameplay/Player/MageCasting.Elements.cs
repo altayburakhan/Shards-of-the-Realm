@@ -33,7 +33,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Büyünün hasarı: Simya'nın türetilmiş / üçlü bonuslarıyla.</summary>
         public int SpellDamage(ElementSpell spell, float power) =>
             Mathf.RoundToInt(spell.Damage(power, Stat(PlayerStat.DerivedDamageBonus), Stat(PlayerStat.TripleDamageBonus)) *
-                             StaffMultiplier(spell) * (spell.Count >= 3 ? 1f + TripleCastBonus : 1f));
+                             ElementPowerFactor * StaffMultiplier(spell) * (spell.Count >= 3 ? 1f + TripleCastBonus : 1f));
 
         // Kızıl Kor ve Bataklık Ruhu değerleri.
         public const float BurnSpreadRange = 3f;
@@ -154,7 +154,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             {
                 if (other == null || other == dead || other.IsDead || !LineOfSight.IsClear(at, other.transform.position, other.transform))
                     continue;
-                ApplyEffects(spell, other, gameObject, BurnStackLimit);
+                ApplyEffects(spell, other, gameObject, BurnStackLimit, 1f, ElementPowerFactor);
                 RotCarrier.Mark(other, gameObject);
                 ShowBolt(at, other.transform.position, 0.12f, MagicElement.RotFlame);
             }

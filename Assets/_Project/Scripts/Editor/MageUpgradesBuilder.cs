@@ -18,7 +18,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>(savaşçı yükseltmesi, büyücü karşılığı, yedek ad ve açıklama; oyunda tr.txt'deki kullanılır).</summary>
         public static readonly (string warrior, string mage, string name, string description)[] Counterparts =
         {
-            ("strength", "spell_power", "Büyü Gücü", "Büyü hasarı +%{0}"),
+            ("strength", "spell_power", "Büyü Gücü", "Element büyüsü, tepkime, yanık ve zehir hasarı +%{0}"),
             ("quick_blade", "quick_word", "Hızlı Söz", "Atış hızı +%{0}"),
         };
 

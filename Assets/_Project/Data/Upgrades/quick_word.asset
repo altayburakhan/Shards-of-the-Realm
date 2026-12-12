@@ -24,6 +24,9 @@ MonoBehaviour:
   - stat: 3
     operation: 1
     value: 1.15
+  - stat: 89
+    operation: 0
+    value: 0.15
   healPercent: 0
   effect: 0
   masteryVisual: 0

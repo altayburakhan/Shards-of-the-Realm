@@ -38,8 +38,14 @@ namespace ShardsOfTheRealm.Tests
                 Assert.IsTrue(mage.IsAvailableFor(PlayerClasses.Mage));
                 Assert.IsFalse(mage.IsAvailableFor(PlayerClasses.Warrior));
                 Assert.AreEqual(warrior.maxStacks, mage.maxStacks);
-                Assert.AreEqual(warrior.modifiers[0].stat, mage.modifiers[0].stat);
             }
+            // SHA-217: alt sınıfa özel değerler.
+            Assert.AreEqual(PlayerStat.ElementPower, Load("spell_power").modifiers[0].stat);
+            Assert.AreEqual("Elementalist", Load("spell_power").subclass);
+            var quickWord = Load("quick_word");
+            Assert.AreEqual(Load("quick_blade").modifiers[0].stat, quickWord.modifiers[0].stat);
+            Assert.AreEqual(PlayerStat.RunePower, quickWord.modifiers[1].stat);
+            Assert.AreEqual("Runesmith", quickWord.subclass);
         }
 
         [Test]

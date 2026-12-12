@@ -21,9 +21,9 @@ MonoBehaviour:
   subclass: Elementalist
   tiers: []
   modifiers:
-  - stat: 2
-    operation: 1
-    value: 1.15
+  - stat: 88
+    operation: 0
+    value: 0.2
   healPercent: 0
   effect: 0
   masteryVisual: 0
