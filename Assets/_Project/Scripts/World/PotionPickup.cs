@@ -20,11 +20,15 @@ namespace ShardsOfTheRealm.World
 
         public void Configure(Transform visualChild) => visual = visualChild;
 
-        /// <summary>Kemer dolu değilse alır ve true döner.</summary>
+        /// <summary>
+        /// Kemer dolu değilse alır ve true döner. Telefonda (SHA-233) kemere girmez, hemen içilir; can doluysa yerde kalır.
+        /// </summary>
         public bool Collect(GameObject player)
         {
             var belt = player != null ? player.GetComponentInParent<PotionBelt>() : null;
-            if (!CanCollect || belt == null || !belt.TryAdd())
+            if (!CanCollect || belt == null)
+                return false;
+            if (PotionBelt.DrinksOnPickup ? belt.DrinkNow() <= 0 : !belt.TryAdd())
                 return false;
             IsCollected = true;
             SfxPlayer.Play(SfxId.ItemPickup, transform.position);

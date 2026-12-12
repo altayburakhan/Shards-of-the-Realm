@@ -35,6 +35,27 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         private Health Health => health != null ? health : health = GetComponent<Health>();
 
+        /// <summary>
+        /// Telefonda (SHA-233) iksir taşınmaz: yerdeki iksirin üstüne gelince hemen içilir; kemer boş başlar. PC'de kemer.
+        /// </summary>
+        public static bool DrinksOnPickup => Core.MobileTuning.Active;
+
+        private void Awake()
+        {
+            if (DrinksOnPickup)
+                count = 0;
+        }
+
+        /// <summary>Kemerden düşmeden hemen içer (beklemesiz); can doluysa içmez. İyileşen can (içilmediyse 0).</summary>
+        public int DrinkNow()
+        {
+            if (Health == null || Health.IsDead || Health.Current >= Health.Max)
+                return 0;
+            var healed = Health.Heal(HealFor(Health.Max));
+            SfxPlayer.Play(SfxId.Regen, transform.position);
+            return healed;
+        }
+
         /// <summary>İyileşen can: azami canın HealFraction'ı, yukarı yuvarlanır (100 × 0.15 kayan noktada 15.000001 olup 16'ya
         /// yuvarlanmasın diye önce binde birlere yuvarlanır).</summary>
         public static int HealFor(int maxHealth) =>

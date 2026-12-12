@@ -143,9 +143,10 @@ namespace ShardsOfTheRealm.UI
                 playerEquipment.Equip(item, selectedTier, selectedLevel);
         }
 
-        /// <summary>Kemere bir can iksiri ekler (doluysa eklemez).</summary>
+        /// <summary>Kemere bir can iksiri ekler (doluysa eklemez); telefonda iksir taşınmadığından hemen içilir.</summary>
         public bool GivePotion() =>
-            player != null && player.TryGetComponent(out PotionBelt belt) && belt.TryAdd();
+            player != null && player.TryGetComponent(out PotionBelt belt) &&
+            (PotionBelt.DrinksOnPickup ? belt.DrinkNow() > 0 : belt.TryAdd());
 
         public void Heal()
         {

@@ -370,9 +370,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
             // İksir sersemken de içilebilir (kaçamıyorken kurtarsın).
             if (potionAction != null && PressedNow(potionAction))
                 (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
-            // Telefonda iksir tuşu yok (SHA-226): can azalınca kendiliğinden.
-            if (TouchControls)
-                AutoPotion();
             if (TouchControls)
                 AutoUse(move);
 
@@ -511,18 +508,6 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ShieldSpecialPressed?.Invoke();
             if (TouchControls)
                 AutoWarrior(nearestEnemy.HasValue ? enemyDistance : float.PositiveInfinity);
-        }
-
-        private Combat.Health ownHealth;
-
-        private void AutoPotion()
-        {
-            if (ownHealth == null && (ownHealth = GetComponent<Combat.Health>()) == null)
-                return;
-            if (ownHealth.IsDead || ownHealth.Max <= 0 ||
-                ownHealth.Current > ownHealth.Max * Core.MobileTuning.AutoPotionHealthFraction)
-                return;
-            (potions != null ? potions : potions = GetComponent<PotionBelt>())?.TryDrink();
         }
 
         /// <summary>Telefonda kullanılabilir bir şeyin yanında bu kadar durunca (yürümeden) kendiliğinden kullanılır (sn).</summary>

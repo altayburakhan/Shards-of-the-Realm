@@ -71,7 +71,7 @@ class.warrior.description = Wields sword and shield. Excels at both attack and d
 class.warrior.role = Melee · Defense and counterattack
 class.warrior.overview = Fights with sword and shield. Meets blows head-on and turns the stored power back.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Sword strike\n<color=#ffd966>[[block]]</color>  Raise shield (hold)\n<color=#ffd966>[[dodge]]</color>  Dodge roll
-class.warrior.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Attack, shield and skills</color>  Automatic\n<color=#ffd966>Potion</color>  Drunk on its own when health runs low
+class.warrior.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Attack, shield and skills</color>  Automatic\n<color=#ffd966>Potion</color>  Drunk the moment you step on it
 class.warrior.feature_title = Class feature: Grit
 class.warrior.feature = <color=#c8b0ff>Block:</color> damage your shield stops becomes Grit; a perfectly timed block fills much more.\n<color=#c8b0ff>Strike:</color> <color=#ffd966>[[attack]]</color> while holding the shield: Shield Strike. Spends all Grit, stuns enemies in front.
 class.warrior.feature.touch = <color=#c8b0ff>Block:</color> damage your shield stops becomes Grit.\n<color=#c8b0ff>Strike:</color> with full Grit a Shield Strike bursts out, stunning enemies in front.
@@ -82,7 +82,7 @@ class.mage.role = Ranged · Element fusion and reactions
 class.mage.overview = Fuses Fire, Water, Lightning and Earth into spells. Strikes from afar; low health, escapes by blinking.
 class.mage.overview.touch = Combines Fire, Water, Lightning and Earth into spells. Strikes from afar; frail, survives with Echo ghosts.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Add Fire, Water, Lightning, Earth\n<color=#ffd966>[[attack]]</color>  Cast forward\n<color=#ffd966>[[block]]</color>  Cast around you\n<color=#ffd966>[[dodge]]</color>  Teleport\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Cast recipe (hold: save the bar)
-class.mage.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Bolts, spells and skills</color>  Automatic\n<color=#ffd966>Potion</color>  Drunk on its own when health runs low
+class.mage.controls.touch = <color=#ffd966>Move</color>  Drag\n<color=#ffd966>Bolts, spells and skills</color>  Automatic\n<color=#ffd966>Potion</color>  Drunk the moment you step on it
 class.mage.feature_title = Class feature: Echo
 class.mage.feature = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Blink:</color> blink with full Echo to leave a ghost that recasts your spells.
 class.mage.feature.touch = <color=#c8b0ff>Combine:</color> fusions and reactions build Echo.\n<color=#c8b0ff>Echo:</color> when full, with enemies near, a ghost that recasts your spells stays behind.

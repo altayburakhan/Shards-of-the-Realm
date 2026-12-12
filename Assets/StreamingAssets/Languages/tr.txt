@@ -73,7 +73,7 @@ class.warrior.description = Kılıç ve kalkan kuşanır. Hem saldırı hem de s
 class.warrior.role = Yakın dövüş · Savunma ve karşı saldırı
 class.warrior.overview = Kılıç ve kalkanla dövüşür. Vuruşları karşılar, biriktirdiği gücü geri çevirir.
 class.warrior.controls = <color=#ffd966>[[attack]]</color>  Kılıçla vur\n<color=#ffd966>[[block]]</color>  Kalkanı kaldır (basılı)\n<color=#ffd966>[[dodge]]</color>  Takla at
-class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Saldırı, kalkan ve yetenekler</color>  Otomatik\n<color=#ffd966>İksir</color>  Can azalınca kendiliğinden
+class.warrior.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Saldırı, kalkan ve yetenekler</color>  Otomatik\n<color=#ffd966>İksir</color>  Üstüne gelince hemen içilir
 class.warrior.feature_title = Sınıf özelliği: Gerilim
 class.warrior.feature = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olur; tam zamanında blok çok daha fazla doldurur.\n<color=#c8b0ff>Vur:</color> kalkanı tutarken <color=#ffd966>[[attack]]</color>: Kalkan Darbesi. Bütün Gerilimi harcar, önündekileri sersemletir.
 class.warrior.feature.touch = <color=#c8b0ff>Blokla:</color> kalkanın kestiği hasar Gerilim olur.\n<color=#c8b0ff>Vur:</color> Gerilim dolunca Kalkan Darbesi patlar, önündekileri sersemletir.
@@ -84,7 +84,7 @@ class.mage.role = Uzak menzil · Element türetme ve tepkimeler
 class.mage.overview = Ateş, Su, Yıldırım ve Toprak'ı birleştirerek büyü yapar. Uzaktan vurur; canı azdır, ışınlanarak kaçar.
 class.mage.overview.touch = Ateş, Su, Yıldırım ve Toprak'ı birleştirerek büyü yapar. Uzaktan vurur; canı azdır, Yankı hayaletleriyle ayakta kalır.
 class.mage.controls = <color=#ffd966>[[fire]] [[water]] [[lightning]] [[earth]]</color>  Ateş, Su, Yıldırım, Toprak ekle\n<color=#ffd966>[[attack]]</color>  İleri at\n<color=#ffd966>[[block]]</color>  Çevrene at\n<color=#ffd966>[[dodge]]</color>  Işınlan\n<color=#ffd966>[[special]] / [[shield_special]]</color>  Tarifi at (basılı tut: çubuğu kaydet)
-class.mage.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Ok, büyü ve yetenekler</color>  Otomatik\n<color=#ffd966>İksir</color>  Can azalınca kendiliğinden
+class.mage.controls.touch = <color=#ffd966>Yürü</color>  Sürükle\n<color=#ffd966>Ok, büyü ve yetenekler</color>  Otomatik\n<color=#ffd966>İksir</color>  Üstüne gelince hemen içilir
 class.mage.feature_title = Sınıf özelliği: Yankı
 class.mage.feature = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Işınlan:</color> Yankı doluyken ışınlanınca geride büyülerini tekrarlayan bir hayalet kalır.
 class.mage.feature.touch = <color=#c8b0ff>Birleştir:</color> türetme ve tepkimeler Yankı doldurur.\n<color=#c8b0ff>Yankı:</color> dolunca, düşman yakınken geride büyülerini tekrarlayan bir hayalet kalır.
