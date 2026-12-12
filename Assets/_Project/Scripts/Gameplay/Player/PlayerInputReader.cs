@@ -447,11 +447,18 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 else
                     attack = enemyDistance <= combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
             }
-            // Telefonda yakında düşman yoksa kırılabilir eşyalara (fıçı, küp, vazo) da kendiliğinden vurulur.
+            // Telefonda yakında düşman yoksa kırılabilir eşyalara (fıçı, küp, vazo) da kendiliğinden vurulur; Meteorit
+            // Kılıcı takılıyken kılıç menzilindeki tuzaklara da (SHA-213), hangisi yakınsa.
             else if (TouchControls && !combat.IsBlocking && !guard.HasValue)
             {
                 var propRange = mage ? TouchCombatAssist.PropCastRange : combat.AttackRange + TouchCombatAssist.AutoAttackMargin;
-                var prop = Combat.AutoTargetProps.Nearest(transform.position, propRange, out _);
+                var prop = Combat.AutoTargetProps.Nearest(transform.position, propRange, out var propDistance);
+                if (!mage && combat.BreaksTraps)
+                {
+                    var trap = Combat.AutoTargetProps.NearestTrap(transform.position, propRange, out var trapDistance);
+                    if (trap.HasValue && trapDistance < propDistance)
+                        prop = trap;
+                }
                 if (prop.HasValue)
                 {
                     combat.SetAim(prop.Value);

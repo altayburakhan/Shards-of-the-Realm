@@ -110,6 +110,11 @@ namespace ShardsOfTheRealm.World
 
         private void Reset() => GetComponent<Collider2D>().isTrigger = true;
 
+        // Telefonda Meteorit Kılıcı takılıyken kendiliğinden vurulsun (SHA-213).
+        private void OnEnable() => AutoTargetProps.RegisterTrap(this);
+
+        private void OnDisable() => AutoTargetProps.UnregisterTrap(this);
+
         private void Awake()
         {
             GetComponent<Collider2D>().isTrigger = true;
