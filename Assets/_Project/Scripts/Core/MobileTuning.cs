@@ -86,6 +86,12 @@ namespace ShardsOfTheRealm.Core
             return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * magnitude;
         }
 
+        /// <summary>
+        /// Telefonda yürüme 8 yöne kilitli mi. SHA-209'da kapandı: hareket yeniden serbest joystick (her açı); açılırsa
+        /// SnapToEightDirections devreye girer.
+        /// </summary>
+        public static bool EightWayMove = false;
+
         /// <summary>8 yön kilidinin sınır payı (derece).</summary>
         public const float SnapHysteresisDegrees = 6f;
 

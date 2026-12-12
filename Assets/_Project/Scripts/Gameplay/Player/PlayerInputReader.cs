@@ -360,10 +360,10 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private void Update()
         {
             // Telefonda çubuk az itilse de tam hız (SHA-164): kayma hissi yok, yön analog kalır.
-            // Telefonda yürüme 8 yöne kilitli (SHA-205).
-            var move = TouchControls
-                ? Core.MobileTuning.SnapToEightDirections(Core.MobileTuning.StickToMove(Vector(moveAction)), ref moveSector)
-                : Vector(moveAction);
+            // Telefonda yürüme serbest joystick (SHA-209); 8 yön kilidi (SHA-205) MobileTuning.EightWayMove ile açılır.
+            var move = TouchControls ? Core.MobileTuning.StickToMove(Vector(moveAction)) : Vector(moveAction);
+            if (TouchControls && Core.MobileTuning.EightWayMove)
+                move = Core.MobileTuning.SnapToEightDirections(move, ref moveSector);
             movement.SetMoveInput(move);
             if (PressedNow(interactAction) && (interactor == null || !interactor.TryInteract()))
                 interactFallback?.TryUse();
