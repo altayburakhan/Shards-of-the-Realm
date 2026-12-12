@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: meteorite_shield
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: meteorite_shield
+  classId: 
   displayName: Meteorit Kalkan
   slot: 1
   weaponSprite: {fileID: 0}
@@ -39,12 +40,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 0
       operation: 0
-      value: 5
+      value: 25
     effects: []
   - modifiers:
     - stat: 0
       operation: 0
-      value: 10
+      value: 40
     effects:
     - effect: 10
       value: 0.4
@@ -53,7 +54,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 0
       operation: 0
-      value: 30
+      value: 60
     effects:
     - effect: 10
       value: 0.5

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: storm_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: storm_sword
+  classId: 
   displayName: "\u015Eim\u015Fek K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 6e919141c5ac10c4985933f56ff03548, type: 3}
@@ -35,12 +36,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects:
     - effect: 61
       value: 0.1
@@ -53,7 +54,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     effects:
     - effect: 61
       value: 0.2

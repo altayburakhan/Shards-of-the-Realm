@@ -259,9 +259,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] VoidSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 1f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 2f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 1f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.RiftEveryHits, 5f), Effect(EquipmentEffect.RiftRadius, 2f),
                 Effect(EquipmentEffect.VoidStepDistance, 5f), Effect(EquipmentEffect.SetShieldPerPull, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RiftEveryHits, 4f), Effect(EquipmentEffect.RiftRadius, 2f),
                 Effect(EquipmentEffect.RiftCloseDamage, 15f), Effect(EquipmentEffect.VoidStepDistance, 5f),
@@ -270,10 +270,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] BronzeSwordTiers() => new[]
         {
-            Tier(Mods(Damage(3f))),
-            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.WarStackDamage, 1f), Effect(EquipmentEffect.WarStackMax, 5f),
+            Tier(Mods(Damage(8f))),
+            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.WarStackDamage, 1f), Effect(EquipmentEffect.WarStackMax, 5f),
                 Effect(EquipmentEffect.WarStackSeconds, 2f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.WarStackDamage, 2f), Effect(EquipmentEffect.WarStackMax, 5f),
+            Tier(Mods(Damage(19f)), Effect(EquipmentEffect.WarStackDamage, 2f), Effect(EquipmentEffect.WarStackMax, 5f),
                 Effect(EquipmentEffect.WarStackSeconds, 2f), Effect(EquipmentEffect.SetDamageReductionPerStack, 1f)),
             Tier(Mods(Damage(25f)), Effect(EquipmentEffect.WarStackDamage, 3f), Effect(EquipmentEffect.WarStackMax, 7f),
                 Effect(EquipmentEffect.WarStackSeconds, 3f), Effect(EquipmentEffect.SetDamageReductionPerStack, 2f)),
@@ -281,9 +281,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] BronzeShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.HurtDamageReduction, 0.05f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.HurtDamageReduction, 0.15f),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.HurtDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.HurtDamageReduction, 0.15f),
                 Effect(EquipmentEffect.SetDamageReductionPerStack, 1f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.HurtDamageReduction, 0.20f),
                 Effect(EquipmentEffect.SetDamageReductionPerStack, 2f)),
@@ -294,9 +294,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] ElvenSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f), AttackSpeed(0.08f))),
-            Tier(Mods(Damage(16f), AttackSpeed(0.20f)), Effect(EquipmentEffect.ElfDashDistance, 3f),
+            Tier(Mods(Damage(8f))),
+            Tier(Mods(Damage(14f), AttackSpeed(0.08f))),
+            Tier(Mods(Damage(21f), AttackSpeed(0.20f)), Effect(EquipmentEffect.ElfDashDistance, 3f),
                 Effect(EquipmentEffect.ElfDashDamage, 10f), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
             Tier(Mods(Damage(28f), AttackSpeed(0.30f)), Effect(EquipmentEffect.ElfDashDistance, 4.5f),
@@ -306,9 +306,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] ElvenShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f), MoveSpeed(0.01f))),
-            Tier(Mods(MaxHealth(20f), MoveSpeed(0.03f))),
-            Tier(Mods(MaxHealth(30f), MoveSpeed(0.05f)), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
+            Tier(Mods(MaxHealth(25f), MoveSpeed(0.01f))),
+            Tier(Mods(MaxHealth(40f), MoveSpeed(0.03f))),
+            Tier(Mods(MaxHealth(60f), MoveSpeed(0.05f)), Effect(EquipmentEffect.SetDashSpeedBoost, 0.15f),
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
             Tier(Mods(MaxHealth(80f), MoveSpeed(0.10f)), Effect(EquipmentEffect.SetDashSpeedBoost, 0.25f),
                 Effect(EquipmentEffect.SetDashSpeedSeconds, 2f)),
@@ -317,11 +317,11 @@ namespace ShardsOfTheRealm.EditorTools
         // Şimşek: her tierde olasılıklar bir öncekinin üstüne %10 artar (temel zincir %10 -> %20 / %30 / %40).
         public static TierValues[] StormSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.ChainLightningChance, 0.10f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.ChainLightningChance, 0.10f),
                 Effect(EquipmentEffect.LightningStrikeChance, 0.15f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
                 Effect(EquipmentEffect.LightningStrikeJumps, 2f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.ChainLightningChance, 0.20f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.ChainLightningChance, 0.20f),
                 Effect(EquipmentEffect.LightningStrikeChance, 0.25f), Effect(EquipmentEffect.LightningStrikeDamage, 8f),
                 Effect(EquipmentEffect.LightningStrikeJumps, 3f), Effect(EquipmentEffect.StormSurgeBonus, 0.20f),
                 Effect(EquipmentEffect.StormSurgeSeconds, 6f), Effect(EquipmentEffect.SetChainLinkSeconds, 3f)),
@@ -333,11 +333,11 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] StormShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockLightningBonus, 0.02f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BlockLightningBonus, 0.02f),
                 Effect(EquipmentEffect.BlockLightningSeconds, 2f), Effect(EquipmentEffect.BlockLightningStacks, 3f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockLightningBonus, 0.04f),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockLightningBonus, 0.04f),
                 Effect(EquipmentEffect.BlockLightningSeconds, 3f), Effect(EquipmentEffect.BlockLightningStacks, 3f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockLightningBonus, 0.05f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockLightningBonus, 0.05f),
                 Effect(EquipmentEffect.BlockLightningSeconds, 4f), Effect(EquipmentEffect.BlockLightningStacks, 5f),
                 Effect(EquipmentEffect.SetChainLinkSeconds, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockLightningBonus, 0.05f),
@@ -348,9 +348,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Kan: can çalma temel %5'in üstüne +%3 / +%7 / +%10.
         public static TierValues[] BloodSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.Lifesteal, 0.03f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.Lifesteal, 0.07f), Effect(EquipmentEffect.BloodWaveDamage, 20f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.Lifesteal, 0.03f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.Lifesteal, 0.07f), Effect(EquipmentEffect.BloodWaveDamage, 20f),
                 Effect(EquipmentEffect.BloodWaveHeal, 0.10f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.3f),
                 Effect(EquipmentEffect.SetLowHealthReduction, 0.10f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.Lifesteal, 0.10f), Effect(EquipmentEffect.BloodWaveDamage, 35f),
@@ -361,11 +361,11 @@ namespace ShardsOfTheRealm.EditorTools
         // Kan Kalkanı: listede yeşil ve mavide %50 üstünde blok cezası var; mor ve turuncuda yok.
         public static TierValues[] BloodShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.05f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.05f),
                 Effect(EquipmentEffect.HighHealthBlockPenalty, 0.10f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.10f),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.10f),
                 Effect(EquipmentEffect.HighHealthBlockPenalty, 0.20f), Effect(EquipmentEffect.LowHealthDamageReduction, 0.05f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.15f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.15f),
                 Effect(EquipmentEffect.LowHealthDamageReduction, 0.10f), Effect(EquipmentEffect.SetLowHealthThreshold, 0.3f),
                 Effect(EquipmentEffect.SetLowHealthReduction, 0.10f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.LowHealthBlockBonus, 0.20f),
@@ -387,9 +387,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] BoneShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.15f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.25f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.40f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.15f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.25f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.40f),
                 Effect(EquipmentEffect.SetCompanionAttackSpeed, 0.60f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CompanionAttackSpeed, 0.50f),
                 Effect(EquipmentEffect.SetCompanionAttackSpeed, 1f), Effect(EquipmentEffect.SetCompanionHealth, 1f)),
@@ -398,10 +398,10 @@ namespace ShardsOfTheRealm.EditorTools
         // Paslı: çürüme temel 2 sn, saniyede 1; tier değerleri temelin üstüne (listede toplam).
         public static TierValues[] RustedSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.RotSeconds, 1f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 1f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.RotSeconds, 1f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.RotSeconds, 2f), Effect(EquipmentEffect.RotDamage, 1f),
                 Effect(EquipmentEffect.RotSpreadTargets, 1f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.RotSeconds, 3f), Effect(EquipmentEffect.RotDamage, 2f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.RotSeconds, 3f), Effect(EquipmentEffect.RotDamage, 2f),
                 Effect(EquipmentEffect.RotSpreadTargets, 1f), Effect(EquipmentEffect.SetRotDamageReduction, 0.10f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.RotSeconds, 4f), Effect(EquipmentEffect.RotDamage, 3f),
                 Effect(EquipmentEffect.RotSpreadTargets, 99f), Effect(EquipmentEffect.SetRotDamageReduction, 0.20f)),
@@ -409,10 +409,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] RustedShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.RotDamageReduction, 0.03f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.RotDamageReduction, 0.05f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.RotDamageReduction, 0.03f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.RotDamageReduction, 0.05f),
                 Effect(EquipmentEffect.RotKillReduction, 0.05f), Effect(EquipmentEffect.RotKillReductionSeconds, 3f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.RotDamageReduction, 0.10f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.RotDamageReduction, 0.10f),
                 Effect(EquipmentEffect.RotKillReduction, 0.10f), Effect(EquipmentEffect.RotKillReductionSeconds, 3f),
                 Effect(EquipmentEffect.SetRotDamageReduction, 0.10f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.RotDamageReduction, 0.15f),
@@ -423,9 +423,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Yıldız: patlama temel 5 (8/10/20/30), enerji temel 5 saldırı (mor 4, turuncu 3).
         public static TierValues[] StarSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.StarBurstDamage, 3f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.StarBurstDamage, 5f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.StarBurstDamage, 15f), Effect(EquipmentEffect.StarEnergyMax, -1f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.StarBurstDamage, 3f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.StarBurstDamage, 5f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.StarBurstDamage, 15f), Effect(EquipmentEffect.StarEnergyMax, -1f),
                 Effect(EquipmentEffect.StarFallDamage, 25f), Effect(EquipmentEffect.SetShieldPerStarBurst, 1f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.StarBurstDamage, 25f), Effect(EquipmentEffect.StarEnergyMax, -2f),
                 Effect(EquipmentEffect.StarFallDamage, 40f), Effect(EquipmentEffect.SetShieldPerStarBurst, 3f),
@@ -435,9 +435,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Yıldız Kalkanı: öldürme başına puan temel 1 (2/2/3/3), süre 5 sn (7/10/10), en fazla 5 (10/20).
         public static TierValues[] StarShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.KillShieldPoints, 1f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.KillShieldPoints, 1f), Effect(EquipmentEffect.KillShieldSeconds, 2f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.KillShieldPoints, 2f), Effect(EquipmentEffect.KillShieldSeconds, 5f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.KillShieldPoints, 1f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.KillShieldPoints, 1f), Effect(EquipmentEffect.KillShieldSeconds, 2f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.KillShieldPoints, 2f), Effect(EquipmentEffect.KillShieldSeconds, 5f),
                 Effect(EquipmentEffect.ShieldPointCap, 5f), Effect(EquipmentEffect.SetShieldPerStarBurst, 1f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.KillShieldPoints, 2f), Effect(EquipmentEffect.KillShieldSeconds, 5f),
                 Effect(EquipmentEffect.ShieldPointCap, 15f), Effect(EquipmentEffect.SetShieldPerStarBurst, 3f),
@@ -447,9 +447,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Pirinç: yankı temel %5 (mavi %8, mor %10, turuncu %15); kalkanın ses hasarı temel %5 (8/10/15/20).
         public static TierValues[] BrassSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.EchoPercent, 0.03f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.EchoPercent, 0.05f), Effect(EquipmentEffect.SoundWaveDamage, 10f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.EchoPercent, 0.03f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.EchoPercent, 0.05f), Effect(EquipmentEffect.SoundWaveDamage, 10f),
                 Effect(EquipmentEffect.SoundWaveStun, 0.5f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EchoPercent, 0.10f), Effect(EquipmentEffect.EchoNearbyDamage, 10f),
                 Effect(EquipmentEffect.SoundWaveDamage, 35f), Effect(EquipmentEffect.SoundWaveStun, 1f),
@@ -458,9 +458,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] BrassShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.CounterSoundPercent, 0.03f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.CounterSoundPercent, 0.05f), Effect(EquipmentEffect.CounterSoundSplash, 1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.CounterSoundPercent, 0.10f), Effect(EquipmentEffect.CounterSoundSplash, 1f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.CounterSoundPercent, 0.03f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.CounterSoundPercent, 0.05f), Effect(EquipmentEffect.CounterSoundSplash, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.CounterSoundPercent, 0.10f), Effect(EquipmentEffect.CounterSoundSplash, 1f),
                 Effect(EquipmentEffect.CounterSoundSpread, 1f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.CounterSoundPercent, 0.15f), Effect(EquipmentEffect.CounterSoundSplash, 1f),
                 Effect(EquipmentEffect.CounterSoundSpread, 1f), Effect(EquipmentEffect.SetEchoDisarmSeconds, 6f)),
@@ -469,8 +469,8 @@ namespace ShardsOfTheRealm.EditorTools
         // Kutsal: önceki tierin etkileri sonrakilerde de sürer (iyileşme engeli, öldürme patlaması).
         public static TierValues[] HolySwordTiers() => new[]
         {
-            Tier(Mods(Damage(2f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f)),
-            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
+            Tier(Mods(Damage(6f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f)),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
                 Effect(EquipmentEffect.UndeadKillHeal, 3f)),
             Tier(Mods(Damage(15f)), Effect(EquipmentEffect.UndeadHealBlockRadius, 8f), Effect(EquipmentEffect.UndeadKillBlast, 10f),
                 Effect(EquipmentEffect.UndeadKillHeal, 5f), Effect(EquipmentEffect.UndeadFearRadius, 6f),
@@ -483,10 +483,10 @@ namespace ShardsOfTheRealm.EditorTools
         // Kutsal Kalkan: ölümsüz hasarı temel %10'un üstüne (15/20/30; turuncuda listede yazmıyor, mordaki kalır).
         public static TierValues[] HolyShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.05f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.10f), Effect(EquipmentEffect.UndeadHitSpeed, 0.05f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.10f), Effect(EquipmentEffect.UndeadHitSpeed, 0.05f),
                 Effect(EquipmentEffect.UndeadHitSpeedSeconds, 2f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.20f), Effect(EquipmentEffect.UndeadHitSpeed, 0.10f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.20f), Effect(EquipmentEffect.UndeadHitSpeed, 0.10f),
                 Effect(EquipmentEffect.UndeadHitSpeedSeconds, 2f), Effect(EquipmentEffect.SetUndeadDamageReduction, 0.5f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.UndeadDamageReduction, 0.20f), Effect(EquipmentEffect.UndeadHitSpeed, 0.15f),
                 Effect(EquipmentEffect.UndeadHitSpeedSeconds, 3f), Effect(EquipmentEffect.UndeadBlockHeal, 1f),
@@ -496,11 +496,11 @@ namespace ShardsOfTheRealm.EditorTools
         // Deniz: Su Yükü yeşilde 8, mavide 6, morda ve turuncuda 5.
         public static TierValues[] SeaSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.WaterStackMax, 8f), Effect(EquipmentEffect.WaterRegenPerSecond, 1f),
+            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.WaterStackMax, 8f), Effect(EquipmentEffect.WaterRegenPerSecond, 1f),
                 Effect(EquipmentEffect.WaterRegenSeconds, 3f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.WaterStackMax, 6f), Effect(EquipmentEffect.WaterBurstDamage, 8f),
+            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.WaterStackMax, 6f), Effect(EquipmentEffect.WaterBurstDamage, 8f),
                 Effect(EquipmentEffect.WaterRegenPerSecond, 1f), Effect(EquipmentEffect.WaterRegenSeconds, 5f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 15f),
+            Tier(Mods(Damage(19f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 15f),
                 Effect(EquipmentEffect.WaterRegenPerSecond, 2f), Effect(EquipmentEffect.WaterRegenSeconds, 5f),
                 Effect(EquipmentEffect.WaterJetDamage, 25f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
             Tier(Mods(Damage(25f)), Effect(EquipmentEffect.WaterStackMax, 5f), Effect(EquipmentEffect.WaterBurstDamage, 30f),
@@ -510,18 +510,18 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] SeaShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockPushDistance, 1f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockPushDistance, 2f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockPushDistance, 3f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BlockPushDistance, 1f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockPushDistance, 2f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockPushDistance, 3f), Effect(EquipmentEffect.SetWaterRegenSeconds, 2f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockPushDistance, 4f), Effect(EquipmentEffect.SetWaterRegenSeconds, 3f)),
         };
 
         // Kor: köz patlaması temel 6 (10/15/22/30).
         public static TierValues[] EmberSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.EmberBurstDamage, 4f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.EmberBurstDamage, 9f), Effect(EquipmentEffect.EmberAllTargets, 1f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.EmberBurstDamage, 16f), Effect(EquipmentEffect.EmberAllTargets, 1f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.EmberBurstDamage, 4f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.EmberBurstDamage, 9f), Effect(EquipmentEffect.EmberAllTargets, 1f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.EmberBurstDamage, 16f), Effect(EquipmentEffect.EmberAllTargets, 1f),
                 Effect(EquipmentEffect.SetEmberBoost, 0.10f), Effect(EquipmentEffect.SetEmberBoostSeconds, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.EmberBurstDamage, 24f), Effect(EquipmentEffect.EmberBurstMaxHealth, 0.02f),
                 Effect(EquipmentEffect.EmberAllTargets, 1f), Effect(EquipmentEffect.SetEmberBoost, 0.20f),
@@ -530,9 +530,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] EmberShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.EmberRetaliateMax, 4f), Effect(EquipmentEffect.EmberFireVulnerability, 0.05f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.EmberRetaliateMax, 4f), Effect(EquipmentEffect.EmberFireVulnerability, 0.10f),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.EmberRetaliateMax, 4f), Effect(EquipmentEffect.EmberFireVulnerability, 0.05f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.EmberRetaliateMax, 4f), Effect(EquipmentEffect.EmberFireVulnerability, 0.10f),
                 Effect(EquipmentEffect.SetEmberBoost, 0.10f), Effect(EquipmentEffect.SetEmberBoostSeconds, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.EmberRetaliateMax, 5f), Effect(EquipmentEffect.EmberFireVulnerability, 0.20f),
                 Effect(EquipmentEffect.SetEmberBoost, 0.20f), Effect(EquipmentEffect.SetEmberBoostSeconds, 4f)),
@@ -540,10 +540,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] SwampSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.DiseaseSeconds, 3f), Effect(EquipmentEffect.DiseaseDamage, 1f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.DiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseDamage, 2f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.DiseaseSeconds, 3f), Effect(EquipmentEffect.DiseaseDamage, 1f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.DiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseDamage, 2f),
                 Effect(EquipmentEffect.DiseaseSpreadTargets, 1f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.DiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseDamage, 3f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.DiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseDamage, 3f),
                 Effect(EquipmentEffect.DiseaseSpreadTargets, 99f), Effect(EquipmentEffect.DiseaseSpreadRadius, 3f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseDamage, 4f),
@@ -554,9 +554,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Bataklık Kalkanı: mor ve turuncuda azami can listede yazmıyor; diğer kalkanlar gibi +30 / +80.
         public static TierValues[] SwampShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 2f), Effect(EquipmentEffect.DiseaseSlow, 0.40f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseSlow, 0.50f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseSlow, 0.60f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 2f), Effect(EquipmentEffect.DiseaseSlow, 0.40f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 4f), Effect(EquipmentEffect.DiseaseSlow, 0.50f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 5f), Effect(EquipmentEffect.DiseaseSlow, 0.60f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockDiseaseSeconds, 6f), Effect(EquipmentEffect.DiseaseSlow, 0.80f),
                 Effect(EquipmentEffect.SetDiseasedDamageBonus, 0.25f)),
@@ -566,9 +566,9 @@ namespace ShardsOfTheRealm.EditorTools
         // için yazmıyor; mavi %70, mor %100, turuncu %120).
         public static TierValues[] ArcaneSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.10f), Effect(EquipmentEffect.ArcaneWaveDamage, 20f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.20f), Effect(EquipmentEffect.ArcaneWaveDamage, 40f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.10f), Effect(EquipmentEffect.ArcaneWaveDamage, 20f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.20f), Effect(EquipmentEffect.ArcaneWaveDamage, 40f),
                 Effect(EquipmentEffect.ArcaneWaveSlow, 1f), Effect(EquipmentEffect.SetArcaneShieldChance, 0.10f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ArcaneSwingDamage, 0.40f), Effect(EquipmentEffect.ArcaneWaveDamage, 55f),
                 Effect(EquipmentEffect.ArcaneWaveSlow, 1f), Effect(EquipmentEffect.ArcaneEchoDamage, 25f),
@@ -577,9 +577,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] ArcaneShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockEfficiency, 0.20f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockEfficiency, 0.50f), Effect(EquipmentEffect.SetArcaneShieldChance, 0.10f)),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockEfficiency, 0.20f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockEfficiency, 0.50f), Effect(EquipmentEffect.SetArcaneShieldChance, 0.10f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockEfficiency, 0.70f), Effect(EquipmentEffect.BlockSensitize, 0.20f),
                 Effect(EquipmentEffect.SetArcaneShieldChance, 0.40f)),
         };
@@ -587,26 +587,26 @@ namespace ShardsOfTheRealm.EditorTools
         // Kül: kılıç ateş direnci, kalkan yanmaya karşı; takımda ateş hasarı iyileştirir.
         public static TierValues[] AshSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.FireResistance, 0.50f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.FireResistance, 0.80f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.FireResistance, 0.80f), Effect(EquipmentEffect.SetFireHeal, 5f)),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.FireResistance, 0.50f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.FireResistance, 0.80f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.FireResistance, 0.80f), Effect(EquipmentEffect.SetFireHeal, 5f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.FireResistance, 1f), Effect(EquipmentEffect.SetFireHeal, 10f)),
         };
 
         public static TierValues[] AshShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BurnDamageReduction, 0.50f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BurnImmunity, 1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BurnHeals, 1f), Effect(EquipmentEffect.SetFireHeal, 5f)),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BurnDamageReduction, 0.50f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BurnImmunity, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BurnHeals, 1f), Effect(EquipmentEffect.SetFireHeal, 5f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BurnHeals, 1f), Effect(EquipmentEffect.SetFireHeal, 10f)),
         };
 
         // Ametist: tier değerleri tabana eklenir (morda uçanlara %20 + %20); yavaşlık morda ve turuncuda mavideki gibi.
         public static TierValues[] AmethystSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.FlyingSlow, 0.25f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 2f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 4f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.FlyingSlow, 0.25f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 2f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 4f),
                 Effect(EquipmentEffect.FlyingDamageBonus, 0.20f), Effect(EquipmentEffect.SetFlyingDamageReduction, 0.50f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.FlyingSlow, 0.35f), Effect(EquipmentEffect.FlyingExtraGold, 6f),
                 Effect(EquipmentEffect.FlyingDamageBonus, 0.30f), Effect(EquipmentEffect.SetFlyingDamageReduction, 0.60f)),
@@ -614,9 +614,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] AmethystShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.FlyingFlatReduction, 2f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FlyingFlatReduction, 4f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FlyingFlatReduction, 8f), Effect(EquipmentEffect.PowerOrbChance, 0.20f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.FlyingFlatReduction, 2f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.FlyingFlatReduction, 4f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.FlyingFlatReduction, 8f), Effect(EquipmentEffect.PowerOrbChance, 0.20f),
                 Effect(EquipmentEffect.SetFlyingDamageReduction, 0.50f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FlyingFlatReduction, 10f), Effect(EquipmentEffect.PowerOrbChance, 0.50f),
                 Effect(EquipmentEffect.SetFlyingDamageReduction, 0.60f)),
@@ -626,11 +626,11 @@ namespace ShardsOfTheRealm.EditorTools
         // "Alev sınırı 4" maviden itibaren (6 - 2). Takım bonusu yok.
         public static TierValues[] PhoenixSwordTiers() => new[]
         {
-            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.PhoenixBlastDamage, 5f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.PhoenixBlastDamage, 5f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
                 Effect(EquipmentEffect.PhoenixIgnoreResist, 1f)),
-            Tier(Mods(Damage(16f)), Effect(EquipmentEffect.PhoenixBlastDamage, 10f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.PhoenixBlastDamage, 10f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
                 Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f)),
-            Tier(Mods(Damage(25f)), Effect(EquipmentEffect.PhoenixBlastDamage, 20f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.PhoenixBlastDamage, 20f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
                 Effect(EquipmentEffect.PhoenixIgnoreResist, 1f), Effect(EquipmentEffect.PhoenixFlameMax, -2f),
                 Effect(EquipmentEffect.PhoenixBoltDamage, 60f), Effect(EquipmentEffect.PhoenixBoltBurn, 10f)),
             Tier(Mods(Damage(40f)), Effect(EquipmentEffect.PhoenixBlastDamage, 35f), Effect(EquipmentEffect.PhoenixFlameOnKill, 1f),
@@ -642,13 +642,13 @@ namespace ShardsOfTheRealm.EditorTools
         // Ölüm patlaması 200/300/500/1000 (tabanı 100), turuncuda menzil 5 (tabanı 3).
         public static TierValues[] PhoenixShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 100f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 100f),
                 Effect(EquipmentEffect.AshReflectSeconds, 1f), Effect(EquipmentEffect.AshReflectPerEnergy, 1f),
                 Effect(EquipmentEffect.AshReflectFraction, 0.50f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 200f),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 200f),
                 Effect(EquipmentEffect.AshReflectSeconds, 4f), Effect(EquipmentEffect.AshReflectPerEnergy, 1f),
                 Effect(EquipmentEffect.AshReflectFraction, 0.60f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 400f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 400f),
                 Effect(EquipmentEffect.AshReflectSeconds, 5f), Effect(EquipmentEffect.AshReflectPerEnergy, 2f),
                 Effect(EquipmentEffect.AshReflectFraction, 0.80f), Effect(EquipmentEffect.AshReflectEnergyBonus, 0.05f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.PhoenixDeathBlastDamage, 900f),
@@ -660,9 +660,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Şövalye: takımın Z hücumu iki parçada da mordan itibaren.
         public static TierValues[] KnightSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f), MaxHealth(10f))),
-            Tier(Mods(Damage(10f), MaxHealth(40f))),
-            Tier(Mods(Damage(18f), MaxHealth(100f)), Effect(EquipmentEffect.SetKnightChargeDamage, 20f),
+            Tier(Mods(Damage(9f), MaxHealth(60f))),
+            Tier(Mods(Damage(15f), MaxHealth(100f))),
+            Tier(Mods(Damage(22f), MaxHealth(150f)), Effect(EquipmentEffect.SetKnightChargeDamage, 20f),
                 Effect(EquipmentEffect.SetKnightChargeStun, 4f)),
             Tier(Mods(Damage(30f), MaxHealth(200f)), Effect(EquipmentEffect.SetKnightChargeDamage, 40f),
                 Effect(EquipmentEffect.SetKnightChargeStun, 6f), Effect(EquipmentEffect.SetKnightChargeInvulnerable, 1f)),
@@ -670,9 +670,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] KnightShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f), Damage(2f))),
-            Tier(Mods(MaxHealth(20f), Damage(4f))),
-            Tier(Mods(MaxHealth(30f), Damage(10f)), Effect(EquipmentEffect.SetKnightChargeDamage, 20f),
+            Tier(Mods(MaxHealth(25f), Damage(6f))),
+            Tier(Mods(MaxHealth(40f), Damage(10f))),
+            Tier(Mods(MaxHealth(60f), Damage(15f)), Effect(EquipmentEffect.SetKnightChargeDamage, 20f),
                 Effect(EquipmentEffect.SetKnightChargeStun, 4f)),
             Tier(Mods(MaxHealth(80f), Damage(20f)), Effect(EquipmentEffect.SetKnightChargeDamage, 40f),
                 Effect(EquipmentEffect.SetKnightChargeStun, 6f), Effect(EquipmentEffect.SetKnightChargeInvulnerable, 1f)),
@@ -681,9 +681,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Cüce: "her 2." mavide tabana -1 eklenerek; mor ve turuncuda da 2 kalır.
         public static TierValues[] DwarvenSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 15f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 15f),
                 Effect(EquipmentEffect.DwarfSlamStun, 1f), Effect(EquipmentEffect.SetStunnedDamageBonus, 0.15f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.DwarvenStunEvery, -1f), Effect(EquipmentEffect.DwarfSlamDamage, 40f),
                 Effect(EquipmentEffect.DwarfSlamStun, 1.5f), Effect(EquipmentEffect.SetStunnedDamageBonus, 0.25f)),
@@ -691,9 +691,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] DwarvenShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f), Effect(EquipmentEffect.ShieldSlamStun, 3f),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f), Effect(EquipmentEffect.ShieldSlamStun, 3f),
                 Effect(EquipmentEffect.SetStunnedDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.DwarvenBlockStunEvery, -1f), Effect(EquipmentEffect.ShieldSlamStun, 5f),
                 Effect(EquipmentEffect.SetStunnedDamageBonus, 0.25f)),
@@ -702,9 +702,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Diken: tier değerleri tabana eklenir (kalkan kanaması taban 1 sn, saniyede 1).
         public static TierValues[] ThornSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.ThornSlow, 0.15f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.ThornSlow, 0.50f), Effect(EquipmentEffect.ThornAttackerDamage, 3f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.ThornSlow, 0.15f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.ThornSlow, 0.50f), Effect(EquipmentEffect.ThornAttackerDamage, 3f),
                 Effect(EquipmentEffect.SetThornSpikeDamage, 10f), Effect(EquipmentEffect.SetThornPoisonSeconds, 2f),
                 Effect(EquipmentEffect.SetThornPoisonDamage, 2f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.ThornSlow, 0.80f), Effect(EquipmentEffect.ThornAttackerDamage, 10f),
@@ -714,9 +714,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] ThornShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f), Effect(EquipmentEffect.ThornBleedAttackSlow, 0.50f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.ThornBleedSeconds, 2f), Effect(EquipmentEffect.ThornBleedDamage, 1f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.ThornBleedSeconds, 1f), Effect(EquipmentEffect.ThornBleedAttackSlow, 0.50f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.ThornBleedSeconds, 2f), Effect(EquipmentEffect.ThornBleedDamage, 1f),
                 Effect(EquipmentEffect.ThornBleedAttackSlow, 0.60f), Effect(EquipmentEffect.SetThornSpikeDamage, 10f),
                 Effect(EquipmentEffect.SetThornPoisonSeconds, 2f), Effect(EquipmentEffect.SetThornPoisonDamage, 2f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.ThornBleedSeconds, 4f), Effect(EquipmentEffect.ThornBleedDamage, 3f),
@@ -727,9 +727,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Hayalet: Z (mordan itibaren) duvar geçişi; takımda Z süresince hız (iki parçada da yazılı).
         public static TierValues[] GhostSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f), MoveSpeed(0.05f))),
-            Tier(Mods(Damage(18f), MoveSpeed(0.05f)), Effect(EquipmentEffect.GhostPhaseSeconds, 4f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f), MoveSpeed(0.05f))),
+            Tier(Mods(Damage(22f), MoveSpeed(0.05f)), Effect(EquipmentEffect.GhostPhaseSeconds, 4f),
                 Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.20f)),
             Tier(Mods(Damage(30f), MoveSpeed(0.05f)), Effect(EquipmentEffect.GhostPhaseSeconds, 4f),
                 Effect(EquipmentEffect.GhostPhaseDamage, 20f), Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.30f)),
@@ -737,9 +737,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] GhostShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.GhostDashDistance, 2f), Effect(EquipmentEffect.GhostReturnSeconds, 4f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.GhostDashDistance, 3f), Effect(EquipmentEffect.GhostReturnSeconds, 5f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.GhostDashDistance, 3f), Effect(EquipmentEffect.GhostReturnSeconds, 5f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.GhostDashDistance, 2f), Effect(EquipmentEffect.GhostReturnSeconds, 4f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.GhostDashDistance, 3f), Effect(EquipmentEffect.GhostReturnSeconds, 5f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.GhostDashDistance, 3f), Effect(EquipmentEffect.GhostReturnSeconds, 5f),
                 Effect(EquipmentEffect.GhostRecall, 1f), Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.20f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.GhostDashDistance, 4f), Effect(EquipmentEffect.GhostReturnSeconds, 6f),
                 Effect(EquipmentEffect.GhostRecall, 1f), Effect(EquipmentEffect.SetGhostPhaseSpeed, 0.30f)),
@@ -747,27 +747,27 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] CrystalSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f))),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.15f)),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f))),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.15f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.25f)),
         };
 
         public static TierValues[] CrystalShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f))),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.15f)),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f))),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.15f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.SetBossDamageBonus, 0.25f)),
         };
 
         // Kadim: turuncu kılıçta hız listede yazmıyor, mordaki sürer.
         public static TierValues[] AncientSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f)), Effect(EquipmentEffect.AncientSwordSeconds, 5f), Effect(EquipmentEffect.AncientBonusDamage, 10f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.AncientSwordSeconds, 4f), Effect(EquipmentEffect.AncientBonusDamage, 18f),
+            Tier(Mods(Damage(9f)), Effect(EquipmentEffect.AncientSwordSeconds, 5f), Effect(EquipmentEffect.AncientBonusDamage, 10f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.AncientSwordSeconds, 4f), Effect(EquipmentEffect.AncientBonusDamage, 18f),
                 Effect(EquipmentEffect.AncientSwordSpeed, 0.15f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.AncientSwordSeconds, 3f), Effect(EquipmentEffect.AncientBonusDamage, 28f),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.AncientSwordSeconds, 3f), Effect(EquipmentEffect.AncientBonusDamage, 28f),
                 Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.SetAncientHazardImmunity, 3f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.AncientSwordSeconds, 2f), Effect(EquipmentEffect.AncientBonusDamage, 40f),
                 Effect(EquipmentEffect.AncientSwordSpeed, 0.25f), Effect(EquipmentEffect.AncientSplashDamage, 15f),
@@ -776,10 +776,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] AncientShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.AncientShieldSeconds, 5f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.AncientShieldSeconds, 4f), Effect(EquipmentEffect.AncientShieldSpeed, 0.15f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.AncientShieldSeconds, 5f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.AncientShieldSeconds, 4f), Effect(EquipmentEffect.AncientShieldSpeed, 0.15f),
                 Effect(EquipmentEffect.AncientShieldSpeedSeconds, 2f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.AncientShieldSeconds, 3f), Effect(EquipmentEffect.AncientShieldHeal, 5f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.AncientShieldSeconds, 3f), Effect(EquipmentEffect.AncientShieldHeal, 5f),
                 Effect(EquipmentEffect.AncientShieldSpeed, 0.25f), Effect(EquipmentEffect.AncientShieldSpeedSeconds, 3f),
                 Effect(EquipmentEffect.SetAncientHazardImmunity, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.AncientShieldSeconds, 3f), Effect(EquipmentEffect.AncientShieldHeal, 10f),
@@ -790,9 +790,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Gümüş: tierdeki oranlar temelin üstüne (listede toplam: kılıç %15/%20/%50, kalkan %10/%15/%20/%25).
         public static TierValues[] SilverSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(12f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.05f)),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f),
+            Tier(Mods(Damage(12f))),
+            Tier(Mods(Damage(20f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.05f)),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f),
                 Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 1f)),
             Tier(Mods(Damage(40f)), Effect(EquipmentEffect.FullHealthDamageBonus, 0.40f),
                 Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 2f)),
@@ -800,9 +800,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] SilverShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.05f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.10f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.15f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.05f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.10f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.15f),
                 Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 1f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FullHealthDamageReduction, 0.20f),
                 Effect(EquipmentEffect.SetFullHealthKillInvulnerable, 2f)),
@@ -810,11 +810,11 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] VoidShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 2f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 2f),
                 Effect(EquipmentEffect.BlockPullSeconds, 2f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 3f),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 3f),
                 Effect(EquipmentEffect.BlockPullSeconds, 3f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 3f),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockPullEvery, 3f), Effect(EquipmentEffect.BlockPullRadius, 3f),
                 Effect(EquipmentEffect.BlockPullSeconds, 4f), Effect(EquipmentEffect.SetShieldPerPull, 3f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockPullEvery, 2f), Effect(EquipmentEffect.BlockPullRadius, 3f),
                 Effect(EquipmentEffect.BlockPullSeconds, 4f), Effect(EquipmentEffect.SetShieldPerPull, 5f)),
@@ -822,9 +822,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] ShadowSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f), Crit(0.05f))),
-            Tier(Mods(Damage(18f), Crit(0.10f)), Effect(EquipmentEffect.SetHealPerCrit, 1f)),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f), Crit(0.05f))),
+            Tier(Mods(Damage(22f), Crit(0.10f)), Effect(EquipmentEffect.SetHealPerCrit, 1f)),
             // Turuncu: kritik ×2 (temelin ×1.5'i) -> genel ×2'nin üstüne temel +0.5 ve tier +0.5.
             Tier(Mods(Damage(30f), Crit(0.15f)), Effect(EquipmentEffect.CritDamageBonus, 0.5f),
                 Effect(EquipmentEffect.SetHealPerCrit, 2f)),
@@ -833,9 +833,9 @@ namespace ShardsOfTheRealm.EditorTools
         // Magma: yanma süresi temel 2 sn; maviden itibaren +1 (3 sn).
         public static TierValues[] MagmaSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.HitBurnSeconds, 1f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 15f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitBurnSeconds, 1f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 15f),
                 Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.02f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitBurnSeconds, 1f), Effect(EquipmentEffect.MagmaSprayDamage, 20f),
                 Effect(EquipmentEffect.MagmaSprayExtends, 1f), Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.03f)),
@@ -843,9 +843,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] MagmaShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
                 Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.02f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockBurnSeconds, 1f), Effect(EquipmentEffect.FireAura, 1f),
                 Effect(EquipmentEffect.SetBurnMaxHealthDamage, 0.03f)),
@@ -853,10 +853,10 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] ShadowShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
+            Tier(Mods(MaxHealth(25f))),
             // Bloktan sonraki kritik ihtimali temel %5'e eklenir: %10 / %20 / %40.
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockCritChance, 0.05f), Effect(EquipmentEffect.CritDamageBonus, 0.05f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockCritChance, 0.15f), Effect(EquipmentEffect.CritDamageBonus, 0.15f),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockCritChance, 0.05f), Effect(EquipmentEffect.CritDamageBonus, 0.05f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockCritChance, 0.15f), Effect(EquipmentEffect.CritDamageBonus, 0.15f),
                 Effect(EquipmentEffect.SetHealPerCrit, 1f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockCritChance, 0.35f), Effect(EquipmentEffect.CritDamageBonus, 0.25f),
                 Effect(EquipmentEffect.SetHealPerCrit, 2f)),
@@ -890,17 +890,17 @@ namespace ShardsOfTheRealm.EditorTools
         // Ekipman_Listesi.txt: tierlerin değerleri temel değerlere eklenir; takım bonusu iki parçada aynıdır.
         public static TierValues[] IronSwordTiers() => new[]
         {
-            Tier(Mods(Damage(5f))),
             Tier(Mods(Damage(12f))),
-            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
+            Tier(Mods(Damage(20f))),
+            Tier(Mods(Damage(30f)), Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
             Tier(Mods(Damage(40f)), Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
         };
 
         public static TierValues[] IronShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(18f))),
-            Tier(Mods(MaxHealth(25f))),
-            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
+            Tier(Mods(MaxHealth(35f))),
+            Tier(Mods(MaxHealth(55f))),
+            Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.SetFlatDamageReduction, 6f)),
             Tier(Mods(MaxHealth(110f)), Effect(EquipmentEffect.SetFlatDamageReduction, 10f)),
         };
 
@@ -921,9 +921,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static TierValues[] MeteoriteSwordTiers() => new[]
         {
-            Tier(Mods(Damage(2f))),
-            Tier(Mods(Damage(5f)), Effect(EquipmentEffect.TrapBlastRadius, 2f), Effect(EquipmentEffect.TrapBlastDamage, 2f)),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 10f),
+            Tier(Mods(Damage(6f))),
+            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.TrapBlastRadius, 2f), Effect(EquipmentEffect.TrapBlastDamage, 2f)),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 10f),
                 Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.2f)),
             Tier(Mods(Damage(20f)), Effect(EquipmentEffect.TrapBlastRadius, 5f), Effect(EquipmentEffect.TrapBlastDamage, 20f),
                 Effect(EquipmentEffect.TrapBlastChain, 1f), Effect(EquipmentEffect.SetTrapBreakDamageBoost, 0.3f)),
@@ -935,9 +935,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static TierValues[] MeteoriteShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(5f))),
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.WallSlow, 0.4f), Effect(EquipmentEffect.WallSlowRadius, 1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.WallSlow, 0.5f), Effect(EquipmentEffect.WallSlowRadius, 1f),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.WallSlow, 0.4f), Effect(EquipmentEffect.WallSlowRadius, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.WallSlow, 0.5f), Effect(EquipmentEffect.WallSlowRadius, 1f),
                 Effect(EquipmentEffect.WallWidth, 2f), Effect(EquipmentEffect.SetWallDamageBoost, 0.2f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.WallSlow, 0.6f), Effect(EquipmentEffect.WallSlowRadius, 1f),
                 Effect(EquipmentEffect.WallWidth, 4f), Effect(EquipmentEffect.WallExplodes, 1f),
@@ -950,9 +950,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static TierValues[] FrostSwordTiers() => new[]
         {
-            Tier(Mods(Damage(4f))),
-            Tier(Mods(Damage(10f)), Effect(EquipmentEffect.HitSlow, 0.15f)),
-            Tier(Mods(Damage(18f)), Effect(EquipmentEffect.HitSlow, 0.15f), Effect(EquipmentEffect.IceWaveSeconds, 1f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitSlow, 0.15f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.HitSlow, 0.15f), Effect(EquipmentEffect.IceWaveSeconds, 1f),
                 Effect(EquipmentEffect.SetSlowedDamageReduction, 0.05f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitSlow, 0.15f), Effect(EquipmentEffect.IceWaveSeconds, 3f),
                 Effect(EquipmentEffect.IceWaveFreezes, 1f), Effect(EquipmentEffect.SetSlowedDamageReduction, 0.10f)),
@@ -964,9 +964,9 @@ namespace ShardsOfTheRealm.EditorTools
         /// </summary>
         public static TierValues[] FrostShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f))),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.FreezeSeconds, 1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.FreezeSeconds, 3f), Effect(EquipmentEffect.ThawDamage, 50f),
+            Tier(Mods(MaxHealth(25f))),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.FreezeSeconds, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.FreezeSeconds, 3f), Effect(EquipmentEffect.ThawDamage, 50f),
                 Effect(EquipmentEffect.SetSlowedDamageReduction, 0.05f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.FreezeSeconds, 7f), Effect(EquipmentEffect.ThawDamage, 80f),
                 Effect(EquipmentEffect.SetSlowedDamageReduction, 0.10f)),
@@ -974,9 +974,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] VineSwordTiers() => new[]
         {
-            Tier(Mods(Damage(3f))),
-            Tier(Mods(Damage(8f)), Effect(EquipmentEffect.HitRootChance, 0.15f), Effect(EquipmentEffect.HitRootSeconds, 0.4f)),
-            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitRootChance, 0.20f), Effect(EquipmentEffect.HitRootSeconds, 0.5f),
+            Tier(Mods(Damage(9f))),
+            Tier(Mods(Damage(15f)), Effect(EquipmentEffect.HitRootChance, 0.15f), Effect(EquipmentEffect.HitRootSeconds, 0.4f)),
+            Tier(Mods(Damage(22f)), Effect(EquipmentEffect.HitRootChance, 0.20f), Effect(EquipmentEffect.HitRootSeconds, 0.5f),
                 Effect(EquipmentEffect.VineLashSeconds, 1f), Effect(EquipmentEffect.SetHealPerRoot, 1f)),
             Tier(Mods(Damage(30f)), Effect(EquipmentEffect.HitRootChance, 0.40f), Effect(EquipmentEffect.HitRootSeconds, 0.8f),
                 Effect(EquipmentEffect.VineLashSeconds, 2f), Effect(EquipmentEffect.SetHealPerRoot, 2f)),
@@ -984,9 +984,9 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static TierValues[] VineShieldTiers() => new[]
         {
-            Tier(Mods(MaxHealth(10f)), Effect(EquipmentEffect.BlockRootChance, 0.25f), Effect(EquipmentEffect.BlockRootSeconds, 0.5f)),
-            Tier(Mods(MaxHealth(20f)), Effect(EquipmentEffect.BlockRootChance, 0.50f), Effect(EquipmentEffect.BlockRootSeconds, 1f)),
-            Tier(Mods(MaxHealth(30f)), Effect(EquipmentEffect.BlockRootChance, 0.75f), Effect(EquipmentEffect.BlockRootSeconds, 2f),
+            Tier(Mods(MaxHealth(25f)), Effect(EquipmentEffect.BlockRootChance, 0.25f), Effect(EquipmentEffect.BlockRootSeconds, 0.5f)),
+            Tier(Mods(MaxHealth(40f)), Effect(EquipmentEffect.BlockRootChance, 0.50f), Effect(EquipmentEffect.BlockRootSeconds, 1f)),
+            Tier(Mods(MaxHealth(60f)), Effect(EquipmentEffect.BlockRootChance, 0.75f), Effect(EquipmentEffect.BlockRootSeconds, 2f),
                 Effect(EquipmentEffect.SetHealPerRoot, 1f)),
             Tier(Mods(MaxHealth(80f)), Effect(EquipmentEffect.BlockRootChance, 0.90f), Effect(EquipmentEffect.BlockRootSeconds, 3f),
                 Effect(EquipmentEffect.SetHealPerRoot, 3f)),

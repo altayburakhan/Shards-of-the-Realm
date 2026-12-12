@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ghost_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: ghost_sword
+  classId: 
   displayName: "Hayalet K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 0b67f2d36dc9c584680d3f2fd970d83c, type: 3}
@@ -33,12 +34,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     - stat: 1
       operation: 1
       value: 1.05
@@ -46,7 +47,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     - stat: 1
       operation: 1
       value: 1.05

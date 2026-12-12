@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: iron_shield
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: iron_shield
+  classId: 
   displayName: Demir Kalkan
   slot: 1
   weaponSprite: {fileID: 0}
@@ -45,17 +46,17 @@ MonoBehaviour:
   - modifiers:
     - stat: 0
       operation: 0
-      value: 18
+      value: 35
     effects: []
   - modifiers:
     - stat: 0
       operation: 0
-      value: 25
+      value: 55
     effects: []
   - modifiers:
     - stat: 0
       operation: 0
-      value: 60
+      value: 80
     effects:
     - effect: 3
       value: 6

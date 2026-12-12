@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: crystal_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: crystal_sword
+  classId: 
   displayName: "Kristal K\u0131l\u0131\xE7"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: cce5dafff85e5fe46b05eec77d083b0c, type: 3}
@@ -33,17 +34,17 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     effects:
     - effect: 155
       value: 0.15

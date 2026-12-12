@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ash_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: ash_sword
+  classId: 
   displayName: "K\xFCl K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: e6b4734c2bf797045b3939eb39f6985a, type: 3}
@@ -31,21 +32,21 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects:
     - effect: 205
       value: 0.5
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects:
     - effect: 205
       value: 0.8
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     effects:
     - effect: 205
       value: 0.8

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ancient_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: ancient_sword
+  classId: 
   displayName: "Kadim K\u0131l\u0131\xE7"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 547bcd9d1a6adac4e9581380c1ce2fbf, type: 3}
@@ -31,7 +32,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects:
     - effect: 144
       value: 5
@@ -40,7 +41,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects:
     - effect: 144
       value: 4
@@ -51,7 +52,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     effects:
     - effect: 144
       value: 3

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: rusted_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: rusted_sword
+  classId: 
   displayName: "Pasl\u0131 K\u0131l\u0131\xE7"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 6a4ad74c80021904d8e4976cee6fc94e, type: 3}
@@ -35,14 +36,14 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects:
     - effect: 90
       value: 1
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects:
     - effect: 90
       value: 2
@@ -53,7 +54,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     effects:
     - effect: 90
       value: 3

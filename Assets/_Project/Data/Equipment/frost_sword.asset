@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: frost_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: frost_sword
+  classId: 
   displayName: "Buz K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 170e49c07d7b54e4b9940d094965f86a, type: 3}
@@ -35,19 +36,19 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects:
     - effect: 15
       value: 0.15
   - modifiers:
     - stat: 2
       operation: 0
-      value: 18
+      value: 22
     effects:
     - effect: 15
       value: 0.15

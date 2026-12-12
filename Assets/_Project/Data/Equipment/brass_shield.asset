@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: brass_shield
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: brass_shield
+  classId: 
   displayName: "Pirin\xE7 Kalkan"
   slot: 1
   weaponSprite: {fileID: 0}
@@ -41,14 +42,14 @@ MonoBehaviour:
   - modifiers:
     - stat: 0
       operation: 0
-      value: 10
+      value: 25
     effects:
     - effect: 110
       value: 0.03
   - modifiers:
     - stat: 0
       operation: 0
-      value: 20
+      value: 40
     effects:
     - effect: 110
       value: 0.05
@@ -57,7 +58,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 0
       operation: 0
-      value: 30
+      value: 60
     effects:
     - effect: 110
       value: 0.1

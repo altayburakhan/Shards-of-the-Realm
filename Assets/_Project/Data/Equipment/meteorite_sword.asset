@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: meteorite_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: meteorite_sword
+  classId: 
   displayName: "Meteorit K\u0131l\u0131\xE7"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 8fda0abad46bb1943b3396c73e299cd0, type: 3}
@@ -31,12 +32,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 2
+      value: 6
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 5
+      value: 10
     effects:
     - effect: 7
       value: 2
@@ -45,7 +46,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 15
     effects:
     - effect: 7
       value: 5

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: elven_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: elven_sword
+  classId: 
   displayName: "Elf K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 554ab06aec8f79b45b188483273c2046, type: 3}
@@ -34,12 +35,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 8
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
+      value: 14
     - stat: 3
       operation: 1
       value: 1.08
@@ -47,7 +48,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 16
+      value: 21
     - stat: 3
       operation: 1
       value: 1.2

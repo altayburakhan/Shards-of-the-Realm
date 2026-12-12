@@ -6,7 +6,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// <summary>
     /// Eşya seviyesi: parça bulunduğu bölümün numarasını taşır. Tierin değer eklemeleri (ör. mavi Demir Kılıç'ın +12
     /// hasarı) seviyeye göre ölçeklenir: Ölçek(seviye) = Floor + (1 - Floor) × min(1, seviye / Full). 1. bölümde bulunan
-    /// mavi kılıç bonusunun yaklaşık %44'ünü, Full. bölümde ve sonrasında bulunan hepsini verir. Eşyanın temel değerleri
+    /// mavi kılıç bonusunun yaklaşık %62'sini (SHA-211: taban %40 yerine %60), Full. bölümde ve sonrasında bulunan hepsini verir. Eşyanın temel değerleri
     /// ve etkileri (şanslar, süreler, takım bonusları) ölçeklenmez. Seviyesi verilmeyen parça (başlangıç takımı,
     /// Sandbox) tam güçtedir.
     /// </summary>
@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// <summary>Bu seviyede ve sonrasında tier eklemeleri tam güçte.</summary>
         public const int Full = 16;
         /// <summary>Seviye 0'daki ölçek (tier eklemesinin bu kadarı her zaman gelir).</summary>
-        public const float Floor = 0.4f;
+        public const float Floor = 0.6f;
         /// <summary>Seviyesi belirtilmeyen parça.</summary>
         public const int Max = Full;
 

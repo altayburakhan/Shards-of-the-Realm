@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: bronze_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: bronze_sword
+  classId: 
   displayName: "Bronz K\u0131l\u0131\xE7"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: ebea85aba2da2504c8bf4d9c8140ecb6, type: 3}
@@ -31,12 +32,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 3
+      value: 8
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 8
+      value: 12
     effects:
     - effect: 51
       value: 1
@@ -47,7 +48,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 15
+      value: 19
     effects:
     - effect: 51
       value: 2

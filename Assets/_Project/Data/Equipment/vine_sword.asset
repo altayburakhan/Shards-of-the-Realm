@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: vine_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: vine_sword
+  classId: 
   displayName: "Sarma\u015F\u0131k K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: b3d6ff7e4fa431e4286caa915ec4dca1, type: 3}
@@ -31,12 +32,12 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 3
+      value: 9
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 8
+      value: 15
     effects:
     - effect: 23
       value: 0.15
@@ -45,7 +46,7 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 15
+      value: 22
     effects:
     - effect: 23
       value: 0.2

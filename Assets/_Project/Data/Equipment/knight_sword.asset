@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: knight_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: knight_sword
+  classId: 
   displayName: "\u015E\xF6valye K\u0131l\u0131c\u0131"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: c556ac1d646de2e4f92598e24490f5ad, type: 3}
@@ -34,26 +35,26 @@ MonoBehaviour:
   - modifiers:
     - stat: 2
       operation: 0
-      value: 4
+      value: 9
     - stat: 0
       operation: 0
-      value: 10
+      value: 60
     effects: []
   - modifiers:
     - stat: 2
       operation: 0
-      value: 10
-    - stat: 0
-      operation: 0
-      value: 40
-    effects: []
-  - modifiers:
-    - stat: 2
-      operation: 0
-      value: 18
+      value: 15
     - stat: 0
       operation: 0
       value: 100
+    effects: []
+  - modifiers:
+    - stat: 2
+      operation: 0
+      value: 22
+    - stat: 0
+      operation: 0
+      value: 150
     effects:
     - effect: 178
       value: 20
