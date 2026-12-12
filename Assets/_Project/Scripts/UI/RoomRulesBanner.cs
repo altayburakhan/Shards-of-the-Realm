@@ -23,6 +23,13 @@ namespace ShardsOfTheRealm.UI
         public const float SynergyShowSeconds = 8f;
         public const string UrgentColor = "#FF5C4A";
 
+        // Telefonda (SHA-219) kurallar ve sinerjiler levha üstünde, iri konturlu yazıyla; levha yazının boyuna göre uzar.
+        public const float MobileCardWidth = 300f;
+        public const float MobileCardPadding = 10f;
+        public const int MobileFontSize = 9;
+        /// <summary>Telefonda sinerjinin adı açıklamadan iri.</summary>
+        public const int MobileNameSize = 11;
+
         [SerializeField] private RoomRuleDirector rules;
         [SerializeField] private Text title;
         [SerializeField] private Text timer;
@@ -32,6 +39,8 @@ namespace ShardsOfTheRealm.UI
         private float announcedAt = float.NegativeInfinity;
         private string rulesText = string.Empty;
         private float showSeconds = ShowSeconds;
+        private Image card;
+        private bool mobile;
 
         public string TitleText => title != null ? title.text : string.Empty;
         public string TimerText => timer != null ? timer.text : string.Empty;
@@ -49,7 +58,7 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Bölümün sinerjileri: "Sinerji: Korunan Hazine" ve altında ne yaptığı.</summary>
-        public static string FormatSynergies(IReadOnlyList<ScrollSynergy> synergies)
+        public static string FormatSynergies(IReadOnlyList<ScrollSynergy> synergies, bool mobile = false)
         {
             if (synergies == null || synergies.Count == 0)
                 return string.Empty;
@@ -59,8 +68,10 @@ namespace ShardsOfTheRealm.UI
                 if (synergy == null)
                     continue;
                 if (text.Length > 0)
-                    text.Append('\n');
-                text.Append($"<color={SynergyColor}>{Core.Localization.Loc.Format("hud.synergy", synergy.Name)}</color>");
+                    text.Append(mobile ? "\n\n" : "\n");
+                var name = Core.Localization.Loc.Format("hud.synergy", synergy.Name);
+                // Telefonda ad iri, açıklama altında ayrı paragraf.
+                text.Append(mobile ? $"<size={MobileNameSize}><color={SynergyColor}>{name}</color></size>" : $"<color={SynergyColor}>{name}</color>");
                 if (!string.IsNullOrEmpty(synergy.Description))
                     text.Append('\n').Append(synergy.Description);
             }
@@ -86,12 +97,47 @@ namespace ShardsOfTheRealm.UI
             rules = director;
             title = titleText;
             timer = timerText;
+            card = null;
             if (isActiveAndEnabled)
                 Subscribe();
             Refresh(Time.time);
         }
 
         private void OnEnable() => Subscribe();
+
+        private void Start() => SetUpMobileCard();
+
+        /// <summary>
+        /// Telefonda (SHA-219): yazı levhanın içinde, konturlu ve iri; satırlar sarılır. Dar dik ekranda sabit 46 birimlik
+        /// alana sığmayan sinerji açıklaması arka plansız taşıyordu.
+        /// </summary>
+        public void SetUpMobileCard()
+        {
+            mobile = Core.MobileTuning.Active;
+            if (!mobile || title == null || card != null)
+                return;
+            var go = new GameObject("Card", typeof(RectTransform));
+            go.transform.SetParent(title.transform.parent, false);
+            go.transform.SetSiblingIndex(title.transform.GetSiblingIndex());
+            card = go.AddComponent<Image>();
+            HudFactory.SetSliced(card, ChunkyArt.PlateSprite, false, 1.5f);
+            card.raycastTarget = false;
+            var cardRect = card.rectTransform;
+            cardRect.anchorMin = cardRect.anchorMax = cardRect.pivot = new Vector2(0.5f, 1f);
+            cardRect.anchoredPosition = new Vector2(0f, title.rectTransform.anchoredPosition.y + MobileCardPadding);
+            title.fontSize = MobileFontSize;
+            title.lineSpacing = 1.15f;
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            title.verticalOverflow = VerticalWrapMode.Overflow;
+            title.rectTransform.sizeDelta = new Vector2(MobileCardWidth - 2f * MobileCardPadding, title.rectTransform.sizeDelta.y);
+            PixelTextEffect.Apply(title);
+            if (timer != null)
+            {
+                timer.fontSize = MobileFontSize;
+                PixelTextEffect.Apply(timer);
+            }
+            Refresh(Time.time);
+        }
 
         private void OnDisable() => Unsubscribe();
 
@@ -113,11 +159,12 @@ namespace ShardsOfTheRealm.UI
 
         public void OnRulesStarted(IReadOnlyList<RoomRule> active)
         {
+            mobile = Core.MobileTuning.Active;
             rulesText = Format(active);
             var run = FindAnyObjectByType<DungeonRun>();
-            var synergies = FormatSynergies(run != null ? run.CurrentSynergies : null);
+            var synergies = FormatSynergies(run != null ? run.CurrentSynergies : null, mobile);
             if (synergies.Length > 0)
-                rulesText = rulesText.Length > 0 ? rulesText + "\n" + synergies : synergies;
+                rulesText = rulesText.Length > 0 ? rulesText + (mobile ? "\n\n" : "\n") + synergies : synergies;
             showSeconds = synergies.Length > 0 ? SynergyShowSeconds : ShowSeconds;
             shownAt = Time.time;
             announcement = string.Empty;
@@ -150,6 +197,15 @@ namespace ShardsOfTheRealm.UI
                 color.a = alpha;
                 title.color = color;
                 title.enabled = alpha > 0f && !paused;
+                if (card != null)
+                {
+                    card.enabled = title.enabled;
+                    var tint = card.color;
+                    tint.a = alpha;
+                    card.color = tint;
+                    if (card.enabled)
+                        card.rectTransform.sizeDelta = new Vector2(MobileCardWidth, title.preferredHeight + 2f * MobileCardPadding);
+                }
             }
             if (timer != null)
             {
