@@ -164,10 +164,12 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Kurulu tuş sayısı (testler için).</summary>
         public int ButtonCount => views.Count;
 
+        /// <summary>
+        /// Telefonda tuş yok (SHA-226): ekranda yalnız yürüme çubuğu. Takla / ışınlanma kalktı (bağlı etkiler atılım anıyla,
+        /// SHA-227), iksir can azalınca kendiliğinden içilir. Tuş görüntüsü kodu ileride gerekirse diye duruyor.
+        /// </summary>
         private void BuildButtons(RectTransform root)
         {
-            views.Add(BuildButton(root, DodgeButton));
-            views.Add(BuildButton(root, PotionButton));
         }
 
         private void Update()

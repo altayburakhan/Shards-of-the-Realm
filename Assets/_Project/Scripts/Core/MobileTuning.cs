@@ -69,6 +69,9 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Savaşçının savurma menzili çarpanı (PC'de 1).</summary>
         public static float WarriorRangeMultiplier => Active ? WarriorRangeMultiplierValue : 1f;
 
+        /// <summary>Telefonda iksir tuşu yok (SHA-226): can bu oranın altına inince iksir kendiliğinden içilir.</summary>
+        public const float AutoPotionHealthFraction = 0.4f;
+
         /// <summary>Telefonda kameranın oyuncuya yetişme gecikmesi (Cinemachine damping; PC'de 0,3).</summary>
         public const float CameraDamping = 0.08f;
 
