@@ -567,16 +567,28 @@ namespace ShardsOfTheRealm.UI
             hintText.enabled = !PlatformInfo.IsMobile;
         }
 
-        /// <summary>Uzun metin alana sığsın diye satır aralığı daralır (en sığışığında da taşarsa öyle kalır).</summary>
+        /// <summary>
+        /// Uzun metin alana sığsın diye önce satır aralığı daralır, yine taşarsa yazı küçülür (İngilizce ipuçları tip
+        /// simgelerinin satırına biniyordu). En küçüğünde de taşarsa öyle kalır.
+        /// </summary>
         private void FitBody()
         {
-            foreach (var spacing in LineSpacings)
+            foreach (var shrink in BodyShrinks)
             {
-                bodyText.lineSpacing = spacing;
-                if (bodyText.preferredHeight * SmallTextScale <= bodyHeight)
-                    return;
+                var scale = SmallTextScale * shrink;
+                var rect = bodyText.rectTransform;
+                rect.localScale = Vector3.one * scale;
+                rect.sizeDelta = BodyArea.size / scale;
+                foreach (var spacing in LineSpacings)
+                {
+                    bodyText.lineSpacing = spacing;
+                    if (bodyText.preferredHeight * scale <= bodyHeight)
+                        return;
+                }
             }
         }
+
+        internal static readonly float[] BodyShrinks = { 1f, 0.9f, 0.8f };
 
         private RectTransform typeRow;
         private float bodyHeight = BodyArea.height;
@@ -584,7 +596,7 @@ namespace ShardsOfTheRealm.UI
         internal static readonly float[] LineSpacings = { 1.25f, 1.1f, 1f };
 
         /// <summary>Gövde yazısı alana sığıyor mu (testler).</summary>
-        public bool BodyFits => bodyText != null && bodyText.preferredHeight * SmallTextScale <= bodyHeight;
+        public bool BodyFits => bodyText != null && bodyText.preferredHeight * bodyText.rectTransform.localScale.y <= bodyHeight;
 
         private void EnsureBuilt()
         {
@@ -647,6 +659,14 @@ namespace ShardsOfTheRealm.UI
             hover.Entered = () => buttonLabel.color = ButtonHover;
             hover.Exited = () => buttonLabel.color = ButtonText;
             LocalizedText.Set(buttonLabel, "encounter.continue");
+            // Uzun dillerde ("Continue") yazı tuşa sığsın diye küçülür; dil değişince sahne yeniden kurulur.
+            var fit = (ButtonArea.width - 4f) / Mathf.Max(1f, buttonLabel.preferredWidth);
+            if (fit < 1f)
+            {
+                var labelRect = buttonLabel.rectTransform;
+                labelRect.localScale = Vector3.one * fit;
+                labelRect.sizeDelta = ButtonArea.size / fit;
+            }
         }
 
         private static RectTransform Area(RectTransform parent, string name, Rect area)
