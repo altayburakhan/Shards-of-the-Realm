@@ -2,7 +2,7 @@
 
 Sürüm 1 (SHA-126). Platform: mobil (Android, sonra iOS) üzerinde Firebase Analytics, ardından BigQuery aktarımı.
 PC sürümünde analiz kapalıdır.
-Sürüm 1.1 (SHA-128): toplama oyuncu onayına bağlı. Onaydan önce hiçbir olay (first_open dahil) gitmez; onay geri çekilince cihazdaki analiz verisi sıfırlanır. Bu yüzden kurulum sayısı ile first_open sayısı farkı onay oranını verir (KPI: `consent_rate`, Play Console kurulumları / Firebase first_open).
+Sürüm 1.1 (SHA-128): toplama varsayılan açık; oyuncu telefon Ayarlar → Veri Paylaşımı ile kapatabilir, kapatınca cihazdaki analiz verisi sıfırlanır ve olay gitmez.
 
 Kod: `Assets/_Project/Scripts/Core/Analytics/` (Telemetry, TelemetryEvents), `World/RunTelemetry.cs`,
 `World/Crafting/CraftedGear.cs` (üretim).

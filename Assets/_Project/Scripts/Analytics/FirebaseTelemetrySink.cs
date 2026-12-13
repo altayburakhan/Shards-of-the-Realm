@@ -34,8 +34,8 @@ namespace ShardsOfTheRealm.Analytics
         }
 
         /// <summary>
-        /// Onaya göre toplamayı açar / kapatır (SHA-128). Manifest'te toplama varsayılan kapalı (ShardsPrivacy.androidlib),
-        /// onaydan önce first_open bile gitmez. Reklam yok: reklam izinleri her zaman reddedilmiş.
+        /// Ayarlar'daki Veri Paylaşımı tercihine göre toplamayı açar / kapatır (SHA-128). Reklam yok: reklam izinleri her
+        /// zaman reddedilmiş (ShardsPrivacy.androidlib).
         /// </summary>
         private static void ApplyConsent(bool granted)
         {
@@ -48,7 +48,7 @@ namespace ShardsOfTheRealm.Analytics
                 { ConsentType.AdPersonalization, ConsentStatus.Denied },
             });
             FirebaseAnalytics.SetAnalyticsCollectionEnabled(granted);
-            // Onay geri çekilince cihazdaki analiz verisi ve kimliği silinir.
+            // Oyuncu kapatınca cihazdaki analiz verisi ve kimliği silinir.
             if (!granted)
                 FirebaseAnalytics.ResetAnalyticsData();
         }

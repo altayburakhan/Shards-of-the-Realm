@@ -69,28 +69,25 @@ namespace ShardsOfTheRealm.Core.Analytics
         /// <summary>Olayların gideceği yer; null ise analiz kapalı.</summary>
         public static ITelemetrySink Sink { get; set; }
 
-        /// <summary>Onay kaydı (SHA-128): yok = sorulmadı, 1 = onay, 0 = ret.</summary>
+        /// <summary>Veri paylaşımı tercihi (SHA-128): yok ya da 1 = açık, 0 = oyuncu Ayarlar'dan kapattı.</summary>
         public const string ConsentPrefKey = "Shards.AnalyticsConsent";
 
-        /// <summary>Gizlilik politikası sayfası (Play Store'daki bağlantıyla aynı). Boşsa onay penceresinde bağlantı yok.</summary>
+        /// <summary>Gizlilik politikası sayfası (Play Store'daki bağlantıyla aynı).</summary>
         public const string PrivacyPolicyUrl = "https://altayburakhan.github.io/shards-privacy/";
 
-        /// <summary>Bu platformda analiz toplanır mı: yalnız telefonda (PC'de Firebase yok, onay da sorulmaz).</summary>
+        /// <summary>Bu platformda analiz toplanır mı: yalnız telefonda (PC'de Firebase yok).</summary>
         public static bool Collects => PlatformInfo.IsMobile;
 
-        /// <summary>Oyuncuya onay soruldu mu.</summary>
-        public static bool ConsentAsked => PlayerPrefs.HasKey(ConsentPrefKey);
-
         /// <summary>
-        /// Oyuncu veri toplamaya onay verdi mi (SHA-128). Varsayılan hayır: onay penceresi cevaplanana dek hiçbir olay gitmez.
+        /// Veri paylaşımı açık mı (SHA-128). Varsayılan açık; oyuncu telefon Ayarlar'ından kapatabilir.
         /// Değişince <see cref="ConsentChanged"/> haber verir (Firebase toplamayı açar / kapatır).
         /// </summary>
         public static bool Consented
         {
-            get => PlayerPrefs.GetInt(ConsentPrefKey, 0) == 1;
+            get => PlayerPrefs.GetInt(ConsentPrefKey, 1) == 1;
             set
             {
-                var changed = !ConsentAsked || Consented != value;
+                var changed = Consented != value;
                 PlayerPrefs.SetInt(ConsentPrefKey, value ? 1 : 0);
                 PlayerPrefs.Save();
                 if (changed)

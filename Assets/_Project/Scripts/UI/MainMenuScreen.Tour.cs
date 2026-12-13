@@ -64,7 +64,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Ana ekran açılınca (siyahtan açılma bitince) bekleyen tanıtımı başlatır.</summary>
         public void TryStartTour()
         {
-            if (IsTourShown || ConsentPrompt.IsOpen || !TourWaiting || !IsHomeShown || !HasCamp || dockButtons[1] == null)
+            if (IsTourShown || !TourWaiting || !IsHomeShown || !HasCamp || dockButtons[1] == null)
                 return;
             StartTour();
         }

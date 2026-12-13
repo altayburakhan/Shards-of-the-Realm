@@ -1,7 +1,7 @@
 # Play Console: Veri güvenliği formu cevapları (SHA-128)
 
-Oyunun Android sürümü için. Kaynak: Firebase Analytics (Unity SDK 14.2.0), onaya bağlı toplama
-(`Telemetry.Consented`, manifest'te varsayılan kapalı: `Assets/Plugins/Android/ShardsPrivacy.androidlib`).
+Oyunun Android sürümü için. Kaynak: Firebase Analytics (Unity SDK 14.2.0), toplama varsayılan açık, oyuncu Ayarlar → Veri Paylaşımı ile kapatabilir
+(`Telemetry.Consented`; reklam ayarları `Assets/Plugins/Android/ShardsPrivacy.androidlib`).
 Firebase'in kendi beyan rehberiyle karşılaştır: https://firebase.google.com/docs/android/play-data-disclosure
 
 ## Genel sorular
@@ -17,8 +17,8 @@ Firebase'in kendi beyan rehberiyle karşılaştır: https://firebase.google.com/
 
 | Kategori → tür | Toplanıyor | Paylaşılıyor | Geçici mi | Zorunlu / isteğe bağlı | Amaç |
 |---|---|---|---|---|---|
-| Uygulama etkinliği → Uygulama etkileşimleri | Evet | Hayır | Hayır | İsteğe bağlı (onay) | Analiz |
-| Cihaz veya diğer kimlikler → Cihaz veya diğer kimlikler (app instance ID) | Evet | Hayır | Hayır | İsteğe bağlı (onay) | Analiz |
+| Uygulama etkinliği → Uygulama etkileşimleri | Evet | Hayır | Hayır | İsteğe bağlı (Ayarlar'dan kapatılır) | Analiz |
+| Cihaz veya diğer kimlikler → Cihaz veya diğer kimlikler (app instance ID) | Evet | Hayır | Hayır | İsteğe bağlı (Ayarlar'dan kapatılır) | Analiz |
 | Uygulama bilgisi ve performansı → Tanılama | Hayır | | | | (Crashlytics yok) |
 | Konum → Yaklaşık konum | Firebase rehberine göre işaretle (IP'den ülke türetilir, IP saklanmaz) | Hayır | | İsteğe bağlı | Analiz |
 | Kişisel bilgiler, finansal bilgiler, mesajlar, fotoğraflar, kişiler | Hayır | | | | |
