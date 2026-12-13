@@ -30,6 +30,8 @@ namespace ShardsOfTheRealm.World
         private string lastHitBy = "unknown";
         private int upgradesTaken;
         private int scrollsGained;
+        private string[] offered = new string[0];
+        private int offerRerolls;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Hook()
@@ -71,6 +73,7 @@ namespace ShardsOfTheRealm.World
                 run.RunCompleted += OnVictory;
                 run.BossSpawned += OnBossSpawned;
                 run.BossDefeated += OnBossDefeated;
+                run.UpgradeOfferRequested += OnUpgradeOffered;
                 run.UpgradeChosen += OnUpgradeChosen;
                 run.LootGained += OnLootGained;
             }
@@ -90,6 +93,7 @@ namespace ShardsOfTheRealm.World
                 run.RunCompleted -= OnVictory;
                 run.BossSpawned -= OnBossSpawned;
                 run.BossDefeated -= OnBossDefeated;
+                run.UpgradeOfferRequested -= OnUpgradeOffered;
                 run.UpgradeChosen -= OnUpgradeChosen;
                 run.LootGained -= OnLootGained;
             }
@@ -111,6 +115,9 @@ namespace ShardsOfTheRealm.World
 
         private void OnRoomStarted(int roomIndex, int totalRooms)
         {
+            // Seçilmeden kapanan teklif (bölüm sıfırlandı) bir sonrakine yeniden atma diye sayılmasın.
+            offered = new string[0];
+            offerRerolls = 0;
             if (!runActive || roomIndex == 0)
             {
                 if (runActive)
@@ -159,12 +166,37 @@ namespace ShardsOfTheRealm.World
                 ("duration_s", Time.time - bossStartTime), ("hp_pct", HealthPercent()));
         }
 
+        /// <summary>Teklif açıldı ya da yeniden atıldı: seçimde gönderilmek üzere ekrandaki kartlar saklanır.</summary>
+        private void OnUpgradeOffered(System.Collections.Generic.IReadOnlyList<UpgradeDefinition> offer)
+        {
+            if (offered.Length > 0 && run != null && run.IsAwaitingUpgradeChoice)
+                offerRerolls++;
+            else
+                offerRerolls = 0;
+            offered = new string[offer != null ? offer.Count : 0];
+            for (var i = 0; i < offered.Length; i++)
+                offered[i] = offer[i] != null ? offer[i].id : "unknown";
+        }
+
+        /// <summary>
+        /// Seçilen kart ve o an ekranda sunulan kartlar (offered_1..n): sunulduğunda seçilme oranı (pick rate) için.
+        /// </summary>
         private void OnUpgradeChosen(UpgradeDefinition upgrade)
         {
             upgradesTaken++;
-            Telemetry.Log(TelemetryEvents.UpgradeChosen,
-                ("class", ClassId), ("level", Level), ("upgrade", upgrade != null ? upgrade.id : "unknown"));
+            var parameters = new System.Collections.Generic.List<TelemetryParam>
+            {
+                ("class", ClassId), ("level", Level), ("upgrade", upgrade != null ? upgrade.id : "unknown"),
+                ("offer_size", offered.Length), ("rerolls", offerRerolls)
+            };
+            for (var i = 0; i < offered.Length && i < MaxOfferedParams; i++)
+                parameters.Add(($"offered_{i + 1}", offered[i]));
+            Telemetry.Log(TelemetryEvents.UpgradeChosen, parameters.ToArray());
+            offered = new string[0];
+            offerRerolls = 0;
         }
+
+        private const int MaxOfferedParams = 6;
 
         private void OnLootGained(ScrollDefinition scroll)
         {

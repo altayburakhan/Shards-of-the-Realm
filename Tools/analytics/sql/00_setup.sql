@@ -43,6 +43,12 @@ SELECT
   `shards-of-the-realm.shards_kpi.p_num`(event_params, 'run_time_s')                   AS run_time_s,
   `shards-of-the-realm.shards_kpi.p_str`(event_params, 'boss')                         AS boss,
   `shards-of-the-realm.shards_kpi.p_str`(event_params, 'upgrade')                      AS upgrade,
+  CAST(`shards-of-the-realm.shards_kpi.p_num`(event_params, 'offer_size') AS INT64)    AS offer_size,
+  CAST(`shards-of-the-realm.shards_kpi.p_num`(event_params, 'rerolls') AS INT64)       AS offer_rerolls,
+  -- Seçim anında ekranda sunulan kartlar (offered_1..offered_n), sırasıyla.
+  ARRAY(SELECT p.value.string_value FROM UNNEST(event_params) AS p
+        WHERE STARTS_WITH(p.key, 'offered_')
+        ORDER BY SAFE_CAST(SUBSTR(p.key, 9) AS INT64))                                 AS offered,
   `shards-of-the-realm.shards_kpi.p_str`(event_params, 'scroll')                       AS scroll,
   `shards-of-the-realm.shards_kpi.p_str`(event_params, 'result')                       AS result,
   CAST(`shards-of-the-realm.shards_kpi.p_num`(event_params, 'gold') AS INT64)          AS gold,

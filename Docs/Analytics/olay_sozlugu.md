@@ -32,7 +32,7 @@ Kod: `Assets/_Project/Scripts/Core/Analytics/` (Telemetry, TelemetryEvents), `Wo
 | `player_death` | Oyuncu ölünce | `class`, `level`, `is_boss`, `killer`, `level_time_s`, `run_time_s` | Ölüm ısı haritası: hangi bölümde, kimin elinden |
 | `boss_start` | Boss doğunca (ara boss dahil) | `class`, `level`, `boss` | Boss'a ulaşma oranı |
 | `boss_defeated` | Boss yenilince | `class`, `level`, `boss`, `duration_s`, `hp_pct` | Boss zorluğu, yenme süresi |
-| `upgrade_chosen` | Gelişme seçilince | `class`, `level`, `upgrade` | Seçim oranı (pick rate), güçlü/zayıf gelişmeler |
+| `upgrade_chosen` | Gelişme seçilince | `class`, `level`, `upgrade`, `offer_size`, `rerolls`, `offered_1`..`offered_n` (ekrandaki kartlar, yeniden atmadan sonraki son hâli) | Sunulduğunda seçilme oranı (pick rate), güçlü/zayıf gelişmeler |
 | `scroll_gained` | Parşömen alınınca | `class`, `level`, `scroll` | Ganimet dağılımı |
 | `item_crafted` | Atölyede üretim/yükseltme | `class`, `subclass`, `piece`, `progress`, `tier`, `ascension`, `gold_spent`, `bank_after` | Crafting ekonomisi, altın harcama (sink) |
 | `run_end` | Koşu bitince | `class`, `result` (`victory`/`death`/`quit`/`restart`), `run_number`, `level`, `total_levels`, `run_time_s`, `gold`, `upgrades`, `scrolls` | Kazanma oranı, ortalama ilerleme, koşu süresi |
@@ -59,7 +59,7 @@ sonlandırıldı). Bu koşular kopuş (churn) analizinde ayrıca sayılır.
 | Bölüm hunisi | `level_start`'ı her `level` için gönderen tekil kullanıcı ÷ `level = 1` gönderen tekil kullanıcı |
 | Bölüm ölüm oranı | Bir `level`'deki `player_death` ÷ o `level`'deki `level_start` |
 | Kazanma oranı | `result = victory` olan `run_end` ÷ tüm `run_end` |
-| Gelişme seçim oranı | `upgrade_chosen` içindeki pay (ileride sunulan seçeneklerle birlikte) |
+| Gelişme seçim oranı (pick rate) | Kartın `upgrade` olarak seçildiği teklif ÷ kartın `offered_*` içinde göründüğü teklif (0.2.1 ve sonrası) |
 
 ## Geliştirirken
 
