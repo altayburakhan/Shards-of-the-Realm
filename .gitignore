@@ -129,3 +129,6 @@ __pycache__/
 # Firebase / External Dependency Manager: Packages altindaki paketlerden her cozumde yeniden uretilir
 /[Aa]ssets/GeneratedLocalRepo/
 /[Aa]ssets/GeneratedLocalRepo.meta
+
+# Play yukleme anahtari ve sifresi (SHA-234): asla commit edilmez, yedekle
+/Keystore/
