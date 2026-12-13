@@ -1,0 +1,35 @@
+# Play Console: Veri güvenliği formu cevapları (SHA-128)
+
+Oyunun Android sürümü için. Kaynak: Firebase Analytics (Unity SDK 14.2.0), onaya bağlı toplama
+(`Telemetry.Consented`, manifest'te varsayılan kapalı: `Assets/Plugins/Android/ShardsPrivacy.androidlib`).
+Firebase'in kendi beyan rehberiyle karşılaştır: https://firebase.google.com/docs/android/play-data-disclosure
+
+## Genel sorular
+
+| Soru | Cevap |
+|---|---|
+| Uygulama, gerekli kullanıcı verisi türlerinden herhangi birini topluyor ya da paylaşıyor mu? | **Evet** |
+| Toplanan tüm veriler aktarım sırasında şifreleniyor mu? | **Evet** (Firebase HTTPS) |
+| Kullanıcılar verilerinin silinmesini isteyebilir mi? | **Evet**: Ayarlar → Veri Paylaşımı kapatılınca cihazdaki veri sıfırlanır; ayrıca e-postayla talep |
+| Hesap oluşturma var mı? | **Hayır** |
+
+## Veri türleri
+
+| Kategori → tür | Toplanıyor | Paylaşılıyor | Geçici mi | Zorunlu / isteğe bağlı | Amaç |
+|---|---|---|---|---|---|
+| Uygulama etkinliği → Uygulama etkileşimleri | Evet | Hayır | Hayır | İsteğe bağlı (onay) | Analiz |
+| Cihaz veya diğer kimlikler → Cihaz veya diğer kimlikler (app instance ID) | Evet | Hayır | Hayır | İsteğe bağlı (onay) | Analiz |
+| Uygulama bilgisi ve performansı → Tanılama | Hayır | | | | (Crashlytics yok) |
+| Konum → Yaklaşık konum | Firebase rehberine göre işaretle (IP'den ülke türetilir, IP saklanmaz) | Hayır | | İsteğe bağlı | Analiz |
+| Kişisel bilgiler, finansal bilgiler, mesajlar, fotoğraflar, kişiler | Hayır | | | | |
+
+"Paylaşılıyor: Hayır" çünkü Google burada hizmet sağlayıcı (veri işleyen); Play'in tanımına göre bu paylaşım sayılmaz.
+
+## Diğer Play Console beyanları
+
+- **Gizlilik politikası URL'si:** https://altayburakhan.github.io/shards-privacy/ (kaynağı `Docs/Privacy/index.html`, herkese açık `shards-privacy` deposu; değişince oraya da gönder).
+- **Reklam kimliği (AD_ID):** Kullanmıyor. İzin manifest'ten kaldırıldı (`tools:node="remove"`).
+- **Reklam içeriyor mu:** Hayır.
+- **Hedef kitle:** 13 yaş ve üstü (Families programına girmemek için 13 altı seçilmez).
+- **İçerik derecelendirmesi (IARC):** fantastik şiddet (iskelet ve canavarlarla dövüş), kan çizgisel/az; kumar, cinsellik, uyuşturucu yok; kullanıcılar arası etkileşim yok.
+- **Uygulama erişimi:** Tüm işlevler giriş yapmadan açık.

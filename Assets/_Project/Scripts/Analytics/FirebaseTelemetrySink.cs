@@ -27,9 +27,30 @@ namespace ShardsOfTheRealm.Analytics
                     Debug.LogWarning($"[Telemetry] Firebase kullanılamıyor: {(task.IsFaulted ? task.Exception?.Message : task.Result.ToString())}");
                     return;
                 }
-                FirebaseAnalytics.SetAnalyticsCollectionEnabled(Telemetry.Consented);
+                ApplyConsent(Telemetry.Consented);
+                Telemetry.ConsentChanged += ApplyConsent;
                 Telemetry.Sink = new FirebaseTelemetrySink();
             });
+        }
+
+        /// <summary>
+        /// Onaya göre toplamayı açar / kapatır (SHA-128). Manifest'te toplama varsayılan kapalı (ShardsPrivacy.androidlib),
+        /// onaydan önce first_open bile gitmez. Reklam yok: reklam izinleri her zaman reddedilmiş.
+        /// </summary>
+        private static void ApplyConsent(bool granted)
+        {
+            var status = granted ? ConsentStatus.Granted : ConsentStatus.Denied;
+            FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
+            {
+                { ConsentType.AnalyticsStorage, status },
+                { ConsentType.AdStorage, ConsentStatus.Denied },
+                { ConsentType.AdUserData, ConsentStatus.Denied },
+                { ConsentType.AdPersonalization, ConsentStatus.Denied },
+            });
+            FirebaseAnalytics.SetAnalyticsCollectionEnabled(granted);
+            // Onay geri çekilince cihazdaki analiz verisi ve kimliği silinir.
+            if (!granted)
+                FirebaseAnalytics.ResetAnalyticsData();
         }
 
         public void Log(string eventName, IReadOnlyList<TelemetryParam> parameters)

@@ -372,6 +372,9 @@ namespace ShardsOfTheRealm.UI
             IsFading = true;
             yield return UiFactory.Fade(fade, 1f, 0f, SceneFadeSeconds);
             IsFading = false;
+            // Telefonda ilk açılışta veri paylaşımı onayı (SHA-128); tanıtım cevaptan sonra.
+            if (ConsentPrompt.ShowIfNeeded((RectTransform)transform, font, TryStartTour))
+                yield break;
             // İlk koşudan dönüşte Kamp ve Demirci tanıtımı (SHA-208).
             TryStartTour();
         }

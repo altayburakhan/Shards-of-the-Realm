@@ -41,6 +41,8 @@ namespace ShardsOfTheRealm.UI
         [Tooltip("Tuşlar penceresini açar (KeyBindingsWindow). Telefonda yok.")]
         [SerializeField] private Button keysButton;
 
+        /// <summary>Veri paylaşımı açık / kapalı (yalnız telefon penceresinde, SHA-128).</summary>
+        private Button analyticsButton;
         private MenuButton gearHover;
 
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -103,6 +105,7 @@ namespace ShardsOfTheRealm.UI
             Show(effectsSlider, AudioPrefs.Effects);
             Show(enemiesSlider, AudioPrefs.Enemies);
             ShowLanguage();
+            ShowAnalytics();
         }
 
         private void ShowLanguage()
@@ -150,6 +153,8 @@ namespace ShardsOfTheRealm.UI
             OnClick(backButton, Close);
             if (languageButton != null)
                 OnClick(languageButton, NextLanguage);
+            if (analyticsButton != null)
+                OnClick(analyticsButton, ToggleAnalytics);
             if (keysButton != null)
             {
                 OnClick(keysButton, () => KeyBindingsWindow.Open());

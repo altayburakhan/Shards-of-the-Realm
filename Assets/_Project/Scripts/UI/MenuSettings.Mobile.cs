@@ -49,7 +49,7 @@ namespace ShardsOfTheRealm.UI
             panel = dim.gameObject;
             HudFactory.Fill(dim, "Dim", new Color(0f, 0f, 0f, 0.6f)).raycastTarget = true;
 
-            var height = MobileTop + 4f * MobileRowHeight + MobileLanguageHeight + MobilePad * 0.5f + MobileBottom;
+            var height = MobileTop + 4f * MobileRowHeight + 2f * MobileLanguageHeight + MobilePad + MobileBottom;
             var window = HudFactory.Rect(dim, "Window", new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(MobileWindowWidth, height));
             var body = ChunkyArt.Plate(window, "Body", MobileArtUnit);
@@ -100,6 +100,41 @@ namespace ShardsOfTheRealm.UI
             var languageLabel = MobileLabel(languageFace, "Label", MobileLabelSize, TextAnchor.MiddleCenter, Color.white);
             UiFactory.Stretch(languageLabel.rectTransform);
             languageLabel.rectTransform.offsetMin = new Vector2(0f, ChunkyArt.LipPixels * MobileArtUnit);
+
+            // Veri paylaşımı (SHA-128): onay penceresindeki cevabı değiştirir; düğme Açık / Kapalı gösterir.
+            analyticsButton = MobileToggleRow(window, "Analytics", "settings.analytics",
+                languageTop - MobileLanguageHeight - MobilePad * 0.5f, width);
+        }
+
+        private Button MobileToggleRow(RectTransform window, string name, string labelKey, float top, float width)
+        {
+            var row = HudFactory.Rect(window, name, new Vector2(0.5f, 1f), new Vector2(0f, top),
+                new Vector2(width, MobileLanguageHeight));
+            row.pivot = new Vector2(0.5f, 1f);
+            var label = MobileLabel(row, "Label", MobileLabelSize, TextAnchor.MiddleLeft, Color.white);
+            LocalizedText.Set(label, labelKey);
+            Place(label.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(width * 0.45f, MobileLanguageHeight));
+            var buttonWidth = width * 0.5f;
+            var button = ChunkyArt.MakeButton(row, name + "Button", new Vector2(1f, 0.5f),
+                new Vector2(-buttonWidth * 0.5f, 0f), new Vector2(buttonWidth, MobileLanguageHeight), ChunkyArt.Violet, false,
+                MobileArtUnit, out var face);
+            var text = MobileLabel(face, "Label", MobileLabelSize, TextAnchor.MiddleCenter, Color.white);
+            UiFactory.Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(0f, ChunkyArt.LipPixels * MobileArtUnit);
+            return button;
+        }
+
+        private void ShowAnalytics()
+        {
+            if (analyticsButton != null)
+                analyticsButton.GetComponentInChildren<Text>(true).text =
+                    Loc.Get(Core.Analytics.Telemetry.Consented ? "settings.on" : "settings.off");
+        }
+
+        private void ToggleAnalytics()
+        {
+            Core.Analytics.Telemetry.Consented = !Core.Analytics.Telemetry.Consented;
+            ShowAnalytics();
         }
 
         private Text MobileLabel(Transform parent, string name, int size, TextAnchor anchor, Color color, bool gold = false)
