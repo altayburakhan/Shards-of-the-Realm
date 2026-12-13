@@ -28,7 +28,7 @@ Firebase'in kendi beyan rehberiyle karşılaştır: https://firebase.google.com/
 ## Diğer Play Console beyanları
 
 - **Gizlilik politikası URL'si:** https://altayburakhan.github.io/shards-privacy/ (kaynağı `Docs/Privacy/index.html`, herkese açık `shards-privacy` deposu; değişince oraya da gönder).
-- **Reklam kimliği (AD_ID):** Kullanmıyor. İzin manifest'ten kaldırıldı (`tools:node="remove"`).
+- **Reklam kimliği (AD_ID):** Toplanmıyor (`google_analytics_adid_collection_enabled=false`). DİKKAT: kütüphane manifest'indeki `tools:node="remove"` izni silmedi (0.2.0 APK'sında AD_ID ve ACCESS_ADSERVICES izinleri hâlâ var). Play'e dönülürse kaldırma kuralı ana manifest'e (Custom Main Manifest) taşınmalı ya da Play Console'da "AD_ID kullanılıyor, analiz için" beyan edilmeli.
 - **Reklam içeriyor mu:** Hayır.
 - **Hedef kitle:** 13 yaş ve üstü (Families programına girmemek için 13 altı seçilmez).
 - **İçerik derecelendirmesi (IARC):** fantastik şiddet (iskelet ve canavarlarla dövüş), kan çizgisel/az; kumar, cinsellik, uyuşturucu yok; kullanıcılar arası etkileşim yok.
