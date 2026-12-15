@@ -132,3 +132,10 @@ __pycache__/
 
 # Play yukleme anahtari ve sifresi (SHA-234): asla commit edilmez, yedekle
 /Keystore/
+
+# Local assistant / editor notes (not part of the project)
+/CLAUDE.md
+/Agent.md
+/AGENTS.md
+.claude/
+.cursor/
