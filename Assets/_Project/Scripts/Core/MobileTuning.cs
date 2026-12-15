@@ -11,8 +11,23 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Oyuncunun aldığı hasarın çarpanı (düşman, boss, mermi, tuzak; can feda etmek hariç).</summary>
         public const float PlayerDamageTakenMultiplier = 0.75f;
 
-        /// <summary>Düşmanların yürüme hızı çarpanı.</summary>
-        public const float EnemySpeedMultiplier = 0.9f;
+        /// <summary>Düşmanların yürüme hızı çarpanı (SHA-240'ta 0,9'dan indi: düşman da oyuncu da fazla hızlıydı).</summary>
+        public const float EnemySpeedMultiplier = 0.75f;
+
+        /// <summary>Oyuncunun yürüme hızı çarpanı (SHA-240): daha sakin, kontrolü kolay yürüyüş. Takla hızı değişmez.</summary>
+        public const float PlayerSpeedMultiplierValue = 0.85f;
+
+        /// <summary>Oyuncunun yürüme hızı çarpanı (PC'de 1).</summary>
+        public static float PlayerSpeed => Active ? PlayerSpeedMultiplierValue : 1f;
+
+        /// <summary>
+        /// Haritadaki düşman yoğunluğu çarpanı (SHA-240): kalabalık, mermi yağmurlu dövüşler. Telefon haritası yarı alan
+        /// (SHA-238) olduğu için bölüm başına düşman sayısı PC'dekiyle aynı olur, ama yarı alanda (iki kat sık).
+        /// </summary>
+        public const float EnemyCountMultiplierValue = 2f;
+
+        /// <summary>Haritadaki düşman yoğunluğu çarpanı (PC'de 1).</summary>
+        public static float EnemyCount => Active ? EnemyCountMultiplierValue : 1f;
 
         /// <summary>Düşmanın saldırı hazırlığı (vurmadan önceki duraksama) bu kat uzun (SHA-205'te 1,5'ten kısaldı).</summary>
         public const float EnemyWindupMultiplier = 1.2f;
@@ -41,8 +56,10 @@ namespace ShardsOfTheRealm.Core
         /// <summary>
         /// Telefonda haritadaki düşmanların altın ve malzeme çarpanı (SHA-239): telefon haritası yarı alan (SHA-238), düşman
         /// sayısı da yarıya indi; Kamp ve Atölye ilerlemesi yavaşlamasın. Dalga, bekçi ve boss ganimeti çarpılmaz.
+        /// SHA-240: düşman yoğunluğu 2 kat olunca bölüm başına düşman sayısı PC'yle eşitlendi; ganimet çarpanı 1'e döndü
+        /// (düşman başına altın, malzeme, küre ve iksir PC'deki gibi; toplam yine PC'yle aynı).
         /// </summary>
-        public const float EnemyLootMultiplierValue = 2f;
+        public const float EnemyLootMultiplierValue = 1f;
 
         /// <summary>Haritadaki düşmanların altın / malzeme çarpanı (PC'de 1).</summary>
         public static float EnemyLootMultiplier => Active ? EnemyLootMultiplierValue : 1f;

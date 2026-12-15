@@ -901,7 +901,7 @@ namespace ShardsOfTheRealm.World
             chestGoldDrops = 0;
             var roomSettings = settings?.Clone() ?? new GenerationSettings();
             roomSettings.enemyDensity *= EnemyRoster.DensityMultiplier(RoomNumber) * Mathf.Max(0f, CurseDensityMultiplier) *
-                                         EnemyCountMultiplier;
+                                         EnemyCountMultiplier * Core.MobileTuning.EnemyCount;
             LastPlan = SpawnPlanner.Plan(map, mapSeed, roomSettings, activeSynergies, Mathf.Max(1, enemyPrefabs.Length),
                 EnemyWeights(RoomNumber), MinEliteChance);
             var loot = LootRoller.RollScrolls(LastPlan.Count(SpawnKind.Scroll), lootTable, mapSeed);

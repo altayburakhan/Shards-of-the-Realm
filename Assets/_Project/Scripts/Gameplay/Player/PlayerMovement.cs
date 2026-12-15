@@ -130,7 +130,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             if (stagger != null && stagger.IsStaggered)
                 return;
 
-            var speed = moveSpeed * speedMultiplier;
+            // Telefonda daha sakin yürüyüş (SHA-240).
+            var speed = moveSpeed * speedMultiplier * Core.MobileTuning.PlayerSpeed;
             var target = MovementMath.ComputeVelocity(moveInput, speed);
             // Telefonda daha keskin başlar, durur ve döner (SHA-164, SHA-199: joystick'le kayıyor gibiydi).
             var mobile = Core.MobileTuning.Active;
