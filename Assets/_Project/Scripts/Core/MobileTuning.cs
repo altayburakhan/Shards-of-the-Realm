@@ -38,6 +38,15 @@ namespace ShardsOfTheRealm.Core
         /// <summary>Açıklık sayılması için yan noktadan ileriye boş olması gereken mesafe (karo).</summary>
         public const float CornerAssistClearDistance = 0.5f;
 
+        /// <summary>
+        /// Telefonda haritadaki düşmanların altın ve malzeme çarpanı (SHA-239): telefon haritası yarı alan (SHA-238), düşman
+        /// sayısı da yarıya indi; Kamp ve Atölye ilerlemesi yavaşlamasın. Dalga, bekçi ve boss ganimeti çarpılmaz.
+        /// </summary>
+        public const float EnemyLootMultiplierValue = 2f;
+
+        /// <summary>Haritadaki düşmanların altın / malzeme çarpanı (PC'de 1).</summary>
+        public static float EnemyLootMultiplier => Active ? EnemyLootMultiplierValue : 1f;
+
         /// <summary>Telefonda tam hıza çıkma ve durma süreleri (sn; PC'de 0,07 / 0,09): parmak kalkınca hemen durur.</summary>
         public const float MoveAccelerationSeconds = 0.03f;
         public const float MoveDecelerationSeconds = 0.03f;

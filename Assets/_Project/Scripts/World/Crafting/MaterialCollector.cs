@@ -47,8 +47,22 @@ namespace ShardsOfTheRealm.World
             var classId = player != null ? player.ClassId : PlayerClasses.Selected;
             var director = UnityEngine.Object.FindFirstObjectByType<SpawnDirector>();
             var room = director != null ? director.RoomNumber : 1;
-            DropOnGround(MaterialDrops.Roll(enemy, elite, boss, classId, SubclassOf(player), room, rng),
-                target.transform.position, director);
+            var drops = MaterialDrops.Roll(enemy, elite, boss, classId, SubclassOf(player), room, rng);
+            // Telefonda yarı alanlı haritada düşman da yarı: haritadaki düşmanın malzemesi 2 kat (SHA-239).
+            if (director != null && director.IsMapEnemy(target))
+                drops = Multiplied(drops, Core.MobileTuning.EnemyLootMultiplier);
+            DropOnGround(drops, target.transform.position, director);
+        }
+
+        /// <summary>Her malzemenin adedi bu katına (yukarı yuvarlanır); çarpan 1 ise liste aynen döner.</summary>
+        public static List<MaterialDrop> Multiplied(List<MaterialDrop> drops, float multiplier)
+        {
+            if (drops == null || Mathf.Approximately(multiplier, 1f))
+                return drops;
+            var result = new List<MaterialDrop>(drops.Count);
+            foreach (var drop in drops)
+                result.Add(new MaterialDrop(drop.Material, drop.Tier, Mathf.Max(1, Mathf.CeilToInt(drop.Count * multiplier))));
+            return result;
         }
 
         /// <summary>Malzemeleri yere savurur; zindanda bölümün nesnelerine katılır (bölüm temizlenince kalkar).</summary>

@@ -783,8 +783,14 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(mActionLabel.rectTransform);
             mActionLabel.rectTransform.offsetMin = new Vector2(0f, 4f);
             PixelTextEffect.Apply(mActionLabel).OutlineColor = new Color(0.08f, 0.03f, 0.14f, 1f);
+            // Geliştirmede basılı tutunca tekrarlanır (SHA-239); eritme tekrarlanmaz.
+            var actionHold = mActionButton.gameObject.AddComponent<HoldRepeat>();
+            actionHold.Step = ForgeStep;
+            actionHold.CanRepeat = () => mTab != SmithyTab.Items;
             mActionButton.onClick.AddListener(() =>
             {
+                if (actionHold.SwallowClick())
+                    return;
                 if (mTab == SmithyTab.Items)
                     MeltSelectedPortrait();
                 else if (selectedPiece != null)

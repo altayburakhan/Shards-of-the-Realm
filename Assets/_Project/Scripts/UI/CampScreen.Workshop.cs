@@ -94,8 +94,13 @@ namespace ShardsOfTheRealm.UI
                 new Vector2(WorkshopColumnX, PanelBottom + 26f), new Vector2(240f, 50f));
             SetForgedActive(forgeButton, true);
             forgeLabel = forgeButton.GetComponentInChildren<Text>();
+            // Basılı tutunca geliştirme tekrarlanır (SHA-239).
+            var forgeHold = forgeButton.gameObject.AddComponent<HoldRepeat>();
+            forgeHold.Step = ForgeStep;
             forgeButton.onClick.AddListener(() =>
             {
+                if (forgeHold.SwallowClick())
+                    return;
                 if (selectedPiece != null)
                     UpgradePiece(selectedPiece);
             });
@@ -537,6 +542,22 @@ namespace ShardsOfTheRealm.UI
             ProgressStore.Save(data);
             SfxPlayer.Play(SfxId.UiConfirm);
             RefreshWorkshop();
+        }
+
+        /// <summary>
+        /// Geliştirme düğmesi basılı tutulurken bir adım (SHA-239): seçili parçayı bir kez geliştirir. Üretim (ilk vuruş) ya da
+        /// yeni tier'a geçiş olunca tekrar durur, kutlama görünsün; malzeme bitince de durur.
+        /// </summary>
+        private bool ForgeStep()
+        {
+            if (selectedPiece == null)
+                return false;
+            data ??= ProgressStore.LoadSettled();
+            var piece = selectedPiece;
+            var before = CraftedGear.LevelOf(data, piece);
+            if (!UpgradePiece(piece))
+                return false;
+            return before != 0 && !CraftedGear.IsAscension(CraftedGear.LevelOf(data, piece));
         }
 
         public bool UpgradePiece(CraftedGear.Piece piece)

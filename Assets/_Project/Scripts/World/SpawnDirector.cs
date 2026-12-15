@@ -939,6 +939,7 @@ namespace ShardsOfTheRealm.World
 
                 if (instance.TryGetComponent(out Health health))
                 {
+                    mapEnemies.Add(health);
                     var drop = LootRoller.RollDrop(lootTable, mapSeed, enemyCount, point.Elite);
                     var gear = EquipmentDrops.Roll(ClassPool, mapSeed, enemyCount, point.Elite);
                     var tossSeed = SeedHash.Combine(mapSeed, TossStream, (ulong)enemyCount);
@@ -962,7 +963,9 @@ namespace ShardsOfTheRealm.World
                             DropEquipment(gear, body.position, tossSeed,
                                 EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
                         var bonus = Gameplay.Equipment.EquipmentEffects.BonusGoldFor?.Invoke(health) ?? 0;
-                        DropGold(Mathf.RoundToInt((gold + bonus) * EnemyGoldMultiplier), body.position, tossSeed,
+                        // Telefonda yarı alanlı haritada düşman da yarı: altın 2 kat (SHA-239).
+                        DropGold(Mathf.RoundToInt((gold + bonus) * EnemyGoldMultiplier * Core.MobileTuning.EnemyLootMultiplier),
+                            body.position, tossSeed,
                             point.Elite ? GoldSource.Elite : GoldSource.Enemy);
                     };
                     enemyCount++;
@@ -1014,8 +1017,15 @@ namespace ShardsOfTheRealm.World
             spawned.Add(instance);
         }
 
+        /// <summary>Haritanın planındaki düşmanlar (dalga, bekçi ve boss değil; SHA-239 telefon ganimet çarpanı için).</summary>
+        private readonly HashSet<Health> mapEnemies = new HashSet<Health>();
+
+        /// <summary>Bu düşman haritanın planından mı geldi (dalga, bekçi, boss değil).</summary>
+        public bool IsMapEnemy(Health health) => health != null && mapEnemies.Contains(health);
+
         public void Clear()
         {
+            mapEnemies.Clear();
             foreach (var go in spawned)
             {
                 if (go != null)
