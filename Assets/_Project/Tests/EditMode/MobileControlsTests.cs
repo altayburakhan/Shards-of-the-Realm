@@ -68,14 +68,16 @@ namespace ShardsOfTheRealm.Tests
         [Test]
         public void MagnetToCardinals_SnapsNearAxesAndKeepsDiagonals()
         {
-            // SHA-241: ana yöne 12° yakın yön tam ana yön; çapraz 45° aynen; arası sürekli.
+            // SHA-241/242: ana yöne 30° yakın yön tam ana yön; çapraz 45° aynen; arası sürekli.
             var nearUp = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad)));
             Assert.AreEqual(0f, nearUp.x, 1e-4f);
             Assert.AreEqual(1f, nearUp.y, 1e-4f);
             var diagonal = Core.MobileTuning.MagnetToCardinals(new Vector2(1f, 1f).normalized);
             Assert.AreEqual(45f, Mathf.Atan2(diagonal.y, diagonal.x) * Mathf.Rad2Deg, 1e-3f);
-            var bent = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Cos(30f * Mathf.Deg2Rad), Mathf.Sin(30f * Mathf.Deg2Rad)));
-            Assert.AreEqual((30f - 12f) * 45f / 33f, Mathf.Atan2(bent.y, bent.x) * Mathf.Rad2Deg, 1e-3f);
+            var straight = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Cos(28f * Mathf.Deg2Rad), Mathf.Sin(28f * Mathf.Deg2Rad)));
+            Assert.AreEqual(0f, Mathf.Atan2(straight.y, straight.x) * Mathf.Rad2Deg, 1e-3f, "28° hâlâ dümdüz sağ");
+            var bent = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Cos(40f * Mathf.Deg2Rad), Mathf.Sin(40f * Mathf.Deg2Rad)));
+            Assert.AreEqual((40f - 30f) * 45f / 15f, Mathf.Atan2(bent.y, bent.x) * Mathf.Rad2Deg, 1e-3f);
         }
 
         [Test]

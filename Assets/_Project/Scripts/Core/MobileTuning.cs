@@ -51,9 +51,10 @@ namespace ShardsOfTheRealm.Core
         /// <summary>
         /// Dört ana yöne mıknatıs (SHA-241, derece): yön sağ / sol / yukarı / aşağıya bu kadar yakınsa tam o yön olur. Ötesi
         /// serbest ama sürekli yayılır (çapraz yine tam 45°). Koridorlar eksen hizalı; parmak hafif eğik itse de karakter
-        /// dümdüz yürür. 8 yön kilidi (SHA-205) değil: her açıya hâlâ gidilir.
+        /// dümdüz yürür. 8 yön kilidi (SHA-205) değil: her açıya hâlâ gidilir. SHA-242: 12° dar kalıyordu, 30° oldu: her ana
+        /// yön 60°'lik geniş bir dilim; çapraza ancak parmak bilerek çapraz itilince (ana yönden 30°'den fazla) gidilir.
         /// </summary>
-        public const float CardinalMagnetDegrees = 12f;
+        public const float CardinalMagnetDegrees = 30f;
 
         /// <summary>
         /// Köşe yardımı (SHA-235, telefon): dar koridorun ağzına tam hizalı girilmeyince karakter duvarın yüzüne takılıyordu.
