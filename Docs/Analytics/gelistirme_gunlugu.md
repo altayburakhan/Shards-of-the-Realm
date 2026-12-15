@@ -1,0 +1,210 @@
+# Analitik projesi: geliştirme günlüğü
+
+Shards of the Realm'in mobil analitik hattının (Unity → Firebase Analytics → BigQuery → KPI → dashboard → rapor)
+adım adım kaydı. Blog yazısı ve proje dokümanı bu günlükten yazılacak.
+
+Her kayıtta beş soru: **Ne yaptım · Nasıl / ne kullandım · Neden · Neyle karşılaştım, nasıl çözdüm · Sonuç / ders.**
+Yeni kayıt en alta eklenir; eski kayıtlar değiştirilmez, sonradan değişen bir karar yeni kayıtta "önceki karar" diye anılır.
+
+İlgili dosyalar: olay sözlüğü `Docs/Analytics/olay_sozlugu.md`, SQL `Tools/analytics/`, Linear SHA-125 (ana iş) ve alt işleri.
+
+---
+
+## 2026-12-07 · Başlangıç: neden ve plan (SHA-125)
+
+**Ne:** Oyunu oyun sektöründe veri analizi portföyü olarak kullanma kararı. Hedef, sektörün standart akışını
+uçtan uca kurmak: olay tasarımı → oyuna yerleştirme → Firebase → BigQuery → SQL KPI → Looker Studio → analiz raporu.
+
+**Plan (alt işler):** 1) oyun içi analiz katmanı ve olay sözlüğü, 2) Firebase SDK ve Android bağlantısı,
+3) veri onayı ve gizlilik politikası, 4) BigQuery aktarımı ve KPI sorguları, 5) büyük ölçekli veri ve dashboard,
+6) analiz raporu.
+
+**Neden:** İş başvurularında verinin miktarından çok yöntem görülmek isteniyor: olay şeması, KPI tanımı, SQL,
+dashboard, yorum. Kendi oyunum olduğu için hattın her halkası bende: olayı tasarlayan da, veriye bakıp oyunu
+değiştiren de benim.
+
+**Kapsam kararı:** Yalnız mobil. Firebase Analytics Windows'ta çalışmıyor; PC sürümünde analiz kapalı kalır ve
+PC davranışı hiç değişmez.
+
+**Hedef KPI'lar:** DAU, oturum süresi, D1/D7 elde tutma, bölüm ilerleme hunisi, ölüm noktaları (bölüm ve düşman),
+sınıf tercihi, crafting ekonomisi, ilk deneyim hunisi.
+
+---
+
+## 2026-12-08 · Oyun içi analiz katmanı ve olay sözlüğü (SHA-126, commit dd9ef8e3)
+
+**Ne:** Oyun kodunun analitiğe tek bir çağrıyla (`Telemetry.Log`) olay gönderdiği bir katman ve olay sözlüğü.
+
+**Nasıl:**
+- `Telemetry.Log(olay, parametreler)` olayı bir *Sink*'e verir. Sink yoksa (PC, editör) hiçbir şey gönderilmez.
+- Firebase'in ad kuralları kodda denetlenir: olay adı en fazla 40 karakter, olay başına en fazla 25 parametre,
+  Firebase'e ayrılmış adlar yasak. Kuralı çiğneyen olay geliştirme sırasında yakalanır.
+- `RunTelemetry`, koşu nesnesine (`DungeonRun`) çalışma anında takılır. Oyun kodunun içine analiz çağrıları
+  serpiştirilmez. Olaylar: `run_start / run_end`, `level_start / level_complete`, `player_death`,
+  `boss_start / boss_defeated`, `upgrade_chosen`, `scroll_gained`, `item_crafted`.
+- Editörde `Tools/Shards/Analiz/Olayları Konsola Yaz` ile olaylar telefona gerek kalmadan görülür.
+- Olay adları sektör alışkanlığıyla İngilizce `snake_case`. Sözlükte her olayın ne zaman atıldığı, parametreleri ve
+  hangi KPI'ı beslediği yazılı.
+
+**Neden:**
+- Sink soyutlaması: oyun Firebase olmadan da derlenir, PC sürümüne Firebase hiç girmez, olaylar editörde test edilir.
+- Analiz hatası oyunu asla durdurmaz: bir ölçüm hatası yüzünden oyuncunun oyunu çökmemeli.
+- Olay sözlüğü önce yazıldı: SQL yazarken "bu parametre neydi" sorusu kalmasın, şema değişikliği sürüm notuyla izlensin.
+
+---
+
+## 2026-12-08 → 09 · Firebase SDK ve Android bağlantısı (SHA-127, commit dae2b64a, 5cd3a446)
+
+**Ne:** Firebase Analytics'i Android sürümüne bağlamak.
+
+**Nasıl:**
+- Firebase Unity SDK 14.2.0, yalnız App + Analytics + External Dependency Manager. Paketler `GooglePackages/`
+  altında Git LFS ile.
+- `FirebaseTelemetrySink` ayrı bir derleme biriminde (`ShardsOfTheRealm.Analytics`: Android, iOS, editör).
+  Telefonda Firebase hazır olunca `Telemetry.Sink` olur.
+- APK alma menüsü, Firebase'in Android kütüphanelerini pencere açmadan önceden çözer.
+
+**Karşılaştığım sorun: ilk APK'dan hiç olay gelmedi.**
+- APK'yı açıp baktım: Firebase kütüphaneleri, `google_app_id` ve yerel `.so` dosyaları pakette yoktu.
+- Sebep 1: Player Settings'teki Gradle şablonları (main, properties, settings) açılmış ama ayar kaydedilmemişti.
+- Sebep 2: Şablon dosyaları salt okunurdu, bağımlılık çözücü içine yazamıyordu.
+- Sebep 3: Gradle 9, proje yolundaki boşluklu (`Shards of the Realm`) `file:` adresini dosyaya çeviremiyordu.
+- Çözüm: Ayar kaydedildi, kilit kaldırıldı. Her çözümden sonra yerel depo yolundaki boşluklar otomatik `%20`
+  yapılıyor. Üretilen yerel depo her seferinde yeniden oluştuğu için `.gitignore`'a alındı.
+- Doğrulama: Yeni APK'da FirebaseAnalytics, gms measurement, `libFirebaseCppApp/Analytics` ve `google_app_id` var.
+
+**Ders:** "SDK eklendi" ile "veri geliyor" aynı şey değil. Paketin içine bakmadan hattın çalıştığını varsayma.
+
+---
+
+## 2026-12-13 · Veri onayı ve gizlilik (SHA-128, commit 509a5200, 1acce7a2)
+
+**Ne:** Oyuncunun veri paylaşımı üzerindeki kontrolü, gizlilik politikası ve Play veri güvenliği formu.
+
+**Süreç:**
+- İlk sürüm: ilk açılışta resmi dilde bir izin penceresi. Onay verilene kadar Firebase hiçbir şey toplamıyordu,
+  `first_open` dahil. Ret ya da geri alma veriyi sıfırlıyordu.
+- Sonraki karar: Pencere kaldırıldı. Veri paylaşımı varsayılan olarak açık; oyuncu telefondaki Ayarlar'dan
+  `Veri Paylaşımı` satırıyla kapatabiliyor, kapatınca cihazdaki analiz verisi sıfırlanıyor.
+- İki sürümde de reklam kimliği ve reklam onayları kapalı. Oyunda reklam yok, kimlik kullanılmıyor.
+- Gizlilik politikası Türkçe ve İngilizce, GitHub Pages'te: `altayburakhan.github.io/shards-privacy`.
+  Play veri güvenliği formunun cevapları `Docs/PlayStore/veri_guvenligi.md` içinde.
+
+**Neden:** Analitik verisi kişisel veri sayılır. Mağaza ve yasal gereklilikler hattın bir parçası, sonradan
+eklenecek bir ayrıntı değil.
+
+**Karşılaşılan:** Reklam kimliği (AD_ID) izni bir kütüphanenin manifest'inden geliyor ve silinmiyor. Play'e not
+düşüldü (0.2.0 sürüm notu).
+
+---
+
+## 2026-12-13 · BigQuery KPI katmanı (SHA-129, commit 4c1efa6a, 3384d1fb)
+
+**Ne:** Firebase'in ham olaylarından KPI üreten SQL katmanı (`Tools/analytics/sql`).
+
+**Nasıl:**
+- Firebase → BigQuery bağlantısı: konum US, ücretsiz sandbox. Günlük tablolar
+  `analytics_<ID>.events_YYYYMMDD` adıyla, bir sonraki gün geliyor. Sandbox'ta tablolar 60 gün sonra siliniyor.
+- `00_setup.sql`:
+  - `shards_kpi` veri seti.
+  - `p_str` ve `p_num` fonksiyonları: GA4 şemasında parametreler `event_params` dizisinde. Unity tam sayıları
+    `int_value`'ya, süreleri `double_value`'ya yazıyor; `p_num` ikisini de okuyor.
+  - `stg_events` görünümü: her olayı düz kolonlara açar. Intraday tabloları hariç tutar, açılırsa aynı olay iki kez
+    sayılmasın diye.
+- KPI sorguları 01–10: DAU, oturum süresi, D1/D3/D7 elde tutma, bölüm hunisi ve ölüm oranı, ölüm noktaları,
+  sınıf karşılaştırması, koşu sonuçları ve yarım kalan koşular, kart seçimleri, atölye ekonomisi, ilk gün bırakma.
+
+**Neden:** KPI sorguları yalnız `stg_events`'i okuyor. Ham şema değişirse tek bir yer düzeliyor.
+
+**Karşılaştığım sorun: kartların gerçek seçilme oranı hesaplanamıyordu.** Yalnız seçilen kart gönderiliyordu;
+ekranda sunulup seçilmeyen kartlar görünmüyordu. Bir kartın gerçekten tercih edilip edilmediği ancak
+"seçildiği teklif / göründüğü teklif" oranıyla anlaşılır.
+- Çözüm: `upgrade_chosen` olayı ekrandaki kartları da gönderiyor (`offered_1..n`, `offer_size`, `rerolls`).
+  Kartlar yeniden atıldıysa son hali gidiyor.
+- `stg_events`'e `offered` dizisi eklendi. `08_upgrade_picks` artık gerçek seçilme oranını hesaplıyor ve sunulup
+  hiç seçilmeyen kartları da listeliyor.
+
+**Ders:** Analiz sorusunu olay tasarımından önce yaz. Hangi soruyu soracağını bilmezsen gereken veriyi toplamazsın.
+
+---
+
+## 2026-12-15 · İlk gerçek veri ve veri kalitesi bulguları
+
+**Ne:** İlk günlük tablo (`events_20261213`) geldi. Kurulumu çalıştırıp veriyi inceledim.
+
+**Nasıl:**
+- WSL'e Google Cloud CLI kuruldu (`~/google-cloud-sdk`, `bq` dahil).
+- Giriş sorunu: `gcloud auth login --no-launch-browser` doğrulama kodunu terminalden okumaya çalışıyor; etkileşimsiz
+  kabukta `EOFError` ile çöktü. Çözüm: normal akış, yani tarayıcı `localhost:8085`'e dönüyor. WSL2 bu adresi
+  Windows'a yönlendirdiği için kod yapıştırmaya gerek kalmadı.
+- `00_setup.sql`, veri setinin gerçek adıyla (`analytics_568207402`) çalıştırıldı.
+
+**İlk veri (13 Aralık):**
+- 3 kullanıcı kimliği ama 2 telefon. Hepsi Savaşçı oynamış.
+- 9 koşu: 6 ölüm, 0 zafer, 3 koşunun sonu yok.
+- Ölümler: goblin 4, iskelet 1, tuzak 1.
+- Bir oyuncu iki kez 1. bölümü %47 ve %10 canla bitirmiş, 2. bölüme girdikten 11 ve 7 saniye sonra ölmüş.
+- 14 Aralık: aynı oyuncu ertesi gün geri gelmiş, ilk D1 dönüşü.
+
+**Veri kalitesi bulguları (asıl öğrendiklerim):**
+1. **Yarım kalan koşular.** Koşu sonu yalnız `OnApplicationQuit`'te kaydediliyor. Android'de uygulama arka plandan
+   kaydırılıp kapatılınca bu genellikle çalışmıyor, `run_end` hiç gitmiyor. Çözüm adayı: koşuyu
+   `OnApplicationPause`'da da kaydetmek. Henüz yapılmadı.
+2. **Yeniden kurulum yeni kullanıcı demek.** Oyun silinip kurulunca yeni bir `user_pseudo_id` geliyor; aynı kişi
+   iki oyuncu sayılıyor. Küçük örneklemde DAU'yu ve retention'ı şişirir.
+3. **Geliştirme sürümü karışıyor.** `app_version = 1.0` olan eski geliştirici build'i gerçek veriye karışmış.
+   KPI'larda sürüm süzgeci gerekli.
+4. **Sürüm ile şema uyumu.** Telefondaki 0.2.0, `offered` alanlarını ekleyen değişiklikten önce derlenmiş; alan boş.
+   Şema değişikliği ancak yeni build yayılınca veri getiriyor.
+
+**Ders:** İlk gerçek veri, analizden önce ölçüm hatalarını gösteriyor. Veri kalitesi kontrolü hattın ilk KPI'ı.
+
+---
+
+## 2026-12-15 · Ne kadar veri yeter? Sentetik yerine herkese açık gerçek veri
+
+**Soru:** Kaç oyuncunun kaç gün oynaması anlamlı bir veri kaynağı olur?
+
+**Hesap (kabaca, %95 güven):**
+
+| Analiz | Gereken |
+|---|---|
+| Hattın çalıştığını göstermek | 1 oyuncu |
+| Bölüm hunisi, ölüm noktaları | ~50–100 oyuncu |
+| D1/D7 retention | Haftalık kohort başına ~100 yeni oyuncu, 2–3 hafta (n=100, p=0,3 için ±9 puan) |
+| Sınıf karşılaştırması, A/B testi | Kol başına ~300+ oyuncu (10 puanlık farkı görmek için) |
+
+Shards'ın bu sayılara kısa sürede ulaşması gerçekçi değil. Play'in kapalı testi kişisel hesaplarda yaklaşık
+12 test kullanıcısıyla 14 gün istiyor; bu küçük ama düzenli gerçek veri sağlar.
+
+**Önceki plan (SHA-130):** Denge simülasyonundan, Firebase şemasında ve açıkça "sentetik" etiketli veri üretmek.
+
+**Yeni karar:** Sentetik veri yerine Firebase'in herkese açık oyun verisi, **Flood-It!**
+(`firebase-public-project.analytics_153293282.events_*`):
+- 15.175 gerçek oyuncu, 5,7 milyon olay, 2018-06-12 → 2018-10-03, 37 olay türü.
+- Shards ile **birebir aynı şema** (Firebase → GA4 dışa aktarımı). KPI katmanı küçük bir uyarlama görünümüyle
+  bu veriye de çalışır.
+- Oyun olayları var: `level_start / complete / fail / retry / reset`, `spend_virtual_currency`, `use_extra_steps`,
+  `first_open`.
+
+**Neden:**
+- Gerçek veri, sentetik veriden her zaman daha inandırıcı.
+- game-data projesi zaten sentetik veriyle; ikinci bir sentetik proje yeni bir şey göstermez.
+- Hikâye "aynı KPI katmanını 15 bin oyunculu gerçek bir mobil oyunda ve kendi oyunumda çalıştırdım" oluyor:
+  ölçek Flood-It'ten, ürün sahipliği Shards'tan geliyor.
+- Maliyet sorun değil: veri birkaç GB, ücretsiz kota ayda 1 TB sorgu.
+
+**Sıradaki adımlar:**
+1. `shards_kpi` içine Flood-It uyarlama görünümü.
+2. KPI'ları Flood-It'te çalıştırıp bulguları çıkarmak.
+3. Looker Studio, iki kaynak için ayrı sekme.
+4. Herkese açık analitik reposu: SQL, olay sözlüğü, bulgular, dashboard linki. Oyun kodu gizli kalır.
+
+---
+
+## Açık işler
+- [ ] Yarım kalan koşu: `run_end`'i uygulama arka plana geçince de kaydet. Yeni APK ile `offered` verisi de gelir.
+- [ ] KPI sorgularına sürüm süzgeci: geliştirici build'i (`1.0`) hariç.
+- [ ] 2. bölüm başında ölümler: can bölüm geçişinde doluyor mu, düşman girişte mi bekliyor?
+- [ ] Flood-It uyarlaması ve analizi (SHA-130'un yeni hali).
+- [ ] Analiz raporu (SHA-131).
