@@ -39,7 +39,21 @@ namespace ShardsOfTheRealm.Core
         /// Telefonda hareket (SHA-164): joystick'le karakter kayıyor gibiydi. Çubuk bu kadar itilince tam hız (yön analog,
         /// hız değil; yüzen çubukta parmak hep tam itmiyor, hız dalgalanıyordu).
         /// </summary>
-        public const float StickFullSpeedAt = 0.2f;
+        public const float StickFullSpeedAt = 0.3f;
+
+        /// <summary>
+        /// Çubuğun ölü bölgesi (SHA-241; menzilin oranı, eski 0,08): ilk dokunuşta başparmağın yuvarlanması (temas noktası
+        /// birkaç piksel yana kayar) yön sayılmasın. Ölü bölgeden sonra hız sıfırdan StickFullSpeedAt'e yumuşak çıkar
+        /// (ölçekli dairesel ölü bölge; sınırda sıçrama yok).
+        /// </summary>
+        public const float StickDeadZone = 0.12f;
+
+        /// <summary>
+        /// Dört ana yöne mıknatıs (SHA-241, derece): yön sağ / sol / yukarı / aşağıya bu kadar yakınsa tam o yön olur. Ötesi
+        /// serbest ama sürekli yayılır (çapraz yine tam 45°). Koridorlar eksen hizalı; parmak hafif eğik itse de karakter
+        /// dümdüz yürür. 8 yön kilidi (SHA-205) değil: her açıya hâlâ gidilir.
+        /// </summary>
+        public const float CardinalMagnetDegrees = 12f;
 
         /// <summary>
         /// Köşe yardımı (SHA-235, telefon): dar koridorun ağzına tam hizalı girilmeyince karakter duvarın yüzüne takılıyordu.
@@ -119,9 +133,29 @@ namespace ShardsOfTheRealm.Core
             if (!Active)
                 return stick;
             var magnitude = stick.magnitude;
-            if (magnitude < 0.08f)
+            if (magnitude < StickDeadZone)
                 return Vector2.zero;
-            return stick / magnitude * Mathf.Clamp01(magnitude / StickFullSpeedAt);
+            var speed = Mathf.Clamp01((magnitude - StickDeadZone) / (StickFullSpeedAt - StickDeadZone));
+            return MagnetToCardinals(stick / magnitude) * speed;
+        }
+
+        /// <summary>
+        /// Birim yönü ana yönlere çeker (SHA-241): en yakın ana yönden sapma CardinalMagnetDegrees içindeyse sıfır, ötesi
+        /// 45°'ye kadar doğrusal yayılır (süreksizlik yok). Uzunluk korunur.
+        /// </summary>
+        public static Vector2 MagnetToCardinals(Vector2 direction, float magnetDegrees = CardinalMagnetDegrees)
+        {
+            var length = direction.magnitude;
+            if (length < 0.0001f || magnetDegrees <= 0f)
+                return direction;
+            var angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            var cardinal = Mathf.Round(angle / 90f) * 90f;
+            var offset = angle - cardinal;
+            var abs = Mathf.Abs(offset);
+            var magnet = Mathf.Min(magnetDegrees, 44f);
+            var bent = abs <= magnet ? 0f : (abs - magnet) * 45f / (45f - magnet);
+            var radians = (cardinal + Mathf.Sign(offset) * bent) * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * length;
         }
 
         /// <summary>
