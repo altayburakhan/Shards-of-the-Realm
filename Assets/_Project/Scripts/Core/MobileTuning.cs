@@ -26,6 +26,18 @@ namespace ShardsOfTheRealm.Core
         /// </summary>
         public const float StickFullSpeedAt = 0.2f;
 
+        /// <summary>
+        /// Köşe yardımı (SHA-235, telefon): dar koridorun ağzına tam hizalı girilmeyince karakter duvarın yüzüne takılıyordu.
+        /// Önü düz duvarla kapalıyken yanda bu kadar (karo) içinde açıklık varsa karakter o yana kayar ve koridora girer.
+        /// </summary>
+        public static bool CornerAssist = true;
+
+        /// <summary>Köşe yardımının yana bakma mesafesi (karo). Karakter çapı 0,6, koridor 1 karo.</summary>
+        public const float CornerAssistReach = 0.4f;
+
+        /// <summary>Açıklık sayılması için yan noktadan ileriye boş olması gereken mesafe (karo).</summary>
+        public const float CornerAssistClearDistance = 0.5f;
+
         /// <summary>Telefonda tam hıza çıkma ve durma süreleri (sn; PC'de 0,07 / 0,09): parmak kalkınca hemen durur.</summary>
         public const float MoveAccelerationSeconds = 0.03f;
         public const float MoveDecelerationSeconds = 0.03f;

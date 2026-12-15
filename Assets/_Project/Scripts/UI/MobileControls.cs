@@ -19,7 +19,11 @@ namespace ShardsOfTheRealm.UI
     {
         /// <summary>Kontrollerin HUD tuvalindeki (640 genişlik) ölçüleri.</summary>
         public const float StickRadius = 40f;
-        public const float StickRange = 34f;
+        /// <summary>
+        /// Yürüme çubuğunun menzili (SHA-235; eski 34): kısa menzilde parmağın küçük titremesi yönü savuruyordu, dar
+        /// koridorda karakter duvara sürtüyordu. Tam hız yine menzilin StickFullSpeedAt kadarında.
+        /// </summary>
+        public const float StickRange = 46f;
         public const float KnobRadius = 17f;
         public const float SmallButtonRadius = 16f;
         /// <summary>Yürüme çubuğu bu oranda küçük çizilir (yatay ekranda). Sol üstteki menü tuşu ölçeksizdir.</summary>
@@ -333,6 +337,9 @@ namespace ShardsOfTheRealm.UI
         /// </summary>
         public const bool GhostMoveStick = true;
 
+        /// <summary>Hayalet çubuğun merkezi parmağı izler mi (SHA-235; false: SHA-206'daki sabit merkez).</summary>
+        public const bool GhostStickFollowsFinger = true;
+
         /// <summary>Yürüme çubuğu: görünmez geniş bölge; dokunulan yerde çubuk açılır, bırakınca dinlenme yerine döner.</summary>
         private TouchStick BuildMoveStick(RectTransform root)
         {
@@ -360,13 +367,14 @@ namespace ShardsOfTheRealm.UI
             stick.Configure("<Gamepad>/leftStick", visual, knobRect, StickRange * ControlScale, isFloating: true);
             if (GhostMoveStick)
             {
-                // Hayalet çubuk (SHA-206): ekranda çubuk görünmez; parmağın değdiği yer merkez olur ve parmak kalkana dek
-                // orada sabit kalır, yön parmağın o noktaya göre konumundan okunur.
+                // Hayalet çubuk (SHA-206): ekranda çubuk görünmez; parmağın değdiği yer merkez olur. SHA-235: merkez
+                // yeniden parmağın peşinden gelir (SHA-199 gibi). Sabit merkez 8 yön kilidi içindi; serbest yürümede
+                // parmak menzili aşınca ters yöne dönmek gecikiyordu.
                 var group = visual.gameObject.AddComponent<CanvasGroup>();
                 group.alpha = 0f;
                 group.blocksRaycasts = false;
                 group.interactable = false;
-                stick.FollowFinger = false;
+                stick.FollowFinger = GhostStickFollowsFinger;
             }
             go.SetActive(true);
             return stick;

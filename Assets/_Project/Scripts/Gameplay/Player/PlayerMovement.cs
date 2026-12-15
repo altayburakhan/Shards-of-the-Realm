@@ -29,6 +29,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
         [SerializeField] private float decelerationSeconds = 0.09f;
 
         private Rigidbody2D body;
+        private CircleCollider2D feet;
+        private static readonly RaycastHit2D[] CastHits = new RaycastHit2D[8];
         private Stagger stagger;
         private Vector2 moveInput;
         private float speedMultiplier = 1f;
@@ -97,6 +99,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             body = GetComponent<Rigidbody2D>();
             body.gravityScale = 0f;
             body.freezeRotation = true;
+            feet = GetComponent<CircleCollider2D>();
             stagger = GetComponent<Stagger>();
             // Ayak tozu (SHA-106): prefab'a dokunmadan çalışma anında.
             if (GetComponent<FootDust>() == null)
@@ -131,6 +134,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var target = MovementMath.ComputeVelocity(moveInput, speed);
             // Telefonda daha keskin başlar, durur ve döner (SHA-164, SHA-199: joystick'le kayıyor gibiydi).
             var mobile = Core.MobileTuning.Active;
+            if (mobile && Core.MobileTuning.CornerAssist)
+                target = CornerAssist(target);
             body.linearVelocity = MovementMath.Approach(body.linearVelocity, target, speed,
                 mobile ? Core.MobileTuning.MoveAccelerationSeconds : accelerationSeconds,
                 mobile ? Core.MobileTuning.MoveDecelerationSeconds : decelerationSeconds, Time.fixedDeltaTime,
@@ -143,6 +148,56 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// Adım sayacı: yürünen yolu biriktirir, bir adım dolunca true. Durunca sayaç yarıya döner (yeniden yürüyünce
         /// ilk adım çabuk gelsin).
         /// </summary>
+        /// <summary>
+        /// Köşe yardımı (SHA-235, telefon): önü düz duvarla kapalıysa ve yanda CornerAssistReach içinde açıklık varsa hızı
+        /// o yana çevirir; hizalanınca yol açılır ve karakter ileri devam eder. Düşman ve tetikleyiciler sayılmaz.
+        /// </summary>
+        private Vector2 CornerAssist(Vector2 target)
+        {
+            if (feet == null || target.sqrMagnitude < 0.0001f)
+                return target;
+            var dir = target.normalized;
+            var center = (Vector2)transform.TransformPoint(feet.offset);
+            var radius = feet.radius * Mathf.Abs(transform.lossyScale.x) * 0.95f;
+            var probe = target.magnitude * Time.fixedDeltaTime + 0.05f;
+            if (!WallHit(center, radius, dir, probe, out var normal) || Vector2.Dot(normal, -dir) < 0.95f)
+                return target;
+            var side = new Vector2(-dir.y, dir.x);
+            const float stepSize = 0.05f;
+            for (var reach = stepSize; reach <= Core.MobileTuning.CornerAssistReach + 0.001f; reach += stepSize)
+            {
+                for (var sign = 1; sign >= -1; sign -= 2)
+                {
+                    var lateral = side * sign;
+                    if (WallHit(center, radius, lateral, reach, out _))
+                        continue;
+                    if (!WallHit(center + lateral * reach, radius, dir, Core.MobileTuning.CornerAssistClearDistance, out _))
+                        return lateral * target.magnitude;
+                }
+            }
+            return target;
+        }
+
+        /// <summary>Daire bu yönde bu mesafede sabit bir engele (duvar) çarpar mı.</summary>
+        private bool WallHit(Vector2 origin, float radius, Vector2 direction, float distance, out Vector2 normal)
+        {
+            normal = Vector2.zero;
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
+            var count = Physics2D.CircleCast(origin, radius, direction, filter, CastHits, distance);
+            for (var i = 0; i < count; i++)
+            {
+                var hit = CastHits[i];
+                if (hit.collider == null || hit.collider == feet || hit.collider.transform.IsChildOf(transform))
+                    continue;
+                if (hit.rigidbody != null && hit.rigidbody.bodyType != RigidbodyType2D.Static)
+                    continue;
+                normal = hit.normal;
+                return true;
+            }
+            return false;
+        }
+
         public static bool Step(ref float travelled, float distance)
         {
             if (distance <= 0.0001f)
