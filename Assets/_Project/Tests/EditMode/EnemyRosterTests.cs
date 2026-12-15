@@ -77,9 +77,12 @@ namespace ShardsOfTheRealm.Tests
             using (new DefaultBalance())
             {
                 Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(1, 1), 1e-4f);
-                Assert.AreEqual(1.25f, EnemyRoster.HealthMultiplier(1, 2), 1e-4f, "her bölüm +%25");
-                Assert.AreEqual(4.5f, EnemyRoster.HealthMultiplier(1, 15), 1e-4f, "Goblin 15. bölümde ×4.5");
-                Assert.AreEqual(6.75f, EnemyRoster.HealthMultiplier(1, 24), 1e-4f);
+                Assert.AreEqual(1.12f, EnemyRoster.HealthMultiplier(1, 2), 1e-4f, "ilk bölümlerde +%12 (SHA-237)");
+                Assert.AreEqual(1.6f, EnemyRoster.HealthMultiplier(1, 6), 1e-4f, "6. bölüme kadar yavaş");
+                Assert.AreEqual(1.85f, EnemyRoster.HealthMultiplier(1, 7), 1e-4f, "sonra her bölüm +%25");
+                Assert.AreEqual(3.85f, EnemyRoster.HealthMultiplier(1, 15), 1e-4f, "Goblin 15. bölümde ×3.85");
+                Assert.AreEqual(6.1f, EnemyRoster.HealthMultiplier(1, 24), 1e-4f);
+                Assert.AreEqual(1.36f, EnemyRoster.HealthMultiplier(3, 6), 1e-4f, "balçık 3'ten 6'ya üç yavaş geçiş");
                 Assert.AreEqual(1.75f, EnemyRoster.HealthMultiplier(9, 12), 1e-4f, "Okçu goblin kendi ilk bölümünden sayar");
                 Assert.AreEqual(1f, EnemyRoster.HealthMultiplier(14, 13), 1e-4f);
                 Assert.AreEqual(1f, EnemyRoster.DamageMultiplier(1, 1), 1e-4f);
@@ -101,10 +104,10 @@ namespace ShardsOfTheRealm.Tests
             try
             {
                 controller.ScaleHealth(EnemyRoster.HealthMultiplier(2, 12));
-                Assert.AreEqual(105, controller.Definition.maxHealth, "30 × 3.5 (10 bölüm × %25)");
+                Assert.AreEqual(89, controller.Definition.maxHealth, "30 × 2.98 (4 bölüm × %12 + 6 bölüm × %25; SHA-237)");
                 Assert.AreEqual(30, shared.maxHealth, "Ortak tanım değişmez");
                 go.AddComponent<Gameplay.Enemies.EnemyElite>().Configure(EliteElement.Earth, null);
-                Assert.AreEqual(294, controller.Definition.maxHealth, "Toprak eliti: 105 × 2.8");
+                Assert.AreEqual(249, controller.Definition.maxHealth, "Toprak eliti: 89 × 2.8");
             }
             finally
             {

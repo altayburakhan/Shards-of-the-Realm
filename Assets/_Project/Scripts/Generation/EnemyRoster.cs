@@ -25,13 +25,22 @@ namespace ShardsOfTheRealm.Generation
         public static float HealthGrowthPerRoom => EnemyBalance.Current.healthGrowthPerRoom;
         public static float DamageGrowthPerRoom => EnemyBalance.Current.damageGrowthPerRoom;
 
+        /// <summary>Can artışının ilk bölümlerdeki yavaş oranı ve sürdüğü son bölüm (SHA-237).</summary>
+        public static float EarlyHealthGrowthPerRoom => EnemyBalance.Current.earlyHealthGrowthPerRoom;
+        public static int EarlyGrowthRooms => EnemyBalance.Current.earlyGrowthRooms;
+
         /// <summary>
-        /// Düşmanın bu bölümdeki can çarpanı (Dusman_Listesi.txt): kendi ilk bölümünden sonraki her bölümde taban canın
-        /// HealthGrowthPerRoom'u kadar:
-        ///     çarpan = 1 + 0.07 × (bölüm - ilk bölüm)        (goblin 1. bölümde ×1, 15. bölümde ×1.98, 24. bölümde ×2.61)
+        /// Düşmanın bu bölümdeki can çarpanı: kendi ilk bölümünden sonraki her bölüm geçişi taban cana bir artış ekler.
+        /// EarlyGrowthRooms'a kadar olan geçişlerde EarlyHealthGrowthPerRoom (0.12), sonrakilerde HealthGrowthPerRoom (0.25)
+        /// (SHA-237; goblin 2. bölümde ×1.12, 6. bölümde ×1.6, 7. bölümde ×1.85, 24. bölümde ×6.1).
         /// </summary>
-        public static float HealthMultiplier(int firstRoom, int roomNumber) =>
-            1f + HealthGrowthPerRoom * RoomsSince(firstRoom, roomNumber);
+        public static float HealthMultiplier(int firstRoom, int roomNumber)
+        {
+            var from = Mathf.Max(1, firstRoom);
+            var early = Mathf.Max(0, Mathf.Min(roomNumber, EarlyGrowthRooms) - from);
+            var late = RoomsSince(firstRoom, roomNumber) - early;
+            return 1f + EarlyHealthGrowthPerRoom * early + HealthGrowthPerRoom * late;
+        }
 
         /// <summary>Düşmanın bu bölümdeki hasar çarpanı: 1 + 0.04 × (bölüm - ilk bölüm) (goblin 24. bölümde ×1.92).</summary>
         public static float DamageMultiplier(int firstRoom, int roomNumber) =>

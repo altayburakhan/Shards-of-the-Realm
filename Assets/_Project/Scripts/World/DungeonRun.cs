@@ -36,6 +36,13 @@ namespace ShardsOfTheRealm.World
         /// <summary>Boss odasından çıkınca oyuncu azami canının bu kadarını geri kazanır (bölüm geçince iyileşme yok).</summary>
         public const float RoomClearHealFraction = 0.15f;
 
+        /// <summary>
+        /// İlk bölümlerden (EnemyBalance.earlyGrowthRooms'a kadar) geçince azami canın bu kadarı dolar (SHA-237). Normal
+        /// bölüm geçişinde iyileşme yoktu; oyuncular 2. bölüme düşük canla girip saniyeler içinde ölüyordu. Sonraki
+        /// bölümlerde iyileşme yine yok.
+        /// </summary>
+        public const float EarlyRoomHealFraction = 0.25f;
+
         private static readonly IReadOnlyList<ScrollDefinition> NoScrolls = new ScrollDefinition[0];
         private static readonly IReadOnlyList<ScrollSynergy> NoSynergies = new ScrollSynergy[0];
 
@@ -652,6 +659,8 @@ namespace ShardsOfTheRealm.World
                 SpawnContents();
                 if (leftBossRoom)
                     HealPlayerForClear();
+                else if (Progress.RoomIndex <= Core.EnemyBalance.Current.earlyGrowthRooms)
+                    HealPlayer(EarlyRoomHealFraction);
                 PlayerWear()?.OnRoomStarted();
             RoomStarted?.Invoke(Progress.RoomIndex, Progress.TotalRooms);
             }
@@ -762,12 +771,15 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Boss odasından çıkma ödülü: azami canın %15'i + Toparlanma (Kamp) bonusu (yukarı yuvarlanır).</summary>
-        private void HealPlayerForClear()
+        private void HealPlayerForClear() => HealPlayer(RoomClearHealFraction + BossHealBonus);
+
+        /// <summary>Oyuncuyu azami canının bu oranı kadar iyileştirir (yukarı yuvarlanır; ölüyse bir şey yapmaz).</summary>
+        private void HealPlayer(float fraction)
         {
             if (level == null || level.Player == null || !level.Player.TryGetComponent(out Gameplay.Combat.Health health))
                 return;
             if (!health.IsDead)
-                health.Heal(Mathf.CeilToInt(health.Max * (RoomClearHealFraction + BossHealBonus)));
+                health.Heal(Mathf.CeilToInt(health.Max * fraction));
         }
 
         /// <summary>Toparlanma (Kamp): boss odasından çıkınca iyileşmeye eklenen oran (0.1 = +%10).</summary>

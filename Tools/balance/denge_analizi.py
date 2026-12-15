@@ -290,6 +290,9 @@ class Game:
 
         balance = load_asset(PROJECT / "Resources" / "EnemyBalance.asset")
         self.health_growth = float(balance.get("healthGrowthPerRoom", 0.2))
+        # SHA-237: ilk bölümlerde yavaş can artışı (EnemyRoster.HealthMultiplier ile aynı).
+        self.early_health_growth = float(balance.get("earlyHealthGrowthPerRoom", self.health_growth))
+        self.early_growth_rooms = int(float(balance.get("earlyGrowthRooms", 1)))
         self.damage_growth = float(balance.get("damageGrowthPerRoom", 0.05))
         self.elite_chance = float(balance.get("eliteChance", 0.03))
         self.elite_health = float(balance.get("eliteHealthMultiplier", 2))
@@ -415,7 +418,8 @@ class Game:
 
     def enemy_at(self, enemy, floor, blood_moon=False):
         since = max(0, floor - max(1, enemy["first"]))
-        hp = enemy["health"] * (1 + self.health_growth * since)
+        early = max(0, min(floor, self.early_growth_rooms) - max(1, enemy["first"]))
+        hp = enemy["health"] * (1 + self.early_health_growth * early + self.health_growth * (since - early))
         dmg = enemy["damage"] * (1 + self.damage_growth * since)
         if blood_moon:
             hp *= self.blood_moon[0]
@@ -1153,7 +1157,7 @@ def report(game, results, scenarios, floors, args):
     print(f"{args.runs} run/senaryo · Kamp doluluğu {args.kamp:.0%} · düşman isabeti {args.isabet:.0%} · "
           f"akıllı seçim {args.akil:.0%} · seed {args.seed}")
     print(f"Oyuncu: {game.base_health:.0f} can, {game.base_damage:.0f} hasar, {game.attack_cooldown}s saldırı · "
-          f"Düşman büyümesi: can +%{game.health_growth * 100:.0f}/bölüm, hasar +%{game.damage_growth * 100:.0f}/bölüm")
+          f"Düşman büyümesi: can +%{game.early_health_growth * 100:.0f}/bölüm ({game.early_growth_rooms}. bölüme kadar), sonra +%{game.health_growth * 100:.0f}/bölüm, hasar +%{game.damage_growth * 100:.0f}/bölüm")
     camp = Build(game, args.kamp).stats()
     full = Build(game, 1.0).stats()
     print(f"Kamp %{args.kamp * 100:.0f}: +{camp[S['MaxHealth']] - game.base_health:.0f} can, "

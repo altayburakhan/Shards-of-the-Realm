@@ -17,6 +17,11 @@ namespace ShardsOfTheRealm.Core
         [Tooltip("Can: kendi ilk bölümünden sonraki her bölümde taban canın bu oranı kadar artış (0.2 = %20). " +
                  "çarpan = 1 + bu × (bölüm - ilk bölüm)")]
         [Min(0f)] public float healthGrowthPerRoom = 0.25f;
+        [Tooltip("Can: ilk bölümlerde (EarlyGrowthRooms'a kadar) bölüm başına daha yavaş artış (SHA-237). Oyuncu henüz " +
+                 "güçlenmemişken %25 artış 2-6. bölümleri oyunun en zor yeri yapıyordu.")]
+        [Min(0f)] public float earlyHealthGrowthPerRoom = 0.12f;
+        [Tooltip("Yavaş can artışının sürdüğü son bölüm (bu bölüme kadarki geçişler earlyHealthGrowthPerRoom ile).")]
+        [Min(1)] public int earlyGrowthRooms = 6;
         [Tooltip("Hasar: kendi ilk bölümünden sonraki her bölümde taban hasarın bu oranı kadar artış (0.05 = %5).")]
         [Min(0f)] public float damageGrowthPerRoom = 0.05f;
 
