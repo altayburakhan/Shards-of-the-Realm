@@ -63,7 +63,9 @@ namespace ShardsOfTheRealm.World
             if (painter == null)
                 throw new InvalidOperationException("DungeonLevel: MapTilePainter atanmamış.");
 
-            return Build(MapGenerator.Generate(mapSeed, settings), mapSeed);
+            // Telefonda küçük, 2 odalı, dalsız bölüm (SHA-238); kayıtlı ayarlar PC hâlinde kalır.
+            var generation = Core.MobileTuning.Active ? MobileLayout.Shape(settings) : settings;
+            return Build(MapGenerator.Generate(mapSeed, generation), mapSeed);
         }
 
         /// <summary>Hazır bir haritayı kurar (ör. boss arenası).</summary>

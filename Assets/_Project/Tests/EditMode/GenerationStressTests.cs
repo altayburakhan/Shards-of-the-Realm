@@ -26,6 +26,11 @@ namespace ShardsOfTheRealm.Tests
                         width = 20, height = 14, mainPathWidth = 3, mainPathWander = 0.8f,
                         roomCount = 12, roomMaxSize = 20, branchCount = 12, branchMaxLength = 40, branchRoomChance = 1f,
                     };
+                case "mobile":
+                    return MobileLayout.Shape(new GenerationSettings());
+                case "mobile_exploration":
+                    // Keşif parşömeni (×1,3 boy, +2 oda, +2 dal) telefonda: 3 oda, 1 dal (SHA-238).
+                    return MobileLayout.Shape(new GenerationSettings { width = 91, height = 57, roomCount = 6, branchCount = 5 });
                 default:
                     return new GenerationSettings();
             }
@@ -34,6 +39,8 @@ namespace ShardsOfTheRealm.Tests
         [TestCase("default")]
         [TestCase("tiny")]
         [TestCase("extreme")]
+        [TestCase("mobile")]
+        [TestCase("mobile_exploration")]
         public void ManySeeds_AllValidOnFirstAttempt(string preset)
         {
             var settings = Preset(preset);
