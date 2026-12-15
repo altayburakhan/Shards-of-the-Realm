@@ -34,6 +34,26 @@ Unity (Telemetry.Log) → Firebase Analytics → BigQuery: analytics_<ID>.events
 | `09_crafting_economy.sql` | Atölyede altın harcaması (gold sink) |
 | `10_first_session_dropoff.sql` | Geri dönmeyen oyuncular ilk gün nerede bırakıyor |
 
+## Flood-It: aynı KPI'lar gerçek ölçekte (SHA-130)
+
+Kendi oyunumda oyuncu az olduğu için aynı KPI katmanı Firebase'in herkese açık örnek verisinde de çalışır:
+Flood-It! (`firebase-public-project.analytics_153293282`), 2018 yazı, ~15 bin oyuncu, Android + iOS. Şema aynı.
+
+- `sql/floodit/00_setup_floodit.sql`: `floodit_kpi.stg_events` görünümü, `shards_kpi.stg_events` ile aynı kolonlar.
+  Olay eşlemesi dosyanın başında (ör. `level_fail` → `player_death`, hızlı oyun tahtaları → `run_start / run_end`).
+- `run_kpi.sh`: KPI sorgularını seçilen veri setinde çalıştırır.
+
+```
+./run_kpi.sh shards  03_retention     # kendi oyunum
+./run_kpi.sh floodit 04_level_funnel  # Flood-It
+./run_kpi.sh floodit                  # 01..10 hepsi
+```
+
+Dikkat: Flood-It verisi tam değil, **günlük örneklem** (her gün tam 50.000 olay). Mutlak sayılar (DAU, yeni oyuncu)
+güvenilmez, bazı günlerde örneklem farklı çekildiği için yeni oyuncu 0 görünür. Oran tipindeki KPI'lar (bölüm başına
+başarısızlık, koşu sonucu dağılımı) daha sağlam; retention örneklem yüzünden olduğundan düşük çıkar. 06, 08, 09 bu
+veride anlamsızdır (sınıf, kart, atölye yok).
+
 ## Notlar
 
 - Oyuncu Ayarlar → Veri Paylaşımı'nı kapatırsa olay gönderilmez; analiz yalnız paylaşımı açık oyuncuları kapsar.

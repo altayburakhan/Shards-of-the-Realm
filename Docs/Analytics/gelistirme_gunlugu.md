@@ -202,9 +202,83 @@ Shards'ın bu sayılara kısa sürede ulaşması gerçekçi değil. Play'in kapa
 
 ---
 
+## 2026-12-15 · Repo herkese açık: README ve temizlik
+
+**Ne:** GitHub'daki proje reposu herkese açıldı. Ana sayfaya bir README yazıldı ve repo, projeye ait olmayan
+dosyalardan temizlendi.
+
+**Nasıl:**
+- README İngilizce, portföy sayfasıyla aynı çizgide: oyun, teknik yapı, veri hattı, karşılaşılan sorunlar,
+  öğrenilenler, yol haritası, proje yapısı, nasıl açılır, kullanılan araçlar.
+- README'deki görseller `Marketing/` altındaki Git LFS dosyaları. GitHub bunları README'de sorunsuz gösteriyor.
+- Kişisel çalışma notu `Agent.md` repodan çıkarıldı. Yerel not dosyaları `.gitignore`'a eklendi, bir daha
+  yanlışlıkla commit'lenmesinler diye.
+
+**Neden:** Repo artık bir işe alımcının açacağı sayfa. İlk ekranda projenin ne olduğu, nasıl yapıldığı ve nelerin
+öğrenildiği görünmeli.
+
+---
+
+## 2026-12-15 · Flood-It uyarlaması: aynı KPI katmanı, gerçek ölçek (SHA-130)
+
+**Ne:** Firebase'in herkese açık Flood-It! verisini, Shards'ın KPI sorgularının hiç değişmeden çalışacağı bir
+görünüme dönüştürmek.
+
+**Nasıl:**
+- `Tools/analytics/sql/floodit/00_setup_floodit.sql`: `floodit_kpi` veri seti ve `stg_events` görünümü.
+  Kolonlar, `shards_kpi.stg_events` ile birebir aynı ad ve tipte.
+- Olay eşlemesi:
+  - İlerleme modu (numaralı bölümler) = `class 'progress'`: `level_start`, `level_complete`, `level_fail` →
+    `player_death` (öldüren: `out_of_moves`).
+  - Hızlı oyun (tek tahta, S/M/L) = `class 'quickplay'`. Her tahta bir "koşu": `level_start_quickplay` →
+    `run_start`, `complete / fail / reset` → `run_end` (`victory / death / restart`).
+  - Ek hamle harcaması → `gold_spent`.
+- `Tools/analytics/run_kpi.sh shards|floodit [sorgu]`: aynı SQL dosyasını hangi veri setinde çalıştıracağını seçer.
+- Shards'a özgü kavramlar (boss, kart, parşömen, atölye) NULL kalıyor. 06, 08 ve 09 numaralı sorgular bu veride
+  anlamsız.
+
+**Karşılaştığım sorunlar:**
+1. **Oturum kimliği yok.** 2018 dışa aktarımında `ga_session_id` parametresi bulunmuyor. Oturumu, kullanıcının o
+   ana kadarki `session_start` sayısıyla türettim (pencere fonksiyonu). Veri penceresi başlamadan açılmış
+   oturumların kalıntısı 0 alıyordu, onları NULL yaptım.
+2. **Aynı parametre, farklı tipler.** `level` bazı sürümlerde `int_value`, bazılarında `double_value`'da, bazı
+   olaylarda hiç yok ama `level_name` (`level_27`) var. Shards için yazdığım `p_num` iki sayı tipini zaten
+   okuyordu; ad metninden sayı çıkarmayı yedek olarak ekledim.
+3. **Koşuları eşleştirmek.** `07_run_outcomes` başlangıç ve bitişi `run_number` ile eşliyor, Flood-It'te böyle bir
+   alan yok. Her olaya, kullanıcının o ana kadarki tahta başlangıç sayısını verdim; bitiş olayı son başlayan
+   tahtanın numarasını alıyor.
+4. **İlk sonuçta koşuların %54'ü "yarım" çıktı.** Sebep: tahtayı baştan başlatma (`level_reset_quickplay`)
+   eşlenmemişti. `restart` olarak eşleyince yarım kalanlar %43'e indi.
+5. **En önemlisi: veri tam değil, örneklem.** DAU bazı günler aniden iki katına çıkıp yeni oyuncu 0 görünüyordu.
+   Gün gün sayınca 114 günün her birinde **tam 50.000 olay** vardı. Yani veri seti günlük örneklenmiş. Çoğu gün
+   ~485 kullanıcı, kullanıcı başına ~106 olay. 5 günde ise ~1.235 kullanıcı, kullanıcı başına ~40 olay ve neredeyse
+   hiç `first_open` yok: örneklem o günlerde farklı çekilmiş.
+   - Sonuç: Mutlak sayılar (DAU, yeni oyuncu) güvenilmez. Oranlar (bölüm başına başarısızlık, sonuç dağılımı) daha
+     sağlam. Retention, kullanıcıların bazı günlerdeki etkinliği örnekleme girmediği için olduğundan düşük çıkar.
+     "Yarım kalan" tahtaların bir kısmı da bitiş olayı örnekleme girmediği için yarım görünüyor olabilir.
+
+**İlk bulgular (yorumlar sınırlamalarla birlikte):**
+- **Bölüm hunisi zorluk duvarlarını gösteriyor.** 1–4. bölümlerde başarısızlık oranı %0–5. **5. bölümde birden %28**
+  ve 9. bölüme kadar artıyor (%41). 11–15 yine kolay (%0–2). Sonra 18, 20 ve 25–27'de yeni sıçramalar var.
+  **27. bölüm bir duvar:** 731 oyuncu 6.629 kez başlamış (oyuncu başına ~9 deneme), başarısızlık %57.
+  Testere dişi bir zorluk eğrisi: her "bölümün" sonu zor, başı nefes aldırıyor.
+- **Bırakma:** 1. bölümü başlatanların %34'ü 9. bölüme, %18'i 21. bölüme ulaşıyor. En büyük kayıp 4 ile 10 arası.
+- **Hızlı oyun tahtaları:** %25 kazanma, %19 hamle biterek kaybetme, %13 baştan başlatma, %43 sonu görünmeyen.
+- **Retention:** İlk açılışı 26 Eylül'den önce olan 3.998 oyuncuda D1 %19,8, D7 %5,3. Android ve iOS neredeyse
+  aynı. Örneklem yüzünden gerçek değerden düşük olmalı.
+
+**Ders:** Herkese açık bir veri setini kullanmadan önce "bu veri nasıl üretilmiş?" diye sor. Günlük olay sayısına
+bakmak bir dakika sürdü ve bütün mutlak KPI'ların yorumunu değiştirdi.
+
+**Sıradaki:** Flood-It bulgularını derinleştirme (zorluk duvarında ek hamle kullanımı, duvara takılanların geri
+dönüp dönmediği), Looker Studio, Shards'ın kendi verisiyle yan yana karşılaştırma.
+
+---
+
 ## Açık işler
 - [ ] Yarım kalan koşu: `run_end`'i uygulama arka plana geçince de kaydet. Yeni APK ile `offered` verisi de gelir.
 - [ ] KPI sorgularına sürüm süzgeci: geliştirici build'i (`1.0`) hariç.
 - [ ] 2. bölüm başında ölümler: can bölüm geçişinde doluyor mu, düşman girişte mi bekliyor?
-- [ ] Flood-It uyarlaması ve analizi (SHA-130'un yeni hali).
+- [x] Flood-It uyarlaması (`floodit_kpi.stg_events`, `run_kpi.sh`).
+- [ ] Flood-It analizini derinleştirme ve Looker Studio dashboard'u (SHA-130).
 - [ ] Analiz raporu (SHA-131).
