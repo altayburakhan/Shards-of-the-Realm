@@ -35,7 +35,7 @@ Kod: `Assets/_Project/Scripts/Core/Analytics/` (Telemetry, TelemetryEvents), `Wo
 | `upgrade_chosen` | Gelişme seçilince | `class`, `level`, `upgrade`, `offer_size`, `rerolls`, `offered_1`..`offered_n` (ekrandaki kartlar, yeniden atmadan sonraki son hâli) | Sunulduğunda seçilme oranı (pick rate), güçlü/zayıf gelişmeler |
 | `scroll_gained` | Parşömen alınınca | `class`, `level`, `scroll` | Ganimet dağılımı |
 | `item_crafted` | Atölyede üretim/yükseltme | `class`, `subclass`, `piece`, `progress`, `tier`, `ascension`, `gold_spent`, `bank_after` | Crafting ekonomisi, altın harcama (sink) |
-| `run_end` | Koşu bitince | `class`, `result` (`victory`/`death`/`quit`/`restart`), `run_number`, `level`, `total_levels`, `run_time_s`, `gold`, `upgrades`, `scrolls` | Kazanma oranı, ortalama ilerleme, koşu süresi |
+| `run_end` | Koşu bitince | `class`, `result` (`victory`/`death`/`quit`/`restart`/`surrender`/`background`; SHA-236: `background` uygulama arka plana gidince yazılır, oyuncu dönerse koşunun gerçek sonu ayrı bir `run_end` olur, analizde koşunun son `run_end`'i geçerli; `surrender` duraklatmadaki Pes Et, ardından `player_death` gelmez), `run_number`, `level`, `total_levels`, `run_time_s`, `gold`, `upgrades`, `scrolls` | Kazanma oranı, ortalama ilerleme, koşu süresi |
 
 `killer` değerleri: düşman tanımının kimliği (ör. `skeleton_archer`), boss asset adı ya da kaynağı olmayan hasarda
 `env_<tür>` (tuzak, kanama vb.).

@@ -7,7 +7,9 @@ WITH starts AS (
   GROUP BY user_pseudo_id, run_number
 ),
 ends AS (
-  SELECT user_pseudo_id, run_number, ANY_VALUE(result) AS result, MAX(level) AS level
+  -- Koşunun son run_end'i geçerli (SHA-236: arka plana geçişte "background", dönülürse gerçek sonu sonra gelir).
+  SELECT user_pseudo_id, run_number,
+    ARRAY_AGG(result ORDER BY event_ts DESC LIMIT 1)[OFFSET(0)] AS result, MAX(level) AS level
   FROM `shards-of-the-realm.shards_kpi.stg_events`
   WHERE event_name = 'run_end'
   GROUP BY user_pseudo_id, run_number

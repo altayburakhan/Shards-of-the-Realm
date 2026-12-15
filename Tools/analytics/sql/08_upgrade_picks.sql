@@ -20,6 +20,8 @@ run_ends AS (
   SELECT user_pseudo_id, event_ts AS ended_at, result, level
   FROM `shards-of-the-realm.shards_kpi.stg_events`
   WHERE event_name = 'run_end'
+  -- Koşunun yalnız son run_end'i (SHA-236: dönülen "background" sonları sayılmaz).
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY user_pseudo_id, run_number ORDER BY event_ts DESC) = 1
 ),
 picks_with_outcome AS (
   -- Seçimden sonraki ilk run_end o koşunun sonucudur.

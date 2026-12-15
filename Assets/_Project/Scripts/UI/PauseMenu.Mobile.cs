@@ -5,7 +5,7 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Telefonda duraklatma penceresi (SHA-175): sol üstteki tuşa basınca oyun durur ve ortada tek pencere açılır (yan
-    /// sütun yok): Oyuna Dön, Karakter, Ayarlar, Oyundan Çık. Karakter ve Ayarlar oyun menüsünü açar (envanter / ayarlar
+    /// sütun yok): Oyuna Dön, Karakter, Ayarlar, Pes Et (SHA-236), Oyundan Çık. Karakter ve Ayarlar oyun menüsünü açar (envanter / ayarlar
     /// sekmesinde; SHA-203: PC'nin küçük ses penceresi telefonda açılmaz); menü kapanınca bu pencereye dönülür.
     /// Sahnede kayıtlı üç düğmeli pencere telefonda gizlenir, bu pencere çalışırken kurulur (sahne kaydı gerekmez).
     /// </summary>
@@ -49,6 +49,7 @@ namespace ShardsOfTheRealm.UI
                 ("Resume", "pause.resume", true),
                 ("Character", "pause.character", false),
                 ("Settings", "settings.title", false),
+                ("Surrender", "pause.surrender", false),
                 ("MainMenu", "pause.quit", false),
             };
             var height = MobileTop + (entries.Length - 1) * MobileButtonStep + MobileButtonHeight + MobileBottom;
@@ -87,15 +88,17 @@ namespace ShardsOfTheRealm.UI
                 label.rectTransform.offsetMin = new Vector2(0f, ChunkyArt.LipPixels * MobileArtUnit);
                 ChunkyArt.StyleText(PixelTextEffect.Apply(label), MobileFontSize, gold ? ChunkyArt.GoldInk : (Color?)null);
                 label.text = Core.Localization.Loc.Get(key);
-                // Çıkış düğmesinin yazısını SetMainMenuLabel yönetir (onay sorusu).
-                if (name != "MainMenu")
+                // Çıkış ve Pes Et düğmelerinin yazısını SetMainMenuLabel yönetir (onay sorusu).
+                if (name != "MainMenu" && name != "Surrender")
                     LocalizedText.Set(label, key);
                 buttons[i] = button;
             }
             resumeButton = buttons[0];
             buttons[1].onClick.AddListener(() => OpenGameMenu(GameMenu.Tab.Inventory));
             settingsButton = buttons[2];
-            mainMenuButton = buttons[3];
+            surrenderButton = buttons[3];
+            surrenderButton.GetComponentInChildren<Text>().color = WarningText;
+            mainMenuButton = buttons[4];
             mainMenuButton.GetComponentInChildren<Text>().color = WarningText;
             MobileButtons = buttons;
             SetMainMenuLabel();

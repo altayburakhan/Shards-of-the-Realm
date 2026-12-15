@@ -22,9 +22,10 @@ namespace ShardsOfTheRealm.UI
         public static string SettingsLabel => Core.Localization.Loc.Get("settings.title");
         public static string MainMenuLabel => Core.Localization.Loc.Get("pause.main_menu");
         public static string ConfirmLabel => Core.Localization.Loc.Get("pause.confirm");
+        public static string SurrenderLabel => Core.Localization.Loc.Get("pause.surrender");
         // Pencere düğmeleri geniş bir payla sarar (çerçeve düğmelere sıkışık durmasın).
         private const float MenuWidth = 260f;
-        private const float MenuHeight = 200f;
+        private const float MenuHeight = 220f;
         // Başlık plakasının altındaki alanda düğme yığını dikeyde ortalı.
         private const float MenuTitleSpace = 30f;
         private const float SettingsWidth = 250f;
@@ -50,6 +51,7 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button mainMenuButton;
+        [SerializeField] private Button surrenderButton;
         [SerializeField] private Button backButton;
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider effectsSlider;
@@ -57,11 +59,14 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Slider musicSlider;
 
         private bool confirmingMainMenu;
+        private bool confirmingSurrender;
         private bool inputWasEnabled;
 
         public bool IsOpen => panel != null && panel.activeSelf;
         public bool IsShowingSettings => IsOpen && settingsWindow.activeSelf;
         public bool IsConfirmingMainMenu => confirmingMainMenu;
+        public bool IsConfirmingSurrender => confirmingSurrender;
+        public Button SurrenderButton => surrenderButton;
         public Slider MasterSlider => masterSlider;
         public Slider EffectsSlider => effectsSlider;
         public Slider EnemiesSlider => enemiesSlider;
@@ -114,6 +119,7 @@ namespace ShardsOfTheRealm.UI
         {
             Refresh();
             confirmingMainMenu = false;
+            confirmingSurrender = false;
             SetMainMenuLabel();
             menuWindow.SetActive(false);
             settingsWindow.SetActive(true);
@@ -123,6 +129,7 @@ namespace ShardsOfTheRealm.UI
         public void ShowMenu()
         {
             confirmingMainMenu = false;
+            confirmingSurrender = false;
             SetMainMenuLabel();
             settingsWindow.SetActive(false);
             menuWindow.SetActive(true);
@@ -136,6 +143,7 @@ namespace ShardsOfTheRealm.UI
             if (!confirmingMainMenu)
             {
                 confirmingMainMenu = true;
+                confirmingSurrender = false;
                 SetMainMenuLabel();
                 return false;
             }
@@ -145,6 +153,29 @@ namespace ShardsOfTheRealm.UI
             Close();
             if (!string.IsNullOrEmpty(menuScenePath) && SceneUtility.GetBuildIndexByScenePath(menuScenePath) >= 0)
                 SceneManager.LoadScene(menuScenePath);
+            return true;
+        }
+
+        /// <summary>
+        /// Pes Et (SHA-236): ilk basış onay ister; ikincisinde oyun açılır ve karakter ölür. Koşu ölümle bitmiş gibi
+        /// kapanır (run sonu ekranı, altın kasaya, yarısı riskten gider); Anka dirilişi gibi kurtarmalar işlemez.
+        /// </summary>
+        public bool Surrender()
+        {
+            if (!confirmingSurrender)
+            {
+                confirmingSurrender = true;
+                confirmingMainMenu = false;
+                SetMainMenuLabel();
+                return false;
+            }
+            confirmingSurrender = false;
+            SetMainMenuLabel();
+            Close();
+            if (playerHealth == null || playerHealth.IsDead)
+                return false;
+            RunTelemetry.NoteSurrender();
+            playerHealth.Kill();
             return true;
         }
 
@@ -166,7 +197,11 @@ namespace ShardsOfTheRealm.UI
             EnsureBuilt();
             if (Core.PlatformInfo.IsMobile)
                 BuildMobileMenu();
+            else
+                EnsureSurrenderButton();
             OnClick(resumeButton, Close);
+            if (surrenderButton != null)
+                OnClick(surrenderButton, () => Surrender());
             OnClick(settingsButton, ShowSettings);
             OnClick(mainMenuButton, () => ReturnToMainMenu());
             OnClick(backButton, ShowMenu);
@@ -211,11 +246,39 @@ namespace ShardsOfTheRealm.UI
             });
         }
 
+        /// <summary>Çıkış ve Pes Et düğmelerinin yazısı (onay sorusu ya da asıl adı).</summary>
         private void SetMainMenuLabel()
         {
             var label = mainMenuButton.GetComponentInChildren<Text>();
             if (label != null)
                 label.text = confirmingMainMenu ? ConfirmLabel : Core.PlatformInfo.IsMobile ? QuitLabel : MainMenuLabel;
+            var surrender = surrenderButton != null ? surrenderButton.GetComponentInChildren<Text>() : null;
+            if (surrender != null)
+                surrender.text = confirmingSurrender ? ConfirmLabel : SurrenderLabel;
+        }
+
+        /// <summary>
+        /// PC penceresine Pes Et düğmesi (SHA-236): sahnede kayıtlı üç düğmeli pencereye çalışırken eklenir (sahne kaydı
+        /// gerekmez); Ana Menüye Dön en alta iner.
+        /// </summary>
+        private void EnsureSurrenderButton()
+        {
+            if (surrenderButton != null || menuWindow == null)
+                return;
+            var menu = (RectTransform)menuWindow.transform;
+            menu.sizeDelta = new Vector2(MenuWidth, MenuHeight);
+            surrenderButton = MenuButton(menu, "Surrender", "pause.surrender", 2);
+            surrenderButton.GetComponentInChildren<Text>().color = WarningText;
+            PlaceMenuButton(resumeButton, 0);
+            PlaceMenuButton(settingsButton, 1);
+            PlaceMenuButton(mainMenuButton, 3);
+            SetMainMenuLabel();
+        }
+
+        private static void PlaceMenuButton(Button button, int index)
+        {
+            if (button != null)
+                ((RectTransform)button.transform).anchoredPosition = new Vector2(0f, -FirstButtonTop - index * ButtonStep);
         }
 
         private void EnsureBuilt()
@@ -244,7 +307,7 @@ namespace ShardsOfTheRealm.UI
             menuWindow = menu.gameObject;
             resumeButton = MenuButton(menu, "Resume", "pause.resume", 0);
             settingsButton = MenuButton(menu, "Settings", "settings.title", 1);
-            mainMenuButton = MenuButton(menu, "MainMenu", "pause.main_menu", 2);
+            mainMenuButton = MenuButton(menu, "MainMenu", "pause.main_menu", 3);
             mainMenuButton.GetComponentInChildren<Text>().color = WarningText;
 
             var settings = Window(dimRect, "SettingsWindow", "settings.title", new Vector2(SettingsWidth, SettingsHeight));
@@ -277,7 +340,7 @@ namespace ShardsOfTheRealm.UI
             return window;
         }
 
-        private const int MenuButtonCount = 3;
+        private const int MenuButtonCount = 4;
         private static float FirstButtonTop =>
             MenuTitleSpace + (MenuHeight - MenuTitleSpace - ((MenuButtonCount - 1) * ButtonStep + ButtonHeight)) / 2f;
 
@@ -287,8 +350,8 @@ namespace ShardsOfTheRealm.UI
         {
             var button = MenuWidgets.FramedButton(window, name, Core.Localization.Loc.Get(labelKey), font, 8, buttonFrame, null, 1f,
                 new Vector2(0.5f, 1f), new Vector2(0f, -FirstButtonTop - index * ButtonStep), new Vector2(ButtonWidth, ButtonHeight));
-            // Ana menü düğmesinin yazısını SetMainMenuLabel yönetir (onay sorusu).
-            if (name != "MainMenu")
+            // Ana menü ve Pes Et düğmelerinin yazısını SetMainMenuLabel yönetir (onay sorusu).
+            if (name != "MainMenu" && name != "Surrender")
                 LocalizedText.Set(button, labelKey);
             NoWrap(button);
             return button;

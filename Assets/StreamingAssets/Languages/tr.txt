@@ -1234,6 +1234,7 @@ pause.main_menu = Ana Menüye Dön
 pause.confirm = Emin misin?
 pause.character = Karakter
 pause.quit = Oyundan Çık
+pause.surrender = Pes Et
 
 # ------------------------------------------------------------
 # Bölüm kuralları

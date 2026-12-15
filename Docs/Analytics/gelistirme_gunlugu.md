@@ -275,8 +275,35 @@ dönüp dönmediği), Looker Studio, Shards'ın kendi verisiyle yan yana karşı
 
 ---
 
+## 2026-12-15 · Kapanan uygulamada koşu sonu ve Pes Et (SHA-236)
+
+**Ne:** Uygulama arka plana gidince `run_end` artık "background" sonucuyla yazılıyor. Duraklatma penceresine Pes Et
+düğmesi eklendi; koşu `run_end` "surrender" ile bitiyor.
+
+**Nasıl:** `RunTelemetry.OnApplicationPause(true)` etkin koşuyu "background" ile kapatıyor. Oyuncu geri dönerse
+(`OnApplicationPause(false)`) koşu aynı `run_number` ile sürüyor ve gerçek sonu ayrı bir `run_end` olarak geliyor. SQL
+tarafında 06, 07 ve 08 her koşunun **son** `run_end`'ini alıyor
+(`QUALIFY ROW_NUMBER() OVER (PARTITION BY user_pseudo_id, run_number ORDER BY event_ts DESC) = 1`). Pes Et karakteri
+`Health.Kill()` ile öldürüyor, böylece run sonu ekranı ve altın hesabı ölümle aynı yoldan geçiyor. Telemetri bunu önceden
+bildiği için `player_death` yazmıyor; öldüren "surrender" olsaydı düşman ölüm istatistiklerini kirletirdi.
+
+**Neden:** İlk gerçek veride 9 koşunun 3'ü sonsuz kalmıştı. Android, kaydırılıp kapatılan uygulamada
+`OnApplicationQuit`'i çağırmıyor; arka plana geçiş ise güvenilir bir şekilde geliyor.
+
+**Karşılaşılan / çözüm:**
+- **Seçenek 1:** Arka plana geçişte koşuyu tamamen bitirmek. Ekran kilidi bile koşuyu bitirirdi ve oyuncu dönünce
+  gerçek sonuç kaybolurdu.
+- **Seçenek 2:** Koşu durumunu diske yazıp bir sonraki açılışta göndermek. Firebase o an hazır olmayabilir, ayrıca
+  oyuncu bir daha açmazsa veri yine kaybolur.
+- **Seçim:** Arka planda "geçici son" yazıp analizde son kaydı geçerli saymak. Yan etki: 06'daki `QUALIFY`, `GROUP BY`
+  ile aynı seviyede çalışmadı ("Expected end of input but got keyword GROUP"). Çözüm, tekilleştirmeyi alt sorguya
+  almak oldu.
+
+**Ders:** Mobilde "uygulama kapandı" diye bir olaya güvenme; "arka plana gitti" anı son güvenilir an. Veriyi
+düzeltmek, toplamayı mükemmelleştirmekten çoğu zaman daha ucuz.
+
 ## Açık işler
-- [ ] Yarım kalan koşu: `run_end`'i uygulama arka plana geçince de kaydet. Yeni APK ile `offered` verisi de gelir.
+- [x] Yarım kalan koşu: `run_end` arka plana geçişte de yazılıyor (SHA-236). Yeni APK ile `offered` verisi de gelecek.
 - [ ] KPI sorgularına sürüm süzgeci: geliştirici build'i (`1.0`) hariç.
 - [ ] 2. bölüm başında ölümler: can bölüm geçişinde doluyor mu, düşman girişte mi bekliyor?
 - [x] Flood-It uyarlaması (`floodit_kpi.stg_events`, `run_kpi.sh`).

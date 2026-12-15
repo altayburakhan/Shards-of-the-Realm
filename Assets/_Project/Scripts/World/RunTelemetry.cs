@@ -32,6 +32,14 @@ namespace ShardsOfTheRealm.World
         private int scrollsGained;
         private string[] offered = new string[0];
         private int offerRerolls;
+        private bool backgrounded;
+        private static bool surrenderPending;
+
+        /// <summary>
+        /// Oyuncu duraklatma penceresinden Pes Et'e bastı (SHA-236): ardından gelen ölüm player_death sayılmaz (öldüren
+        /// yok), koşu run_end "surrender" ile biter.
+        /// </summary>
+        public static void NoteSurrender() => surrenderPending = true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Hook()
@@ -109,6 +117,27 @@ namespace ShardsOfTheRealm.World
 
         private void OnApplicationQuit() => EndRun("quit");
 
+        /// <summary>
+        /// Telefonda uygulama arka plana gidince (SHA-236): Android kaydırılıp kapatılan uygulamada OnApplicationQuit'i
+        /// çağırmıyor, koşunun sonu hiç gelmiyordu. Arka plana geçerken run_end "background" yazılır; oyuncu geri dönerse
+        /// koşu aynı numarayla sürer ve gerçek sonu ayrı bir run_end olur (analizde koşunun son run_end'i geçerli).
+        /// </summary>
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                if (!runActive)
+                    return;
+                EndRun("background");
+                backgrounded = true;
+            }
+            else if (backgrounded)
+            {
+                backgrounded = false;
+                runActive = true;
+            }
+        }
+
         private string ClassId => PlayerClasses.Selected;
         private int Level => run != null && run.Progress != null ? run.Progress.RoomIndex + 1 : 0;
         private int TotalLevels => run != null && run.Progress != null ? run.Progress.TotalRooms : 0;
@@ -132,6 +161,8 @@ namespace ShardsOfTheRealm.World
         private void BeginRun()
         {
             runActive = true;
+            backgrounded = false;
+            surrenderPending = false;
             runNumber = PlayerPrefs.GetInt(RunCountPrefKey, 0) + 1;
             PlayerPrefs.SetInt(RunCountPrefKey, runNumber);
             runStartTime = Time.time;
@@ -211,6 +242,12 @@ namespace ShardsOfTheRealm.World
         {
             if (!runActive)
                 return;
+            if (surrenderPending)
+            {
+                surrenderPending = false;
+                EndRun("surrender");
+                return;
+            }
             Telemetry.Log(TelemetryEvents.PlayerDeath,
                 ("class", ClassId), ("level", Level), ("is_boss", run != null && run.IsInBossRoom),
                 ("killer", lastHitBy), ("level_time_s", Time.time - roomStartTime),

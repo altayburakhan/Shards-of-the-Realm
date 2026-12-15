@@ -1232,6 +1232,7 @@ pause.main_menu = Back to Main Menu
 pause.confirm = Are you sure?
 pause.character = Character
 pause.quit = Quit Run
+pause.surrender = Give Up
 
 # ------------------------------------------------------------
 # Floor rules
