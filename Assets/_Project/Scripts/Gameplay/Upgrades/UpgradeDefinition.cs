@@ -71,6 +71,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         SwampPool,
         /// <summary>Gövdenin çevresinde ara ara çakıp sönen küçük şimşek çatırtıları (Fırtına Kalbi).</summary>
         StormCrackle,
+        /// <summary>Ayakların altında yavaşça dönen, saniyede bir tık atar gibi parlayan kum saati rün çemberi (Gecikme).</summary>
+        DelayRune,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
