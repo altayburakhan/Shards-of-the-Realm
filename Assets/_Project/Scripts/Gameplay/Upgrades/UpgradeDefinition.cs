@@ -67,6 +67,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         MirrorShine,
         /// <summary>Ayakların çevresinden yükselen, koyu kırmızıdan turuncuya sönen kor kıvılcımları (Kızıl Kor, büyücü).</summary>
         EmberRise,
+        /// <summary>Ayakların altında kıpırdayan soluk yeşil zehir birikintisi, ondan yükselip sönen kabarcıklar (Bataklık Ruhu).</summary>
+        SwampPool,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

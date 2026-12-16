@@ -35,6 +35,7 @@ namespace ShardsOfTheRealm.EditorTools
         private static readonly Dictionary<string, MasteryVisual> MasteryOf = new Dictionary<string, MasteryVisual>
         {
             { "crimson_ember", MasteryVisual.EmberRise },
+            { "swamp_spirit", MasteryVisual.SwampPool },
         };
 
         private static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";

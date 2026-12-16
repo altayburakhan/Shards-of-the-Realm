@@ -45,6 +45,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             if (body == null)
                 return;
             RefreshEmber();
+            RefreshSwamp();
             Tick(0f);
         }
 
@@ -55,6 +56,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             if (body == null)
                 return;
             TickEmber();
+            TickSwamp();
         }
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
