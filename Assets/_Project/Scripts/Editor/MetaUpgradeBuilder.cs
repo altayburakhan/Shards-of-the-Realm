@@ -46,6 +46,24 @@ namespace ShardsOfTheRealm.EditorTools
         public const string WindStride = "wind_stride";
         public const string SwiftHand = "swift_hand";
         public const string NimbleBody = "nimble_body";
+        // SHA-256: gövdenin uzantısı (sıra 13-22), hasar ve savunma.
+        public const string SwiftWrist = "swift_wrist";
+        public const string ThickHide = "thick_hide";
+        public const string CruelEdge = "cruel_edge";
+        public const string IronHeart = "iron_heart";
+        public const string WarCry = "war_cry";
+        public const string HunterEye = "hunter_eye";
+        public const string SteelSkin = "steel_skin";
+        public const string BladeDance = "blade_dance";
+        public const string DragonScale = "dragon_scale";
+        public const string Executioner = "executioner";
+        public const string TitanBlood = "titan_blood";
+        public const string Heroism = "heroism";
+        public const string DeadlyRhythm = "deadly_rhythm";
+        public const string GraniteBody = "granite_body";
+        public const string StormArm = "storm_arm";
+        public const string AncientArmor = "ancient_armor";
+        public const string Legend = "legend";
 
         private struct Spec
         {
@@ -164,6 +182,76 @@ namespace ShardsOfTheRealm.EditorTools
                 Value = 0.07f, Costs = new[] { 175, 275, 400, 550, 725, 925 },
                 Tier = 12, Branch = 0, Requires = SecretSense, RequiresLevel = 1, RequiresAlso = WindStride, RequiresAlsoLevel = 1,
                 Icon = IconFolder + "meta_master_blade.png" },
+            // SHA-256: tepeden sonra 10 sıra daha. Solda hasar (saldırı hızı, kritik), sağda savunma (zırh, can); tek düğümlü
+            // sıralar iki kolu birleştirir ve kılıç hasarı verir. Değerler küçük, fiyatlar yukarı çıktıkça artar.
+            new Spec { Id = SwiftWrist, Name = "Çevik Bilek", Description = "+%{0} saldırı hızı", Effect = MetaEffect.AttackSpeed,
+                Value = 0.03f, Costs = new[] { 200, 325, 475, 650, 850 },
+                Tier = 13, Branch = 0, Requires = MasterBlade, RequiresLevel = 1,
+                Icon = IconFolder + "meta_swift_hand.png" },
+            new Spec { Id = ThickHide, Name = "Kalın Deri", Description = "+{0} zırh", Effect = MetaEffect.Armor,
+                Value = 4f, Costs = new[] { 200, 325, 475, 650, 850 },
+                Tier = 13, Branch = 1, Requires = MasterBlade, RequiresLevel = 1,
+                Icon = IconFolder + "meta_roll_guard.png" },
+            new Spec { Id = CruelEdge, Name = "Zalim Ağız", Description = "+%{0} kritik hasarı", Effect = MetaEffect.CritDamage,
+                Value = 0.1f, Costs = new[] { 225, 350, 500, 700, 925 },
+                Tier = 14, Branch = 0, Requires = SwiftWrist, RequiresLevel = 1,
+                Icon = IconFolder + "meta_third_hit.png" },
+            new Spec { Id = IronHeart, Name = "Demir Yürek", Description = "+%{0} azami can", Effect = MetaEffect.MaxHealthPercent,
+                Value = 0.04f, Costs = new[] { 225, 350, 500, 700, 925 },
+                Tier = 14, Branch = 1, Requires = ThickHide, RequiresLevel = 1,
+                Icon = IconFolder + "meta_giant_heart.png" },
+            new Spec { Id = WarCry, Name = "Savaş Narası", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
+                Value = 0.04f, Costs = new[] { 250, 400, 575, 775, 1000 },
+                Tier = 15, Branch = 0, Requires = CruelEdge, RequiresLevel = 1, RequiresAlso = IronHeart, RequiresAlsoLevel = 1,
+                Icon = UpgradeIconFolder + "upgrade_strength.png" },
+            new Spec { Id = HunterEye, Name = "Avcı Gözü", Description = "+%{0} kritik vuruş şansı", Effect = MetaEffect.CritChance,
+                Value = 0.02f, Costs = new[] { 275, 425, 600, 800, 1050 },
+                Tier = 16, Branch = 0, Requires = WarCry, RequiresLevel = 1,
+                Icon = IconFolder + "meta_keen_eye.png" },
+            new Spec { Id = SteelSkin, Name = "Çelik Deri", Description = "+{0} zırh", Effect = MetaEffect.Armor,
+                Value = 5f, Costs = new[] { 275, 425, 600, 800, 1050 },
+                Tier = 16, Branch = 1, Requires = WarCry, RequiresLevel = 1,
+                Icon = IconFolder + "meta_stone_skin.png" },
+            new Spec { Id = BladeDance, Name = "Kılıç Dansı", Description = "+%{0} saldırı hızı", Effect = MetaEffect.AttackSpeed,
+                Value = 0.03f, Costs = new[] { 300, 450, 650, 875, 1125 },
+                Tier = 17, Branch = 0, Requires = HunterEye, RequiresLevel = 1,
+                Icon = IconFolder + "meta_nimble_body.png" },
+            new Spec { Id = DragonScale, Name = "Ejder Pulu", Description = "+{0} zırh", Effect = MetaEffect.Armor,
+                Value = 6f, Costs = new[] { 300, 450, 650, 875, 1125 },
+                Tier = 17, Branch = 1, Requires = SteelSkin, RequiresLevel = 1,
+                Icon = IconFolder + "meta_damage_reduction.png" },
+            new Spec { Id = Executioner, Name = "Cellat", Description = "+%{0} kritik hasarı", Effect = MetaEffect.CritDamage,
+                Value = 0.12f, Costs = new[] { 325, 500, 700, 950, 1225 },
+                Tier = 18, Branch = 0, Requires = BladeDance, RequiresLevel = 1,
+                Icon = IconFolder + "meta_shadow_step.png" },
+            new Spec { Id = TitanBlood, Name = "Titan Kanı", Description = "+%{0} azami can", Effect = MetaEffect.MaxHealthPercent,
+                Value = 0.05f, Costs = new[] { 325, 500, 700, 950, 1225 },
+                Tier = 18, Branch = 1, Requires = DragonScale, RequiresLevel = 1,
+                Icon = IconFolder + "meta_recovery.png" },
+            new Spec { Id = Heroism, Name = "Kahramanlık", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
+                Value = 0.05f, Costs = new[] { 350, 550, 775, 1025, 1325 },
+                Tier = 19, Branch = 0, Requires = Executioner, RequiresLevel = 1, RequiresAlso = TitanBlood, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_master_blade.png" },
+            new Spec { Id = DeadlyRhythm, Name = "Ölümcül Ritim", Description = "+%{0} kritik vuruş şansı", Effect = MetaEffect.CritChance,
+                Value = 0.03f, Costs = new[] { 375, 575, 800, 1075, 1375 },
+                Tier = 20, Branch = 0, Requires = Heroism, RequiresLevel = 1,
+                Icon = IconFolder + "meta_roll_tackle.png" },
+            new Spec { Id = GraniteBody, Name = "Granit Beden", Description = "%{0} az hasar al", Effect = MetaEffect.DamageReduction,
+                Value = 0.02f, Costs = new[] { 375, 575, 800, 1075, 1375 },
+                Tier = 20, Branch = 1, Requires = Heroism, RequiresLevel = 1,
+                Icon = IconFolder + "meta_thorn_armor.png" },
+            new Spec { Id = StormArm, Name = "Fırtına Kolu", Description = "+%{0} saldırı hızı", Effect = MetaEffect.AttackSpeed,
+                Value = 0.04f, Costs = new[] { 400, 625, 875, 1150, 1475 },
+                Tier = 21, Branch = 0, Requires = DeadlyRhythm, RequiresLevel = 1,
+                Icon = IconFolder + "meta_shockwave.png" },
+            new Spec { Id = AncientArmor, Name = "Kadim Zırh", Description = "+{0} zırh", Effect = MetaEffect.Armor,
+                Value = 8f, Costs = new[] { 400, 625, 875, 1150, 1475 },
+                Tier = 21, Branch = 1, Requires = GraniteBody, RequiresLevel = 1,
+                Icon = IconFolder + "meta_last_breath.png" },
+            new Spec { Id = Legend, Name = "Efsane", Description = "+%{0} kılıç hasarı", Effect = MetaEffect.AttackDamagePercent,
+                Value = 0.06f, Costs = new[] { 450, 700, 975, 1300, 1675, 2100 },
+                Tier = 22, Branch = 0, Requires = StormArm, RequiresLevel = 1, RequiresAlso = AncientArmor, RequiresAlsoLevel = 1,
+                Icon = IconFolder + "meta_master_blade.png" },
         };
 
         public static MetaUpgradeCatalog GetOrCreateCatalog(string root)
@@ -245,6 +333,10 @@ namespace ShardsOfTheRealm.EditorTools
             [WindStride] = new Spec { TextId = "breeze", Name = "Esinti", Description = "+%{0} hareket hızı" },
             [KeenEye] = new Spec { TextId = "star_eye", Name = "Yıldız Gözü", Description = "+%{0} kritik vuruş şansı" },
             [GiantHeart] = new Spec { TextId = "star_heart", Name = "Yıldız Yürek", Description = "+%{0} azami can" },
+            // SHA-256: hasar düğümleri büyücüde büyü hasarı der (etki aynı: saldırı / büyü hasarı çarpanı).
+            [WarCry] = new Spec { TextId = "arcane_surge", Name = "Büyü Seli", Description = "+%{0} büyü hasarı", Icon = IconFolder + "meta_spell_power.png" },
+            [Heroism] = new Spec { TextId = "archmage", Name = "Başbüyücü", Description = "+%{0} büyü hasarı", Icon = IconFolder + "meta_master_staff.png" },
+            [Legend] = new Spec { TextId = "legend_mage", Name = "Efsanevi Büyücü", Description = "+%{0} büyü hasarı", Icon = IconFolder + "meta_master_staff.png" },
         };
 
         /// <summary>
@@ -288,7 +380,12 @@ namespace ShardsOfTheRealm.EditorTools
                         spec.TextId = rename.TextId;
                         spec.Name = rename.Name;
                         spec.Description = rename.Description;
-                        spec.Icon = IconFolder + "meta_" + rename.TextId + ".png";
+                        // Büyücü simgesi yoksa (SHA-256 düğümleri) savaşçınınki kalır.
+                        var mageIcon = IconFolder + "meta_" + rename.TextId + ".png";
+                        if (System.IO.File.Exists(mageIcon))
+                            spec.Icon = mageIcon;
+                        else if (!string.IsNullOrEmpty(rename.Icon))
+                            spec.Icon = rename.Icon;
                     }
                     if (spec.Effect == MetaEffect.MaxHealth)
                         spec.Value *= MageHealthScale;

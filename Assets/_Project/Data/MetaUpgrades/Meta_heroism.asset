@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_heroism
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: heroism
+  textId: 
+  displayName: "Kahramanl\u0131k"
+  description: "+%{0} k\u0131l\u0131\xE7 hasar\u0131"
+  effect: 34
+  valuePerLevel: 0.05
+  costs: 5e0100002602000007030000010400002d050000i
+  branch: 0
+  tier: 19
+  requires: {fileID: 11400000, guid: 6c01b1596ee9cb647aafb84056a20ef8, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 11400000, guid: ea40f77b048698240816a02af6926a19, type: 2}
+  requiresAlsoLevel: 1
+  icon: {fileID: 21300000, guid: a860bf5063903664a8546fd786114a91, type: 3}

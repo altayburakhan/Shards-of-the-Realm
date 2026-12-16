@@ -250,9 +250,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
         }
         public float CritChance => critChance;
 
-        /// <summary>Kritik vuruşun çarpanı: genel ×2 ve eşyalardan ekleme (Gölge takımı).</summary>
+        /// <summary>Kritik vuruşun çarpanı: genel ×2, eşyalardan (Gölge takımı) ve Kamp'tan (SHA-256) ekleme.</summary>
         public float CritDamageMultiplier =>
-            CritMultiplier + (Equipment != null ? Equipment.Effect(EquipmentEffect.CritDamageBonus) : 0f);
+            CritMultiplier + MetaCritDamage + (Equipment != null ? Equipment.Effect(EquipmentEffect.CritDamageBonus) : 0f);
+
+        /// <summary>Kamp gelişimlerinden kritik hasarı eklemesi (MetaProgression yazar).</summary>
+        public float MetaCritDamage { get; set; }
         public float AttackCooldownSeconds => AttackTimer.Duration;
         public bool LastHitWasCritical { get; private set; }
 

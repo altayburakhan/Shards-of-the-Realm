@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_heroism
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: heroism
+  textId: archmage
+  displayName: "Ba\u015Fb\xFCy\xFCc\xFC"
+  description: "+%{0} b\xFCy\xFC hasar\u0131"
+  effect: 34
+  valuePerLevel: 0.05
+  costs: 5e0100002602000007030000010400002d050000i
+  branch: 0
+  tier: 19
+  requires: {fileID: 11400000, guid: 844d189ef4344cc499a5561c903cd5ea, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 11400000, guid: 8e7b941200146d349979dcb0b6927684, type: 2}
+  requiresAlsoLevel: 1
+  icon: {fileID: 21300000, guid: b89ffd8ca9276f148894c7fceeca3c13, type: 3}

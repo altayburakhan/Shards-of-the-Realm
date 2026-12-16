@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_war_cry
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: war_cry
+  textId: arcane_surge
+  displayName: "B\xFCy\xFC Seli"
+  description: "+%{0} b\xFCy\xFC hasar\u0131"
+  effect: 34
+  valuePerLevel: 0.04
+  costs: fa000000900100003f02000007030000e8030000i
+  branch: 0
+  tier: 15
+  requires: {fileID: 11400000, guid: d860e1807cfc416449c30495d293e544, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 11400000, guid: c109c7427a9feb743b9187df67f71ec0, type: 2}
+  requiresAlsoLevel: 1
+  icon: {fileID: 21300000, guid: 0d98d35043399604e981f18173c6ccf3, type: 3}

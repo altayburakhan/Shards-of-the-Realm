@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_granite_body
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: granite_body
+  textId: 
+  displayName: Granit Beden
+  description: '%{0} az hasar al'
+  effect: 4
+  valuePerLevel: 0.02
+  costs: 770100003f02000020030000330400005f050000i
+  branch: 1
+  tier: 20
+  requires: {fileID: 11400000, guid: 3f6f7046a3eac5143a0eb670486fe192, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
+  icon: {fileID: 21300000, guid: 55ccd03cda235a3429ecdd44d51f4bd6, type: 3}

@@ -81,6 +81,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         Thorns,
         /// <summary>Yanık İz: kombo vuruşu vurduklarını ComboBurnSeconds boyunca saniyede kılıç hasarının bu oranı kadar yakar.</summary>
         ComboBurn,
+        // SHA-256: ağacın üst kısmı (sıra 13-22), hasar ve savunma.
+        /// <summary>Zırh (+; fiziksel vuruşu zırh / (zırh + 100) oranında azaltır).</summary>
+        Armor,
+        /// <summary>Kritik vuruşun hasar çarpanına ekleme (+oran; 0.15 = ×2 yerine ×2,15).</summary>
+        CritDamage,
     }
 
     /// <summary>
@@ -133,7 +138,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                                  effect == MetaEffect.EarthArmor || effect == MetaEffect.TripleCastDamage ||
                                  effect == MetaEffect.ReactionLifesteal || effect == MetaEffect.ReactionWave ||
                                  effect == MetaEffect.MaxHealthPercent || effect == MetaEffect.AttackDamagePercent ||
-                                 effect == MetaEffect.Thorns || effect == MetaEffect.ComboBurn;
+                                 effect == MetaEffect.Thorns || effect == MetaEffect.ComboBurn ||
+                                 effect == MetaEffect.CritDamage;
 
         /// <summary>Açıklamada yazılan seviye başına değer: oranlar yüzde, süreler işaretsiz.</summary>
         public float ShownValue => IsPercent ? valuePerLevel * 100f : Mathf.Abs(valuePerLevel);

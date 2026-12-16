@@ -79,6 +79,9 @@ namespace ShardsOfTheRealm.World
                     case MetaEffect.MoveSpeed:
                         modifiers.Add(new StatModifier(PlayerStat.MoveSpeed, StatOperation.Multiply, 1f + value));
                         break;
+                    case MetaEffect.Armor:
+                        modifiers.Add(new StatModifier(PlayerStat.Armor, StatOperation.Add, value));
+                        break;
                     case MetaEffect.EchoDuration:
                         modifiers.Add(new StatModifier(PlayerStat.MirrorSeconds, StatOperation.Add, value));
                         break;
@@ -131,6 +134,7 @@ namespace ShardsOfTheRealm.World
                 {
                     combat.ComboBonusDamage = Mathf.RoundToInt(Total(catalog, MetaEffect.ThirdHitDamage, data.LevelOf));
                     combat.AttackThroughWalls = Total(catalog, MetaEffect.AttackThroughWalls, data.LevelOf) > 0f;
+                    combat.MetaCritDamage = Total(catalog, MetaEffect.CritDamage, data.LevelOf);
                 }
                 // Büyücü ağacı (SHA-39): Üçlü Dizilim, Ruh Emici, Tepkime Dalgası, ışınlanma yolu hasarı.
                 if (player.TryGetComponent(out MageCasting mage))

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_iron_heart
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: iron_heart
+  textId: 
+  displayName: "Demir Y\xFCrek"
+  description: +%{0} azami can
+  effect: 33
+  valuePerLevel: 0.04
+  costs: e10000005e010000f4010000bc0200009d030000i
+  branch: 1
+  tier: 14
+  requires: {fileID: 11400000, guid: d03e3ce931941574886aa09aa1212779, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
+  icon: {fileID: 21300000, guid: 548f9707fcee82f4c8afecfaf3d5a71f, type: 3}

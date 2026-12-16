@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046440c006400048aaa72cb85a6e0db, type: 3}
+  m_Name: Meta_deadly_rhythm
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.MetaUpgradeDefinition
+  id: deadly_rhythm
+  textId: 
+  displayName: "\xD6l\xFCmc\xFCl Ritim"
+  description: "+%{0} kritik vuru\u015F \u015Fans\u0131"
+  effect: 21
+  valuePerLevel: 0.03
+  costs: 770100003f02000020030000330400005f050000i
+  branch: 0
+  tier: 20
+  requires: {fileID: 11400000, guid: 29060773b4170684da43e7ae6cad153b, type: 2}
+  requiresLevel: 1
+  requiresAlso: {fileID: 0}
+  requiresAlsoLevel: 0
+  icon: {fileID: 21300000, guid: db0f54aa19e3e764592a5ddd6f764ae3, type: 3}
