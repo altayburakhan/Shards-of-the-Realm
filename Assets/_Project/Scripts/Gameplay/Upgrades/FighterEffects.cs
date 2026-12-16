@@ -94,11 +94,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         }
 
         /// <summary>
-        /// Saldırı yapıldı (PlayerCombat.Attacked): Kombo saldırısında hareket yönüne atılır; dururken nişan yönüne.
+        /// Saldırı yapıldı (PlayerCombat.Attacked): Kombo saldırısında hareket yönüne atılır. Dururken atılmaz (SHA-251:
+        /// sabit dururken nişana fırlamak oyuncuyu düşmanların içine sokuyordu).
         /// </summary>
         public void OnAttacked(int streak)
         {
             if (ComboDashDistance <= 0f || !PlayerCombat.IsCombo(streak) || movement == null)
+                return;
+            if (movement.MoveInput.magnitude <= MovementMath.DefaultDeadZone)
                 return;
             var direction = DashDirection(movement.MoveInput, combat.Aim);
             movement.Dash(direction * (ComboDashDistance / DashSeconds), DashSeconds);

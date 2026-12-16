@@ -33,7 +33,13 @@ namespace ShardsOfTheRealm.Gameplay.Player
         /// <summary>Büyünün hasarı: Simya'nın türetilmiş / üçlü bonuslarıyla.</summary>
         public int SpellDamage(ElementSpell spell, float power) =>
             Mathf.RoundToInt(spell.Damage(power, Stat(PlayerStat.DerivedDamageBonus), Stat(PlayerStat.TripleDamageBonus)) *
-                             ElementPowerFactor * StaffMultiplier(spell) * (spell.Count >= 3 ? 1f + TripleCastBonus : 1f));
+                             ElementPowerFactor * StaffMultiplier(spell) * (spell.Count >= 3 ? 1f + TripleCastBonus : 1f) *
+                             SpellDamageScale);
+
+        /// <summary>
+        /// Büyü ve tepkime hasarının genel çarpanı (SHA-251): güçlendirmesiz üçlü büyü 21 vuruyordu, fazlaydı.
+        /// </summary>
+        public const float SpellDamageScale = 0.75f;
 
         // Kızıl Kor ve Bataklık Ruhu değerleri.
         public const float BurnSpreadRange = 3f;

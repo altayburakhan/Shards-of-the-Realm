@@ -501,7 +501,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Tepkimenin hasarı (türetilmiş element kadar, Güç oranıyla).</summary>
         public int ReactionDamage =>
-            Mathf.Max(1, Mathf.RoundToInt(ElementSpell.DerivedDamage * ElementPowerFactor *
+            Mathf.Max(1, Mathf.RoundToInt(ElementSpell.DerivedDamage * ElementPowerFactor * SpellDamageScale *
                                           (Combat.BaseAttackDamage > 0 ? Combat.AttackDamage / Combat.BaseAttackDamage : 1f)));
 
         /// <summary>Büyü Gücü (Elementçi, SHA-217): element büyüsü, tepkime, yanık ve zehir hasarı çarpanı.</summary>
