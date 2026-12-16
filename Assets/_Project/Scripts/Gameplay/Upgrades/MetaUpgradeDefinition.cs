@@ -118,7 +118,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         public float ValueAt(int level) => valuePerLevel * Mathf.Clamp(level, 0, MaxLevel);
 
         /// <summary>Bir sonraki seviyenin fiyatı (son seviyedeyse -1).</summary>
-        public int CostOfNext(int level) => level >= 0 && level < costs.Count ? costs[level] : -1;
+        public int CostOfNext(int level) =>
+            level >= 0 && level < costs.Count ? Mathf.Max(1, Mathf.RoundToInt(costs[level] * CostScale)) : -1;
+
+        /// <summary>Kamp fiyatlarının genel çarpanı (SHA-252: fiyatlar pahalıydı, %30 indirildi).</summary>
+        public const float CostScale = 0.7f;
 
         /// <summary>Etkinin oransal olup olmadığı (açıklamada yüzde olarak yazılır).</summary>
         public bool IsPercent => effect == MetaEffect.GoldBonus || effect == MetaEffect.DamageReduction ||
