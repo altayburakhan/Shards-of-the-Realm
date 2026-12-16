@@ -864,6 +864,9 @@ namespace ShardsOfTheRealm.World
                 Rules.LevelHasPits = level.CurrentMap != null && level.CurrentMap.Count(CellType.Pit) > 0;
             }
             // Savaş parşömeni: düşmanlar daha sert (Kan Ayı'nın üstüne çarpılır; SHA-15).
+            if (Rules != null)
+                Rules.War = HasScroll(RuleValues.WarScrollId);
+            spawnDirector.TreasureMimicChance = HasScroll(RuleValues.TreasureScrollId) ? RuleValues.TreasureMimicChance : 0f;
             if (HasScroll(RuleValues.WarScrollId))
             {
                 spawnDirector.EnemyDamageMultiplier *= RuleValues.WarDamage;

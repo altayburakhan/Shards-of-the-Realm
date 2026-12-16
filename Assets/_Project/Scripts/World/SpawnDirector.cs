@@ -866,6 +866,8 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Bölüm kuralları (RoomRuleDirector her bölümde ayarlar): düşmanların altın, hasar ve hız çarpanı.</summary>
         public float EnemyGoldMultiplier { get; set; } = 1f;
+        /// <summary>Hazine parşömeni: sandıkların en az bu oranı mimik (0: normal kural; DungeonRun ayarlar).</summary>
+        public float TreasureMimicChance { get; set; }
         public float EnemyDamageMultiplier { get; set; } = 1f;
 
         /// <summary>Düşmanın bu bölümdeki hasar çarpanı: bölümle artış (EnemyRoster) × bölüm kuralı (Kan Ayı).</summary>
@@ -917,7 +919,7 @@ namespace ShardsOfTheRealm.World
                 var prefab = PrefabFor(point);
                 // Normal sandıkların bir kısmı mimik (gizli oda sandıkları ve görünmez sandık hariç).
                 if (point.Kind == SpawnKind.Chest && !point.Hidden && mimicChestPrefab != null &&
-                    SecretIndexAt(map, point.Cell) < 0 && LootRoller.RollMimic(mapSeed, chestIndex++, RoomNumber, guarded))
+                    SecretIndexAt(map, point.Cell) < 0 && LootRoller.RollMimic(mapSeed, chestIndex++, RoomNumber, guarded, TreasureMimicChance))
                     prefab = mimicChestPrefab;
                 var instance = Create(prefab, point.Cell);
                 if (instance != null && instance.TryGetComponent(out MimicChest mimicChest))

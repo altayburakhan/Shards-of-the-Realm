@@ -489,9 +489,9 @@ namespace ShardsOfTheRealm.EditorTools
             ("darkness", "Karanlık Parşömeni", RoomRule.Darkness,
                 new[] { GenerationModifier.Multiply(GenerationParameter.PitChance, 0f) }),
             ("giant_hunt", "Dev Avı Parşömeni", RoomRule.GiantHunt,
-                new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 0.45f) }),
+                new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 0.55f) }),
             ("bone_legion", "Kemik Ordusu Parşömeni", RoomRule.BoneLegion,
-                new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 1.35f) }),
+                new[] { GenerationModifier.Multiply(GenerationParameter.EnemyDensity, 1.7f) }),
             ("blood_moon", "Kan Ayı Parşömeni", RoomRule.BloodMoon, new GenerationModifier[0]),
             // Süre sınırı adil olsun: harita biraz küçük.
             ("gold_rush", "Altın Ateşi Parşömeni", RoomRule.GoldRush, new[]

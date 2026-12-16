@@ -73,8 +73,9 @@ namespace ShardsOfTheRealm.Generation
         /// <summary>Tehlikeli Gizem etkinken bir düşmanın elit olma olasılığı.</summary>
         public const float EliteChance = 0.2f;
         public const int EliteElementCount = 4;
-        public const int MinGroundScrolls = 1;
-        public const int MaxGroundScrolls = 2;
+        // SHA-257: yerde 1-2 yerine 0-1 parşömen.
+        public const int MinGroundScrolls = 0;
+        public const int MaxGroundScrolls = 1;
         public const int DefaultEnemyVariants = 2;
 
         public static readonly ulong SpawnStream = SeedHash.FromString("spawn");

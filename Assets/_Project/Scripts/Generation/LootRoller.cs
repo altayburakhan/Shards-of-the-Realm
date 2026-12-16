@@ -11,10 +11,11 @@ namespace ShardsOfTheRealm.Generation
     {
         public static readonly ulong LootStream = SeedHash.FromString("loot");
         public static readonly ulong DropStream = SeedHash.FromString("drop");
-        public const float NormalDropChance = 0.06f;
-        public const float EliteDropChance = 0.5f;
+        // SHA-257: parşömenler azaldı (her biri daha değerli): normal %6 -> %3, elit %50 -> %25, boss 4 -> 2.
+        public const float NormalDropChance = 0.03f;
+        public const float EliteDropChance = 0.25f;
         /// <summary>Boss ölünce düşen parşömen sayısı.</summary>
-        public const int BossScrollCount = 4;
+        public const int BossScrollCount = 2;
         public static readonly ulong BossScrollStream = SeedHash.FromString("boss-scrolls");
         /// <summary>Elitin özellik küresi (yükseltme seçimi) düşürme olasılığı; normal düşman düşürmez, boss hep düşürür.</summary>
         public const float EliteUpgradeOrbChance = 0.05f;
@@ -27,7 +28,7 @@ namespace ShardsOfTheRealm.Generation
         public const float BreakablePotionChance = 0.05f;
         public const int BossPotionCount = 2;
         /// <summary>Kırılabilir nesnenin parşömen düşürme olasılığı.</summary>
-        public const float BreakableScrollChance = 0.05f;
+        public const float BreakableScrollChance = 0.02f;
         public static readonly ulong BreakableStream = SeedHash.FromString("breakable-loot");
 
         /// <summary>Kırılabilir nesne (seed: hücresi) parşömen düşürür mü? Düşürürse hangisini (yoksa null).</summary>
@@ -53,9 +54,10 @@ namespace ShardsOfTheRealm.Generation
         public static readonly ulong MimicStream = SeedHash.FromString("mimic");
 
         /// <summary>Bölümün chestIndex'inci (normal) sandığı mimik mi? Aynı seed hep aynı.</summary>
-        public static bool RollMimic(ulong mapSeed, int chestIndex, int roomNumber, bool guarded) =>
-            roomNumber >= MimicFromRoom &&
-            new SeededRandom(SeedHash.Combine(mapSeed, MimicStream, (ulong)chestIndex)).Chance(guarded ? GuardedMimicChance : MimicChance);
+        public static bool RollMimic(ulong mapSeed, int chestIndex, int roomNumber, bool guarded, float minChance = 0f) =>
+            (roomNumber >= MimicFromRoom || minChance > 0f) &&
+            new SeededRandom(SeedHash.Combine(mapSeed, MimicStream, (ulong)chestIndex)).Chance(
+                System.Math.Max(minChance, roomNumber >= MimicFromRoom ? (guarded ? GuardedMimicChance : MimicChance) : 0f));
 
         /// <summary>Bölümün enemyIndex'inci düşmanı ölünce özellik küresi düşürür mü (yalnızca elit)?</summary>
         public static bool RollUpgradeOrb(ulong mapSeed, int enemyIndex, bool elite) =>

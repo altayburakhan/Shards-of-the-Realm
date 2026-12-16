@@ -19,5 +19,5 @@ MonoBehaviour:
   modifiers:
   - parameter: 11
     operation: 1
-    value: 0.45
+    value: 0.55
   rules: 02000000i

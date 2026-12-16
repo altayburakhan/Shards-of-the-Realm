@@ -25,7 +25,7 @@ MonoBehaviour:
     value: 1
   - parameter: 13
     operation: 1
-    value: 1.4
+    value: 1.6
   - parameter: 14
     operation: 0
     value: 0.25

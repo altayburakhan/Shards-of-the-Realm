@@ -10,15 +10,21 @@ namespace ShardsOfTheRealm.Generation
     public static class RuleValues
     {
         /// <summary>Karanlık: düşmanların altın çarpanı.</summary>
-        public const float DarknessGold = 2f;
+        public const float DarknessGold = 1.5f;
         /// <summary>Kan Ayı: düşmanların hasar, hız ve can çarpanı (SHA-15: sert; ödül aynı).</summary>
         public const float BloodMoonDamage = 1.6f;
         public const float BloodMoonSpeed = 1.3f;
         public const float BloodMoonHealth = 1.5f;
         /// <summary>Savaş parşömeni: düşmanların hasar ve can çarpanı (sayıları zaten artar; SHA-15).</summary>
-        public const float WarDamage = 1.4f;
-        public const float WarHealth = 1.4f;
+        public const float WarDamage = 1.5f;
+        public const float WarHealth = 1.5f;
         public const string WarScrollId = "war";
+        /// <summary>Hazine parşömeni: sandıkların en az bu oranı mimik (ilk bölümlerden itibaren; SHA-257).</summary>
+        public const float TreasureMimicChance = 0.4f;
+        public const string TreasureScrollId = "treasure";
+        /// <summary>Altın Ateşi: süre dolunca kalan düşmanlar öfkelenir (hasar, hız çarpanı; SHA-257).</summary>
+        public const float GoldRushRageDamage = 1.3f;
+        public const float GoldRushRageSpeed = 1.25f;
         /// <summary>Keşif: bölgedeki yadigâr sayısı.</summary>
         public const int RelicCount = 3;
         /// <summary>Gizem: Kehanet Taşı'yla gelen kuralın ödül katı.</summary>
@@ -38,12 +44,17 @@ namespace ShardsOfTheRealm.Generation
             {
                 case "rule.description.darkness":
                 case "scroll.darkness.description":
-                    return new object[] { Loc.Number(DarknessGold) };
+                    return new object[] { Loc.Percent(DarknessGold - 1f) };
                 case "rule.description.blood_moon":
                 case "scroll.blood_moon.description":
                     return new object[] { Loc.Percent(BloodMoonSpeed - 1f), Loc.Percent(BloodMoonDamage - 1f), Loc.Percent(BloodMoonHealth - 1f) };
                 case "scroll.war.description":
                     return new object[] { Loc.Percent(WarDamage - 1f), Loc.Percent(WarHealth - 1f) };
+                case "scroll.treasure.description":
+                    return new object[] { Loc.Percent(TreasureMimicChance) };
+                case "rule.description.gold_rush":
+                case "scroll.gold_rush.description":
+                    return new object[] { Loc.Percent(GoldRushRageDamage - 1f) };
                 case "rule.description.relics":
                 case "scroll.exploration.description":
                     return new object[] { Loc.Number(RelicCount) };

@@ -33,9 +33,12 @@ namespace ShardsOfTheRealm.World
         public const RewardGrade GiantHuntReward = RewardGrade.Guaranteed;
         public const RewardGrade BoneLegionReward = RewardGrade.Small;
         public const RewardGrade GoldRushReward = RewardGrade.Guaranteed;
-        public const int GoldRushGold = 30;
-        public const float GoldRushBaseSeconds = 35f;
-        public const float GoldRushSecondsPerEnemy = 3f;
+        // SHA-257: süre daraldı, altın azaldı; süre dolunca kalanlar öfkelenir.
+        public const int GoldRushGold = 20;
+        public const float GoldRushBaseSeconds = 28f;
+        public const float GoldRushSecondsPerEnemy = 2.5f;
+        /// <summary>Savaş parşömeni temizlenince küçük ödül parça (SHA-257: risk tek başına kalmasın).</summary>
+        public const RewardGrade WarReward = RewardGrade.Small;
         public static readonly ulong RewardStream = SeedHash.FromString("room-rule-reward");
 
         [SerializeField] private SpawnDirector spawnDirector;
@@ -46,6 +49,9 @@ namespace ShardsOfTheRealm.World
         private Color baseColor = Color.white;
         private readonly List<RoomRule> active = new List<RoomRule>();
         private bool rewardPending;
+
+        /// <summary>Savaş parşömeni bu bölümde (DungeonRun Prepare'den sonra ayarlar): temizlenince küçük ödül parça.</summary>
+        public bool War { get; set; }
         private ulong roomSeed;
 
         /// <summary>Bölüm kuralları başladı (boş liste: kural yok).</summary>
@@ -104,6 +110,7 @@ namespace ShardsOfTheRealm.World
         public void Prepare(IReadOnlyList<RoomRule> rules)
         {
             active.Clear();
+            War = false;
             rewardPending = false;
             IsTimerRunning = false;
             RelicsFound = 0;
@@ -311,13 +318,15 @@ namespace ShardsOfTheRealm.World
             if (TimeLeft > 0f)
                 return;
             IsTimerRunning = false;
+            if (spawnDirector != null)
+                spawnDirector.EmpowerAlive(RuleValues.GoldRushRageDamage, RuleValues.GoldRushRageSpeed);
             Announced?.Invoke(Core.Localization.Loc.Get("rules.gold_rush_failed"));
         }
 
         private void Update() => Tick(Time.deltaTime);
 
         private bool HasReward() =>
-            Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || Has(RoomRule.BloodMoon) || Has(RoomRule.GoldRush);
+            War || Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || Has(RoomRule.BloodMoon) || Has(RoomRule.GoldRush);
 
         private void GrantRewards(bool goldRushWon)
         {
@@ -327,9 +336,11 @@ namespace ShardsOfTheRealm.World
                 grade = GiantHuntReward;
             if (Has(RoomRule.BoneLegion) && BoneLegionReward > grade)
                 grade = BoneLegionReward;
+            if (War && WarReward > grade)
+                grade = WarReward;
             if (Has(RoomRule.GoldRush) && goldRushWon && GoldRushReward > grade)
                 grade = GoldRushReward;
-            var gear = Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || (Has(RoomRule.GoldRush) && goldRushWon);
+            var gear = War || Has(RoomRule.GiantHunt) || Has(RoomRule.BoneLegion) || (Has(RoomRule.GoldRush) && goldRushWon);
             var seed = SeedHash.Combine(roomSeed, RewardStream);
             var lines = new List<string>();
 
