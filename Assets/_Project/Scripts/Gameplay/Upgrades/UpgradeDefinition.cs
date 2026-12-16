@@ -55,6 +55,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         // SHA-260: alt sınıf güçlendirmelerinin 3. seviye görselleri (değerler asset'lerde int: yenisi sona).
         /// <summary>Karakterin dört çaprazında sırayla parlayan küçük kılıç savurmaları (Kasırga).</summary>
         WhirlSlashes,
+        /// <summary>Karakterin etrafında yavaşça dönen, süzülen küçük hayalet kılıç siluetleri (Ruh Kılıçları).</summary>
+        SpiritBlades,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
