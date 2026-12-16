@@ -649,6 +649,7 @@ gamemenu.section.now = Current
 gamemenu.section.next = Next tier
 gamemenu.max_tier = You reached the highest tier
 gamemenu.section.bag = Bag
+gamemenu.equip_best = Equip Best
 gamemenu.section.scrolls = Scrolls
 gamemenu.no_scrolls = No scrolls
 gamemenu.section.materials = Materials

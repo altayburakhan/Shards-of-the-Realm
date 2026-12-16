@@ -651,6 +651,7 @@ gamemenu.section.now = Şu an
 gamemenu.section.next = Sonraki kademe
 gamemenu.max_tier = En üst kademeye ulaştın
 gamemenu.section.bag = Çanta
+gamemenu.equip_best = En İyisini Giy
 gamemenu.section.scrolls = Parşömenler
 gamemenu.no_scrolls = Parşömen yok
 gamemenu.section.materials = Malzemeler

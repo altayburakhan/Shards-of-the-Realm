@@ -12,7 +12,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     public class EquipmentBag : MonoBehaviour
     {
         public const int Columns = 6;
-        public const int Rows = 4;
+        /// <summary>SHA-250: 4 sıra (24) dar geliyordu, sürekli eşya atılıyordu; 16 sıra (96) bir koşuda dolmaz. Menüde
+        /// VisibleRows kadarı görünür, gerisi kaydırılır.</summary>
+        public const int Rows = 16;
+        /// <summary>Menüde aynı anda görünen çanta sırası.</summary>
+        public const int VisibleRows = 4;
         public const int Size = Columns * Rows;
 
         [Serializable]
@@ -149,6 +153,54 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             Unequip(equipment, slot);
             Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>
+        /// Parçanın gücü (SHA-251, "En iyisini giy"): önce tier (tiersiz efsane parçalar turuncu sayılır), eşitse eşya
+        /// seviyesi. Başlangıç parçaları her şeyden zayıf.
+        /// </summary>
+        public static int Score(EquipmentDefinition item, EquipmentTier tier, int level)
+        {
+            if (item == null)
+                return int.MinValue;
+            if (item.IsStarter)
+                return -1;
+            var rank = item.hasTiers ? (int)tier : (int)EquipmentTier.Orange;
+            return rank * 1000 + Mathf.Clamp(level, 0, 999);
+        }
+
+        /// <summary>
+        /// Her yuvaya çantadaki en güçlü parçayı takar (takılıdan güçlüyse; eşitse takılı kalır). Eski parça çantaya
+        /// döner. Kaç parça değişti.
+        /// </summary>
+        public int EquipBest()
+        {
+            var equipment = Equipment;
+            if (equipment == null)
+                return 0;
+            var changed = 0;
+            foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
+            {
+                var current = equipment.ItemIn(slot);
+                var best = current != null ? Score(current, equipment.TierOf(slot), equipment.LevelOf(slot)) : int.MinValue;
+                var bestIndex = -1;
+                var cells = Cells;
+                for (var i = 0; i < cells.Length; i++)
+                {
+                    var cell = cells[i];
+                    if (cell.IsEmpty || cell.item.slot != slot)
+                        continue;
+                    var score = Score(cell.item, cell.tier, cell.level);
+                    if (score > best)
+                    {
+                        best = score;
+                        bestIndex = i;
+                    }
+                }
+                if (bestIndex >= 0 && EquipFrom(bestIndex))
+                    changed++;
+            }
+            return changed;
         }
 
         /// <summary>Takılı parçayı çıkarır (kılıç hariç): kalkan, zırh, ayakkabı ya da eldiven.</summary>

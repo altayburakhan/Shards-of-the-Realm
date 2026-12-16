@@ -51,9 +51,9 @@ namespace ShardsOfTheRealm.UI
             BuildMobileHero(mobileHero, layout);
 
             var cell = MobileCellSize;
-            var rows = (EquipmentBag.Size + layout.bagColumns - 1) / layout.bagColumns;
+            var rows = Mathf.Min(EquipmentBag.VisibleRows, (EquipmentBag.Size + layout.bagColumns - 1) / layout.bagColumns);
             var gridTop = layout.bagTabHeight + 16f;
-            mobileBagHeight = gridTop + rows * (cell + layout.cellGap) - layout.cellGap + 8f;
+            mobileBagHeight = gridTop + rows * (cell + layout.cellGap) - layout.cellGap + 8f + EquipBestGap + EquipBestHeight;
             mobileBag = HudFactory.Rect(page, "Bag", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(width, mobileBagHeight));
             mobileBag.pivot = new Vector2(0.5f, 0f);
             BuildMobileBag(mobileBag, layout, width, cell, gridTop);
@@ -135,6 +135,25 @@ namespace ShardsOfTheRealm.UI
             dollSlots[(int)slot] = view;
         }
 
+        /// <summary>Telefonda çanta ızgarasının altındaki "En İyisini Giy" düğmesi (SHA-251).</summary>
+        private const float EquipBestHeight = 64f;
+        private const float EquipBestGap = 12f;
+
+        private void BuildMobileEquipBest(RectTransform bagArea, InventoryLayout layout, float width)
+        {
+            var button = ChunkyArt.MakeButton(bagArea, "EquipBest", new Vector2(0.5f, 0f), new Vector2(0f, EquipBestHeight * 0.5f),
+                new Vector2(width, EquipBestHeight), ChunkyArt.Gold, false, MobileArtUnit, out var face);
+            var label = HudFactory.Label(face, "Label", font, layout.bagTabTextSize, TextAnchor.MiddleCenter, Color.white);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.raycastTarget = false;
+            UiFactory.Stretch(label.rectTransform);
+            label.rectTransform.offsetMin = new Vector2(0f, ChunkyArt.LipPixels * MobileArtUnit);
+            ChunkyArt.StyleText(PixelTextEffect.Apply(label), layout.bagTabTextSize, ChunkyArt.GoldInk);
+            LocalizedText.Set(label, "gamemenu.equip_best");
+            UiFactory.ShrinkToFit(label, layout.bagTabTextSize / 2);
+            button.onClick.AddListener(EquipBest);
+        }
+
         private void BuildMobileBag(RectTransform bag, InventoryLayout layout, float width, float cell, float gridTop)
         {
             // Hap sekmeler: Çanta (yanında doluluk), Malzemeler, Parşömenler.
@@ -183,13 +202,19 @@ namespace ShardsOfTheRealm.UI
             var bagArea = HudFactory.Rect(bag, "BagView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(bagArea);
             bagView = bagArea.gameObject;
+            var allRows = (EquipmentBag.Size + layout.bagColumns - 1) / layout.bagColumns;
+            var shownRows = Mathf.Min(EquipmentBag.VisibleRows, allRows);
+            var step = cell + layout.cellGap;
+            var bagGrid = BagScroll(bagArea, new Vector2(0f, -gridTop), width, shownRows * step - layout.cellGap + 8f,
+                allRows * step - layout.cellGap + 8f);
             for (var i = 0; i < EquipmentBag.Size; i++)
             {
                 var column = i % layout.bagColumns;
                 var row = i / layout.bagColumns;
-                bagSlots[i] = CreateSlot(bagArea, "Cell" + i, BagId(i), new Vector2(0f, 1f),
-                    new Vector2(column * (cell + layout.cellGap), -gridTop - row * (cell + layout.cellGap)), cell, null);
+                bagSlots[i] = CreateSlot(bagGrid, "Cell" + i, BagId(i), new Vector2(0f, 1f),
+                    new Vector2(column * step, -row * step), cell, null);
             }
+            BuildMobileEquipBest(bagArea, layout, width);
 
             // Parşömenler: aynı ızgarada (RefreshScrolls doldurur).
             var scrolls = HudFactory.Rect(bag, "ScrollsView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);

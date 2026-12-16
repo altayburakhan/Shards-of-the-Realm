@@ -117,6 +117,30 @@ namespace ShardsOfTheRealm.UI
         /// Dikte envanter sayfası: parmakla dikey kaydırılan görünüm (yaylanarak durur); içerik verilen yükseklikte, sayfa
         /// genişliğinde. Sütunlar içine kurulur.
         /// </summary>
+        /// <summary>
+        /// Çanta ızgarasının kaydırılan görünümü (SHA-250): topLeft'ten başlayan width x viewHeight pencere, içinde
+        /// contentHeight boyunda içerik. Kutular içeriğe (sol üstten) kurulur; dikey sürükleme kutudan da kaydırır.
+        /// </summary>
+        private static RectTransform BagScroll(RectTransform parent, Vector2 topLeft, float width, float viewHeight, float contentHeight)
+        {
+            var viewport = HudFactory.Rect(parent, "BagScroll", new Vector2(0f, 1f), topLeft, new Vector2(width, viewHeight));
+            viewport.pivot = new Vector2(0f, 1f);
+            viewport.anchoredPosition = topLeft;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var catcher = HudFactory.Fill(viewport, "Catcher", Color.clear);
+            catcher.raycastTarget = true;
+            var content = HudFactory.Rect(viewport, "Content", new Vector2(0f, 1f), Vector2.zero, new Vector2(width, contentHeight));
+            content.pivot = new Vector2(0f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+            return content;
+        }
+
         private static RectTransform ScrollPage(RectTransform page, float height)
         {
             var viewport = HudFactory.Rect(page, "ScrollView", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -140,6 +164,8 @@ namespace ShardsOfTheRealm.UI
         }
         /// <summary>Çanta hücreleri arasında ince boşluk: her hücre kendi kenarlı kutusu.</summary>
         private const float CellGap = 6f;
+        /// <summary>"En iyisini giy" düğmesinin genişliği (bilgisayar menüsü).</summary>
+        private const float EquipBestWidth = 120f;
         /// <summary>Ayrıntı kutusu: genişliği, kutuya ve pencere kenarına uzaklığı, başındaki simgenin boyu, belirme süresi.</summary>
         public const float TipWidth = 340f;
         private const float TipGap = 10f;
@@ -539,6 +565,15 @@ namespace ShardsOfTheRealm.UI
 
         // ---- Envanter ----
 
+        /// <summary>"En iyisini giy" (SHA-251): her yuvaya çantadaki en güçlü parça takılır.</summary>
+        private void EquipBest()
+        {
+            var bag = Bag;
+            var changed = bag != null ? bag.EquipBest() : 0;
+            SfxPlayer.Play(changed > 0 ? SfxId.ItemPickup : SfxId.UiClick);
+            RefreshInventory();
+        }
+
         public void RefreshInventory()
         {
             var bag = Bag;
@@ -566,7 +601,7 @@ namespace ShardsOfTheRealm.UI
                 var entry = bag != null ? bag[i] : default;
                 ShowItem(bagSlots[i], entry.item, entry.tier);
             }
-            bagCount.text = $"{(bag != null ? bag.Count : 0)}/{EquipmentBag.Size}";
+            bagCount.text = Loc.Number(bag != null ? bag.Count : 0);
             RefreshScrolls();
             RefreshMaterials();
             RefreshStats();
@@ -2136,7 +2171,8 @@ namespace ShardsOfTheRealm.UI
             var portrait = PlatformInfo.IsPortrait;
             var cellSize = CellSizeFor(portrait);
             var bagColumns = BagColumnsFor(portrait);
-            var bagRows = (EquipmentBag.Size + bagColumns - 1) / bagColumns;
+            var allRows = (EquipmentBag.Size + bagColumns - 1) / bagColumns;
+            var bagRows = Mathf.Min(allRows, EquipmentBag.VisibleRows);
             // Dikte (SHA-176) ekipman üstte tam genişlikte, çanta altında; yatayda yan yana. Dikte sayfa ekrana
             // sığdırılmaz: büyük kutular, parmakla aşağı kaydırılır (SHA-176).
             var equipWidth = portrait ? pageWidth : EquipWidth;
@@ -2195,14 +2231,22 @@ namespace ShardsOfTheRealm.UI
             bagView = bagArea.gameObject;
             bagCount = HudFactory.Label(bagColumn, "Count", font, BodySize, TextAnchor.MiddleRight, TitleColor);
             Place(bagCount.rectTransform, new Vector2(1f, 1f), new Vector2(-16f, -10f), new Vector2(80f, 16f));
+            var best = UiFactory.CreateButton(bagView.transform, "EquipBest", font, BodySize, EquipBestWidth, 18f);
+            Place((RectTransform)best.transform, new Vector2(1f, 1f), new Vector2(-104f, -8f), new Vector2(EquipBestWidth, 18f));
+            var bestLabel = best.GetComponentInChildren<Text>();
+            LocalizedText.Set(bestLabel, "gamemenu.equip_best");
+            UiFactory.ShrinkToFit(bestLabel, BodySize / 2);
+            best.onClick.AddListener(EquipBest);
             var gridWidth = bagColumns * (cellSize + CellGap) - CellGap;
             var left = (bagWidth - gridWidth) / 2f;
+            var bagGrid = BagScroll(bagArea, new Vector2(left, -40f), gridWidth, bagRows * (cellSize + CellGap) - CellGap,
+                allRows * (cellSize + CellGap) - CellGap);
             for (var i = 0; i < EquipmentBag.Size; i++)
             {
                 var column = i % bagColumns;
                 var row = i / bagColumns;
-                bagSlots[i] = CreateSlot(bagArea, "Cell" + i, BagId(i), new Vector2(0f, 1f),
-                    new Vector2(left + column * (cellSize + CellGap), -40f - row * (cellSize + CellGap)), cellSize, null);
+                bagSlots[i] = CreateSlot(bagGrid, "Cell" + i, BagId(i), new Vector2(0f, 1f),
+                    new Vector2(column * (cellSize + CellGap), -row * (cellSize + CellGap)), cellSize, null);
             }
 
             var scrollsTop = -40f - bagRows * (cellSize + CellGap) - 6f;
