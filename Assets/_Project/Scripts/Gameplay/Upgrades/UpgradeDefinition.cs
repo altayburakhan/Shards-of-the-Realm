@@ -75,6 +75,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         DelayRune,
         /// <summary>Başın üstünde süzülen, para gibi ağır ağır dönen altın dönüşüm mührü (Simya).</summary>
         AlchemySigil,
+        /// <summary>Bel hizasında basık halkada dönen üç küçük mor küre; önden geçerken önde, arkadan geçerken arkada (Yörünge).</summary>
+        OrbitMotes,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
