@@ -41,6 +41,9 @@ namespace ShardsOfTheRealm.EditorTools
             { "alchemy", MasteryVisual.AlchemySigil },
             { "orbit", MasteryVisual.OrbitMotes },
             { "mirror_rune", MasteryVisual.MirrorEcho },
+            { "ricochet", MasteryVisual.RicochetSpark },
+            { "fork", MasteryVisual.StaffFork },
+            { "wide_bar", MasteryVisual.ElementPips },
         };
 
         private static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";

@@ -79,6 +79,12 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         OrbitMotes,
         /// <summary>Gövdenin arkasında ayna gibi ters, yavaşça yana süzülen soluk mor yansıma (Ayna Rünü).</summary>
         MirrorEcho,
+        /// <summary>Karakterin çevresinde görünmez bir halkaya çarpıp seken, arkasında kısa iz bırakan kıvılcım (Sekme).</summary>
+        RicochetSpark,
+        /// <summary>Asanın ucunda ara ara üç kola ayrılıp sönen ışık çatalı (Çatallanma).</summary>
+        StaffFork,
+        /// <summary>Ayakların önünde yan yana dört element rengi nokta; sırayla dolup boşalır (Geniş Çubuk).</summary>
+        ElementPips,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

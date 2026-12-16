@@ -51,6 +51,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             RefreshAlchemy();
             RefreshOrbit();
             RefreshMirror();
+            RefreshRicochet();
+            RefreshFork();
+            RefreshPips();
             Tick(0f);
         }
 
@@ -67,6 +70,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             TickAlchemy();
             TickOrbit();
             TickMirror();
+            TickRicochet();
+            TickFork();
+            TickPips();
         }
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
