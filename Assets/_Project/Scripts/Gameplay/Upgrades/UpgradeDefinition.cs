@@ -69,6 +69,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         EmberRise,
         /// <summary>Ayakların altında kıpırdayan soluk yeşil zehir birikintisi, ondan yükselip sönen kabarcıklar (Bataklık Ruhu).</summary>
         SwampPool,
+        /// <summary>Gövdenin çevresinde ara ara çakıp sönen küçük şimşek çatırtıları (Fırtına Kalbi).</summary>
+        StormCrackle,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
