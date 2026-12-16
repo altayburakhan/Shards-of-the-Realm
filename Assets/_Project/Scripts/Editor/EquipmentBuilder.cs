@@ -77,8 +77,8 @@ namespace ShardsOfTheRealm.EditorTools
                 Effect(EquipmentEffect.HitSlow, 0.2f), Effect(EquipmentEffect.HitSlowSeconds, 2f)), FrostSwordTiers()),
             WithTiers(WithEffects(Shield("frost_shield", "Buz Kalkanı"),
                 Effect(EquipmentEffect.BlockFrost, 1f), Effect(EquipmentEffect.FreezeSeconds, 1f)), FrostShieldTiers()),
-            WithTiers(Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)), VineSwordTiers()),
-            WithTiers(Shield("vine_shield", "Sarmaşık Kalkanı"), VineShieldTiers()),
+            WithTiers(WithExtraModifiers(Weapon("vine_sword", "Sarmaşık Kılıcı", new Vector2(8f, 26.5f)), MaxHealth(15f)), VineSwordTiers()),
+            WithTiers(WithExtraModifiers(Shield("vine_shield", "Sarmaşık Kalkanı"), ArmorPoints(8f)), VineShieldTiers()),
         }.Concat(CandidateSets().Select(Configure)).Select(WithDamageType).ToArray();
 
         /// <summary>Takımın kılıç vuruşlarının hasar tipi (listede olmayanlar fiziksel).</summary>
@@ -137,11 +137,11 @@ namespace ShardsOfTheRealm.EditorTools
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockBurnSeconds, 2f),
                         Effect(EquipmentEffect.BlockBurnDamage, 3f)), MagmaShieldTiers());
                 case "void_sword":
-                    return WithTiers(item, VoidSwordTiers());
+                    return WithTiers(WithExtraModifiers(item, StatModifier.Add(PlayerStat.AttackRange, 0.2f)), VoidSwordTiers());
                 case "void_shield":
-                    return WithTiers(item, VoidShieldTiers());
+                    return WithTiers(WithExtraModifiers(item, MoveSpeed(0.03f)), VoidShieldTiers());
                 case "bronze_sword":
-                    return WithTiers(item, BronzeSwordTiers());
+                    return WithTiers(WithExtraModifiers(item, Damage(3f)), BronzeSwordTiers());
                 case "bronze_shield":
                     return WithTiers(item, BronzeShieldTiers());
                 case "elven_sword":
@@ -159,7 +159,7 @@ namespace ShardsOfTheRealm.EditorTools
                 case "blood_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.BlockHealLowHealth, 0.05f)), BloodShieldTiers());
                 case "bone_sword":
-                    return WithTiers(item, BoneSwordTiers());
+                    return WithTiers(WithExtraModifiers(item, AttackSpeed(0.05f)), BoneSwordTiers());
                 case "bone_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.CorpseSkeletonChance, 0.1f)), BoneShieldTiers());
                 case "rusted_sword":
@@ -188,11 +188,11 @@ namespace ShardsOfTheRealm.EditorTools
                 case "ember_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.EmberBurstDamage, 10f)), EmberSwordTiers());
                 case "ember_shield":
-                    return WithTiers(item, EmberShieldTiers());
+                    return WithTiers(WithExtraModifiers(item, MaxHealth(10f)), EmberShieldTiers());
                 case "swamp_sword":
                     return WithTiers(item, SwampSwordTiers());
                 case "swamp_shield":
-                    return WithTiers(item, SwampShieldTiers());
+                    return WithTiers(WithExtraModifiers(item, MaxHealth(10f)), SwampShieldTiers());
                 case "arcane_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.ArcaneCircle, 1f),
                         Effect(EquipmentEffect.ArcaneSwingDamage, 0.80f)), ArcaneSwordTiers());
@@ -202,7 +202,7 @@ namespace ShardsOfTheRealm.EditorTools
                 case "ash_sword":
                     return WithTiers(item, AshSwordTiers());
                 case "ash_shield":
-                    return WithTiers(item, AshShieldTiers());
+                    return WithTiers(WithExtraModifiers(item, MaxHealth(15f)), AshShieldTiers());
                 case "amethyst_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FlyingDamageBonus, 0.20f)), AmethystSwordTiers());
                 case "amethyst_shield":
@@ -235,18 +235,20 @@ namespace ShardsOfTheRealm.EditorTools
                 case "thorn_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.ThornBleedSeconds, 1f),
                         Effect(EquipmentEffect.ThornBleedDamage, 2f)), ThornShieldTiers());
+                case "cursed_shield":
+                    return WithExtraModifiers(item, Damage(2f));
                 case "ghost_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.GhostPassEnemies, 1f)), GhostSwordTiers());
                 case "ghost_shield":
-                    return WithTiers(item, GhostShieldTiers());
+                    return WithTiers(WithExtraModifiers(item, MoveSpeed(0.04f)), GhostShieldTiers());
                 case "crystal_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.IgnoreArmor, 1f)), CrystalSwordTiers());
                 case "crystal_shield":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.ArmorFraction, 0.10f)), CrystalShieldTiers());
                 case "ancient_sword":
-                    return WithTiers(item, AncientSwordTiers());
+                    return WithTiers(WithExtraModifiers(item, Crit(0.05f)), AncientSwordTiers());
                 case "ancient_shield":
-                    return WithTiers(item, AncientShieldTiers());
+                    return WithTiers(WithExtraModifiers(item, MaxHealth(15f)), AncientShieldTiers());
                 case "silver_sword":
                     return WithTiers(WithEffects(item, Effect(EquipmentEffect.FullHealthDamageBonus, 0.10f)), SilverSwordTiers());
                 case "silver_shield":
@@ -999,6 +1001,24 @@ namespace ShardsOfTheRealm.EditorTools
                 return item;
             item.modifiers = new List<StatModifier>(modifiers);
             return Save(item);
+        }
+
+        /// <summary>
+        /// Beyazda özelliği olmayan eşyalara temel değer (SHA-248): eşyada o değer yoksa ekler, varsa dokunmaz (Inspector'daki
+        /// dengeleme korunur).
+        /// </summary>
+        public static EquipmentDefinition WithExtraModifiers(EquipmentDefinition item, params StatModifier[] modifiers)
+        {
+            item.modifiers ??= new List<StatModifier>();
+            var changed = false;
+            foreach (var modifier in modifiers)
+            {
+                if (item.modifiers.Exists(m => m.stat == modifier.stat))
+                    continue;
+                item.modifiers.Add(modifier);
+                changed = true;
+            }
+            return changed ? Save(item) : item;
         }
 
         /// <summary>Temel etkileri yazar; zaten varsa dokunmaz (Inspector'daki dengeleme korunur).</summary>

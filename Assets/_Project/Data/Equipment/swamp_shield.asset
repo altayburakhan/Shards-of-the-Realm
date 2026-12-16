@@ -30,6 +30,9 @@ MonoBehaviour:
   - stat: 45
     operation: 0
     value: 0.2
+  - stat: 0
+    operation: 0
+    value: 10
   effects: []
   ability: 0
   chestChanceBonus: 0

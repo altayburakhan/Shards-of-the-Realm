@@ -21,7 +21,10 @@ MonoBehaviour:
   shieldViews: []
   armorIcon: {fileID: 0}
   damageType: 0
-  modifiers: []
+  modifiers:
+  - stat: 8
+    operation: 0
+    value: 0.2
   effects: []
   ability: 0
   chestChanceBonus: 0
