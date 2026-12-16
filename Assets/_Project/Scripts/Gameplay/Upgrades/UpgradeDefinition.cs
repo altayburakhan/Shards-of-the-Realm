@@ -73,6 +73,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         StormCrackle,
         /// <summary>Ayakların altında yavaşça dönen, saniyede bir tık atar gibi parlayan kum saati rün çemberi (Gecikme).</summary>
         DelayRune,
+        /// <summary>Başın üstünde süzülen, para gibi ağır ağır dönen altın dönüşüm mührü (Simya).</summary>
+        AlchemySigil,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

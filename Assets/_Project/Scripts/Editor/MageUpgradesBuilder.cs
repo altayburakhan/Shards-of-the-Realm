@@ -38,6 +38,7 @@ namespace ShardsOfTheRealm.EditorTools
             { "swamp_spirit", MasteryVisual.SwampPool },
             { "storm_heart", MasteryVisual.StormCrackle },
             { "delay_rune", MasteryVisual.DelayRune },
+            { "alchemy", MasteryVisual.AlchemySigil },
         };
 
         private static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";
