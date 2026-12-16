@@ -63,6 +63,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         ShieldTrail,
         /// <summary>Kusursuz blokta genişleyen altın halka ve sekiz kollu ışık patlaması (Kusursuz Blok).</summary>
         PerfectBurst,
+        /// <summary>Elde kalkanın üzerinde birkaç saniyede bir ayna gibi gümüş-mavi parlama ve köşede ışıltı (Yansıtan Kalkan).</summary>
+        MirrorShine,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

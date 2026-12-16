@@ -184,6 +184,7 @@ namespace ShardsOfTheRealm.EditorTools
             Mastery("battle_rhythm", MasteryVisual.RhythmAura);
             Mastery("shield_throw", MasteryVisual.ShieldTrail);
             Mastery("perfect_block", MasteryVisual.PerfectBurst);
+            Mastery("reflect_shield", MasteryVisual.MirrorShine);
 
             if (AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf("kill_shield")) != null)
                 AssetDatabase.DeleteAsset(PathOf("kill_shield"));

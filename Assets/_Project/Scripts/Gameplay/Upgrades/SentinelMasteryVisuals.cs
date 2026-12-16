@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     /// (eldeki kalkanın çocuğu: blok animasyonuyla birlikte hareket eder). Görseller kodla çizilir, gerekince oluşturulur.
     /// </summary>
     [RequireComponent(typeof(PlayerUpgrades))]
-    public class SentinelMasteryVisuals : MonoBehaviour
+    public partial class SentinelMasteryVisuals : MonoBehaviour
     {
         public const int GuardCount = 4;
 
@@ -98,6 +98,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 CreateTurtle();
             if (Has(MasteryVisual.CounterSparks) && sparks == null)
                 sparks = CreateSparks();
+            RefreshMirror();
             Tick(0f);
         }
 
@@ -133,6 +134,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                                    counter.IsBuffActive;
                 sparks.GetComponent<ParticleSystemRenderer>().sortingOrder = order + 1;
             }
+            TickMirror();
         }
 
         /// <summary>i. kalkan siluetinin merkeze göre açısı (derece): 4'ü eşit aralıklı, zamanla döner.</summary>
