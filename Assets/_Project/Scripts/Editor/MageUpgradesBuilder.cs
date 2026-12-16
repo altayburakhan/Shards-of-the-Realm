@@ -31,6 +31,12 @@ namespace ShardsOfTheRealm.EditorTools
         public static string SubclassOfCounterpart(string mageId) => mageId == "quick_word" ? Runesmith : Elementalist;
         public const string Elementalist = "Elementalist";
 
+        /// <summary>3. seviye görselleri (SHA-260).</summary>
+        private static readonly Dictionary<string, MasteryVisual> MasteryOf = new Dictionary<string, MasteryVisual>
+        {
+            { "crimson_ember", MasteryVisual.EmberRise },
+        };
+
         private static string PathOf(string id) => $"{DungeonSceneBuilder.UpgradeFolder}/{id}.asset";
 
         private static Dictionary<string, string> turkish;
@@ -124,6 +130,8 @@ namespace ShardsOfTheRealm.EditorTools
             upgrade.category = UpgradeCategory.Class;
             upgrade.classId = PlayerUpgrades.MageClassId;
             upgrade.subclass = subclass;
+            if (MasteryOf.TryGetValue(id, out var mastery))
+                upgrade.masteryVisual = mastery;
             if (isNew || overwrite)
             {
                 upgrade.modifiers.Clear();

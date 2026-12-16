@@ -63,6 +63,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         private float time;
 
         public SpriteRenderer HandGlow => handGlow;
+        /// <summary>Kurulum değerleri: büyücü görselleri (MageMasteryVisuals) bunları kopyalar.</summary>
+        public Material GlowMaterial => glowMaterial;
+        public SpriteRenderer Body => body;
+        public SpriteRenderer Weapon => weapon;
+        public float PixelsPerUnit => pixelsPerUnit;
         /// <summary>Siluet malzemesi (görüntüyü tek renk çizer): başka efektler de kullanır (kalkan izi).</summary>
         public Material SilhouetteMaterial => silhouetteMaterial;
         public GameObject HandLight => handLight;

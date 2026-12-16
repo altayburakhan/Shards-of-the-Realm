@@ -65,6 +65,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         PerfectBurst,
         /// <summary>Elde kalkanın üzerinde birkaç saniyede bir ayna gibi gümüş-mavi parlama ve köşede ışıltı (Yansıtan Kalkan).</summary>
         MirrorShine,
+        /// <summary>Ayakların çevresinden yükselen, koyu kırmızıdan turuncuya sönen kor kıvılcımları (Kızıl Kor, büyücü).</summary>
+        EmberRise,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

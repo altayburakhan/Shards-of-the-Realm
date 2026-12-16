@@ -100,6 +100,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
             Disable<Equipment.ArcaneBubble>();
             Disable<SentinelMasteryVisuals>();
             Disable<MasteryVisuals>();
+            // Büyücünün kendi 3. seviye görselleri (SHA-260): kurulum değerleri savaşçınınkinden kopyalanır.
+            if (!TryGetComponent(out MageMasteryVisuals mageVisuals) && TryGetComponent(out MasteryVisuals fighterVisuals))
+                gameObject.AddComponent<MageMasteryVisuals>().CopyFrom(fighterVisuals);
             foreach (var behaviour in GetComponents<MonoBehaviour>())
             {
                 // ShieldWallPlacer World derlemesinde: adıyla kapatılır.
