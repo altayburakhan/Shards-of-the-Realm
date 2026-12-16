@@ -39,8 +39,13 @@ namespace ShardsOfTheRealm.Gameplay.Combat
         /// <summary>Sersemlemenin kalan süresi (sn).</summary>
         public float StunRemaining => Mathf.Max(0f, stunUntil - Time.time);
 
+        /// <summary>Yalnız itme (sersemletmesiz) yok sayılır: telefonda oyuncu (SHA-245).</summary>
+        public bool IgnoresPush { get; set; }
+
         public void Apply(Vector2 pushVelocity, float pushSeconds, float stunSeconds = 0f)
         {
+            if (IgnoresPush && stunSeconds <= 0f)
+                return;
             if (stunSeconds > 0f)
                 stunSeconds *= StatusDuration.Scale(this, StatusKind.Stun);
             push = pushVelocity;

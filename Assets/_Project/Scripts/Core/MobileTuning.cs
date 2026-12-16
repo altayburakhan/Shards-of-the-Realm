@@ -111,6 +111,13 @@ namespace ShardsOfTheRealm.Core
         public const float CameraDamping = 0.08f;
 
         /// <summary>
+        /// SHA-245: telefonda oyuncu hiç duraksamasın (düşmanlar etrafı sarıyor). Darbe oyuncuyu geri itip 0,15 sn
+        /// kontrolsüz bırakmaz (sersemletme yine işler) ve kendiliğinden kalkan kalkan yürüyüşü yavaşlatmaz.
+        /// </summary>
+        public static bool PlayerIgnoresKnockback = true;
+        public static bool BlockKeepsFullSpeed = true;
+
+        /// <summary>
         /// Telefonda çubuk değeri: ölü bölgenin altında sıfır, StickFullSpeedAt'ten itibaren tam hız, arada yumuşak geçiş;
         /// yön korunur. PC'de değer aynen döner.
         /// </summary>

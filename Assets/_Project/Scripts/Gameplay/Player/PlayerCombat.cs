@@ -275,7 +275,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             effectiveRange = Mathf.Max(bladeHilt + 0.05f, range);
             effectiveBlockMove = Mathf.Clamp01(blockMove);
             if (IsBlocking && movement != null)
-                movement.SpeedMultiplier = effectiveBlockMove;
+                movement.SpeedMultiplier = BlockingSpeed;
         }
 
         /// <summary>Kalkan açısı, bloklanan saldırganın sersemlemesi ve ona yansıyan hasar (PlayerUpgrades çağırır).</summary>
@@ -392,8 +392,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
             IsBlocking = blocking;
             if (movement == null)
                 movement = GetComponent<PlayerMovement>();
-            movement.SpeedMultiplier = blocking ? BlockMoveMultiplier : 1f;
+            movement.SpeedMultiplier = blocking ? BlockingSpeed : 1f;
         }
+
+        /// <summary>Blokta yürüme hızı; telefonda kalkan kendiliğinden kalktığı için yavaşlatmaz (SHA-245).</summary>
+        private float BlockingSpeed =>
+            Core.MobileTuning.Active && Core.MobileTuning.BlockKeepsFullSpeed ? 1f : BlockMoveMultiplier;
 
         /// <summary>Bu yönden gelen vuruşu şu an kalkanla karşılıyor mu?</summary>
         public bool Blocks(Vector2 hitDirection) => IsBlocking && MeleeMath.IsFrontal(Aim, hitDirection, BlockArc);

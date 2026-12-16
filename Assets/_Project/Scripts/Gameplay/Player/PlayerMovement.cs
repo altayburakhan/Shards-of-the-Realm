@@ -127,8 +127,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 return;
             }
 
-            if (stagger != null && stagger.IsStaggered)
-                return;
+            if (stagger != null)
+            {
+                stagger.IgnoresPush = Core.MobileTuning.Active && Core.MobileTuning.PlayerIgnoresKnockback;
+                if (stagger.IsStaggered)
+                    return;
+            }
 
             // Telefonda daha sakin yürüyüş (SHA-240).
             var speed = moveSpeed * speedMultiplier * Core.MobileTuning.PlayerSpeed;
