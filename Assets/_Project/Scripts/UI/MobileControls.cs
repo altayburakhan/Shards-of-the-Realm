@@ -21,9 +21,10 @@ namespace ShardsOfTheRealm.UI
         public const float StickRadius = 40f;
         /// <summary>
         /// Yürüme çubuğunun menzili (SHA-235; eski 34): kısa menzilde parmağın küçük titremesi yönü savuruyordu, dar
-        /// koridorda karakter duvara sürtüyordu. Tam hız yine menzilin StickFullSpeedAt kadarında.
+        /// koridorda karakter duvara sürtüyordu. Tam hız yine menzilin StickFullSpeedAt kadarında. SHA-244: 46 hâlâ küçüktü,
+        /// 70 oldu: aynı yan titreme yönü yarı yarıya az saptırır (yön hatası = yan kayma / menzil).
         /// </summary>
-        public const float StickRange = 46f;
+        public const float StickRange = 70f;
         public const float KnobRadius = 17f;
         public const float SmallButtonRadius = 16f;
         /// <summary>Yürüme çubuğu bu oranda küçük çizilir (yatay ekranda). Sol üstteki menü tuşu ölçeksizdir.</summary>
