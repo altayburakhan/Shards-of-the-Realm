@@ -123,16 +123,16 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public static class MaterialDrops
     {
-        /// <summary>Sıradan düşmanın bir malzeme düşürme olasılığı (SHA-99: 0.15'ten indirildi).</summary>
-        public const float NormalChance = 0.06f;
+        /// <summary>Sıradan düşmanın bir malzeme düşürme olasılığı (SHA-99: 0.15 → 0.06; SHA-263: 0.04).</summary>
+        public const float NormalChance = 0.04f;
         /// <summary>Elitin kendi elementinin malzemesini düşürme olasılığı.</summary>
-        public const float EliteElementChance = 0.5f;
+        public const float EliteElementChance = 0.35f;
         /// <summary>Elitin ayrıca kendi türünün malzemesini düşürme olasılığı.</summary>
-        public const float EliteFamilyChance = 0.25f;
-        public const float EliteSealChance = 0.35f;
+        public const float EliteFamilyChance = 0.15f;
+        public const float EliteSealChance = 0.25f;
         /// <summary>Elitin alt sınıf nişanı düşürme olasılığı (alt sınıf seçiliyse).</summary>
-        public const float EliteInsigniaChance = 0.5f;
-        public const float EliteCrystalChance = 0.08f;
+        public const float EliteInsigniaChance = 0.35f;
+        public const float EliteCrystalChance = 0.05f;
         /// <summary>Yalnız elitken düşen tür malzemesi olasılığı (elit goblin: Kan Damlası; SHA-259).</summary>
         public const float EliteOnlyChance = 0.2f;
         public const int BossCrystalCount = 1;
