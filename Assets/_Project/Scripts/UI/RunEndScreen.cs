@@ -20,7 +20,7 @@ namespace ShardsOfTheRealm.UI
     /// kasa sayarak dolar (GoldBreakdown). Çerçeveli "Kamp", "Tekrar Oyna" (R / gamepad Start) ve "Ana Menü".
     /// Oyunu durdurur. Kendi alt Canvas'ı ile bölüm geçişi kararmasının da üstünde çizilir.
     /// </summary>
-    public class RunEndScreen : MonoBehaviour
+    public partial class RunEndScreen : MonoBehaviour
     {
         public const int SortingOrder = 100;
 
@@ -328,17 +328,23 @@ namespace ShardsOfTheRealm.UI
             if (run == null || run.PlayerUpgrades == null)
                 return;
             var groups = UpgradeIcons.Group(run.PlayerUpgrades.Owned);
-            var step = BuildIconSize + 4f;
-            var left = -(groups.Count * step - 4f) / 2f;
+            // Telefonda simgeler iri; sığmayanlar alt satıra (SHA-258).
+            var size = mobileLayout ? MobileBuildIcon : BuildIconSize;
+            var step = size + 4f;
+            var perRow = Mathf.Max(1, Mathf.FloorToInt((buildRow.rect.width + 4f) / step));
+            var rows = Mathf.CeilToInt(groups.Count / (float)perRow);
             for (var i = 0; i < groups.Count; i++)
             {
                 var upgrade = groups[i].upgrade;
+                var row = i / perRow;
+                var inRow = row < rows - 1 ? perRow : groups.Count - row * perRow;
+                var left = -(inRow * step - 4f) / 2f;
                 var box = HudFactory.Rect(buildRow, upgrade.id, new Vector2(0.5f, 0.5f),
-                    new Vector2(left + i * step + BuildIconSize / 2f, 0f), Vector2.one * (BuildIconSize + 2f));
+                    new Vector2(left + (i % perRow) * step + size / 2f, (rows - 1) * step / 2f - row * step), Vector2.one * (size + 2f));
                 HudFactory.Fill(box, "Border", UpgradeIcons.ColorFor(upgrade.category));
                 HudFactory.Fill(box, "Face", HudFactory.Panel, 1f);
                 if (upgrade.icon != null)
-                    HudFactory.Icon(box, "Icon", upgrade.icon, Vector2.one * BuildIconSize);
+                    HudFactory.Icon(box, "Icon", upgrade.icon, Vector2.one * size);
             }
         }
 
@@ -391,6 +397,16 @@ namespace ShardsOfTheRealm.UI
 
         private void EnsureBuilt()
         {
+            // Telefonda sahnede kayıtlı PC penceresi kalkar, yerine telefon penceresi kurulur (SHA-258).
+            if (panel != null && Core.PlatformInfo.IsMobile && !mobileLayout)
+            {
+                panel.SetActive(false);
+                if (Application.isPlaying)
+                    Destroy(panel);
+                else
+                    DestroyImmediate(panel);
+                panel = null;
+            }
             if (panel != null)
                 return;
 
@@ -407,7 +423,10 @@ namespace ShardsOfTheRealm.UI
             if (GetComponent<GraphicRaycaster>() == null)
                 gameObject.AddComponent<GraphicRaycaster>();
 
-            BuildWindow();
+            if (Core.PlatformInfo.IsMobile)
+                BuildMobileWindow();
+            else
+                BuildWindow();
         }
 
         /// <summary>Kararan ekran, ortada pencere: başlık, özet, altın satırları, toplam ve düğmeler.</summary>

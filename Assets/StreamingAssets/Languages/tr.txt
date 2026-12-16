@@ -1122,6 +1122,7 @@ runend.row.lost = Ölüm: kaybolan yarı
 runend.row.total = Kasaya
 runend.lost_half = Ölüm: riskteki altının yarısı kayboldu
 runend.restart = Tekrar Oyna (R)
+runend.restart.touch = Tekrar Oyna
 runend.main_menu = Ana Menü
 
 # ------------------------------------------------------------

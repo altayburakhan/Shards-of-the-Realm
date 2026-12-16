@@ -1120,6 +1120,7 @@ runend.row.lost = Death: half lost
 runend.row.total = To the vault
 runend.lost_half = Death: half of the gold at risk was lost
 runend.restart = Play Again (R)
+runend.restart.touch = Play Again
 runend.main_menu = Main Menu
 
 # ------------------------------------------------------------
