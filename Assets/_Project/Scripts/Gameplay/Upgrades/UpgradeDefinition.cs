@@ -57,6 +57,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         WhirlSlashes,
         /// <summary>Karakterin etrafında yavaşça dönen, süzülen küçük hayalet kılıç siluetleri (Ruh Kılıçları).</summary>
         SpiritBlades,
+        /// <summary>Ayakların altında, ritim yüküyle büyüyüp parlayan sarı aura (Savaş Ritmi).</summary>
+        RhythmAura,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

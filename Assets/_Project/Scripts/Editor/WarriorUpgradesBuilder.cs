@@ -181,6 +181,7 @@ namespace ShardsOfTheRealm.EditorTools
             Mastery("turtle", MasteryVisual.TurtleAura);
             Mastery("whirlwind", MasteryVisual.WhirlSlashes);
             Mastery("spirit_swords", MasteryVisual.SpiritBlades);
+            Mastery("battle_rhythm", MasteryVisual.RhythmAura);
 
             if (AssetDatabase.LoadAssetAtPath<UpgradeDefinition>(PathOf("kill_shield")) != null)
                 AssetDatabase.DeleteAsset(PathOf("kill_shield"));

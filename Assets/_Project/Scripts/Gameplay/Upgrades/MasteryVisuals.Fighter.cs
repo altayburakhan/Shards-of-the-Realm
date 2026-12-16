@@ -5,7 +5,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     /// <summary>
     /// Dövüşçü güçlendirmelerinin 3. seviye görselleri (SHA-260). Kasırga: karakterin dört çaprazında küçük kılıç
     /// savurmaları sırayla (saat yönünde) parlayıp kısa bir yay çizerek söner. Ruh Kılıçları: karakterin etrafında
-    /// yavaşça dönen üç küçük, soluk mavi hayalet kılıç; her biri hafifçe yükselip alçalır.
+    /// yavaşça dönen üç küçük, soluk mavi hayalet kılıç; her biri hafifçe yükselip alçalır. Savaş Ritmi: ayakların
+    /// altında sarı aura; her yükte biraz büyür ve parlar (yeni yükte kısa bir parlama), yükler dolunca nabız atar,
+    /// boşalınca söner.
     /// </summary>
     public partial class MasteryVisuals
     {
@@ -31,6 +33,16 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         private Transform spiritRoot;
 
         public bool SpiritActive => spiritRoot != null && spiritRoot.gameObject.activeSelf;
+
+        private const float RhythmFeetPixels = -21f;
+        private static readonly Color RhythmColor = new Color(1f, 0.82f, 0.3f);
+        private SpriteRenderer rhythmAura;
+        private BattleRhythm rhythm;
+        private int rhythmShown;
+        private float rhythmFlash;
+        private float rhythmLevel;
+
+        public SpriteRenderer RhythmAura => rhythmAura;
         public System.Collections.Generic.IReadOnlyList<SpriteRenderer> Spirits => spirits;
 
         public bool WhirlActive => whirlRoot != null && whirlRoot.gameObject.activeSelf;
@@ -55,14 +67,44 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             }
             if (spiritRoot != null)
                 spiritRoot.gameObject.SetActive(haunted);
+
+            var rhythmic = Has(MasteryVisual.RhythmAura);
+            if (rhythmic && rhythmAura == null)
+                rhythmAura = CreateRenderer("MasteryRhythm", transform, Center + new Vector3(0f, RhythmFeetPixels / pixelsPerUnit, 0f),
+                    MasteryArt.FloorGlow(pixelsPerUnit), glowMaterial);
+            if (rhythmAura != null)
+                rhythmAura.gameObject.SetActive(rhythmic);
         }
 
-        private void TickFighter(int order)
+        private void TickFighter(int order, float deltaTime)
         {
             if (WhirlActive)
                 UpdateWhirl(order);
             if (SpiritActive)
                 UpdateSpirits(order);
+            if (rhythmAura != null && rhythmAura.gameObject.activeSelf)
+                UpdateRhythm(order, deltaTime);
+        }
+
+        private void UpdateRhythm(int order, float deltaTime)
+        {
+            if (rhythm == null)
+                rhythm = GetComponent<BattleRhythm>();
+            var stacks = rhythm != null ? rhythm.Stacks : 0;
+            var max = rhythm != null ? Mathf.Max(1, rhythm.MaxStacks) : 1;
+            if (stacks > rhythmShown)
+                rhythmFlash = 1f;
+            rhythmShown = stacks;
+            var target = stacks / (float)max;
+            rhythmLevel = Mathf.MoveTowards(rhythmLevel, target, 4f * deltaTime);
+            rhythmFlash = Mathf.Max(0f, rhythmFlash - 3f * deltaTime);
+            var full = stacks > 0 && stacks >= max;
+            var pulse = full ? 0.5f + 0.5f * Mathf.Sin(time * 8f) : 0f;
+            var alpha = rhythmLevel <= 0.001f ? 0f : 0.3f + 0.45f * rhythmLevel + 0.25f * rhythmFlash + 0.15f * pulse;
+            rhythmAura.color = WithAlpha(RhythmColor, Mathf.Clamp01(alpha));
+            var size = 1.05f + 0.5f * rhythmLevel + 0.1f * rhythmFlash;
+            rhythmAura.transform.localScale = new Vector3(size, size, 1f);
+            rhythmAura.sortingOrder = order - 3;
         }
 
         // Kılıçlar ucu yukarıda, dik süzülür; basık bir halkada döner, arkadakiler gövdenin arkasında ve daha soluk.
@@ -123,6 +165,39 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     {
         private static Sprite slash;
         private static Sprite ghostBlade;
+        private static Sprite floorGlow;
+
+        /// <summary>Yerdeki basık ışık halkası (37×15): kenarı parlak, içi soluk, merkez boş değil (aura gibi).</summary>
+        public static Sprite FloorGlow(float ppu)
+        {
+            if (floorGlow != null)
+                return floorGlow;
+            const int width = 37, height = 15;
+            var pixels = new Color32[width * height];
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var dx = (x + 0.5f - width * 0.5f) / (width * 0.5f);
+                    var dy = (y + 0.5f - height * 0.5f) / (height * 0.5f);
+                    var d = Mathf.Sqrt(dx * dx + dy * dy);
+                    var a = d > 1f ? 0f : d > 0.82f ? 0.9f : d > 0.6f ? 0.45f : 0.22f;
+                    if (a > 0f)
+                        pixels[y * width + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave,
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            floorGlow = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), ppu);
+            floorGlow.hideFlags = HideFlags.DontSave;
+            return floorGlow;
+        }
 
         /// <summary>Satırlarla çizilmiş küçük desen ('#' 1, '+' 0.6, '.' boş; ilk satır üstte); beyaz, renk SpriteRenderer'dan.</summary>
         public static Sprite Pattern(string[] rows, float ppu)

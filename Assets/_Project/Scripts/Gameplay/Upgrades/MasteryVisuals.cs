@@ -151,7 +151,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 }
             }
 
-            TickFighter(order);
+            TickFighter(order, deltaTime);
         }
 
         /// <summary>Nefes: 0 (nefes verilmiş, aura dar ve soluk) ile 1 (nefes alınmış, geniş ve parlak) arası, yumuşak.</summary>
