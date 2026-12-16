@@ -16,6 +16,16 @@ namespace ShardsOfTheRealm.World
         private static EquipmentIndex loaded;
         private static Dictionary<string, EquipmentDefinition> byId;
 
+        /// <summary>Bütün eşyalar (dizin yüklenemediyse boş).</summary>
+        public static IReadOnlyList<EquipmentDefinition> All
+        {
+            get
+            {
+                Find(null);
+                return loaded != null ? loaded.items : (IReadOnlyList<EquipmentDefinition>)new EquipmentDefinition[0];
+            }
+        }
+
         public static EquipmentDefinition Find(string id)
         {
             // Dizin yüklenemediyse boş sonuç önbelleğe alınmaz (sonraki çağrı yeniden dener).

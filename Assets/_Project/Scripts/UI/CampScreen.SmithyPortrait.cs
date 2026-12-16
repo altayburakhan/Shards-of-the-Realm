@@ -662,6 +662,7 @@ namespace ShardsOfTheRealm.UI
                 var cell = HudFactory.Rect(grid, "Cell_" + CraftMaterials.Key(material), new Vector2(0f, 1f),
                     new Vector2((i % columns) * cellW, -(i / columns) * cellH), new Vector2(cellW - 10f, cellH - 8f));
                 cell.pivot = new Vector2(0f, 1f);
+                MakeMaterialCellTappable(cell, HudFactory.Fill(cell, "Hit", Color.clear), material);
                 var socket = HudFactory.Icon(cell, "Socket", socketSprite, size);
                 Place(socket.rectTransform, new Vector2(0f, 0.5f), new Vector2(6f, 0f), size);
                 socket.raycastTarget = false;

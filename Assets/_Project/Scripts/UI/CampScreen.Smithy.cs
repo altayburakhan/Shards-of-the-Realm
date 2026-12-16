@@ -347,6 +347,7 @@ namespace ShardsOfTheRealm.UI
         public void OpenSmithy(SmithyTab tab)
         {
             data ??= ProgressStore.LoadSettled();
+            HideMaterialInfo();
             if (portrait)
             {
                 OpenSmithyPortrait(tab);
@@ -391,6 +392,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Demirci'yi kapatır; ana menüden açıldıysa menüye döner.</summary>
         public void CloseSmithy()
         {
+            HideMaterialInfo();
             if (closeSmithyToMenu)
             {
                 Back();

@@ -39,7 +39,7 @@ namespace ShardsOfTheRealm.UI
                 var cell = HudFactory.Rect(panel, "Cell_" + CraftMaterials.Key(material), new Vector2(0f, 1f),
                     new Vector2(x + 2f, y), new Vector2(cellW - 6f, ShelfCellHeight - 6f));
                 cell.pivot = new Vector2(0f, 1f);
-                HudFactory.Fill(cell, "Back", new Color(0f, 0f, 0f, 0.3f));
+                MakeMaterialCellTappable(cell, HudFactory.Fill(cell, "Back", new Color(0f, 0f, 0f, 0.3f)), material);
                 var slot = HudFactory.Rect(cell, "Slot", new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(54f, 54f));
                 HudFactory.Fill(slot, "Back", new Color(0f, 0f, 0f, 0.55f));
                 if (frame != null)
