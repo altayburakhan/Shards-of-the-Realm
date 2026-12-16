@@ -102,8 +102,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             if (lastRun && !wasLastRun && !lastRunUsedThisRoom)
             {
                 lastRunUsedThisRoom = true;
-                if (Wear(EquipmentEffect.LastRunRestoreDodge) > 0f && dodge != null)
-                    dodge.RestoreCharges();
+                if (Wear(EquipmentEffect.LastRunRestoreDodge) > 0f)
+                {
+                    // Telefonda takla yok (SHA-246): takla hakları yerine azami canın bir kısmı geri gelir.
+                    if (Core.MobileTuning.Active)
+                        HealFraction(MobileLastRunHeal);
+                    else if (dodge != null)
+                        dodge.RestoreCharges();
+                }
             }
             wasLastRun = lastRun;
 
@@ -120,7 +126,9 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 var cooldown = Wear(EquipmentEffect.LastRunDodgeCooldown);
                 SetGroup("last-run", lastRun && (speed > 0f || cooldown > 0f),
                     StatModifier.Multiply(PlayerStat.MoveSpeed, 1f + speed),
-                    StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - cooldown));
+                    Core.MobileTuning.Active
+                        ? StatModifier.Multiply(PlayerStat.AttackSpeed, 1f + cooldown)
+                        : StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - cooldown));
             }
             if (fury != shownFury)
                 shownFury = fury;

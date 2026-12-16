@@ -135,7 +135,10 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 var per = Wear(EquipmentEffect.StreakAttackSpeed);
                 SetGroup("streak", streak > 0 && per > 0f, StatModifier.Multiply(PlayerStat.AttackSpeed, 1f + per * streak));
                 var cooldown = Wear(EquipmentEffect.StreakDodgeCooldown);
-                SetGroup("streak-full", StreakFull && cooldown > 0f, StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - cooldown));
+                // Telefonda takla yok (SHA-246): Seri doluyken takla beklemesi yerine aynı oranda saldırı hızı.
+                SetGroup("streak-full", StreakFull && cooldown > 0f, Core.MobileTuning.Active
+                    ? StatModifier.Multiply(PlayerStat.AttackSpeed, 1f + cooldown)
+                    : StatModifier.Multiply(PlayerStat.DodgeCooldown, 1f - cooldown));
             }
             var full = PaddingFull;
             if (full != paddingWasFull)

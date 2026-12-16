@@ -23,6 +23,18 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 GoldEarned?.Invoke(amount);
         }
 
+        /// <summary>Telefonda (SHA-246) Brigandin'in "eşikte takla hakları dolar" yerine azami canın bu kadarı.</summary>
+        public const float MobileLastRunHeal = 0.15f;
+        /// <summary>Telefonda (SHA-246) Gölge takımının "öldürünce takla hakkı" yerine azami canın bu kadarı.</summary>
+        public const float MobileShadowKillHeal = 0.05f;
+
+        /// <summary>Azami canın fraction kadarını iyileştirir.</summary>
+        private void HealFraction(float fraction)
+        {
+            if (health != null && !health.IsDead && fraction > 0f)
+                health.Heal(Mathf.Max(1, Mathf.RoundToInt(health.Max * fraction)));
+        }
+
         private PlayerEquipment equipment;
         private PlayerCombat combat;
         private PlayerDodge dodge;
@@ -250,7 +262,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
 
         private void OnEvaded(DamageInfo hit)
         {
-            if (dodge != null && dodge.IsDodging)
+            // Telefonda takla yok: atılım anının (ve diğer dokunulmazlıkların) kaçırdığı vuruş sayılır (SHA-246).
+            if (dodge != null && (dodge.IsDodging || (Core.MobileTuning.Active && health != null && health.IsInvulnerable)))
                 LinenOnEvade();
         }
 

@@ -524,6 +524,7 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Tek değerin yazısı: envanterin biçimi, yoksa atölyenin kendi metni (craftstat.&lt;Stat&gt;).</summary>
         public static string StatText(StatModifier modifier)
         {
+            modifier = Gameplay.Equipment.MobileDodgeSwap.Swap(modifier);
             var known = EquipmentPanel.DescribeModifier(modifier);
             if (!string.IsNullOrEmpty(known))
                 return known;

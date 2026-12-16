@@ -126,6 +126,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             var blockChance = ShieldBlockChance(tier);
             if (blockChance > 0f)
                 result.Add(StatModifier.Add(PlayerStat.AutoBlockChance, blockChance));
+            // Telefonda takla değerleri başka değerlere döner (SHA-246).
+            MobileDodgeSwap.Apply(result, effect => RawEffectValue(effect, tier));
             return result;
         }
 
@@ -149,11 +151,20 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         /// </summary>
         public float EffectValue(EquipmentEffect effect, EquipmentTier tier)
         {
+            // Telefonda yerini başka değere bırakan takla etkileri çalışmaz ve kartta görünmez (SHA-246).
+            if (MobileDodgeSwap.Replaces(effect))
+                return 0f;
+            return EffectDamageScale.Apply(effect, RawEffectValue(effect, tier));
+        }
+
+        /// <summary>Etkinin ölçeksiz, telefon dönüşümsüz toplamı (temel + tier).</summary>
+        private float RawEffectValue(EquipmentEffect effect, EquipmentTier tier)
+        {
             var total = Sum(effects, effect);
             var index = (int)tier;
             if (tiers != null && index >= 0 && index < tiers.Length && tiers[index] != null)
                 total += Sum(tiers[index].effects, effect);
-            return EffectDamageScale.Apply(effect, total);
+            return total;
         }
 
         private static float Sum(List<EquipmentEffectValue> list, EquipmentEffect effect)

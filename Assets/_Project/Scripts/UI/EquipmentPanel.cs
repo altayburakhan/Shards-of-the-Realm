@@ -490,7 +490,7 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.LastRunThreshold: return Loc.Format("effect.last_run_threshold", Percent(value));
                 case EquipmentEffect.LastRunSpeed: return Loc.Format("effect.last_run_speed", Percent(value));
                 case EquipmentEffect.LastRunDodgeCooldown: return Loc.Format("effect.last_run_dodge_cooldown", Percent(value));
-                case EquipmentEffect.LastRunRestoreDodge: return Loc.Get("effect.last_run_restore_dodge");
+                case EquipmentEffect.LastRunRestoreDodge: return Loc.Format("effect.last_run_restore_dodge", Percent(WearEffects.MobileLastRunHeal));
                 case EquipmentEffect.WearSetLastRunKillHeal: return Loc.Format("effect.wear_set_last_run_kill_heal", Number(value));
                 case EquipmentEffect.FrontPlate: return Loc.Format("effect.front_plate", Percent(value));
                 case EquipmentEffect.ArrowDeflect: return Loc.Format("effect.arrow_deflect", Percent(value));
@@ -548,7 +548,7 @@ namespace ShardsOfTheRealm.UI
                 case EquipmentEffect.ShadowHideRanged: return Loc.Get("effect.shadow_hide_ranged");
                 case EquipmentEffect.ShadowCrit: return Loc.Get("effect.shadow_crit");
                 case EquipmentEffect.ShadowGuard: return Loc.Format("effect.shadow_guard", Percent(value));
-                case EquipmentEffect.WearSetShadowKillDodge: return Loc.Get("effect.wear_set_shadow_kill_dodge");
+                case EquipmentEffect.WearSetShadowKillDodge: return Loc.Format("effect.wear_set_shadow_kill_dodge", Percent(WearEffects.MobileShadowKillHeal));
                 case EquipmentEffect.WearSetShadowKillShadow: return Loc.Format("effect.wear_set_shadow_kill_shadow", Number(value));
                 case EquipmentEffect.BackstabDamage: return Loc.Format("effect.backstab_damage", Percent(value));
                 case EquipmentEffect.BackstabCrit: return Loc.Format("effect.backstab_crit", Percent(value));

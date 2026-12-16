@@ -108,14 +108,29 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
                 var speed = Wear(EquipmentEffect.BackstabKillSpeed);
                 if (speed > 0f)
                     Timed("backstab-speed", StatModifier.Multiply(PlayerStat.MoveSpeed, 1f + speed), BackstabKillSpeedSeconds);
-                if (Wear(EquipmentEffect.BackstabKillDodge) > 0f && dodge != null)
-                    dodge.RestoreCharges();
+                if (Wear(EquipmentEffect.BackstabKillDodge) > 0f)
+                {
+                    // Telefonda takla yok (SHA-246): sonraki vuruş kesin kritik.
+                    if (Core.MobileTuning.Active)
+                    {
+                        if (combat != null)
+                            combat.ForceNextCrit = true;
+                    }
+                    else if (dodge != null)
+                        dodge.RestoreCharges();
+                }
             }
             if (target != shadowHitTarget)
                 return;
             shadowHitTarget = null;
-            if (WearSet(EquipmentEffect.WearSetShadowKillDodge) > 0f && dodge != null)
-                dodge.RefundCharge();
+            if (WearSet(EquipmentEffect.WearSetShadowKillDodge) > 0f)
+            {
+                // Telefonda takla yok (SHA-246): takla hakkı yerine azami canın bir kısmı.
+                if (Core.MobileTuning.Active)
+                    HealFraction(MobileShadowKillHeal);
+                else if (dodge != null)
+                    dodge.RefundCharge();
+            }
             EnterShadow(WearSet(EquipmentEffect.WearSetShadowKillShadow));
             var killSpeed = WearSet(EquipmentEffect.WearSetShadowKillSpeed);
             if (killSpeed > 0f)
