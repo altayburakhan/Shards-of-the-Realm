@@ -52,6 +52,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         DeepKillShield,
         /// <summary>Blok yaparken kalkanın sağında ve solunda geniş yeşil aura (Kaplumbağa Kalkanı).</summary>
         TurtleAura,
+        // SHA-260: alt sınıf güçlendirmelerinin 3. seviye görselleri (değerler asset'lerde int: yenisi sona).
+        /// <summary>Karakterin dört çaprazında sırayla parlayan küçük kılıç savurmaları (Kasırga).</summary>
+        WhirlSlashes,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

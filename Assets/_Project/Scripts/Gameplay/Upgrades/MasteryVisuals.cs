@@ -12,7 +12,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     /// dönen rüzgâr. Görseller kodla çizilir (MasteryArt), gerekince oluşturulur.
     /// </summary>
     [RequireComponent(typeof(PlayerUpgrades))]
-    public class MasteryVisuals : MonoBehaviour
+    public partial class MasteryVisuals : MonoBehaviour
     {
         public const int WindStreakCount = 3;
         /// <summary>Aura: gövdenin 8 yöne kaydırılmış silueti, iç ve dış halka.</summary>
@@ -114,6 +114,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             if (windRoot != null)
                 windRoot.gameObject.SetActive(windy);
 
+            RefreshFighter();
             Tick(0f);
         }
 
@@ -149,6 +150,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     wind[i].sortingOrder = WindInFront(angle) ? order + 3 : order - 1;
                 }
             }
+
+            TickFighter(order);
         }
 
         /// <summary>Nefes: 0 (nefes verilmiş, aura dar ve soluk) ile 1 (nefes alınmış, geniş ve parlak) arası, yumuşak.</summary>
@@ -242,7 +245,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
     }
 
     /// <summary>Son tier efektlerinin görselleri: keskin piksel kenarlı, birkaç saydamlık kademesi; bir kez çizilir.</summary>
-    public static class MasteryArt
+    public static partial class MasteryArt
     {
         /// <summary>Halka yarıçapı (piksel): rüzgâr çizgisi bu yarıçapta, +x yönünde ortalanmış bir yay.</summary>
         public const int WindRadius = 30;
