@@ -464,30 +464,17 @@ namespace ShardsOfTheRealm.UI
         {
             const float rowHeight = 124f;
             const float headerHeight = 96f;
-            var soundHeight = headerHeight + 4f * rowHeight + PanelPad;
-            var displayHeight = headerHeight + rowHeight + PanelPad;
-            var gap = 24f;
+            // SHA-255: telefonda yalnız Ana Ses ve Müzik; HUD ölçeği yok (telefonda HUD hep kurulumdaki boyda).
+            var soundHeight = headerHeight + 2f * rowHeight + PanelPad;
             var stack = HudFactory.Rect(page, "Stack", new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(MobileContentWidth, soundHeight + gap + displayHeight));
+                new Vector2(MobileContentWidth, soundHeight));
             stack.gameObject.AddComponent<FitInParent>().Size = stack.sizeDelta;
 
             var sound = MobileSettingsPanel(stack, "Sound", "settings.section.sound", 0f, soundHeight);
             masterSlider = MobileSlider(sound, "Master", "settings.master", -headerHeight);
-            effectsSlider = MobileSlider(sound, "Effects", "settings.effects", -headerHeight - rowHeight);
-            enemiesSlider = MobileSlider(sound, "Enemies", "settings.enemies", -headerHeight - 2f * rowHeight);
-            musicSlider = MobileSlider(sound, "Music", "settings.music", -headerHeight - 3f * rowHeight);
+            musicSlider = MobileSlider(sound, "Music", "settings.music", -headerHeight - rowHeight);
             Listen(masterSlider, v => AudioPrefs.Master = v);
-            Listen(effectsSlider, v => AudioPrefs.Effects = v);
-            Listen(enemiesSlider, v => AudioPrefs.Enemies = v);
             Listen(musicSlider, v => AudioPrefs.Music = v);
-
-            var display = MobileSettingsPanel(stack, "Display", "settings.section.display", -(soundHeight + gap), displayHeight);
-            hudScaleSlider = MobileSlider(display, "HudScale", "settings.hud_scale", -headerHeight);
-            hudScaleSlider.onValueChanged.AddListener(v =>
-            {
-                DisplaySettings.HudScale = Mathf.Lerp(DisplaySettings.HudScaleMin, DisplaySettings.HudScaleMax, v);
-                ShowHudScale();
-            });
             stack.GetComponent<FitInParent>().Fit();
             RefreshDisplaySettings();
         }

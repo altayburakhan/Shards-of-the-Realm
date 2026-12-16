@@ -25,7 +25,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>HUD ölçeği çarpanı (1 = kurulumdaki boy).</summary>
         public static float HudScale
         {
-            get => Mathf.Clamp(PlayerPrefs.GetFloat(HudScaleKey, 1f), HudScaleMin, HudScaleMax);
+            // Telefonda ayarı yok (SHA-255): eskiden değiştirilmiş olsa da kurulumdaki boy.
+            get => Core.PlatformInfo.IsMobile ? 1f : Mathf.Clamp(PlayerPrefs.GetFloat(HudScaleKey, 1f), HudScaleMin, HudScaleMax);
             set
             {
                 PlayerPrefs.SetFloat(HudScaleKey, Mathf.Clamp(value, HudScaleMin, HudScaleMax));

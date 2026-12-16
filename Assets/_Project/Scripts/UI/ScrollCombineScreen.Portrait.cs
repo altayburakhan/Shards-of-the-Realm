@@ -20,9 +20,9 @@ namespace ShardsOfTheRealm.UI
         private const float PortraitCanvasWidth = 400f;
         private const float PortraitScreenMargin = 30f;
         private const float PortraitArtUnit = 2f;
-        private const int PortraitInk = 13;
+        private const int PortraitInk = 12;
         private const int PortraitMinInk = 10;
-        private const int PortraitTitle = 20;
+        private const int PortraitTitle = 18;
         private const int PortraitHeading = 14;
         private const int PortraitCardName = 10;
         private const int PortraitColumns = 4;
@@ -38,7 +38,7 @@ namespace ShardsOfTheRealm.UI
         private const float PortraitSkipHeight = 42f;
         private const float PortraitButtonWidth = 296f;
         private const float PortraitButtonGap = 8f;
-        private const int PortraitButtonText = 15;
+        private const int PortraitButtonText = 14;
 
         /// <summary>Telefon düzeni mi (Awake'te belirlenir).</summary>
         private bool portrait;

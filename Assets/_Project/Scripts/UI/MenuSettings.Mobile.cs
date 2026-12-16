@@ -49,7 +49,8 @@ namespace ShardsOfTheRealm.UI
             panel = dim.gameObject;
             HudFactory.Fill(dim, "Dim", new Color(0f, 0f, 0f, 0.6f)).raycastTarget = true;
 
-            var height = MobileTop + 4f * MobileRowHeight + 2f * MobileLanguageHeight + MobilePad + MobileBottom;
+            // SHA-255: telefonda yalnız Ana Ses ve Müzik (efekt / düşman sesi ayrımı gereksizdi).
+            var height = MobileTop + 2f * MobileRowHeight + 2f * MobileLanguageHeight + MobilePad + MobileBottom;
             var window = HudFactory.Rect(dim, "Window", new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(MobileWindowWidth, height));
             var body = ChunkyArt.Plate(window, "Body", MobileArtUnit);
@@ -82,11 +83,11 @@ namespace ShardsOfTheRealm.UI
             var width = MobileWindowWidth - 2f * MobilePad;
             masterSlider = MobileSlider(window, "Master", "settings.master", -MobileTop, width);
             musicSlider = MobileSlider(window, "Music", "settings.music", -MobileTop - MobileRowHeight, width);
-            effectsSlider = MobileSlider(window, "Effects", "settings.effects", -MobileTop - 2f * MobileRowHeight, width);
-            enemiesSlider = MobileSlider(window, "Enemies", "settings.enemies", -MobileTop - 3f * MobileRowHeight, width);
+            effectsSlider = null;
+            enemiesSlider = null;
 
             // Dil: solda adı, sağda dili sırayla değiştiren mor düğme (dilin adı üstünde).
-            var languageTop = -MobileTop - 4f * MobileRowHeight - MobilePad * 0.5f;
+            var languageTop = -MobileTop - 2f * MobileRowHeight - MobilePad * 0.5f;
             var row = HudFactory.Rect(window, "Language", new Vector2(0.5f, 1f), new Vector2(0f, languageTop),
                 new Vector2(width, MobileLanguageHeight));
             row.pivot = new Vector2(0.5f, 1f);

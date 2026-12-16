@@ -72,6 +72,7 @@ namespace ShardsOfTheRealm.UI
             MoveStick = BuildMoveStick(root);
             BuildButtons(root);
             MenuButton(root);
+            CharacterButton(root);
             ApplyLayout();
             if (PlatformInfo.IsPortrait)
                 ApplyPortraitLayout();
@@ -402,6 +403,51 @@ namespace ShardsOfTheRealm.UI
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(OpenPause);
             PressBounce.Add(rect.gameObject, face, ChunkyArt.LipPixels * size / ChunkyArt.RoundPixels * 0.5f);
+        }
+
+        /// <summary>Karakter düğmesinin yarıçapı ve sol alt köşeden uzaklığı (tuval birimi).</summary>
+        public const float CharacterButtonRadius = 24f;
+        public static readonly Vector2 CharacterButtonPosition = new Vector2(34f, 34f);
+
+        /// <summary>
+        /// Sol altta Karakter düğmesi (SHA-255): duraklatma penceresinden taşındı. Kahraman simgesi (sekme çubuğundaki);
+        /// basınca oyun menüsü envanterde açılır (menü oyunu durdurur). Yürüme bölgesinin üstünde, köşede.
+        /// </summary>
+        private void CharacterButton(RectTransform root)
+        {
+            var size = CharacterButtonRadius * 2f;
+            var rect = HudFactory.Rect(root, "Character", Vector2.zero, Vector2.zero, Vector2.one * size);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            var canvas = root.GetComponentInParent<Canvas>();
+            var scale = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+            rect.anchoredPosition = CharacterButtonPosition + new Vector2(Screen.safeArea.xMin / scale, Screen.safeArea.yMin / scale);
+            built.Add(rect.gameObject);
+            var fill = Circle(rect, "Fill", CharacterButtonRadius, Color.clear);
+            fill.raycastTarget = true;
+            var face = ChunkyArt.Face(rect, Vector2.one * size, ChunkyArt.Violet, true, size / ChunkyArt.RoundPixels);
+            var gameMenu = FindFirstObjectByType<GameMenu>(FindObjectsInactive.Include);
+            var sprite = gameMenu != null ? gameMenu.TabIcon(GameMenu.Tab.Inventory) : null;
+            if (sprite != null)
+            {
+                var icon = HudFactory.Icon(face, "Icon", sprite, Vector2.one * size * 0.62f);
+                icon.raycastTarget = false;
+                icon.rectTransform.anchoredPosition = new Vector2(0f, size * 0.07f);
+            }
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = fill;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(OpenCharacter);
+            PressBounce.Add(rect.gameObject, face, ChunkyArt.LipPixels * size / ChunkyArt.RoundPixels * 0.5f);
+        }
+
+        /// <summary>Oyun menüsünü envanterde açar (oyun başka bir ekranla durmuşsa açılmaz).</summary>
+        public void OpenCharacter()
+        {
+            if (Time.timeScale <= 0f)
+                return;
+            var gameMenu = FindFirstObjectByType<GameMenu>(FindObjectsInactive.Include);
+            if (gameMenu != null && !gameMenu.IsOpen)
+                gameMenu.Open(GameMenu.Tab.Inventory);
         }
 
         /// <summary>Oyunu durdurur: duraklatma penceresi (yoksa oyun menüsü).</summary>

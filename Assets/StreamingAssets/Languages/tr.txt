@@ -550,37 +550,37 @@ meta.star_heart.description = +%{0} azami can
 # Parşömenler
 # ------------------------------------------------------------
 scroll.blood_moon.name = Kan Ayı Parşömeni
-scroll.blood_moon.description = Düşmanlar %{0} hızlı, %{1} güçlü, %{2} dayanıklı. Temizleyince özellik küresi kazanırsın.
+scroll.blood_moon.description = Düşmanlar %{0} hızlı, %{1} güçlü, %{2} dayanıklı. Ödül: özellik küresi.
 scroll.bone_legion.name = Kemik Ordusu Parşömeni
-scroll.bone_legion.description = Yalnızca ölümsüz düşmanlar gelir, kalabalıklardır. Temizleyince garanti parça kazanırsın.
+scroll.bone_legion.description = Yalnız ölümsüzler gelir, kalabalık. Ödül: garanti parça.
 scroll.darkness.name = Karanlık Parşömeni
-scroll.darkness.description = Işıklar söner; düşmanlar {0} kat altın düşürür.
+scroll.darkness.description = Işıklar söner. Düşmanlar {0} kat altın düşürür.
 scroll.exploration.name = Keşif Parşömeni
-scroll.exploration.description = Geniş, dallanan bir bölge. Harita açık. {0} yadigârı bul: her biri güç verir, hepsi birlikte ganimet kasasını açar.
+scroll.exploration.description = Geniş bölge, harita açık. {0} yadigâr bul: her biri güç verir, hepsi kasayı açar.
 scroll.giant_hunt.name = Dev Avı Parşömeni
-scroll.giant_hunt.description = Az düşman, hepsi elit. Temizleyince garanti parça kazanırsın.
+scroll.giant_hunt.description = Az düşman, hepsi elit. Ödül: garanti parça.
 scroll.gold_rush.name = Altın Ateşi Parşömeni
-scroll.gold_rush.description = Süre sınırı! Yetişirsen altın ve garanti parça kazanırsın.
+scroll.gold_rush.description = Süre sınırı. Yetişirsen ödül: altın ve garanti parça.
 scroll.mystery.name = Gizem Parşömeni
-scroll.mystery.description = Gizli geçit ve tuzak artar. Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü {0} kat.
+scroll.mystery.description = Daha çok gizli geçit ve tuzak, gizemli sandıklar. Kehanet Taşı rastgele bir kural getirir, ödülü {0} kat.
 scroll.treasure.name = Hazine Parşömeni
-scroll.treasure.description = Ekstra sandık ve ganimet olasılığını artırır; daha az düşman ve tuzak.
+scroll.treasure.description = Daha çok sandık ve ganimet, daha az düşman ve tuzak.
 scroll.war.name = Savaş Parşömeni
-scroll.war.description = Düşman yoğunluğunu ve tuzakları artırır, çukurları azaltır. Düşmanlar %{0} güçlü, %{1} dayanıklı.
+scroll.war.description = Daha çok düşman ve tuzak, daha az çukur. Düşmanlar %{0} güçlü, %{1} dayanıklı.
 
 # ------------------------------------------------------------
 # Sinerjiler
 # ------------------------------------------------------------
 synergy.dangerous_labyrinth.name = Tehlikeli Labirent
-synergy.dangerous_labyrinth.description = Büyük, dallanan bir bölge. Öldürülemeyen bir Gölge Avcı seni kovalar; {0} vuruşta çekilir, altın düşürür.
+synergy.dangerous_labyrinth.description = Büyük labirent. Öldürülemeyen Gölge Avcı peşinde; {0} vuruşta çekilir ve altın düşürür.
 synergy.dangerous_mystery.name = Tehlikeli Gizem
-synergy.dangerous_mystery.description = Daha çok elit ve bir Lanetli Arena: {0} dalga. Ödül: en az yeşil bir silah ve {1} altın.
+synergy.dangerous_mystery.description = Daha çok elit ve {0} dalgalı Lanetli Arena. Ödül: en az yeşil silah ve {1} altın.
 synergy.guarded_treasure.name = Korunan Hazine
-synergy.guarded_treasure.description = Her sandığı elit bir muhafız bekler. Ödül: en az yeşil bir parça.
+synergy.guarded_treasure.description = Her sandığı elit bir muhafız korur. Ödül: en az yeşil parça.
 synergy.hidden_riches.name = Saklı Zenginlik
-synergy.hidden_riches.description = Yadigârlar harita parçası olur ({0} altın). Hepsi saklı sandığı gösterir.
+synergy.hidden_riches.description = Yadigârlar harita parçası olur ({0} altın); hepsi saklı sandığı gösterir.
 synergy.lost_ruins.name = Kayıp Harabeler
-synergy.lost_ruins.description = Birbirine bağlı ışınlanma kapıları. En uzak kapının yanında bir sandık.
+synergy.lost_ruins.description = Birbirine bağlı ışınlanma kapıları; en uzaktakinin yanında sandık.
 
 # ------------------------------------------------------------
 # Kamp
@@ -1169,15 +1169,15 @@ scrolls.skip = Parşömensiz Devam
 scrolls.inventory = Envanter
 scrolls.selected = Seçilenler
 scrolls.effects = Etkiler
-scrolls.hint_no_selection = Birleştirmek için {0} ile {1} arası parşömen seç.
-scrolls.hint_one_more = En az bir parşömen daha seç.
-scrolls.no_change = (ayarlarda değişiklik yok)
+scrolls.hint_no_selection = {0}-{1} parşömen seç.
+scrolls.hint_one_more = Bir parşömen daha seç.
+scrolls.no_change = Değişiklik yok
 scrolls.rule_short = Kural: {0}
 scrolls.rule_line = {0}: {1}
 scrolls.synergy_short = Sinerji: {0}
-scrolls.synergy_line = Sinerji: {0} - {1}
+scrolls.synergy_line = Sinerji: {0} · {1}
 scrolls.change_line = {0}: {1} → {2}
-scrolls.guide_title = Sinerjiler (birlikte ek etki verir):
+scrolls.guide_title = Sinerjiler
 scrolls.guide_line = {0}: {1}
 scrolls.near_line = + {0} eklersen: {1}
 scrolls.near_missing = (elinde yok)
@@ -1256,13 +1256,13 @@ rule.name.blood_moon = Kan Ayı
 rule.name.gold_rush = Altın Ateşi
 rule.name.relics = Kayıp Yadigârlar
 rule.name.mystery = Bilinmeyen
-rule.description.darkness = Işıklar söner; düşmanlar {0} kat altın düşürür.
-rule.description.giant_hunt = Az düşman, hepsi elit. Temizleyince garanti parça.
-rule.description.bone_legion = Yalnızca ölümsüzler, kalabalıklar. Temizleyince garanti parça.
-rule.description.blood_moon = Düşmanlar %{0} hızlı, %{1} güçlü, %{2} dayanıklı. Temizleyince özellik küresi.
-rule.description.gold_rush = Süre sınırı! Yetişirsen altın ve garanti parça.
-rule.description.relics = Harita açık. {0} yadigârı bul: her biri güç verir, hepsi birlikte kasayı açar.
-rule.description.mystery = Sandıklar gizemli. Kehanet Taşı'na dokunursan rastgele bir kural gelir, ödülü {0} kat.
+rule.description.darkness = Işıklar söner. Düşmanlar {0} kat altın düşürür.
+rule.description.giant_hunt = Az düşman, hepsi elit. Ödül: garanti parça.
+rule.description.bone_legion = Yalnız ölümsüzler, kalabalık. Ödül: garanti parça.
+rule.description.blood_moon = Düşmanlar %{0} hızlı, %{1} güçlü, %{2} dayanıklı. Ödül: özellik küresi.
+rule.description.gold_rush = Süre sınırı. Yetişirsen ödül: altın ve garanti parça.
+rule.description.relics = Harita açık. {0} yadigâr bul: her biri güç verir, hepsi kasayı açar.
+rule.description.mystery = Gizemli sandıklar. Kehanet Taşı rastgele bir kural getirir, ödülü {0} kat.
 
 # ------------------------------------------------------------
 # Lanetler

@@ -139,6 +139,8 @@ namespace ShardsOfTheRealm.UI
 
         private static void Show(Slider slider, float value)
         {
+            if (slider == null)
+                return;
             slider.SetValueWithoutNotify(value);
             MenuWidgets.ShowPercent(slider);
         }
@@ -184,6 +186,8 @@ namespace ShardsOfTheRealm.UI
 
         private static void Listen(Slider slider, System.Action<float> save)
         {
+            if (slider == null)
+                return;
             slider.onValueChanged.RemoveAllListeners();
             slider.onValueChanged.AddListener(v =>
             {

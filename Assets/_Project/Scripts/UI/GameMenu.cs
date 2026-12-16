@@ -326,6 +326,9 @@ namespace ShardsOfTheRealm.UI
         [SerializeField] private Sprite barSprite;
         [SerializeField] private Sprite barSocket;
         [SerializeField] private Sprite[] barIcons = new Sprite[0];
+
+        /// <summary>Sekmenin simgesi (sekme çubuğundaki; yoksa null).</summary>
+        public Sprite TabIcon(Tab tab) => (int)tab < barIcons.Length ? barIcons[(int)tab] : null;
         [Tooltip("Envanterde ve ayrıntı kartında eşya simgesinin ahşap çerçevesi (boşsa düz kutu).")]
         [SerializeField] private Sprite itemFrame;
         [Tooltip("Ekipman yuvalarının arkasındaki insan silueti (PixelLab).")]
@@ -1715,14 +1718,18 @@ namespace ShardsOfTheRealm.UI
 
         public void RefreshSettings()
         {
-            masterSlider.SetValueWithoutNotify(AudioPrefs.Master);
-            effectsSlider.SetValueWithoutNotify(AudioPrefs.Effects);
-            enemiesSlider.SetValueWithoutNotify(AudioPrefs.Enemies);
-            musicSlider.SetValueWithoutNotify(AudioPrefs.Music);
-            MenuWidgets.ShowPercent(masterSlider);
-            MenuWidgets.ShowPercent(effectsSlider);
-            MenuWidgets.ShowPercent(enemiesSlider);
-            MenuWidgets.ShowPercent(musicSlider);
+            // Telefonda efekt ve düşman sesi kaydırıcısı yok (SHA-255).
+            void Show(Slider slider, float value)
+            {
+                if (slider == null)
+                    return;
+                slider.SetValueWithoutNotify(value);
+                MenuWidgets.ShowPercent(slider);
+            }
+            Show(masterSlider, AudioPrefs.Master);
+            Show(effectsSlider, AudioPrefs.Effects);
+            Show(enemiesSlider, AudioPrefs.Enemies);
+            Show(musicSlider, AudioPrefs.Music);
             RefreshDisplaySettings();
         }
 
@@ -2533,6 +2540,8 @@ namespace ShardsOfTheRealm.UI
 
         private static void Listen(Slider slider, System.Action<float> save)
         {
+            if (slider == null)
+                return;
             slider.onValueChanged.RemoveAllListeners();
             slider.onValueChanged.AddListener(v =>
             {

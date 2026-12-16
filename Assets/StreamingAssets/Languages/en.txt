@@ -548,37 +548,37 @@ meta.star_heart.description = +{0}% max health
 # Scrolls
 # ------------------------------------------------------------
 scroll.blood_moon.name = Blood Moon Scroll
-scroll.blood_moon.description = Enemies are {0}% faster, hit {1}% harder and have {2}% more health. Clear the floor for a trait orb.
+scroll.blood_moon.description = Enemies are {0}% faster, {1}% stronger and {2}% tougher. Reward: trait orb.
 scroll.bone_legion.name = Bone Legion Scroll
-scroll.bone_legion.description = Undead only, and lots of them. Clear the floor for a guaranteed item.
+scroll.bone_legion.description = Undead only, in large numbers. Reward: guaranteed item.
 scroll.darkness.name = Darkness Scroll
-scroll.darkness.description = The lights go out; enemies drop {0}× gold.
+scroll.darkness.description = The lights go out. Enemies drop {0}× gold.
 scroll.exploration.name = Exploration Scroll
-scroll.exploration.description = A wide, branching area. The map is revealed. Find {0} relics: each grants power, together they open the vault.
+scroll.exploration.description = Wide area, map revealed. Find {0} relics: each grants power, all of them open the vault.
 scroll.giant_hunt.name = Giant Hunt Scroll
-scroll.giant_hunt.description = Few enemies, all elites. Clear the floor for a guaranteed item.
+scroll.giant_hunt.description = Few enemies, all elites. Reward: guaranteed item.
 scroll.gold_rush.name = Gold Rush Scroll
-scroll.gold_rush.description = Time limit! Make it in time for gold and a guaranteed item.
+scroll.gold_rush.description = Time limit. Make it in time for gold and a guaranteed item.
 scroll.mystery.name = Mystery Scroll
-scroll.mystery.description = More secret passages and traps. Chests are mysterious. Touch the Oracle Stone for a random rule and a {0}× reward.
+scroll.mystery.description = More secret passages and traps, mysterious chests. The Oracle Stone brings a random rule with a {0}× reward.
 scroll.treasure.name = Treasure Scroll
-scroll.treasure.description = Raises the chance of chests and loot; fewer enemies and traps.
+scroll.treasure.description = More chests and loot, fewer enemies and traps.
 scroll.war.name = War Scroll
-scroll.war.description = More enemies and traps, fewer pits. Enemies hit {0}% harder and have {1}% more health.
+scroll.war.description = More enemies and traps, fewer pits. Enemies are {0}% stronger and {1}% tougher.
 
 # ------------------------------------------------------------
 # Synergies
 # ------------------------------------------------------------
 synergy.dangerous_labyrinth.name = Dangerous Labyrinth
-synergy.dangerous_labyrinth.description = A large, branching area. An unkillable Shadow Hunter chases you; it retreats after {0} hits and drops gold.
+synergy.dangerous_labyrinth.description = A large labyrinth. An unkillable Shadow Hunter hunts you; it retreats after {0} hits and drops gold.
 synergy.dangerous_mystery.name = Dangerous Mystery
-synergy.dangerous_mystery.description = More elites and a Cursed Arena: {0} waves. Reward: a green-or-better weapon and {1} gold.
+synergy.dangerous_mystery.description = More elites and a Cursed Arena of {0} waves. Reward: a green-or-better weapon and {1} gold.
 synergy.guarded_treasure.name = Guarded Treasure
-synergy.guarded_treasure.description = An elite guardian waits by every chest. Reward: a green-or-better item.
+synergy.guarded_treasure.description = An elite guardian protects every chest. Reward: a green-or-better item.
 synergy.hidden_riches.name = Hidden Riches
-synergy.hidden_riches.description = Relics become map pieces ({0} gold). Together they reveal the hidden chest.
+synergy.hidden_riches.description = Relics become map pieces ({0} gold); together they reveal the hidden chest.
 synergy.lost_ruins.name = Lost Ruins
-synergy.lost_ruins.description = Linked teleport gates. A chest waits by the farthest one.
+synergy.lost_ruins.description = Linked teleport gates; a chest waits by the farthest one.
 
 # ------------------------------------------------------------
 # Camp
@@ -1167,15 +1167,15 @@ scrolls.skip = Continue Without Scrolls
 scrolls.inventory = Inventory
 scrolls.selected = Selected
 scrolls.effects = Effects
-scrolls.hint_no_selection = Select {0} to {1} scrolls to combine.
-scrolls.hint_one_more = Select at least one more scroll.
-scrolls.no_change = (no change to the settings)
+scrolls.hint_no_selection = Pick {0}-{1} scrolls.
+scrolls.hint_one_more = Pick one more scroll.
+scrolls.no_change = No change
 scrolls.rule_short = Rule: {0}
 scrolls.rule_line = {0}: {1}
 scrolls.synergy_short = Synergy: {0}
-scrolls.synergy_line = Synergy: {0} - {1}
+scrolls.synergy_line = Synergy: {0} · {1}
 scrolls.change_line = {0}: {1} → {2}
-scrolls.guide_title = Synergies (extra effect together):
+scrolls.guide_title = Synergies
 scrolls.guide_line = {0}: {1}
 scrolls.near_line = + {0} more: {1}
 scrolls.near_missing = (you have none)
@@ -1254,13 +1254,13 @@ rule.name.blood_moon = Blood Moon
 rule.name.gold_rush = Gold Rush
 rule.name.relics = Lost Relics
 rule.name.mystery = The Unknown
-rule.description.darkness = The lights go out; enemies drop {0}× gold.
-rule.description.giant_hunt = Few enemies, all elites. Clear the floor for a guaranteed item.
-rule.description.bone_legion = Undead only, and lots of them. Clear the floor for a guaranteed item.
-rule.description.blood_moon = Enemies are {0}% faster, hit {1}% harder and have {2}% more health. Clear the floor for a trait orb.
-rule.description.gold_rush = Time limit! Make it in time for gold and a guaranteed item.
-rule.description.relics = The map is revealed. Find {0} relics: each grants power, together they open the vault.
-rule.description.mystery = Chests are mysterious. Touch the Oracle Stone for a random rule and a {0}× reward.
+rule.description.darkness = The lights go out. Enemies drop {0}× gold.
+rule.description.giant_hunt = Few enemies, all elites. Reward: guaranteed item.
+rule.description.bone_legion = Undead only, in large numbers. Reward: guaranteed item.
+rule.description.blood_moon = Enemies are {0}% faster, {1}% stronger and {2}% tougher. Reward: trait orb.
+rule.description.gold_rush = Time limit. Make it in time for gold and a guaranteed item.
+rule.description.relics = Map revealed. Find {0} relics: each grants power, all of them open the vault.
+rule.description.mystery = Mysterious chests. The Oracle Stone brings a random rule with a {0}× reward.
 
 # ------------------------------------------------------------
 # Curses

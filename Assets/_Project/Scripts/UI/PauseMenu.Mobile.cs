@@ -5,8 +5,8 @@ namespace ShardsOfTheRealm.UI
 {
     /// <summary>
     /// Telefonda duraklatma penceresi (SHA-175): sol üstteki tuşa basınca oyun durur ve ortada tek pencere açılır (yan
-    /// sütun yok): Oyuna Dön, Karakter, Ayarlar, Pes Et (SHA-236), Oyundan Çık. Karakter ve Ayarlar oyun menüsünü açar (envanter / ayarlar
-    /// sekmesinde; SHA-203: PC'nin küçük ses penceresi telefonda açılmaz); menü kapanınca bu pencereye dönülür.
+    /// sütun yok): Oyuna Dön, Ayarlar, Pes Et (SHA-236), Oyundan Çık. Ayarlar oyun menüsünü ayarlar sekmesinde açar
+    /// (SHA-203); menü kapanınca bu pencereye dönülür. Karakter (envanter) oyun ekranının sol altındaki düğmede (SHA-255).
     /// Sahnede kayıtlı üç düğmeli pencere telefonda gizlenir, bu pencere çalışırken kurulur (sahne kaydı gerekmez).
     /// </summary>
     public partial class PauseMenu
@@ -16,14 +16,15 @@ namespace ShardsOfTheRealm.UI
         // Ölçüler duraklatma tuvalinin biriminde (dikte 400 genişlik); çizim pikseli MobileArtUnit (oyun menüsünün
         // telefon sayfalarıyla aynı görünür boyda).
         private const float MobileArtUnit = 2f;
-        private const float MobileWidth = 330f;
-        private const float MobileButtonWidth = 270f;
-        private const float MobileButtonHeight = 54f;
-        private const float MobileButtonStep = 66f;
-        private const float MobileTop = 62f;
-        private const float MobileBottom = 26f;
-        private const int MobileTitleSize = 22;
-        private const int MobileFontSize = 17;
+        // SHA-255: düğmeler ve yazılar küçüldü, Karakter düğmesi oyun ekranının sol altına taşındı.
+        private const float MobileWidth = 280f;
+        private const float MobileButtonWidth = 224f;
+        private const float MobileButtonHeight = 44f;
+        private const float MobileButtonStep = 54f;
+        private const float MobileTop = 54f;
+        private const float MobileBottom = 22f;
+        private const int MobileTitleSize = 18;
+        private const int MobileFontSize = 13;
 
         /// <summary>Oyun menüsü bu pencereden açıldı: kapanınca duraklatma penceresi yeniden açılır.</summary>
         private bool returnToPause;
@@ -47,7 +48,6 @@ namespace ShardsOfTheRealm.UI
             var entries = new (string name, string key, bool gold)[]
             {
                 ("Resume", "pause.resume", true),
-                ("Character", "pause.character", false),
                 ("Settings", "settings.title", false),
                 ("Surrender", "pause.surrender", false),
                 ("MainMenu", "pause.quit", false),
@@ -94,11 +94,10 @@ namespace ShardsOfTheRealm.UI
                 buttons[i] = button;
             }
             resumeButton = buttons[0];
-            buttons[1].onClick.AddListener(() => OpenGameMenu(GameMenu.Tab.Inventory));
-            settingsButton = buttons[2];
-            surrenderButton = buttons[3];
+            settingsButton = buttons[1];
+            surrenderButton = buttons[2];
             surrenderButton.GetComponentInChildren<Text>().color = WarningText;
-            mainMenuButton = buttons[4];
+            mainMenuButton = buttons[3];
             mainMenuButton.GetComponentInChildren<Text>().color = WarningText;
             MobileButtons = buttons;
             SetMainMenuLabel();

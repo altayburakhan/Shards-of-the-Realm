@@ -26,9 +26,12 @@ namespace ShardsOfTheRealm.UI
         // Telefonda (SHA-219) kurallar ve sinerjiler levha üstünde, iri konturlu yazıyla; levha yazının boyuna göre uzar.
         public const float MobileCardWidth = 300f;
         public const float MobileCardPadding = 10f;
-        public const int MobileFontSize = 9;
+        // SHA-255: 9 / 11 punto uzun sinerji açıklamasında ekranı kaplıyordu.
+        public const int MobileFontSize = 7;
         /// <summary>Telefonda sinerjinin adı açıklamadan iri.</summary>
-        public const int MobileNameSize = 11;
+        public const int MobileNameSize = 8;
+        /// <summary>Telefonda yazı okunurken oyun durur; en az bu kadar sonra dokunmak kapatır.</summary>
+        public const float MobileHoldMinSeconds = 0.6f;
 
         [SerializeField] private RoomRuleDirector rules;
         [SerializeField] private Text title;
@@ -41,6 +44,17 @@ namespace ShardsOfTheRealm.UI
         private float showSeconds = ShowSeconds;
         private Image card;
         private bool mobile;
+
+        // Telefonda (SHA-255) bölüm kuralları / sinerjiler okunurken oyun durur: ekran açılınca başlar, süre dolunca ya da
+        // dokununca biter, yazı sonra solar.
+        private bool holdPending;
+        private bool holding;
+        private float holdStartedAt;
+        private float timeScaleBefore = 1f;
+        private Behaviour pausedInput;
+        private ScreenFader fader;
+
+        public bool IsHolding => holding;
 
         public string TitleText => title != null ? title.text : string.Empty;
         public string TimerText => timer != null ? timer.text : string.Empty;
@@ -168,8 +182,57 @@ namespace ShardsOfTheRealm.UI
             showSeconds = synergies.Length > 0 ? SynergyShowSeconds : ShowSeconds;
             shownAt = Time.time;
             announcement = string.Empty;
+            holdPending = mobile && Application.isPlaying && rulesText.Length > 0;
             Refresh(Time.time);
         }
+
+        /// <summary>Ekran açıldıysa ve oyun başka bir ekranla durmamışsa oyunu durdurur.</summary>
+        private void TryBeginHold()
+        {
+            if (!holdPending || holding)
+                return;
+            if (fader == null)
+                fader = FindFirstObjectByType<ScreenFader>();
+            if ((fader != null && !fader.IsClear) || Time.timeScale <= 0f)
+                return;
+            holdPending = false;
+            holding = true;
+            holdStartedAt = Time.unscaledTime;
+            timeScaleBefore = Time.timeScale;
+            Time.timeScale = 0f;
+            var reader = FindFirstObjectByType<Gameplay.Player.PlayerInputReader>();
+            pausedInput = reader != null && reader.enabled ? reader : null;
+            if (pausedInput != null)
+                pausedInput.enabled = false;
+        }
+
+        private void UpdateHold()
+        {
+            if (!holding)
+                return;
+            var since = Time.unscaledTime - holdStartedAt;
+            var pressed = UnityEngine.InputSystem.Pointer.current != null &&
+                          UnityEngine.InputSystem.Pointer.current.press.wasPressedThisFrame;
+            if (since < showSeconds && !(pressed && since >= MobileHoldMinSeconds))
+                return;
+            EndHold();
+            // Süre bittiği yerden solmaya başlar.
+            shownAt = Time.time - Mathf.Max(0f, showSeconds - FadeSeconds);
+        }
+
+        private void EndHold()
+        {
+            if (!holding)
+                return;
+            holding = false;
+            if (Time.timeScale <= 0f)
+                Time.timeScale = timeScaleBefore > 0f ? timeScaleBefore : 1f;
+            if (pausedInput != null)
+                pausedInput.enabled = true;
+            pausedInput = null;
+        }
+
+        private void OnDestroy() => EndHold();
 
         public void OnAnnounced(string message)
         {
@@ -178,13 +241,19 @@ namespace ShardsOfTheRealm.UI
             Refresh(Time.time);
         }
 
-        private void Update() => Refresh(Time.time);
+        private void Update()
+        {
+            TryBeginHold();
+            UpdateHold();
+            Refresh(Time.time);
+        }
 
         /// <summary>Yazıları ve saydamlığı zamana göre günceller (testlerde elle).</summary>
         public void Refresh(float now)
         {
             // Oyun duraklatılmışken (güç seçimi, parşömen ekranı) yazılar o ekranların başlığına binmesin.
-            var paused = Application.isPlaying && Time.timeScale <= 0f;
+            // Kendi durdurması (telefonda okuma) sürerken yazı görünür; ekran açılmayı beklerken gizli.
+            var paused = Application.isPlaying && Time.timeScale <= 0f && !holding;
             if (title != null)
             {
                 var announcing = announcement.Length > 0 && now - announcedAt < AnnounceSeconds;
@@ -192,6 +261,10 @@ namespace ShardsOfTheRealm.UI
                 var since = announcing ? now - announcedAt : now - shownAt;
                 var duration = announcing ? AnnounceSeconds : showSeconds;
                 var alpha = text.Length == 0 ? 0f : Mathf.Clamp01((duration - since) / FadeSeconds);
+                if (!announcing && holding)
+                    alpha = 1f;
+                else if (!announcing && holdPending)
+                    alpha = 0f;
                 title.text = text;
                 var color = title.color;
                 color.a = alpha;
