@@ -17,6 +17,8 @@ namespace ShardsOfTheRealm.UI
     public partial class CampScreen
     {
         private RectTransform materialInfo;
+        /// <summary>Malzeme kartının ekran yüksekliğine göre en büyük payı; içerik uzunsa kart içinde kaydırılır.</summary>
+        private const float InfoMaxScreenShare = 0.85f;
 
         private readonly struct InfoSizes
         {
@@ -178,7 +180,10 @@ namespace ShardsOfTheRealm.UI
                 Section(Loc.Get("material_info.melt"), null, Loc.Get("material_info.sure"), pictures);
             }
 
-            var height = -y + size.PadY;
+            var contentHeight = -y + size.PadY;
+            // Kart ekranın en çok %85'i kadar uzar; fazlası kartın içinde kaydırılır (SHA-264).
+            var maxHeight = smithyRoot.rect.height > 1f ? smithyRoot.rect.height * InfoMaxScreenShare : contentHeight;
+            var height = Mathf.Min(contentHeight, maxHeight);
             RectTransform panel;
             if (cardArt != null)
             {
@@ -192,10 +197,30 @@ namespace ShardsOfTheRealm.UI
             {
                 panel = SmithyPanel(materialInfo, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size.Width, height));
             }
-            content.SetParent(panel, false);
+            // Maskeli pencere çerçevenin kalın kenarını örtmesin diye yarım iç boşluk kadar içeride.
+            var inset = size.PadY * 0.5f;
+            var view = HudFactory.Rect(panel, "View", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            UiFactory.Stretch(view);
+            view.offsetMin = new Vector2(0f, inset);
+            view.offsetMax = new Vector2(0f, -inset);
+            view.gameObject.AddComponent<RectMask2D>();
+            HudFactory.Fill(view, "Catch", Color.clear).raycastTarget = true;
+            content.SetParent(view, false);
             content.anchorMin = content.anchorMax = content.pivot = new Vector2(0f, 1f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = new Vector2(size.Width, height);
+            content.anchoredPosition = new Vector2(0f, inset);
+            content.sizeDelta = new Vector2(size.Width, contentHeight);
+            if (contentHeight > height + 0.5f)
+            {
+                // Kaydırınca içeriğin üst/alt boşluğu da görünsün: pencere yüksekliği + iki inset kadar kayar.
+                content.anchoredPosition = Vector2.zero;
+                content.sizeDelta = new Vector2(size.Width, contentHeight - inset);
+                var scroll = view.gameObject.AddComponent<ScrollRect>();
+                scroll.content = content;
+                scroll.viewport = view;
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 20f;
+            }
             materialInfo.SetAsLastSibling();
         }
 

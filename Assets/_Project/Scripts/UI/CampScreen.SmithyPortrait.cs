@@ -93,6 +93,11 @@ namespace ShardsOfTheRealm.UI
         private RectTransform mBar;
         private Image mBarFill;
         private Text mCardBody;
+        /// <summary>Gövde yazısının maskeli penceresi: kart en uzun haline gelince taşan yazı burada kaydırılır.</summary>
+        private RectTransform mCardBodyView;
+        private ScrollRect mCardBodyScroll;
+        /// <summary>Demirci kartının en fazla uzayabileceği karo sayısı; ötesi gövdede kaydırılır.</summary>
+        private const int SmithyCardMaxTiles = 3;
         private readonly List<(Image icon, Text label)> mCost = new List<(Image, Text)>();
         private RectTransform mAction;
         private Button mActionButton;
@@ -725,7 +730,8 @@ namespace ShardsOfTheRealm.UI
             mCardContent = HudFactory.Rect(mCard, "Content", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             UiFactory.Stretch(mCardContent);
             mCardGroup = mCardContent.gameObject.AddComponent<CanvasGroup>();
-            mCardGroup.blocksRaycasts = false;
+            // Kart içindeki yazılar dokunmayı tutmaz; yalnız gövde penceresi kaydırma için tutar.
+            mCardGroup.blocksRaycasts = true;
 
             const float left = 56f;
             var width = size.x - left * 2f;
@@ -749,13 +755,23 @@ namespace ShardsOfTheRealm.UI
             mBarFill.rectTransform.anchorMax = new Vector2(0f, 1f);
             mBarFill.rectTransform.offsetMin = mBarFill.rectTransform.offsetMax = Vector2.zero;
 
-            mCardBody = HudFactory.Label(mCardContent, "Body", font, 17, TextAnchor.UpperLeft, CardText);
+            mCardBodyView = HudFactory.Rect(mCardContent, "BodyView", new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            Place(mCardBodyView, new Vector2(0f, 1f), new Vector2(left, -122f), new Vector2(width, 40f));
+            HudFactory.Fill(mCardBodyView, "Catch", Color.clear).raycastTarget = true;
+            mCardBodyView.gameObject.AddComponent<RectMask2D>();
+            mCardBody = HudFactory.Label(mCardBodyView, "Body", font, 17, TextAnchor.UpperLeft, CardText);
             mCardBody.supportRichText = true;
             mCardBody.horizontalOverflow = HorizontalWrapMode.Wrap;
             mCardBody.verticalOverflow = VerticalWrapMode.Overflow;
             mCardBody.lineSpacing = 1.1f;
-            Place(mCardBody.rectTransform, new Vector2(0f, 1f), new Vector2(left, -122f), new Vector2(width, 40f));
+            Place(mCardBody.rectTransform, new Vector2(0f, 1f), Vector2.zero, new Vector2(width, 40f));
             PixelTextEffect.Apply(mCardBody);
+            mCardBodyScroll = mCardBodyView.gameObject.AddComponent<ScrollRect>();
+            mCardBodyScroll.content = mCardBody.rectTransform;
+            mCardBodyScroll.viewport = mCardBodyView;
+            mCardBodyScroll.horizontal = false;
+            mCardBodyScroll.movementType = ScrollRect.MovementType.Clamped;
+            mCardBodyScroll.scrollSensitivity = 20f;
 
             for (var i = 0; i < 5; i++)
             {
@@ -832,18 +848,33 @@ namespace ShardsOfTheRealm.UI
         {
             const float left = 56f;
             var width = mCard.sizeDelta.x - left * 2f;
-            var body = mCardBody.rectTransform;
             var top = mBar.gameObject.activeSelf ? -136f : string.IsNullOrEmpty(mCardSub.text) ? -92f : -120f;
-            body.anchoredPosition = new Vector2(left, top);
-            var bodyHeight = string.IsNullOrEmpty(mCardBody.text) ? 0f : mCardBody.preferredHeight;
-            body.sizeDelta = new Vector2(width, bodyHeight);
-            var y = top - bodyHeight - 10f;
             // İki sütun; bir bedel yazısı yarım sütuna sığmıyorsa (uzun malzeme adı) hepsi tek sütun, alt alta (SHA-187).
             var columnWidth = width / 2f - 40f;
             var columns = 2;
+            var costCount = 0;
             foreach (var (_, label) in mCost)
-                if (label.enabled && label.preferredWidth > columnWidth)
-                    columns = 1;
+                if (label.enabled)
+                {
+                    costCount++;
+                    if (label.preferredWidth > columnWidth)
+                        columns = 1;
+                }
+            var costHeight = costCount > 0 ? ((costCount + columns - 1) / columns) * 34f : 0f;
+
+            // Gövde yazısı kartın en uzun halini aşarsa görünen kısım kesilir, kalanı parmakla kaydırılır (SHA-264).
+            var tile = CardTilePixels * CardScale;
+            var room = mCardBase + SmithyCardMaxTiles * tile - CardBottomPad - costHeight - 10f + top;
+            var body = mCardBody.rectTransform;
+            var fullHeight = string.IsNullOrEmpty(mCardBody.text) ? 0f : mCardBody.preferredHeight;
+            body.sizeDelta = new Vector2(width, fullHeight);
+            body.anchoredPosition = Vector2.zero;
+            var bodyHeight = Mathf.Min(fullHeight, Mathf.Max(40f, room));
+            mCardBodyView.anchoredPosition = new Vector2(left, top);
+            mCardBodyView.sizeDelta = new Vector2(width, bodyHeight);
+            mCardBodyScroll.StopMovement();
+            mCardBodyScroll.vertical = fullHeight > bodyHeight + 0.5f;
+            var y = top - bodyHeight - 10f;
             var shown = 0;
             for (var i = 0; i < mCost.Count; i++)
             {
@@ -857,9 +888,8 @@ namespace ShardsOfTheRealm.UI
                     new Vector2(columns == 1 ? width - 40f : columnWidth, 28f));
                 shown++;
             }
-            var end = -y + (shown > 0 ? ((shown + columns - 1) / columns) * 34f : 0f) + CardBottomPad;
-            var tile = CardTilePixels * CardScale;
-            var tiles = Mathf.Clamp(Mathf.CeilToInt((end - mCardBase) / tile - 0.01f), 0, 3);
+            var end = -y + costHeight + CardBottomPad;
+            var tiles = Mathf.Clamp(Mathf.CeilToInt((end - mCardBase) / tile - 0.01f), 0, SmithyCardMaxTiles);
             mCardTarget = mCardBase + tiles * tile;
         }
 
