@@ -63,6 +63,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         private float time;
 
         public SpriteRenderer HandGlow => handGlow;
+        /// <summary>Siluet malzemesi (görüntüyü tek renk çizer): başka efektler de kullanır (kalkan izi).</summary>
+        public Material SilhouetteMaterial => silhouetteMaterial;
         public GameObject HandLight => handLight;
         public IReadOnlyList<SpriteRenderer> Aura => aura;
         public bool AuraActive => auraRoot != null && auraRoot.gameObject.activeSelf;

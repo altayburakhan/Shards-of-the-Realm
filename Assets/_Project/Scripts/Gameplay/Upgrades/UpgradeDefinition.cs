@@ -59,6 +59,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         SpiritBlades,
         /// <summary>Ayakların altında, ritim yüküyle büyüyüp parlayan sarı aura (Savaş Ritmi).</summary>
         RhythmAura,
+        /// <summary>Fırlatılan kalkanın arkasında sönen altın hayalet kopyalar (Kalkan Fırlatma).</summary>
+        ShieldTrail,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

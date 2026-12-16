@@ -61,7 +61,14 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             bouncesLeft = Mathf.RoundToInt(Stat(PlayerStat.ShieldThrowBounces));
             damage = Mathf.Max(1, Mathf.RoundToInt(combat.AttackDamage * Mathf.Max(0.1f, Stat(PlayerStat.ShieldThrowDamage))));
             var art = combat.ShieldSprite != null ? combat.ShieldSprite : combat.SwordSprite;
-            FlyingBlade.Launch(transform.position, art, Color.white, null, body, target, Speed, Spin, 0f, transform, OnArrived);
+            var blade = FlyingBlade.Launch(transform.position, art, Color.white, null, body, target, Speed, Spin, 0f, transform, OnArrived);
+            // 3. seviye görseli (SHA-260): kalkanın arkasında sönen altın kopyalar.
+            if (upgrades != null && upgrades.HasMastery(MasteryVisual.ShieldTrail))
+            {
+                var trail = blade.gameObject.AddComponent<AfterimageTrail>();
+                if (TryGetComponent(out MasteryVisuals visuals))
+                    trail.Material = visuals.SilhouetteMaterial;
+            }
             SfxPlayer.Play(SfxId.SwordSwing, transform.position);
         }
 
