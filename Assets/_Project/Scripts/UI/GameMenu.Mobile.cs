@@ -153,9 +153,12 @@ namespace ShardsOfTheRealm.UI
                 }
                 button.onClick.AddListener(() =>
                 {
-                    if (CurrentTab != tab)
-                        SfxPlayer.Play(SfxId.UiClick);
-                    ShowTab(tab);
+                    SfxPlayer.Play(SfxId.UiClick);
+                    // Açık sekmenin düğmesine tekrar basmak menüyü kapatır: tek elle çarpıya uzanmak gerekmesin.
+                    if (CurrentTab == tab)
+                        Close();
+                    else
+                        ShowTab(tab);
                 });
                 tabButtons.Add(button);
             }
