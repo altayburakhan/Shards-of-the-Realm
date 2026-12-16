@@ -77,6 +77,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         AlchemySigil,
         /// <summary>Bel hizasında basık halkada dönen üç küçük mor küre; önden geçerken önde, arkadan geçerken arkada (Yörünge).</summary>
         OrbitMotes,
+        /// <summary>Gövdenin arkasında ayna gibi ters, yavaşça yana süzülen soluk mor yansıma (Ayna Rünü).</summary>
+        MirrorEcho,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>
