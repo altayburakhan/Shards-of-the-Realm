@@ -61,6 +61,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         RhythmAura,
         /// <summary>Fırlatılan kalkanın arkasında sönen altın hayalet kopyalar (Kalkan Fırlatma).</summary>
         ShieldTrail,
+        /// <summary>Kusursuz blokta genişleyen altın halka ve sekiz kollu ışık patlaması (Kusursuz Blok).</summary>
+        PerfectBurst,
     }
 
     /// <summary>Tier'lı yükseltmenin bir kademesi: değerleri ve açıklaması.</summary>

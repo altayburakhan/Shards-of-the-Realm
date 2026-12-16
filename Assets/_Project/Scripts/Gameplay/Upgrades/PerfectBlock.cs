@@ -93,6 +93,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
             {
                 var effects = GetComponent<EquipmentEffects>();
                 EquipmentVfx.Burst(center, Radius, WaveColor, effects != null ? effects.EffectMaterial : null);
+                // 3. seviye görseli (SHA-260): altın halka ve ışık patlaması.
+                if (upgrades != null && upgrades.HasMastery(MasteryVisual.PerfectBurst))
+                    BlockBurst.Spawn(center, Radius, effects != null ? effects.EffectMaterial : null);
                 SfxPlayer.Play(SfxId.ShieldBash, center);
             }
             return struck.Count;
