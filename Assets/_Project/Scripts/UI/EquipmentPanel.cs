@@ -132,7 +132,12 @@ namespace ShardsOfTheRealm.UI
                 return sections;
             tier = item.TierFor(tier);
             if (item.slot == EquipmentSlot.Weapon && item.damageType != DamageType.Physical)
+            {
                 sections.Stats.Add(Loc.Format("equipment.damage_type", Loc.Get(DamageTypes.Key(item.damageType))));
+                var trait = DescribeTypeTrait(item.damageType);
+                if (!string.IsNullOrEmpty(trait))
+                    sections.Stats.Add(trait);
+            }
             foreach (var modifier in item.ModifiersFor(tier, level))
             {
                 var line = DescribeModifier(modifier);
@@ -156,6 +161,30 @@ namespace ShardsOfTheRealm.UI
                     (IsKeyLine(line) ? sections.Abilities : sections.Stats).Add(line);
             }
             return sections;
+        }
+
+        /// <summary>Hasar tipinin kılıç vuruşundaki kendi etkisi (SHA-247, WeaponTypeTraits); fizikselde boş.</summary>
+        public static string DescribeTypeTrait(DamageType type)
+        {
+            switch (type)
+            {
+                case DamageType.Fire:
+                    return Loc.Format("type_trait.fire", Number(WeaponTypeTraits.FireSeconds), Percent(WeaponTypeTraits.FireFraction));
+                case DamageType.Water:
+                    return Loc.Format("type_trait.water", Percent(WeaponTypeTraits.WaterSlow), Number(WeaponTypeTraits.WaterSeconds));
+                case DamageType.Lightning:
+                    return Loc.Format("type_trait.lightning", Percent(WeaponTypeTraits.LightningChance), Percent(WeaponTypeTraits.LightningFraction));
+                case DamageType.Sound:
+                    return Loc.Format("type_trait.sound", Percent(WeaponTypeTraits.SoundChance), Number(WeaponTypeTraits.SoundStunSeconds));
+                case DamageType.Rot:
+                    return Loc.Format("type_trait.rot", Number(WeaponTypeTraits.RotSeconds), Percent(WeaponTypeTraits.RotFraction));
+                case DamageType.Poison:
+                    return Loc.Format("type_trait.poison", Number(WeaponTypeTraits.PoisonSeconds), Percent(WeaponTypeTraits.PoisonFraction));
+                case DamageType.Blood:
+                    return Loc.Format("type_trait.blood", Percent(WeaponTypeTraits.BloodLifesteal));
+                default:
+                    return null;
+            }
         }
 
         /// <summary>Tuşa bağlı yetenek satırı mı ("Z: ...", "R: ...")?</summary>

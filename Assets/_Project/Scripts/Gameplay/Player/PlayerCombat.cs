@@ -557,6 +557,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                 ignoresArmor, type));
             if (wasAlive && dealt > 0)
                 SfxPlayer.Play(SfxId.SwordHit, target.transform.position);
+            // Kılıcın hasar tipinin kendi vuruş etkisi (SHA-247).
+            if (wasAlive)
+                WeaponTypeTraits.Apply(gameObject, target, type, dealt);
             if (wasAlive)
                 HitLanded?.Invoke(target, direction.normalized, knockback, dealt);
             if (wasAlive && target.IsDead && target.CountsAsKill)
