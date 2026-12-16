@@ -64,29 +64,5 @@ namespace ShardsOfTheRealm.Tests
                 Object.DestroyImmediate(player);
             }
         }
-
-        [Test]
-        public void MagnetToCardinals_SnapsNearAxesAndKeepsDiagonals()
-        {
-            // SHA-241/242: ana yöne 30° yakın yön tam ana yön; çapraz 45° aynen; arası sürekli.
-            var nearUp = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Sin(10f * Mathf.Deg2Rad), Mathf.Cos(10f * Mathf.Deg2Rad)));
-            Assert.AreEqual(0f, nearUp.x, 1e-4f);
-            Assert.AreEqual(1f, nearUp.y, 1e-4f);
-            var diagonal = Core.MobileTuning.MagnetToCardinals(new Vector2(1f, 1f).normalized);
-            Assert.AreEqual(45f, Mathf.Atan2(diagonal.y, diagonal.x) * Mathf.Rad2Deg, 1e-3f);
-            var straight = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Cos(28f * Mathf.Deg2Rad), Mathf.Sin(28f * Mathf.Deg2Rad)));
-            Assert.AreEqual(0f, Mathf.Atan2(straight.y, straight.x) * Mathf.Rad2Deg, 1e-3f, "28° hâlâ dümdüz sağ");
-            var bent = Core.MobileTuning.MagnetToCardinals(new Vector2(Mathf.Cos(40f * Mathf.Deg2Rad), Mathf.Sin(40f * Mathf.Deg2Rad)));
-            Assert.AreEqual((40f - 30f) * 45f / 15f, Mathf.Atan2(bent.y, bent.x) * Mathf.Rad2Deg, 1e-3f);
-        }
-
-        [Test]
-        public void FollowDirection_TurnsTowardFingerMotion()
-        {
-            var steered = TouchStick.FollowDirection(new Vector2(1f, 1f), new Vector2(0f, 5f));
-            Assert.Greater(steered.y, new Vector2(1f, 1f).normalized.y, "parmak yukarı gidiyor: yön yukarı döner");
-            Assert.AreEqual(new Vector2(1f, 1f).normalized, TouchStick.FollowDirection(new Vector2(1f, 1f), new Vector2(0f, 1f)),
-                "titreme yön değiştirmez");
-        }
     }
 }

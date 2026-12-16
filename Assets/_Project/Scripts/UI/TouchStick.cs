@@ -23,16 +23,6 @@ namespace ShardsOfTheRealm.UI
 
         private Vector2 restPosition;
         private Vector2 origin;
-        private Vector2 lastLocal;
-
-        /// <summary>
-        /// Merkez parmağı izlerken yönün parmağın son hareketine ne kadar döneceği (SHA-241). Yoksa ilk dokunuştaki yana
-        /// sapma, parmak dümdüz çekilse de uzun süre çapraz yürüme olarak kalıyordu (33 birim sonra hâlâ 7°).
-        /// </summary>
-        public const float FollowSteer = 0.35f;
-
-        /// <summary>Bu kadar (tuval birimi) kısa hareket yönü çevirmez (titreme).</summary>
-        public const float MinSteerMotion = 2f;
         private int pointerId = int.MinValue;
         private string registeredPath;
 
@@ -104,7 +94,6 @@ namespace ShardsOfTheRealm.UI
             pointerId = eventData.pointerId;
             if (!ToLocal(eventData, out var local))
                 return;
-            lastLocal = local;
             if (floating && visual != null)
             {
                 visual.anchoredPosition = LocalToVisualParent(local);
@@ -155,19 +144,6 @@ namespace ShardsOfTheRealm.UI
         public static Vector2 ValueFor(Vector2 offset, float range) =>
             range <= 0f ? Vector2.zero : Vector2.ClampMagnitude(offset / range, 1f);
 
-        /// <summary>
-        /// Menzili aşan parmakta merkezin parmağa göre yönü: ofset yönü, parmağın son hareketine FollowSteer kadar döner
-        /// (SHA-241). Kısa hareket (titreme) yönü değiştirmez.
-        /// </summary>
-        public static Vector2 FollowDirection(Vector2 offset, Vector2 motion)
-        {
-            var direction = offset.normalized;
-            if (motion.sqrMagnitude < MinSteerMotion * MinSteerMotion)
-                return direction;
-            var steered = Vector2.Lerp(direction, motion.normalized, FollowSteer);
-            return steered.sqrMagnitude > 0.0001f ? steered.normalized : direction;
-        }
-
         private void Move(Vector2 local)
         {
             // Yüzen çubukta merkez parmağın peşinden gelir (SHA-199): parmak menzili aşınca merkez menzil uzaklığında
@@ -178,13 +154,10 @@ namespace ShardsOfTheRealm.UI
                 var offset = local - origin;
                 if (offset.sqrMagnitude > range * range)
                 {
-                    origin = local - FollowDirection(offset, local - lastLocal) * range;
+                    origin = local - offset.normalized * range;
                     visual.anchoredPosition = LocalToVisualParent(origin);
                 }
             }
-            // Son hareket, titreme birikmesin diye yalnız MinSteerMotion kadar ilerleyince yenilenir.
-            if ((local - lastLocal).sqrMagnitude >= MinSteerMotion * MinSteerMotion)
-                lastLocal = local;
             Value = ValueFor(local - origin, range);
             if (knob != null)
                 knob.anchoredPosition = Value * range;
