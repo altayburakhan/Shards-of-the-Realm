@@ -637,6 +637,7 @@ gamemenu.stat.damage = Damage
 gamemenu.stat.crit = Critical chance
 gamemenu.no_extras = No extra properties
 gamemenu.section.stats = Stats
+gamemenu.section.effects = Effects
 gamemenu.section.abilities = Abilities
 gamemenu.section.set_bonus = Set Bonus
 gamemenu.set_active = Active: sword and shield from the same set

@@ -34,7 +34,7 @@ MonoBehaviour:
   bagColumns: 6
   cellGap: 13
   countTextSize: 24
-  sheetTextScale: 2.2
+  sheetTextScale: 1.45
   sheetButtonHeight: 124
   sheetButtonTextSize: 40
   dragLift: 110

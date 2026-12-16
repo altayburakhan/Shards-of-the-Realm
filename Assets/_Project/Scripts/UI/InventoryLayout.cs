@@ -89,7 +89,7 @@ namespace ShardsOfTheRealm.UI
 
         [Header("Eşya kartı")]
         [Tooltip("Kartın özellik yazılarının büyütmesi.")]
-        public float sheetTextScale = 2.2f;
+        public float sheetTextScale = 1.45f;
         [Tooltip("Kartın Tak / Çıkar / At düğmelerinin yüksekliği.")]
         public float sheetButtonHeight = 124f;
         [Tooltip("Kart düğmelerinin yazı boyu.")]

@@ -48,10 +48,12 @@ namespace ShardsOfTheRealm.UI
             UiFactory.Stretch(face.rectTransform);
 
             // İçerik PC ayrıntı kutusuyla aynı (TipHeader / DescribeItem), sheetTextScale kat büyük.
-            sheetScaled = HudFactory.Rect(sheetCard, "Scaled", new Vector2(0.5f, 1f), new Vector2(0f, -SheetPad), new Vector2(TipWidth, 0f));
+            // SHA-254: yazı ölçüsü sheetTextScale; içerik kartın genişliğini doldurur (ölçek küçülünce gövde genişler).
+            var bodyWidth = SheetBodyWidth(layout);
+            sheetScaled = HudFactory.Rect(sheetCard, "Scaled", new Vector2(0.5f, 1f), new Vector2(0f, -SheetPad), new Vector2(bodyWidth, 0f));
             sheetScaled.pivot = new Vector2(0.5f, 1f);
             sheetScaled.localScale = Vector3.one * SheetScale(layout);
-            tipBody = HudFactory.Rect(sheetScaled, "Body", new Vector2(0f, 1f), Vector2.zero, new Vector2(TipWidth, 0f));
+            tipBody = HudFactory.Rect(sheetScaled, "Body", new Vector2(0f, 1f), Vector2.zero, new Vector2(bodyWidth, 0f));
             tipBody.pivot = new Vector2(0f, 1f);
             var vertical = tipBody.gameObject.AddComponent<VerticalLayoutGroup>();
             vertical.padding = new RectOffset(0, 0, 0, 0);
@@ -84,8 +86,9 @@ namespace ShardsOfTheRealm.UI
             dragGhost.enabled = false;
         }
 
-        private static float SheetScale(InventoryLayout layout) =>
-            Mathf.Min(layout.sheetTextScale, (MobileContentWidth - 8f) / TipWidth);
+        private static float SheetScale(InventoryLayout layout) => Mathf.Max(0.5f, layout.sheetTextScale);
+
+        private static float SheetBodyWidth(InventoryLayout layout) => (MobileContentWidth - 8f) / SheetScale(layout);
 
         private Button SheetButton(RectTransform parent, string name, Vector2 position, Vector2 size, ChunkyArt.Palette palette,
             int textSize, out Text label)

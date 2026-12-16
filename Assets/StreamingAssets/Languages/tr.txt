@@ -639,6 +639,7 @@ gamemenu.stat.damage = Hasar
 gamemenu.stat.crit = Kritik ihtimali
 gamemenu.no_extras = Ek özelliği yok
 gamemenu.section.stats = Özellikler
+gamemenu.section.effects = Etkiler
 gamemenu.section.abilities = Yetenekler
 gamemenu.section.set_bonus = Takım Bonusu
 gamemenu.set_active = Etkin: kılıç ve kalkan aynı takımdan

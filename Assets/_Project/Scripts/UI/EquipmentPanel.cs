@@ -85,7 +85,12 @@ namespace ShardsOfTheRealm.UI
             if (!string.IsNullOrEmpty(label))
                 lines.Add(label);
             var header = lines.Count;
+            if (sections.Type.HasValue)
+                lines.Add(Loc.Format("equipment.damage_type", Loc.Get(DamageTypes.Key(sections.Type.Value))));
+            if (!string.IsNullOrEmpty(sections.TypeTrait))
+                lines.Add(sections.TypeTrait);
             lines.AddRange(sections.Stats);
+            lines.AddRange(sections.Effects);
             lines.AddRange(sections.Abilities);
             // Takım bonusları en sonda.
             var partners = WearPartners(item);
@@ -111,7 +116,13 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Parçanın özellikleri bölüm bölüm: değerler, tuşlu/özel yetenekler (Z:, R:, kalkan vuruşu...) ve takım bonusu.</summary>
         public class ItemSections
         {
+            /// <summary>Kılıcın fiziksel olmayan hasar tipi (yoksa null) ve tipin vuruş etkisi (SHA-254: ayrı satır, simgeyle).</summary>
+            public DamageType? Type;
+            public string TypeTrait;
+            /// <summary>Kısa değerler ("Zırh +66"): aynı değerin eklemeleri birleştirilmiş.</summary>
             public readonly List<string> Stats = new List<string>();
+            /// <summary>Uzun etki cümleleri (tuşsuz).</summary>
+            public readonly List<string> Effects = new List<string>();
             public readonly List<string> Abilities = new List<string>();
             public readonly List<string> SetBonus = new List<string>();
         }
@@ -133,12 +144,10 @@ namespace ShardsOfTheRealm.UI
             tier = item.TierFor(tier);
             if (item.slot == EquipmentSlot.Weapon && item.damageType != DamageType.Physical)
             {
-                sections.Stats.Add(Loc.Format("equipment.damage_type", Loc.Get(DamageTypes.Key(item.damageType))));
-                var trait = DescribeTypeTrait(item.damageType);
-                if (!string.IsNullOrEmpty(trait))
-                    sections.Stats.Add(trait);
+                sections.Type = item.damageType;
+                sections.TypeTrait = DescribeTypeTrait(item.damageType);
             }
-            foreach (var modifier in item.ModifiersFor(tier, level))
+            foreach (var modifier in Merge(item.ModifiersFor(tier, level)))
             {
                 var line = DescribeModifier(modifier);
                 if (!string.IsNullOrEmpty(line))
@@ -149,7 +158,7 @@ namespace ShardsOfTheRealm.UI
                 sections.Abilities.Add(ability);
             var chest = item.chestChanceBonus + item.EffectValue(EquipmentEffect.ChestChance, tier);
             if (chest > 0f)
-                sections.Stats.Add(Loc.Format("equipment.second_chest", Percent(chest)));
+                sections.Effects.Add(Loc.Format("equipment.second_chest", Percent(chest)));
             foreach (EquipmentEffect effect in System.Enum.GetValues(typeof(EquipmentEffect)))
             {
                 var line = DescribeEffect(effect, item.EffectValue(effect, tier));
@@ -158,9 +167,56 @@ namespace ShardsOfTheRealm.UI
                 if (EquipmentEffectValue.IsSetBonus(effect))
                     sections.SetBonus.Add(line);
                 else
-                    (IsKeyLine(line) ? sections.Abilities : sections.Stats).Add(line);
+                    (IsKeyLine(line) ? sections.Abilities : sections.Effects).Add(line);
             }
             return sections;
+        }
+
+        /// <summary>
+        /// Aynı değerin eklemelerini birleştirir (temel + tier zırhı "Zırh +55", "Zırh +11" yerine "Zırh +66"): toplamalar
+        /// toplanır, çarpanlar çarpılır. Sıra ilk görülene göre.
+        /// </summary>
+        public static List<StatModifier> Merge(IEnumerable<StatModifier> modifiers)
+        {
+            var result = new List<StatModifier>();
+            foreach (var modifier in modifiers)
+            {
+                var index = result.FindIndex(m => m.stat == modifier.stat && m.operation == modifier.operation);
+                if (index < 0)
+                {
+                    result.Add(modifier);
+                    continue;
+                }
+                var merged = result[index];
+                merged.value = modifier.operation == StatOperation.Add ? merged.value + modifier.value : merged.value * modifier.value;
+                result[index] = merged;
+            }
+            return result;
+        }
+
+        /// <summary>Kısa değer satırını ada ve değere böler ("Zırh +66" → "Zırh", "+66"); bölünemezse false.</summary>
+        public static bool SplitStat(string line, out string name, out string value)
+        {
+            name = value = null;
+            if (string.IsNullOrEmpty(line))
+                return false;
+            var at = line.IndexOf(" +", System.StringComparison.Ordinal);
+            if (at < 0)
+                at = line.IndexOf(" -", System.StringComparison.Ordinal);
+            if (at <= 0)
+                return false;
+            name = line.Substring(0, at);
+            value = line.Substring(at + 1);
+            return true;
+        }
+
+        /// <summary>Tip etkisinin baştaki "Ateş: " kısmı olmadan (tip adı zaten yanında yazar).</summary>
+        public static string TraitBody(string trait)
+        {
+            if (string.IsNullOrEmpty(trait))
+                return trait;
+            var at = trait.IndexOf(": ", System.StringComparison.Ordinal);
+            return at > 0 && at < 16 ? Loc.Capitalize(trait.Substring(at + 2)) : trait;
         }
 
         /// <summary>Hasar tipinin kılıç vuruşundaki kendi etkisi (SHA-247, WeaponTypeTraits); fizikselde boş.</summary>

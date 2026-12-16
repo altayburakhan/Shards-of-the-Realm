@@ -187,6 +187,8 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Gövde yazısı (Fine birimi): 8 ekranda yarı boyda kalıyordu, telefonda ve dizüstünde okunmuyordu (SHA-75).</summary>
         private const int BodySize = 12;
         private const int HeadingSize = 20;
+        /// <summary>Ayrıntı kutusundaki eşya adı (SHA-254: 20 alt yazıya değiyordu).</summary>
+        private const int TipTitleSize = 17;
         /// <summary>Boş yuvanın adı ("Ayakkabı"): yuvarlak yuvaya sığsın diye gövdeden küçük.</summary>
         private const int SlotLabelSize = 10;
         private const int MinSlotLabelSize = 7;
@@ -1163,7 +1165,7 @@ namespace ShardsOfTheRealm.UI
         {
             tipTitle = title;
             var row = HudFactory.Rect(tipBody, "Header", new Vector2(0f, 1f), Vector2.zero, new Vector2(0f, TipIconBox));
-            Fixed(row, TipIconBox);
+            Fixed(row, TipIconBox + 6f);
             var box = HudFactory.Rect(row, "IconBox", new Vector2(0f, 1f), Vector2.zero, Vector2.one * TipIconBox);
             box.pivot = new Vector2(0f, 1f);
             InventoryStyle.SlotBackground(box, false, TipIconBox);
@@ -1176,33 +1178,43 @@ namespace ShardsOfTheRealm.UI
             image.enabled = icon != null;
             if (item != null)
                 FitIcon(image, item, TipIconBox);
-            var name = HudFactory.Label(row, "Title", font, HeadingSize, TextAnchor.UpperLeft, titleColor);
+            var name = HudFactory.Label(row, "Title", font, TipTitleSize, TextAnchor.UpperLeft, titleColor);
             name.text = title;
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
             // Uzun ad ("Rünbilimci Nişanı") alt satıra kayıp alt yazının üstüne biniyordu: sığana dek punto küçülür.
             while (name.fontSize > BodySize && name.preferredWidth > TipTitleWidth)
                 name.fontSize -= 4;
-            Stretch(name.rectTransform, TipIconBox + 10f, -6f, 22f);
+            Stretch(name.rectTransform, TipIconBox + 10f, -4f, 22f);
             var sub = HudFactory.Label(row, "Subtitle", font, BodySize, TextAnchor.UpperLeft, DimText);
             sub.supportRichText = true;
             sub.text = subtitle;
-            Stretch(sub.rectTransform, TipIconBox + 10f, -34f, 12f);
+            // Başlığın kuyruklu harfleri (ğ, ş) alt yazıya değmesin.
+            Stretch(sub.rectTransform, TipIconBox + 10f, -38f, 12f);
         }
 
         private void DescribeItem(RectTransform content, EquipmentDefinition item, EquipmentTier tier, bool worn,
             int level = ItemLevel.Max)
         {
             var sections = EquipmentPanel.Sections(item, tier, level);
-            if (sections.Stats.Count == 0 && sections.Abilities.Count == 0 && sections.SetBonus.Count == 0)
+            if (!sections.Type.HasValue && sections.Stats.Count == 0 && sections.Effects.Count == 0 &&
+                sections.Abilities.Count == 0 && sections.SetBonus.Count == 0)
             {
                 Paragraph(content, Loc.Get("gamemenu.no_extras"), DimText);
                 return;
             }
+            // SHA-254: hasar tipi simgesiyle tek satır, kısa değerler iki sütunlu tablo, uzun etkiler ayrı bölümde.
+            if (sections.Type.HasValue)
+                TypeRow(content, sections.Type.Value, EquipmentPanel.TraitBody(sections.TypeTrait));
             if (sections.Stats.Count > 0)
             {
                 Section(content, Loc.Get("gamemenu.section.stats"), SectionColor);
-                foreach (var line in sections.Stats)
-                    Bullet(content, line, BodyColor, EquipmentTiers.ColorOf(tier));
+                StatTable(content, sections.Stats, EquipmentTiers.ColorOf(item, tier));
+            }
+            if (sections.Effects.Count > 0)
+            {
+                Section(content, Loc.Get("gamemenu.section.effects"), SectionColor);
+                foreach (var line in sections.Effects)
+                    Bullet(content, NamedLine(line), BodyColor, EquipmentTiers.ColorOf(item, tier));
             }
             if (sections.Abilities.Count > 0)
             {
@@ -2730,6 +2742,102 @@ namespace ShardsOfTheRealm.UI
             Place(bullet.rectTransform, new Vector2(0f, 1f), new Vector2(4f, -1f), new Vector2(6f, 6f));
         }
 
+        /// <summary>
+        /// Kısa değerler iki sütunlu tablo: her hücrede solda ad (soluk), sağda değer (tier renginde). Hücreye sığmayan
+        /// satır tam genişlik kaplar.
+        /// </summary>
+        private void StatTable(RectTransform content, List<string> lines, Color valueColor)
+        {
+            var height = Mathf.Round(BodySize * 1.9f);
+            var width = content.rect.width > 0f ? content.rect.width : TipWidth;
+            var half = (width - StatCellGap) * 0.5f;
+            // Biri bile yarım hücreye sığmıyorsa hepsi tek sütun (karışık dizilim dağınık duruyordu).
+            var single = lines.Count == 1;
+            foreach (var line in lines)
+                if (EquipmentPanel.SplitStat(line, out var n, out var v) && StatWidth(n, v) > half - StatCellPad * 2f)
+                    single = true;
+            RectTransform row = null;
+            var column = 0;
+            foreach (var line in lines)
+            {
+                if (!EquipmentPanel.SplitStat(line, out var name, out var value))
+                {
+                    Bullet(content, line, BodyColor, valueColor);
+                    row = null;
+                    continue;
+                }
+                var wide = single;
+                if (row == null || column >= 2 || wide)
+                {
+                    row = HudFactory.Rect(content, "StatRow", new Vector2(0f, 1f), Vector2.zero, new Vector2(0f, height));
+                    Fixed(row, height);
+                    column = 0;
+                }
+                var cell = HudFactory.Rect(row, "Stat", new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+                cell.anchorMin = new Vector2(wide ? 0f : column * 0.5f, 0f);
+                cell.anchorMax = new Vector2(wide ? 1f : column * 0.5f + 0.5f, 1f);
+                cell.offsetMin = new Vector2(!wide && column == 1 ? StatCellGap * 0.5f : 0f, 1f);
+                cell.offsetMax = new Vector2(!wide && column == 0 ? -StatCellGap * 0.5f : 0f, -1f);
+                HudFactory.Fill(cell, "Back", new Color(1f, 1f, 1f, 0.05f));
+                var nameLabel = HudFactory.Label(cell, "Name", font, BodySize, TextAnchor.MiddleLeft, DimText);
+                nameLabel.text = name;
+                UiFactory.Stretch(nameLabel.rectTransform);
+                nameLabel.rectTransform.offsetMin = new Vector2(StatCellPad, 0f);
+                var valueLabel = HudFactory.Label(cell, "Value", font, BodySize, TextAnchor.MiddleRight, valueColor);
+                valueLabel.text = value;
+                UiFactory.Stretch(valueLabel.rectTransform);
+                valueLabel.rectTransform.offsetMax = new Vector2(-StatCellPad, 0f);
+                column = wide ? 2 : column + 1;
+            }
+        }
+
+        private const float StatCellGap = 6f;
+        private const float StatCellPad = 6f;
+
+        private Text statProbe;
+
+        /// <summary>Ad ve değerin yan yana kapladığı genişlik (görünmez ölçü yazısıyla).</summary>
+        private float StatWidth(string name, string value)
+        {
+            if (statProbe == null)
+            {
+                statProbe = HudFactory.Label(transform, "StatProbe", font, BodySize, TextAnchor.MiddleLeft, BodyColor);
+                statProbe.enabled = false;
+            }
+            statProbe.text = name + "  " + value;
+            return statProbe.preferredWidth;
+        }
+
+        /// <summary>Kılıcın hasar tipi: simge, tipin adı (altın) ve altında tipin vuruş etkisi.</summary>
+        private void TypeRow(RectTransform content, DamageType type, string trait)
+        {
+            var size = Mathf.Round(BodySize * 1.8f);
+            var iconSize = Mathf.Round(BodySize * 2.4f);
+            var row = HudFactory.Rect(content, "DamageType", new Vector2(0f, 1f), Vector2.zero, new Vector2(0f, size));
+            Fixed(row, size);
+            // Simge çizimlerinin kenarında boşluk var: satırdan biraz büyük çizilir.
+            var icon = HudFactory.Icon(row, "Icon", DamageTypeIcons.Icon(type), Vector2.one * iconSize);
+            Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(size * 0.5f, 0f), Vector2.one * iconSize);
+            var label = HudFactory.Label(row, "Label", font, BodySize, TextAnchor.MiddleLeft, TitleColor);
+            label.text = Loc.Format("equipment.damage_type", Loc.Get(DamageTypes.Key(type)));
+            UiFactory.Stretch(label.rectTransform);
+            label.rectTransform.offsetMin = new Vector2(size + 6f, 0f);
+            if (!string.IsNullOrEmpty(trait))
+                Indented(content, trait, BodyColor, size + 6f);
+        }
+
+        /// <summary>"Gölge Örtüsü: ..." gibi adlı etkide ad altın renkte.</summary>
+        private static string NamedLine(string line)
+        {
+            var at = line.IndexOf(": ", System.StringComparison.Ordinal);
+            if (at <= 0 || at > 28 || line.IndexOf('<') >= 0)
+                return line;
+            for (var i = 0; i < at; i++)
+                if (char.IsDigit(line[i]))
+                    return line;
+            return Colored(line.Substring(0, at + 1), TitleColor) + line.Substring(at + 1);
+        }
+
         /// <summary>Tuşlu yetenek satırı: solda tuşun harfi kutu içinde, yanında açıklama.</summary>
         private void KeyLine(RectTransform content, string key, string text)
         {
@@ -2765,7 +2873,7 @@ namespace ShardsOfTheRealm.UI
             label.supportRichText = true;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;
-            label.lineSpacing = 1.4f;
+            label.lineSpacing = 1.15f;
             label.text = text;
             return label;
         }
