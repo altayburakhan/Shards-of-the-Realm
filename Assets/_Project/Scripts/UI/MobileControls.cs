@@ -496,6 +496,7 @@ namespace ShardsOfTheRealm.UI
                 }
             }
             StylePlaque(canvas);
+            BuildStageProgress(canvas);
             if (panel == null)
                 return;
             // Yükseltme simgeleri duraklatma tuşunun sağında, satır dolunca alta iner (SHA-175: tuşla çakışıyordu);
@@ -509,6 +510,8 @@ namespace ShardsOfTheRealm.UI
                     var icons = rect.GetComponent<UpgradeIcons>();
                     if (icons != null)
                         icons.MaxPerRow = IconsPerRow;
+                    // SHA-249: telefonda sandık güçleri oyun ekranında gösterilmez (menüdeki Yetenekler sayfasında var).
+                    rect.gameObject.SetActive(false);
                 }
                 else if (rect.name == "CurseLabel")
                     rect.anchoredPosition = new Vector2(8f, CurseLabelTop);
@@ -544,6 +547,24 @@ namespace ShardsOfTheRealm.UI
         /// Sağ üstteki "Bölüm · Düşman · altın" levhası telefonda (SHA-189): ahşap şerit yerine koyu mor levha (ChunkyArt),
         /// yazılar iri ve kalın konturlu, para simgesi büyük. Bir kez uygulanır.
         /// </summary>
+        /// <summary>
+        /// SHA-249: "Bölüm 2 · Düşman: 5" yazısı yerine üst ortada bölüm ilerleme çubuğu; levhada yalnız altın kalır.
+        /// </summary>
+        private static void BuildStageProgress(Transform canvas)
+        {
+            var plaque = canvas.Find("RoomPlaque");
+            var label = plaque != null ? plaque.Find("Label") : null;
+            var run = Object.FindFirstObjectByType<World.DungeonRun>();
+            if (label == null || run == null)
+                return;
+            var font = label.GetComponent<Text>() is Text text ? text.font : null;
+            label.gameObject.SetActive(false);
+            var divider = plaque.Find("Divider");
+            if (divider != null)
+                divider.gameObject.SetActive(false);
+            StageProgressBar.Create(canvas, run, font);
+        }
+
         private static void StylePlaque(Transform canvas)
         {
             var plaque = canvas.Find("RoomPlaque") as RectTransform;
