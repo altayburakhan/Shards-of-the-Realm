@@ -24,6 +24,19 @@ namespace ShardsOfTheRealm.World
             return result;
         }
 
+        /// <summary>Malzemeyi yalnız elitken düşüren düşmanlar (elit goblin: Kan Damlası; SHA-259).</summary>
+        public static List<EnemyDefinition> EliteOnlyEnemies(CraftMaterial material)
+        {
+            var result = new List<EnemyDefinition>();
+            var index = BestiaryIndex.Current;
+            if (index == null)
+                return result;
+            foreach (var enemy in index.enemies)
+                if (enemy != null && MaterialDrops.EliteOnlyOf(enemy).Contains(material))
+                    result.Add(enemy);
+            return result;
+        }
+
         /// <summary>Sıradan bir düşmanın bu malzemeyi düşürme olasılığı (0..1).</summary>
         public static float NormalChance(EnemyDefinition enemy, CraftMaterial material, string classId)
         {
@@ -101,6 +114,8 @@ namespace ShardsOfTheRealm.World
                 chance = System.Math.Max(chance, MaterialDrops.EliteInsigniaChance);
             if (material == CraftMaterial.CrystalShard)
                 chance = System.Math.Max(chance, MaterialDrops.EliteCrystalChance);
+            if (EliteOnlyEnemies(material).Count > 0)
+                chance = System.Math.Max(chance, MaterialDrops.EliteOnlyChance);
             return chance;
         }
 

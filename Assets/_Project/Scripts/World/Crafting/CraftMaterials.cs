@@ -133,6 +133,8 @@ namespace ShardsOfTheRealm.World
         /// <summary>Elitin alt sınıf nişanı düşürme olasılığı (alt sınıf seçiliyse).</summary>
         public const float EliteInsigniaChance = 0.5f;
         public const float EliteCrystalChance = 0.08f;
+        /// <summary>Yalnız elitken düşen tür malzemesi olasılığı (elit goblin: Kan Damlası; SHA-259).</summary>
+        public const float EliteOnlyChance = 0.2f;
         public const int BossCrystalCount = 1;
         /// <summary>Sıradan düşmanın düşürdüğünde ağırlıklar: kendi türünün malzemesi, Ruh Özü, sınıf mührü.</summary>
         public const float FamilyWeight = 3f;
@@ -169,6 +171,15 @@ namespace ShardsOfTheRealm.World
                     Add(CraftMaterial.SwampEssence);
                     break;
             }
+            return result;
+        }
+
+        /// <summary>Düşman yalnız elitken düşürdüğü malzemeler (elit goblin: Kan Damlası; SHA-259).</summary>
+        public static List<CraftMaterial> EliteOnlyOf(EnemyDefinition enemy)
+        {
+            var result = new List<CraftMaterial>();
+            if (enemy != null && (enemy.tags & EnemyTags.Goblin) != 0)
+                result.Add(CraftMaterial.BloodDrop);
             return result;
         }
 
@@ -223,6 +234,9 @@ namespace ShardsOfTheRealm.World
                     drops.Add(new MaterialDrop(insignia.Value, Tier()));
                 if (rng.NextDouble() < EliteCrystalChance)
                     drops.Add(new MaterialDrop(CraftMaterial.CrystalShard, Tier()));
+                foreach (var only in EliteOnlyOf(enemy))
+                    if (rng.NextDouble() < EliteOnlyChance)
+                        drops.Add(new MaterialDrop(only, Tier()));
                 return drops;
             }
             if (rng.NextDouble() >= NormalChance)

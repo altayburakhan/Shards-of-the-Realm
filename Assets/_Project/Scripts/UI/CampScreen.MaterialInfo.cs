@@ -145,6 +145,8 @@ namespace ShardsOfTheRealm.UI
                     pictures.Add(elementIcon);
                 else if (family.Count > 0)
                     pictures = Pictures(family);
+                else
+                    pictures = Pictures(MaterialSources.EliteOnlyEnemies(material));
                 var note = element != EliteElement.None ? Loc.Get("material_info.elite." + element.ToString().ToLowerInvariant())
                     : null;
                 Section(Loc.Get("material_info.elites"), note, Loc.PercentText(eliteChance), pictures);
