@@ -164,6 +164,7 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case UpgradeEffect.ReflectShield:
                     if (GetComponent<ReflectShield>() == null)
                         gameObject.AddComponent<ReflectShield>();
+                    Push();
                     break;
                 case UpgradeEffect.ShieldThrow:
                     if (GetComponent<ShieldThrow>() == null)
@@ -232,6 +233,10 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 stats.Get(PlayerStat.BlockReflectDamage) + stats.Get(PlayerStat.BlockReflectMaxHealth) * health.Max);
             combat.CleaveFalloff = stats.Get(PlayerStat.CleaveFalloff);
             combat.AutoBlockChance = stats.Get(PlayerStat.AutoBlockChance);
+            // Telefonda Nöbetçi kartları otomatik kalkanı besler (PC'de blok elle, bunlar kullanılmaz).
+            combat.AutoPerfectChance = Mathf.Clamp01(TouchCombatAssist.PerfectChance + stats.Get(PlayerStat.PerfectBlockChance));
+            combat.AutoGuardArcBonus = Mathf.Max(0f, (stats.Get(PlayerStat.BlockArc) - combat.BaseBlockArc) / 2f);
+            combat.AutoBlockProjectiles = GetComponent<ReflectShield>() != null;
             if (dodge != null)
                 dodge.CooldownSeconds = stats.Get(PlayerStat.DodgeCooldown);
             if (TryGetComponent(out PlayerGrit grit))

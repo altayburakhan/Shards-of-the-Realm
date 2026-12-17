@@ -23,8 +23,17 @@ namespace ShardsOfTheRealm.Gameplay.Player
         public const float GuardLead = 0.15f;
         /// <summary>Çoğu blokta kalkan darbeden bu kadar önce kalkar (pencerenin dışında: sıradan blok).</summary>
         public const float EarlyGuardLead = 0.32f;
-        /// <summary>Bir bloğun kusursuz zamanlamaya denk gelme olasılığı (SHA-157).</summary>
+        /// <summary>Bir bloğun kusursuz zamanlamaya denk gelme olasılığı (SHA-157); Kusursuz Blok kartı artırır.</summary>
         public const float PerfectChance = 0.3f;
+
+        /// <summary>Bu bloğun kusursuz denk gelme şansı (PerfectChance + kart; PlayerCombat'tan her kare yazılır).</summary>
+        public float PerfectChanceNow { get; set; } = PerfectChance;
+
+        /// <summary>Kalkanın kalktığı açıya (GuardArcDegrees, iki yana) eklenen derece (Kaplumbağa Kalkanı).</summary>
+        public float GuardArcBonus { get; set; }
+
+        /// <summary>Öndeki mermiler zarsız hep karşılanır (Yansıtan Kalkan).</summary>
+        public bool AlwaysBlockProjectiles { get; set; }
 
         private float guardLead = GuardLead;
         /// <summary>Darbe indikten sonra kalkan bu kadar daha tutulur (geç gelen vuruş da karşılansın).</summary>
@@ -171,7 +180,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
             var from = (Vector2)player.position;
             // Kalkan inikken her yeni blok için zamanlama yeniden seçilir: ara sıra kusursuz.
             if (now > guardUntil)
-                guardLead = Random.value < PerfectChance ? GuardLead : EarlyGuardLead;
+                guardLead = Random.value < PerfectChanceNow ? GuardLead : EarlyGuardLead;
             ForgetExpiredRolls();
             if (TryFindThreat(player, from, facing, guardLead, out var direction, out var landsIn))
             {
@@ -187,7 +196,7 @@ namespace ShardsOfTheRealm.Gameplay.Player
         private bool TryFindThreat(Transform player, Vector2 from, Vector2 facing, float lead, out Vector2 direction,
             out float landsIn)
         {
-            var minDot = Mathf.Cos(GuardArcDegrees * Mathf.Deg2Rad);
+            var minDot = Mathf.Cos(Mathf.Min(180f, GuardArcDegrees + GuardArcBonus) * Mathf.Deg2Rad);
             facing = facing.sqrMagnitude > 0.0001f ? facing.normalized : Vector2.down;
             direction = default;
             landsIn = float.MaxValue;
@@ -211,7 +220,8 @@ namespace ShardsOfTheRealm.Gameplay.Player
             foreach (var projectile in Projectile.Live)
             {
                 if (!IsIncoming(projectile, from, out var seconds) || seconds >= landsIn ||
-                    Vector2.Dot(-projectile.Direction, facing) < minDot || !Blocks(projectile, seconds))
+                    Vector2.Dot(-projectile.Direction, facing) < minDot ||
+                    (!AlwaysBlockProjectiles && !Blocks(projectile, seconds)))
                     continue;
                 direction = -projectile.Direction;
                 landsIn = seconds;

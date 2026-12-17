@@ -19,6 +19,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const float DodgeDistanceToMoveSpeed = 1f / 3f;
         /// <summary>Dolgunun takla iadesi yerine azami can.</summary>
         public const float PaddingRefundHealth = 15f;
+        /// <summary>Nöbetçi zırhının "kusursuz blok taklayı yeniler" özelliği yerine kusursuz blok şansı.</summary>
+        public const float DodgeResetToPerfectChance = 0.15f;
 
         public static bool Active => Core.MobileTuning.Active;
 
@@ -30,9 +32,14 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
             effect == EquipmentEffect.DodgeSpeedSeconds || effect == EquipmentEffect.DodgeDistance ||
             effect == EquipmentEffect.PaddingDodgeRefund;
 
-        /// <summary>Tek değerin telefondaki karşılığı: takla bekleme süresi kısalması aynı oranda saldırı hızı.</summary>
+        /// <summary>
+        /// Tek değerin telefondaki karşılığı: takla bekleme süresi kısalması aynı oranda saldırı hızı; kusursuz bloğun
+        /// taklayı yenilemesi kusursuz blok şansı.
+        /// </summary>
         public static StatModifier Swap(StatModifier modifier)
         {
+            if (Active && modifier.stat == PlayerStat.PerfectBlockDodgeReset && modifier.value > 0f)
+                return StatModifier.Add(PlayerStat.PerfectBlockChance, DodgeResetToPerfectChance);
             if (!Active || modifier.stat != PlayerStat.DodgeCooldown)
                 return modifier;
             if (modifier.operation == StatOperation.Multiply && modifier.value < 1f)

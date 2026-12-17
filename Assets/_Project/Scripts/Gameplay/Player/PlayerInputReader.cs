@@ -406,6 +406,9 @@ namespace ShardsOfTheRealm.Gameplay.Player
                     // Nişan (en yakın düşman) yukarıda verildi: kalkan yalnız o yöndeki tehdide kalkar (SHA-196),
                     // her saldırıya değil, blok şansıyla (SHA-200).
                     assist.BlockChance = combat.AutoBlockChance;
+                    assist.PerfectChanceNow = combat.AutoPerfectChance;
+                    assist.GuardArcBonus = combat.AutoGuardArcBonus;
+                    assist.AlwaysBlockProjectiles = combat.AutoBlockProjectiles;
                     guard = assist.GuardDirection(transform, combat.Aim);
                 }
             }

@@ -196,6 +196,12 @@ namespace ShardsOfTheRealm.Gameplay.Player
 
         /// <summary>Telefonda otomatik bloğun bir saldırıya kalkma şansı (SHA-200; PlayerUpgrades yazar).</summary>
         public float AutoBlockChance { get; set; } = Core.MobileTuning.AutoBlockBaseChance;
+        /// <summary>Telefonda otomatik bloğun kusursuz denk gelme şansı (temel %30 + Kusursuz Blok; PlayerUpgrades yazar).</summary>
+        public float AutoPerfectChance { get; set; } = TouchCombatAssist.PerfectChance;
+        /// <summary>Telefonda otomatik kalkanın kalktığı açıya eklenen derece (Kaplumbağa Kalkanı; PlayerUpgrades yazar).</summary>
+        public float AutoGuardArcBonus { get; set; }
+        /// <summary>Telefonda öndeki mermiler hep karşılanır (Yansıtan Kalkan; PlayerUpgrades yazar).</summary>
+        public bool AutoBlockProjectiles { get; set; }
         public float BaseKnockback => attackKnockback;
         public float BaseAttackArc => attackArc;
         public float BaseAttackRange => attackRange;
