@@ -51,6 +51,7 @@ namespace ShardsOfTheRealm.EditorTools
                         TempleBossesBuilder.CreateStoneWarden(SandboxSceneBuilder.DefaultRoot),
                         TempleBossesBuilder.CreateSerpentMother(SandboxSceneBuilder.DefaultRoot),
                     };
+                    content.finalBoss = TempleBossesBuilder.CreateRootKing(SandboxSceneBuilder.DefaultRoot);
                 }
                 EditorUtility.SetDirty(content);
                 AssetDatabase.SaveAssetIfDirty(content);

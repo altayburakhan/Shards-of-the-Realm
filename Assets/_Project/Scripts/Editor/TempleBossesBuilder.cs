@@ -1,4 +1,5 @@
 using ShardsOfTheRealm.Gameplay.Enemies;
+using UnityEditor;
 using UnityEngine;
 
 namespace ShardsOfTheRealm.EditorTools
@@ -21,6 +22,12 @@ namespace ShardsOfTheRealm.EditorTools
         public const string SerpentMotherPrefix = "serpent_mother";
         public const string SerpentMotherName = "Yılan Ana";
         public const int SerpentMotherMaxHealth = 1350;
+
+        public const string RootKingId = "RootKing";
+        public const string RootKingFolder = "RootKing";
+        public const string RootKingPrefix = "root_king";
+        public const string RootKingName = "Kök Kral";
+        public const int RootKingMaxHealth = 2250;
 
         public static string PrefabPath(string root, string id) => $"{root}/Prefabs/Enemies/{id}.prefab";
 
@@ -139,6 +146,110 @@ namespace ShardsOfTheRealm.EditorTools
             DungeonSceneBuilder.BindBossDefinition(boss, SerpentMotherId);
             return SandboxSceneBuilder.SavePrefab(boss, PrefabPath(root, SerpentMotherId));
         }
+
+        /// <summary>
+        /// Kök Kral (bölgenin son bossu): tapınağı saran köklerin kralı. Menzildeyse pençesiyle savurur; arada rastgele özel
+        /// saldırı: Diken Yağmuru (oyuncunun durduğu yerler sırayla mühürlenir, tavandan dikenli kök mızrakları düşer,
+        /// değen süreli lanet alır), Sarmaşık Kementi (fırlattığı sarmaşık değerse oyuncuyu bir süre kendine bağlar),
+        /// iki yumruğuyla yere vuruş (şok dalgası). Lanetli Şövalye'nin kalıpları; kalkanı yok. Öfkede daha hızlı ve
+        /// daha çok diken.
+        /// </summary>
+        public static GameObject CreateRootKing(string root)
+        {
+            var tuning = new BossTuning
+            {
+                slashIsBasic = true,
+                slashReach = 2.6f,
+                slashTelegraph = 0.65f,
+                basicComboHits = 1,
+                enragedComboHits = 1,
+                basicRecoverSeconds = 1f,
+                specials = new[] { BossAttack.BladeRain, BossAttack.SoulChain, BossAttack.Slam },
+                randomOrder = true,
+                specialCooldown = 3.5f,
+                recoverSeconds = 1f,
+                slamReach = 3.5f,
+                slamTelegraph = 1f,
+                bladeRainTelegraph = 0.6f,
+                chainTelegraph = 0.8f,
+                chainReach = 8f,
+                throwShieldOnEnrage = false,
+                stunOnWall = false,
+                maxChaseSeconds = 0f,
+                enragedTimeScale = 1f,
+            };
+            var feet = new Vector2(0f, -0.6f);
+            var boss = DungeonSceneBuilder.CreateDirectionalBoss(RootKingId, RootKingFolder, RootKingPrefix,
+                RootKingName, RootKingMaxHealth, 70f, feet, tuning);
+            var controller = boss.GetComponent<BossController>();
+            controller.ConfigureCombat(2.6f, 34, 45, 0);
+            controller.ConfigureKnight(RootKingValues(), null);
+            controller.ConfigureKnightVfx(RootKingVfx());
+
+            var animations = boss.GetComponent<BossAnimationDriver>();
+            // Pençe savurma (8 kare): 0-5 kolunu geri çeker (uyarı boyunca 5. karede bekler), 6. karede savurur.
+            animations.Configure(Frames(RootKingFolder, RootKingPrefix, "attack"), 5, 6);
+            // İki yumrukla yere vuruş: 0-5 kollarını kaldırır, 6. karede yere iner.
+            animations.ConfigureSlam(Frames(RootKingFolder, RootKingPrefix, "slam"), 5, 6);
+            // Diken Yağmuru: kollarını açıp tacını parlatır; Sarmaşık Kementi: sarmaşığı kement gibi fırlatır.
+            animations.ConfigureClip(BossAttack.BladeRain, Frames(RootKingFolder, RootKingPrefix, "cast"), 3, 4);
+            animations.ConfigureClip(BossAttack.SoulChain, Frames(RootKingFolder, RootKingPrefix, "throw"), 3, 5);
+
+            var effects = boss.GetComponent<BossEffects>();
+            effects.ConfigureSlam(DungeonSceneBuilder.MadSoldierEffectFrames("slam_behind"),
+                DungeonSceneBuilder.MadSoldierEffectFrames("slam_front"),
+                tuning.slamReach * 2f * PixelArtTextureImporter.CharacterPixelsPerUnit / DungeonSceneBuilder.SlamEffectRingPixels);
+            effects.ConfigureShake(DungeonSceneBuilder.MinotaurAxeShake, DungeonSceneBuilder.MinotaurStompShake);
+            // Öfke: nabız, büyüme, parıltı, ışık ve buhar.
+            boss.AddComponent<BossRage>().Configure(boss.transform.Find("Sprite").GetComponent<SpriteRenderer>(),
+                LightingBuilder.UnlitMaterial(), feet);
+
+            DungeonSceneBuilder.BindBossDefinition(boss, RootKingId);
+            return SandboxSceneBuilder.SavePrefab(boss, PrefabPath(root, RootKingId));
+        }
+
+        /// <summary>Kök Kral'ın değerleri (Lanetli Şövalye kalıbı; yankı, hayalet ve kalkan yok).</summary>
+        public static KnightTuning RootKingValues() => new KnightTuning
+        {
+            frontShield = false,
+            enragedSpeedMultiplier = 1.2f,
+            echoCount = 0,
+            enragedEchoCount = 0,
+            phantomCount = 0,
+            enragedPhantomCount = 0,
+            bladeCount = 7,
+            enragedBladeCount = 10,
+            bladeInterval = 0.32f,
+            bladeFallDelay = 0.8f,
+            bladeRadius = 0.85f,
+            bladeDamage = 24,
+            hexSeconds = 4f,
+            hexBonus = 0.2f,
+            chainSpeed = 11f,
+            chainLength = 3f,
+            chainSeconds = 3f,
+            chainYankDamage = 6,
+            throwDistance = 7f,
+            throwSpeed = 12f,
+        };
+
+        /// <summary>
+        /// Kök Kral'ın efektleri (Tools/enemy_art/root_king_vfx.py; Enemies/RootKing/Effects): yeşil mühür, zincir ucu ve
+        /// lanet; dikenli kök mızrağı, sarmaşık halkası; mızrak yere saplanınca kök patlaması (Kök Kılıcı'nın efekti).
+        /// </summary>
+        public static KnightVfx RootKingVfx() => new KnightVfx
+        {
+            bladeSigil = DungeonSceneBuilder.EffectFrames(RootKingFolder, "blade_sigil"),
+            bladeImpact = SandboxSceneBuilder.EffectFrames("RootVines", "rootvines"),
+            chainHead = DungeonSceneBuilder.EffectFrames(RootKingFolder, "chain_head"),
+            hexSkulls = DungeonSceneBuilder.EffectFrames(RootKingFolder, "hex_skulls"),
+            ghostBlade = AssetDatabase.LoadAssetAtPath<Sprite>(
+                $"{SandboxSceneBuilder.EnemyFramesFolder}{RootKingFolder}/Effects/root_spear.png"),
+            chainLink = AssetDatabase.LoadAssetAtPath<Sprite>(
+                $"{SandboxSceneBuilder.EnemyFramesFolder}{RootKingFolder}/Effects/vine_link.png"),
+            material = LightingBuilder.UnlitMaterial(),
+            silhouette = LightingBuilder.SilhouetteMaterial(),
+        };
 
         private static Sprite[] Frames(string folder, string prefix, string anim) =>
             SandboxSceneBuilder.EnemyFrames(folder, prefix, anim);

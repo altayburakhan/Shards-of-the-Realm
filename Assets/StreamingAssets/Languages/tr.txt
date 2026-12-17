@@ -201,6 +201,9 @@ boss.StoneWarden.tip = Hücumdan sonra sersemler: en çok hasarı o an vur.
 boss.SerpentMother.name = Yılan Ana
 boss.SerpentMother.encounter = Tapınağın yılan kraliçesi. İki kılıcıyla art arda keser; arada kılıç kasırgası gibi dönerek kovalar ya da kobra gibi atılır.
 boss.SerpentMother.tip = Dönme ve atılıştan sonra sersemler: en çok hasarı o an vur.
+boss.RootKing.name = Kök Kral
+boss.RootKing.encounter = Tapınağı saran köklerin kralı. Pençesiyle savurur; tavandan dikenli kökler yağdırır, sarmaşığıyla seni kendine bağlar ya da iki yumruğuyla yeri döver. Canı yarıya inince öfkelenir.
+boss.RootKing.tip = Yeşil mühürlerden çık; sarmaşığı fırlatmadan önce kolunu geri çeker, o an yana kaç.
 
 # ------------------------------------------------------------
 # Ekipman adları

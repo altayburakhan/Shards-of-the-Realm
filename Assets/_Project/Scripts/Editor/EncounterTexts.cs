@@ -64,6 +64,8 @@ namespace ShardsOfTheRealm.EditorTools
                 "Hücumdan sonra sersemler: en çok hasarı o an vur."),
             ["SerpentMother"] = ("Tapınağın yılan kraliçesi. İki kılıcıyla art arda keser; arada kılıç kasırgası gibi dönerek kovalar ya da kobra gibi atılır.",
                 "Dönme ve atılıştan sonra sersemler: en çok hasarı o an vur."),
+            ["RootKing"] = ("Tapınağı saran köklerin kralı. Pençesiyle savurur; tavandan dikenli kökler yağdırır, sarmaşığıyla seni kendine bağlar ya da iki yumruğuyla yeri döver. Canı yarıya inince öfkelenir.",
+                "Yeşil mühürlerden çık; sarmaşığı fırlatmadan önce kolunu geri çeker, o an yana kaç."),
             ["Minotaur"] = ("Baltasıyla sık vurur; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.",
                 "Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur."),
         };

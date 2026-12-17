@@ -199,6 +199,9 @@ boss.StoneWarden.tip = It is stunned after a charge: deal your heaviest damage t
 boss.SerpentMother.name = Serpent Mother
 boss.SerpentMother.encounter = The temple's serpent queen. She cuts twice in a row with her blades; between cuts she chases you as a whirling blade storm or lunges like a cobra.
 boss.SerpentMother.tip = She is stunned after the spin and the lunge: deal your heaviest damage then.
+boss.RootKing.name = Root King
+boss.RootKing.encounter = King of the roots that strangle the temple. It rakes with its claws, rains thorned roots from the ceiling, binds you to itself with a vine or pounds the ground with both fists. It rages at half health.
+boss.RootKing.tip = Step out of the green sigils; it draws its arm back before hurling the vine, dodge aside then.
 
 # ------------------------------------------------------------
 # Equipment names

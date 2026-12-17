@@ -33,4 +33,4 @@ MonoBehaviour:
   midBosses:
   - {fileID: 5515431235520235856, guid: 1ad9eb8ac68b6a443854f8f41b1a7d97, type: 3}
   - {fileID: 1442323094003082560, guid: f299eb17b70c929418d0b2799edbbbba, type: 3}
-  finalBoss: {fileID: 0}
+  finalBoss: {fileID: 8195258238961036064, guid: 93d71c03411b7384280fd37bdb6539ed, type: 3}
