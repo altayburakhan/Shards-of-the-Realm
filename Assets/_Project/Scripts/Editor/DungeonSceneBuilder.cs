@@ -223,6 +223,8 @@ namespace ShardsOfTheRealm.EditorTools
                 new DungeonRun.MidBoss { afterRoom = DungeonRun.DefaultMidBossRooms[0], prefab = bossPrefab },
                 new DungeonRun.MidBoss { afterRoom = DungeonRun.DefaultMidBossRooms[1], prefab = minotaurPrefab },
             });
+            // Sonraki bölgelerin kendi harita seti, düşmanları ve bossları (SHA-272); koşu başında seçili bölgeninki.
+            run.SetRegionContents(RegionContentBuilder.BuildAll());
             // Parşömenlerin bölüm kuralları (Karanlık, Kan Ayı...): ışık ve düşman ayarları.
             var roomRules = levelGo.AddComponent<RoomRuleDirector>();
 

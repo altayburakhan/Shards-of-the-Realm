@@ -151,7 +151,8 @@ namespace ShardsOfTheRealm.World
             GoldPickup.CollectAll();
             MaterialPickup.CollectAll();
             if (!run.IsInBossRoom && run.Progress != null)
-                Add(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1) + EquipmentRoomGold, GoldSource.Room);
+                Add(Mathf.RoundToInt(GoldDrops.ForRoomClear(run.Progress.RoomIndex + 1) * run.GoldMultiplier) + EquipmentRoomGold,
+                    GoldSource.Room);
         }
 
         /// <summary>Takılı eşyaların bölüm sonu altını (Altın Kılıç/Kalkan, mavi tierden itibaren).</summary>

@@ -9,11 +9,14 @@ namespace ShardsOfTheRealm.World
         public readonly int RoomCount;
         /// <summary>Ara bosslar bu bölümlerin çıkışından sonra gelir (sırayla); son boss RoomCount'tan sonra.</summary>
         public readonly int[] MidBossRooms;
+        /// <summary>Altın çarpanı (düşman, bölüm geçme, boss): sonraki bölgeler daha zor, daha çok kazandırır.</summary>
+        public readonly float GoldMultiplier;
 
-        public RegionInfo(string id, int roomCount, params int[] midBossRooms)
+        public RegionInfo(string id, int roomCount, float goldMultiplier, params int[] midBossRooms)
         {
             Id = id;
             RoomCount = roomCount;
+            GoldMultiplier = goldMultiplier;
             MidBossRooms = midBossRooms;
         }
 
@@ -27,11 +30,14 @@ namespace ShardsOfTheRealm.World
     public static class Regions
     {
         public const string SilentDungeon = "silent_dungeon";
+        public const string MossTemple = "moss_temple";
         public const string SelectedKey = "Shards.Region";
 
         public static readonly RegionInfo[] All =
         {
-            new RegionInfo(SilentDungeon, 12, 4, 8),
+            new RegionInfo(SilentDungeon, 12, 1f, 4, 8),
+            // SHA-271: ormanın yuttuğu yılan kültü tapınağı; kendi düşmanları, bossları ve harita seti (RegionContent).
+            new RegionInfo(MossTemple, 12, 1.5f, 4, 8),
         };
 
         public static RegionInfo First => All[0];

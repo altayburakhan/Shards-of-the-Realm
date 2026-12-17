@@ -63,6 +63,7 @@ menu.class_select_smithy = Choose a class for the Smithy
 menu.smithy = Smithy
 menu.adventure = Adventure
 region.silent_dungeon.name = The Silent Dungeon
+region.moss_temple.name = The Mossbound Temple
 menu.back_to_quit = Press back again to quit
 
 # ------------------------------------------------------------

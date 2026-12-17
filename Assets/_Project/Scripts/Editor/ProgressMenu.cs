@@ -14,6 +14,17 @@ namespace ShardsOfTheRealm.EditorTools
             Debug.Log($"İlerleme sıfırlandı: {ProgressStore.FilePath}");
         }
 
+        /// <summary>Bütün bölgeleri bitirilmiş sayar (sonraki bölgeleri denemek için; SHA-272).</summary>
+        [MenuItem("Tools/Shards/Progress/Unlock All Regions")]
+        public static void UnlockAllRegions()
+        {
+            var data = ProgressStore.Load();
+            foreach (var region in Regions.All)
+                data.CompleteRegion(region.Id);
+            ProgressStore.Save(data);
+            Debug.Log("Bütün bölgeler açıldı.");
+        }
+
         [MenuItem("Tools/Shards/Progress/Show Progress File")]
         public static void ShowProgressFile() => EditorUtility.RevealInFinder(ProgressStore.FilePath);
     }

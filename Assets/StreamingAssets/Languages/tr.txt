@@ -65,6 +65,7 @@ menu.class_select_smithy = Demirci için sınıf seç
 menu.smithy = Demirci
 menu.adventure = Macera
 region.silent_dungeon.name = Sessiz Zindan
+region.moss_temple.name = Yosunlu Tapınak
 menu.back_to_quit = Çıkmak için tekrar geri bas
 
 # ------------------------------------------------------------

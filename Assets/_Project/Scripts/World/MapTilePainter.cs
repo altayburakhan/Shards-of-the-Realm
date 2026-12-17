@@ -42,6 +42,23 @@ namespace ShardsOfTheRealm.World
             tileSet = set;
         }
 
+        /// <summary>
+        /// Bölgenin görünüşü (SHA-272): harita seti ve duvar / köşe katmanlarının kaya malzemesi. Boş olan değişmez.
+        /// Sonraki Paint'ten itibaren geçerli.
+        /// </summary>
+        public void ApplyRegionLook(MapTileSet set, Material rockMaterial)
+        {
+            if (set != null && set.IsComplete)
+                tileSet = set;
+            if (rockMaterial == null)
+                return;
+            foreach (var map in new[] { wallTilemap, trimTilemap })
+            {
+                if (map != null && map.TryGetComponent(out TilemapRenderer renderer))
+                    renderer.sharedMaterial = rockMaterial;
+            }
+        }
+
         public void SetPitTilemap(Tilemap pits) => pitTilemap = pits;
 
         /// <summary>Süs eşyaları katmanı (çarpışmasız; fıçı, kurukafa...). Boşsa süs çizilmez.</summary>

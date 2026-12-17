@@ -75,6 +75,8 @@ namespace ShardsOfTheRealm.World
         [SerializeField] private GameObject bossPrefab;
         [Tooltip("Ara bosslar, bölüm sırasıyla (boş: ara boss yok).")]
         [SerializeField] private List<MidBoss> midBosses = new List<MidBoss>();
+        [Tooltip("Bölgelerin kendi içeriği (harita seti, düşmanlar, bosslar); listede olmayan bölge sahnedekini kullanır.")]
+        [SerializeField] private List<RegionContent> regionContents = new List<RegionContent>();
 
         /// <summary>Geçilen ara bossların sayısı (sırayla gelirler).</summary>
         private int midBossesVisited;
@@ -135,6 +137,31 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Ara bosslar, bölüm sırasıyla.</summary>
         public IReadOnlyList<MidBoss> MidBosses => midBosses;
+
+        public IReadOnlyList<RegionContent> RegionContents => regionContents;
+
+        public void SetRegionContents(IEnumerable<RegionContent> contents)
+        {
+            regionContents = new List<RegionContent>();
+            if (contents != null)
+                regionContents.AddRange(contents);
+        }
+
+        /// <summary>Bölgenin içeriği; yoksa null (sahnedeki varsayılanlar).</summary>
+        public RegionContent ContentFor(RegionInfo region)
+        {
+            if (region == null)
+                return null;
+            foreach (var content in regionContents)
+            {
+                if (content != null && content.regionId == region.Id)
+                    return content;
+            }
+            return null;
+        }
+
+        /// <summary>Koşunun altın çarpanı (bölge; bölgesiz koşuda 1).</summary>
+        public float GoldMultiplier => Region != null ? Region.GoldMultiplier : 1f;
 
         /// <summary>Ara bossları ayarlar (bölüm sırasına dizilir; bölümü 0 ya da son bölüm olan ve boş olan atlanır).</summary>
         public void SetMidBosses(IEnumerable<MidBoss> bosses)
@@ -598,8 +625,9 @@ namespace ShardsOfTheRealm.World
         public RegionInfo Region { get; private set; }
 
         /// <summary>
-        /// Bölgenin bölüm sayısını ve ara boss bölümlerini koşuya uygular (SHA-266). Boss prefabları sahnedekiler kalır:
-        /// sahnedeki i. ara boss bölgenin i. ara boss bölümüne taşınır; fazlası düşer.
+        /// Bölgenin bölüm sayısını ve ara boss bölümlerini koşuya uygular (SHA-266). Sahnedeki i. ara boss bölgenin i. ara
+        /// boss bölümüne taşınır; fazlası düşer. Bölgenin içeriği varsa (RegionContent, SHA-272) harita seti, düşmanlar ve
+        /// bosslar onunkiler olur; içerikte boş kalan yerde sahnedeki kalır.
         /// </summary>
         public void ApplyRegion(RegionInfo region)
         {
@@ -607,14 +635,26 @@ namespace ShardsOfTheRealm.World
             if (region == null)
                 return;
             roomCount = Mathf.Max(1, region.RoomCount);
+            if (spawnDirector != null)
+                spawnDirector.RegionGoldMultiplier = region.GoldMultiplier;
+            var content = ContentFor(region);
             var bosses = new List<MidBoss>();
             foreach (var boss in midBosses)
             {
                 if (boss == null || boss.prefab == null || bosses.Count >= region.MidBossRooms.Length)
                     continue;
-                bosses.Add(new MidBoss { afterRoom = region.MidBossRooms[bosses.Count], prefab = boss.prefab });
+                var prefab = content != null && content.MidBoss(bosses.Count) != null ? content.MidBoss(bosses.Count) : boss.prefab;
+                bosses.Add(new MidBoss { afterRoom = region.MidBossRooms[bosses.Count], prefab = prefab });
             }
             midBosses = bosses;
+            if (content == null)
+                return;
+            if (content.finalBoss != null)
+                bossPrefab = content.finalBoss;
+            if (content.HasEnemies && spawnDirector != null)
+                spawnDirector.SetEnemyPrefabs(content.enemies);
+            if (level != null && level.Painter != null)
+                level.Painter.ApplyRegionLook(content.tileSet, content.rockMaterial);
         }
 
         /// <summary>Son boss yenildi: bölge bitti sayılır, sonraki bölge açılır (kayıtta).</summary>
@@ -790,7 +830,7 @@ namespace ShardsOfTheRealm.World
                 spawnDirector.DropBossScrolls(level.CurrentMap, level.Seed, Boss.transform.position);
                 spawnDirector.DropBossPotions(Boss.transform.position, level.Seed);
                 spawnDirector.DropUpgradeOrb(Boss.transform.position, level.Seed);
-                spawnDirector.DropGold(GoldDrops.ForBoss(BossLevel), Boss.transform.position, level.Seed, GoldSource.Boss);
+                spawnDirector.DropGold(Mathf.RoundToInt(GoldDrops.ForBoss(BossLevel) * GoldMultiplier), Boss.transform.position, level.Seed, GoldSource.Boss);
             }
             BossDefeated?.Invoke();
         }

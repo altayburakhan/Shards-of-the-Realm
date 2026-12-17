@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a579b5f9e8c2074eb5db81b1f466678, type: 3}
+  m_Name: moss_temple
+  m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.RegionContent
+  regionId: moss_temple
+  tileSet: {fileID: 0}
+  rockMaterial: {fileID: 0}
+  enemies: []
+  midBosses: []
+  finalBoss: {fileID: 0}

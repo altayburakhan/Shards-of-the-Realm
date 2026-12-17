@@ -825,6 +825,12 @@ namespace ShardsOfTheRealm.World
             trapPrefab = trap;
         }
 
+        /// <summary>Bölgenin düşman türleri (DungeonRun.ApplyRegion, koşu başında).</summary>
+        public void SetEnemyPrefabs(GameObject[] enemies) => enemyPrefabs = enemies ?? new GameObject[0];
+
+        /// <summary>Bölgenin altın çarpanı (RegionInfo.GoldMultiplier; DungeonRun koşu başında ayarlar).</summary>
+        public float RegionGoldMultiplier { get; set; } = 1f;
+
         /// <summary>
         /// Kurulan bölüm (1'den sayılır). Düşman yoğunluğu bölümle artar ve türler bölüme göre açılır (EnemyRoster);
         /// DungeonRun her bölümden önce ayarlar.
@@ -966,7 +972,8 @@ namespace ShardsOfTheRealm.World
                                 EquipmentTierOdds.Roll(RoomNumber, tossSeed, TierLuck));
                         var bonus = Gameplay.Equipment.EquipmentEffects.BonusGoldFor?.Invoke(health) ?? 0;
                         // Telefonda yarı alanlı haritada düşman da yarı: altın 2 kat (SHA-239).
-                        DropGold(Mathf.RoundToInt((gold + bonus) * EnemyGoldMultiplier * Core.MobileTuning.EnemyLootMultiplier),
+                        DropGold(Mathf.RoundToInt((gold + bonus) * EnemyGoldMultiplier * RegionGoldMultiplier *
+                            Core.MobileTuning.EnemyLootMultiplier),
                             body.position, tossSeed,
                             point.Elite ? GoldSource.Elite : GoldSource.Enemy);
                     };
