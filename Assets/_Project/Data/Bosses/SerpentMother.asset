@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aec769b91c667ee48a2729564b1ed3ca, type: 3}
+  m_Name: SerpentMother
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
+  displayName: "Y\u0131lan Ana"
+  maxHealth: 1350
+  moveSpeed: 3
+  chargeSpeed: 11
+  knockback: 7
+  shardTablet: 
+  shardIndex: -1
+  music: {fileID: 0}
+  encounterText: "Tap\u0131na\u011F\u0131n y\u0131lan krali\xE7esi. \u0130ki k\u0131l\u0131c\u0131yla art arda keser; arada k\u0131l\u0131\xE7 kas\u0131rgas\u0131 gibi d\xF6nerek kovalar ya da kobra gibi at\u0131l\u0131r."
+  encounterTip: "D\xF6nme ve at\u0131l\u0131\u015Ftan sonra sersemler: en \xE7ok hasar\u0131 o an vur."
+  slashDamage: 28
+  slamDamage: 0
+  chargeDamage: 50
+  spinDamage: 24
+  stompDamage: 0
+  slashArc: 120
+  stompPushDistance: 0
+  chargeStunSeconds: 1
+  chargePushesAside: 1
+  chargeWidth: 1.4
+  enragedSlashArcBonus: 0
+  enragedSlashReach: 0
+  enragedChargeWidthMultiplier: 1
+  tuning:
+    slashReach: 2.4
+    slamReach: 2.6
+    slashTelegraph: 0.6
+    slamTelegraph: 0.9
+    chargeTelegraph: 0.6
+    chargeMaxSeconds: 4
+    recoverSeconds: 1.5
+    stunSeconds: 1.2
+    stunOnWall: 0
+    chargeReach: 0
+    maxChaseSeconds: 0
+    enragedTimeScale: 1
+    enragedSeconds: 0
+    enragedChargeStunSeconds: 0
+    chargeStunSeconds: 2
+    randomOrder: 1
+    specials: 0300000002000000i
+    slashIsBasic: 1
+    basicRecoverSeconds: 0.6
+    specialCooldown: 3
+    spinTelegraph: 1.2
+    spinSeconds: 3.5
+    spinTickSeconds: 0.45
+    spinRadius: 2.3
+    spinStunSeconds: 2
+    stompTelegraph: 1.5
+    stompWaves: 4
+    stompWaveSeconds: 0.5
+    stompLength: 8
+    stompWidth: 2.5
+    stompWaveSpeed: 0
+    stompWaveThickness: 1.5
+    basicComboHits: 2
+    enragedComboHits: 0
+    comboGapSeconds: 0.4
+    phantomTelegraph: 1.2
+    bladeRainTelegraph: 0.6
+    chainTelegraph: 0.8
+    chainReach: 8
+    throwTelegraph: 0.8
+    throwShieldOnEnrage: 0
+  knight:
+    frontShield: 0
+    shieldPassThrough: 0.2
+    shieldArc: 140
+    enragedSpeedMultiplier: 1
+    echoCount: 0
+    enragedEchoCount: 0
+    echoDelay: 0.7
+    echoDamage: 20
+    phantomCount: 2
+    enragedPhantomCount: 3
+    phantomDistance: 2.6
+    phantomDamage: 25
+    phantomDashSeconds: 0.25
+    bladeCount: 6
+    enragedBladeCount: 9
+    bladeInterval: 0.35
+    bladeFallDelay: 0.8
+    bladeRadius: 0.8
+    bladeDamage: 20
+    hexSeconds: 5
+    hexBonus: 0.2
+    chainSpeed: 11
+    chainLength: 3
+    chainSeconds: 3.5
+    chainYankDamage: 5
+    throwDamage: 30
+    throwDistance: 7
+    throwSpeed: 12

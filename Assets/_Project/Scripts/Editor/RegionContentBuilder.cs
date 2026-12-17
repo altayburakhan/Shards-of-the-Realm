@@ -45,8 +45,12 @@ namespace ShardsOfTheRealm.EditorTools
                     BuildTempleLook(content, SandboxSceneBuilder.DefaultRoot);
                     // Düşman listesi koddan (TempleEnemiesBuilder); tanımların sayısal ayarları Inspector'da kalır.
                     content.enemies = TempleEnemiesBuilder.Build(SandboxSceneBuilder.DefaultRoot);
-                    // Bosslar koddan (TempleBossesBuilder): 4. bölümden sonra Taş Bekçi.
-                    content.midBosses = new[] { TempleBossesBuilder.CreateStoneWarden(SandboxSceneBuilder.DefaultRoot) };
+                    // Bosslar koddan (TempleBossesBuilder): 4. bölümden sonra Taş Bekçi, 8. bölümden sonra Yılan Ana.
+                    content.midBosses = new[]
+                    {
+                        TempleBossesBuilder.CreateStoneWarden(SandboxSceneBuilder.DefaultRoot),
+                        TempleBossesBuilder.CreateSerpentMother(SandboxSceneBuilder.DefaultRoot),
+                    };
                 }
                 EditorUtility.SetDirty(content);
                 AssetDatabase.SaveAssetIfDirty(content);

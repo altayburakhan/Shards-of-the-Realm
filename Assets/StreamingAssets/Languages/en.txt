@@ -196,6 +196,9 @@ boss.CursedKnight.tip = His shield drops after a swing; wait for the echo, then 
 boss.StoneWarden.name = Stone Warden
 boss.StoneWarden.encounter = A giant temple statue come to life. It swings its glaive; between swings it smashes the ground, sends quaking waves or charges.
 boss.StoneWarden.tip = It is stunned after a charge: deal your heaviest damage then.
+boss.SerpentMother.name = Serpent Mother
+boss.SerpentMother.encounter = The temple's serpent queen. She cuts twice in a row with her blades; between cuts she chases you as a whirling blade storm or lunges like a cobra.
+boss.SerpentMother.tip = She is stunned after the spin and the lunge: deal your heaviest damage then.
 
 # ------------------------------------------------------------
 # Equipment names

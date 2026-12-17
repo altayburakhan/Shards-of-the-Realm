@@ -62,6 +62,8 @@ namespace ShardsOfTheRealm.EditorTools
                 "Saldırıdan sonraki duraksamada vur; öfkeliyken hücumdan sonra sersemler."),
             ["StoneWarden"] = ("Canlanan dev tapınak heykeli. Teberini savurur; arada yere vurur, yeri sarsan dalgalar yollar ya da hücum eder.",
                 "Hücumdan sonra sersemler: en çok hasarı o an vur."),
+            ["SerpentMother"] = ("Tapınağın yılan kraliçesi. İki kılıcıyla art arda keser; arada kılıç kasırgası gibi dönerek kovalar ya da kobra gibi atılır.",
+                "Dönme ve atılıştan sonra sersemler: en çok hasarı o an vur."),
             ["Minotaur"] = ("Baltasıyla sık vurur; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.",
                 "Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur."),
         };

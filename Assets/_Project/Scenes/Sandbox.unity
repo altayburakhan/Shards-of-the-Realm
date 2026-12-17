@@ -40984,6 +40984,7 @@ MonoBehaviour:
   - {fileID: 5174963219317684830, guid: 45da94f678ea2ae469a7eb00ba231a36, type: 3}
   - {fileID: 8567284225993606457, guid: 1a2c9ae7293b41447b7842d71bce9313, type: 3}
   - {fileID: 5515431235520235856, guid: 1ad9eb8ac68b6a443854f8f41b1a7d97, type: 3}
+  - {fileID: 1442323094003082560, guid: f299eb17b70c929418d0b2799edbbbba, type: 3}
   trapPrefab: {fileID: 7151079122935830242, guid: 4bd78f9cfdd80754ea21c322c0f69571, type: 3}
   propPrefabs:
   - {fileID: 6626762319062505316, guid: 0e1cb431f8e67a044986058b74de8b0b, type: 3}
