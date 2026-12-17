@@ -167,6 +167,19 @@ enemy.Sporeling.tip = Don't stand in the cloud after the last hit; finishing it 
 enemy.LizardJavelineer.name = Lizardfolk Javelineer
 enemy.LizardJavelineer.encounter = Hurls heavy javelins from afar; if you charge it, it backs off.
 enemy.LizardJavelineer.tip = It draws its arm back before the throw: dodge or block then, and close the gap.
+enemy.MossGolem.name = Moss Golem
+enemy.MossGolem.encounter = Its carved stone slab stops most blows from the front. Slow, but its fist hits very hard.
+enemy.MossGolem.tip = Strike from the side or behind; its slab drops for a moment after it swings.
+enemy.TempleWasp.name = Temple Wasp
+enemy.TempleWasp.encounter = Flies and is very fast; its sting poisons you for a few seconds.
+enemy.TempleWasp.tip = It is fragile: a single hit is enough when it comes close to sting.
+enemy.SerpentPriestess.name = Serpent Priestess
+enemy.SerpentPriestess.encounter = It never strikes itself; when it sees you it calls venomous snakes and keeps its distance.
+enemy.SerpentPriestess.tip = Take it down first; its snakes scatter when it dies.
+enemy.Thornvine.name = Thornvine
+enemy.Thornvine.encounter = It never moves; it spits thorns at you from afar.
+enemy.Thornvine.tip = Approach from behind cover; once you are close it cannot escape.
+enemy.Snakeling.name = Snakeling
 
 # ------------------------------------------------------------
 # Bosses

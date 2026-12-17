@@ -19,9 +19,17 @@ namespace ShardsOfTheRealm.EditorTools
         public const string LizardSpearmanId = "LizardSpearman";
         public const string SporelingId = "Sporeling";
         public const string LizardJavelineerId = "LizardJavelineer";
+        public const string MossGolemId = "MossGolem";
+        public const string TempleWaspId = "TempleWasp";
+        public const string SerpentPriestessId = "SerpentPriestess";
+        public const string ThornvineId = "Thornvine";
+        /// <summary>Yılan Rahibenin çağırdığı küçük yılan (rastgele çıkmaz).</summary>
+        public const string SnakelingId = "Snakeling";
 
         public const string JavelinSpritePath = SandboxSceneBuilder.EnemyFramesFolder + "javelin.png";
         public static string JavelinPrefabPath(string root) => $"{root}/Prefabs/Enemies/Javelin.prefab";
+        public const string ThornSpritePath = SandboxSceneBuilder.EnemyFramesFolder + "thorn.png";
+        public static string ThornPrefabPath(string root) => $"{root}/Prefabs/Enemies/Thorn.prefab";
 
         /// <summary>(kimlik, kare klasörü, kare öneki, türler).</summary>
         public static readonly (string id, string folder, string prefix, EnemyTags tags)[] Types =
@@ -30,7 +38,14 @@ namespace ShardsOfTheRealm.EditorTools
             (LizardSpearmanId, "LizardSpearman", "lizard_spearman", EnemyTags.Living),
             (SporelingId, "Sporeling", "sporeling", EnemyTags.Living),
             (LizardJavelineerId, "LizardJavelineer", "lizard_javelineer", EnemyTags.Living | EnemyTags.Ranged),
+            (MossGolemId, "MossGolem", "moss_golem", EnemyTags.None),
+            (TempleWaspId, "TempleWasp", "temple_wasp", EnemyTags.Living | EnemyTags.Animal | EnemyTags.Flying),
+            (SerpentPriestessId, "SerpentPriestess", "serpent_priestess", EnemyTags.Living | EnemyTags.Ranged),
+            (ThornvineId, "Thornvine", "thornvine", EnemyTags.Living | EnemyTags.Ranged),
         };
+
+        private static readonly (string id, string folder, string prefix, EnemyTags tags) SnakelingType =
+            (SnakelingId, "Snakeling", "snakeling", EnemyTags.Living | EnemyTags.Animal);
 
         /// <summary>Varsayılan değerler (bölge 2 zindandan ~1.5 kat güçlü başlar; ince ayar SHA-279).</summary>
         private static readonly Dictionary<string, Action<EnemyDefinition>> Defaults = new Dictionary<string, Action<EnemyDefinition>>
@@ -102,6 +117,95 @@ namespace ShardsOfTheRealm.EditorTools
                 d.ranged = true;
                 d.projectileSpeed = 9f;
             },
+            // Yosun Golemi: yavaş, çok dayanıklı; oymalı taş levhası önden gelen vuruşları karşılar (EnemyShield).
+            [MossGolemId] = d =>
+            {
+                d.displayName = "Yosun Golemi";
+                d.firstRoom = 5;
+                d.maxHealth = 110;
+                d.colliderRadius = 0.4f;
+                d.moveSpeed = 1.4f;
+                d.aggroRange = 7f;
+                d.attackRange = 1.2f;
+                d.attackDamage = 24;
+                d.attackWindup = 0.65f;
+                d.attackRecovery = 0.9f;
+                d.attackCooldown = 1.6f;
+                d.attackKnockback = 7f;
+            },
+            // Tapınak Arısı: uçar (çukurları aşar), çok hızlı ve kırılgan; iğnesi zehirler.
+            [TempleWaspId] = d =>
+            {
+                d.displayName = "Tapınak Arısı";
+                d.firstRoom = 6;
+                d.maxHealth = 18;
+                d.colliderRadius = 0.24f;
+                d.moveSpeed = 4.2f;
+                d.aggroRange = 8f;
+                d.attackRange = 1f;
+                d.attackDamage = 9;
+                d.attackWindup = 0.3f;
+                d.attackRecovery = 0.4f;
+                d.attackCooldown = 1f;
+                d.attackKnockback = 2f;
+                d.flying = true;
+                d.poisonSeconds = 3f;
+                d.poisonDamage = 3;
+                d.poisonTickSeconds = 0.5f;
+            },
+            // Yılan Rahibe: kendisi vurmaz; uzaktan yanına küçük yılanlar çağırır, uzak durur (EnemyNecromancer).
+            [SerpentPriestessId] = d =>
+            {
+                d.displayName = "Yılan Rahibe";
+                d.firstRoom = 7;
+                d.maxHealth = 45;
+                d.moveSpeed = 2.2f;
+                d.aggroRange = 9f;
+                d.attackRange = 6f;
+                d.attackDamage = 0;
+                d.attackWindup = 0.9f;
+                d.attackRecovery = 0.6f;
+                d.attackCooldown = 6f;
+                d.attackKnockback = 0f;
+                d.ranged = true;
+            },
+            // Diken Sarmaşığı: yerinden kıpırdamaz (itilmez de); uzaktan sık diken atar.
+            [ThornvineId] = d =>
+            {
+                d.displayName = "Diken Sarmaşığı";
+                d.firstRoom = 8;
+                d.maxHealth = 65;
+                d.colliderRadius = 0.36f;
+                d.moveSpeed = 0f;
+                d.aggroRange = 7f;
+                d.attackRange = 7f;
+                d.attackDamage = 12;
+                d.attackWindup = 0.5f;
+                d.attackRecovery = 0.3f;
+                d.attackCooldown = 1.2f;
+                d.attackKnockback = 2f;
+                d.ranged = true;
+                d.projectileSpeed = 8f;
+            },
+            // Küçük yılan: hızlı, kırılgan, ısırığı zehirler; yalnız Yılan Rahibe çağırır.
+            [SnakelingId] = d =>
+            {
+                d.displayName = "Küçük Yılan";
+                d.firstRoom = 99;
+                d.maxHealth = 14;
+                d.colliderRadius = 0.2f;
+                d.moveSpeed = 3.4f;
+                d.aggroRange = 8f;
+                d.attackRange = 0.7f;
+                d.attackDamage = 6;
+                d.attackWindup = 0.3f;
+                d.attackRecovery = 0.35f;
+                d.attackCooldown = 0.9f;
+                d.attackKnockback = 2f;
+                d.poisonSeconds = 2f;
+                d.poisonDamage = 2;
+                d.poisonTickSeconds = 0.5f;
+            },
         };
 
         /// <summary>Bütün tapınak düşmanlarının prefab'ları (Types sırasıyla).</summary>
@@ -109,30 +213,59 @@ namespace ShardsOfTheRealm.EditorTools
         {
             SandboxSceneBuilder.EnsureFolder(root + "/Prefabs/Enemies");
             SandboxSceneBuilder.EnsureFolder(root + "/Data/Enemies");
-            var javelin = CreateJavelinPrefab(JavelinPrefabPath(root));
+            var javelin = CreateProjectilePrefab(JavelinPrefabPath(root), "Javelin", JavelinSpritePath, 0.1f);
+            var thorn = CreateProjectilePrefab(ThornPrefabPath(root), "Thorn", ThornSpritePath, 0.08f);
+            var snakeling = CreateEnemy(root, SnakelingType, null);
 
             var prefabs = new GameObject[Types.Length];
             for (var i = 0; i < Types.Length; i++)
             {
-                var (id, folder, prefix, tags) = Types[i];
-                var definition = SandboxSceneBuilder.GetOrCreateEnemyDefinition(SandboxSceneBuilder.EnemyDefinitionPath(root, id), id, d =>
-                {
-                    Defaults[id](d);
-                    d.tags = tags;
-                    d.tint = Color.white;
-                });
-                var idle = SandboxSceneBuilder.EnemyFrames(folder, prefix, "idle");
-                definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;
-                if (definition.ranged)
-                    definition.projectile = javelin;
-                EditorUtility.SetDirty(definition);
-                AssetDatabase.SaveAssetIfDirty(definition);
-                prefabs[i] = SandboxSceneBuilder.CreateEnemyPrefab(SandboxSceneBuilder.EnemyPrefabPath(root, id), definition, idle,
-                    SandboxSceneBuilder.EnemyFrames(folder, prefix, "run"), SandboxSceneBuilder.EnemyFrames(folder, prefix, "attack"));
+                var id = Types[i].id;
+                prefabs[i] = CreateEnemy(root, Types[i], id == ThornvineId ? thorn : javelin);
                 if (id == SporelingId)
                     AddSporeCloud(prefabs[i]);
+                else if (id == MossGolemId)
+                    EditPrefab(prefabs[i], go => { if (go.GetComponent<EnemyShield>() == null) go.AddComponent<EnemyShield>(); });
+                else if (id == SerpentPriestessId)
+                    EditPrefab(prefabs[i], go =>
+                    {
+                        if (!go.TryGetComponent(out EnemyNecromancer summoner))
+                            summoner = go.AddComponent<EnemyNecromancer>();
+                        summoner.Configure(snakeling, SandboxSceneBuilder.EffectFrames("RootVines", "rootvines"), LightingBuilder.UnlitMaterial());
+                    });
+                else if (id == ThornvineId)
+                    // Kök salmış: konumu donuk, itme ve çekme onu oynatmaz.
+                    EditPrefab(prefabs[i], go => go.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll);
             }
             return prefabs;
+        }
+
+        private static GameObject CreateEnemy(string root, (string id, string folder, string prefix, EnemyTags tags) type, GameObject projectile)
+        {
+            var (id, folder, prefix, tags) = type;
+            var definition = SandboxSceneBuilder.GetOrCreateEnemyDefinition(SandboxSceneBuilder.EnemyDefinitionPath(root, id), id, d =>
+            {
+                Defaults[id](d);
+                d.tags = tags;
+                d.tint = Color.white;
+            });
+            var idle = SandboxSceneBuilder.EnemyFrames(folder, prefix, "idle");
+            definition.sprite = idle.Length > 0 ? Facing8.Slice(idle, Facing8.South)[0] : null;
+            if (definition.ranged && projectile != null)
+                definition.projectile = projectile;
+            EditorUtility.SetDirty(definition);
+            AssetDatabase.SaveAssetIfDirty(definition);
+            return SandboxSceneBuilder.CreateEnemyPrefab(SandboxSceneBuilder.EnemyPrefabPath(root, id), definition, idle,
+                SandboxSceneBuilder.EnemyFrames(folder, prefix, "run"), SandboxSceneBuilder.EnemyFrames(folder, prefix, "attack"));
+        }
+
+        private static void EditPrefab(GameObject prefab, Action<GameObject> edit)
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            edit(root);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         /// <summary>Spor bulutu: hayalet dumanının kareleri yeşile boyanır (SporeCloud).</summary>
@@ -147,21 +280,21 @@ namespace ShardsOfTheRealm.EditorTools
             PrefabUtility.UnloadPrefabContents(root);
         }
 
-        /// <summary>Ciritçinin ciriti: okla aynı mermi, daha uzun görsel.</summary>
-        private static GameObject CreateJavelinPrefab(string path)
+        /// <summary>Ciritçinin ciriti, sarmaşığın dikeni: okla aynı mermi, kendi görseli.</summary>
+        private static GameObject CreateProjectilePrefab(string path, string name, string spritePath, float radius)
         {
-            var javelin = new GameObject("Javelin");
-            var body = javelin.AddComponent<Rigidbody2D>();
+            var projectile = new GameObject(name);
+            var body = projectile.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
             body.gravityScale = 0f;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-            var collider = javelin.AddComponent<CircleCollider2D>();
-            collider.radius = 0.1f;
+            var collider = projectile.AddComponent<CircleCollider2D>();
+            collider.radius = radius;
             collider.isTrigger = true;
-            SandboxSceneBuilder.AddSpriteChild(javelin, "Sprite", SandboxSceneBuilder.LoadSprite(JavelinSpritePath), 6);
-            javelin.AddComponent<Projectile>();
-            return SandboxSceneBuilder.SavePrefab(javelin, path);
+            SandboxSceneBuilder.AddSpriteChild(projectile, "Sprite", SandboxSceneBuilder.LoadSprite(spritePath), 6);
+            projectile.AddComponent<Projectile>();
+            return SandboxSceneBuilder.SavePrefab(projectile, path);
         }
     }
 }

@@ -26,5 +26,9 @@ MonoBehaviour:
   - {fileID: 1381666892247854852, guid: 5ef4ff4a834b74746a74f3735bd5f10b, type: 3}
   - {fileID: 987941764687994888, guid: 818bcb5932a3e0447a327dcf0ee14bdf, type: 3}
   - {fileID: 1648056652974541493, guid: 63f1631ba0b090d41b294e92606e4ea5, type: 3}
+  - {fileID: 3197528131545705367, guid: e785ace61fbc7424bb6d6d67d277213d, type: 3}
+  - {fileID: 9133447547072707373, guid: e3b9ad8d1043bbc438b1cf3a72d5e1ab, type: 3}
+  - {fileID: 3518793357272492912, guid: 104fd3cbd6c57974fbe5635fb2b49bb6, type: 3}
+  - {fileID: 2888059426507724610, guid: 54200c6c30321534a9e9297cfa8be36d, type: 3}
   midBosses: []
   finalBoss: {fileID: 0}

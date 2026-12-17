@@ -1,0 +1,400 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1726334188853365518
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3913817618519725498}
+  - component: {fileID: 9051528591909910026}
+  m_Layer: 0
+  m_Name: Sprite
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3913817618519725498
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726334188853365518}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8192430765811401501}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &9051528591909910026
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726334188853365518}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 4
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: e222d7d02bb731f45989341a7df791cb, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1.6923077, y: 1.6923077}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!1 &3518793357272492912
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8192430765811401501}
+  - component: {fileID: 5907407153131459173}
+  - component: {fileID: 3542508927110204234}
+  - component: {fileID: 3306173542319312690}
+  - component: {fileID: 2179917118615539720}
+  - component: {fileID: 8360610456578448900}
+  - component: {fileID: 7738573095456718158}
+  - component: {fileID: 361667684526566925}
+  - component: {fileID: 729746788367967505}
+  - component: {fileID: 5960452036385147409}
+  - component: {fileID: 4093550945181600169}
+  m_Layer: 0
+  m_Name: SerpentPriestess
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8192430765811401501
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3913817618519725498}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!50 &5907407153131459173
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 1
+  m_Constraints: 4
+--- !u!58 &3542508927110204234
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: -0.15}
+  m_Radius: 0.3
+--- !u!114 &3306173542319312690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0809bf9f74b9d7743ad3185623e932d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Stagger
+--- !u!114 &2179917118615539720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
+  maxHealth: 45
+  faction: 1
+  invulnerabilityAfterHit: 0.15
+  knockbackDuration: 0.15
+--- !u!114 &8360610456578448900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 856ceffe60ff76e42b8635fbc85b2cd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyController
+  definition: {fileID: 11400000, guid: 1d594dd0d054c434d8869b73693a4d45, type: 2}
+  spriteRenderer: {fileID: 0}
+  invulnerabilityAfterHit: 0.15
+--- !u!114 &7738573095456718158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1d3e2bb9bd5ec4ba25f5b35cea1810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Animation.SpriteFrameAnimator
+  target: {fileID: 9051528591909910026}
+  idleFrames:
+  - {fileID: 21300000, guid: d2ead2c81a7998a4d9ccbee1efb65f66, type: 3}
+  - {fileID: 21300000, guid: d089d08343b4ae7408698093a2339266, type: 3}
+  - {fileID: 21300000, guid: 2e764199559f50442adac16e83cd3dc4, type: 3}
+  - {fileID: 21300000, guid: e90bda270da79ec4e81718f260814797, type: 3}
+  - {fileID: 21300000, guid: 00569a72312f2e943a50a6f9844e88f8, type: 3}
+  - {fileID: 21300000, guid: b0bf8a1d058117244aafc97d6463be51, type: 3}
+  - {fileID: 21300000, guid: e222d7d02bb731f45989341a7df791cb, type: 3}
+  - {fileID: 21300000, guid: 81c958b045bd09048b43627f82cb4768, type: 3}
+  runFrames:
+  - {fileID: 21300000, guid: 46de238278dc8df44815ed2cdc1e54be, type: 3}
+  - {fileID: 21300000, guid: f56bdb14a1ae6c743a2d181f84d4ebed, type: 3}
+  - {fileID: 21300000, guid: 3f6b638b0d9ccf54c8d0e0b7d7d127c2, type: 3}
+  - {fileID: 21300000, guid: fee6302fc45ce044c8f59de183a287a7, type: 3}
+  - {fileID: 21300000, guid: 31d26c46d7142ab409bdd7174f4fa005, type: 3}
+  - {fileID: 21300000, guid: 8eb97eb466063d04a8e9cf81eddd2d00, type: 3}
+  - {fileID: 21300000, guid: d1caa982b3b3b8b42a6a1d5314d23e72, type: 3}
+  - {fileID: 21300000, guid: 294308d05a6fda64fbab5dc2a2d638aa, type: 3}
+  - {fileID: 21300000, guid: 684faef36ad09234b881b4519b402807, type: 3}
+  - {fileID: 21300000, guid: 3a24a64e019943a46941416a435101f7, type: 3}
+  - {fileID: 21300000, guid: 31daae7e24ff9384981fb71967e4ff2f, type: 3}
+  - {fileID: 21300000, guid: a0154f47870644c4fbde1dae6e90f809, type: 3}
+  - {fileID: 21300000, guid: cff152082560f9446b46ad2814ddd34d, type: 3}
+  - {fileID: 21300000, guid: 5de1997a9942b54498463460703ece0d, type: 3}
+  - {fileID: 21300000, guid: 83cf71ecc7181ba4aa4121614c57f351, type: 3}
+  - {fileID: 21300000, guid: edf91e7869944ca44ae87398ae89c8b2, type: 3}
+  - {fileID: 21300000, guid: 9f513970a30a3a449b800d7245b5650a, type: 3}
+  - {fileID: 21300000, guid: e38e9ee7dd8d670448b4653f39f15ae6, type: 3}
+  - {fileID: 21300000, guid: 819e75a2ffbaa5640abc2c1b392ec74a, type: 3}
+  - {fileID: 21300000, guid: d4a485c637a328644a0732aaeb07e99a, type: 3}
+  - {fileID: 21300000, guid: 0590a2b21d9b8a6409ee6acd84f45a86, type: 3}
+  - {fileID: 21300000, guid: 518ca2aa32ecb8342981e9f8becf576c, type: 3}
+  - {fileID: 21300000, guid: fa5ccdb97e95bfe43b33ecd384cb41c5, type: 3}
+  - {fileID: 21300000, guid: 22e0852a66e86a64eb2a9293027c8a3e, type: 3}
+  - {fileID: 21300000, guid: 9f66b7ec581c54b41aca75e0ec720716, type: 3}
+  - {fileID: 21300000, guid: d5c76cfc9cf131a45b93a1c0aec48135, type: 3}
+  - {fileID: 21300000, guid: cadcecd6c535b004fba39242e8f353b6, type: 3}
+  - {fileID: 21300000, guid: 3fe1b901772eac947a8e0a794949a587, type: 3}
+  - {fileID: 21300000, guid: 05243cdbe17b5cb4995ee61b20188f96, type: 3}
+  - {fileID: 21300000, guid: 91fd05fbf757ba84bb1b9cc39905723b, type: 3}
+  - {fileID: 21300000, guid: dfce26955c2eff64cab588ca134865d3, type: 3}
+  - {fileID: 21300000, guid: 38f78c30e6597074293729b556ff2d8f, type: 3}
+  idleFps: 6
+  runFps: 8
+  referenceSpeed: 2.2
+  runThreshold: 0.1
+--- !u!114 &361667684526566925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a0fe46a6f54b64bb989452d430acd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyAnimationDriver
+  attack:
+  - {fileID: 21300000, guid: 53dbb48589ae722478a80b383a4dbf8c, type: 3}
+  - {fileID: 21300000, guid: f1ddaccb062894545a02b42d8c19b3f9, type: 3}
+  - {fileID: 21300000, guid: eced821a75e3ae44eafbebe8a16806f0, type: 3}
+  - {fileID: 21300000, guid: 4d61f57bb9a271e4aae5cd6ee0209d32, type: 3}
+  - {fileID: 21300000, guid: 267372ad3b4e030439c613e7f71ecbd5, type: 3}
+  - {fileID: 21300000, guid: 9581691d6e2923b448e1dadd66131fed, type: 3}
+  - {fileID: 21300000, guid: 4f6bb0a988814274a9dbead272b61bbd, type: 3}
+  - {fileID: 21300000, guid: af57a37a0990e574399bc278c6470ff4, type: 3}
+  - {fileID: 21300000, guid: b368cab573d63cd4b9254e7026f7e44a, type: 3}
+  - {fileID: 21300000, guid: f8dc6517130cdbf4da208976bc19f44d, type: 3}
+  - {fileID: 21300000, guid: d9ae661e2b6784a468c4835b4a708d85, type: 3}
+  - {fileID: 21300000, guid: 403160d8c0cfb50429038c80b3230c43, type: 3}
+  - {fileID: 21300000, guid: 638f0b658e053f744bd82e8b80ae032c, type: 3}
+  - {fileID: 21300000, guid: 55e6a9b7ee3cff04a9c37e077cf83ac3, type: 3}
+  - {fileID: 21300000, guid: cce3e89132d04b649bdf25423b59acc7, type: 3}
+  - {fileID: 21300000, guid: 00ac8414d7bb68349bc3077d57d88a87, type: 3}
+  - {fileID: 21300000, guid: 337a1fe3e08546f4385140195477b8f4, type: 3}
+  - {fileID: 21300000, guid: 55f0724964129424d89f98b2ec7d83a9, type: 3}
+  - {fileID: 21300000, guid: d86d073f50068124da3c6995a6952b25, type: 3}
+  - {fileID: 21300000, guid: 1499b18e8c5d587488eb69f178534f13, type: 3}
+  - {fileID: 21300000, guid: b22e4f4f71ebb094cb3416438d839d5a, type: 3}
+  - {fileID: 21300000, guid: 29c3c775eb93873439786b7831246b11, type: 3}
+  - {fileID: 21300000, guid: eae7cac0aff7f934ca5527e229a1e6c0, type: 3}
+  - {fileID: 21300000, guid: 089886445c318e64aa34daba60e42472, type: 3}
+  - {fileID: 21300000, guid: ba97e8580984e88448eaf8e133e69da9, type: 3}
+  - {fileID: 21300000, guid: a6d439a1d959769469251815d4d646bd, type: 3}
+  - {fileID: 21300000, guid: 6c2a549806932454b978e3184c9bb7c7, type: 3}
+  - {fileID: 21300000, guid: 43b6040275e404743897d2f752387a14, type: 3}
+  - {fileID: 21300000, guid: 4293d5b2d9f71334a81795c2e3807696, type: 3}
+  - {fileID: 21300000, guid: ecc56b9fe78b56447a0e32f6da3b164f, type: 3}
+  - {fileID: 21300000, guid: 70c7429c626a66c46b1f1e23b4bc4e54, type: 3}
+  - {fileID: 21300000, guid: 90474c0e69188c446b96053f9d61e910, type: 3}
+--- !u!114 &729746788367967505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04d940cfeaa42134fb3c0c97a3a6e0a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.HitFlash
+  target: {fileID: 0}
+  flashColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  duration: 0.1
+--- !u!114 &5960452036385147409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa72b92dbd0d32b4296ba75f10cfa5cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.DeathHandler
+  disableOnDeath:
+  - {fileID: 8360610456578448900}
+  destroyDelay: 0.4
+  corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &4093550945181600169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518793357272492912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c654fb2bef17cf74c99c8aaa1f38c9e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyNecromancer
+  minionPrefab: {fileID: 6095751362196648979, guid: 6bb8879a5acfb0f47a2db409cc916534, type: 3}
+  summonFrames:
+  - {fileID: 21300000, guid: 9e65d29637b63894ca539ab89c9d03b5, type: 3}
+  - {fileID: 21300000, guid: 3be0708858cd28d46a3d0e56c52f7e30, type: 3}
+  - {fileID: 21300000, guid: bfccb0ad2ace2bb46baf581fb5ca2824, type: 3}
+  - {fileID: 21300000, guid: d6a0322893969d34eb5bc9d5ac34f3cf, type: 3}
+  - {fileID: 21300000, guid: 97a966ae194618f478e318caaae0dc03, type: 3}
+  - {fileID: 21300000, guid: b1354cd88880db741806c9bc64487faf, type: 3}
+  - {fileID: 21300000, guid: 2a474dcc19c14a446b336bd05b3c7351, type: 3}
+  - {fileID: 21300000, guid: 5b112e5d59660ab47ad2b1bfbb1d0b08, type: 3}
+  effectMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}

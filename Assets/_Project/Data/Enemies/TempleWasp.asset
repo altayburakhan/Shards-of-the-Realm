@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8eee49bcb89c24fbabc7a2aaedb382, type: 3}
+  m_Name: TempleWasp
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
+  id: TempleWasp
+  displayName: "Tap\u0131nak Ar\u0131s\u0131"
+  sprite: {fileID: 21300000, guid: ef228ed73db37a14ab3968b49b6139ff, type: 3}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  tags: 25
+  firstRoom: 6
+  maxHealth: 18
+  colliderRadius: 0.24
+  moveSpeed: 4.2
+  flying: 1
+  undead: 0
+  aggroRange: 8
+  attackDamage: 9
+  attackRange: 1
+  attackWindup: 0.3
+  attackRecovery: 0.4
+  attackCooldown: 1
+  attackKnockback: 2
+  ranged: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 7
+  poisonSeconds: 3
+  poisonDamage: 3
+  poisonTickSeconds: 0.5
+  encounterText: "Havada u\xE7ar ve \xE7ok h\u0131zl\u0131d\u0131r; i\u011Fnesi seni birka\xE7 saniye zehirler."
+  encounterTip: "K\u0131r\u0131lgand\u0131r: sokmak i\xE7in yakla\u015Ft\u0131\u011F\u0131 an tek vuru\u015F yeter."
+  hurtSound: 8
+  deathSound: 9

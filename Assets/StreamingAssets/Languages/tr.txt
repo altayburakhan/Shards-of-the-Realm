@@ -169,6 +169,19 @@ enemy.Sporeling.tip = Son vuruştan sonra bulutun içinde durma; uzaktan bitirme
 enemy.LizardJavelineer.name = Kertenkele Ciritçi
 enemy.LizardJavelineer.encounter = Uzaktan ağır cirit atar; üstüne gidersen geri kaçar.
 enemy.LizardJavelineer.tip = Atıştan önce kolunu geriye çeker: o an yana kaç ya da blokla, sonra arayı kapat.
+enemy.MossGolem.name = Yosun Golemi
+enemy.MossGolem.encounter = Oymalı taş levhası önünden gelen vuruşların çoğunu durdurur. Yavaştır ama yumruğu çok ağırdır.
+enemy.MossGolem.tip = Yandan ya da arkadan vur; yumruğunu savurduktan sonra levhası bir an iner.
+enemy.TempleWasp.name = Tapınak Arısı
+enemy.TempleWasp.encounter = Havada uçar ve çok hızlıdır; iğnesi seni birkaç saniye zehirler.
+enemy.TempleWasp.tip = Kırılgandır: sokmak için yaklaştığı an tek vuruş yeter.
+enemy.SerpentPriestess.name = Yılan Rahibe
+enemy.SerpentPriestess.encounter = Kendisi vurmaz; seni görünce yanına zehirli yılanlar çağırır ve senden uzak durur.
+enemy.SerpentPriestess.tip = Önce onu indir; ölünce yılanları da dağılır.
+enemy.Thornvine.name = Diken Sarmaşığı
+enemy.Thornvine.encounter = Yerinden kıpırdamaz; uzaktan sık sık diken tükürür.
+enemy.Thornvine.tip = Bir siperin arkasından yaklaş; dibine girince kaçamaz.
+enemy.Snakeling.name = Küçük Yılan
 
 # ------------------------------------------------------------
 # Bosslar
