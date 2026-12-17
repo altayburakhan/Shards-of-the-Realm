@@ -16,7 +16,14 @@ namespace ShardsOfTheRealm.UI
         public Action<int> Swiped;
         private Vector2 start;
 
-        public void OnBeginDrag(PointerEventData eventData) => start = eventData.position;
+        /// <summary>Parmak şu an sürüklüyor mu (bölge sayfası bırakılınca en yakın bölgeye oturur, SHA-281).</summary>
+        public bool Dragging { get; private set; }
+
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            start = eventData.position;
+            Dragging = true;
+        }
 
         // IDragHandler olmadan OnEndDrag gelmez.
         public void OnDrag(PointerEventData eventData)
@@ -25,6 +32,7 @@ namespace ShardsOfTheRealm.UI
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            Dragging = false;
             var delta = eventData.position - start;
             if (Mathf.Abs(delta.x) < Screen.width * MinScreenFraction || Mathf.Abs(delta.x) < Mathf.Abs(delta.y))
                 return;

@@ -20,7 +20,14 @@ namespace ShardsOfTheRealm.UI
         /// <summary>Bir bölgenin sayfadaki yüksekliği, sayfa yüksekliğinin bu oranı: üstteki bölgenin ucu görünür.</summary>
         private const float RegionCardShare = 0.8f;
         private const float PageSlideSpeed = 5f;
+        /// <summary>Bırakılan liste bu hızın (tuval birimi/sn) altına inince en yakın bölgeye oturur (SHA-281).</summary>
+        private const float RegionSnapVelocity = 600f;
+        private const float RegionSnapSharpness = 10f;
+        /// <summary>Ortadaki bölge dışındakiler bu ölçüye küçülür ve kararır: odaktaki ada belirgin.</summary>
+        private const float RegionSideScale = 0.78f;
+        private const float RegionSideDim = 0.5f;
         private static readonly Color RegionGlowColor = new Color(0.62f, 0.45f, 1f);
+        private static readonly Color LockedIslandColor = new Color(0.75f, 0.72f, 0.82f, 1f);
 
         private sealed class RegionCard
         {
@@ -28,6 +35,7 @@ namespace ShardsOfTheRealm.UI
             public bool Unlocked;
             public RectTransform Root;
             public RectTransform Island;
+            public Image IslandImage;
             public Image Glow;
             public RectTransform Plate;
             public float Shake;
@@ -36,6 +44,8 @@ namespace ShardsOfTheRealm.UI
         private RectTransform regionPage;
         private RectTransform regionContent;
         private ScrollRect regionScroll;
+        private HomeSwipe regionSwipe;
+        private int regionFocus = -1;
         private CanvasGroup regionGroup;
         private CanvasGroup classGroup;
         private Vector2 classPageRest;
@@ -72,7 +82,8 @@ namespace ShardsOfTheRealm.UI
             regionScroll.movementType = ScrollRect.MovementType.Elastic;
             regionScroll.scrollSensitivity = 30f;
             // Yatay kaydırma sayfayı değiştirir (ScrollRect yalnız dikeyi kullanır; ikisi aynı olayları alır).
-            regionPage.gameObject.AddComponent<HomeSwipe>().Swiped = _ => ToggleHomePage();
+            regionSwipe = regionPage.gameObject.AddComponent<HomeSwipe>();
+            regionSwipe.Swiped = _ => ToggleHomePage();
 
             var data = ProgressStore.LoadSettled();
             // Bilinen bölgeler ve en üstte bir kilitli kırık: sırada hep bir keşfedilmemiş yer olsun.
@@ -94,8 +105,9 @@ namespace ShardsOfTheRealm.UI
             var art = unlocked ? HomeSprite("region_" + Regions.All[index].Id) : HomeSprite("region_locked");
             var island = HudFactory.Icon(card.Root, "Island", art, Vector2.one * 160f * RegionIslandScale);
             island.raycastTarget = true;
-            island.color = unlocked ? Color.white : new Color(0.75f, 0.72f, 0.82f, 1f);
+            island.color = unlocked ? Color.white : LockedIslandColor;
             card.Island = island.rectTransform;
+            card.IslandImage = island;
             var button = island.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => OnRegionTapped(card));
@@ -162,6 +174,8 @@ namespace ShardsOfTheRealm.UI
             SfxPlayer.Play(SfxId.UiClick);
             Regions.Select(Regions.All[card.Index].Id);
             RefreshRegionSelection();
+            // Dokunulan ada ortaya kayar.
+            regionFocus = card.Index;
         }
 
         private void RefreshRegionSelection()
@@ -224,6 +238,7 @@ namespace ShardsOfTheRealm.UI
             for (var i = 0; i < pagePips.Length; i++)
                 pagePips[i].color = i == homePage ? PixelTextEffect.GoldTop : new Color(0.55f, 0.5f, 0.68f, 0.7f);
 
+            var focus = SnapRegions(delta);
             var plateHeight = regionCards[0].Plate != null ? regionCards[0].Plate.sizeDelta.y : 0f;
             foreach (var card in regionCards)
             {
@@ -232,7 +247,58 @@ namespace ShardsOfTheRealm.UI
                 var shake = Mathf.Sin(time * 60f) * 12f * card.Shake;
                 card.Island.anchoredPosition = new Vector2(shake, plateHeight * 0.5f + bob);
                 card.Glow.rectTransform.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(time * 0.7f + card.Index));
+                // Odaktaki ada tam boy ve aydınlık; uzaklaştıkça küçülür ve kararır.
+                var near = 1f - Mathf.Clamp01(Mathf.Abs(card.Index - focus));
+                card.Root.localScale = Vector3.one * Mathf.Lerp(RegionSideScale, 1f, near);
+                var light = Mathf.Lerp(RegionSideDim, 1f, near);
+                var baseColor = card.Unlocked ? Color.white : LockedIslandColor;
+                card.IslandImage.color = new Color(baseColor.r * light, baseColor.g * light, baseColor.b * light, 1f);
             }
+        }
+
+        /// <summary>
+        /// Parmak bırakınca ve kayma yavaşlayınca liste en yakın bölgeye oturur; oturduğu açık bölge seçilir (SHA-281).
+        /// Dönen değer: ortadaki konum (bölge sırası cinsinden, kesirli).
+        /// </summary>
+        private float SnapRegions(float delta)
+        {
+            var steps = regionCards.Count - 1;
+            if (steps <= 0)
+                return 0f;
+            var position = regionScroll.verticalNormalizedPosition * steps;
+            if (regionSwipe != null && regionSwipe.Dragging)
+            {
+                regionFocus = -1;
+                return position;
+            }
+            if (regionFocus < 0)
+            {
+                if (Mathf.Abs(regionScroll.velocity.y) > RegionSnapVelocity)
+                    return position;
+                regionFocus = Mathf.Clamp(Mathf.RoundToInt(position), 0, steps);
+            }
+            regionScroll.velocity = Vector2.zero;
+            var next = Mathf.Lerp(position, regionFocus, 1f - Mathf.Exp(-RegionSnapSharpness * delta));
+            if (Mathf.Abs(next - regionFocus) < 0.002f)
+                next = regionFocus;
+            if (Mathf.Abs(next - position) > 0.0001f)
+                regionScroll.verticalNormalizedPosition = next / steps;
+            if (next == regionFocus)
+                FocusRegion(regionFocus);
+            return next;
+        }
+
+        /// <summary>Ortaya oturan açık bölge seçilir (zaten seçiliyse bir şey olmaz).</summary>
+        private void FocusRegion(int index)
+        {
+            if (index < 0 || index >= regionCards.Count || !regionCards[index].Unlocked)
+                return;
+            var id = Regions.All[index].Id;
+            if (Regions.Selected.Id == id)
+                return;
+            Regions.Select(id);
+            RefreshRegionSelection();
+            SfxPlayer.Play(SfxId.UiClick);
         }
     }
 }
