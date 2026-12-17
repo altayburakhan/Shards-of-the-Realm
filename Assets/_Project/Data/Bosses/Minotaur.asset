@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Minotaur
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: Dev Minotor
-  maxHealth: 900
+  maxHealth: 1100
   moveSpeed: 3
   chargeSpeed: 11
   knockback: 7
@@ -22,11 +22,11 @@ MonoBehaviour:
   music: {fileID: 8300000, guid: 148d9393a5c17ca4390257fcf9ffa44d, type: 3}
   encounterText: "Baltas\u0131yla s\u0131k vurur; arada d\xF6nerek kovalar, h\xFCcum eder ya da yeri sarsan dalgalar yollar."
   encounterTip: "D\xF6nme ve h\xFCcumdan sonra sersemler: en \xE7ok hasar\u0131 o an vur."
-  slashDamage: 32
+  slashDamage: 40
   slamDamage: 0
-  chargeDamage: 48
-  spinDamage: 16
-  stompDamage: 15
+  chargeDamage: 100
+  spinDamage: 25
+  stompDamage: 25
   slashArc: 120
   stompPushDistance: 2
   chargeStunSeconds: 1

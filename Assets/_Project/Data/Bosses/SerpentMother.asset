@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SerpentMother
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "Y\u0131lan Ana"
-  maxHealth: 1700
+  maxHealth: 6000
   moveSpeed: 3
   chargeSpeed: 11
   knockback: 7
@@ -22,10 +22,10 @@ MonoBehaviour:
   music: {fileID: 0}
   encounterText: "Tap\u0131na\u011F\u0131n y\u0131lan krali\xE7esi. \u0130ki k\u0131l\u0131c\u0131yla art arda keser; arada k\u0131l\u0131\xE7 kas\u0131rgas\u0131 gibi d\xF6nerek kovalar ya da kobra gibi at\u0131l\u0131r."
   encounterTip: "D\xF6nme ve at\u0131l\u0131\u015Ftan sonra sersemler: en \xE7ok hasar\u0131 o an vur."
-  slashDamage: 28
+  slashDamage: 140
   slamDamage: 0
-  chargeDamage: 50
-  spinDamage: 24
+  chargeDamage: 200
+  spinDamage: 60
   stompDamage: 0
   slashArc: 120
   stompPushDistance: 0

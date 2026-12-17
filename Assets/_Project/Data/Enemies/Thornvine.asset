@@ -18,13 +18,13 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   tags: 33
   firstRoom: 8
-  maxHealth: 65
+  maxHealth: 100
   colliderRadius: 0.36
   moveSpeed: 0
   flying: 0
   undead: 0
   aggroRange: 7
-  attackDamage: 12
+  attackDamage: 20
   attackRange: 7
   attackWindup: 0.5
   attackRecovery: 0.3

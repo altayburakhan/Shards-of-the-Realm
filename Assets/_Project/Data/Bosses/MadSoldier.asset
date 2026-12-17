@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MadSoldier
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: Deli Asker
-  maxHealth: 600
+  maxHealth: 800
   moveSpeed: 2.5
   chargeSpeed: 11
   knockback: 7

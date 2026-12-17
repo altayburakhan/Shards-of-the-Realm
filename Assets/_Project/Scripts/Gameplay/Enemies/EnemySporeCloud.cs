@@ -10,8 +10,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
     [RequireComponent(typeof(EnemyController))]
     public class EnemySporeCloud : MonoBehaviour
     {
-        /// <summary>Tik hasarı = saldırı hasarı × bu oran (en az 1).</summary>
-        public const float TickDamageFraction = 0.25f;
+        /// <summary>Tik hasarı = saldırı hasarı × bu oran (en az 1). Taban mantarda (20 hasar) 0.5 sn'de 8.</summary>
+        public const float TickDamageFraction = 0.4f;
 
         [SerializeField] private Sprite[] puffFrames = new Sprite[0];
         [SerializeField] private Material effectMaterial;

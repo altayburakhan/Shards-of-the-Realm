@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StoneWarden
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "Ta\u015F Bek\xE7i"
-  maxHealth: 1150
+  maxHealth: 3000
   moveSpeed: 2.2
   chargeSpeed: 11
   knockback: 7
@@ -22,11 +22,11 @@ MonoBehaviour:
   music: {fileID: 0}
   encounterText: "Canlanan dev tap\u0131nak heykeli. Teberini savurur; arada yere vurur, yeri sarsan dalgalar yollar ya da h\xFCcum eder."
   encounterTip: "H\xFCcumdan sonra sersemler: en \xE7ok hasar\u0131 o an vur."
-  slashDamage: 36
-  slamDamage: 45
-  chargeDamage: 45
+  slashDamage: 100
+  slamDamage: 120
+  chargeDamage: 200
   spinDamage: 0
-  stompDamage: 28
+  stompDamage: 90
   slashArc: 120
   stompPushDistance: 2
   chargeStunSeconds: 1

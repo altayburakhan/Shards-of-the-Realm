@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RootKing
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "K\xF6k Kral"
-  maxHealth: 2850
+  maxHealth: 10000
   moveSpeed: 2.6
   chargeSpeed: 11
   knockback: 7
@@ -22,11 +22,11 @@ MonoBehaviour:
   music: {fileID: 0}
   encounterText: "Tap\u0131na\u011F\u0131 saran k\xF6klerin kral\u0131. Pen\xE7esiyle savurur; tavandan dikenli k\xF6kler ya\u011Fd\u0131r\u0131r, sarma\u015F\u0131\u011F\u0131yla seni kendine ba\u011Flar ya da iki yumru\u011Fuyla yeri d\xF6ver. Can\u0131 yar\u0131ya inince \xF6fkelenir."
   encounterTip: "Ye\u015Fil m\xFCh\xFCrlerden \xE7\u0131k; sarma\u015F\u0131\u011F\u0131 f\u0131rlatmadan \xF6nce kolunu geri \xE7eker, o an yana ka\xE7."
-  slashDamage: 34
-  slamDamage: 45
+  slashDamage: 100
+  slamDamage: 300
   chargeDamage: 0
-  spinDamage: 20
-  stompDamage: 15
+  spinDamage: 100
+  stompDamage: 200
   slashArc: 120
   stompPushDistance: 2
   chargeStunSeconds: 0

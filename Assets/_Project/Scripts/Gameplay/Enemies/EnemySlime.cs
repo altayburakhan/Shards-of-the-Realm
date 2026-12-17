@@ -15,7 +15,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public const int SplitCount = 2;
         public const float SplitSpread = 0.45f;
         /// <summary>Küçük balçıklar çıktıktan sonra bu kadar hasar almaz: büyüğü öldüren vuruş / patlama onları da vurmasın.</summary>
-        public const float SplitGraceSeconds = 0.5f;
+        public const float SplitGraceSeconds = 0.15f;
         private const float HopSeconds = 0.35f;
         private const float HopHeight = 0.1f;
         private const float Squash = 0.18f;
