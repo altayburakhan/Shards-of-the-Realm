@@ -8,8 +8,8 @@ namespace ShardsOfTheRealm.UI
     /// <summary>
     /// Telefon ana ekranı (SHA-166, yalnızca dik ekranda; PC menüsü aynı kalır). Hybrid-casual düzen:
     /// - Üstte altın kasası (Kamp'ta harcanan), sağ üstte ayarlar çarkı (MenuSettings).
-    /// - Logo; ortada sınıf sahnesi: süzülen arma, altında runlu ışık kaidesi, ad levhası. Oklarla ya da kaydırarak sınıf
-    ///   değişir, seçim kalıcıdır.
+    /// - Logo; ortada iki sayfa (SHA-269): açılışta Bölge sayfası (MainMenuScreen.Regions), yana kaydırınca sınıf sahnesi:
+    ///   süzülen arma, altında runlu ışık kaidesi, ad levhası. Sınıf oklarla değişir, seçim kalıcıdır.
     /// - Altta başparmak hizasında dock: Demirci, Kamp, Hikâye, Jenerik; ortada dock'tan taşan, en öndeki büyük yuvarlak
     ///   Başla (çapraz kılıçlar): seçili sınıfla doğrudan karakter yaratmaya gider (ayrı sınıf seçme ekranı yok).
     /// - Android geri tuşu: iki kez basınca çıkar.
@@ -321,7 +321,8 @@ namespace ShardsOfTheRealm.UI
             var touch = HudFactory.Fill(stage, "Touch", Color.clear);
             touch.raycastTarget = true;
             UiFactory.Stretch(touch.rectTransform);
-            stage.gameObject.AddComponent<HomeSwipe>().Swiped = step => ShowHomeClass(step);
+            // SHA-269: yana kaydırma Bölge ve Sınıf sayfaları arasında geçer; sınıf oklarla değişir.
+            stage.gameObject.AddComponent<HomeSwipe>().Swiped = _ => ToggleHomePage();
 
             stageContent = HudFactory.Rect(stage, "Content", new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(800f, StageNeed));
 
@@ -371,6 +372,7 @@ namespace ShardsOfTheRealm.UI
             homeRole.horizontalOverflow = HorizontalWrapMode.Wrap;
             Center(homeRole.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -280f), new Vector2(680f, 70f));
             PixelTextEffect.Apply(homeRole);
+            BuildRegionPage();
         }
 
         private Button ArrowButton(string name, string sprite, Vector2 position)
@@ -504,6 +506,7 @@ namespace ShardsOfTheRealm.UI
             playGlow.color = WithAlpha(Color.Lerp(CrystalViolet, HubGold, 0.3f),
                 playButton.interactable ? 0.38f + 0.14f * Mathf.Sin(time * 3.2f) : 0f);
             UpdateHomeLight(time);
+            UpdateRegions(time);
 
             // Kısa ekranda sınıf sahnesi sığacak kadar küçülür.
             var height = stage.rect.height;
