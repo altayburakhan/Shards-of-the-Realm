@@ -88,6 +88,7 @@ namespace ShardsOfTheRealm.EditorTools
                 DungeonSceneBuilder.MadSoldierEffectFrames("stunstars_front"));
             effects.ConfigureShake(DungeonSceneBuilder.MinotaurAxeShake, DungeonSceneBuilder.MinotaurStompShake);
 
+            AddTechnique(boss, BossTechniqueKind.PetrifyGaze, 9f);
             DungeonSceneBuilder.BindBossDefinition(boss, StoneWardenId);
             return SandboxSceneBuilder.SavePrefab(boss, PrefabPath(root, StoneWardenId));
         }
@@ -143,6 +144,7 @@ namespace ShardsOfTheRealm.EditorTools
                 DungeonSceneBuilder.MadSoldierEffectFrames("stunstars_front"));
             effects.ConfigureShake(DungeonSceneBuilder.MinotaurAxeShake * 0.6f, 0f);
 
+            AddTechnique(boss, BossTechniqueKind.VenomSpit, 8f);
             DungeonSceneBuilder.BindBossDefinition(boss, SerpentMotherId);
             return SandboxSceneBuilder.SavePrefab(boss, PrefabPath(root, SerpentMotherId));
         }
@@ -204,8 +206,18 @@ namespace ShardsOfTheRealm.EditorTools
             boss.AddComponent<BossRage>().Configure(boss.transform.Find("Sprite").GetComponent<SpriteRenderer>(),
                 LightingBuilder.UnlitMaterial(), feet);
 
+            AddTechnique(boss, BossTechniqueKind.CreepingRoots, 10f);
             DungeonSceneBuilder.BindBossDefinition(boss, RootKingId);
             return SandboxSceneBuilder.SavePrefab(boss, PrefabPath(root, RootKingId));
+        }
+
+        /// <summary>Bölgeye özgü saldırı (SHA-283; BossTechnique), kendi bekleme süresiyle.</summary>
+        public static void AddTechnique(GameObject boss, BossTechniqueKind kind, float cooldown)
+        {
+            if (!boss.TryGetComponent(out BossTechnique technique))
+                technique = boss.AddComponent<BossTechnique>();
+            technique.Configure(kind, cooldown, SandboxSceneBuilder.EffectFrames("GhostPuff", "ghostpuff"),
+                LightingBuilder.UnlitMaterial());
         }
 
         /// <summary>Kök Kral'ın değerleri (Lanetli Şövalye kalıbı; yankı, hayalet ve kalkan yok).</summary>

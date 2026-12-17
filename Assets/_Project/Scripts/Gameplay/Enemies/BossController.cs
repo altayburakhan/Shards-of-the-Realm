@@ -137,6 +137,23 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public Transform Target { get; set; }
         public Health Health => health;
         public Vector2 Aim => aim;
+
+        private BossTechnique technique;
+
+        /// <summary>Nişan yönü (BossTechnique: yüzü ve klibin yönü).</summary>
+        public void SetAim(Vector2 direction)
+        {
+            if (direction.sqrMagnitude > 0.0001f)
+                aim = direction.normalized;
+        }
+
+        /// <summary>Bölgeye özgü saldırının klibi: attack saldırısının klibini nişan yönünde seconds hazırlıkla oynatır.</summary>
+        public void PlayTechniqueClip(BossAttack attack, Vector2 direction, float seconds)
+        {
+            SetAim(direction);
+            if (TryGetComponent(out BossAnimationDriver driver))
+                driver.PlayClip(attack, seconds);
+        }
         public bool IsTelegraphVisible => telegraph != null && telegraph.enabled;
         /// <summary>Sersemleyince yana yatar (kendi sersemleme animasyonu olan boss'ta kapalı).</summary>
         public bool TiltWhenStunned { get; set; } = true;
@@ -164,7 +181,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float SlashReach => IsEnraged && enragedSlashReach > 0f ? enragedSlashReach : tuning.slashReach;
         /// <summary>Hücumun vurduğu genişlik: öfkede enragedChargeWidthMultiplier katı.</summary>
         public float ChargeWidth => chargeTelegraphWidth * (IsEnraged ? enragedChargeWidthMultiplier : 1f);
-        private bool IsEnraged => Pattern != null && Pattern.IsEnraged;
+        public bool IsEnraged => Pattern != null && Pattern.IsEnraged;
 
         /// <summary>Prefab kurulurken: değerleri Unity'den düzenlenen asset'ten alır (uyanınca da yeniden okunur).</summary>
         public void SetDefinition(BossDefinition bossDefinition)
@@ -259,6 +276,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             directional = GetComponent<SpriteFrameAnimator>() != null;
+            technique = GetComponent<BossTechnique>();
             if (knight.frontShield && GetComponent<BossShield>() == null)
                 gameObject.AddComponent<BossShield>();
             EnsureTelegraph();
@@ -308,6 +326,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             var hasTarget = Target != null && !(Target.TryGetComponent(out Health targetHealth) && targetHealth.IsDead);
             var toTarget = hasTarget ? (Vector2)Target.position - body.position : Vector2.zero;
             var wasCharging = Pattern.State == BossState.Charging;
+
+            // Bölgeye özgü saldırı (SHA-283): sürerken düzen bekler; kovalarken sırası gelirse başlar.
+            if (technique != null && (technique.Busy ||
+                                      (hasTarget && Pattern.State == BossState.Chase && technique.TryBegin(Target, toTarget))))
+            {
+                body.linearVelocity = Vector2.zero;
+                UpdateVisuals(Vector2.zero);
+                return;
+            }
 
             switch (Pattern.Tick(Time.time, toTarget.magnitude, hasTarget))
             {
@@ -701,6 +728,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void OnDied()
         {
+            if (technique != null)
+                technique.Cancel();
             Defeated?.Invoke(this);
             Play(sounds.deathRoar);
             Pattern.Kill();

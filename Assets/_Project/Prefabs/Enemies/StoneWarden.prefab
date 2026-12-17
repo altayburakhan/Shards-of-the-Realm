@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 6966256078006516476}
   - component: {fileID: 3436930416155964661}
   - component: {fileID: 8391487525741966617}
+  - component: {fileID: 4840863813301050608}
   m_Layer: 0
   m_Name: StoneWarden
   m_TagString: Untagged
@@ -644,6 +645,32 @@ MonoBehaviour:
   - {fileID: 7843578315053644465}
   destroyDelay: 1
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &4840863813301050608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5515431235520235856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 746f2badb591129449c9264e221a8ea3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossTechnique
+  kind: 0
+  cooldown: 9
+  puffFrames:
+  - {fileID: 21300000, guid: 657d624fc6cd8214a8e889f45eccf011, type: 3}
+  - {fileID: 21300000, guid: 2635e07ee249a9b408a98aee1ce7e451, type: 3}
+  - {fileID: 21300000, guid: 8522479e67594bf4fb7a673ff39ad7eb, type: 3}
+  - {fileID: 21300000, guid: 2c138a7ce4f029d43a84b3f4768e8635, type: 3}
+  - {fileID: 21300000, guid: 1f763603bc771bd4cb5e989ad5ee4386, type: 3}
+  - {fileID: 21300000, guid: 4832cbae75c8a38498459b628aa8fdf7, type: 3}
+  - {fileID: 21300000, guid: 4c02426c9033d5d4e8490cc207149dd1, type: 3}
+  - {fileID: 21300000, guid: ef9481e3a522ffe4e871badc29b3f33a, type: 3}
+  - {fileID: 21300000, guid: 9197d590691e4284eaea5de836c7498f, type: 3}
+  - {fileID: 21300000, guid: 56d1ae6d42ecf8345a34db187b19f057, type: 3}
+  effectMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
 --- !u!1 &7531711722426106769
 GameObject:
   m_ObjectHideFlags: 0

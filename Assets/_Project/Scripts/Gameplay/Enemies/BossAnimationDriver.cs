@@ -219,10 +219,13 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         }
 
         /// <summary>Uyarı başladı: saldırının klibini nişan yönünde başlatır.</summary>
-        public void OnTelegraphStarted(BossAttack attackKind)
+        public void OnTelegraphStarted(BossAttack attackKind) =>
+            PlayClip(attackKind, boss.Pattern != null ? boss.Pattern.CurrentTelegraphSeconds : 0f);
+
+        /// <summary>Saldırının klibini nişan yönünde, vuruş karesi seconds sonra görünecek şekilde başlatır.</summary>
+        public void PlayClip(BossAttack attackKind, float seconds)
         {
             var facing = Facing8.FromVector(boss.Aim);
-            var seconds = boss.Pattern != null ? boss.Pattern.CurrentTelegraphSeconds : 0f;
 
             if (attackKind == BossAttack.Charge)
             {
