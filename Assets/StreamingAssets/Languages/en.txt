@@ -155,6 +155,18 @@ enemy.Slime.name = Slime
 enemy.Slime.encounter = Its bite poisons with acid. When it dies it splits into two small, fast slimes.
 enemy.Slime.tip = Clear the small ones right after the split, or they will surround you.
 enemy.SlimeSmall.name = Small Slime
+enemy.Frogfolk.name = Frogfolk Brute
+enemy.Frogfolk.encounter = The temple's swamp guardian. It brings its stone club down hard and sends you flying.
+enemy.Frogfolk.tip = Block or step aside when the club rises; it is open for a moment after the smash.
+enemy.LizardSpearman.name = Lizardfolk Spearman
+enemy.LizardSpearman.encounter = Its spear is long: it stabs from beyond your sword's reach without coming close.
+enemy.LizardSpearman.tip = Turn the thrust aside, then step inside: up close the spear is clumsy.
+enemy.Sporeling.name = Sporeling
+enemy.Sporeling.encounter = Slow and tough; its headbutt poisons. When it dies it leaves a poisonous spore cloud behind.
+enemy.Sporeling.tip = Don't stand in the cloud after the last hit; finishing it from range is safer.
+enemy.LizardJavelineer.name = Lizardfolk Javelineer
+enemy.LizardJavelineer.encounter = Hurls heavy javelins from afar; if you charge it, it backs off.
+enemy.LizardJavelineer.tip = It draws its arm back before the throw: dodge or block then, and close the gap.
 
 # ------------------------------------------------------------
 # Bosses

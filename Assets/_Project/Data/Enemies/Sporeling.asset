@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8eee49bcb89c24fbabc7a2aaedb382, type: 3}
+  m_Name: Sporeling
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
+  id: Sporeling
+  displayName: "Spor Mantar\u0131"
+  sprite: {fileID: 21300000, guid: 32e1fce3870dd7c4da5dc058e27ec907, type: 3}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  tags: 1
+  firstRoom: 3
+  maxHealth: 75
+  colliderRadius: 0.32
+  moveSpeed: 1.5
+  flying: 0
+  undead: 0
+  aggroRange: 6
+  attackDamage: 14
+  attackRange: 0.9
+  attackWindup: 0.5
+  attackRecovery: 0.4
+  attackCooldown: 1.2
+  attackKnockback: 3
+  ranged: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 7
+  poisonSeconds: 2
+  poisonDamage: 2
+  poisonTickSeconds: 0.5
+  encounterText: "Yava\u015F ve dayan\u0131kl\u0131d\u0131r; kafa darbesi zehirler. \xD6l\xFCnce yerinde zehirli bir spor bulutu kal\u0131r."
+  encounterTip: "Son vuru\u015Ftan sonra bulutun i\xE7inde durma; uzaktan bitirmek daha g\xFCvenli."
+  hurtSound: 8
+  deathSound: 9

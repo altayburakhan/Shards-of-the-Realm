@@ -14,9 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BestiaryIndex
   enemies:
   - {fileID: 11400000, guid: 0bc2eb6ab854ecf45b1b2928893ed790, type: 2}
+  - {fileID: 11400000, guid: f14401c688a5c4f4f828b2df0c059aa9, type: 2}
   - {fileID: 11400000, guid: bdea9f256826aa148bee4f73fd16e529, type: 2}
+  - {fileID: 11400000, guid: 8fce21b2cd6d1554e8156048bf2c5134, type: 2}
   - {fileID: 11400000, guid: ca953c50b390c3b4683899f4c69d8af1, type: 2}
+  - {fileID: 11400000, guid: 834a913ac344c0d4195d012849d9f8a4, type: 2}
   - {fileID: 11400000, guid: e97dd15dddfb21446811460501da03a4, type: 2}
+  - {fileID: 11400000, guid: 7affa1d5ac13e644fa99818b78d7b7c5, type: 2}
   - {fileID: 11400000, guid: 41d7258bdea1cd744b0d77280a043dc4, type: 2}
   - {fileID: 11400000, guid: 048ba74d584e28e4dbb3cc14006d5bf6, type: 2}
   - {fileID: 11400000, guid: bed9766457d859f44a098cdc61b11c68, type: 2}

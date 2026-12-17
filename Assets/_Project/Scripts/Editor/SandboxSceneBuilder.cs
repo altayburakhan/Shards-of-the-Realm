@@ -359,7 +359,11 @@ namespace ShardsOfTheRealm.EditorTools
             var bosses = new[] { DungeonSceneBuilder.CursedKnightPrefabPath(root), DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }
                 .Select(AssetDatabase.LoadAssetAtPath<GameObject>)
                 .Where(b => b != null);
-            var enemyPrefabs = enemies.Concat(bosses).ToArray();
+            // Bölge düşmanları da (Yosunlu Tapınak, SHA-274): kuruluysa.
+            var regionEnemies = TempleEnemiesBuilder.Types
+                .Select(t => AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath(root, t.id)))
+                .Where(p => p != null);
+            var enemyPrefabs = enemies.Concat(regionEnemies).Concat(bosses).ToArray();
             var trap = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonSceneBuilder.TrapPrefabPath(root));
 
             var panel = new GameObject("CheatPanel").AddComponent<SandboxCheatPanel>();
@@ -776,7 +780,7 @@ namespace ShardsOfTheRealm.EditorTools
             return root;
         }
 
-        private static SpriteRenderer AddSpriteChild(GameObject parent, string name, Sprite sprite, int sortingOrder)
+        internal static SpriteRenderer AddSpriteChild(GameObject parent, string name, Sprite sprite, int sortingOrder)
         {
             var child = new GameObject(name);
             child.transform.SetParent(parent.transform, false);
@@ -943,7 +947,7 @@ namespace ShardsOfTheRealm.EditorTools
             return SavePrefab(player, path);
         }
 
-        private static GameObject CreateEnemyPrefab(string path, EnemyDefinition definition, Sprite[] idle, Sprite[] run, Sprite[] attack)
+        internal static GameObject CreateEnemyPrefab(string path, EnemyDefinition definition, Sprite[] idle, Sprite[] run, Sprite[] attack)
         {
             var enemy = CreateCharacterRoot(definition.id, definition.colliderRadius);
             var body = AddSpriteChild(enemy, "Sprite", definition.sprite, 4);
@@ -1103,7 +1107,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>
         /// Varsa mevcut tanımı kullanır (Inspector'da yapılan ayarlar korunur), yoksa varsayılanlarla oluşturur.
         /// </summary>
-        private static EnemyDefinition GetOrCreateEnemyDefinition(string path, string id, Action<EnemyDefinition> setDefaults)
+        internal static EnemyDefinition GetOrCreateEnemyDefinition(string path, string id, Action<EnemyDefinition> setDefaults)
         {
             var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
             if (definition != null)

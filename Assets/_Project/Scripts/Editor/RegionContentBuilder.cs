@@ -41,7 +41,11 @@ namespace ShardsOfTheRealm.EditorTools
                     continue;
                 var content = GetOrCreate(region.Id);
                 if (region.Id == Regions.MossTemple)
+                {
                     BuildTempleLook(content, SandboxSceneBuilder.DefaultRoot);
+                    // Düşman listesi koddan (TempleEnemiesBuilder); tanımların sayısal ayarları Inspector'da kalır.
+                    content.enemies = TempleEnemiesBuilder.Build(SandboxSceneBuilder.DefaultRoot);
+                }
                 EditorUtility.SetDirty(content);
                 AssetDatabase.SaveAssetIfDirty(content);
                 result.Add(content);

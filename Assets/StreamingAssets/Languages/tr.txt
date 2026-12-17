@@ -157,6 +157,18 @@ enemy.Slime.name = Balçık
 enemy.Slime.encounter = Saldırısı zehirlidir. Ölünce iki küçük ve hızlı balçığa bölünür.
 enemy.Slime.tip = Bölündükten sonra küçükleri hemen temizle, yoksa seni sararlar.
 enemy.SlimeSmall.name = Küçük Balçık
+enemy.Frogfolk.name = Kurbağa Adam
+enemy.Frogfolk.encounter = Tapınağın bataklık bekçisi. Taş topuzunu ağır indirir ve seni geriye savurur.
+enemy.Frogfolk.tip = Topuzu kalkınca blokla ya da yana çekil; indirdikten sonra bir an açık kalır.
+enemy.LizardSpearman.name = Kertenkele Mızrakçı
+enemy.LizardSpearman.encounter = Mızrağı uzundur; sana yaklaşmadan, kılıcının yetmediği mesafeden dürter.
+enemy.LizardSpearman.tip = Dürtüşünü savuştur, sonra hemen dibine gir: yakında mızrağı hantal kalır.
+enemy.Sporeling.name = Spor Mantarı
+enemy.Sporeling.encounter = Yavaş ve dayanıklıdır; kafa darbesi zehirler. Ölünce yerinde zehirli bir spor bulutu kalır.
+enemy.Sporeling.tip = Son vuruştan sonra bulutun içinde durma; uzaktan bitirmek daha güvenli.
+enemy.LizardJavelineer.name = Kertenkele Ciritçi
+enemy.LizardJavelineer.encounter = Uzaktan ağır cirit atar; üstüne gidersen geri kaçar.
+enemy.LizardJavelineer.tip = Atıştan önce kolunu geriye çeker: o an yana kaç ya da blokla, sonra arayı kapat.
 
 # ------------------------------------------------------------
 # Bosslar

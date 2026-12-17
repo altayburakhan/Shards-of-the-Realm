@@ -21,6 +21,10 @@ MonoBehaviour:
   - {fileID: 8093101615384454148, guid: 4464294ae4e7af541a09dd4522055708, type: 3}
   - {fileID: 7911432631139650433, guid: 95ae092518b299943b072a8628ff3ffe, type: 3}
   wallTorch: {fileID: 6571904373290250557, guid: cbe9b8a4d3fe27243b553aea2088e05e, type: 3}
-  enemies: []
+  enemies:
+  - {fileID: 6807153745267025689, guid: 0ef634a2a149010469a49c07e0f29b23, type: 3}
+  - {fileID: 1381666892247854852, guid: 5ef4ff4a834b74746a74f3735bd5f10b, type: 3}
+  - {fileID: 987941764687994888, guid: 818bcb5932a3e0447a327dcf0ee14bdf, type: 3}
+  - {fileID: 1648056652974541493, guid: 63f1631ba0b090d41b294e92606e4ea5, type: 3}
   midBosses: []
   finalBoss: {fileID: 0}

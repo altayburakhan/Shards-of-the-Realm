@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8eee49bcb89c24fbabc7a2aaedb382, type: 3}
+  m_Name: Frogfolk
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyDefinition
+  id: Frogfolk
+  displayName: "Kurba\u011Fa Adam"
+  sprite: {fileID: 21300000, guid: 3301d4640a0a36d4f8fa11c958a1a4a8, type: 3}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  tags: 9
+  firstRoom: 1
+  maxHealth: 60
+  colliderRadius: 0.34
+  moveSpeed: 2.4
+  flying: 0
+  undead: 0
+  aggroRange: 7
+  attackDamage: 13
+  attackRange: 1.1
+  attackWindup: 0.4
+  attackRecovery: 0.4
+  attackCooldown: 0.9
+  attackKnockback: 6
+  ranged: 0
+  projectile: {fileID: 0}
+  projectileSpeed: 7
+  poisonSeconds: 0
+  poisonDamage: 2
+  poisonTickSeconds: 0.5
+  encounterText: "Tap\u0131na\u011F\u0131n batakl\u0131k bek\xE7isi. Ta\u015F topuzunu a\u011F\u0131r indirir ve seni geriye savurur."
+  encounterTip: "Topuzu kalk\u0131nca blokla ya da yana \xE7ekil; indirdikten sonra bir an a\xE7\u0131k kal\u0131r."
+  hurtSound: 8
+  deathSound: 9

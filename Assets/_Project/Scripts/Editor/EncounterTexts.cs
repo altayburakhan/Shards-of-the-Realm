@@ -34,6 +34,15 @@ namespace ShardsOfTheRealm.EditorTools
                 "Yandan ya da arkadan vur; zehir ve yanma kalkana takılmaz."),
             ["Necromancer"] = ("Kendisi vurmaz; seni görünce yanına iskeletler diriltir ve senden uzak durur.",
                 "Önce onu indir; ölünce iskeletleri de dağılır."),
+            // Yosunlu Tapınak (SHA-274).
+            ["Frogfolk"] = ("Tapınağın bataklık bekçisi. Taş topuzunu ağır indirir ve seni geriye savurur.",
+                "Topuzu kalkınca blokla ya da yana çekil; indirdikten sonra bir an açık kalır."),
+            ["LizardSpearman"] = ("Mızrağı uzundur; sana yaklaşmadan, kılıcının yetmediği mesafeden dürter.",
+                "Dürtüşünü savuştur, sonra hemen dibine gir: yakında mızrağı hantal kalır."),
+            ["Sporeling"] = ("Yavaş ve dayanıklıdır; kafa darbesi zehirler. Ölünce yerinde zehirli bir spor bulutu kalır.",
+                "Son vuruştan sonra bulutun içinde durma; uzaktan bitirmek daha güvenli."),
+            ["LizardJavelineer"] = ("Uzaktan ağır cirit atar; üstüne gidersen geri kaçar.",
+                "Atıştan önce kolunu geriye çeker: o an yana kaç ya da blokla, sonra arayı kapat."),
             ["Mimic"] = ("Sandık kılığına girmiş bir canavar! Açmaya çalışınca canlanır ve sert ısırır.",
                 "Öldürünce gerçek bir sandık gibi açılır; ödülünü kaçırma."),
         };
