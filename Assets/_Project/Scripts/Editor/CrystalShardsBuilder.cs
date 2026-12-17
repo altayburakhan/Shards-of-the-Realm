@@ -7,9 +7,11 @@ using UnityEngine;
 namespace ShardsOfTheRealm.EditorTools
 {
     /// <summary>
-    /// Kristal Parçaları: boss'lara parça sıralarını yazar (Deli Asker 0, Dev Minotor 1; son boss 2 henüz yok), tabletin
-    /// açtığı temel özelliği (Fiziksel Direnç) kurar ve tablet çizimlerini yükler. Sahne kurucuları çağırır.
-    /// Çizimler: Tools/ui_art/shard_tablet.py (PixelLab tabletini üç parçaya böler) -> Art/UI/Shards.
+    /// Kristal Parçaları: boss'lara tablet ve parça sıralarını yazar (zindan: Deli Asker 0, Dev Minotor 1, Lanetli Şövalye
+    /// 2; tapınak: Taş Bekçi 0, Yılan Ana 1, Kök Kral 2), tabletlerin açtığı yetenekleri (Fiziksel Direnç, Spor Patlaması)
+    /// kurar ve tablet çizimlerini yükler. Sahne kurucuları çağırır.
+    /// Çizimler: Tools/ui_art/shard_tablet.py (PixelLab tabletini üç parçaya böler), temple_tablet.py (zindan tabletinden
+    /// yosunlu yeşim tablet) -> Art/UI/Shards.
     /// </summary>
     public static class CrystalShardsBuilder
     {
@@ -23,18 +25,37 @@ namespace ShardsOfTheRealm.EditorTools
 
         public static void Apply()
         {
-            SetBossShard("Assets/_Project/Data/Bosses/MadSoldier.asset", 0);
-            SetBossShard("Assets/_Project/Data/Bosses/Minotaur.asset", 1);
-            SetBossShard("Assets/_Project/Data/Bosses/CursedKnight.asset", 2);
+            SetBossShard("Assets/_Project/Data/Bosses/MadSoldier.asset", CrystalShards.DungeonTablet, 0);
+            SetBossShard("Assets/_Project/Data/Bosses/Minotaur.asset", CrystalShards.DungeonTablet, 1);
+            SetBossShard("Assets/_Project/Data/Bosses/CursedKnight.asset", CrystalShards.DungeonTablet, 2);
+            SetBossShard("Assets/_Project/Data/Bosses/StoneWarden.asset", CrystalShards.TempleTablet, 0);
+            SetBossShard("Assets/_Project/Data/Bosses/SerpentMother.asset", CrystalShards.TempleTablet, 1);
+            SetBossShard("Assets/_Project/Data/Bosses/RootKing.asset", CrystalShards.TempleTablet, 2);
             EnsureRewardUpgrade();
+            SporeBurstBuilder.EnsureUpgrade();
         }
 
-        private static void SetBossShard(string path, int index)
+        /// <summary>Zindan dışındaki tabletlerin çizimleri (Kamp ve Kristal Parçası penceresi için).</summary>
+        public static UI.ShardTabletScreen.TabletArt[] OtherTablets()
+        {
+            var list = new System.Collections.Generic.List<UI.ShardTabletScreen.TabletArt>();
+            foreach (var tablet in CrystalShards.Tablets)
+            {
+                if (tablet == CrystalShards.DungeonTablet)
+                    continue;
+                var (empty, pieces, full) = LoadTablet(tablet);
+                if (empty != null)
+                    list.Add(new UI.ShardTabletScreen.TabletArt { id = tablet, empty = empty, pieces = pieces, full = full });
+            }
+            return list.ToArray();
+        }
+
+        private static void SetBossShard(string path, string tablet, int index)
         {
             var boss = AssetDatabase.LoadAssetAtPath<BossDefinition>(path);
-            if (boss == null || (boss.shardTablet == CrystalShards.DungeonTablet && boss.shardIndex == index))
+            if (boss == null || (boss.shardTablet == tablet && boss.shardIndex == index))
                 return;
-            boss.shardTablet = CrystalShards.DungeonTablet;
+            boss.shardTablet = tablet;
             boss.shardIndex = index;
             EditorUtility.SetDirty(boss);
             AssetDatabase.SaveAssetIfDirty(boss);

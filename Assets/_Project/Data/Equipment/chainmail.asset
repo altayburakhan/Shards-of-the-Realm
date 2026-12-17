@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: chainmail
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: chainmail
+  classId: 
   displayName: "Zincir Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}

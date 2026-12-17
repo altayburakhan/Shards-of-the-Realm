@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 2564936391271908112
+    rid: 4995288429188612204
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.25, b: 0.2, a: 1}
   m_Intensity: 0.7
@@ -96,7 +96,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2564936391271908112
+    - rid: 4995288429188612204
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -366,7 +366,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "[E] Kan sun: bir g\xFC\xE7"
+  m_text: "Kan sun: bir g\xFC\xE7"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b108c2c3de78de147a2a940181055e8d, type: 2}
   m_sharedMaterial: {fileID: -1661742453447767, guid: b108c2c3de78de147a2a940181055e8d, type: 2}

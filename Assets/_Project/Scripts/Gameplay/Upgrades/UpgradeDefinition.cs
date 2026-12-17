@@ -30,6 +30,8 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         ShieldThrow,
         /// <summary>Ruh Kılıçları: öldürülen düşmandan hayalet kılıç çıkar (SpiritSwords).</summary>
         SpiritSwords,
+        /// <summary>Spor Patlaması: ölen düşman şansla oyuncunun spor bulutunu bırakır (SporeBurst).</summary>
+        SporeBurst,
     }
 
     /// <summary>Tier'lı yükseltmenin son tier'ı alınınca karakterde görünen efekt.</summary>

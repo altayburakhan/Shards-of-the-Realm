@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: chain_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: chain_boots
+  classId: 
   displayName: "Zincir \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}

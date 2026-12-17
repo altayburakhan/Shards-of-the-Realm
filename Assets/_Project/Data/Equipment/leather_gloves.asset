@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: leather_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: leather_gloves
+  classId: 
   displayName: Deri Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

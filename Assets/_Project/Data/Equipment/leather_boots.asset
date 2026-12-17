@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: leather_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: leather_boots
+  classId: 
   displayName: "Deri \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}

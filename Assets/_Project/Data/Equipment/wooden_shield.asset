@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: wooden_shield
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: wooden_shield
+  classId: 
   displayName: Tahta Kalkan
   slot: 1
   weaponSprite: {fileID: 0}

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: scale_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: scale_boots
+  classId: 
   displayName: "Pul \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}

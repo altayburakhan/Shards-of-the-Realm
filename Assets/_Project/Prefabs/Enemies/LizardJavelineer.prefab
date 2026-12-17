@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 158204089340589407}
   - component: {fileID: 2298190047976006285}
   - component: {fileID: 701655551763433060}
-  - component: {fileID: 7434023428245473870}
+  - component: {fileID: 6721197256167929028}
   m_Layer: 0
   m_Name: LizardJavelineer
   m_TagString: Untagged
@@ -221,7 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
-  maxHealth: 40
+  maxHealth: 80
   faction: 1
   invulnerabilityAfterHit: 0.15
   knockbackDuration: 0.15
@@ -375,7 +375,7 @@ MonoBehaviour:
   - {fileID: 7677201707326073693}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &7434023428245473870
+--- !u!114 &6721197256167929028
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

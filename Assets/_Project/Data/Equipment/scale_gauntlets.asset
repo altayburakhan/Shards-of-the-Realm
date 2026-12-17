@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: scale_gauntlets
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: scale_gauntlets
+  classId: 
   displayName: Pul Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

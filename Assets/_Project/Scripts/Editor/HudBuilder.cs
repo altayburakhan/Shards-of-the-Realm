@@ -562,6 +562,7 @@ namespace ShardsOfTheRealm.EditorTools
             var screen = root.gameObject.AddComponent<ShardTabletScreen>();
             var (empty, pieces, full) = CrystalShardsBuilder.LoadTablet(World.CrystalShards.DungeonTablet);
             screen.Configure(font, empty, pieces, full);
+            screen.ConfigureOthers(CrystalShardsBuilder.OtherTablets());
             return screen;
         }
 

@@ -463,6 +463,10 @@ upgrade.wide_range.tier2 = Savurma açısı +{0}°, menzil +{1}
 upgrade.wide_range.tier3 = Savurma açısı +{0}°, menzil +{1}
 upgrade.physical_resistance.name = Fiziksel Direnç
 upgrade.physical_resistance.description = Alınan fiziksel hasar -%{0}
+upgrade.spore_burst.name = Spor Patlaması
+upgrade.spore_burst.tier1 = Ölen düşman %{0} şansla spor bulutu patlatır\nBulut düşmanları zehirler: saldırı hasarının %{1} kadarı
+upgrade.spore_burst.tier2 = Ölen düşman %{0} şansla spor bulutu patlatır\nBulut düşmanları zehirler: saldırı hasarının %{1} kadarı
+upgrade.spore_burst.tier3 = Ölen düşman %{0} şansla büyük spor bulutu patlatır\nBulut düşmanları zehirler: saldırı hasarının %{1} kadarı
 
 # ------------------------------------------------------------
 # Kamp gelişimleri
@@ -1527,6 +1531,8 @@ shard.title = Kristal Parçası
 shard.tablet.dungeon = Zindan Kristali
 shard.progress = {0} {1}/{2}
 shard.lore.dungeon = Zindanı çarpıklaştıran kristalin bir parçası. Taşıyanı deliliğe sürükleyen güç, tablete oturunca söner.
+shard.tablet.temple = Tapınak Kristali
+shard.lore.temple = Tapınağı yosuna ve zehre boğan kristalin bir parçası. Kökleri taşı yarıp büyütür; tablete oturunca filizleri sana döner.
 shard.complete = Kristal tamamlandı!
 shard.unlocked = Yeni güç açıldı: {0}
 shard.continue = Devam ([[interact]] / [[dodge]])

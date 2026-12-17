@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: chain_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: chain_gloves
+  classId: 
   displayName: Zincir Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: plate_armor
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: plate_armor
+  classId: 
   displayName: "Levha Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}

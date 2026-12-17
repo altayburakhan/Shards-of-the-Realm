@@ -177,13 +177,13 @@ MonoBehaviour:
     chainReach: 8
     throwTelegraph: 0.8
     throwShieldOnEnrage: 0
-  maxHealth: 1700
+  maxHealth: 6000
   moveSpeed: 3
   chargeSpeed: 11
-  slashDamage: 28
+  slashDamage: 140
   slamDamage: 0
-  chargeDamage: 50
-  spinDamage: 24
+  chargeDamage: 200
+  spinDamage: 60
   stompDamage: 0
   stompPushDistance: 0
   chargeStunSeconds: 1

@@ -18,8 +18,8 @@ GameObject:
   - component: {fileID: 4932055373880318239}
   - component: {fileID: 6314686373344055733}
   - component: {fileID: 1367683190855378556}
-  - component: {fileID: 2613857928021595662}
-  - component: {fileID: 4362511033722659946}
+  - component: {fileID: 1522967722569071218}
+  - component: {fileID: 904546013778286753}
   m_Layer: 0
   m_Name: Sporeling
   m_TagString: Untagged
@@ -130,7 +130,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
-  maxHealth: 75
+  maxHealth: 120
   faction: 1
   invulnerabilityAfterHit: 0.15
   knockbackDuration: 0.15
@@ -284,7 +284,7 @@ MonoBehaviour:
   - {fileID: 1666406554780873838}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &2613857928021595662
+--- !u!114 &1522967722569071218
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -308,7 +308,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 9197d590691e4284eaea5de836c7498f, type: 3}
   - {fileID: 21300000, guid: 56d1ae6d42ecf8345a34db187b19f057, type: 3}
   effectMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
---- !u!114 &4362511033722659946
+--- !u!114 &904546013778286753
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

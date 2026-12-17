@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: leather_cuirass
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: leather_cuirass
+  classId: 
   displayName: "Deri Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}

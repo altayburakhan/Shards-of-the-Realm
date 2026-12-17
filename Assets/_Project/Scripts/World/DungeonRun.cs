@@ -565,8 +565,11 @@ namespace ShardsOfTheRealm.World
         {
             UnlockedTablets.Clear();
             var data = ProgressStore.Load();
-            if (data.IsTabletComplete(CrystalShards.DungeonTablet))
-                UnlockedTablets.Add(CrystalShards.DungeonTablet);
+            foreach (var tablet in CrystalShards.Tablets)
+            {
+                if (data.IsTabletComplete(tablet))
+                    UnlockedTablets.Add(tablet);
+            }
         }
 
         /// <summary>Yeni bölüm: yeniden atma hakları dolar.</summary>

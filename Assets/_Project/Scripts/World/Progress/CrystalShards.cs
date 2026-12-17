@@ -13,6 +13,17 @@ namespace ShardsOfTheRealm.World
         public const int PiecesPerTablet = 3;
         /// <summary>Zindan biyomunun tableti.</summary>
         public const string DungeonTablet = "dungeon";
+        /// <summary>Yosunlu Tapınak'ın tableti (Taş Bekçi 0, Yılan Ana 1, Kök Kral 2).</summary>
+        public const string TempleTablet = "temple";
+
+        /// <summary>Bütün tabletler, bölge sırasıyla (Kamp'ta bu sırayla yan yana).</summary>
+        public static readonly string[] Tablets = { DungeonTablet, TempleTablet };
+
+        /// <summary>Tabletin adı, hikâyesi ve açtığı yeteneğin kimliği (dil anahtarları: shard.tablet.id, shard.lore.id).</summary>
+        public static string NameKey(string tablet) => "shard.tablet." + tablet;
+        public static string LoreKey(string tablet) => "shard.lore." + tablet;
+        public static string RewardUpgradeId(string tablet) => tablet == TempleTablet ? "spore_burst" : "physical_resistance";
+        public static string RewardNameKey(string tablet) => "upgrade." + RewardUpgradeId(tablet) + ".name";
 
         public static string Key(string tablet, int index) => tablet + ":" + index;
 

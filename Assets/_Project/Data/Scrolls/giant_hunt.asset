@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: giant_hunt
   displayName: "Dev Av\u0131 Par\u015F\xF6meni"
-  description: "Az d\xFC\u015Fman, hepsi elit. Temizleyince garanti par\xE7a."
+  description: "Az d\xFC\u015Fman, hepsi elit. \xD6d\xFCl: garanti e\u015Fya."
   icon: {fileID: 21300000, guid: 6be7460d440615f4a88d9de93b23675a, type: 3}
   modifiers:
   - parameter: 11

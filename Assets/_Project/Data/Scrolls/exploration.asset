@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: exploration
   displayName: "Ke\u015Fif Par\u015F\xF6meni"
-  description: "Geni\u015F, dallanan bir b\xF6lge. Harita a\xE7\u0131k. 3 yadig\xE2r\u0131 bul: her biri g\xFC\xE7 verir, hepsi birlikte kasay\u0131 a\xE7ar."
+  description: "Geni\u015F, dallanan bir b\xF6lge. Harita a\xE7\u0131k. 3 yadig\xE2r bul: her biri g\xFC\xE7 verir, hepsi kasay\u0131 a\xE7ar."
   icon: {fileID: 21300000, guid: e06f507a5ee0383468b672d9d55d3a5f, type: 3}
   modifiers:
   - parameter: 0

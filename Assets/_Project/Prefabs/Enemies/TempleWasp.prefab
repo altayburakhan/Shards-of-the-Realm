@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 515703485868773715}
   - component: {fileID: 3507487282455106278}
   - component: {fileID: 5957507459027594103}
-  - component: {fileID: 1104060399910594820}
+  - component: {fileID: 3069377883516168933}
   m_Layer: 0
   m_Name: TempleWasp
   m_TagString: Untagged
@@ -221,7 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e20be893575ddaa4aad1ed73eefa992f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.Health
-  maxHealth: 18
+  maxHealth: 30
   faction: 1
   invulnerabilityAfterHit: 0.15
   knockbackDuration: 0.15
@@ -399,7 +399,7 @@ MonoBehaviour:
   - {fileID: 7165288926274655380}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
---- !u!114 &1104060399910594820
+--- !u!114 &3069377883516168933
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

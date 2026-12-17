@@ -58,6 +58,7 @@ namespace ShardsOfTheRealm.EditorTools
             // Sol üstte kristal tableti (toplanan parçalar).
             var (empty, pieces, _) = CrystalShardsBuilder.LoadTablet(World.CrystalShards.DungeonTablet);
             screen.SetTablet(empty, pieces);
+            screen.SetOtherTablets(CrystalShardsBuilder.OtherTablets());
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             CursorBuilder.AddMenuCursor();

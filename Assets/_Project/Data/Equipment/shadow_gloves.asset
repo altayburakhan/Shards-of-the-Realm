@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: shadow_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: shadow_gloves
+  classId: 
   displayName: "G\xF6lge Eldiveni"
   slot: 4
   weaponSprite: {fileID: 0}

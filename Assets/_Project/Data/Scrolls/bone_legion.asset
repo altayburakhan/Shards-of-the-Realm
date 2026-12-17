@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: bone_legion
   displayName: "Kemik Ordusu Par\u015F\xF6meni"
-  description: "Yaln\u0131zca \xF6l\xFCms\xFCzler, kalabal\u0131klar. Temizleyince garanti par\xE7a."
+  description: "\xD6l\xFCms\xFCz s\xFCr\xFCs\xFC, \xE7ok kalabal\u0131k. \xD6d\xFCl: e\u015Fya."
   icon: {fileID: 21300000, guid: 8ca1e2588cffa0048ad44a803aab59e2, type: 3}
   modifiers:
   - parameter: 11

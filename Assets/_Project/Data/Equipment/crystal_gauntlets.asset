@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: crystal_gauntlets
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: crystal_gauntlets
+  classId: 
   displayName: Kristal Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

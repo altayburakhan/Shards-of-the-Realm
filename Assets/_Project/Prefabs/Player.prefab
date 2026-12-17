@@ -206,6 +206,8 @@ GameObject:
   - component: {fileID: 7233531949616582331}
   - component: {fileID: 6673384753680276409}
   - component: {fileID: 1223819806493195088}
+  - component: {fileID: 6198689531702614181}
+  - component: {fileID: 6742392889725075663}
   - component: {fileID: 3912670883586457381}
   - component: {fileID: 6816250305828279065}
   - component: {fileID: 4642876401886945867}
@@ -222,8 +224,6 @@ GameObject:
   - component: {fileID: 6442112991480373559}
   - component: {fileID: 4460758488915808415}
   - component: {fileID: 8777938596756549173}
-  - component: {fileID: 6198689531702614181}
-  - component: {fileID: 6742392889725075663}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -357,6 +357,8 @@ MonoBehaviour:
   moveSpeed: 4
   spriteRenderer: {fileID: 0}
   diagonalFacing: 1
+  accelerationSeconds: 0.07
+  decelerationSeconds: 0.09
 --- !u!114 &2590470706393013842
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -500,6 +502,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Upgrades.PlayerUpgrades
   classId: warrior
+--- !u!114 &6198689531702614181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37446ccc27ccdf340b0fa58368145199, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerClassLoadout
+  classOverride: 
+  mageMaxHealth: 75
+  mageMoveSpeed: 4.2
+  mageBoltDamage: 4
+  mageCastCooldown: 0.4
+  mageBlinkCooldown: 2.5
+  mageWeapon: {fileID: 11400000, guid: 6a7466e9eb62c234d9cb5f1991bf35cf, type: 2}
+  mageFocus: {fileID: 11400000, guid: 34ff8af317b89ac4cbcae4f2a09e06ee, type: 2}
+--- !u!114 &6742392889725075663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1652630215972573186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2399169f57d5b684681c3a76b8fa04a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.MageCasting
+  boltSpeed: 10
+  boltRange: 7
+  boltKnockback: 1
+  spawnOffset: 0.45
+  glowMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  sortingOrder: 6
 --- !u!114 &3912670883586457381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1152,6 +1192,222 @@ MonoBehaviour:
   - item: {fileID: 0}
     tier: 0
     level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
+  - item: {fileID: 0}
+    tier: 0
+    level: 0
 --- !u!114 &8068098338218706821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1715,44 +1971,6 @@ MonoBehaviour:
   pickupPrefab: {fileID: 4371936641840744656, guid: 2df02ec1596255147935082a8ad37a41, type: 3}
   distance: 0.75
   clearance: {x: 0.8, y: 0.3}
---- !u!114 &6198689531702614181
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1652630215972573186}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37446ccc27ccdf340b0fa58368145199, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.PlayerClassLoadout
-  classOverride: 
-  mageMaxHealth: 75
-  mageMoveSpeed: 4.2
-  mageBoltDamage: 4
-  mageCastCooldown: 0.4
-  mageBlinkCooldown: 2.5
-  mageWeapon: {fileID: 11400000, guid: 6a7466e9eb62c234d9cb5f1991bf35cf, type: 2}
-  mageFocus: {fileID: 11400000, guid: 34ff8af317b89ac4cbcae4f2a09e06ee, type: 2}
---- !u!114 &6742392889725075663
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1652630215972573186}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2399169f57d5b684681c3a76b8fa04a9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Player.MageCasting
-  boltSpeed: 10
-  boltRange: 7
-  boltKnockback: 1
-  spawnOffset: 0.45
-  glowMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
-  sortingOrder: 6
 --- !u!1 &3574950401101333302
 GameObject:
   m_ObjectHideFlags: 0
@@ -2112,7 +2330,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 2564936391271908104
+    rid: 4995288429188612239
   m_FalloffIntensity: 0.7
   m_Color: {r: 1, g: 0.85, b: 0.4, a: 1}
   m_Intensity: 0.8
@@ -2158,7 +2376,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2564936391271908104
+    - rid: 4995288429188612239
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

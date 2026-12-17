@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: breastplate
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: breastplate
+  classId: 
   displayName: "G\xF6\u011F\xFCsl\xFCk"
   slot: 2
   weaponSprite: {fileID: 0}

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: iron_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: iron_boots
+  classId: 
   displayName: "Demir \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: mystery
   displayName: "Gizem Par\u015F\xF6meni"
-  description: "Gizli ge\xE7it ve tuzak artar. Sand\u0131klar gizemli. Kehanet Ta\u015F\u0131'na dokunursan rastgele bir kural gelir, \xF6d\xFCl\xFC 2 kat."
+  description: "Gizli ge\xE7it ve tuzak artar. Gizemli sand\u0131klar. Kehanet Ta\u015F\u0131 rastgele bir kural getirir, \xF6d\xFCl\xFC 2 kat."
   icon: {fileID: 21300000, guid: ef25a8a51477a9946aaf305d43d5aa4d, type: 3}
   modifiers:
   - parameter: 4

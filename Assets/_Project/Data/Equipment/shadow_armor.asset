@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: shadow_armor
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: shadow_armor
+  classId: 
   displayName: "G\xF6lge Z\u0131rh\u0131"
   slot: 2
   weaponSprite: {fileID: 0}

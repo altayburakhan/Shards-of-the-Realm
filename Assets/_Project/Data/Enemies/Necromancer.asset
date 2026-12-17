@@ -30,6 +30,7 @@ MonoBehaviour:
   attackRecovery: 0.6
   attackCooldown: 7
   attackKnockback: 0
+  techniqueDamage: 0
   ranged: 1
   projectile: {fileID: 4700455625375780312, guid: 6f3b0c249b776e94e96896220d9d21a1, type: 3}
   projectileSpeed: 7

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: gambeson
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: gambeson
+  classId: 
   displayName: Gambeson
   slot: 2
   weaponSprite: {fileID: 0}

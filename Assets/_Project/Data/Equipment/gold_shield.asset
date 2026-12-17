@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: gold_shield
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: gold_shield
+  classId: 
   displayName: "Alt\u0131n Kalkan"
   slot: 1
   weaponSprite: {fileID: 0}

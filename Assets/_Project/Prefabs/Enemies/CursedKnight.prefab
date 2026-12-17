@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 173698483514348418}
   - component: {fileID: 4855673766097275371}
   - component: {fileID: 2234969924288568495}
+  - component: {fileID: 7511197016153810216}
   m_Layer: 0
   m_Name: CursedKnight
   m_TagString: Untagged
@@ -181,11 +182,11 @@ MonoBehaviour:
   maxHealth: 2000
   moveSpeed: 2.8
   chargeSpeed: 11
-  slashDamage: 25
+  slashDamage: 80
   slamDamage: 0
   chargeDamage: 0
-  spinDamage: 20
-  stompDamage: 15
+  spinDamage: 40
+  stompDamage: 50
   stompPushDistance: 2
   chargeStunSeconds: 0
   chargePushesAside: 0
@@ -896,6 +897,28 @@ MonoBehaviour:
   body: {fileID: 8700299893044179162}
   particleMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   feetOffset: {x: 0, y: -0.6}
+--- !u!114 &7511197016153810216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1955677876312405265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96228b61bf893cf428832dc52bb73514, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.DamageResistances
+  values:
+  - 0.2
+  - 0
+  - 0
+  - -0.25
+  - 0
+  - 0.5
+  - 0
+  - 0.5
+  - 0
 --- !u!1 &5862952182254689827
 GameObject:
   m_ObjectHideFlags: 0

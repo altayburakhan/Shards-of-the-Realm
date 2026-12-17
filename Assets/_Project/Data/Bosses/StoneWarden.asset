@@ -17,8 +17,8 @@ MonoBehaviour:
   moveSpeed: 2.2
   chargeSpeed: 11
   knockback: 7
-  shardTablet: 
-  shardIndex: -1
+  shardTablet: temple
+  shardIndex: 0
   music: {fileID: 0}
   encounterText: "Canlanan dev tap\u0131nak heykeli. Teberini savurur; arada yere vurur, yeri sarsan dalgalar yollar ya da h\xFCcum eder."
   encounterTip: "H\xFCcumdan sonra sersemler: en \xE7ok hasar\u0131 o an vur."

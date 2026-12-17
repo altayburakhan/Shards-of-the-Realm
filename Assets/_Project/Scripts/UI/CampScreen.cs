@@ -64,6 +64,8 @@ namespace ShardsOfTheRealm.UI
         [Tooltip("Kristal tableti: oyuk ve parçalar (CrystalShardsBuilder).")]
         [SerializeField] private Sprite tabletEmpty;
         [SerializeField] private Sprite[] tabletPieces = new Sprite[0];
+        [Tooltip("Zindan dışındaki tabletler (Tapınak Kristali...), yan yana.")]
+        [SerializeField] private ShardTabletScreen.TabletArt[] otherTablets = new ShardTabletScreen.TabletArt[0];
         [Tooltip("Maceraya Başla'nın açtığı sahne (karakter yaratma).")]
         [SerializeField] private string adventureScenePath;
         [SerializeField] private string menuScenePath;
@@ -119,64 +121,134 @@ namespace ShardsOfTheRealm.UI
             tabletPieces = pieces ?? new Sprite[0];
         }
 
-        private Image[] tabletImages = new Image[0];
-        private Text tabletLabel;
+        public void SetOtherTablets(ShardTabletScreen.TabletArt[] others) =>
+            otherTablets = others ?? new ShardTabletScreen.TabletArt[0];
 
-        /// <summary>Tablet satırı: "Zindan Kristali 2/3".</summary>
-        public string TabletText => tabletLabel != null ? tabletLabel.text : string.Empty;
+        /// <summary>Kamp'ta gösterilen bir tablet: çizimleri, takılı parça görüntüleri ve yazısı.</summary>
+        private sealed class TabletView
+        {
+            public string Id;
+            public Sprite Empty;
+            public Sprite[] Pieces;
+            public Image[] Images = new Image[0];
+            public Text Label;
+        }
+
+        private readonly List<TabletView> tabletViews = new List<TabletView>();
+
+        /// <summary>Çizimi olan tabletler, bölge sırasıyla (zindan, tapınak).</summary>
+        private List<TabletView> TabletArts()
+        {
+            var list = new List<TabletView>();
+            if (tabletEmpty != null)
+                list.Add(new TabletView { Id = CrystalShards.DungeonTablet, Empty = tabletEmpty, Pieces = tabletPieces });
+            foreach (var art in otherTablets)
+            {
+                if (art != null && art.empty != null)
+                    list.Add(new TabletView { Id = art.id, Empty = art.empty, Pieces = art.pieces ?? new Sprite[0] });
+            }
+            return list;
+        }
+
+        /// <summary>Tablet yazıları ("Zindan Kristali 2/3", ...), alt alta.</summary>
+        public string TabletText
+        {
+            get
+            {
+                var text = new StringBuilder();
+                foreach (var view in tabletViews)
+                {
+                    if (view.Label != null)
+                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(view.Label.text);
+                }
+                return text.ToString();
+            }
+        }
+
+        /// <summary>Zindan tabletinin ayrıntısı (eski çağrılar).</summary>
+        public static string TabletDetail(ProgressData progress) => TabletDetail(progress, CrystalShards.DungeonTablet);
 
         /// <summary>Tabletin üstüne gelince alttaki kutuda: hikâye, parçalar ve açtığı güç.</summary>
-        public static string TabletDetail(ProgressData progress)
+        public static string TabletDetail(ProgressData progress, string tablet)
         {
-            var count = progress != null ? progress.ShardCount(CrystalShards.DungeonTablet) : 0;
+            var count = progress != null ? progress.ShardCount(tablet) : 0;
             var text = new StringBuilder();
-            text.Append(Colored(Loc.Format("shard.progress", Loc.Get("shard.tablet.dungeon"), count, CrystalShards.PiecesPerTablet),
-                GoldHex)).Append('\n').Append(Loc.Get("shard.lore.dungeon")).Append('\n');
-            var reward = Loc.Get("upgrade.physical_resistance.name");
+            text.Append(Colored(Loc.Format("shard.progress", Loc.Get(CrystalShards.NameKey(tablet)), count,
+                CrystalShards.PiecesPerTablet), GoldHex)).Append('\n').Append(Loc.Get(CrystalShards.LoreKey(tablet))).Append('\n');
+            var reward = Loc.Get(CrystalShards.RewardNameKey(tablet));
             text.Append(count >= CrystalShards.PiecesPerTablet
                 ? Colored(Loc.Format("shard.unlocked", reward), AffordHex)
                 : Colored(Loc.Format("camp.tablet_reward", reward), MutedHex));
             return text.ToString();
         }
 
-        /// <summary>Sol üstte, sıfırla düğmesinin altında kristal tableti; toplanan parçalar takılı.</summary>
+        /// <summary>
+        /// Sol üstte, sıfırla düğmesinin altında kristal tabletleri yan yana (tek tablet varsa ortada büyük); toplanan
+        /// parçalar takılı, altında adı ve sayısı. Üstüne gelince alttaki kutu anlatır.
+        /// </summary>
         private void BuildTablet(RectTransform root)
         {
-            if (tabletEmpty == null)
+            tabletViews.Clear();
+            portraitTabletLabels = false;
+            var views = TabletArts();
+            if (views.Count == 0)
                 return;
-            const float size = 144f;
-            var box = HudFactory.Rect(root, "Tablet", new Vector2(0f, 1f), new Vector2(24f + 135f - size / 2f, -76f),
-                new Vector2(size, size));
-            box.pivot = new Vector2(0f, 1f);
-            var empty = HudFactory.Icon(box, "Empty", tabletEmpty, Vector2.one * size);
-            empty.raycastTarget = true;
-            tabletImages = new Image[tabletPieces.Length];
-            for (var i = 0; i < tabletImages.Length; i++)
-                tabletImages[i] = HudFactory.Icon(box, "Piece" + i, tabletPieces[i], Vector2.one * size);
-            tabletLabel = HudFactory.Label(box, "Label", font, 16, TextAnchor.UpperCenter, GoldText);
-            tabletLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-            Place(tabletLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(270f, 20f));
-            tabletLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            var hover = box.gameObject.AddComponent<HoverRelay>();
-            hover.Entered = () =>
+            var size = views.Count == 1 ? 144f : 108f;
+            const float gap = 18f;
+            var total = views.Count * size + (views.Count - 1) * gap;
+            for (var v = 0; v < views.Count; v++)
             {
-                if (detail != null)
-                    detail.text = TabletDetail(data);
-            };
-            hover.Exited = () =>
-            {
-                if (detail != null)
-                    detail.text = string.Empty;
-            };
+                var view = views[v];
+                var x = 24f + 135f - total / 2f + v * (size + gap);
+                var box = HudFactory.Rect(root, "Tablet_" + view.Id, new Vector2(0f, 1f), new Vector2(x, -76f),
+                    new Vector2(size, size));
+                box.pivot = new Vector2(0f, 1f);
+                var empty = HudFactory.Icon(box, "Empty", view.Empty, Vector2.one * size);
+                empty.raycastTarget = true;
+                view.Images = new Image[view.Pieces.Length];
+                for (var i = 0; i < view.Images.Length; i++)
+                    view.Images[i] = HudFactory.Icon(box, "Piece" + i, view.Pieces[i], Vector2.one * size);
+                view.Label = HudFactory.Label(box, "Label", font, views.Count == 1 ? 16 : 14, TextAnchor.UpperCenter, GoldText);
+                view.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                Place(view.Label.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -4f), new Vector2(size + gap, 40f));
+                view.Label.rectTransform.pivot = new Vector2(0.5f, 1f);
+                var id = view.Id;
+                var hover = box.gameObject.AddComponent<HoverRelay>();
+                hover.Entered = () =>
+                {
+                    if (detail != null)
+                        detail.text = TabletDetail(data, id);
+                };
+                hover.Exited = () =>
+                {
+                    if (detail != null)
+                        detail.text = string.Empty;
+                };
+                tabletViews.Add(view);
+            }
+        }
+
+        /// <summary>Tabletin yazısı: tek tabletse "Zindan Kristali 2/3", yan yanaysa ad ve altında sayı.</summary>
+        private string TabletLabelText(string tablet, bool compact)
+        {
+            var count = data != null ? data.ShardCount(tablet) : 0;
+            var name = Loc.Get(CrystalShards.NameKey(tablet));
+            return compact
+                ? name + "\n" + count + "/" + CrystalShards.PiecesPerTablet
+                : Loc.Format("shard.progress", name, count, CrystalShards.PiecesPerTablet);
         }
 
         private void RefreshTablet()
         {
-            for (var i = 0; i < tabletImages.Length; i++)
-                tabletImages[i].enabled = data != null && data.HasShard(CrystalShards.DungeonTablet, i);
-            if (tabletLabel != null)
-                tabletLabel.text = Loc.Format("shard.progress", Loc.Get("shard.tablet.dungeon"),
-                    data != null ? data.ShardCount(CrystalShards.DungeonTablet) : 0, CrystalShards.PiecesPerTablet);
+            foreach (var view in tabletViews)
+            {
+                for (var i = 0; i < view.Images.Length; i++)
+                    view.Images[i].enabled = data != null && data.HasShard(view.Id, i);
+                if (view.Label != null)
+                    view.Label.text = portraitTabletLabels
+                        ? (data != null ? data.ShardCount(view.Id) : 0) + "/" + CrystalShards.PiecesPerTablet
+                        : TabletLabelText(view.Id, tabletViews.Count > 1);
+            }
         }
 
         public void Bind(string adventureScene, string menuScene)

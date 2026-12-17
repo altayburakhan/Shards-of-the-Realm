@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: knight_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: knight_boots
+  classId: 
   displayName: "\u015E\xF6valye \xC7izmesi"
   slot: 3
   weaponSprite: {fileID: 0}

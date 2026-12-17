@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: plate_gauntlets
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: plate_gauntlets
+  classId: 
   displayName: Levha Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

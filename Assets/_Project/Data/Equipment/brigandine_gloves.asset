@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: brigandine_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: brigandine_gloves
+  classId: 
   displayName: Brigandin Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

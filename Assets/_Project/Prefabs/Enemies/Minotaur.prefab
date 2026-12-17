@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 8038513275734786525}
   - component: {fileID: 1231431732153651771}
   - component: {fileID: 68217195195710924}
+  - component: {fileID: 2737090524942911946}
   m_Layer: 0
   m_Name: Minotaur
   m_TagString: Untagged
@@ -176,14 +177,14 @@ MonoBehaviour:
     chainReach: 8
     throwTelegraph: 0.8
     throwShieldOnEnrage: 0
-  maxHealth: 1200
+  maxHealth: 1100
   moveSpeed: 3
   chargeSpeed: 11
   slashDamage: 40
   slamDamage: 0
-  chargeDamage: 60
-  spinDamage: 20
-  stompDamage: 15
+  chargeDamage: 100
+  spinDamage: 25
+  stompDamage: 25
   stompPushDistance: 2
   chargeStunSeconds: 1
   chargePushesAside: 1
@@ -708,6 +709,28 @@ MonoBehaviour:
   - {fileID: 3685634374910274138}
   destroyDelay: 1
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &2737090524942911946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5174963219317684830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96228b61bf893cf428832dc52bb73514, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.DamageResistances
+  values:
+  - 0.2
+  - 0
+  - 0
+  - 0
+  - -0.25
+  - 0
+  - 0
+  - 0
+  - 0
 --- !u!1 &5864597612124423209
 GameObject:
   m_ObjectHideFlags: 0

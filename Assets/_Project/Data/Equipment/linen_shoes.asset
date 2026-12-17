@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: linen_shoes
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: linen_shoes
+  classId: 
   displayName: "Keten Ayakkab\u0131"
   slot: 3
   weaponSprite: {fileID: 0}

@@ -66,7 +66,11 @@ namespace ShardsOfTheRealm.UI
 
         private bool portrait;
         private Node selected;
-        private bool tabletShown;
+        /// <summary>Kartın anlattığı tablet (yoksa boş: kart seçili gelişimi anlatır).</summary>
+        private string shownTablet;
+        private bool tabletShown => !string.IsNullOrEmpty(shownTablet);
+        /// <summary>Dikey ekranda tablet yazısı yalnız sayı ("2/3"): ad karta dokununca görünür.</summary>
+        private bool portraitTabletLabels;
         private Sprite socketSprite;
         private Sprite socketSelectedSprite;
         private RectTransform cardRect;
@@ -187,27 +191,45 @@ namespace ShardsOfTheRealm.UI
             spendLabel.enabled = false;
 
             // Sessiz ikinci sıra: solda küçük tablet amblemi (dokununca kart anlatır), sağda soluk Sıfırla yazısı.
-            if (tabletEmpty != null)
+            // Tabletler yan yana küçük amblem, altında yalnız sayı ("2/3"); tek tabletse sayı yanında.
+            tabletViews.Clear();
+            portraitTabletLabels = true;
+            var views = TabletArts();
+            for (var v = 0; v < views.Count; v++)
             {
+                var view = views[v];
                 const float size = 64f;
-                var box = HudFactory.Rect(area, "Tablet", new Vector2(0f, 1f), new Vector2(28f, -124f), new Vector2(size, size));
+                var box = HudFactory.Rect(area, "Tablet_" + view.Id, new Vector2(0f, 1f), new Vector2(28f + v * (size + 14f), -124f),
+                    new Vector2(size, size));
                 box.pivot = new Vector2(0f, 1f);
-                var empty = HudFactory.Icon(box, "Empty", tabletEmpty, Vector2.one * size);
+                var empty = HudFactory.Icon(box, "Empty", view.Empty, Vector2.one * size);
                 empty.raycastTarget = true;
-                tabletImages = new Image[tabletPieces.Length];
-                for (var i = 0; i < tabletImages.Length; i++)
-                    tabletImages[i] = HudFactory.Icon(box, "Piece" + i, tabletPieces[i], Vector2.one * size);
-                tabletLabel = HudFactory.Label(box, "Label", font, 17, TextAnchor.MiddleLeft, new Color(0.85f, 0.75f, 0.5f));
-                tabletLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
-                tabletLabel.raycastTarget = false;
-                Place(tabletLabel.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 0f), new Vector2(300f, 30f));
-                tabletLabel.rectTransform.pivot = new Vector2(0f, 0.5f);
-                tabletLabel.rectTransform.anchoredPosition = new Vector2(8f, 0f);
-                PixelTextEffect.Apply(tabletLabel);
+                view.Images = new Image[view.Pieces.Length];
+                for (var i = 0; i < view.Images.Length; i++)
+                    view.Images[i] = HudFactory.Icon(box, "Piece" + i, view.Pieces[i], Vector2.one * size);
+                var single = views.Count == 1;
+                view.Label = HudFactory.Label(box, "Label", font, single ? 17 : 15,
+                    single ? TextAnchor.MiddleLeft : TextAnchor.UpperCenter, new Color(0.85f, 0.75f, 0.5f));
+                view.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                view.Label.raycastTarget = false;
+                if (single)
+                {
+                    Place(view.Label.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 0f), new Vector2(64f, 30f));
+                    view.Label.rectTransform.pivot = new Vector2(0f, 0.5f);
+                    view.Label.rectTransform.anchoredPosition = new Vector2(8f, 0f);
+                }
+                else
+                {
+                    Place(view.Label.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(size + 14f, 22f));
+                    view.Label.rectTransform.pivot = new Vector2(0.5f, 1f);
+                }
+                PixelTextEffect.Apply(view.Label);
                 var tabletButton = box.gameObject.AddComponent<Button>();
                 tabletButton.targetGraphic = empty;
                 tabletButton.transition = Selectable.Transition.None;
-                tabletButton.onClick.AddListener(ShowTabletCard);
+                var id = view.Id;
+                tabletButton.onClick.AddListener(() => ShowTabletCard(id));
+                tabletViews.Add(view);
             }
 
             var reset = HudFactory.Rect(area, "Reset", Vector2.one, new Vector2(-28f, -134f), new Vector2(220f, 44f));
@@ -386,7 +408,7 @@ namespace ShardsOfTheRealm.UI
         private void SelectNode(Node node, bool sound)
         {
             selected = node;
-            tabletShown = false;
+            shownTablet = null;
             if (sound)
                 SfxPlayer.Play(SfxId.UiClick);
             if (node != null)
@@ -401,12 +423,23 @@ namespace ShardsOfTheRealm.UI
         }
 
         /// <summary>Tablete dokununca kart onu anlatır: parçalar, hikâye, açtığı güç.</summary>
-        private void ShowTabletCard()
+        private void ShowTabletCard(string tablet)
         {
             selected = null;
-            tabletShown = true;
+            shownTablet = tablet;
             SfxPlayer.Play(SfxId.UiClick);
             RefreshCard();
+        }
+
+        /// <summary>Tabletin oyuk çizimi (kartın simgesi).</summary>
+        private Sprite TabletSprite(string tablet)
+        {
+            foreach (var view in tabletViews)
+            {
+                if (view.Id == tablet)
+                    return view.Empty;
+            }
+            return tabletEmpty;
         }
 
         /// <summary>Yuvaların durumu (seçili altın yuva, alınabilende altın) ve alttaki kart.</summary>
@@ -415,7 +448,7 @@ namespace ShardsOfTheRealm.UI
             if (cardName == null)
                 return;
             // Başka bir şey gösterilecekse içerik yeniden belirir (alımda aynı kart yerinde kalır).
-            var subject = tabletShown ? (object)tabletEmpty : selected;
+            var subject = tabletShown ? (object)TabletSprite(shownTablet) : selected;
             if (!ReferenceEquals(subject, cardSubject))
             {
                 cardSubject = subject;
@@ -439,13 +472,13 @@ namespace ShardsOfTheRealm.UI
 
             if (tabletShown)
             {
-                var count = data != null ? data.ShardCount(CrystalShards.DungeonTablet) : 0;
-                cardIcon.sprite = tabletEmpty;
-                cardIcon.enabled = tabletEmpty != null;
-                cardName.text = Loc.Get("shard.tablet.dungeon");
+                var count = data != null ? data.ShardCount(shownTablet) : 0;
+                cardIcon.sprite = TabletSprite(shownTablet);
+                cardIcon.enabled = cardIcon.sprite != null;
+                cardName.text = Loc.Get(CrystalShards.NameKey(shownTablet));
                 SetCardPips(count, CrystalShards.PiecesPerTablet);
-                cardEffect.text = Loc.Get("shard.lore.dungeon");
-                var reward = Loc.Get("upgrade.physical_resistance.name");
+                cardEffect.text = Loc.Get(CrystalShards.LoreKey(shownTablet));
+                var reward = Loc.Get(CrystalShards.RewardNameKey(shownTablet));
                 cardState.text = count >= CrystalShards.PiecesPerTablet
                     ? Colored(Loc.Format("shard.unlocked", reward), AffordHex)
                     : Colored(Loc.Format("camp.tablet_reward", reward), MutedHex);

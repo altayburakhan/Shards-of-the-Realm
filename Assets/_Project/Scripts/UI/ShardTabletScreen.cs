@@ -31,11 +31,29 @@ namespace ShardsOfTheRealm.UI
         private static readonly Color Gold = new Color(1f, 0.85f, 0.4f);
         private static readonly Color Body = new Color(0.9f, 0.86f, 0.8f);
         private static readonly Color Violet = new Color(0.78f, 0.55f, 1f);
+        private static readonly Color Jade = new Color(0.5f, 1f, 0.7f);
+
+        /// <summary>Bir tabletin çizimleri (oyuk, üç parça, tam hâl).</summary>
+        [System.Serializable]
+        public class TabletArt
+        {
+            public string id;
+            public Sprite empty;
+            public Sprite[] pieces = new Sprite[0];
+            public Sprite full;
+        }
 
         [SerializeField] private Font font;
         [SerializeField] private Sprite emptySprite;
         [SerializeField] private Sprite[] pieceSprites = new Sprite[0];
         [SerializeField] private Sprite fullSprite;
+        [Tooltip("Zindan dışındaki tabletlerin çizimleri (CrystalShardsBuilder); zindanınki yukarıdaki alanlarda.")]
+        [SerializeField] private TabletArt[] otherTablets = new TabletArt[0];
+
+        private Image emptyImage;
+        private string shownTablet = CrystalShards.DungeonTablet;
+        /// <summary>Pencerede gösterilen tablet (testler).</summary>
+        public string ShownTablet => shownTablet;
 
         private GameObject root;
         private CanvasGroup group;
@@ -83,6 +101,20 @@ namespace ShardsOfTheRealm.UI
             fullSprite = full;
         }
 
+        public void ConfigureOthers(TabletArt[] others) => otherTablets = others ?? new TabletArt[0];
+
+        private (Sprite empty, Sprite[] pieces, Sprite full) ArtOf(string tablet)
+        {
+            foreach (var art in otherTablets)
+            {
+                if (art != null && art.id == tablet && art.empty != null)
+                    return (art.empty, art.pieces, art.full);
+            }
+            return (emptySprite, pieceSprites, fullSprite);
+        }
+
+        private Color GlowColor => shownTablet == CrystalShards.TempleTablet ? Jade : Violet;
+
         private void OnEnable() => BossController.Defeated += OnBossDefeated;
 
         private void OnDisable()
@@ -107,22 +139,28 @@ namespace ShardsOfTheRealm.UI
                     run.RefreshUnlockedTablets();
             }
             if (isActiveAndEnabled)
-                StartCoroutine(OpenLater(definition.shardIndex, result.Count, result.CompletedNow));
+                StartCoroutine(OpenLater(definition.shardTablet, definition.shardIndex, result.Count, result.CompletedNow));
         }
 
-        /// <summary>Sandbox: tabletin sıradaki eksik parçasını verir ve pencereyi hemen açar; verilecek yoksa false.</summary>
+        /// <summary>
+        /// Sandbox: sıradaki eksik parçayı verir (önce zindan, sonra tapınak tableti) ve pencereyi hemen açar; verilecek
+        /// yoksa false.
+        /// </summary>
         public bool GrantNext()
         {
             var data = ProgressStore.Load();
-            for (var i = 0; i < CrystalShards.PiecesPerTablet; i++)
+            foreach (var tablet in CrystalShards.Tablets)
             {
-                if (data.HasShard(CrystalShards.DungeonTablet, i))
-                    continue;
-                var result = CrystalShards.Collect(CrystalShards.DungeonTablet, i);
-                if (result.CompletedNow)
-                    FindFirstObjectByType<DungeonRun>()?.RefreshUnlockedTablets();
-                Show(i, result.Count, result.CompletedNow);
-                return true;
+                for (var i = 0; i < CrystalShards.PiecesPerTablet; i++)
+                {
+                    if (data.HasShard(tablet, i))
+                        continue;
+                    var result = CrystalShards.Collect(tablet, i);
+                    if (result.CompletedNow)
+                        FindFirstObjectByType<DungeonRun>()?.RefreshUnlockedTablets();
+                    Show(tablet, i, result.Count, result.CompletedNow);
+                    return true;
+                }
             }
             return false;
         }
@@ -136,15 +174,22 @@ namespace ShardsOfTheRealm.UI
             FindFirstObjectByType<DungeonRun>()?.RefreshUnlockedTablets();
         }
 
-        private IEnumerator OpenLater(int index, int count, bool completed)
+        private IEnumerator OpenLater(string tablet, int index, int count, bool completed)
         {
             yield return new WaitForSecondsRealtime(OpenDelay);
-            Show(index, count, completed);
+            Show(tablet, index, count, completed);
         }
 
-        /// <summary>Pencereyi açar: index yeni parça, count tabletteki toplam (yeni dahil), completed tablet tamamlandı mı.</summary>
-        public void Show(int index, int count, bool completed)
+        /// <summary>Zindan tableti için (eski çağrılar).</summary>
+        public void Show(int index, int count, bool completed) => Show(CrystalShards.DungeonTablet, index, count, completed);
+
+        /// <summary>
+        /// Pencereyi açar: tablet hangisi, index yeni parça, count tabletteki toplam (yeni dahil), completed tablet
+        /// tamamlandı mı.
+        /// </summary>
+        public void Show(string tablet, int index, int count, bool completed)
         {
+            shownTablet = string.IsNullOrEmpty(tablet) ? CrystalShards.DungeonTablet : tablet;
             EnsureBuilt();
             if (playing != null)
                 StopCoroutine(playing);
@@ -153,15 +198,27 @@ namespace ShardsOfTheRealm.UI
             transform.SetAsLastSibling();
             skip = false;
             finished = false;
-            var tabletName = Loc.Get("shard.tablet.dungeon");
+            ApplyArt();
+            var tabletName = Loc.Get(CrystalShards.NameKey(shownTablet));
             title.text = Loc.Get("shard.title");
             subtitle.text = Loc.Format("shard.progress", tabletName, count, CrystalShards.PiecesPerTablet);
-            body.text = Loc.Get("shard.lore.dungeon");
+            body.text = Loc.Get(CrystalShards.LoreKey(shownTablet));
             hint.text = Loc.Get("shard.continue");
             var data = ProgressStore.Load();
             for (var i = 0; i < pieces.Length; i++)
-                pieces[i].enabled = i != index && data.HasShard(CrystalShards.DungeonTablet, i);
+                pieces[i].enabled = i != index && data.HasShard(shownTablet, i);
             playing = StartCoroutine(Play(index, completed));
+        }
+
+        /// <summary>Gösterilen tabletin çizimlerini takar; alt yazı rengi tabletin kristal rengi.</summary>
+        private void ApplyArt()
+        {
+            var (empty, art, full) = ArtOf(shownTablet);
+            emptyImage.sprite = empty;
+            for (var i = 0; i < pieces.Length; i++)
+                pieces[i].sprite = art != null && i < art.Length ? art[i] : null;
+            fullOverlay.sprite = full;
+            subtitle.color = GlowColor;
         }
 
         private IEnumerator Play(int index, bool completed)
@@ -220,19 +277,19 @@ namespace ShardsOfTheRealm.UI
             {
                 SfxPlayer.Play(SfxId.Victory, Vector3.zero);
                 title.text = Loc.Get("shard.complete");
-                body.text = Loc.Format("shard.unlocked", Loc.Get("upgrade.physical_resistance.name"));
+                body.text = Loc.Format("shard.unlocked", Loc.Get(CrystalShards.RewardNameKey(shownTablet)));
                 glow.enabled = true;
                 fullOverlay.enabled = true;
                 for (var t = 0f; t < CompleteSeconds && !skip; t += Time.unscaledDeltaTime)
                 {
                     var k = t / CompleteSeconds;
                     glow.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.6f, 1.5f, Ease(k));
-                    glow.color = new Color(Violet.r, Violet.g, Violet.b, Mathf.Sin(k * Mathf.PI) * 0.7f + 0.15f);
+                    glow.color = new Color(GlowColor.r, GlowColor.g, GlowColor.b, Mathf.Sin(k * Mathf.PI) * 0.7f + 0.15f);
                     fullOverlay.color = new Color(1f, 1f, 1f, Mathf.Sin(k * Mathf.PI) * 0.6f);
                     yield return null;
                 }
                 glow.rectTransform.localScale = Vector3.one * 1.5f;
-                glow.color = new Color(Violet.r, Violet.g, Violet.b, 0.15f);
+                glow.color = new Color(GlowColor.r, GlowColor.g, GlowColor.b, 0.15f);
                 fullOverlay.enabled = false;
             }
             finished = true;
@@ -336,7 +393,7 @@ namespace ShardsOfTheRealm.UI
             tablet = HudFactory.Rect(rootRect, "Tablet", new Vector2(0.5f, 0.5f), TabletRest, Vector2.one * TabletSize);
             glow = HudFactory.Icon(tablet, "Glow", GlowSprite(), Vector2.one * TabletSize * 1.4f);
             glow.enabled = false;
-            HudFactory.Icon(tablet, "Empty", emptySprite, Vector2.one * TabletSize);
+            emptyImage = HudFactory.Icon(tablet, "Empty", emptySprite, Vector2.one * TabletSize);
             pieces = new Image[pieceSprites.Length];
             for (var i = 0; i < pieces.Length; i++)
             {

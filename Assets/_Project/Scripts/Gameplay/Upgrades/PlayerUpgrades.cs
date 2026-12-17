@@ -173,6 +173,11 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                     if (GetComponent<SpiritSwords>() == null)
                         gameObject.AddComponent<SpiritSwords>();
                     break;
+                case UpgradeEffect.SporeBurst:
+                    if (GetComponent<SporeBurst>() == null)
+                        gameObject.AddComponent<SporeBurst>();
+                    Push();
+                    break;
                 case UpgradeEffect.KillShield:
                     if (GetComponent<KillShield>() == null)
                         gameObject.AddComponent<KillShield>();
@@ -235,6 +240,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 grit.GainBonus = stats.Get(PlayerStat.GritGainBonus);
             }
             ApplyFighterEffects();
+            if (TryGetComponent(out SporeBurst sporeBurst))
+                sporeBurst.Configure(stats.Get(PlayerStat.SporeBurstChance), stats.Get(PlayerStat.SporeBurstDamage),
+                    stats.Get(PlayerStat.SporeBurstRadius), stats.Get(PlayerStat.AttackDamage));
             if (TryGetComponent(out KillShield shield))
                 shield.Configure(stats.Get(PlayerStat.KillShieldSeconds), stats.Get(PlayerStat.KillShieldReduction));
             ApplyResistances();

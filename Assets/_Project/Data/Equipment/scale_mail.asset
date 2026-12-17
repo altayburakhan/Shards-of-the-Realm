@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: scale_mail
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: scale_mail
+  classId: 
   displayName: "Pul Z\u0131rh"
   slot: 2
   weaponSprite: {fileID: 0}

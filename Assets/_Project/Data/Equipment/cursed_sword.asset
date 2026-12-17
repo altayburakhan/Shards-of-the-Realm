@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: cursed_sword
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: cursed_sword
+  classId: 
   displayName: "Lanetli K\u0131l\u0131\xE7"
   slot: 0
   weaponSprite: {fileID: 21300000, guid: 74b5d53b2d0afc5428a5ae51d7d3f734, type: 3}

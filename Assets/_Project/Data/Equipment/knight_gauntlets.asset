@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: knight_gauntlets
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: knight_gauntlets
+  classId: 
   displayName: "\u015E\xF6valye Eldiveni"
   slot: 4
   weaponSprite: {fileID: 0}

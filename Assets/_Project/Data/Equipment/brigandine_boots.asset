@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: brigandine_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: brigandine_boots
+  classId: 
   displayName: "Brigandin \xC7izme"
   slot: 3
   weaponSprite: {fileID: 0}

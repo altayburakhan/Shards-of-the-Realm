@@ -111,6 +111,7 @@ GameObject:
   - component: {fileID: 7168785136317742884}
   - component: {fileID: 4053214507524842360}
   - component: {fileID: 1944146148761713422}
+  - component: {fileID: 5876755786425679306}
   m_Layer: 0
   m_Name: MadSoldier
   m_TagString: Untagged
@@ -269,13 +270,13 @@ MonoBehaviour:
     chainReach: 8
     throwTelegraph: 0.8
     throwShieldOnEnrage: 0
-  maxHealth: 850
+  maxHealth: 800
   moveSpeed: 2.5
   chargeSpeed: 11
-  slashDamage: 30
-  slamDamage: 40
-  chargeDamage: 40
-  spinDamage: 20
+  slashDamage: 26
+  slamDamage: 34
+  chargeDamage: 34
+  spinDamage: 17
   stompDamage: 15
   stompPushDistance: 2
   chargeStunSeconds: 0
@@ -283,10 +284,10 @@ MonoBehaviour:
   slashArc: 120
   knockback: 7
   chargeTelegraphLength: 9
-  chargeTelegraphWidth: 1.4
+  chargeTelegraphWidth: 1.6
   enragedSlashArcBonus: 20
-  enragedSlashReach: 2.6
-  enragedChargeWidthMultiplier: 1.4
+  enragedSlashReach: 2.8
+  enragedChargeWidthMultiplier: 1.6
   knight:
     frontShield: 0
     shieldPassThrough: 0.2
@@ -868,3 +869,25 @@ MonoBehaviour:
   body: {fileID: 4439734658538973156}
   particleMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   feetOffset: {x: 0, y: -0.6}
+--- !u!114 &5876755786425679306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8567284225993606457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96228b61bf893cf428832dc52bb73514, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Combat.DamageResistances
+  values:
+  - 0.15
+  - 0
+  - 0
+  - -0.25
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0

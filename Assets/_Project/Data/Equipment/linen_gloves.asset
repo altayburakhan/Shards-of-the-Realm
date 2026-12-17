@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: linen_gloves
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: linen_gloves
+  classId: 
   displayName: Keten Eldiven
   slot: 4
   weaponSprite: {fileID: 0}

@@ -179,6 +179,17 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
         ElementPower,
         /// <summary>Hızlı Söz (Rünbilimci, SHA-217): rün açıkken (çatal, sekme, yörünge, gecikme, ayna) büyü hasarı +(değer).</summary>
         RunePower,
+        /// <summary>Spor Patlaması (Tapınak Kristali, SHA-286): ölen düşmanın spor bulutu bırakma şansı (0.25 = %25).</summary>
+        SporeBurstChance,
+        /// <summary>Spor Patlaması: bulutun zehir tıkı, saldırı hasarına göre (0.2 = %20, her 0.5 sn).</summary>
+        SporeBurstDamage,
+        /// <summary>Spor Patlaması: bulutun yarıçapına eklenen (birim).</summary>
+        SporeBurstRadius,
+        /// <summary>
+        /// Telefonda otomatik bloğun kusursuz zamanlamaya denk gelme şansına eklenen (temel %30; Kusursuz Blok kartı).
+        /// PC'de blok elle, bu değer kullanılmaz.
+        /// </summary>
+        PerfectBlockChance,
     }
 
     public enum StatOperation
@@ -213,6 +224,9 @@ namespace ShardsOfTheRealm.Gameplay.Upgrades
                 case PlayerStat.AutoBlockChance:
                 case PlayerStat.ElementPower:
                 case PlayerStat.RunePower:
+                case PlayerStat.SporeBurstChance:
+                case PlayerStat.SporeBurstDamage:
+                case PlayerStat.PerfectBlockChance:
                 case PlayerStat.GritCapBonus:
                 case PlayerStat.GritGainBonus:
                 case PlayerStat.BlockReduction:

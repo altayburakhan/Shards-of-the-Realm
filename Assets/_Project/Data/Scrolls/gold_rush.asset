@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShardsOfTheRealm.Generation::ShardsOfTheRealm.Generation.ScrollDefinition
   id: gold_rush
   displayName: "Alt\u0131n Ate\u015Fi Par\u015F\xF6meni"
-  description: "S\xFCre s\u0131n\u0131r\u0131! Yeti\u015Firsen alt\u0131n ve garanti par\xE7a."
+  description: "S\xFCre s\u0131n\u0131r\u0131 var; s\xFCre dolunca kalan d\xFC\u015Fmanlar %30 g\xFC\xE7lenir. Yeti\u015Firsen: alt\u0131n ve garanti e\u015Fya."
   icon: {fileID: 21300000, guid: 766f2ce77c854ce4c8f093acd6a868b2, type: 3}
   modifiers:
   - parameter: 0

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: shadow_boots
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Equipment.EquipmentDefinition
   id: shadow_boots
+  classId: 
   displayName: "G\xF6lge \xC7izmesi"
   slot: 3
   weaponSprite: {fileID: 0}
