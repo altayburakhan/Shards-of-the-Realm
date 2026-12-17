@@ -110,6 +110,7 @@ GameObject:
   - component: {fileID: 8945434992875567931}
   - component: {fileID: 3094819202548356993}
   - component: {fileID: 3711575280500729061}
+  - component: {fileID: 4907477794270585731}
   m_Layer: 0
   m_Name: Frogfolk
   m_TagString: Untagged
@@ -374,3 +375,16 @@ MonoBehaviour:
   - {fileID: 3000702839778990268}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &4907477794270585731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6807153745267025689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e07b9e9c66e8ea40ae24667f5f5a036, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyTechnique
+  kind: 0

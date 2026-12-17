@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 4345115857767900830}
   - component: {fileID: 18558715000413894}
   - component: {fileID: 4760112345745987739}
+  - component: {fileID: 5820604103236512277}
   m_Layer: 0
   m_Name: MossGolem
   m_TagString: Untagged
@@ -295,6 +296,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9ede6ed6cfdb1b43bbb4aacd1cfbff1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyShield
+--- !u!114 &5820604103236512277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3197528131545705367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e07b9e9c66e8ea40ae24667f5f5a036, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyTechnique
+  kind: 4
 --- !u!1 &6097775791411327517
 GameObject:
   m_ObjectHideFlags: 0

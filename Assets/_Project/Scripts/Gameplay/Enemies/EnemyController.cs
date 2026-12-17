@@ -71,6 +71,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private Rigidbody2D body;
         private Health health;
         private Stagger stagger;
+        private EnemyTechnique technique;
+        private Vector3 liftBase;
+        private bool liftStored;
         private HitFlash flash;
         private bool hunting;
         private bool showingStun;
@@ -243,6 +246,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             health = GetComponent<Health>();
             stagger = GetComponent<Stagger>();
             flash = GetComponent<HitFlash>();
+            technique = GetComponent<EnemyTechnique>();
             if (spriteRenderer == null)
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             directional = GetComponent<SpriteFrameAnimator>() != null;
@@ -326,9 +330,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             if (stagger != null && stagger.IsStaggered)
             {
                 brain.Interrupt(Time.time);
+                if (technique != null && technique.Busy)
+                    technique.Cancel();
                 SetWindupVisual(false);
                 return;
             }
+
+            // Özel hamle sürüyor (SHA-282): hareketi o yönetir.
+            if (technique != null && technique.Busy)
+                return;
 
             if (Time.time >= nextRetarget)
             {
@@ -371,6 +381,15 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
             if (brain.State == EnemyState.Idle && previous != EnemyState.Idle)
                 wander?.Restart(body.position, Time.time);
+
+            // Kovalarken koşullar uyarsa özel hamle başlar (SHA-282).
+            if (technique != null && !IsAlly && hasTarget && brain.State == EnemyState.Chase && !IsDisarmed &&
+                technique.TryBegin(Target, toTarget, toTarget.magnitude))
+            {
+                body.linearVelocity = Vector2.zero;
+                UpdateFacing(toTarget);
+                return;
+            }
 
             if (brain.WantsToMove)
             {
@@ -526,6 +545,62 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         /// <summary>Oyuncuyla arasında duvar yoksa true.</summary>
         private bool CanSee(Vector2 toTarget) => LineOfSight.IsClear(body.position, body.position + toTarget);
+
+        /// <summary>Kendisinden toTarget kadar ötedeki noktayla arasında duvar yok mu.</summary>
+        public bool HasLineTo(Vector2 toTarget) => CanSee(toTarget);
+
+        /// <summary>Saldırdığı taraf (oyuncu; yoldaşsa düşmanlar).</summary>
+        public Faction HostileFaction => hostile;
+
+        /// <summary>Özel hamlenin saldırı klibi (EnemyTechnique): o yöne bakar, klibi windup sürede oynatır.</summary>
+        public void PlayAttack(Vector2 direction, float windupSeconds)
+        {
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                attackDirection = direction.normalized;
+                facing = attackDirection;
+            }
+            AttackStarted?.Invoke(attackDirection, windupSeconds);
+            if (!directional && spriteRenderer != null && Mathf.Abs(attackDirection.x) > 0.05f)
+                spriteRenderer.flipX = attackDirection.x < 0f;
+        }
+
+        /// <summary>Gövde çizimini yerden kaldırır (sıçrama; birim). 0: yerinde.</summary>
+        public void SetLift(float height)
+        {
+            if (spriteRenderer == null)
+                return;
+            var t = spriteRenderer.transform;
+            if (t == transform)
+                return;
+            if (!liftStored)
+            {
+                liftBase = t.localPosition;
+                liftStored = true;
+            }
+            t.localPosition = liftBase + Vector3.up * height;
+        }
+
+        /// <summary>Tanımının mermisini direction yönünde atar (hasar: saldırı hasarı × damageScale).</summary>
+        public void ShootProjectile(Vector2 direction, float damageScale)
+        {
+            if (definition.projectile == null || direction.sqrMagnitude < 0.0001f)
+                return;
+            direction = direction.normalized;
+            var origin = body.position + direction * MuzzleDistance;
+            var arrow = Instantiate(definition.projectile, origin, Quaternion.identity);
+            SfxPlayer.Play(SfxId.ArrowShoot, origin, 0.7f);
+            if (!arrow.TryGetComponent(out Projectile projectile))
+                return;
+            projectile.Struck += (target, dealt) =>
+            {
+                if (this != null && dealt > 0 && !(target.TryGetComponent(out PlayerCombat guard) && guard.Blocks(direction)))
+                    ApplyHitEffects(target);
+            };
+            projectile.Type = AttackType;
+            projectile.Launch(direction, definition.projectileSpeed,
+                Mathf.Max(1, Mathf.RoundToInt(AttackDamage * damageScale)), definition.attackKnockback, hostile, gameObject);
+        }
 
         /// <summary>Uzaktan saldıran, menzil içindeyken (ve oyuncuyu görürken) yerinde durup atış sırasını bekler.</summary>
         public bool HoldsPosition(float distanceToTarget) =>
@@ -862,6 +937,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
 
         private void OnDied()
         {
+            if (technique != null)
+                technique.Cancel();
             brain?.Kill();
             body.linearVelocity = Vector2.zero;
             SetWindupVisual(false);

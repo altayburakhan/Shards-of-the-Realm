@@ -110,6 +110,7 @@ GameObject:
   - component: {fileID: 515703485868773715}
   - component: {fileID: 3507487282455106278}
   - component: {fileID: 5957507459027594103}
+  - component: {fileID: 1104060399910594820}
   m_Layer: 0
   m_Name: TempleWasp
   m_TagString: Untagged
@@ -398,3 +399,16 @@ MonoBehaviour:
   - {fileID: 7165288926274655380}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &1104060399910594820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9133447547072707373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e07b9e9c66e8ea40ae24667f5f5a036, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyTechnique
+  kind: 5

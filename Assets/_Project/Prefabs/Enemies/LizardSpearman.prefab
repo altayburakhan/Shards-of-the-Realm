@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 7848204934317393005}
   - component: {fileID: 8716537897400051734}
   - component: {fileID: 3058289930219472115}
+  - component: {fileID: 2023679348716789223}
   m_Layer: 0
   m_Name: LizardSpearman
   m_TagString: Untagged
@@ -282,6 +283,19 @@ MonoBehaviour:
   - {fileID: 5981894736652823819}
   destroyDelay: 0.4
   corpseTint: {r: 0.4, g: 0.4, b: 0.4, a: 0.8}
+--- !u!114 &2023679348716789223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381666892247854852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e07b9e9c66e8ea40ae24667f5f5a036, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.EnemyTechnique
+  kind: 1
 --- !u!1 &3224528077107059882
 GameObject:
   m_ObjectHideFlags: 0

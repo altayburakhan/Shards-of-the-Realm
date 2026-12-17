@@ -19,6 +19,9 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private EnemyController controller;
         private Health health;
 
+        public Sprite[] PuffFrames => puffFrames;
+        public Material EffectMaterial => effectMaterial;
+
         public void Configure(Sprite[] puff, Material material)
         {
             puffFrames = puff ?? new Sprite[0];

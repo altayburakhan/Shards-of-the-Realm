@@ -237,7 +237,43 @@ namespace ShardsOfTheRealm.EditorTools
                     // Kök salmış: konumu donuk, itme ve çekme onu oynatmaz.
                     EditPrefab(prefabs[i], go => go.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll);
             }
+            AddTechniques(prefabs);
             return prefabs;
+        }
+
+        /// <summary>Her tapınak düşmanının özel hamlesi (SHA-282), Types sırasıyla.</summary>
+        public static readonly (string id, TechniqueKind kind)[] Techniques =
+        {
+            (FrogfolkId, TechniqueKind.Leap),
+            (LizardSpearmanId, TechniqueKind.Lunge),
+            (SporelingId, TechniqueKind.SporeBurst),
+            (LizardJavelineerId, TechniqueKind.FanVolley),
+            (MossGolemId, TechniqueKind.GroundSlam),
+            (TempleWaspId, TechniqueKind.DiveSting),
+            (SerpentPriestessId, TechniqueKind.SerpentHiss),
+            (ThornvineId, TechniqueKind.ThornNova),
+        };
+
+        /// <summary>Prefab'lara EnemyTechnique ekler (varsa türünü yazar).</summary>
+        public static void AddTechniques(GameObject[] prefabs)
+        {
+            foreach (var prefab in prefabs)
+            {
+                if (prefab == null || !prefab.TryGetComponent(out EnemyController controller) || controller.Definition == null)
+                    continue;
+                var id = controller.Definition.id;
+                foreach (var (techniqueId, kind) in Techniques)
+                {
+                    if (techniqueId != id)
+                        continue;
+                    EditPrefab(prefab, go =>
+                    {
+                        if (!go.TryGetComponent(out EnemyTechnique technique))
+                            technique = go.AddComponent<EnemyTechnique>();
+                        technique.Configure(kind);
+                    });
+                }
+            }
         }
 
         private static GameObject CreateEnemy(string root, (string id, string folder, string prefix, EnemyTags tags) type, GameObject projectile)
