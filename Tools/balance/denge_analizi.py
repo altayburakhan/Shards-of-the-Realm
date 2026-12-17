@@ -23,6 +23,9 @@ Modelin sınırları (sonuçları okurken akılda tut):
     0.85 katıyla azalarak). Sınıf yeteneklerinin özel etkileri (Savaş Ritmi, Kan Tutkusu, Yüzyüze...) kaba ortalamayla
     yaklaşıklanır; Karşı Saldırı, Kusursuz Blok gibi zamanlamaya bağlı etkiler hesaba katılmaz.
   * Ekipmanın yalnız değerleri (hasar, zırh, direnç, hız...) sayılır; giysi/kılıç özel etkileri (Gölge, Rakip...) sayılmaz.
+  * Düşman ve boss özel hamleleri (EnemyTechnique, BossTechnique) ortalama vuruşa eklenir: düşmanda saldırı döngüsü
+    başına (vuruş katı × döngü / bekleme), bossta ortalamaya bir saldırı olarak (katlar ENEMY/BOSS_TECHNIQUE_HIT'te).
+    Tapınakta konuk türler (ilk bölgenin düşmanları) bölge içeriğindeki pay ve can/hasar çarpanıyla havuza girer.
   * Oyuncu becerisi tek sayıyla temsil edilir: düşman saldırılarının ne kadarı isabet eder (--isabet, varsayılan 0.30).
     Blok, takla ve hareket bu sayının içindedir.
 """
@@ -195,6 +198,65 @@ def region_content(region_id):
     return set(guids("enemies")), guids("midBosses") + guids("finalBoss")
 
 
+# Özel hamleler (SHA-282/283). Bekleme süreleri ve sıra C#'tan okunur; bir hamlenin vuruşu düşmanın saldırı hasarının
+# (bossta kılıç / yere vuruş hasarının) bu katı sayılır. Zehirli hamlelerde zehir tikleri ve bulut yaklaşık eklenmiştir.
+ENEMY_TECHNIQUE_HIT = {
+    "Leap": 1.3,         # iniş darbesi ×1.3
+    "Lunge": 1.2,        # atılma ×1.2
+    "SporeBurst": 1.6,   # ×0.5 + zehir (~×0.6) + bulut (~×0.5)
+    "FanVolley": 1.4,    # 3 × 0.85 cirit, genelde 1-2'si değer
+    "GroundSlam": 1.4,   # yere vuruş ×1.4
+    "DiveSting": 1.3,    # dalış ×1 + tanımın zehri
+    "SerpentHiss": 1.1,  # ×0.5 + zehir (~×0.6)
+    "ThornNova": 1.4,    # 8 × 0.7 diken, genelde 2'si değer
+}
+# Boss hamlesinin vuruşu: (kılıç hasarı katı, yere vuruş hasarı katı).
+BOSS_TECHNIQUE_HIT = {
+    "PetrifyGaze": (0.5, 0.7),    # yere vuruş ×0.7; taşlaşırken (0.7 sn) gelen kılıç ~×0.5
+    "VenomSpit": (1.04, 0.0),     # tükürük kılıç ×0.5 + gölcükte ~3 tik ×0.18
+    "CreepingRoots": (0.0, 0.6),  # kök ×0.6
+}
+ENEMY_TECHNIQUE_GUID = "6e07b9e9c66e8ea40ae24667f5f5a036"
+BOSS_TECHNIQUE_GUID = "746f2badb591129449c9264e221a8ea3"
+
+
+def technique_kinds(enum_name):
+    """C# enum'unun üye adları sırasıyla (prefab'ta kind sayı olarak durur)."""
+    for file in ("Gameplay/Enemies/EnemyTechnique.cs", "Gameplay/Enemies/BossTechnique.cs"):
+        text = (SCRIPTS / file).read_text(encoding="utf-8")
+        block = re.search(rf"enum {enum_name}\s*\{{(.*?)\}}", text, re.S)
+        if block:
+            body = re.sub(r"///.*", "", block.group(1))
+            return [n.strip() for n in body.split(",") if n.strip()]
+    return []
+
+
+def enemy_technique_cooldowns():
+    """EnemyTechnique.Cooldown: tür -> saniye (yazılmayan tür varsayılan)."""
+    text = (SCRIPTS / "Gameplay/Enemies/EnemyTechnique.cs").read_text(encoding="utf-8")
+    block = re.search(r"private float Cooldown => kind switch\s*\{(.*?)\};", text, re.S)
+    if not block:
+        return {}, 6.0
+    found = {k: float(v) for k, v in re.findall(r"TechniqueKind\.(\w+) => ([\d.]+)f", block.group(1))}
+    default = re.search(r"_ => ([\d.]+)f", block.group(1))
+    return found, float(default.group(1)) if default else 6.0
+
+
+def prefab_technique(prefab_name, script_guid):
+    """Prefab'taki hamle bileşeninin alanları (kind, cooldown); yoksa None."""
+    path = PROJECT / "Prefabs" / "Enemies" / f"{prefab_name}.prefab"
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    at = text.find(f"guid: {script_guid}")
+    if at < 0:
+        return None
+    block = text[at:text.find("--- !u!", at) if "--- !u!" in text[at:] else len(text)]
+    kind = re.search(r"^  kind: (\d+)", block, re.M)
+    cooldown = re.search(r"^  cooldown: ([\d.]+)", block, re.M)
+    return {"kind": int(kind.group(1)) if kind else 0, "cooldown": float(cooldown.group(1)) if cooldown else None}
+
+
 def load_asset(path):
     """Unity YAML'ından ilk MonoBehaviour sözlüğü."""
     text = path.read_text(encoding="utf-8")
@@ -337,24 +399,42 @@ class Game:
 
         # Bölge (SHA-279): tapınak düşmanları ve bossları Data/Regions/moss_temple.asset'ten; zindan geri kalanı.
         temple_enemies, temple_bosses = region_content("moss_temple")
+        # Konuklar (SHA-284): tapınakta ilk bölgenin düşmanları da çıkar; payı ve can/hasar çarpanı bölge içeriğinden.
+        content = load_asset(DATA / "Regions" / "moss_temple.asset") if region == "tapinak" else {}
+        self.guest_share = float(content.get("guestShare", 0)) if int(content.get("firstRegionGuests", 0)) else 0.0
+        self.guest_health = float(content.get("guestHealthMultiplier", 1))
+        self.guest_damage = float(content.get("guestDamageMultiplier", 1))
+        kinds = technique_kinds("TechniqueKind")
+        cooldowns, default_cooldown = enemy_technique_cooldowns()
         self.enemies = []
         resist = {e["id"]: e for e in (load_asset(PROJECT / "Resources" / "EnemyDamageTypes.asset").get("entries") or [])}
         for path in sorted((DATA / "Enemies").glob("*.asset")):
             a = load_asset(path)
             if int(a.get("firstRoom", 1)) >= 99:  # mimik ve küçük balçık havuzda değil
                 continue
-            if (a["id"] in temple_enemies) != (region == "tapinak"):
+            own = (a["id"] in temple_enemies) == (region == "tapinak")
+            guest = not own and self.guest_share > 0 and a["id"] not in temple_enemies
+            if not own and not guest:
                 continue
             entry = resist.get(a["id"], {})
-            cycle = float(a.get("attackWindup", 0.3)) + float(a.get("attackRecovery", 0.5)) + float(a.get("attackCooldown", 1))
+            cycle = max(0.3, float(a.get("attackWindup", 0.3)) + float(a.get("attackRecovery", 0.5)) + float(a.get("attackCooldown", 1)))
+            # Özel hamle: her saldırı döngüsüne ortalama düşen ek hasar (vuruş katı × döngü / bekleme).
+            tech = prefab_technique(a["id"], ENEMY_TECHNIQUE_GUID)
+            tech_name = kinds[tech["kind"]] if tech and tech["kind"] < len(kinds) else ""
+            tech_factor = 1.0
+            if tech_name:
+                tech_factor += ENEMY_TECHNIQUE_HIT.get(tech_name, 1.0) * cycle / cooldowns.get(tech_name, default_cooldown)
             self.enemies.append({
                 "id": a["id"],
                 "name": a.get("displayName", a["id"]),
                 "first": int(a.get("firstRoom", 1)),
-                "health": float(a.get("maxHealth", 30)),
-                "damage": float(a.get("attackDamage", 10)),
-                "cycle": max(0.3, cycle),
+                "health": float(a.get("maxHealth", 30)) * (self.guest_health if guest else 1),
+                "damage": float(a.get("attackDamage", 10)) * (self.guest_damage if guest else 1),
+                "cycle": cycle,
                 "resist": [float(entry.get(t, 0)) for t in DAMAGE_TYPES],
+                "guest": guest,
+                "technique": tech_name,
+                "tech_factor": tech_factor,
             })
         firsts = sorted(range(len(self.enemies)), key=lambda i: (self.enemies[i]["first"], i))
         self._order = firsts
@@ -365,12 +445,20 @@ class Game:
                 continue
             a = load_asset(path)
             hits = [float(a.get(k, 0)) for k in ("slashDamage", "slamDamage", "chargeDamage", "spinDamage") if a.get(k)]
+            # Bölgeye özgü saldırı (SHA-283): bekleme süresi özel saldırılarınkine yakın, ortalamaya bir saldırı gibi girer.
+            tech = prefab_technique(path.stem, BOSS_TECHNIQUE_GUID)
+            boss_kinds = technique_kinds("BossTechniqueKind")
+            tech_name = boss_kinds[tech["kind"]] if tech and tech["kind"] < len(boss_kinds) else ""
+            if tech_name:
+                slash_k, slam_k = BOSS_TECHNIQUE_HIT.get(tech_name, (0.5, 0.5))
+                hits.append(slash_k * float(a.get("slashDamage", 0)) + slam_k * float(a.get("slamDamage", 0)))
             entry = resist.get(path.stem, {})
             self.bosses.append({
                 "key": path.stem,
                 "name": a.get("displayName", path.stem),
                 "health": float(a.get("maxHealth", 500)),
                 "hit": statistics.mean(hits) if hits else 30,
+                "technique": tech_name,
                 "resist": [float(entry.get(t, 0)) for t in DAMAGE_TYPES],
             })
         order = {"MadSoldier": 0, "Minotaur": 1, "CursedKnight": 2}
@@ -437,18 +525,32 @@ class Game:
     # Düşman tarafı ---------------------------------------------------------------------------------------------------
 
     def roster(self, floor):
-        """Bölümdeki türlerin ağırlıkları (EnemyRoster.Weights: önce açılan daha sık)."""
-        unlocked = [i for i in self._order if self.enemies[i]["first"] <= floor]
-        if not unlocked:
-            unlocked = [self._order[0]]
-        n = len(unlocked)
-        return [(self.enemies[i], n - rank) for rank, i in enumerate(unlocked)]
+        """
+        Bölümdeki türlerin ağırlıkları (EnemyRoster.Weights: önce açılan daha sık). Konuk varsa (SpawnDirector.RegionWeights)
+        bölgenin türleri ve konuklar ayrı sıralanır, konuklar toplamın guest_share kadarını alır.
+        """
+        def ranked(order, fallback):
+            unlocked = [i for i in order if self.enemies[i]["first"] <= floor]
+            if not unlocked and fallback:
+                unlocked = [order[0]]
+            n = len(unlocked)
+            return [(self.enemies[i], n - rank) for rank, i in enumerate(unlocked)]
+
+        own = ranked([i for i in self._order if not self.enemies[i]["guest"]], True)
+        guests = ranked([i for i in self._order if self.enemies[i]["guest"]], False)
+        if not guests:
+            return own
+        own_total = sum(w for _, w in own)
+        guest_total = sum(w for _, w in guests)
+        share = self.guest_share
+        return ([(e, w / own_total * (1 - share)) for e, w in own] +
+                [(e, w / guest_total * share) for e, w in guests])
 
     def enemy_at(self, enemy, floor, blood_moon=False):
         since = max(0, floor - max(1, enemy["first"]))
         early = max(0, min(floor, self.early_growth_rooms) - max(1, enemy["first"]))
         hp = enemy["health"] * (1 + self.early_health_growth * early + self.health_growth * (since - early))
-        dmg = enemy["damage"] * (1 + self.damage_growth * since)
+        dmg = enemy["damage"] * (1 + self.damage_growth * since) * enemy.get("tech_factor", 1.0)
         if blood_moon:
             hp *= self.blood_moon[0]
             dmg *= self.blood_moon[1]
@@ -1192,6 +1294,14 @@ def report(game, results, scenarios, floors, args):
           f"+{camp[S['AttackDamage']] - game.base_damage:.0f} hasar, +%{camp[S['CritChance']] * 100:.0f} kritik, "
           f"+%{(camp[S['AttackSpeed']] - 1) * 100:.0f} saldırı hızı, %{Build(game, args.kamp).damage_reduction_meta() * 100:.0f} hasar azaltma"
           f"   (tam Kamp: +{full[S['MaxHealth']] - game.base_health:.0f} can, +{full[S['AttackDamage']] - game.base_damage:.0f} hasar)")
+    techs = sum(1 for e in game.enemies if e["technique"]) + sum(1 for b in game.bosses if b["technique"])
+    if game.region != "zindan" or techs:
+        guests = sum(1 for e in game.enemies if e["guest"])
+        line = f"Bölge {game.region}: {techs} türün özel hamlesi düşman vuruşuna katıldı"
+        if guests:
+            line += (f" · {guests} konuk tür (ilk bölge) %{game.guest_share * 100:.0f} payla, "
+                     f"can x{game.guest_health:g} hasar x{game.guest_damage:g}")
+        print(line)
     print("=" * 100)
 
     # 1) Tipik run eğrisi
@@ -1366,7 +1476,13 @@ def list_content(game):
         print(f"  {slot}: " + ", ".join(i["id"] for i in game.items[slot]))
     print("\nDüşmanlar:")
     for e in game.enemies:
-        print(f"  {e['name']:<20} bölüm {e['first']:>2}+  can {e['health']:>5.0f}  vuruş {e['damage']:>4.0f}")
+        extra = f"  hamle {e['technique']} (vuruş x{e['tech_factor']:.2f})" if e["technique"] else ""
+        guest = "  konuk" if e["guest"] else ""
+        print(f"  {e['name']:<20} bölüm {e['first']:>2}+  can {e['health']:>5.0f}  vuruş {e['damage']:>4.0f}{guest}{extra}")
+    print("\nBosslar:")
+    for b in game.bosses:
+        extra = f"  hamle {b['technique']}" if b["technique"] else ""
+        print(f"  {b['name']:<20} can {b['health']:>5.0f}  ortalama vuruş {b['hit']:>4.0f}{extra}")
 
 
 def main():
