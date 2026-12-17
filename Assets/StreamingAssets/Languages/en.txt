@@ -62,6 +62,7 @@ menu.class_select_camp = Choose a class for the Camp
 menu.class_select_smithy = Choose a class for the Smithy
 menu.smithy = Smithy
 menu.adventure = Adventure
+region.silent_dungeon.name = The Silent Dungeon
 menu.back_to_quit = Press back again to quit
 
 # ------------------------------------------------------------

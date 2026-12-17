@@ -21,9 +21,10 @@ namespace ShardsOfTheRealm.World
     /// </summary>
     public class DungeonRun : MonoBehaviour
     {
-        public const int DefaultRoomCount = 24;
-        /// <summary>Ara bosslar bu bölümlerin çıkışından sonra gelir (Deli Asker 8, Dev Minotor 16); son boss 24'ten sonra.</summary>
-        public static readonly int[] DefaultMidBossRooms = { 8, 16 };
+        /// <summary>Bir bölge 12 bölüm (SHA-266; önceden tek koşu 24 bölümdü). Oyunda bölüm sayısı seçili bölgeden gelir.</summary>
+        public const int DefaultRoomCount = 12;
+        /// <summary>Ara bosslar bu bölümlerin çıkışından sonra gelir (Deli Asker 4, Dev Minotor 8); son boss 12'den sonra.</summary>
+        public static readonly int[] DefaultMidBossRooms = { 4, 8 };
 
         /// <summary>Bir ara boss: hangi bölümün çıkışından sonra, hangi boss.</summary>
         [Serializable]
@@ -579,6 +580,7 @@ namespace ShardsOfTheRealm.World
             if (!startOnPlay || Progress != null)
                 return;
 
+            ApplyRegion(Regions.Selected);
             if (playtestRequest != null && playtestRequest.TryConsume(out var mapSeed, out var settings))
             {
                 Debug.Log($"Map Preview'dan oynanıyor: harita seed'i {mapSeed}");
@@ -588,8 +590,41 @@ namespace ShardsOfTheRealm.World
             }
 
             var seed = randomizeSeed ? NewRandomSeed() : RunSeed;
-            Debug.Log($"Run seed: {seed}");
+            Debug.Log($"Run seed: {seed} · bölge {Region?.Id}");
             StartRun(seed);
+        }
+
+        /// <summary>Koşunun bölgesi (oyunda Start'ta seçili bölge; testlerde ve Map Preview'da null).</summary>
+        public RegionInfo Region { get; private set; }
+
+        /// <summary>
+        /// Bölgenin bölüm sayısını ve ara boss bölümlerini koşuya uygular (SHA-266). Boss prefabları sahnedekiler kalır:
+        /// sahnedeki i. ara boss bölgenin i. ara boss bölümüne taşınır; fazlası düşer.
+        /// </summary>
+        public void ApplyRegion(RegionInfo region)
+        {
+            Region = region;
+            if (region == null)
+                return;
+            roomCount = Mathf.Max(1, region.RoomCount);
+            var bosses = new List<MidBoss>();
+            foreach (var boss in midBosses)
+            {
+                if (boss == null || boss.prefab == null || bosses.Count >= region.MidBossRooms.Length)
+                    continue;
+                bosses.Add(new MidBoss { afterRoom = region.MidBossRooms[bosses.Count], prefab = boss.prefab });
+            }
+            midBosses = bosses;
+        }
+
+        /// <summary>Son boss yenildi: bölge bitti sayılır, sonraki bölge açılır (kayıtta).</summary>
+        private void RecordRegionComplete()
+        {
+            if (Region == null)
+                return;
+            var data = ProgressStore.Load();
+            if (data.CompleteRegion(Region.Id))
+                ProgressStore.Save(data);
         }
 
         private static ulong NewRandomSeed() => unchecked((ulong)DateTime.UtcNow.Ticks);
@@ -671,6 +706,7 @@ namespace ShardsOfTheRealm.World
             else
             {
                 IsRunOver = true;
+                RecordRegionComplete();
                 RunCompleted?.Invoke();
             }
 

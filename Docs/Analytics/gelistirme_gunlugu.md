@@ -302,6 +302,18 @@ bildiği için `player_death` yazmıyor; öldüren "surrender" olsaydı düşman
 **Ders:** Mobilde "uygulama kapandı" diye bir olaya güvenme; "arka plana gitti" anı son güvenilir an. Veriyi
 düzeltmek, toplamayı mükemmelleştirmekten çoğu zaman daha ucuz.
 
+## 2026-12-17 · Koşuya bölge bilgisi (SHA-266)
+
+**Ne:** `run_start` ve `run_end` olaylarına `region` parametresi eklendi (ör. `silent_dungeon`; test koşusu `none`).
+
+**Nasıl:** Koşu artık bir bölgede geçiyor (12 bölüm, 4/8/12'de boss). `DungeonRun.Region` koşu başında seçili bölgeden
+dolar; `RunTelemetry` onu okuyup yazıyor. `total_levels` 24'ten 12'ye indi.
+
+**Neden:** Bölgeler eklenince kazanma oranı, ilerleme ve churn bölge bölge ayrılmadan karşılaştırılamaz.
+
+**Dikkat:** Bu sürümden önceki veride `total_levels = 24`, sonrakinde 12. İlerleme oranını (`level / total_levels`) sürüm
+ya da `region` parametresiyle ayırarak hesapla; eski koşularda `region` yok (NULL = eski 24 bölümlük koşu).
+
 ## Açık işler
 - [x] Yarım kalan koşu: `run_end` arka plana geçişte de yazılıyor (SHA-236). Yeni APK ile `offered` verisi de gelecek.
 - [ ] KPI sorgularına sürüm süzgeci: geliştirici build'i (`1.0`) hariç.

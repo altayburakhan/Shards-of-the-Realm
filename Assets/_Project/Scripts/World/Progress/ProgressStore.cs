@@ -49,6 +49,20 @@ namespace ShardsOfTheRealm.World
         public List<string> shards = new List<string>();
         /// <summary>Bütün sınıfların ortak kalıcı malzeme envanteri (crafting; ölünce de kalır).</summary>
         public List<MaterialStack> materials = new List<MaterialStack>();
+        /// <summary>Son bossu yenilerek bitirilen bölgeler (Regions; sonraki bölgeyi açar).</summary>
+        public List<string> completedRegions = new List<string>();
+
+        public bool HasCompletedRegion(string id) => completedRegions != null && completedRegions.Contains(id);
+
+        /// <summary>Bölgeyi bitirildi sayar; ilk kez bitirildiyse true.</summary>
+        public bool CompleteRegion(string id)
+        {
+            completedRegions ??= new List<string>();
+            if (string.IsNullOrEmpty(id) || completedRegions.Contains(id))
+                return false;
+            completedRegions.Add(id);
+            return true;
+        }
 
         public int MaterialCount(string id, int tier)
         {

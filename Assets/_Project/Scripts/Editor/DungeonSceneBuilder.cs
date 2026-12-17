@@ -215,7 +215,7 @@ namespace ShardsOfTheRealm.EditorTools
             run.SetSynergies(LoadSynergies());
             run.SetUpgradePool(LoadUpgrades());
             run.PlayerUpgrades = player.GetComponent<PlayerUpgrades>();
-            // 24 bölüm: 8. bölümden sonra Deli Asker, 16. bölümden sonra Dev Minotor, 24. bölümden sonra son boss Lanetli Şövalye.
+            // Bölge 12 bölüm (SHA-266): 4. bölümden sonra Deli Asker, 8. bölümden sonra Dev Minotor, 12. bölümden sonra son boss Lanetli Şövalye.
             run.HasBossRoom = true;
             run.BossPrefab = knightPrefab;
             run.SetMidBosses(new[]

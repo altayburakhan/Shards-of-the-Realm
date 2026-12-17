@@ -139,6 +139,8 @@ namespace ShardsOfTheRealm.World
         }
 
         private string ClassId => PlayerClasses.Selected;
+        /// <summary>Koşunun bölgesi (SHA-266); bölgesiz koşu (test, Map Preview) "none".</summary>
+        private string RegionId => run != null && run.Region != null ? run.Region.Id : "none";
         private int Level => run != null && run.Progress != null ? run.Progress.RoomIndex + 1 : 0;
         private int TotalLevels => run != null && run.Progress != null ? run.Progress.TotalRooms : 0;
 
@@ -171,7 +173,8 @@ namespace ShardsOfTheRealm.World
             scrollsGained = 0;
             Telemetry.SetUserProperty("last_class", ClassId);
             Telemetry.Log(TelemetryEvents.RunStart,
-                ("class", ClassId), ("run_number", runNumber), ("scene", Telemetry.ToId(gameObject.scene.name)));
+                ("class", ClassId), ("run_number", runNumber), ("scene", Telemetry.ToId(gameObject.scene.name)),
+                ("region", RegionId));
         }
 
         private void OnTransitionStarted(float seconds)
@@ -263,7 +266,7 @@ namespace ShardsOfTheRealm.World
                 return;
             runActive = false;
             Telemetry.Log(TelemetryEvents.RunEnd,
-                ("class", ClassId), ("result", result), ("run_number", runNumber), ("level", Level),
+                ("class", ClassId), ("region", RegionId), ("result", result), ("run_number", runNumber), ("level", Level),
                 ("total_levels", TotalLevels), ("run_time_s", Time.time - runStartTime),
                 ("gold", keeper != null ? keeper.Gold.Total : 0), ("upgrades", upgradesTaken),
                 ("scrolls", scrollsGained));
