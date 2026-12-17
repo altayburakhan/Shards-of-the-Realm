@@ -4,10 +4,11 @@ using ShardsOfTheRealm.Gameplay.Equipment;
 namespace ShardsOfTheRealm.World
 {
     /// <summary>
-    /// Düşen eşyanın tieri, bölüme göre yedi dilim (SHA-69: tier bölüm bölüm artar): 1-2 beyaz %85, yeşil %12, mavi %3;
-    /// 3-4 beyaz %70, yeşil %25, mavi %5; 5-6 beyaz %55, yeşil %32, mavi %12, mor %1; 7-8 beyaz %35, yeşil %40, mavi %22,
-    /// mor %3; 9-12 beyaz yok, yeşil %55, mavi %33, mor %10, turuncu %2; 13-16 yeşil %35, mavi %40, mor %20, turuncu %5;
-    /// 17 ve sonrası yeşil %20, mavi %40, mor %28, turuncu %12. Mor 5., turuncu 9. bölümden önce düşmez.
+    /// Düşen eşyanın tieri, bölüme göre yedi dilim (SHA-69: tier bölüm bölüm artar; SHA-267: 12 bölümlük bölgeye göre
+    /// yarıya sıkıştı): 1 beyaz %85, yeşil %12, mavi %3; 2 beyaz %70, yeşil %25, mavi %5; 3 beyaz %55, yeşil %32, mavi %12,
+    /// mor %1; 4 beyaz %35, yeşil %40, mavi %22, mor %3; 5-6 beyaz yok, yeşil %55, mavi %33, mor %10, turuncu %2; 7-8 yeşil
+    /// %35, mavi %40, mor %20, turuncu %5; 9 ve sonrası yeşil %20, mavi %40, mor %28, turuncu %12. Mor 3., turuncu 5.
+    /// bölümden önce düşmez.
     /// luck ("iyi tier şansı") basamak basamak yukarı iter: 0-1 arası beyazın luck kadarı yeşile geçer; 1-2 arası
     /// beyazın hepsi yeşil olur, yeşilin (luck - 1) kadarı maviye geçer; 2-3 arası maviden mora... Önce alttaki tier
     /// boşalır, böylece ödül yeşil görmeden maviye atlamaz.
@@ -32,37 +33,37 @@ namespace ShardsOfTheRealm.World
         /// Bu bölümden önce hiçbir kaynaktan (ödül şansı, Kamp şansı, lanetli sandık) mor / turuncu çıkmaz: tier bölüm
         /// bölüm açılır (SHA-69).
         /// </summary>
-        public const int FirstPurpleRoom = 5;
-        public const int FirstOrangeRoom = 9;
+        public const int FirstPurpleRoom = 3;
+        public const int FirstOrangeRoom = 5;
 
         /// <summary>Lanetli sandıkta erken / geç ayrımı.</summary>
-        public const int EarlyRooms = 9;
+        public const int EarlyRooms = 5;
 
         /// <summary>Dilimler: bu bölüme kadar (dahil) beyaz, yeşil, mavi, mor, turuncu ağırlıkları; sonuncusu sonrası için.</summary>
         public static readonly (int lastRoom, float[] weights)[] Brackets =
         {
-            (2, new[] { 85f, 12f, 3f, 0f, 0f }),
-            (4, new[] { 70f, 25f, 5f, 0f, 0f }),
-            (6, new[] { 55f, 32f, 12f, 1f, 0f }),
-            (8, new[] { 35f, 40f, 22f, 3f, 0f }),
-            (12, new[] { 0f, 55f, 33f, 10f, 2f }),
-            (16, new[] { 0f, 35f, 40f, 20f, 5f }),
+            (1, new[] { 85f, 12f, 3f, 0f, 0f }),
+            (2, new[] { 70f, 25f, 5f, 0f, 0f }),
+            (3, new[] { 55f, 32f, 12f, 1f, 0f }),
+            (4, new[] { 35f, 40f, 22f, 3f, 0f }),
+            (6, new[] { 0f, 55f, 33f, 10f, 2f }),
+            (8, new[] { 0f, 35f, 40f, 20f, 5f }),
             (int.MaxValue, new[] { 0f, 20f, 40f, 28f, 12f }),
         };
 
         /// <summary>
-        /// Lanetli sandığın silahı: en az mavi, normal tablodan bir basamak iyi. 1-4. bölüm mavi (mor ve turuncu
-        /// FirstPurpleRoom / FirstOrangeRoom sınırıyla kesilir), 5-8. bölüm mavi %70, mor %30; 9. bölüm mavi %70, mor %25,
+        /// Lanetli sandığın silahı: en az mavi, normal tablodan bir basamak iyi. 1-2. bölüm mavi (mor ve turuncu
+        /// FirstPurpleRoom / FirstOrangeRoom sınırıyla kesilir), 3-4. bölüm mavi %70, mor %30; 5. bölüm mavi %70, mor %25,
         /// turuncu %5.
         /// </summary>
         public static readonly float[] CursedEarlyWeights = { 0f, 0f, 70f, 25f, 5f };
-        /// <summary>10. bölümden sonra: mavi %40, mor %40, turuncu %20.</summary>
+        /// <summary>EarlyRooms'tan (5) sonra: mavi %40, mor %40, turuncu %20.</summary>
         public static readonly float[] CursedLateWeights = { 0f, 0f, 40f, 40f, 20f };
 
         /// <summary>Ödül formülü: 1. bölümde ve RewardLuckEndRoom'da garanti parçanın luck'ı (arası doğrusal, sonrası sabit).</summary>
         public const float RewardLuckStart = 0.5f;
         public const float RewardLuckEnd = 1.8f;
-        public const int RewardLuckEndRoom = 24;
+        public const int RewardLuckEndRoom = 12;
         /// <summary>Küçük ödül tabanın bu katı; büyük ödül tabanın bu kadar üstü (en az 1: beyaz yok).</summary>
         public const float SmallRewardScale = 0.5f;
         public const float GreatRewardBonus = 0.3f;

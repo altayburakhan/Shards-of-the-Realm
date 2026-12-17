@@ -20,7 +20,7 @@ namespace ShardsOfTheRealm.World
     [RequireComponent(typeof(Collider2D))]
     public class CursedChest : MonoBehaviour, IInteractable
     {
-        public const int FromRoom = 3;
+        public const int FromRoom = 2;
         public const float Chance = 0.2f;
         public const string CurseColor = "#B07CFF";
         public const string AlreadyCursedText = "<color=#FF7A5C>Zaten lanetlisin</color>";

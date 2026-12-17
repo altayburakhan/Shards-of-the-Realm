@@ -10,8 +10,11 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
     /// </summary>
     public static class EffectDamageScale
     {
-        /// <summary>Bölüm başına artış (düşman canı +%25'in biraz altında: etkiler eşyayı tamamlar, öne geçmez).</summary>
-        public const float PerRoom = 0.15f;
+        /// <summary>
+        /// Bölüm başına artış (düşman canı artışının biraz altında: etkiler eşyayı tamamlar, öne geçmez). SHA-267: 12 bölümlük
+        /// bölgede 0.15 → 0.3.
+        /// </summary>
+        public const float PerRoom = 0.3f;
 
         /// <summary>Bölümle büyüyen sabit hasar etkileri.</summary>
         private static readonly HashSet<EquipmentEffect> Scaled = new HashSet<EquipmentEffect>

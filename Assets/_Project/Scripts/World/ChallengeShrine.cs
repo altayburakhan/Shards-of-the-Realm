@@ -24,7 +24,7 @@ namespace ShardsOfTheRealm.World
     {
         public static readonly int[] WaveSizes = { 3, 4, 5 };
         public const float WaveDelay = 2f;
-        public const int FromRoom = 3;
+        public const int FromRoom = 2;
         public const float Chance = 0.25f;
         public const int RewardGold = 20;
         public static string PromptText => Core.Localization.Loc.Get("world.shrine.prompt");

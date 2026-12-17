@@ -42,8 +42,8 @@ namespace ShardsOfTheRealm.Gameplay.Equipment
         public const float ArcherDamage = 0.5f;
         public const float GiantHealth = 3f;
         public const float GiantDamage = 1f;
-        public const float SmallHealthPerRoom = 2f;
-        public const float SmallDamagePerRoom = 1f;
+        public const float SmallHealthPerRoom = 4f;
+        public const float SmallDamagePerRoom = 2f;
         public const float SummonFps = 12f;
         /// <summary>Yoldaş iskeletlerin tonu: düşman iskeletlerinden ayrılsınlar diye soluk yeşil-mavi.</summary>
         public static readonly Color CompanionTint = new Color(0.5f, 1f, 0.75f);

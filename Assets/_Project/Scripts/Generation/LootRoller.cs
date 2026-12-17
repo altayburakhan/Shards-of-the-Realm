@@ -48,7 +48,7 @@ namespace ShardsOfTheRealm.Generation
             new SeededRandom(SeedHash.Combine(mapSeed, PotionStream, (ulong)key)).Chance(chance);
 
         /// <summary>Mimik sandık bu bölümden itibaren çıkar: normal sandıkların MimicChance'ı (Korunan Hazine'de GuardedMimicChance).</summary>
-        public const int MimicFromRoom = 4;
+        public const int MimicFromRoom = 2;
         public const float MimicChance = 0.2f;
         public const float GuardedMimicChance = 0.35f;
         public static readonly ulong MimicStream = SeedHash.FromString("mimic");
