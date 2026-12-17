@@ -17,7 +17,7 @@ MonoBehaviour:
   sprite: {fileID: 21300000, guid: 912e25e2c7774a545aa366f635d21c04, type: 3}
   tint: {r: 1, g: 1, b: 1, a: 1}
   tags: 25
-  firstRoom: 12
+  firstRoom: 8
   maxHealth: 10
   colliderRadius: 0.22
   moveSpeed: 4

@@ -8,7 +8,7 @@ namespace ShardsOfTheRealm.Generation
     /// Bölüme göre düşman havuzu ve sayısı (Unity'den bağımsız).
     ///
     /// Sayı: düşman yoğunluğu her bölümde DensityGrowthPerRoom kadar artar:
-    ///     çarpan = 1 + artış × (bölüm - 1)        (1. bölüm ×1, 16. bölüm ×2.05)
+    ///     çarpan = 1 + artış × (bölüm - 1)        (1. bölüm ×1, 12. bölüm ×2.32; SHA-268: bölge 12 bölüm)
     ///
     /// Havuz: bir tür, kendi ilk bölümünden (firstRoom) itibaren çıkar. Açılmış k tür, açılış sırasına göre dizilir;
     /// en eski türün ağırlığı k, sonraki k-1, ... en son açılan 1:
@@ -18,8 +18,8 @@ namespace ShardsOfTheRealm.Generation
     /// </summary>
     public static class EnemyRoster
     {
-        /// <summary>Her bölümde düşman yoğunluğuna eklenen pay (0.07 = bölüm başına %7).</summary>
-        public const float DensityGrowthPerRoom = 0.07f;
+        /// <summary>Her bölümde düşman yoğunluğuna eklenen pay (0.12 = bölüm başına %12; SHA-268: 0.07'den).</summary>
+        public const float DensityGrowthPerRoom = 0.12f;
 
         /// <summary>Bölüm başına can ve hasar artışı (EnemyBalance'tan, Düşman Ayarları sayfasında düzenlenir).</summary>
         public static float HealthGrowthPerRoom => EnemyBalance.Current.healthGrowthPerRoom;
@@ -31,8 +31,8 @@ namespace ShardsOfTheRealm.Generation
 
         /// <summary>
         /// Düşmanın bu bölümdeki can çarpanı: kendi ilk bölümünden sonraki her bölüm geçişi taban cana bir artış ekler.
-        /// EarlyGrowthRooms'a kadar olan geçişlerde EarlyHealthGrowthPerRoom (0.12), sonrakilerde HealthGrowthPerRoom (0.25)
-        /// (SHA-237; goblin 2. bölümde ×1.12, 6. bölümde ×1.6, 7. bölümde ×1.85, 24. bölümde ×6.1).
+        /// EarlyGrowthRooms'a (3) kadar olan geçişlerde EarlyHealthGrowthPerRoom (0.2), sonrakilerde HealthGrowthPerRoom (0.4)
+        /// (SHA-237, SHA-268; goblin 2. bölümde ×1.2, 3. bölümde ×1.4, 4. bölümde ×1.8, 12. bölümde ×5).
         /// </summary>
         public static float HealthMultiplier(int firstRoom, int roomNumber)
         {
@@ -42,7 +42,7 @@ namespace ShardsOfTheRealm.Generation
             return 1f + EarlyHealthGrowthPerRoom * early + HealthGrowthPerRoom * late;
         }
 
-        /// <summary>Düşmanın bu bölümdeki hasar çarpanı: 1 + 0.04 × (bölüm - ilk bölüm) (goblin 24. bölümde ×1.92).</summary>
+        /// <summary>Düşmanın bu bölümdeki hasar çarpanı: 1 + 0.08 × (bölüm - ilk bölüm) (goblin 12. bölümde ×1.88).</summary>
         public static float DamageMultiplier(int firstRoom, int roomNumber) =>
             1f + DamageGrowthPerRoom * RoomsSince(firstRoom, roomNumber);
 

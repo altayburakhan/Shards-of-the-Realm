@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CursedKnight
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "Lanetli \u015E\xF6valye"
-  maxHealth: 2000
+  maxHealth: 1500
   moveSpeed: 2.8
   chargeSpeed: 11
   knockback: 7
@@ -22,10 +22,10 @@ MonoBehaviour:
   music: {fileID: 8300000, guid: 03b5e206ca7a0324184a77060ce5e2fd, type: 3}
   encounterText: 
   encounterTip: 
-  slashDamage: 25
+  slashDamage: 21
   slamDamage: 0
   chargeDamage: 0
-  spinDamage: 20
+  spinDamage: 17
   stompDamage: 15
   slashArc: 120
   stompPushDistance: 2

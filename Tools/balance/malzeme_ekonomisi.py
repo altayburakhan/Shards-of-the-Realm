@@ -20,7 +20,7 @@ Değerler oyundan okunur (denge_analizi.py'nin Game sınıfı + C# sabitleri):
     python3 Tools/balance/malzeme_ekonomisi.py --alt-sinif Fighter
 
 Modelin sınırları:
-  * Bir koşu "N. bölüme kadar" sayılır: 1..N bölümlerin hepsi temizlenir (24 = zafer). Ölümde koşu altınının
+  * Bir koşu "N. bölüme kadar" sayılır: 1..N bölümlerin hepsi temizlenir (12 = zafer; SHA-268 öncesi 24). Ölümde koşu altınının
     --olum-payi kadarı kasaya geçer (oyunda güvencedeki + riskteki yarısı; yaklaşık).
   * Oyuncu Atölye'de çalıştığı alt sınıfla oynar (nişan düşer). Kırılan eşyalar, gizli sandıklar, oda kuralları ve
     lanetler sayılmaz. Bulunan her eşya koşu sonunda saklanır ve eritilir (çanta 24 + 5 yuva).
@@ -267,7 +267,7 @@ class Economy:
                 add(self.seal, floor)
                 add(self.insignia, floor)
                 found.append((floor, self.tier(floor, rng)))
-                gold += r.boss_gold * (2 if floor == g.room_count else 1)
+                gold += r.boss_gold * (g.boss_rooms.index(floor) + 1)  # GoldDrops.ForBoss: 50 x boss sırası
             else:
                 gold += r.room_gold * floor
         for floor, tier in found[-BAG_SLOTS:]:
@@ -325,10 +325,11 @@ class Economy:
 
 
 SCENARIOS = [
-    ("kisa", "Hep 8. bölüme kadar", lambda i: 8),
-    ("orta", "Hep 16. bölüme kadar", lambda i: 16),
-    ("tam", "Hep zafer (24)", lambda i: 24),
-    ("gelisen", "Gelişen oyuncu (4. bölümden başlar, her koşu +1, 24'te kalır)", lambda i: min(24, 3 + i)),
+    # SHA-268: bölge 12 bölüm (4, 8, 12'de boss).
+    ("kisa", "Hep 4. bölüme kadar", lambda i: 4),
+    ("orta", "Hep 8. bölüme kadar", lambda i: 8),
+    ("tam", "Hep zafer (12)", lambda i: 12),
+    ("gelisen", "Gelişen oyuncu (2. bölümden başlar, her koşu +1, 12'de kalır)", lambda i: min(12, 1 + i)),
 ]
 
 
