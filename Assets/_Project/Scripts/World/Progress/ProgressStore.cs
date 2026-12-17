@@ -134,6 +134,19 @@ namespace ShardsOfTheRealm.World
             }
         }
 
+        /// <summary>
+        /// Malzemenin tier'ından World.CraftMaterials.UpgradeCost tanesini bir üst tierin bir tanesine çevirir (SHA-102);
+        /// Turuncu en üst. Yetmiyorsa false.
+        /// </summary>
+        public bool UpgradeMaterial(string id, int tier, int cost)
+        {
+            if (cost <= 0 || tier < 0 || tier >= (int)ShardsOfTheRealm.Gameplay.Equipment.EquipmentTier.Orange || MaterialCount(id, tier) < cost)
+                return false;
+            RemoveMaterial(id, tier, cost);
+            AddMaterial(id, tier + 1, 1);
+            return true;
+        }
+
         public void AddMaterial(string id, int tier, int count)
         {
             if (string.IsNullOrEmpty(id) || count <= 0)

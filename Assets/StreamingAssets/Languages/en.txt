@@ -1842,6 +1842,7 @@ material_info.melt = Melting
 material_info.sure = Guaranteed
 material_info.range = {0}% - {1}%
 material_info.playing = {0} only
+material_info.upgrade = Refine
 material_info.elite.fire = Fire
 material_info.elite.water = Water
 material_info.elite.air = Air

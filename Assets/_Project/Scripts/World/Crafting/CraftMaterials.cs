@@ -40,6 +40,9 @@ namespace ShardsOfTheRealm.World
     {
         public const int Count = (int)CraftMaterial.RunesmithInsignia + 1;
 
+        /// <summary>Demircide bir üst tierin bir tanesi için gereken alt tier malzeme (SHA-102).</summary>
+        public const int UpgradeCost = 10;
+
         private static readonly string[] keys = BuildKeys();
 
         private static string[] BuildKeys()

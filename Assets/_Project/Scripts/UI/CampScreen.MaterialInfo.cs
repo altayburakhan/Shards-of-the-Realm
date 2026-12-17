@@ -4,6 +4,7 @@ using ShardsOfTheRealm.Core.Audio;
 using ShardsOfTheRealm.Core.Localization;
 using ShardsOfTheRealm.Gameplay.Combat;
 using ShardsOfTheRealm.Gameplay.Enemies;
+using ShardsOfTheRealm.Gameplay.Equipment;
 using ShardsOfTheRealm.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -106,6 +107,7 @@ namespace ShardsOfTheRealm.UI
             owned.text = data != null && data.MaterialTotal(key) > 0 ? CountsText(data, key) : "<color=#6b625a>0</color>";
             PlaceTopLeft(owned.rectTransform, size.Pad + inner * 0.5f, y, inner * 0.5f, headerHeight);
             y -= headerHeight + size.Gap * 3f;
+            y = TierUpgradeRows(content, material, size, y, inner, owned);
 
             var family = MaterialSources.FamilyEnemies(material);
             var sections = 0;
@@ -222,6 +224,73 @@ namespace ShardsOfTheRealm.UI
                 scroll.scrollSensitivity = 20f;
             }
             materialInfo.SetAsLastSibling();
+        }
+
+        /// <summary>
+        /// Tier yükseltme (SHA-102): her tier için "■10 → ■1" satırı ve Yükselt levhası; 10 tane yoksa levha soğuk demir.
+        /// Basılı tutunca tekrarlar (HoldRepeat). Kartın başlığındaki miktarlar ve raf hemen yenilenir.
+        /// </summary>
+        private float TierUpgradeRows(RectTransform parent, CraftMaterial material, InfoSizes size, float y, float inner, Text owned)
+        {
+            var key = CraftMaterials.Key(material);
+            var cost = CraftMaterials.UpgradeCost;
+            var rowHeight = Mathf.Round(size.Heading * 2.4f);
+            var buttonWidth = Mathf.Round(inner * 0.36f);
+            var rows = new List<(int tier, Button button, Text label)>();
+
+            void Refresh()
+            {
+                foreach (var (tier, button, label) in rows)
+                {
+                    var enough = data != null && data.MaterialCount(key, tier) >= cost;
+                    button.interactable = enough;
+                    label.color = enough ? Color.white : new Color(1f, 1f, 1f, 0.4f);
+                }
+                owned.text = data != null && data.MaterialTotal(key) > 0 ? CountsText(data, key) : "<color=#6b625a>0</color>";
+            }
+
+            bool Upgrade(int tier)
+            {
+                data ??= ProgressStore.LoadSettled();
+                if (!data.UpgradeMaterial(key, tier, cost))
+                {
+                    SfxPlayer.Play(SfxId.UiError);
+                    return false;
+                }
+                ProgressStore.Save(data);
+                SfxPlayer.Play(SfxId.Purchase, 0.6f);
+                Refresh();
+                OpenMaterials();
+                return data.MaterialCount(key, tier) >= cost;
+            }
+
+            PlaceTopLeft(HudFactory.Fill(parent, "UpgradeRule", new Color(1f, 0.83f, 0.35f, 0.18f)).rectTransform,
+                size.Pad, y, inner, 2f);
+            y -= size.Gap * 1.5f;
+            for (var t = 0; t < (int)EquipmentTier.Orange; t++)
+            {
+                var tier = t;
+                var label = HudFactory.Label(parent, "UpgradeCost" + tier, font, size.Heading + 2, TextAnchor.MiddleLeft, Color.white);
+                label.supportRichText = true;
+                label.text = EquipmentTiers.Colored("■" + Loc.Number(cost), (EquipmentTier)tier) + "   →   " +
+                    EquipmentTiers.Colored("■" + Loc.Number(1), (EquipmentTier)(tier + 1));
+                PlaceTopLeft(label.rectTransform, size.Pad, y, inner - buttonWidth, rowHeight);
+                var button = ForgedButton(parent, "Upgrade" + tier, Loc.Get("material_info.upgrade"), size.Heading,
+                    new Vector2(0f, 1f), Vector2.zero, new Vector2(buttonWidth, rowHeight - size.Gap), null, false);
+                PlaceTopLeft((RectTransform)button.transform, size.Pad + inner - buttonWidth, y - size.Gap * 0.5f,
+                    buttonWidth, rowHeight - size.Gap);
+                var hold = button.gameObject.AddComponent<HoldRepeat>();
+                hold.Step = () => Upgrade(tier);
+                button.onClick.AddListener(() =>
+                {
+                    if (!hold.SwallowClick())
+                        Upgrade(tier);
+                });
+                rows.Add((tier, button, label));
+                y -= rowHeight;
+            }
+            Refresh();
+            return y - size.Gap * 2f;
         }
 
         /// <summary>Resimler satır satır (en fazla iki satır; sığmayanlar "+n").</summary>

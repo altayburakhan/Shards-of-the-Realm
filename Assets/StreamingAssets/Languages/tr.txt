@@ -1844,6 +1844,7 @@ material_info.melt = Eritince
 material_info.sure = Kesin
 material_info.range = %{0} - %{1}
 material_info.playing = Yalnız {0} ile
+material_info.upgrade = Yükselt
 material_info.elite.fire = Ateş
 material_info.elite.water = Su
 material_info.elite.air = Hava
