@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7574e06ff79812c4687eeb57ce9404f3, type: 3}
+  m_Name: moss_temple_atmosphere
+  m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.AtmosphereSettings
+  rockTint: {r: 0.42, g: 0.54, b: 0.44, a: 1}
+  dust: 1
+  dustCount: 30
+  dustPixels: 1
+  dustArea: 9
+  dustColor: {r: 0.84, g: 1, b: 0.66, a: 0.7}
+  dustDrift: 0.09
+  embers: 1
+  emberRate: 2
+  emberColor: {r: 0.6, g: 1, b: 0.62, a: 1}
+  emberFade: {r: 0.3, g: 0.7, b: 0.35, a: 1}
+  emberRise: 0.55
+  fog: 1
+  fogCount: 7
+  fogSize: 6
+  fogColor: {r: 0.38, g: 0.72, b: 0.42, a: 0.07}
+  fogDrift: 0.14

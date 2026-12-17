@@ -88,6 +88,7 @@ namespace ShardsOfTheRealm.World
         private void Build()
         {
             builtVersion = AtmosphereSettings.Version;
+            settings = AtmosphereSettings.RegionOverride;
             if (settings == null)
             {
                 settings = Resources.Load<AtmosphereSettings>(AtmosphereSettings.ResourcePath);
@@ -205,7 +206,7 @@ namespace ShardsOfTheRealm.World
             color.enabled = true;
             var gradient = new Gradient();
             gradient.SetKeys(
-                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.85f, 0.25f, 0.12f), 1f) },
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(settings.emberFade, 1f) },
                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.1f), new GradientAlphaKey(0f, 1f) });
             color.color = gradient;
             system.Play();

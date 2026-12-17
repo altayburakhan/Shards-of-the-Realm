@@ -19,6 +19,9 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Duvar ve köşe katmanlarının kaya malzemesi (RockFill, bölgenin kaya dokusu); boşsa sahnedeki.")]
         public Material rockMaterial;
 
+        [Tooltip("Atmosfer (kaya tonu, toz, kıvılcım, sis); boşsa Resources/Atmosphere.")]
+        public AtmosphereSettings atmosphere;
+
         [Tooltip("Kırılabilir eşyalar (küp, sepet...); boşsa sahnedekiler.")]
         public GameObject[] breakables = new GameObject[0];
 

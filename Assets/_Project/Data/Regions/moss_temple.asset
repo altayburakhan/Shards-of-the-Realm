@@ -15,6 +15,7 @@ MonoBehaviour:
   regionId: moss_temple
   tileSet: {fileID: 11400000, guid: f096032e687d0b84eb8db915a3c74453, type: 2}
   rockMaterial: {fileID: 2100000, guid: 54366ccee6940c24ebcabeefcd52826f, type: 2}
+  atmosphere: {fileID: 11400000, guid: 5d59855331cd9464c8b285f0a1f4e34b, type: 2}
   breakables:
   - {fileID: 7051597008371285844, guid: bbb478ce67d69c94d81cdc36f7b9c8d9, type: 3}
   - {fileID: 9044370069770741904, guid: 8dc3a2196cc4c6d4887f842fb73c6bcb, type: 3}

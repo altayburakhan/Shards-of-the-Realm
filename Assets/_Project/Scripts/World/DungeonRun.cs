@@ -647,6 +647,7 @@ namespace ShardsOfTheRealm.World
                 bosses.Add(new MidBoss { afterRoom = region.MidBossRooms[bosses.Count], prefab = prefab });
             }
             midBosses = bosses;
+            AtmosphereSettings.SetRegionOverride(content != null ? content.atmosphere : null);
             if (content == null)
                 return;
             if (content.finalBoss != null)

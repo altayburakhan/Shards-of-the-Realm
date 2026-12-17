@@ -106,6 +106,34 @@ namespace ShardsOfTheRealm.EditorTools
                 TempleTorchColor);
             content.breakables = DungeonSceneBuilder.CreateBreakablePrefabs(root, TempleBreakables,
                 name => TempleBreakablesFolder + name + ".png");
+            content.atmosphere = TempleAtmosphere();
+        }
+
+        public static string TempleAtmospherePath => $"{Folder}/moss_temple_atmosphere.asset";
+
+        /// <summary>
+        /// Tapınağın atmosferi (SHA-280): yeşile çalan kaya, soluk yeşil spor zerreleri, ruh ateşinin yeşil kıvılcımları,
+        /// yerde yeşil sis. Yalnızca yoksa kurulur; Inspector ayarları korunur.
+        /// </summary>
+        public static AtmosphereSettings TempleAtmosphere()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<AtmosphereSettings>(TempleAtmospherePath);
+            if (settings != null)
+                return settings;
+            settings = ScriptableObject.CreateInstance<AtmosphereSettings>();
+            settings.rockTint = new Color(0.42f, 0.54f, 0.44f, 1f);
+            settings.dustCount = 30;
+            settings.dustColor = new Color(0.84f, 1f, 0.66f, 0.7f);
+            settings.dustDrift = 0.09f;
+            settings.emberColor = new Color(0.6f, 1f, 0.62f, 1f);
+            settings.emberRate = 2f;
+            settings.emberFade = new Color(0.3f, 0.7f, 0.35f, 1f);
+            settings.emberRise = 0.55f;
+            settings.fogColor = new Color(0.38f, 0.72f, 0.42f, 0.07f);
+            settings.fogDrift = 0.14f;
+            AssetDatabase.CreateAsset(settings, TempleAtmospherePath);
+            AssetDatabase.SaveAssetIfDirty(settings);
+            return settings;
         }
     }
 }

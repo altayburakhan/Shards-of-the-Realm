@@ -43,6 +43,9 @@ EDGE_MIN, EDGE_MAX, EDGE_END = 1, 7, 3   # kenar girintisinin derinligi (piksel)
 CORNER_R = 11                            # dis kosenin yuvarlakligi (yaricap)
 TRIM_R = 15                              # zemin ic kosesine konan kaya dolgusunun yaricapi
 PEBBLE = (78, 80, 88, 255)               # girintiye dusmus kucuk tas
+# Biyom suslemesi (temple_tiles.py): duvar ustune ve tugla yuze cizilen ekler (yosun, sarkan sarmasik). None: yok.
+TOP_DECOR = None                         # f(px, mask, open_, variant) -> None
+FACE_DECOR = None                        # f(rows, index) -> None; rows 64 satir (ust dolgu + yuz)
 
 
 def top_fill(rows, seed=0):
@@ -108,6 +111,8 @@ def wall_top(mask, open_, variant):
                 px[y][x] = RIM
             elif s == 2:
                 px[y][x] = RIM_INNER
+    if TOP_DECOR is not None:
+        TOP_DECOR(px, mask, open_, variant)
     return px
 
 
@@ -158,6 +163,8 @@ def face(index):
     assert (w, h) == (T, 2 * T), (index, w, h)
     rows = top_fill(FILL_ROWS) + [list(r) for r in src[FACE_TOP:FACE_BOTTOM]]
     rock_lip(rows, FILL_ROWS, 2000 + index)
+    if FACE_DECOR is not None:
+        FACE_DECOR(rows, index)
     return rows[:T], broken_bottom(rows[T:], 3000 + index)
 
 

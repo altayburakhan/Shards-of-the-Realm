@@ -9,7 +9,7 @@
 #   isik         : wall_torch, alev yerine soluk yesil ruh atesi
 #   susler       : source/temple/props
 # Kullanim: python3 temple_tiles.py <cikti klasoru>
-import os, sys
+import math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'character_pipeline'))
 sys.path.insert(0, HERE)
@@ -33,6 +33,72 @@ dungeon_pit.MORTAR_COLOR = temple_floor.MORTAR
 dungeon_pit.MOSS = temple_floor.MOSS
 dungeon_pit.LIP = (118, 132, 110)
 dungeon_pit.VOID = (5, 8, 6)
+
+MOSS_TOP = [(48, 70, 40, 255), (62, 88, 48, 255), (84, 112, 60, 255)]
+VINE = (28, 44, 26, 255)
+LEAF = (64, 104, 46, 255)
+LEAF_LIGHT = (96, 138, 62, 255)
+
+
+def moss_on_top(px, mask, open_, variant):
+    # SHA-280: duvar ustunde zemine bakan kenarda yosun yastiklari; kenar cizgisinin ustune tasar.
+    if not open_:
+        return
+    T = dungeon_tiles.T
+    rnd = random.Random(8000 + 31 * mask + 5 * open_ + variant)
+    rims = [(x, y) for y in range(T) for x in range(T) if px[y][x] == dungeon_tiles.RIM]
+    if not rims:
+        return
+    for _ in range(rnd.choice((1, 1, 2, 2, 3))):
+        cx, cy = rnd.choice(rims)
+        r = rnd.uniform(3.0, 6.5)
+        for y in range(T):
+            for x in range(T):
+                d = math.hypot(x - cx, (y - cy) * 1.3)
+                if d > r + rnd.uniform(-0.6, 0.6) or px[y][x][3] == 0:
+                    continue
+                k = 2 if d < r * 0.45 and rnd.random() < 0.6 else 1 if d < r * 0.8 else 0
+                px[y][x] = MOSS_TOP[k]
+
+
+def hanging_vines(rows, index):
+    # SHA-280: tugla yuze ustteki kaya sacagindan sarkan sarmasiklar (yuz basina 0-3 dal, yaprakli).
+    T = dungeon_tiles.T
+    rnd = random.Random(9000 + index)
+    used = []
+    for _ in range(rnd.choice((0, 1, 2, 2, 3))):
+        x = rnd.randint(3, T - 4)
+        if any(abs(x - u) < 6 for u in used):
+            continue
+        used.append(x)
+        top = next((y for y in range(len(rows)) if rows[y][x] != dungeon_tiles.KEY), dungeon_tiles.FILL_ROWS)
+        length = rnd.randint(10, 34)
+        side = rnd.choice((-1, 1))
+        wob = rnd.uniform(0, 6.28)
+        for k in range(length):
+            y = top + k
+            if y >= len(rows) - 3:
+                break
+            sx = x + int(round(math.sin(k * 0.35 + wob) * 0.8))
+            rows[y][sx] = VINE
+            if k % 4 == 2 and k < length - 1:
+                for dx, dy, col in ((side, 0, LEAF), (2 * side, 0, LEAF_LIGHT), (side, 1, LEAF), (2 * side, -1, LEAF_LIGHT)):
+                    if 0 <= sx + dx < T and y + dy < len(rows) - 3:
+                        rows[y + dy][sx + dx] = col
+                side = -side
+        # Dalin bittigi yerde sarkan yaprak.
+        end = min(top + length, len(rows) - 4)
+        rows[end][x] = LEAF_LIGHT
+        # Basinda sacaga tutunan yosun.
+        for dx in (-2, -1, 0, 1, 2):
+            if 0 <= x + dx < T:
+                rows[top][x + dx] = MOSS_TOP[1 if abs(dx) < 2 else 0]
+                if abs(dx) < 2:
+                    rows[top - 1][x + dx] = MOSS_TOP[2]
+
+
+dungeon_tiles.TOP_DECOR = moss_on_top
+dungeon_tiles.FACE_DECOR = hanging_vines
 
 # Ruh atesi: koyu yesilden neredeyse beyaz acik yesile.
 wall_torch.FLAME = [(24, 84, 40, 255), (46, 150, 70, 255), (96, 208, 110, 255), (170, 244, 170, 255), (232, 255, 228, 255)]

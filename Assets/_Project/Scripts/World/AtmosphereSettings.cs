@@ -32,6 +32,8 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Meşale başına saniyede kıvılcım.")]
         public float emberRate = 2.5f;
         public Color emberColor = new Color(1f, 0.62f, 0.25f, 1f);
+        [Tooltip("Kıvılcımın söndüğü renk (başlangıç rengiyle çarpılır).")]
+        public Color emberFade = new Color(0.85f, 0.25f, 0.12f, 1f);
         [Tooltip("Yükselme hızı (birim/sn).")]
         public float emberRise = 0.7f;
 
@@ -47,6 +49,20 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Inspector'da her değişiklikte artar; atmosfer farkı görünce kendini yeniden kurar.</summary>
         public static int Version { get; private set; }
+
+        /// <summary>
+        /// Bölgenin atmosferi (SHA-280; RegionContent.atmosphere, DungeonRun koşu başında ayarlar). Boşsa
+        /// Resources/Atmosphere (Sessiz Zindan).
+        /// </summary>
+        public static AtmosphereSettings RegionOverride { get; private set; }
+
+        public static void SetRegionOverride(AtmosphereSettings settings)
+        {
+            if (RegionOverride == settings)
+                return;
+            RegionOverride = settings;
+            Version++;
+        }
 
         private void OnValidate()
         {
