@@ -186,7 +186,11 @@ namespace ShardsOfTheRealm.EditorTools
         /// Duvar meşalesi: tuğla yüzün üstüne binen animasyonlu görsel ve altındaki zemini aydınlatan titreyen ışık.
         /// Görsel ışıktan etkilenir (demir ve tahta karanlıkta parlamasın); alevi kendi ışığı aydınlatır.
         /// </summary>
-        public static GameObject CreateWallTorchPrefab(string path)
+        public static GameObject CreateWallTorchPrefab(string path) =>
+            CreateWallTorchPrefab(path, WallTorchFramePath, WallTorchColor);
+
+        /// <summary>Biyomun meşalesi: kareleri ve ışığının rengi (tapınakta yeşil ruh ateşi, SHA-273).</summary>
+        public static GameObject CreateWallTorchPrefab(string path, System.Func<int, string> framePath, Color lightColor)
         {
             var torch = new GameObject("WallTorch");
 
@@ -198,11 +202,11 @@ namespace ShardsOfTheRealm.EditorTools
             renderer.sortingOrder = 2;
             var frames = new Sprite[WallTorchFrameCount];
             for (var i = 0; i < frames.Length; i++)
-                frames[i] = SandboxSceneBuilder.LoadSprite(WallTorchFramePath(i));
+                frames[i] = SandboxSceneBuilder.LoadSprite(framePath(i));
             visual.AddComponent<SpriteLoop>().Configure(renderer, frames, WallTorchFps);
 
             // Işık duvarın hemen altında: duvarın içinden değil, odanın içinden yayılsın.
-            var light = AddGlow(torch.transform, "Light", WallTorchColor, 6f, 1.5f, new Vector2(0f, -0.6f), true);
+            var light = AddGlow(torch.transform, "Light", lightColor, 6f, 1.5f, new Vector2(0f, -0.6f), true);
             light.gameObject.AddComponent<LightFlicker>().Configure(0.12f, 0.05f, 4f);
 
             return SandboxSceneBuilder.SavePrefab(torch, path);

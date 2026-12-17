@@ -1115,13 +1115,18 @@ namespace ShardsOfTheRealm.EditorTools
         private const string LitSpriteMaterialPath =
             "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
 
-        private static GameObject[] CreateBreakablePrefabs(string root)
+        private static GameObject[] CreateBreakablePrefabs(string root) =>
+            CreateBreakablePrefabs(root, Breakables, DungeonTilesBuilder.BreakablePropPath);
+
+        /// <summary>Biyomun kırılabilir eşyaları (tapınak: RegionContentBuilder, SHA-273).</summary>
+        internal static GameObject[] CreateBreakablePrefabs(string root,
+            (string name, Color debris, Core.Audio.SfxId sound)[] breakables, System.Func<string, string> spritePath)
         {
             var litMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitSpriteMaterialPath);
-            var prefabs = new GameObject[Breakables.Length];
-            for (var i = 0; i < Breakables.Length; i++)
+            var prefabs = new GameObject[breakables.Length];
+            for (var i = 0; i < breakables.Length; i++)
             {
-                var (name, debrisColor, sound) = Breakables[i];
+                var (name, debrisColor, sound) = breakables[i];
                 var prop = new GameObject("Breakable_" + name);
                 var collider = prop.AddComponent<BoxCollider2D>();
                 collider.isTrigger = true;
@@ -1131,7 +1136,7 @@ namespace ShardsOfTheRealm.EditorTools
                 var spriteGo = new GameObject("Sprite");
                 spriteGo.transform.SetParent(prop.transform, false);
                 var renderer = spriteGo.AddComponent<SpriteRenderer>();
-                renderer.sprite = SandboxSceneBuilder.LoadSprite(DungeonTilesBuilder.BreakablePropPath(name));
+                renderer.sprite = SandboxSceneBuilder.LoadSprite(spritePath(name));
                 // Eskiden süs katmanındaki karoydu: aynı katta çizilir.
                 renderer.sortingOrder = 2;
 

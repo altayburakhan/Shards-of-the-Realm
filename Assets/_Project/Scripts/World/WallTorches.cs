@@ -29,6 +29,9 @@ namespace ShardsOfTheRealm.World
             torchPrefab = prefab;
         }
 
+        /// <summary>Bölgenin meşalesi (RegionContent; sonraki bölümden itibaren).</summary>
+        public void SetPrefab(GameObject prefab) => torchPrefab = prefab;
+
         /// <summary>Meşale asılacak duvar hücreleri.</summary>
         public static List<Vector2Int> PickCells(MapData map, ulong mapSeed, int minSpacing = DefaultSpacing)
         {

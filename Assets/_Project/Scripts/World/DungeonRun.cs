@@ -653,8 +653,15 @@ namespace ShardsOfTheRealm.World
                 bossPrefab = content.finalBoss;
             if (content.HasEnemies && spawnDirector != null)
                 spawnDirector.SetEnemyPrefabs(content.enemies);
-            if (level != null && level.Painter != null)
+            if (RegionContent.AllSet(content.breakables) && spawnDirector != null)
+                spawnDirector.SetBreakablePrefabs(content.breakables);
+            if (level == null)
+                return;
+            if (level.Painter != null)
                 level.Painter.ApplyRegionLook(content.tileSet, content.rockMaterial);
+            var torches = level.GetComponentInChildren<WallTorches>();
+            if (torches != null && content.wallTorch != null)
+                torches.SetPrefab(content.wallTorch);
         }
 
         /// <summary>Son boss yenildi: bölge bitti sayılır, sonraki bölge açılır (kayıtta).</summary>

@@ -19,6 +19,12 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Duvar ve köşe katmanlarının kaya malzemesi (RockFill, bölgenin kaya dokusu); boşsa sahnedeki.")]
         public Material rockMaterial;
 
+        [Tooltip("Kırılabilir eşyalar (küp, sepet...); boşsa sahnedekiler.")]
+        public GameObject[] breakables = new GameObject[0];
+
+        [Tooltip("Duvar meşalesi (görsel ve ışık); boşsa sahnedeki.")]
+        public GameObject wallTorch;
+
         [Tooltip("Bölgenin düşman türleri (çıkış bölümü EnemyDefinition.firstRoom); boşsa sahnedekiler.")]
         public GameObject[] enemies = new GameObject[0];
 
@@ -42,6 +48,18 @@ namespace ShardsOfTheRealm.World
                 }
                 return true;
             }
+        }
+
+        public static bool AllSet(GameObject[] prefabs)
+        {
+            if (prefabs == null || prefabs.Length == 0)
+                return false;
+            foreach (var prefab in prefabs)
+            {
+                if (prefab == null)
+                    return false;
+            }
+            return true;
         }
 
         public GameObject MidBoss(int index) =>

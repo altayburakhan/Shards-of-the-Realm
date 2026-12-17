@@ -35,6 +35,9 @@ RIM_DARK = (12, 12, 16, 255)     # cizginin disindaki ince karanlik
 FLOOR_SEED = 7
 N, E, S, W = 1, 2, 4, 8
 TOP_VARIANTS = 3
+FACE_COUNT = 16                          # source/<biyom>/wall/w0..w{n-1}.png (temple_tiles.py degistirir)
+FLOOR = dungeon_floor                    # zemin dokusunun modulu (build, SIZE)
+ROCK = dungeon_rock
 OPEN_N, OPEN_E, OPEN_W = 1, 2, 4
 EDGE_MIN, EDGE_MAX, EDGE_END = 1, 7, 3   # kenar girintisinin derinligi (piksel)
 CORNER_R = 11                            # dis kosenin yuvarlakligi (yaricap)
@@ -182,18 +185,18 @@ def single_face():
 
 def main(out):
     os.makedirs(out, exist_ok=True)
-    floor = dungeon_floor.build(FLOOR_SEED)
-    n = dungeon_floor.SIZE // T
+    floor = FLOOR.build(FLOOR_SEED)
+    n = FLOOR.SIZE // T
     for row in range(n):
         for col in range(n):
             part = [r[col * T:(col + 1) * T] for r in floor[row * T:(row + 1) * T]]
             write_png(os.path.join(out, f'floor_{col:02}_{row:02}.png'), T, T, part)
-    for i in range(16):
+    for i in range(FACE_COUNT):
         upper, lower = face(i)
         write_png(os.path.join(out, f'face_{i:02}_upper.png'), T, T, upper)
         write_png(os.path.join(out, f'face_{i:02}_lower.png'), T, T, lower)
     write_png(os.path.join(out, 'face_single.png'), T, T, single_face())
-    write_png(os.path.join(out, 'rock.png'), dungeon_floor.SIZE, dungeon_floor.SIZE, dungeon_rock.build(ROCK_SEED))
+    write_png(os.path.join(out, 'rock.png'), FLOOR.SIZE, FLOOR.SIZE, ROCK.build(ROCK_SEED))
     write_png(os.path.join(out, 'rock_fill.png'), T, T, top_fill(T))
     for variant in range(TOP_VARIANTS):
         for corners in (1, 2, 3):

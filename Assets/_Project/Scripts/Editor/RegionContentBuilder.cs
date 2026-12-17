@@ -39,9 +39,62 @@ namespace ShardsOfTheRealm.EditorTools
             {
                 if (region.Id == Regions.SilentDungeon)
                     continue;
-                result.Add(GetOrCreate(region.Id));
+                var content = GetOrCreate(region.Id);
+                if (region.Id == Regions.MossTemple)
+                    BuildTempleLook(content, SandboxSceneBuilder.DefaultRoot);
+                EditorUtility.SetDirty(content);
+                AssetDatabase.SaveAssetIfDirty(content);
+                result.Add(content);
             }
             return result;
+        }
+
+        public const string TempleTileSetPath = "Assets/_Project/Data/Tiles/TempleTileSet.asset";
+        public static string TempleTorchPrefabPath(string root) => root + "/Prefabs/WallTorch_Temple.prefab";
+        public const string TempleBreakablesFolder = "Assets/_Project/Art/Biomes/Temple/Props/";
+
+        /// <summary>Tapınağın ruh ateşi: soluk yeşil ışık.</summary>
+        public static readonly Color TempleTorchColor = new Color(0.55f, 1f, 0.6f);
+
+        /// <summary>Tapınağın kırılabilir eşyaları: yılan desenli testi, sepet, taş çömlek, küçük kavanoz.</summary>
+        private static readonly (string name, Color debris, Core.Audio.SfxId sound)[] TempleBreakables =
+        {
+            ("temple_urn", new Color(0.62f, 0.42f, 0.28f), Core.Audio.SfxId.PotBreak),
+            ("temple_basket", new Color(0.55f, 0.48f, 0.3f), Core.Audio.SfxId.Breakable),
+            ("temple_stone_pot", new Color(0.42f, 0.48f, 0.4f), Core.Audio.SfxId.PotBreak),
+            ("temple_jar", new Color(0.4f, 0.55f, 0.38f), Core.Audio.SfxId.PotBreak),
+        };
+
+        /// <summary>
+        /// Yosunlu Tapınak görünüşü (SHA-273): harita seti (DungeonTilesBuilder.Temple), kaya malzemesi, ruh ateşi meşalesi,
+        /// kırılabilir eşyalar. Görünüş her kurulumda karelerden yeniden yazılır; düşman ve bosslara dokunulmaz.
+        /// </summary>
+        public static void BuildTempleLook(RegionContent content, string root)
+        {
+            var biome = DungeonTilesBuilder.Temple;
+            var set = AssetDatabase.LoadAssetAtPath<MapTileSet>(TempleTileSetPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<MapTileSet>();
+                AssetDatabase.CreateAsset(set, TempleTileSetPath);
+            }
+            DungeonTilesBuilder.Apply(set, biome);
+            // Yedek duvar karosu (ayrıntılı parçası olmayan kenar duvar) zindanınki gibi.
+            var dungeonSet = AssetDatabase.LoadAssetAtPath<MapTileSet>(DungeonSceneBuilder.TileSetPath);
+            if (dungeonSet != null)
+                set.wall = dungeonSet.wall;
+            set.pit = SandboxSceneBuilder.GetOrCreateTile(
+                SandboxSceneBuilder.TilesFolder(SandboxSceneBuilder.DefaultRoot) + "/" + biome.TilesSubfolder + "/Pit.asset",
+                SandboxSceneBuilder.LoadSprite(biome.PitPath), UnityEngine.Tilemaps.Tile.ColliderType.Grid);
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssetIfDirty(set);
+
+            content.tileSet = set;
+            content.rockMaterial = DungeonTilesBuilder.RockMaterial(biome);
+            content.wallTorch = LightingBuilder.CreateWallTorchPrefab(TempleTorchPrefabPath(root), biome.TorchFramePath,
+                TempleTorchColor);
+            content.breakables = DungeonSceneBuilder.CreateBreakablePrefabs(root, TempleBreakables,
+                name => TempleBreakablesFolder + name + ".png");
         }
     }
 }

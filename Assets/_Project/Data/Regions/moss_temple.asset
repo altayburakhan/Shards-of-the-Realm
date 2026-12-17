@@ -13,8 +13,14 @@ MonoBehaviour:
   m_Name: moss_temple
   m_EditorClassIdentifier: ShardsOfTheRealm.World::ShardsOfTheRealm.World.RegionContent
   regionId: moss_temple
-  tileSet: {fileID: 0}
-  rockMaterial: {fileID: 0}
+  tileSet: {fileID: 11400000, guid: f096032e687d0b84eb8db915a3c74453, type: 2}
+  rockMaterial: {fileID: 2100000, guid: 54366ccee6940c24ebcabeefcd52826f, type: 2}
+  breakables:
+  - {fileID: 7051597008371285844, guid: bbb478ce67d69c94d81cdc36f7b9c8d9, type: 3}
+  - {fileID: 9044370069770741904, guid: 8dc3a2196cc4c6d4887f842fb73c6bcb, type: 3}
+  - {fileID: 8093101615384454148, guid: 4464294ae4e7af541a09dd4522055708, type: 3}
+  - {fileID: 7911432631139650433, guid: 95ae092518b299943b072a8628ff3ffe, type: 3}
+  wallTorch: {fileID: 6571904373290250557, guid: cbe9b8a4d3fe27243b553aea2088e05e, type: 3}
   enemies: []
   midBosses: []
   finalBoss: {fileID: 0}

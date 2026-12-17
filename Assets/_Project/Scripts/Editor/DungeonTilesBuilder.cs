@@ -17,6 +17,50 @@ namespace ShardsOfTheRealm.EditorTools
     {
         public const string ArtFolder = "Assets/_Project/Art/Biomes/Dungeon/";
 
+        /// <summary>
+        /// Bir biyomun karo kaynakları (SHA-273): klasör, tile asset alt klasörü, süslü yüz sayısı ve süs adları.
+        /// Hepsi aynı karo düzeniyle üretilir (Tools/world_art/dungeon_tiles.py; tapınak temple_tiles.py).
+        /// </summary>
+        public sealed class BiomeArt
+        {
+            public string Folder;
+            public string TilesSubfolder;
+            public int[] FaceDecor;
+            public string[] OpenProps;
+            public string[] WallDecor;
+
+            public string FloorPath(int col, int row) => $"{Folder}floor_{col:00}_{row:00}.png";
+            public string FacePath(int i, bool upper) => $"{Folder}face_{i:00}_{(upper ? "upper" : "lower")}.png";
+            public string WallTopPath(int mask, int open, int variant) => $"{Folder}wall_top_{mask:00}_{open}_{variant}.png";
+            public string PropPath(string name) => $"{Folder}prop_{name}.png";
+            public string RockTexturePath => Folder + "rock.png";
+            public string PitPath => Folder + "pit.png";
+            public string TorchFramePath(int index) => $"{Folder}torch_{index}.png";
+        }
+
+        public static readonly BiomeArt Dungeon = new BiomeArt
+        {
+            Folder = ArtFolder,
+            TilesSubfolder = "Dungeon",
+            FaceDecor = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 },
+            OpenProps = new[] { "skeleton", "blood" },
+            WallDecor = new[] { "cage", "cage_skeleton", "chained_skeleton" },
+        };
+
+        /// <summary>
+        /// Yosunlu Tapınak (SHA-273; Tools/world_art/temple_tiles.py): kesme taş levha zemin, yosunlu tapınak duvarı (kök sürmüş
+        /// çatlak, sarmaşık, yılan oyması, gözleri parlayan yılan totemi, köklerin yardığı çöküntü), yeşile çalan kaya,
+        /// ruh ateşi meşaleleri.
+        /// </summary>
+        public static readonly BiomeArt Temple = new BiomeArt
+        {
+            Folder = "Assets/_Project/Art/Biomes/Temple/",
+            TilesSubfolder = "Temple",
+            FaceDecor = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 },
+            OpenProps = new[] { "mushrooms", "serpent_head", "rubble", "leaves" },
+            WallDecor = new[] { "serpent_statue", "ivy_urn", "pillar", "idol", "stele" },
+        };
+
         /// <summary>Zemin dokusu kaç parça (kenar); Tools/world_art/dungeon_floor.py SIZE / 32.</summary>
         public const int FloorAtlasSize = 12;
         public const int PlainFace = 0;
@@ -42,27 +86,33 @@ namespace ShardsOfTheRealm.EditorTools
         /// <summary>Kesintisiz kaya dokusu (Tools/world_art/dungeon_rock.py) ve onu duvar karolarına uygulayan malzeme.</summary>
         public const string RockTexturePath = ArtFolder + "rock.png";
         public const string RockMaterialPath = "Assets/_Project/Art/Shaders/RockFill.mat";
+        public static string RockMaterialPathFor(BiomeArt biome) =>
+            biome == Dungeon ? RockMaterialPath : $"Assets/_Project/Art/Shaders/RockFill_{biome.TilesSubfolder}.mat";
         public const string RockShaderName = "Shards/RockFill";
         /// <summary>Kaya dokusu kaç birimde (karoda) bir tekrar eder: 384 piksel / 32.</summary>
         public const float RockSize = 12f;
 
         /// <summary>Duvar ve köşe dolgusu katmanlarının malzemesi: anahtar renkli pikseller kaya dokusundan boyanır.</summary>
-        public static Material RockMaterial()
+        public static Material RockMaterial() => RockMaterial(Dungeon);
+
+        public static Material RockMaterial(BiomeArt biome)
         {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(RockTexturePath);
+            var rockTexturePath = biome.RockTexturePath;
+            var rockMaterialPath = RockMaterialPathFor(biome);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(rockTexturePath);
             if (importer != null && importer.wrapMode != TextureWrapMode.Repeat)
             {
                 importer.wrapMode = TextureWrapMode.Repeat;
                 importer.SaveAndReimport();
             }
-            var material = AssetDatabase.LoadAssetAtPath<Material>(RockMaterialPath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(rockMaterialPath);
             if (material == null)
             {
                 material = new Material(Shader.Find(RockShaderName));
-                AssetDatabase.CreateAsset(material, RockMaterialPath);
+                AssetDatabase.CreateAsset(material, rockMaterialPath);
             }
             material.shader = Shader.Find(RockShaderName);
-            material.SetTexture("_RockTex", AssetDatabase.LoadAssetAtPath<Texture2D>(RockTexturePath));
+            material.SetTexture("_RockTex", AssetDatabase.LoadAssetAtPath<Texture2D>(rockTexturePath));
             material.SetFloat("_RockSize", RockSize);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssetIfDirty(material);
@@ -81,9 +131,11 @@ namespace ShardsOfTheRealm.EditorTools
         /// Tile seti tek ve ortak olduğu için her zaman ana klasör kullanılır: testlerin geçici klasörüne bağlanırsa
         /// test bitip klasör silinince setteki bağlantılar kopar.
         /// </summary>
-        public static void Apply(MapTileSet set)
+        public static void Apply(MapTileSet set) => Apply(set, Dungeon);
+
+        public static void Apply(MapTileSet set, BiomeArt biome)
         {
-            var folder = SandboxSceneBuilder.TilesFolder(SandboxSceneBuilder.DefaultRoot) + "/Dungeon";
+            var folder = SandboxSceneBuilder.TilesFolder(SandboxSceneBuilder.DefaultRoot) + "/" + biome.TilesSubfolder;
             SandboxSceneBuilder.EnsureFolder(folder);
 
             set.floorAtlasSize = FloorAtlasSize;
@@ -93,7 +145,7 @@ namespace ShardsOfTheRealm.EditorTools
                 for (var col = 0; col < FloorAtlasSize; col++)
                 {
                     set.floorAtlas[row * FloorAtlasSize + col] = MakeTile(folder, $"Floor_{col:00}_{row:00}",
-                        FloorPath(col, row), Tile.ColliderType.None);
+                        biome.FloorPath(col, row), Tile.ColliderType.None);
                 }
             }
             set.floor = set.floorAtlas[0];
@@ -102,26 +154,26 @@ namespace ShardsOfTheRealm.EditorTools
             // Doku zaten çeşitli; çatlak, yosun ve toprak içinde.
             set.floorDetails = new TileBase[0];
 
-            set.wallFaceLower = new TileBase[] { FaceTile(folder, PlainFace, false) };
-            set.wallFaceUpper = new TileBase[] { FaceTile(folder, PlainFace, true) };
-            set.wallFaceSingle = MakeTile(folder, "Face_Single", $"{ArtFolder}face_single.png", Tile.ColliderType.Grid);
+            set.wallFaceLower = new TileBase[] { FaceTile(folder, biome, PlainFace, false) };
+            set.wallFaceUpper = new TileBase[] { FaceTile(folder, biome, PlainFace, true) };
+            set.wallFaceSingle = MakeTile(folder, "Face_Single", $"{biome.Folder}face_single.png", Tile.ColliderType.Grid);
 
-            set.faceDecorUpper = new TileBase[FaceDecor.Length];
-            set.faceDecorLower = new TileBase[FaceDecor.Length];
-            for (var i = 0; i < FaceDecor.Length; i++)
+            set.faceDecorUpper = new TileBase[biome.FaceDecor.Length];
+            set.faceDecorLower = new TileBase[biome.FaceDecor.Length];
+            for (var i = 0; i < biome.FaceDecor.Length; i++)
             {
-                set.faceDecorUpper[i] = FaceTile(folder, FaceDecor[i], true);
-                set.faceDecorLower[i] = FaceTile(folder, FaceDecor[i], false);
+                set.faceDecorUpper[i] = FaceTile(folder, biome, biome.FaceDecor[i], true);
+                set.faceDecorLower[i] = FaceTile(folder, biome, biome.FaceDecor[i], false);
             }
             // Duvar dibi eşyaları karo değil, kırılabilir nesne (BreakableProp; SpawnDirector koyar).
             set.wallProps = new TileBase[0];
-            set.openProps = PropTiles(folder, OpenProps);
-            set.wallDecor = PropTiles(folder, WallDecor);
+            set.openProps = PropTiles(folder, biome, biome.OpenProps);
+            set.wallDecor = PropTiles(folder, biome, biome.WallDecor);
 
             // Kenarlar girintili çizilir; girintide alttaki zemin görünür.
             set.floorUnderWalls = true;
             // Derindeki kaya da kaya (iki duvar arası boşluk kalmaz); çarpışmasız, oraya zaten ulaşılamaz.
-            set.rockFill = MakeTile(folder, "RockFill", $"{ArtFolder}rock_fill.png", Tile.ColliderType.None);
+            set.rockFill = MakeTile(folder, "RockFill", $"{biome.Folder}rock_fill.png", Tile.ColliderType.None);
             // Zeminin içbükey alt köşelerine yuvarlak kaya; sıra çeşit * 4 + köşeler, 0'lar boş.
             set.cornerTrims = new TileBase[DungeonTiling.CornerCombos * WallTopVariants];
             for (var variant = 0; variant < WallTopVariants; variant++)
@@ -129,7 +181,7 @@ namespace ShardsOfTheRealm.EditorTools
                 for (var corners = 1; corners < DungeonTiling.CornerCombos; corners++)
                 {
                     set.cornerTrims[variant * DungeonTiling.CornerCombos + corners] = MakeTile(folder,
-                        $"CornerTrim_{corners}_{variant}", $"{ArtFolder}corner_trim_{corners}_{variant}.png", Tile.ColliderType.None);
+                        $"CornerTrim_{corners}_{variant}", $"{biome.Folder}corner_trim_{corners}_{variant}.png", Tile.ColliderType.None);
                 }
             }
             // Sıra: (çeşit * 8 + açık kenarlar) * 16 + maske. Açık kenarı maskede olmayan bileşim boş kalır (oluşmaz).
@@ -143,7 +195,7 @@ namespace ShardsOfTheRealm.EditorTools
                         if (!IsPossible(mask, open))
                             continue;
                         set.wallTops[(variant * DungeonTiling.OpenEdgeCombos + open) * MapTileSet.WallTopCount + mask] =
-                            MakeTile(folder, $"WallTop_{mask:00}_{open}_{variant}", WallTopPath(mask, open, variant),
+                            MakeTile(folder, $"WallTop_{mask:00}_{open}_{variant}", biome.WallTopPath(mask, open, variant),
                                 Tile.ColliderType.Grid);
                     }
                 }
@@ -156,18 +208,18 @@ namespace ShardsOfTheRealm.EditorTools
         private static Tile MakeTile(string folder, string name, string spritePath, Tile.ColliderType collider) =>
             SandboxSceneBuilder.GetOrCreateTile($"{folder}/{name}.asset", SandboxSceneBuilder.LoadSprite(spritePath), collider);
 
-        private static Tile FaceTile(string folder, int index, bool upper) =>
-            MakeTile(folder, $"Face_{index:00}_{(upper ? "Upper" : "Lower")}", FacePath(index, upper), Tile.ColliderType.Grid);
+        private static Tile FaceTile(string folder, BiomeArt biome, int index, bool upper) =>
+            MakeTile(folder, $"Face_{index:00}_{(upper ? "Upper" : "Lower")}", biome.FacePath(index, upper), Tile.ColliderType.Grid);
 
         /// <summary>
         /// Süsler karodan büyük olabilir (kafes 40x56): resmin alt kenarı hücrenin alt kenarına oturur, yukarı taşar.
         /// </summary>
-        private static TileBase[] PropTiles(string folder, string[] names)
+        private static TileBase[] PropTiles(string folder, BiomeArt biome, string[] names)
         {
             var result = new TileBase[names.Length];
             for (var i = 0; i < names.Length; i++)
             {
-                var path = PropPath(names[i]);
+                var path = biome.PropPath(names[i]);
                 StandOnCellBottom(path);
                 result[i] = MakeTile(folder, $"Prop_{names[i]}", path, Tile.ColliderType.None);
             }
