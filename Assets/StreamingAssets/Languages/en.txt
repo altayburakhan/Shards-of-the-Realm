@@ -193,6 +193,9 @@ boss.Minotaur.tip = He is stunned after spinning and charging: deal your heavies
 boss.CursedKnight.name = Cursed Knight
 boss.CursedKnight.encounter = His shield stops frontal hits and his sword's echo strikes the same spot twice. He summons phantom knights and rains cursed blades. At half health he throws his shield.
 boss.CursedKnight.tip = His shield drops after a swing; wait for the echo, then strike.
+boss.StoneWarden.name = Stone Warden
+boss.StoneWarden.encounter = A giant temple statue come to life. It swings its glaive; between swings it smashes the ground, sends quaking waves or charges.
+boss.StoneWarden.tip = It is stunned after a charge: deal your heaviest damage then.
 
 # ------------------------------------------------------------
 # Equipment names

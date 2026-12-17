@@ -356,7 +356,8 @@ namespace ShardsOfTheRealm.EditorTools
                 .Concat(EquipmentBuilder.Wears())
                 .Where(e => e != null)
                 .ToArray();
-            var bosses = new[] { DungeonSceneBuilder.CursedKnightPrefabPath(root), DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root) }
+            var bosses = new[] { DungeonSceneBuilder.CursedKnightPrefabPath(root), DungeonSceneBuilder.MinotaurPrefabPath(root), DungeonSceneBuilder.BossPrefabPath(root),
+                    TempleBossesBuilder.PrefabPath(root, TempleBossesBuilder.StoneWardenId) }
                 .Select(AssetDatabase.LoadAssetAtPath<GameObject>)
                 .Where(b => b != null);
             // Bölge düşmanları da (Yosunlu Tapınak, SHA-274): kuruluysa.

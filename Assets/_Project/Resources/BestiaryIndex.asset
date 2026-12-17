@@ -37,6 +37,8 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: 518aeeed9c058d9479511a45a34e1966, type: 3}
   - boss: {fileID: 11400000, guid: 197d84e5d99b2b244a65e42ccdc0425e, type: 2}
     portrait: {fileID: 21300000, guid: eeed3ccbf76b04147bda1a95011004f0, type: 3}
+  - boss: {fileID: 11400000, guid: 7843d846c60ecfc4996de7050be5f471, type: 2}
+    portrait: {fileID: 21300000, guid: 6c635d4f6cb6d374fa8c6ca2f2f2e552, type: 3}
   - boss: {fileID: 11400000, guid: 2450cc3c91bf0854e835ed3f47a136c7, type: 2}
     portrait: {fileID: 21300000, guid: b5a7c51f7c77ae249a04ef685065b56d, type: 3}
   page: {fileID: 21300000, guid: c148bb7c2e74c4e4c81948b68b660844, type: 3}

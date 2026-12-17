@@ -195,6 +195,9 @@ boss.Minotaur.tip = Dönme ve hücumdan sonra sersemler: en çok hasarı o an vu
 boss.CursedKnight.name = Lanetli Şövalye
 boss.CursedKnight.encounter = Kalkanı önden gelen vuruşları keser, kılıcının yankısı aynı yere ikinci kez iner. Hayalet şövalyeler çağırır, lanetli kılıçlar yağdırır. Canı yarıya inince kalkanını fırlatır.
 boss.CursedKnight.tip = Savurduktan sonra kalkanı iniktir; yankıyı bekle, sonra vur.
+boss.StoneWarden.name = Taş Bekçi
+boss.StoneWarden.encounter = Canlanan dev tapınak heykeli. Teberini savurur; arada yere vurur, yeri sarsan dalgalar yollar ya da hücum eder.
+boss.StoneWarden.tip = Hücumdan sonra sersemler: en çok hasarı o an vur.
 
 # ------------------------------------------------------------
 # Ekipman adları

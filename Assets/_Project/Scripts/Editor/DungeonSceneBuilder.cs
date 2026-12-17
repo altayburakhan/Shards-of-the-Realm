@@ -965,7 +965,7 @@ namespace ShardsOfTheRealm.EditorTools
         /// Boss'un Unity'den düzenlenen değerleri (Data/Bosses/&lt;id&gt;.asset): yoksa koddaki varsayılanlarla kurulur, varsa
         /// dokunulmaz; prefab'ın BossController'ı bu asset'i okur.
         /// </summary>
-        private static void BindBossDefinition(GameObject boss, string id)
+        internal static void BindBossDefinition(GameObject boss, string id)
         {
             var controller = boss.GetComponent<BossController>();
             var path = BossDefinitionPath(id);
@@ -1007,7 +1007,7 @@ namespace ShardsOfTheRealm.EditorTools
         public const float MinotaurSpecialCooldown = 3f;
 
         /// <summary>Yönlü kareli boss gövdesi (kaydetmez): ağır, geri tepmeden etkilenmez, koşu ve saldırı kareleri.</summary>
-        private static GameObject CreateDirectionalBoss(string objectName, string folder, string prefix,
+        internal static GameObject CreateDirectionalBoss(string objectName, string folder, string prefix,
             string bossName, int maxHealth, float mass, Vector2 feetOffset, BossTuning tuning)
         {
             var idle = SandboxSceneBuilder.EnemyFrames(folder, prefix, "idle");

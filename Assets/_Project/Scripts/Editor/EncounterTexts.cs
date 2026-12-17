@@ -60,6 +60,8 @@ namespace ShardsOfTheRealm.EditorTools
         {
             ["MadSoldier"] = ("Kılıç savurur, yere vurur ya da duvara kadar hücum eder; her saldırıdan önce uyarı verir. Canı yarıya inince öfkelenir.",
                 "Saldırıdan sonraki duraksamada vur; öfkeliyken hücumdan sonra sersemler."),
+            ["StoneWarden"] = ("Canlanan dev tapınak heykeli. Teberini savurur; arada yere vurur, yeri sarsan dalgalar yollar ya da hücum eder.",
+                "Hücumdan sonra sersemler: en çok hasarı o an vur."),
             ["Minotaur"] = ("Baltasıyla sık vurur; arada dönerek kovalar, hücum eder ya da yeri sarsan dalgalar yollar.",
                 "Dönme ve hücumdan sonra sersemler: en çok hasarı o an vur."),
         };
