@@ -15,19 +15,19 @@ namespace ShardsOfTheRealm.EditorTools
         public const string StoneWardenFolder = "StoneWarden";
         public const string StoneWardenPrefix = "stone_warden";
         public const string StoneWardenName = "Taş Bekçi";
-        public const int StoneWardenMaxHealth = 900;
+        public const int StoneWardenMaxHealth = 1150;
 
         public const string SerpentMotherId = "SerpentMother";
         public const string SerpentMotherFolder = "SerpentMother";
         public const string SerpentMotherPrefix = "serpent_mother";
         public const string SerpentMotherName = "Yılan Ana";
-        public const int SerpentMotherMaxHealth = 1350;
+        public const int SerpentMotherMaxHealth = 1700;
 
         public const string RootKingId = "RootKing";
         public const string RootKingFolder = "RootKing";
         public const string RootKingPrefix = "root_king";
         public const string RootKingName = "Kök Kral";
-        public const int RootKingMaxHealth = 2250;
+        public const int RootKingMaxHealth = 2850;
 
         public static string PrefabPath(string root, string id) => $"{root}/Prefabs/Enemies/{id}.prefab";
 

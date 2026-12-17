@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RootKing
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "K\xF6k Kral"
-  maxHealth: 2250
+  maxHealth: 2850
   moveSpeed: 2.6
   chargeSpeed: 11
   knockback: 7

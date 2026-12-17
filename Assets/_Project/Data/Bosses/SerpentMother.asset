@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SerpentMother
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "Y\u0131lan Ana"
-  maxHealth: 1350
+  maxHealth: 1700
   moveSpeed: 3
   chargeSpeed: 11
   knockback: 7

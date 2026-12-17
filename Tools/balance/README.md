@@ -58,6 +58,7 @@ python3 Tools/balance/denge_analizi.py --seed 42               # aynı sonucu te
 python3 Tools/balance/denge_analizi.py --liste                 # senaryolar, yükseltme/eşya id'leri, düşmanlar
 python3 Tools/balance/denge_analizi.py --sinif savasci         # yalnız savaşçı
 python3 Tools/balance/denge_analizi.py --sinif buyucu          # yalnız büyücü (+ savaşçıyla karşılaştırma)
+python3 Tools/balance/denge_analizi.py --bolge tapinak --kamp 0.75   # Yosunlu Tapınak (2. bölge) düşman ve bossları
 python3 Tools/balance/denge_analizi.py --atolye Fighter:15     # her run'a Atölye takımı (alt sınıf:seviye)
 ```
 
@@ -68,6 +69,7 @@ python3 Tools/balance/denge_analizi.py --atolye Fighter:15     # her run'a Atöl
 | `--kamp` | Kamp gelişimlerinin doluluğu, 0..1 |
 | `--isabet` | Düşman saldırılarının isabet oranı; oyuncu becerisini temsil eder |
 | `--akil` | Oyuncunun en iyi teklifi seçme olasılığı |
+| `--bolge` | `zindan` (varsayılan) ya da `tapinak`: düşman ve bosslar Data/Regions/<bölge>.asset içeriğinden |
 | `--sinif` | `ikisi` (varsayılan: önce savaşçı, sonra büyücü raporu), `savasci` ya da `buyucu` |
 | `--atolye` | Her run'a Atölye takımı ekler: `AltSınıf:seviye` (Fighter, Sentinel, Elementalist, Runesmith) |
 | `--kaydetme` | Raporu dosyaya yazma |

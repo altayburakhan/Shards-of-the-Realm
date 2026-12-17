@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StoneWarden
   m_EditorClassIdentifier: ShardsOfTheRealm.Gameplay::ShardsOfTheRealm.Gameplay.Enemies.BossDefinition
   displayName: "Ta\u015F Bek\xE7i"
-  maxHealth: 900
+  maxHealth: 1150
   moveSpeed: 2.2
   chargeSpeed: 11
   knockback: 7

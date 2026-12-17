@@ -176,6 +176,25 @@ def crowd_factor(pack_mult):
 # Okuma
 # ----------------------------------------------------------------------------------------------------------------------
 
+def region_content(region_id):
+    """Bölge içeriğinin (RegionContent) düşman kimlikleri ve sıralı bossları (ara bosslar, son boss): prefab adları."""
+    path = DATA / "Regions" / f"{region_id}.asset"
+    if not path.exists():
+        return set(), []
+    names = {}
+    for meta in (PROJECT / "Prefabs" / "Enemies").glob("*.prefab.meta"):
+        guid = re.search(r"guid: ([0-9a-f]{32})", meta.read_text(encoding="utf-8"))
+        if guid:
+            names[guid.group(1)] = meta.name[:-len(".prefab.meta")]
+    text = path.read_text(encoding="utf-8")
+
+    def guids(section):
+        block = re.search(rf"^  {section}:(.*?)(?=^  \w|\Z)", text, re.S | re.M)
+        return [names.get(g, "") for g in re.findall(r"guid: ([0-9a-f]{32})", block.group(1))] if block else []
+
+    return set(guids("enemies")), guids("midBosses") + guids("finalBoss")
+
+
 def load_asset(path):
     """Unity YAML'ından ilk MonoBehaviour sözlüğü."""
     text = path.read_text(encoding="utf-8")
@@ -250,8 +269,9 @@ def modifiers(raw):
 class Game:
     """Oyundan okunan bütün değerler."""
 
-    def __init__(self, cls="warrior"):
+    def __init__(self, cls="warrior", region="zindan"):
         self.cls = cls
+        self.region = region
         self.mage = cls == "mage"
         prefab = (PROJECT / "Prefabs" / "Player.prefab").read_text(encoding="utf-8")
         self.base_health = prefab_value(prefab, "Combat.Health", "maxHealth", 100)
@@ -315,11 +335,15 @@ class Game:
                 "heal": float(a.get("healPercent", 0)),
             }
 
+        # Bölge (SHA-279): tapınak düşmanları ve bossları Data/Regions/moss_temple.asset'ten; zindan geri kalanı.
+        temple_enemies, temple_bosses = region_content("moss_temple")
         self.enemies = []
         resist = {e["id"]: e for e in (load_asset(PROJECT / "Resources" / "EnemyDamageTypes.asset").get("entries") or [])}
         for path in sorted((DATA / "Enemies").glob("*.asset")):
             a = load_asset(path)
             if int(a.get("firstRoom", 1)) >= 99:  # mimik ve küçük balçık havuzda değil
+                continue
+            if (a["id"] in temple_enemies) != (region == "tapinak"):
                 continue
             entry = resist.get(a["id"], {})
             cycle = float(a.get("attackWindup", 0.3)) + float(a.get("attackRecovery", 0.5)) + float(a.get("attackCooldown", 1))
@@ -337,6 +361,8 @@ class Game:
 
         self.bosses = []
         for path in sorted((DATA / "Bosses").glob("*.asset")):
+            if (path.stem in temple_bosses) != (region == "tapinak"):
+                continue
             a = load_asset(path)
             hits = [float(a.get(k, 0)) for k in ("slashDamage", "slamDamage", "chargeDamage", "spinDamage") if a.get(k)]
             entry = resist.get(path.stem, {})
@@ -348,6 +374,8 @@ class Game:
                 "resist": [float(entry.get(t, 0)) for t in DAMAGE_TYPES],
             })
         order = {"MadSoldier": 0, "Minotaur": 1, "CursedKnight": 2}
+        if region == "tapinak":
+            order = {key: i for i, key in enumerate(temple_bosses)}
         self.bosses.sort(key=lambda b: order.get(b["key"], 9))
 
         self.items = {slot: [] for slot in SLOTS}
@@ -1354,6 +1382,8 @@ def main():
     parser.add_argument("--sinif", default="ikisi", choices=sorted([*CLASSES, "ikisi"]),
                         help="hangi sınıf: savasci, buyucu ya da ikisi (varsayılan; büyücü raporunda savaşçıyla karşılaştırma)")
     parser.add_argument("--atolye", default="", help="her run'a Atölye takımı ekle: AltSınıf:ilerleme 1..200 (ör. Fighter:80 = Yeşil 40)")
+    parser.add_argument("--bolge", default="zindan", choices=["zindan", "tapinak"],
+                        help="hangi bölgenin düşmanları ve bossları (varsayılan zindan)")
     parser.add_argument("--kaydetme", action="store_true", help="raporu dosyaya kaydetme, yalnız ekrana yaz")
     args = parser.parse_args()
 
@@ -1366,14 +1396,14 @@ def main():
         for i, cls in enumerate(classes):
             if len(classes) > 1:
                 print(("\n" if i else "") + f"===== {cls.upper()} =====")
-            list_content(Game(CLASSES[cls]))
+            list_content(Game(CLASSES[cls], args.bolge))
         return
     if args.seed is None:
         args.seed = random.randrange(1_000_000)
     floors = sorted({int(x) for x in args.katlar.split(",") if x.strip()})
     texts = []
     for cls in classes:
-        texts.append(class_report(Game(CLASSES[cls]), args, floors, titled=len(classes) > 1))
+        texts.append(class_report(Game(CLASSES[cls], args.bolge), args, floors, titled=len(classes) > 1))
     text = "\n".join(texts)
     print(text, end="")
     if not args.kaydetme:
@@ -1382,6 +1412,8 @@ def main():
         name = f"{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}_seed{args.seed}"
         if args.senaryo:
             name += "_" + args.senaryo.replace(",", "-")
+        if args.bolge != "zindan":
+            name += "_" + args.bolge
         name += {"savasci": "", "buyucu": "_buyucu", "ikisi": "_ikisi"}[args.sinif]
         path = folder / f"{name}.txt"
         command = "python3 Tools/balance/denge_analizi.py " + " ".join(sys.argv[1:])
@@ -1400,7 +1432,7 @@ def class_report(game, args, floors, titled):
     results = run_scenarios(game, scenarios, floors, args, rng)
     if game.mage:
         # Karşılaştırma için aynı ayarlarla savaşçının tipik run'ları.
-        warrior = Game("warrior")
+        warrior = Game("warrior", game.region)
         results["savasci_ref"] = run_scenarios(warrior, [SCENARIOS[0]], floors, args, rng)["tipik"]
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
