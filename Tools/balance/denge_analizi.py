@@ -421,20 +421,26 @@ class Game:
             # Özel hamle: her saldırı döngüsüne ortalama düşen ek hasar (vuruş katı × döngü / bekleme).
             tech = prefab_technique(a["id"], ENEMY_TECHNIQUE_GUID)
             tech_name = kinds[tech["kind"]] if tech and tech["kind"] < len(kinds) else ""
-            tech_factor = 1.0
+            # Hamlenin hasar temeli: techniqueDamage (kendisi vurmayan türler), yoksa saldırı hasarı.
+            base_damage = float(a.get("attackDamage", 10))
+            tech_base = float(a.get("techniqueDamage", 0)) or base_damage
+            tech_damage = 0.0
             if tech_name:
-                tech_factor += ENEMY_TECHNIQUE_HIT.get(tech_name, 1.0) * cycle / cooldowns.get(tech_name, default_cooldown)
+                tech_damage = (ENEMY_TECHNIQUE_HIT.get(tech_name, 1.0) * tech_base * cycle /
+                               cooldowns.get(tech_name, default_cooldown))
+            scale = self.guest_damage if guest else 1
             self.enemies.append({
                 "id": a["id"],
                 "name": a.get("displayName", a["id"]),
                 "first": int(a.get("firstRoom", 1)),
                 "health": float(a.get("maxHealth", 30)) * (self.guest_health if guest else 1),
-                "damage": float(a.get("attackDamage", 10)) * (self.guest_damage if guest else 1),
+                "damage": base_damage * scale,
+                "tech_damage": tech_damage * scale,
                 "cycle": cycle,
                 "resist": [float(entry.get(t, 0)) for t in DAMAGE_TYPES],
                 "guest": guest,
                 "technique": tech_name,
-                "tech_factor": tech_factor,
+                "tech_cooldown": cooldowns.get(tech_name, default_cooldown) if tech_name else 0.0,
             })
         firsts = sorted(range(len(self.enemies)), key=lambda i: (self.enemies[i]["first"], i))
         self._order = firsts
@@ -550,7 +556,7 @@ class Game:
         since = max(0, floor - max(1, enemy["first"]))
         early = max(0, min(floor, self.early_growth_rooms) - max(1, enemy["first"]))
         hp = enemy["health"] * (1 + self.early_health_growth * early + self.health_growth * (since - early))
-        dmg = enemy["damage"] * (1 + self.damage_growth * since) * enemy.get("tech_factor", 1.0)
+        dmg = (enemy["damage"] + enemy.get("tech_damage", 0.0)) * (1 + self.damage_growth * since)
         if blood_moon:
             hp *= self.blood_moon[0]
             dmg *= self.blood_moon[1]
@@ -1476,7 +1482,7 @@ def list_content(game):
         print(f"  {slot}: " + ", ".join(i["id"] for i in game.items[slot]))
     print("\nDüşmanlar:")
     for e in game.enemies:
-        extra = f"  hamle {e['technique']} (vuruş x{e['tech_factor']:.2f})" if e["technique"] else ""
+        extra = f"  hamle {e['technique']} (döngü başına +{e['tech_damage']:.1f})" if e["technique"] else ""
         guest = "  konuk" if e["guest"] else ""
         print(f"  {e['name']:<20} bölüm {e['first']:>2}+  can {e['health']:>5.0f}  vuruş {e['damage']:>4.0f}{guest}{extra}")
     print("\nBosslar:")

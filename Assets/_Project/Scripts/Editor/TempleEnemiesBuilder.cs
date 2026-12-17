@@ -163,6 +163,8 @@ namespace ShardsOfTheRealm.EditorTools
                 d.aggroRange = 9f;
                 d.attackRange = 6f;
                 d.attackDamage = 0;
+                // Tıslama (SHA-282): kendisi vurmaz ama yaklaşanı zehirli halkayla iter.
+                d.techniqueDamage = 22;
                 d.attackWindup = 0.9f;
                 d.attackRecovery = 0.6f;
                 d.attackCooldown = 6f;

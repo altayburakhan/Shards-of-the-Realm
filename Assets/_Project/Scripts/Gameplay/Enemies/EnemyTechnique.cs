@@ -103,6 +103,12 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             _ => distance <= controller.Definition.attackRange,
         };
 
+        /// <summary>Hamlenin hasar temeli: tanımın techniqueDamage'ı (bölümle büyür), yoksa saldırı hasarı.</summary>
+        private int TechniqueDamage =>
+            controller.Definition != null && controller.Definition.techniqueDamage > 0
+                ? controller.Definition.techniqueDamage
+                : controller.AttackDamage;
+
         /// <summary>Hazırlık süresi (telefonda düşman hazırlık çarpanıyla uzar).</summary>
         private float Windup(float seconds) => seconds * Core.MobileTuning.EnemyWindup;
 
@@ -244,7 +250,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             yield return Telegraph(windup, PoisonColor, swell: true);
             HideTelegraph();
             SfxPlayer.Play(SfxId.VineLash, body.position, 0.8f);
-            var tick = Mathf.Max(1, Mathf.RoundToInt(controller.AttackDamage * EnemySporeCloud.TickDamageFraction));
+            var tick = Mathf.Max(1, Mathf.RoundToInt(TechniqueDamage * EnemySporeCloud.TickDamageFraction));
             var spores = GetComponent<EnemySporeCloud>();
             SporeCloud.Spawn(body.position, tick, gameObject, spores != null ? spores.PuffFrames : null,
                 spores != null ? spores.EffectMaterial : null);
@@ -304,7 +310,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         private void HitAround(Vector2 center, float radius, float damageScale, float knockback, Vector2 direction, bool poison)
         {
             MeleeHitScanner.FindTargets(center, Vector2.right, radius, 360f, controller.HostileFaction, hits);
-            var damage = Mathf.Max(1, Mathf.RoundToInt(controller.AttackDamage * damageScale));
+            var damage = Mathf.Max(1, Mathf.RoundToInt(TechniqueDamage * damageScale));
             foreach (var target in hits)
             {
                 if (!struck.Add(target))

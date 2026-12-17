@@ -212,6 +212,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
                 return;
             var copy = Instantiate(definition);
             copy.attackDamage = Mathf.Max(1, Mathf.RoundToInt(definition.attackDamage * damageMultiplier));
+            copy.techniqueDamage = Mathf.RoundToInt(definition.techniqueDamage * damageMultiplier);
             copy.moveSpeed = definition.moveSpeed * speedMultiplier;
             DestroyScaled();
             scaledDefinition = copy;

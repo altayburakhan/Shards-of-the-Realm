@@ -57,6 +57,8 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
         public float attackRecovery = 0.4f;
         public float attackCooldown = 1f;
         public float attackKnockback = 5f;
+        [Tooltip("Özel hamlenin (EnemyTechnique) hasar temeli; 0: saldırı hasarı. Kendisi vurmayan türler için (ör. Yılan Rahibe).")]
+        public int techniqueDamage;
 
         [Header("Uzaktan saldırı")]
         [Tooltip("Açıksa vuruş yerine attackRange'ten ok atar ve oyuncuya bundan fazla yaklaşmaz.")]
@@ -114,6 +116,7 @@ namespace ShardsOfTheRealm.Gameplay.Enemies
             attackRange = Mathf.Max(0.1f, attackRange);
             aggroRange = Mathf.Max(attackRange, aggroRange);
             attackDamage = Mathf.Max(0, attackDamage);
+            techniqueDamage = Mathf.Max(0, techniqueDamage);
             attackWindup = Mathf.Max(0f, attackWindup);
             attackRecovery = Mathf.Max(0f, attackRecovery);
             attackCooldown = Mathf.Max(0f, attackCooldown);
