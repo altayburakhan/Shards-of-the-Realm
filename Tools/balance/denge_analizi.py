@@ -203,7 +203,7 @@ def region_content(region_id):
 ENEMY_TECHNIQUE_HIT = {
     "Leap": 1.3,         # iniş darbesi ×1.3
     "Lunge": 1.2,        # atılma ×1.2
-    "SporeBurst": 1.6,   # ×0.5 + zehir (~×0.6) + bulut (~×0.5)
+    "SporeBurst": 1.9,   # ×0.5 + zehir (~×0.6) + bulut (~×0.8: tik saldırının %40'ı, genelde 2 tik içeride)
     "FanVolley": 1.4,    # 3 × 0.85 cirit, genelde 1-2'si değer
     "GroundSlam": 1.4,   # yere vuruş ×1.4
     "DiveSting": 1.3,    # dalış ×1 + tanımın zehri
