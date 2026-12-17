@@ -51,6 +51,36 @@ namespace ShardsOfTheRealm.World
         public List<MaterialStack> materials = new List<MaterialStack>();
         /// <summary>Son bossu yenilerek bitirilen bölgeler (Regions; sonraki bölgeyi açar).</summary>
         public List<string> completedRegions = new List<string>();
+        /// <summary>
+        /// Gizli Kararlılık (BossResolve): boss başına yenilgi yükü, "BossAsset=n". Oyuncuya gösterilmez; boss yenilince
+        /// silinir.
+        /// </summary>
+        public List<string> bossResolve = new List<string>();
+
+        /// <summary>Boss'un yenilgi yükü (yoksa 0).</summary>
+        public int ResolveOf(string bossId)
+        {
+            if (bossResolve == null || string.IsNullOrEmpty(bossId))
+                return 0;
+            var prefix = bossId + "=";
+            foreach (var entry in bossResolve)
+            {
+                if (entry.StartsWith(prefix) && int.TryParse(entry.Substring(prefix.Length), out var value))
+                    return value;
+            }
+            return 0;
+        }
+
+        /// <summary>Boss'un yenilgi yükünü yazar (0 ise kaydı siler).</summary>
+        public void SetResolve(string bossId, int stacks)
+        {
+            if (string.IsNullOrEmpty(bossId))
+                return;
+            bossResolve ??= new List<string>();
+            bossResolve.RemoveAll(entry => entry.StartsWith(bossId + "="));
+            if (stacks > 0)
+                bossResolve.Add(bossId + "=" + stacks);
+        }
 
         public bool HasCompletedRegion(string id) => completedRegions != null && completedRegions.Contains(id);
 
