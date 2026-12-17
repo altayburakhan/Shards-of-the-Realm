@@ -31,6 +31,15 @@ namespace ShardsOfTheRealm.World
         [Tooltip("Bölgenin düşman türleri (çıkış bölümü EnemyDefinition.firstRoom); boşsa sahnedekiler.")]
         public GameObject[] enemies = new GameObject[0];
 
+        [Header("Konuk düşmanlar (SHA-284)")]
+        [Tooltip("İlk bölgenin (sahnedeki) düşmanları da çıksın mı; kendi ilk bölümlerinden itibaren açılırlar.")]
+        public bool firstRegionGuests;
+        [Tooltip("Düşmanların bu kadarı konuk türlerden (0-1).")]
+        [Range(0f, 1f)] public float guestShare = 0.3f;
+        [Tooltip("Konukların can ve hasar çarpanı (bölgenin gücüne yetişsinler).")]
+        public float guestHealthMultiplier = 1.5f;
+        public float guestDamageMultiplier = 1.4f;
+
         [Tooltip("Ara bosslar sırayla (bölgenin ara boss bölümlerine); boş olan yerde sahnedeki kalır.")]
         public GameObject[] midBosses = new GameObject[0];
 

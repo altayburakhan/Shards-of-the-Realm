@@ -99,6 +99,9 @@ namespace ShardsOfTheRealm.World
 
         public void SetEliteAuras(IEnumerable<EnemyElite.AuraFrames> auras) => eliteAuras = new List<EnemyElite.AuraFrames>(auras);
         public int EnemyPrefabCount => enemyPrefabs.Length;
+
+        /// <summary>Şu anki düşman türleri (koşu başında sahnedeki: ilk bölgenin).</summary>
+        public GameObject[] EnemyPrefabs => enemyPrefabs;
         public bool HasChestAndTrapPrefabs => chestPrefab != null && trapPrefab != null;
         public bool HasSecretWallPrefab => secretWallPrefab != null;
         public bool HasHiddenChestPrefab => hiddenChestPrefab != null;
@@ -826,7 +829,79 @@ namespace ShardsOfTheRealm.World
         }
 
         /// <summary>Bölgenin düşman türleri (DungeonRun.ApplyRegion, koşu başında).</summary>
-        public void SetEnemyPrefabs(GameObject[] enemies) => enemyPrefabs = enemies ?? new GameObject[0];
+        public void SetEnemyPrefabs(GameObject[] enemies)
+        {
+            enemyPrefabs = enemies ?? new GameObject[0];
+            guestStart = -1;
+            guestIds.Clear();
+        }
+
+        /// <summary>
+        /// Bölgenin kendi türlerine ek konuk türler (SHA-284: tapınakta ilk bölgenin düşmanları). Konuklar kendi ilk
+        /// bölümlerinden itibaren açılır, düşmanların share kadarı onlardan gelir; canları ve hasarları bölgeye göre
+        /// health / damage ile çarpılır.
+        /// </summary>
+        public void SetEnemyPrefabs(GameObject[] enemies, GameObject[] guests, float share, float health, float damage)
+        {
+            SetEnemyPrefabs(enemies);
+            if (guests == null || guests.Length == 0 || share <= 0f)
+                return;
+            var all = new List<GameObject>(enemyPrefabs);
+            guestStart = all.Count;
+            foreach (var guest in guests)
+            {
+                if (guest == null || all.Contains(guest))
+                    continue;
+                all.Add(guest);
+                if (guest.TryGetComponent(out EnemyController controller) && controller.Definition != null)
+                    guestIds.Add(controller.Definition.id);
+            }
+            enemyPrefabs = all.ToArray();
+            GuestShare = Mathf.Clamp01(share);
+            guestHealthMultiplier = Mathf.Max(0.1f, health);
+            guestDamageMultiplier = Mathf.Max(0.1f, damage);
+        }
+
+        private int guestStart = -1;
+        private readonly HashSet<string> guestIds = new HashSet<string>();
+        private float guestHealthMultiplier = 1f;
+        private float guestDamageMultiplier = 1f;
+
+        /// <summary>Konuk türlerin düşmanlar içindeki payı (açık konuk varsa).</summary>
+        public float GuestShare { get; private set; }
+
+        private bool IsGuest(EnemyController controller) =>
+            guestIds.Count > 0 && controller != null && controller.Definition != null && guestIds.Contains(controller.Definition.id);
+
+        /// <summary>Bölgenin kendi türleri ve konuklar ayrı ayrı sıralanır; konuklar toplamın GuestShare kadarını alır.</summary>
+        private float[] RegionWeights(int[] firstRooms, int roomNumber)
+        {
+            if (guestStart < 0 || guestStart >= firstRooms.Length)
+                return EnemyRoster.Weights(firstRooms, roomNumber);
+            var own = EnemyRoster.Weights(new System.ArraySegment<int>(firstRooms, 0, guestStart), roomNumber);
+            var guestRooms = new System.ArraySegment<int>(firstRooms, guestStart, firstRooms.Length - guestStart);
+            var guests = EnemyRoster.Weights(guestRooms, roomNumber);
+            var anyGuest = false;
+            for (var i = 0; i < guests.Length; i++)
+            {
+                if (guestRooms.Array[guestRooms.Offset + i] > roomNumber)
+                    guests[i] = 0f;
+                anyGuest |= guests[i] > 0f;
+            }
+            var share = anyGuest ? GuestShare : 0f;
+            var ownTotal = 0f;
+            foreach (var w in own)
+                ownTotal += w;
+            var guestTotal = 0f;
+            foreach (var w in guests)
+                guestTotal += w;
+            var result = new float[firstRooms.Length];
+            for (var i = 0; i < own.Length; i++)
+                result[i] = ownTotal > 0f ? own[i] / ownTotal * (1f - share) : 0f;
+            for (var i = 0; i < guests.Length; i++)
+                result[guestStart + i] = guestTotal > 0f ? guests[i] / guestTotal * share : 0f;
+            return result;
+        }
 
         /// <summary>Bölgenin altın çarpanı (RegionInfo.GoldMultiplier; DungeonRun koşu başında ayarlar).</summary>
         public float RegionGoldMultiplier { get; set; } = 1f;
@@ -846,7 +921,7 @@ namespace ShardsOfTheRealm.World
                 var controller = enemyPrefabs[i] != null ? enemyPrefabs[i].GetComponent<EnemyController>() : null;
                 firstRooms[i] = controller != null && controller.Definition != null ? controller.Definition.firstRoom : 1;
             }
-            var weights = EnemyRoster.Weights(firstRooms, roomNumber);
+            var weights = RegionWeights(firstRooms, roomNumber);
             return RequiredEnemyTags == EnemyTags.None ? weights : OnlyTagged(weights, roomNumber);
         }
 
@@ -878,7 +953,7 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Düşmanın bu bölümdeki hasar çarpanı: bölümle artış (EnemyRoster) × bölüm kuralı (Kan Ayı).</summary>
         public float DamageMultiplierFor(EnemyController controller) =>
-            EnemyDamageMultiplier * (controller != null && controller.Definition != null
+            EnemyDamageMultiplier * (IsGuest(controller) ? guestDamageMultiplier : 1f) * (controller != null && controller.Definition != null
                 ? EnemyRoster.DamageMultiplier(controller.Definition.firstRoom, RoomNumber)
                 : 1f);
         public float EnemySpeedMultiplier { get; set; } = 1f;
@@ -887,7 +962,7 @@ namespace ShardsOfTheRealm.World
 
         /// <summary>Düşmanın bu bölümdeki can çarpanı: bölümle artış (EnemyRoster) × bölüm kuralı (Kan Ayı, Savaş).</summary>
         public float HealthMultiplierFor(EnemyController controller) =>
-            EnemyHealthMultiplier * (controller != null && controller.Definition != null
+            EnemyHealthMultiplier * (IsGuest(controller) ? guestHealthMultiplier : 1f) * (controller != null && controller.Definition != null
                 ? EnemyRoster.HealthMultiplier(controller.Definition.firstRoom, RoomNumber)
                 : 1f);
         /// <summary>Bölüm kuralı (Dev Avı): her düşmanın en az bu olasılıkla elit olması.</summary>

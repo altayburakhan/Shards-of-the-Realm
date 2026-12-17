@@ -653,7 +653,12 @@ namespace ShardsOfTheRealm.World
             if (content.finalBoss != null)
                 bossPrefab = content.finalBoss;
             if (content.HasEnemies && spawnDirector != null)
-                spawnDirector.SetEnemyPrefabs(content.enemies);
+            {
+                // Konuklar: sahnedeki (ilk bölgenin) düşmanları, bölgenin gücüne göre çarpılarak.
+                var guests = content.firstRegionGuests ? spawnDirector.EnemyPrefabs : null;
+                spawnDirector.SetEnemyPrefabs(content.enemies, guests, content.guestShare, content.guestHealthMultiplier,
+                    content.guestDamageMultiplier);
+            }
             if (RegionContent.AllSet(content.breakables) && spawnDirector != null)
                 spawnDirector.SetBreakablePrefabs(content.breakables);
             if (level == null)

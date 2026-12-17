@@ -31,6 +31,10 @@ MonoBehaviour:
   - {fileID: 9133447547072707373, guid: e3b9ad8d1043bbc438b1cf3a72d5e1ab, type: 3}
   - {fileID: 3518793357272492912, guid: 104fd3cbd6c57974fbe5635fb2b49bb6, type: 3}
   - {fileID: 2888059426507724610, guid: 54200c6c30321534a9e9297cfa8be36d, type: 3}
+  firstRegionGuests: 1
+  guestShare: 0.3
+  guestHealthMultiplier: 1.5
+  guestDamageMultiplier: 1.4
   midBosses:
   - {fileID: 5515431235520235856, guid: 1ad9eb8ac68b6a443854f8f41b1a7d97, type: 3}
   - {fileID: 1442323094003082560, guid: f299eb17b70c929418d0b2799edbbbba, type: 3}
